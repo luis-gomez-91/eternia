@@ -47,7 +47,8 @@ Cada set es un cuerpo completo que el jugador elige en el vestidor en vez de "Mi
 
 ## Concepto 2D
 
-- Una sola imagen por set (sin candidatos para elegir) con los 3 tipos de frente, en pose neutra, sobre gris claro y con el mismo encuadre. Generadas con Gemini (`assets/concepts/sets/prompts.json`).
+- Una sola imagen por set (sin candidatos para elegir) con los 3 tipos, pensada para pasarla a 3D con Meshy: de frente exacto y simétrica, en pose A (brazos y piernas sin tocar el cuerpo), cuerpo entero visible, luz pareja sin sombras pintadas, sin sombra en el suelo, fondo gris liso y proporciones de avatar R15.
+- Para Meshy no se usa la lámina: con el set aprobado se genera una imagen de cada figura sola, más grande. Generadas con Gemini (`assets/concepts/sets/prompts.json`).
 - Los nombres (set, de dónde sale, tipo y clases que lo usan) se ponen después con `assets/concepts/sets/label_sets.py`, no los dibuja la IA; `--sheet` arma la lámina.
 - Al final, una lámina con los 8 sets en miniatura para comprobar que la colección es coherente y que ningún set se parece a otro.
 
