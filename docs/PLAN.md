@@ -707,7 +707,7 @@ El fondo continuo de las zonas queda en Roblox genérico porque un ambiente larg
 1. Concept art y moodboard por zona y jefe, generado con IA de imágenes por API (Gemini, con el script y las instrucciones de [assets/concepts/](../assets/concepts/prompts.json)) y aprobado antes de modelar; un artista lo retoca si hace falta.
 2. Guía visual aprobada: los 3 conceptos de prueba pasan juntos la checklist de [GUIA-VISUAL-TECNICA.md](GUIA-VISUAL-TECNICA.md#checklist-de-aprobación).
 3. Bloqueo de la zona en Roblox Studio con piezas grises.
-4. Modelado en Blender por un artista (o base generada con Meshy o Tripo y limpiada en Blender), con el concepto aprobado como referencia. Las IA de mallas y de modelos de Roblox Studio sirven para pruebas, no para piezas que fijan el estilo: no respetan las fichas.
+4. Modelado con Meshy desde el concepto aprobado (vista de frente, pose T para personajes), con el registro en `assets/models/generated.json`; los personajes y mobs pasan a R15 con el auto setup de Roblox Studio para usar las animaciones R15 y las poses del juego. Blender o un artista solo para retoques. Las IA de mallas y de modelos de Roblox Studio no respetan las fichas.
 5. Texturas y materiales con paletas compartidas, importación a Studio y prueba en móvil dentro de los presupuestos del anexo técnico.
 6. Iluminación, efectos, sonido y pulido.
 
@@ -775,7 +775,7 @@ Eternia lo hace un equipo chico que encarga afuera lo que no se puede generar ni
 |---|---|
 |Diseño y código|El dueño del proyecto, con Claude Code|
 |Concept art, íconos, sonidos y música|Generados con IA (Gemini y ElevenLabs) y aprobados por el dueño|
-|Modelado 3D y animación|Artistas contratados por encargo en Talent Hub, con las fichas, los conceptos aprobados y el anexo técnico como encargo|
+|Modelado 3D y animación|Generados con IA (Meshy) desde los conceptos aprobados y pasados a R15 en Studio; animaciones R15 de Roblox y poses en código. Talent Hub solo si la IA no llega al nivel de la guía|
 |Traducción al inglés|A mano por el equipo; portugués, con un freelancer (ver [Idiomas](#idiomas-y-localización))|
 
 ## Herramientas por área
@@ -794,7 +794,7 @@ El juego se construye en Roblox Studio, con el código en Git y el arte 3D en Bl
 |Datos|ProfileStore (o ProfileService)|Guardar perfiles de jugador sin perder datos|Gratis|
 |Mapas|Terrain Editor de Studio|Terreno de las zonas|Gratis|
 |Modelos 3D|Blender|Personajes, armas, armaduras, jefes, decorados|Gratis|
-|Modelos 3D|Meshy o Tripo|Generar bases 3D con IA que se limpian en Blender|De pago con plan gratis|
+|Modelos 3D|Meshy (MCP)|Mallas de personajes, mobs y armas desde los conceptos 2D|Plan de 1.100 créditos al mes|
 |Texturas|Blender, Substance Painter o Krita|Pintar texturas|Gratis o de pago|
 |Animación|Animation Editor de Roblox o Moon Animator|Ataques, habilidades, emotes|Gratis o de pago|
 |Concept art|Gemini por API (script de `assets/concepts/`)|Moodboards, concept de zonas, jefes y personajes|De pago por uso|
@@ -1092,7 +1092,7 @@ El mayor riesgo es que el combate no se sienta bien en móvil; por eso la Fase 0
 |Contenido se acaba rápido|Media|Alto|Sellos, PvP, colecciones y temporadas cada 8 semanas|
 |Retraso del calendario|Alta|Medio|Beta temprana en el mes 7 y fases con criterio claro para recortar a tiempo. Recorte de reserva: si la Fase 3 se atrasa más de un mes, se lanza con nivel máximo 40 y el Volcán Infernal llega con la Temporada 1|
 |Arte inconsistente por usar IA|Media|Medio|Guía visual aprobada antes de producir y retoque manual|
-|Cuello de botella de animación (unas 250 animaciones)|Alta|Alto|Animador contratado en Talent Hub antes de terminar la Fase 1; Warrior y Mage como referencia para medir el tiempo real; provisorias mientras tanto|
+|Cuello de botella de animación (unas 250 animaciones)|Alta|Alto|Rigs R15 para usar las animaciones de Roblox y las poses en código; Warrior y Mage como referencia para medir el tiempo real; animador en Talent Hub si eso no alcanza|
 |Trampas que rompen la economía|Media|Alto|Servidor autoritativo, alertas por ganancias anormales y baneos|
 |El juego no se descubre en Roblox|Media|Muy alto|Thumbnails y videos cuidados, comunidad desde la beta, eventos con fecha|
 

@@ -1,12 +1,15 @@
 --!strict
--- Arma provisoria según la clase (Data/Feedback.Weapons): piezas simples pegadas
--- a las manos para que cada clase se reconozca y sus golpes se entiendan. Se crea en
--- el servidor para que todos la vean. Se reemplaza por el modelo final del arma.
+-- Arma según la clase (Data/Feedback.Weapons): mallas de ServerStorage.Gear o
+-- piezas simples provisorias, pegadas a las manos para que cada clase se reconozca
+-- y sus golpes se entiendan. Se crea en el servidor para que todos la vean.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 
+local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Feedback = require(ReplicatedStorage.Shared.Data.Feedback)
+local ClassBody = require(script.Parent.Parent.Appearance.ClassBody)
 
 local WEAPON_NAME = "ProvisionalWeapon"
 -- La empuñadura queda un poco por delante del centro de la mano (-Z es al frente).
@@ -14,13 +17,33 @@ local GRIP_OFFSET = CFrame.new(0, -0.15, -0.3)
 
 local WeaponService = {}
 
-local function newPiece(def: Feedback.WeaponPart, index: number): Part
-	local part = Instance.new("Part")
+local function newPiece(def: Feedback.WeaponPart, index: number): BasePart?
+	local part: BasePart
+	if def.Model then
+		local folder = ServerStorage:FindFirstChild("Gear")
+		local template = folder and folder:FindFirstChild(def.Model)
+		if not (template and template:IsA("BasePart")) then
+			warn(`[WeaponService] Falta ServerStorage.Gear.{def.Model}`)
+			return nil
+		end
+		part = template:Clone()
+	else
+		local block = Instance.new("Part")
+		block.Shape = def.Shape or Enum.PartType.Block
+		block.Material = def.Material or Enum.Material.SmoothPlastic
+		part = block
+	end
 	part.Name = `Piece{index}`
-	part.Size = def.Size
-	part.Color = def.Color
-	part.Material = def.Material or Enum.Material.SmoothPlastic
-	part.Shape = def.Shape or Enum.PartType.Block
+	if def.Size then
+		part.Size = def.Size
+	end
+	if def.Color then
+		part.Color = def.Color
+	end
+	if def.Material then
+		part.Material = def.Material
+	end
+	part.Anchored = false
 	part.CanCollide = false
 	part.CanQuery = false
 	part.CanTouch = false
@@ -31,6 +54,13 @@ end
 
 local function equip(player: Player, character: Model)
 	local classId = player:GetAttribute("Class")
+	-- Primero el cuerpo de la clase: cambia las manos donde va el arma.
+	local class = if typeof(classId) == "string" then Classes[classId] else nil
+	character:WaitForChild("Humanoid", 10)
+	if not ClassBody.Apply(character, class and class.Body) then
+		player:LoadCharacter() -- vuelve a entrar por CharacterAdded con el cuerpo nuevo
+		return
+	end
 	local parts = if typeof(classId) == "string" then Feedback.Weapons[classId] else nil
 	local existing = character:FindFirstChild(WEAPON_NAME)
 	if existing then
@@ -48,6 +78,9 @@ local function equip(player: Player, character: Model)
 			continue
 		end
 		local piece = newPiece(def, index)
+		if not piece then
+			continue
+		end
 		local joint = Instance.new("Weld")
 		joint.Part0 = hand
 		joint.Part1 = piece

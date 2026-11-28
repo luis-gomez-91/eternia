@@ -20,6 +20,40 @@
       "assetId": 74074902065222
     },
     "enJuego": "ServerStorage.MobModels.Goblin (place, no Rojo): R15 de auto setup + garrote soldado a RightHand",
-    "creditosMeshy": 25
+    "creditosMeshy": 25,
+    "estado": "Aprobado por el dueño (27 nov 2026), con 3.721 triángulos, textura 2K y ojos en la textura"
+  },
+  "warrior": {
+    "ficha": "docs/GUIA-VISUAL-TECNICA.md (1. Warrior con armadura)",
+    "concepto": "assets/concepts/warrior.jpg (vista de frente recortada en warrior/front.png)",
+    "cuerpo": {
+      "archivo": "warrior/warrior-v1.glb",
+      "meshyTaskId": "01a2205c-0647-766b-bbcf-12f5f9bbe296",
+      "modelo": "meshy-t2.5 smart-topology, 4053 triangulos, textura meshy-n1 2K, pose T",
+      "assetId": 123825950970512
+    },
+    "espada": {
+      "archivo": "warrior/sword.glb",
+      "meshyTaskId": "01a22059-5de4-70f6-be84-9e3d5453f165",
+      "modelo": "meshy-t2.5 text-to-3d, 517 triangulos, sin textura (Metal #8C96A5), ensanchada en Roblox a 1,15 x 4,2 x 0,3",
+      "assetId": 105004618623044
+    },
+    "descartadas": {
+      "nota": "Piezas sueltas por texto (hombrera, peto, bota, cinturon): no calzan en el cuerpo R15",
+      "archivos": [
+        "warrior/pauldron.glb",
+        "warrior/breastplate.glb",
+        "warrior/boot.glb",
+        "warrior/belt.glb"
+      ],
+      "assetIds": [
+        117515402863259,
+        134730153452141,
+        80160017578731,
+        81798142964844
+      ]
+    },
+    "enJuego": "ServerStorage.ClassBodies.Warrior (cuerpo R15, Body en Data/Classes) y ServerStorage.Gear.WarriorSword (Model en Data/Feedback.Weapons)",
+    "creditosMeshy": 40
   }
 }

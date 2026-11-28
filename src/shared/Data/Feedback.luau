@@ -831,14 +831,17 @@ local Shakes: { [string]: ShakeDef } = {
 	Hurt = { Magnitude = 0.7, Duration = 0.18 }, -- un mob golpea al propio personaje
 }
 
--- Arma provisoria de cada clase, hecha con piezas pegadas a las manos.
+-- Arma de cada clase, hecha con piezas pegadas a las manos.
 -- `Offset` es respecto a la empuñadura: -Z es hacia adelante con el brazo
--- colgando, +Y hacia el hombro. Se reemplaza por el modelo final del arma.
+-- colgando, +Y hacia el hombro. Una pieza con `Model` es una malla de
+-- ServerStorage.Gear (con su tamaño, color y material); sin `Model` es una
+-- pieza simple provisoria.
 export type WeaponPart = {
 	Hand: "RightHand" | "LeftHand",
-	Size: Vector3,
 	Offset: CFrame,
-	Color: Color3,
+	Model: string?,
+	Size: Vector3?,
+	Color: Color3?,
 	Material: Enum.Material?,
 	Shape: Enum.PartType?,
 }
@@ -846,28 +849,12 @@ export type WeaponPart = {
 local WOOD = Color3.fromRGB(110, 75, 40)
 local IRON = Color3.fromRGB(200, 205, 215)
 local Weapons: { [string]: { WeaponPart } } = {
+	-- Espada ancha de Meshy (assets/models/warrior): la hoja sale de la mano hacia adelante.
 	Warrior = {
 		{
 			Hand = "RightHand",
-			Size = Vector3.new(0.9, 0.25, 0.25),
-			Offset = CFrame.new(),
-			Color = WOOD,
-			Material = Enum.Material.Wood,
-		},
-		{
-			Hand = "RightHand",
-			Size = Vector3.new(0.2, 0.45, 3.6),
-			Offset = CFrame.new(0, 0, -1.925),
-			Color = IRON,
-			Material = Enum.Material.Metal,
-		},
-		-- Guarda con el color de la clase.
-		{
-			Hand = "RightHand",
-			Size = Vector3.new(0.3, 1.1, 0.22),
-			Offset = CFrame.new(0, 0, -0.2),
-			Color = CRIMSON,
-			Material = Enum.Material.Metal,
+			Model = "WarriorSword",
+			Offset = CFrame.Angles(math.rad(-90), 0, 0) * CFrame.new(0, 1.75, 0),
 		},
 	},
 	-- Maza y escudo.

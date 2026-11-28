@@ -21,6 +21,9 @@ export type ClassDef = {
 	-- Color de la clase (GUIA-VISUAL.md, "Colores de las clases"): sus efectos,
 	-- el acento del arma provisoria y el borde de sus botones.
 	Color: Color3,
+	-- Cuerpo con armadura de la clase (modelo R15 en ServerStorage.ClassBodies).
+	-- Sin él, la clase usa el avatar del jugador.
+	Body: string?,
 }
 
 local Classes: { [string]: ClassDef } = {
@@ -36,6 +39,7 @@ local Classes: { [string]: ClassDef } = {
 		Actives = { "Cleave", "BattleShout", "Charge" },
 		Ultimate = "Whirlwind",
 		Color = Color3.fromRGB(160, 32, 46),
+		Body = "Warrior", -- concepto 3D de Meshy, ver assets/models/warrior
 	},
 	Paladin = {
 		Id = "Paladin",

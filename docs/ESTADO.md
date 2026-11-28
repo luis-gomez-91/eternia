@@ -93,8 +93,8 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 
 ### Pasan de la Fase 0
 - [ ] 3 conceptos de prueba en 3D (Warrior, Goblin Saqueador, rincón del Claro del Molino) aprobados con la checklist del anexo; son la base para aprobar la guía visual
-  - [ ] Goblin Saqueador: hecho con Meshy y en juego (`ServerStorage.MobModels.Goblin`), falta la aprobación del dueño. Quedan fuera del anexo: 3.721 triángulos con el garrote (tope 3.000), textura de 2K (tope 512 px) y ojos pintados en la textura en vez de Neon
-  - [ ] Warrior con armadura
+  - [x] Goblin Saqueador: hecho con Meshy y en juego (`ServerStorage.MobModels.Goblin`), aprobado por el dueño. Se aceptan para la prueba 3.721 triángulos con el garrote (tope 3.000), textura de 2K (tope 512 px) y ojos pintados en la textura en vez de Neon; se revisan al medir rendimiento
+  - [ ] Warrior con armadura: cuerpo completo de Meshy en juego como cuerpo de clase (`ServerStorage.ClassBodies.Warrior`) y espada ancha (`ServerStorage.Gear.WarriorSword`); falta la aprobación del dueño, revisar de cerca que las hombreras no atraviesen la cabeza en el Grito y la Definitiva, y la silueta en negro
   - [ ] Rincón del Claro del Molino
 - [ ] Teclas reasignables en el menú de opciones
 
@@ -117,16 +117,18 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 
 ## Decisiones pendientes
 
-- [ ] Modelado 3D y animación con IA en vez de encargos en Talent Hub (lo prefiere el dueño): a prueba Meshy (malla desde el concepto 2D) + auto setup R15 de Studio (rig) + animaciones R15 de Roblox y poses en código. Plan de 1.100 créditos al mes; el Goblin costó 25. Se decide al aprobar el Goblin
-- [ ] Ojos de los modelos 3D: pintados y brillantes en la textura (como sale de Meshy) o piezas Neon aparte (lo que pide el anexo). Las piezas Neon quedaban tapadas por la malla animada
+- [ ] Armadura del jugador: el anexo pide accesorios modulares sobre el avatar, pero las piezas sueltas de Meshy no calzan en el cuerpo R15. A prueba: un cuerpo completo por clase (y por set de apariencia) que reemplaza las piezas del avatar. Cambia el vestidor y las apariencias del plan; se decide al aprobar el Warrior
 
 ### Tomadas (27 nov 2026)
+
+- [x] Modelado 3D con IA en vez de Talent Hub: Meshy (malla desde el concepto 2D aprobado) + auto setup R15 de Studio + animaciones R15 de Roblox y poses en código, con el plan de Meshy de 1.100 créditos al mes. Decidido al aprobar el Goblin
+- [x] Ojos de los modelos 3D: pintados y brillantes en la textura, como salen de Meshy; las piezas Neon aparte quedaban tapadas por la malla animada
 
 - [x] Normal de mazmorra jugable solo: sí, escalado de 1 a 4 jugadores y sin roles; el grupo queda para Difícil
 - [x] Nivel máximo 50 al lanzamiento, con recorte de reserva: si la Fase 3 se atrasa más de un mes, 40 y el Volcán Infernal en la Temporada 1 (ver riesgos en [PLAN.md](PLAN.md#riesgos-principales))
 - [x] Nombres de zonas, mazmorras y jefes: quedan los del plan y se fijan en el glosario de localización en la Fase 1
 - [x] Estilo visual: low-poly estilizado ([GUIA-VISUAL.md](GUIA-VISUAL.md)), confirmado con los conceptos 2D aprobados; los 3 conceptos en 3D lo validan en el juego
-- [x] Equipo: diseño y código con Claude Code; concept art, íconos, sonidos y música con IA; modelado 3D y animación por encargo en Talent Hub (ver [PLAN.md](PLAN.md#equipo))
+- [x] Equipo: diseño y código con Claude Code; concept art, íconos, sonidos y música con IA; modelado 3D y animación por encargo en Talent Hub (ver [PLAN.md](PLAN.md#equipo)); reemplazado el mismo día por Meshy, ver arriba
 - [x] Música final: ElevenLabs Music; un compositor solo si la primera pista no llega al nivel
 - [x] Precios iniciales: los de referencia del plan (pase de temporada 400 Robux, Cristales de 80 a 1.700 Robux), ajustados con datos de la beta
 - [x] Beta temprana solo por invitación desde el Discord; la beta abierta queda para la Fase 7
@@ -181,3 +183,4 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 | 27 nov 2026 | Barra de recurso más fina que la de vida (12 y 6 px). Esperas: segundos enteros y, en los últimos 3 s, un decimal ("2.4"), sin número si solo corre la espera global; el texto queda en 20 px en PC y 22 px en móvil. Cargas del esquivar que se recuperan en otro color: gris acero en PC y azul oscuro en el botón de móvil. Probado en Studio y en el simulador de iPhone 17 Pro |
 | 27 nov 2026 | Se quitan las pruebas con jugadores reales hasta la beta temprana: el criterio de la Fase 1 pasa a 1 hora en Studio con varios clientes y bots que simulan 30 jugadores, y antes de producción se prueba con varios clientes en Studio en vez de con 10 jugadores |
 | 27 nov 2026 | Goblin Saqueador en 3D con Meshy desde la vista de frente del concepto aprobado (`meshy-t2.5`, 3.119 triángulos, textura 2K, pose T): respeta la ficha (orejas largas, oliva, ojos ámbar, bolsa de botín). Garrote aparte por texto (602 triángulos, Wood `#6E4B28`) soldado a la mano. Subidos con Open Cloud a `assets/models/` (registro en `assets/models/generated.json`) y pasados a R15 con el auto setup de Studio, así usa las animaciones R15 de Roblox y el sistema de poses; el rig de Meshy queda de respaldo. Los cuerpos de mobs pueden salir de un modelo en `ServerStorage.MobModels` (campo `Model` en `Bodies`, con caja gris si falta), con quieto y caminar en el servidor, y los ataques de mobs pueden tener pose (`Pose` en `Data/Mobs`, ajustada al aviso con `Strike`): el Goblin levanta el garrote durante el aviso. La silueta en negro se distingue del jugador. No funcionó: ojos Neon aparte (quedaban tapados). 25 créditos de Meshy |
+| 27 nov 2026 | Goblin aprobado por el dueño (con triángulos, textura y ojos fuera del anexo, a revisar al medir rendimiento); queda decidido el modelado 3D con Meshy + auto setup R15. Warrior: las piezas sueltas de armadura generadas por texto (hombrera, peto, bota, cinturón) no calzaban en el cuerpo R15 y se descartaron; el Warrior completo desde el concepto (4.053 triángulos, sin la espada) sí respeta el concepto y entra como cuerpo de clase: `ClassBody` cambia las piezas R15 del avatar por las del modelo (`Body` en `Data/Classes`) y quita ropa y accesorios; cambiar a una clase sin cuerpo recarga el personaje. Espada ancha de Meshy como arma por datos (`Model` en `Data/Feedback.Weapons`, mallas en `ServerStorage.Gear`). Probado en Studio: el combo, Tajo, Grito y Torbellino se ven con el cuerpo nuevo; falta revisar de cerca las hombreras con los brazos arriba. 40 créditos de Meshy (quedan 1.035) |
