@@ -55,6 +55,20 @@ local function newPiece(def: Feedback.WeaponPart, index: number): BasePart?
 	return part
 end
 
+-- Posición de una unión (hombro, cuello...) en el espacio del torso. Los avatares
+-- usan Motor6D; los cuerpos del auto setup de Studio, AnimationConstraint.
+local function jointPosition(joint: Instance?, torso: BasePart): Vector3?
+	if joint and joint:IsA("Motor6D") and joint.Part0 == torso then
+		return joint.C0.Position
+	elseif joint and joint:IsA("AnimationConstraint") then
+		local attachment = joint.Attachment0
+		if attachment and attachment.Parent == torso then
+			return attachment.Position
+		end
+	end
+	return nil
+end
+
 local function equipSilhouette(character: Model, classId: unknown)
 	local existing = character:FindFirstChild(SILHOUETTE_NAME)
 	if existing then
@@ -68,10 +82,14 @@ local function equipSilhouette(character: Model, classId: unknown)
 	local model = Instance.new("Model")
 	model.Name = SILHOUETTE_NAME
 	for index, def in defs do
-		local bodyPart = character:WaitForChild(def.Part, 10)
-		local torso = character:FindFirstChild("UpperTorso")
+		local torso = character:WaitForChild("UpperTorso", 10)
 		local template = folder:FindFirstChild(def.Model)
-		if not (bodyPart and bodyPart:IsA("BasePart") and torso and torso:IsA("BasePart")) then
+		if not (torso and torso:IsA("BasePart")) then
+			continue
+		end
+		local pivot = jointPosition(character:FindFirstChild(def.Joint, true), torso)
+		if not pivot then
+			warn(`[WeaponService] No se encontró la unión {def.Joint}`)
 			continue
 		end
 		if not (template and template:IsA("BasePart")) then
@@ -80,17 +98,17 @@ local function equipSilhouette(character: Model, classId: unknown)
 		end
 		local piece = template:Clone()
 		piece.Name = `Piece{index}`
-		piece.Size = template.Size * (def.Width * torso.Size.X / template.Size.Z)
+		piece.Size = template.Size * (def.Width * torso.Size.X / template.Size.X)
 		piece.Anchored = false
 		piece.CanCollide = false
 		piece.CanQuery = false
 		piece.CanTouch = false
 		piece.Massless = true
-		local joint = Instance.new("Weld")
-		joint.Part0 = bodyPart
-		joint.Part1 = piece
-		joint.C0 = CFrame.new(def.Offset * bodyPart.Size) * def.Rotation
-		joint.Parent = piece
+		local weld = Instance.new("Weld")
+		weld.Part0 = torso
+		weld.Part1 = piece
+		weld.C0 = CFrame.new(pivot + def.Offset * torso.Size) * def.Rotation
+		weld.Parent = piece
 		piece.Parent = model
 	end
 	model.Parent = character

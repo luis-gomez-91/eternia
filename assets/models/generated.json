@@ -62,7 +62,7 @@
       "meshyTaskId": "01a222a9-6468-71f9-8d6a-f9b2e1964e32",
       "modelo": "meshy-t2 smart-topology 700, textura meshy-n1, 778 triangulos",
       "assetId": 98148797810311,
-      "enJuego": "ServerStorage.Gear.WarriorPauldron (MeshPart), las dos hombreras por Data/Feedback.Silhouettes; la derecha es la misma malla girada",
+      "enJuego": "ServerStorage.Gear.WarriorPauldron (MeshPart), pegada al UpperTorso en la unión del hombro por Data/Feedback.Silhouettes; la malla tal cual es la izquierda y la derecha es la misma girada 180°",
       "creditosMeshy": 21
     }
   },
