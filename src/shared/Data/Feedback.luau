@@ -1010,19 +1010,23 @@ do
 end
 
 -- Pieza de silueta de cada clase (GUIA-VISUAL.md, "Personajes"): mallas rígidas
--- de ServerStorage.Gear pegadas al UpperTorso, encima de "Mi avatar" o del set.
--- No van en los brazos porque los cuerpos de los sets salen de Meshy en pose T y
--- la animación los baja: la pieza bajaría con ellos. Se adaptan al cuerpo:
--- `Joint` es la unión del hombro o cuello desde la que se mide, `Offset` va en
--- fracciones del tamaño del torso y `Width` es el ancho de la pieza (su eje X)
--- en veces el ancho del torso; así calzan en avatares de bloques, altos o
--- de la comunidad.
+-- de ServerStorage.Gear pegadas al cuerpo, encima de "Mi avatar" o del set.
+-- `Part` es la parte a la que se pega: UpperTorso o Head, nunca los brazos,
+-- porque los cuerpos de los sets salen de Meshy en pose T y la animación los
+-- baja (la pieza bajaría con ellos). Se adaptan al cuerpo: `Joint` (opcional)
+-- es la unión desde la que se mide (si no, el centro de la parte), `Offset` va en
+-- fracciones del tamaño de la parte y `Width` es el ancho de la pieza (su eje X)
+-- en veces el ancho de la parte; así calzan en avatares de bloques, altos o de
+-- la comunidad. `HidesHair` oculta el pelo y los sombreros del avatar, que
+-- atravesarían una capucha o un sombrero.
 export type SilhouettePart = {
-	Joint: string,
+	Part: "UpperTorso" | "Head",
+	Joint: string?,
 	Model: string,
 	Width: number,
 	Offset: Vector3,
 	Rotation: CFrame,
+	HidesHair: boolean?,
 }
 
 -- Hombrera de Meshy (assets/models/warrior/pauldron-v2-flat.glb): tal como sale
@@ -1030,6 +1034,7 @@ export type SilhouettePart = {
 -- arriba (la V invertida). La derecha es la misma malla girada 180°.
 local function pauldron(side: number): SilhouettePart
 	return {
+		Part = "UpperTorso",
 		Joint = if side < 0 then "LeftShoulder" else "RightShoulder",
 		Model = "WarriorPauldron",
 		Width = 0.85,
@@ -1040,6 +1045,35 @@ end
 
 local Silhouettes: { [string]: { SilhouettePart } } = {
 	Warrior = { pauldron(-1), pauldron(1) },
+	-- Capucha y carcaj de Meshy (assets/models/ranger). La capucha tal como sale
+	-- ya mira al frente (-Z); por detrás tiene un hueco (Meshy no vio esa parte),
+	-- que tapa un forro: una esfera marrón (Gear.RangerHoodLining) detrás de la
+	-- cara. El carcaj va en la espalda (+Z del torso), con la boca hacia el
+	-- hombro derecho, de donde saca las flechas la mano derecha.
+	Ranger = {
+		{
+			Part = "Head",
+			Model = "RangerHood",
+			Width = 1.5,
+			Offset = Vector3.new(0, 0.14, 0.12),
+			Rotation = CFrame.identity,
+			HidesHair = true,
+		},
+		{
+			Part = "Head",
+			Model = "RangerHoodLining",
+			Width = 1.08,
+			Offset = Vector3.new(0, 0.1, 0.2),
+			Rotation = CFrame.identity,
+		},
+		{
+			Part = "UpperTorso",
+			Model = "RangerQuiver",
+			Width = 0.42,
+			Offset = Vector3.new(0.12, 0.12, 0.8),
+			Rotation = CFrame.Angles(0, 0, math.rad(-25)),
+		},
+	},
 }
 
 for _, cue in Cues do

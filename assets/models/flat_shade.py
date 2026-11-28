@@ -6,10 +6,14 @@ la normal de su cara, orientada como las normales originales. Copia la textura
 tal cual. En Roblox, usar un material mate (Fabric) en el follaje: con
 SmoothPlastic las caras planas que miran al sol se ven blancas. Escribe <nombre>-flat.glb al lado.
 
+Con --texture N reduce la textura a N px (las piezas de silueta usan 256).
+
 Uso:
   python3 -I assets/models/flat_shade.py assets/models/claro/pine.glb [...]
+  python3 -I assets/models/flat_shade.py --texture 256 assets/models/ranger/hood.glb
 """
 
+import io
 import json
 import math
 import struct
@@ -31,7 +35,7 @@ def read(gltf, binary, index):
     return [struct.unpack_from(fmt, binary, start + i * stride) for i in range(acc["count"])]
 
 
-def flatten(path):
+def flatten(path, texture=None):
     data = open(path, "rb").read()
     json_len = struct.unpack_from("<I", data, 12)[0]
     gltf = json.loads(data[20 : 20 + json_len])
@@ -86,6 +90,22 @@ def flatten(path):
                 prim["attributes"]["TEXCOORD_0"] = add(new_uv, "ff", 5126, "VEC2", False)
             prim["indices"] = add([(i,) for i in range(len(new_pos))], "I", 5125, "SCALAR", False)
 
+    if texture:
+        from PIL import Image
+
+        for image in gltf.get("images", []):
+            view = gltf["bufferViews"][image["bufferView"]]
+            start = view.get("byteOffset", 0)
+            img = Image.open(io.BytesIO(binary[start : start + view["byteLength"]])).convert("RGB")
+            buf = io.BytesIO()
+            img.resize((texture, texture), Image.LANCZOS).save(buf, "PNG")
+            while len(binary) % 4:
+                binary.append(0)
+            gltf["bufferViews"].append({"buffer": 0, "byteOffset": len(binary), "byteLength": len(buf.getvalue())})
+            binary.extend(buf.getvalue())
+            image["bufferView"] = len(gltf["bufferViews"]) - 1
+            image["mimeType"] = "image/png"
+
     while len(binary) % 4:
         binary.append(0)
     gltf["buffers"][0]["byteLength"] = len(binary)
@@ -100,5 +120,10 @@ def flatten(path):
 
 
 if __name__ == "__main__":
-    for p in sys.argv[1:]:
-        flatten(p)
+    args = sys.argv[1:]
+    size = None
+    if args[:1] == ["--texture"]:
+        size = int(args[1])
+        args = args[2:]
+    for p in args:
+        flatten(p, size)

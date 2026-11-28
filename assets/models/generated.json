@@ -186,5 +186,27 @@
       "enJuego": "ServerStorage.Gear.PaladinShield (MeshPart), en la mano izquierda por Data/Feedback.Weapons.Paladin; en Roblox el emblema queda hacia -Z"
     },
     "creditosMeshy": 21
+  },
+  "ranger": {
+    "ficha": "docs/GUIA-VISUAL.md (Personajes: pieza de silueta del Ranger, capucha y carcaj)",
+    "capucha": {
+      "concepto": "ranger/hood-concept.png (meshy text-to-image nano-banana-2, tarea 01a222c0-3dea-77c1-b205-bc792c2d5728)",
+      "archivo": "ranger/hood.glb",
+      "archivoPlano": "ranger/hood-flat.glb (flat_shade.py --texture 256)",
+      "meshyTaskId": "01a222c1-34ef-7607-950f-c4940d0ea323",
+      "modelo": "meshy-t2 smart-topology 700, textura meshy-n1, 736 triangulos",
+      "assetId": 134395395048817,
+      "enJuego": "ServerStorage.Gear.RangerHood (MeshPart) en la cabeza por Data/Feedback.Silhouettes.Ranger; tal como sale mira a -Z; atrás tiene un hueco que tapa Gear.RangerHoodLining (esfera marrón); oculta el pelo y los sombreros del avatar"
+    },
+    "carcaj": {
+      "concepto": "ranger/quiver-concept.png (meshy text-to-image nano-banana-2, tarea 01a222c0-48f9-77f2-9c8e-4cab7e619dc8)",
+      "archivo": "ranger/quiver.glb",
+      "archivoPlano": "ranger/quiver-flat.glb (flat_shade.py --texture 256)",
+      "meshyTaskId": "01a222c1-397b-71ac-9a2d-26d4a86097f6",
+      "modelo": "meshy-t2 smart-topology 700, textura meshy-n1, 712 triangulos",
+      "assetId": 130909736450643,
+      "enJuego": "ServerStorage.Gear.RangerQuiver (MeshPart) en la espalda, cruzado hacia el hombro derecho"
+    },
+    "creditosMeshy": 42
   }
 }
