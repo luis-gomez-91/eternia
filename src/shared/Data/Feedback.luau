@@ -1136,4 +1136,7 @@ return table.freeze({
 	SoundGroups = table.freeze(SOUND_GROUPS),
 	Weapons = table.freeze(Weapons),
 	Silhouettes = table.freeze(Silhouettes),
+	-- Atributo de ReplicatedStorage con los IDs de textura de ServerStorage.Gear,
+	-- separados por espacios, para la precarga del cliente.
+	GearContentAttribute = "GearContent",
 })

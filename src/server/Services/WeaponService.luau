@@ -210,7 +210,29 @@ local function onPlayer(player: Player)
 	end
 end
 
+-- El cliente no ve ServerStorage: se publican las texturas de Gear en
+-- un atributo de ReplicatedStorage (GEAR_CONTENT_ATTRIBUTE) para que las precargue
+-- y una pieza nueva no se vea gris hasta que baje su textura.
+local function publishGearContent()
+	local folder = ServerStorage:FindFirstChild("Gear")
+	if not folder then
+		return
+	end
+	local ids: { string } = {}
+	local seen: { [string]: boolean } = {}
+	for _, item in folder:GetDescendants() do
+		-- Solo texturas: las mallas subidas como Model fallan al precargarse
+		-- sueltas desde el cliente (se ven bien igual, llegan con la pieza).
+		if item:IsA("MeshPart") and item.TextureID ~= "" and not seen[item.TextureID] then
+			seen[item.TextureID] = true
+			table.insert(ids, item.TextureID)
+		end
+	end
+	ReplicatedStorage:SetAttribute(Feedback.GearContentAttribute, table.concat(ids, " "))
+end
+
 function WeaponService:Start()
+	publishGearContent()
 	Players.PlayerAdded:Connect(onPlayer)
 	for _, player in Players:GetPlayers() do
 		onPlayer(player)
