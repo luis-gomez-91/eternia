@@ -1,6 +1,6 @@
 # Eternia — Guía visual: anexo técnico
 
-**Estado:** Borrador, pendiente de aprobación · **Última actualización:** 26 nov 2026
+**Estado:** Aprobada (con los 3 conceptos de prueba en 3D, 28 nov 2026) · **Última actualización:** 28 nov 2026
 
 Especificaciones para producir arte que cumpla la [guía visual](GUIA-VISUAL.md) en Roblox. Las reglas de estilo, los colores reservados, las clases y los enemigos se definen **solo** en la guía; aquí están las medidas, los presupuestos, las fichas de los 3 conceptos y la checklist. **Todos los números marcados como orientativos se validan en Studio y en los [dispositivos de prueba](#dispositivos-de-prueba) antes de fijarlos.**
 

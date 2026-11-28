@@ -144,7 +144,7 @@
     "modelo": "meshy-t2 smart-topology, textura meshy-n1 2K",
     "enJuego": "ServerStorage.ClaroProps (plantillas) y Workspace.ClaroConcepto en x = 400 con terreno propio (pasto, camino de Ground, loma del molino); place, no Rojo",
     "creditosMeshy": 156,
-    "estado": "En el place con caras planas; falta la aprobación del dueño",
+    "estado": "En el place con caras planas; aprobado por el dueño el 28 nov 2026",
     "nota": "Las mallas de Meshy traen normales suaves: con assets/models/flat_shade.py se pasan a caras planas (estilo low-poly) antes de subirlas Normales planas orientadas como las originales (molino y pino tenían caras al revés; resubidos). En el place los árboles usan Fabric: con SmoothPlastic las caras al sol se ven blancas. Probado bajar la saturación del árbol morado (asset 94811791450894) pero su textura no cargaba en Studio; se dejó la original."
   },
   "setRaizNegraPlaca": {
@@ -157,6 +157,6 @@
       "assetId": 115875809929741
     },
     "creditosMeshy": 21,
-    "estado": "En el place: R15 (auto setup Development, sin AnimateScript) en ServerStorage.ClassBodies.RootGuardianPlate; se usa con el set RootGuardian de Data/Sets"
+    "estado": "En el place: R15 (auto setup Development, sin AnimateScript) en ServerStorage.ClassBodies.RootGuardianPlate; se usa con el set RootGuardian de Data/Sets; aprobado por el dueño el 28 nov 2026"
   }
 }

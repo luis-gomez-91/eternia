@@ -82,7 +82,7 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 ### Diseño (fuera del código)
 - [x] Guía visual en borrador: [GUIA-VISUAL.md](GUIA-VISUAL.md), con anexo técnico [GUIA-VISUAL-TECNICA.md](GUIA-VISUAL-TECNICA.md) (presupuestos orientativos, fichas y checklist)
 - [x] Conceptos 2D de los 3 conceptos de prueba y de la toma conjunta aprobados: [assets/concepts/](../assets/concepts/) (generados con Gemini desde las fichas del anexo)
-- [ ] 3 conceptos de prueba en 3D (Warrior con armadura, Goblin Saqueador, rincón del Claro del Molino) aprobados juntos con la checklist del anexo (la parte de rendimiento en la tablet, postergada) — pasa a la Fase 1
+- [x] 3 conceptos de prueba en 3D (Warrior con armadura, Goblin Saqueador, rincón del Claro del Molino) aprobados juntos con la checklist del anexo (la parte de rendimiento en la tablet, postergada) — terminado en la Fase 1
 - [ ] Medir en los dispositivos de prueba (tablet Redmi para rendimiento; Poco X8 Pro e iPhone para lectura): distancia de cámara, luz (Voxel o ShadowMap) y presupuestos por escena — **postergado**: por ahora solo Studio y simulador
 - [x] Plantillas de fichas (zona, mazmorra, jefe, NPC, mob) — ver [fichas/](fichas/)
 - [x] Fichas del jefe de prueba y los 3 mobs llenas (estado: En caja gris)
@@ -92,10 +92,10 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 ## Fase 1 — Tareas
 
 ### Pasan de la Fase 0
-- [ ] 3 conceptos de prueba en 3D (Warrior, Goblin Saqueador, rincón del Claro del Molino) aprobados con la checklist del anexo; son la base para aprobar la guía visual
+- [x] 3 conceptos de prueba en 3D (Warrior, Goblin Saqueador, rincón del Claro del Molino) aprobados con la checklist del anexo; son la base para aprobar la guía visual
   - [x] Goblin Saqueador: hecho con Meshy y en juego (`ServerStorage.MobModels.Goblin`), aprobado por el dueño. Se aceptan para la prueba 3.721 triángulos con el garrote (tope 3.000), textura de 2K (tope 512 px) y ojos pintados en la textura en vez de Neon; se revisan al medir rendimiento
-  - [ ] Warrior: por defecto con "Mi avatar" y espada ancha (`ServerStorage.Gear.WarriorSword`); con el set elegido, la placa del Guardián de Raíz Negra (`ServerStorage.ClassBodies.RootGuardianPlate`, set `RootGuardian` en `Data/Sets`). Probados los dos en el Claro; falta la aprobación del dueño. El Warrior viejo de Meshy queda en `ClassBodies.Warrior` sin usarse
-  - [ ] Rincón del Claro del Molino: armado en el place (`Workspace.ClaroConcepto`, en x = 400) con 10 objetos de Meshy (molino, 3 árboles, roca, piedra con cristal, tienda, caja, barril, fogata), terreno de pasto con camino y luz de bosque, con caras planas (`assets/models/flat_shade.py`) y follaje mate; falta la aprobación del dueño. Los árboles tienen unos 860 triángulos (la ficha pide menos de 800) y los morados siguen saturados
+  - [x] Warrior: por defecto con "Mi avatar" y espada ancha (`ServerStorage.Gear.WarriorSword`); con el set elegido, la placa del Guardián de Raíz Negra (`ServerStorage.ClassBodies.RootGuardianPlate`, set `RootGuardian` en `Data/Sets`). Probados los dos en el Claro y aprobados por el dueño (28 nov 2026). El Warrior viejo de Meshy queda en `ClassBodies.Warrior` sin usarse
+  - [x] Rincón del Claro del Molino: armado en el place (`Workspace.ClaroConcepto`, en x = 400) con 10 objetos de Meshy (molino, 3 árboles, roca, piedra con cristal, tienda, caja, barril, fogata), terreno de pasto con camino y luz de bosque, con caras planas (`assets/models/flat_shade.py`) y follaje mate; aprobado por el dueño (28 nov 2026). Se aceptan para la prueba los árboles de unos 860 triángulos (la ficha pide menos de 800) y el morado saturado; se revisan al medir rendimiento
 - [ ] Teclas reasignables en el menú de opciones
 
 ### Del plan
@@ -109,7 +109,7 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 - [ ] Localización: todo el texto en tablas, en español e inglés, y glosario de nombres iniciado
 - [ ] Sistema de feedback por datos con precarga, avisos de ataques enemigos (zona y sonido) y modo de gráficos bajos
 - [ ] Sonidos finales de Warrior y Mage, impactos, interfaz y momentos clave ([AUDIO.md](AUDIO.md))
-- [ ] Guía visual aprobada
+- [x] Guía visual aprobada (28 nov 2026; falta medir rendimiento en la tablet)
 
 ### Vistos al cerrar la Fase 0
 - [x] Vida propia siempre visible: barra abajo, sobre la de Energía o Maná (la de Roblox solo aparecía al recibir daño)
@@ -200,3 +200,4 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 | 28 nov 2026 | El dueño aprobó los conceptos 2D de los 8 sets; guardados en `assets/concepts/sets/` con la lámina `coleccion.png` |
 | 28 nov 2026 | Rincón del Claro del Molino en 3D: los 10 objetos salieron de una sola imagen de Meshy recortada por objeto y pasada a 3D (156 créditos; quedan 813), subidos como Model y puestos en `ServerStorage.ClaroProps`. Terreno con pasto, camino de tierra y loma del molino, y luz de bosque (bruma morada, rayos de sol). El camino no se veía porque quedaba bajo la superficie del pasto; arreglado. Toma conjunta con el Warrior, el Goblin y una zona roja de prueba en `assets/models/claro/toma-conjunta-3d.jpg` |
 | 28 nov 2026 | Objetos del Claro con caras planas: `assets/models/flat_shade.py` separa los vértices y pone la normal de cada cara (orientada como la original, porque el molino y el pino traían caras al revés); resubidos los 10. El follaje pasa a Fabric porque con SmoothPlastic las caras al sol se veían blancas. Bajar la saturación del árbol morado no funcionó (la textura nueva no cargaba en Studio). El Warrior usa "Mi avatar" por defecto; la placa del Guardián de Raíz Negra (21 créditos de Meshy) pasó a R15 como primer set (`Data/Sets`, `Armor` por clase). Tomas en `assets/models/claro/toma-mi-avatar.jpg` y `toma-conjunta-set.jpg` |
+| 28 nov 2026 | Aprobados por el dueño el Claro del Molino con caras planas y el Warrior (Mi avatar por defecto, set de placa de Raíz Negra). Con el Goblin, quedan aprobados los 3 conceptos de prueba en 3D y con ellos la guía visual y su anexo |

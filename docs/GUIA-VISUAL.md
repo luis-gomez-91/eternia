@@ -1,6 +1,6 @@
 # Eternia — Guía visual
 
-**Estado:** Borrador, pendiente de aprobación · **Última actualización:** 26 nov 2026
+**Estado:** Aprobada (con los 3 conceptos de prueba en 3D, 28 nov 2026) · **Última actualización:** 28 nov 2026
 
 Reglas de una página para que todo el arte del juego se vea como un solo juego. Ninguna pieza entra a arte final si no la cumple ([PLAN.md](PLAN.md), "Flujo de arte"). Las medidas, presupuestos, fichas de los 3 conceptos y la checklist de aprobación están en el anexo [GUIA-VISUAL-TECNICA.md](GUIA-VISUAL-TECNICA.md).
 
@@ -113,4 +113,4 @@ Realismo, texturas fotográficas, sangre o gore, contorno negro global, formas d
 
 ## Para aprobarla
 
-Se aprueba cuando los 3 conceptos de prueba (Warrior con armadura, Goblin Saqueador y rincón del Claro del Molino) pasan **juntos** la checklist del [anexo](GUIA-VISUAL-TECNICA.md#checklist-de-aprobación). Hasta entonces sigue en borrador.
+Se aprobó el 28 nov 2026, cuando los 3 conceptos de prueba (Warrior, Goblin Saqueador y rincón del Claro del Molino) pasaron **juntos** la checklist del [anexo](GUIA-VISUAL-TECNICA.md#checklist-de-aprobación); la parte de rendimiento en la tablet queda para cuando se mida en dispositivos.
