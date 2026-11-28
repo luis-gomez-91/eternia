@@ -48,11 +48,11 @@ Cada set es un cuerpo completo que el jugador elige en el vestidor en vez de "Mi
 ## Concepto 2D
 
 - Una sola imagen por set (sin candidatos para elegir) con los 3 tipos, pensada para pasarla a 3D con Meshy: de frente exacto y simétrica, en pose A (brazos y piernas sin tocar el cuerpo), cuerpo entero visible, luz pareja sin sombras pintadas, sin sombra en el suelo, fondo gris liso y proporciones de avatar R15.
-- Para Meshy no se usa la lámina: con el set aprobado se genera una imagen de cada figura sola, más grande. Generadas con Gemini (`assets/concepts/sets/prompts.json`).
+- Para Meshy no se usa la lámina: con el set aprobado se genera una imagen de cada figura sola, más grande. Generadas con Gemini o con el generador de imágenes de Meshy (nano-banana-2, 6 créditos), con las instrucciones de `assets/concepts/sets/prompts.json`.
 - Los nombres (set, de dónde sale, tipo y clases que lo usan) se ponen después con `assets/concepts/sets/label_sets.py`, no los dibuja la IA; `--sheet` arma la lámina.
 - Al final, una lámina con los 8 sets en miniatura para comprobar que la colección es coherente y que ningún set se parece a otro.
 
 ## Pendiente
 
-- [ ] Concepto 2D de los 8 sets, aprobado por el dueño. Prueba (28 nov 2026): Raíz Negra y Abanderado rehechos con la regla de poco detalle, esperando revisión
+- [ ] Concepto 2D de los 8 sets, aprobado por el dueño. Prueba (28 nov 2026): Raíz Negra y Abanderado rehechos con la regla de poco detalle y las instrucciones para Meshy, esperando revisión
 - [ ] El Warrior de Meshy ya en el juego trae las hombreras grandes pegadas al cuerpo. Cuando exista la pieza de silueta aparte, pasa a ser "set de placa de prueba" y los sets nuevos van con hombros chicos.
