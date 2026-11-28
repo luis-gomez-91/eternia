@@ -880,19 +880,15 @@ local Weapons: { [string]: { WeaponPart } } = {
 			Color = BRONZE,
 			Material = Enum.Material.Neon,
 		},
+		-- Escudo de Meshy, la pieza de silueta del Paladín (assets/models/paladin):
+		-- en Roblox la malla queda con el emblema hacia -Z (en el GLB es +Z) y la
+		-- punta abajo; se gira para que el emblema mire hacia afuera y adelante
+		-- (45°), así se lee de frente y de costado. Alto de 2,6.
 		{
 			Hand = "LeftHand",
-			Size = Vector3.new(0.25, 2.6, 2.1),
-			Offset = CFrame.new(-0.35, 0.6, 0),
-			Color = Color3.fromRGB(140, 150, 165), -- acero en tonos medios
-			Material = Enum.Material.Metal,
-		},
-		{
-			Hand = "LeftHand",
-			Size = Vector3.new(0.27, 0.9, 0.9),
-			Offset = CFrame.new(-0.36, 0.6, 0),
-			Color = BRONZE,
-			Material = Enum.Material.Neon,
+			Model = "PaladinShield",
+			Size = Vector3.new(0.67, 1, 0.125) * 2.6,
+			Offset = CFrame.new(-0.4, 0.6, -0.2) * CFrame.Angles(0, math.rad(45), 0),
 		},
 	},
 	-- Arco en la izquierda, curvado hacia adelante (se arma en WeaponService).

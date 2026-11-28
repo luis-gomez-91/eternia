@@ -7,12 +7,16 @@
 export type SetDef = {
 	Name: string,
 	Bodies: { Plate: string?, Leather: string?, Cloth: string? },
+	-- Cuerpos armados en pose T (los de Meshy): la animación baja los brazos y
+	-- gira las manos 90°, así que lo que va en la mano se compensa.
+	TPose: boolean?,
 }
 
 local Sets: { [string]: SetDef } = {
 	RootGuardian = {
 		Name = "Guardián de Raíz Negra",
 		Bodies = { Plate = "RootGuardianPlate" },
+		TPose = true,
 	},
 }
 

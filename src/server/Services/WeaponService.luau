@@ -138,6 +138,9 @@ local function equip(player: Player, character: Model)
 		return
 	end
 
+	-- En un cuerpo en pose T la mano queda girada 90° respecto de la de un avatar
+	-- (la izquierda hacia +Z, la derecha hacia -Z); se deshace ese giro.
+	local tPose = set ~= nil and set.TPose == true
 	local model = Instance.new("Model")
 	model.Name = WEAPON_NAME
 	for index, def in parts do
@@ -152,7 +155,11 @@ local function equip(player: Player, character: Model)
 		local joint = Instance.new("Weld")
 		joint.Part0 = hand
 		joint.Part1 = piece
-		joint.C0 = GRIP_OFFSET * def.Offset
+		local fix = if not tPose
+			then CFrame.identity
+			elseif def.Hand == "LeftHand" then CFrame.Angles(0, 0, math.rad(-90))
+			else CFrame.Angles(0, 0, math.rad(90))
+		joint.C0 = fix * GRIP_OFFSET * def.Offset
 		joint.Parent = piece
 		piece.Parent = model
 	end

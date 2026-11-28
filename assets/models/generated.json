@@ -167,6 +167,24 @@
       "assetId": 115875809929741
     },
     "creditosMeshy": 21,
-    "estado": "En el place: R15 (auto setup Development, sin AnimateScript) en ServerStorage.ClassBodies.RootGuardianPlate; se usa con el set RootGuardian de Data/Sets; aprobado por el dueño el 28 nov 2026"
+    "estado": "En el place: R15 (auto setup Development, sin AnimateScript) en ServerStorage.ClassBodies.RootGuardianPlate; se usa con el set RootGuardian de Data/Sets; aprobado por el dueño el 28 nov 2026",
+    "texturaAclarada": {
+      "archivo": "sets/root-guardian-plate/body_base_color_lift.png (curva gamma 0,6: la textura de Meshy salía 1,4 veces más oscura que el concepto)",
+      "assetId": 87811277130111,
+      "nota": "ColorMap del SurfaceAppearance de cada parte en ServerStorage.ClassBodies.RootGuardianPlate; 97065361742046 fue un primer intento más suave, sin usar"
+    }
+  },
+  "paladin": {
+    "ficha": "docs/GUIA-VISUAL.md (Personajes: pieza de silueta del Paladín, escudo grande)",
+    "escudo": {
+      "concepto": "paladin/shield-concept.png (meshy text-to-image nano-banana-2, tarea 01a222b6-75c1-75e8-b347-140f4f78b707)",
+      "archivo": "paladin/shield.glb",
+      "archivoPlano": "paladin/shield-flat.glb (flat_shade.py, textura reducida a 256 px)",
+      "meshyTaskId": "01a222b8-168b-7531-85e8-37907030dfab",
+      "modelo": "meshy-t2 smart-topology 600, textura meshy-n1, 656 triangulos",
+      "assetId": 109328169848443,
+      "enJuego": "ServerStorage.Gear.PaladinShield (MeshPart), en la mano izquierda por Data/Feedback.Weapons.Paladin; en Roblox el emblema queda hacia -Z"
+    },
+    "creditosMeshy": 21
   }
 }
