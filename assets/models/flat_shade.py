@@ -2,7 +2,9 @@
 
 Meshy entrega normales suaves, así que las formas facetadas se ven como bolas
 brillantes en Roblox. Este script separa los vértices de cada triángulo y les pone
-la normal de su cara. Copia la textura tal cual. Escribe <nombre>-flat.glb al lado.
+la normal de su cara, orientada como las normales originales. Copia la textura
+tal cual. En Roblox, usar un material mate (Fabric) en el follaje: con
+SmoothPlastic las caras planas que miran al sol se ven blancas. Escribe <nombre>-flat.glb al lado.
 
 Uso:
   python3 -I assets/models/flat_shade.py assets/models/claro/pine.glb [...]
@@ -56,6 +58,7 @@ def flatten(path):
             attrs = prim["attributes"]
             pos = read(gltf, binary, attrs["POSITION"])
             uv = read(gltf, binary, attrs["TEXCOORD_0"]) if "TEXCOORD_0" in attrs else None
+            smooth = read(gltf, binary, attrs["NORMAL"]) if "NORMAL" in attrs else None
             idx = [i[0] for i in read(gltf, binary, prim["indices"])]
             new_pos, new_uv, new_nrm = [], [], []
             for t in range(0, len(idx), 3):
@@ -65,6 +68,10 @@ def flatten(path):
                 n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
                 length = math.sqrt(sum(x * x for x in n)) or 1.0
                 n = [x / length for x in n]
+                # algunos triángulos de Meshy vienen con el orden al revés: la cara
+                # mira hacia donde apuntan sus normales suaves
+                if smooth and sum(n[i] * sum(smooth[idx[t + k]][i] for k in range(3)) for i in range(3)) < 0:
+                    n = [-x for x in n]
                 for k in range(3):
                     new_pos.append(pos[idx[t + k]])
                     new_nrm.append(n)

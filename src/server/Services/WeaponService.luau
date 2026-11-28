@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
+local Sets = require(ReplicatedStorage.Shared.Data.Sets)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Feedback = require(ReplicatedStorage.Shared.Data.Feedback)
 local ClassBody = require(script.Parent.Parent.Appearance.ClassBody)
@@ -57,7 +58,12 @@ local function equip(player: Player, character: Model)
 	-- Primero el cuerpo de la clase: cambia las manos donde va el arma.
 	local class = if typeof(classId) == "string" then Classes[classId] else nil
 	character:WaitForChild("Humanoid", 10)
-	if not ClassBody.Apply(character, class and class.Body) then
+	-- Apariencia: "Mi avatar" por defecto; con un set elegido (atributo del
+	-- jugador "AppearanceSet", lo pondrá el vestidor), su cuerpo para la armadura de la clase.
+	local setId = player:GetAttribute("AppearanceSet")
+	local set = if typeof(setId) == "string" then Sets[setId] else nil
+	local body = if set and class then set.Bodies[class.Armor] else nil
+	if not ClassBody.Apply(character, body) then
 		player:LoadCharacter() -- vuelve a entrar por CharacterAdded con el cuerpo nuevo
 		return
 	end

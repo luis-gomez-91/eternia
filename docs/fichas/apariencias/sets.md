@@ -55,5 +55,5 @@ Cada set es un cuerpo completo que el jugador elige en el vestidor en vez de "Mi
 ## Pendiente
 
 - [x] Concepto 2D de los 8 sets, aprobado por el dueño el 28 nov 2026: imágenes en `assets/concepts/sets/<Id>.png` y la lámina en `assets/concepts/sets/coleccion.png`. Quedan para el 3D: los cristales de la placa del Heraldo (probar que no atraviesen la cabeza) y el azul oscuro que comparten Abanderado, Heraldo y Viajero
-- [ ] Para cada set, al pasarlo a 3D: una imagen de cada figura sola para Meshy (Raíz Negra con las ramas del casco más cortas)
-- [ ] El Warrior de Meshy ya en el juego trae las hombreras grandes pegadas al cuerpo. Cuando exista la pieza de silueta aparte, pasa a ser "set de placa de prueba" y los sets nuevos van con hombros chicos.
+- [ ] Para cada set, al pasarlo a 3D: una imagen de cada figura sola para Meshy. Hecha la placa de Raíz Negra (`assets/models/sets/root-guardian-plate/`, en el place como `ClassBodies.RootGuardianPlate`); faltan su cuero y su tela y los otros 7 sets
+- [x] El Warrior viejo de Meshy (hombreras grandes pegadas) ya no se usa: el Warrior va con "Mi avatar" y el set se elige con `Data/Sets`.

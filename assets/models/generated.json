@@ -66,7 +66,7 @@
         "triangulos": 1834,
         "assetId": 127492703254708,
         "archivoPlano": "claro/windmill-flat.glb",
-        "assetIdPlano": 114849060747492
+        "assetIdPlano": 98944603140881
       },
       "pine": {
         "archivo": "claro/pine.glb",
@@ -74,7 +74,7 @@
         "triangulos": 862,
         "assetId": 137546645631289,
         "archivoPlano": "claro/pine-flat.glb",
-        "assetIdPlano": 123181344790851
+        "assetIdPlano": 80194966293668
       },
       "tree-round": {
         "archivo": "claro/tree-round.glb",
@@ -144,8 +144,8 @@
     "modelo": "meshy-t2 smart-topology, textura meshy-n1 2K",
     "enJuego": "ServerStorage.ClaroProps (plantillas) y Workspace.ClaroConcepto en x = 400 con terreno propio (pasto, camino de Ground, loma del molino); place, no Rojo",
     "creditosMeshy": 156,
-    "estado": "Esperando aprobación del dueño (28 nov 2026)",
-    "nota": "Las mallas de Meshy traen normales suaves: con assets/models/flat_shade.py se pasan a caras planas (estilo low-poly) antes de subirlas"
+    "estado": "En el place con caras planas; falta la aprobación del dueño",
+    "nota": "Las mallas de Meshy traen normales suaves: con assets/models/flat_shade.py se pasan a caras planas (estilo low-poly) antes de subirlas Normales planas orientadas como las originales (molino y pino tenían caras al revés; resubidos). En el place los árboles usan Fabric: con SmoothPlastic las caras al sol se ven blancas. Probado bajar la saturación del árbol morado (asset 94811791450894) pero su textura no cargaba en Studio; se dejó la original."
   },
   "setRaizNegraPlaca": {
     "ficha": "docs/fichas/apariencias/sets.md (Guardián de Raíz Negra, placa)",
@@ -157,6 +157,6 @@
       "assetId": 115875809929741
     },
     "creditosMeshy": 21,
-    "estado": "Subido; falta pasarlo a R15 en Studio"
+    "estado": "En el place: R15 (auto setup Development, sin AnimateScript) en ServerStorage.ClassBodies.RootGuardianPlate; se usa con el set RootGuardian de Data/Sets"
   }
 }

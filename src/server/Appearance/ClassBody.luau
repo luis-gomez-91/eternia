@@ -1,8 +1,8 @@
 --!strict
 -- Cuerpo de clase: cambia las piezas R15 del personaje por las de un modelo de
--- ServerStorage.ClassBodies (nombrado en `Body` de Data/Classes), así la clase se
--- ve con su armadura y conserva las uniones, animaciones, controles y cámara del
--- jugador. Las clases sin `Body` usan el avatar del jugador.
+-- ServerStorage.ClassBodies (un set de Data/Sets), así el personaje se ve con esa
+-- armadura y conserva las uniones, animaciones, controles y cámara del jugador.
+-- Sin set, usa el avatar del jugador ("Mi avatar").
 
 local ServerStorage = game:GetService("ServerStorage")
 
