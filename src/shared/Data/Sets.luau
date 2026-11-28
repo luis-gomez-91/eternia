@@ -15,7 +15,7 @@ export type SetDef = {
 local Sets: { [string]: SetDef } = {
 	RootGuardian = {
 		Name = "Guardián de Raíz Negra",
-		Bodies = { Plate = "RootGuardianPlate" },
+		Bodies = { Plate = "RootGuardianPlate", Leather = "RootGuardianLeather", Cloth = "RootGuardianCloth" },
 		TPose = true,
 	},
 }

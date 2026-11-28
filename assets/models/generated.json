@@ -244,5 +244,33 @@
       "enJuego": "ServerStorage.Gear.WarlockHood (MeshPart, Fabric) en la cabeza por Data/Feedback.Silhouettes.Warlock; tal como sale mira a -Z y está cerrada por detrás (sin forro); oculta el pelo y los sombreros del avatar"
     },
     "creditosMeshy": 21
+  },
+  "setRaizNegraCuero": {
+    "ficha": "docs/fichas/apariencias/sets.md (Guardián de Raíz Negra, cuero)",
+    "concepto": "sets/root-guardian-leather/front.png (meshy image-to-image nano-banana-2 desde el recorte del concepto, tarea 01a222e3-11f3-7783-963e-fb6b2def2635)",
+    "cuerpo": {
+      "archivo": "sets/root-guardian-leather/body.glb",
+      "meshyTaskId": "01a222e5-859d-7420-bdeb-cca3c94073a4",
+      "modelo": "meshy-t2.5 smart-topology 4000, textura meshy-n1, pose T",
+      "assetId": 94865241893530
+    },
+    "texturaAclarada": {
+      "archivo": "sets/root-guardian-leather/body_base_color_lift.png (gamma 0,6)",
+      "assetId": 100923924563000
+    },
+    "creditosMeshy": 21,
+    "estado": "En el place: R15 (auto setup Development, sin AnimateScript) en ServerStorage.ClassBodies.RootGuardianLeather"
+  },
+  "setRaizNegraTela": {
+    "ficha": "docs/fichas/apariencias/sets.md (Guardián de Raíz Negra, tela)",
+    "concepto": "sets/root-guardian-cloth/front.png (meshy image-to-image nano-banana-2 desde el recorte del concepto, túnica hasta media pierna, tarea 01a222e3-1eb9-713d-af2d-fac1f13bbb07)",
+    "cuerpo": {
+      "archivo": "sets/root-guardian-cloth/body.glb",
+      "meshyTaskId": "01a222e5-8cbe-7621-ac46-ce4feb6338dc",
+      "modelo": "meshy-t2.5 smart-topology 4000, textura meshy-n1, pose T",
+      "assetId": 89941683602684
+    },
+    "creditosMeshy": 21,
+    "estado": "En el place: R15 (auto setup Development, sin AnimateScript) en ServerStorage.ClassBodies.RootGuardianCloth; textura sin aclarar (salió bien)"
   }
 }
