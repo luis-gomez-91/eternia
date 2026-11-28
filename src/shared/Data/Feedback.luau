@@ -1074,6 +1074,46 @@ local Silhouettes: { [string]: { SilhouettePart } } = {
 			Rotation = CFrame.Angles(0, 0, math.rad(-25)),
 		},
 	},
+	-- Sombrero puntiagudo de Meshy (assets/models/mage): tela cobalto con banda
+	-- dorada; el ala apoya arriba de la cabeza (más abajo, la cabeza atraviesa el
+	-- cono) y tapa el pelo del avatar. Tal como sale la punta se dobla hacia -X;
+	-- girado 90° cae hacia atrás (+Z).
+	Mage = {
+		{
+			Part = "Head",
+			Model = "MageHat",
+			Width = 1.7,
+			Offset = Vector3.new(0, 1, 0),
+			Rotation = CFrame.Angles(0, math.rad(90), 0),
+			HidesHair = true,
+		},
+	},
+	-- Aro de luz: un toro low-poly simple (assets/models/priest/make_halo.py), sin
+	-- Meshy, en Neon dorado suave (Gear.PriestHalo, estirado en alto para que el
+	-- tubo se lea). Flota por encima del pelo del avatar, un poco hacia atrás e
+	-- inclinado hacia la cámara de juego, que lo mira desde atrás y arriba.
+	Priest = {
+		{
+			Part = "Head",
+			Model = "PriestHalo",
+			Width = 1,
+			Offset = Vector3.new(0, 1, 0.15),
+			Rotation = CFrame.Angles(math.rad(20), 0, 0),
+		},
+	},
+	-- Capucha con cuernos de Meshy (assets/models/warlock): tela morada con borde
+	-- verde vil y cuernos de hueso. Tal como sale ya mira al frente (-Z) y está
+	-- cerrada por detrás (sin forro); tapa el pelo y los sombreros del avatar.
+	Warlock = {
+		{
+			Part = "Head",
+			Model = "WarlockHood",
+			Width = 1.7,
+			Offset = Vector3.new(0, 0.32, 0.1),
+			Rotation = CFrame.identity,
+			HidesHair = true,
+		},
+	},
 }
 
 for _, cue in Cues do

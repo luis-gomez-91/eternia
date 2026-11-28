@@ -208,5 +208,41 @@
       "enJuego": "ServerStorage.Gear.RangerQuiver (MeshPart) en la espalda, cruzado hacia el hombro derecho"
     },
     "creditosMeshy": 42
+  },
+  "mage": {
+    "ficha": "docs/GUIA-VISUAL.md (Personajes: pieza de silueta del Mage, sombrero puntiagudo)",
+    "sombrero": {
+      "concepto": "mage/hat-concept.png (meshy text-to-image nano-banana-2, tarea 01a222c8-f0cf-7665-9d5e-6f35bd1278e0)",
+      "archivo": "mage/hat.glb",
+      "archivoPlano": "mage/hat-flat.glb (flat_shade.py --texture 256)",
+      "meshyTaskId": "01a222c9-f9de-757a-8f9d-cbc314df7445",
+      "modelo": "meshy-t2 smart-topology 700, textura meshy-n1, 696 triangulos",
+      "assetId": 132277957275016,
+      "enJuego": "ServerStorage.Gear.MageHat (MeshPart, Fabric) en la cabeza por Data/Feedback.Silhouettes.Mage; tal como sale la punta se dobla hacia -X, se gira 90° para que caiga hacia atrás; oculta el pelo y los sombreros del avatar"
+    },
+    "creditosMeshy": 21
+  },
+  "priest": {
+    "ficha": "docs/GUIA-VISUAL.md (Personajes: pieza de silueta del Sacerdote, aro de luz)",
+    "aro": {
+      "archivo": "priest/halo.glb (generado por priest/make_halo.py: toro low-poly de 20x6 lados, caras planas, sin Meshy ni textura)",
+      "modelo": "240 triangulos",
+      "assetId": 79330848862464,
+      "enJuego": "ServerStorage.Gear.PriestHalo (MeshPart, Neon #F0C878, transparencia 0,15, sin sombra, Size 1 x 0,16 x 1 para engrosar el tubo) sobre la cabeza por Data/Feedback.Silhouettes.Priest, inclinado 20° hacia atrás"
+    },
+    "creditosMeshy": 0
+  },
+  "warlock": {
+    "ficha": "docs/GUIA-VISUAL.md (Personajes: pieza de silueta del Brujo, capucha con cuernos)",
+    "capucha": {
+      "concepto": "warlock/hood-concept.png (meshy text-to-image nano-banana-2, tarea 01a222d1-3902-70bd-98d9-4286f35f96d8)",
+      "archivo": "warlock/hood.glb",
+      "archivoPlano": "warlock/hood-flat.glb (flat_shade.py --texture 256)",
+      "meshyTaskId": "01a222d4-d920-7186-8558-fb0f9f94812e",
+      "modelo": "meshy-t2 smart-topology 700, textura meshy-n1, 755 triangulos",
+      "assetId": 119256670614889,
+      "enJuego": "ServerStorage.Gear.WarlockHood (MeshPart, Fabric) en la cabeza por Data/Feedback.Silhouettes.Warlock; tal como sale mira a -Z y está cerrada por detrás (sin forro); oculta el pelo y los sombreros del avatar"
+    },
+    "creditosMeshy": 21
   }
 }
