@@ -2,7 +2,7 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 1 — Núcleo técnico · **Última actualización:** 27 nov 2026
+**Fase actual:** 1 — Núcleo técnico · **Última actualización:** 28 nov 2026
 
 ## Fases
 
@@ -94,11 +94,13 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 ### Pasan de la Fase 0
 - [ ] 3 conceptos de prueba en 3D (Warrior, Goblin Saqueador, rincón del Claro del Molino) aprobados con la checklist del anexo; son la base para aprobar la guía visual
   - [x] Goblin Saqueador: hecho con Meshy y en juego (`ServerStorage.MobModels.Goblin`), aprobado por el dueño. Se aceptan para la prueba 3.721 triángulos con el garrote (tope 3.000), textura de 2K (tope 512 px) y ojos pintados en la textura en vez de Neon; se revisan al medir rendimiento
-  - [ ] Warrior con armadura: cuerpo completo de Meshy en juego como cuerpo de clase (`ServerStorage.ClassBodies.Warrior`) y espada ancha (`ServerStorage.Gear.WarriorSword`); falta la aprobación del dueño, revisar de cerca que las hombreras no atraviesen la cabeza en el Grito y la Definitiva, y la silueta en negro
+  - [ ] Warrior con armadura: cuerpo completo de Meshy en juego como primer set de placa (`ServerStorage.ClassBodies.Warrior`, hoy puesto a todo Warrior hasta que exista el vestidor) y espada ancha (`ServerStorage.Gear.WarriorSword`); falta revisar de cerca que las hombreras no atraviesen la cabeza en el Grito y la Definitiva, y la silueta en negro
   - [ ] Rincón del Claro del Molino
 - [ ] Teclas reasignables en el menú de opciones
 
 ### Del plan
+- [ ] Pieza de silueta de las 6 clases como accesorio rígido, ajustada a mano y probada en avatares de bloques, altos y de la comunidad (primero las hombreras del Warrior)
+- [ ] Modo "Mi avatar" por defecto y modo "set" elegible (hoy el Warrior siempre lleva el set de placa); el vestidor completo llega con las apariencias en la Fase 4
 - [ ] Places de desarrollo, pruebas y producción
 - [ ] ProfileStore, inventario, loot personal, XP y niveles
 - [ ] Amenaza, IA de mobs y sistema de jefes por datos
@@ -117,7 +119,10 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 
 ## Decisiones pendientes
 
-- [ ] Armadura del jugador: el anexo pide accesorios modulares sobre el avatar, pero las piezas sueltas de Meshy no calzan en el cuerpo R15. A prueba: un cuerpo completo por clase (y por set de apariencia) que reemplaza las piezas del avatar. Cambia el vestidor y las apariencias del plan; se decide al aprobar el Warrior
+
+### Tomadas (28 nov 2026)
+
+- [x] Apariencia del jugador: las stats salen del equipo (6 piezas, tela, cuero o placa según la clase) y el aspecto lo elige el jugador en el vestidor: **Mi avatar** (su skin de Roblox con la pieza de silueta y el arma de su clase, lo que trae un jugador nuevo) o un **set** de cuerpo completo, hecho por tipo de armadura (tela, cuero, placa) en vez de por clase. El Warrior de Meshy es el primer set de placa (ver [PLAN.md](PLAN.md#apariencias-transmog))
 
 ### Tomadas (27 nov 2026)
 
@@ -184,3 +189,4 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 | 27 nov 2026 | Se quitan las pruebas con jugadores reales hasta la beta temprana: el criterio de la Fase 1 pasa a 1 hora en Studio con varios clientes y bots que simulan 30 jugadores, y antes de producción se prueba con varios clientes en Studio en vez de con 10 jugadores |
 | 27 nov 2026 | Goblin Saqueador en 3D con Meshy desde la vista de frente del concepto aprobado (`meshy-t2.5`, 3.119 triángulos, textura 2K, pose T): respeta la ficha (orejas largas, oliva, ojos ámbar, bolsa de botín). Garrote aparte por texto (602 triángulos, Wood `#6E4B28`) soldado a la mano. Subidos con Open Cloud a `assets/models/` (registro en `assets/models/generated.json`) y pasados a R15 con el auto setup de Studio, así usa las animaciones R15 de Roblox y el sistema de poses; el rig de Meshy queda de respaldo. Los cuerpos de mobs pueden salir de un modelo en `ServerStorage.MobModels` (campo `Model` en `Bodies`, con caja gris si falta), con quieto y caminar en el servidor, y los ataques de mobs pueden tener pose (`Pose` en `Data/Mobs`, ajustada al aviso con `Strike`): el Goblin levanta el garrote durante el aviso. La silueta en negro se distingue del jugador. No funcionó: ojos Neon aparte (quedaban tapados). 25 créditos de Meshy |
 | 27 nov 2026 | Goblin aprobado por el dueño (con triángulos, textura y ojos fuera del anexo, a revisar al medir rendimiento); queda decidido el modelado 3D con Meshy + auto setup R15. Warrior: las piezas sueltas de armadura generadas por texto (hombrera, peto, bota, cinturón) no calzaban en el cuerpo R15 y se descartaron; el Warrior completo desde el concepto (4.053 triángulos, sin la espada) sí respeta el concepto y entra como cuerpo de clase: `ClassBody` cambia las piezas R15 del avatar por las del modelo (`Body` en `Data/Classes`) y quita ropa y accesorios; cambiar a una clase sin cuerpo recarga el personaje. Espada ancha de Meshy como arma por datos (`Model` en `Data/Feedback.Weapons`, mallas en `ServerStorage.Gear`). Probado en Studio: el combo, Tajo, Grito y Torbellino se ven con el cuerpo nuevo; falta revisar de cerca las hombreras con los brazos arriba. 40 créditos de Meshy (quedan 1.035) |
+| 28 nov 2026 | Plan: las stats salen siempre del equipo y el aspecto lo elige el jugador en el vestidor, entre **Mi avatar** (skin de Roblox con la pieza de silueta y el arma de la clase, por defecto) y un **set** de cuerpo completo. Los sets se hacen por tipo de armadura (tela, cuero, placa), no por clase; el Warrior de Meshy pasa a ser el primer set de placa. Actualizados el plan (apariencias, loot, cosméticos, flujo de arte), la guía visual (personajes) y el anexo (personajes R15, presupuestos y ficha del Warrior). Nuevas tareas: piezas de silueta como accesorios en avatares distintos y modo "Mi avatar" |

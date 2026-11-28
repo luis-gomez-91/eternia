@@ -142,7 +142,7 @@ Hay una mazmorra por zona, para 1 a 4 jugadores, con 3 jefes cada una: 2 interme
 |Equipo|Común y Raro, a veces Épico|Raro y Épico, a veces Legendario|Épico y Legendario, poder según el nivel del sello|
 |Materiales del herrero|Básicos|Avanzados|Raros|
 |Insignias|10|20|30 a 60|
-|Apariencia de la mazmorra|Set base|Set con otro color|Set brillante de temporada|
+|Apariencia de la mazmorra (set en tela, cuero y placa)|Set base|Set con otro color|Set brillante de temporada|
 |Montura del jefe final|No|1% por muerte|2% en sello +10 o más|
 |Título|No|"Vencedor de" + mazmorra|"Maestro de Sellos"|
 
@@ -412,7 +412,12 @@ El personaje lleva 6 piezas de equipo en 4 rarezas, y el herrero las mejora de +
 
 ### Apariencias (transmog)
 
-Toda pieza recogida queda guardada en la colección de apariencias. En el vestidor de la ciudad se puede usar cualquier apariencia de la colección sobre el equipo actual, gratis.
+Las stats y la apariencia van separadas: las stats salen siempre de las 6 piezas equipadas, y cómo se ve el personaje lo elige el jugador. En el vestidor de la ciudad, gratis, hay dos modos:
+
+- **Mi avatar** (el que trae todo jugador nuevo): la skin de Roblox del jugador, más la pieza de silueta de su clase y su arma ([GUIA-VISUAL.md](GUIA-VISUAL.md#personajes-jugadores)). Así se respeta el avatar que cada uno armó o compró.
+- **Set:** un cuerpo completo con armadura que reemplaza al avatar mientras se usa. Los sets se hacen por **tipo de armadura**, no por clase: cada set existe en tela, cuero y placa, y el jugador usa la versión de su clase. La pieza de silueta y el arma de la clase siguen encima, para reconocerla en combate.
+
+Cada set que el jugador consigue queda en su colección de apariencias, ligado a la cuenta. Las piezas de equipo dan stats, no cambian el aspecto: un jugador con "Mi avatar" se ve igual con equipo Común o Legendario.
 
 ## Economía y monedas
 
@@ -551,7 +556,7 @@ Todas las monturas van a la misma velocidad: la diferencia es solo de apariencia
 |   |   |   |
 |---|---|---|
 |Tipo|Ejemplo|Fuente|
-|Apariencias de armadura|Set de cada mazmorra, set PvP|Mazmorras, Honor, tienda|
+|Sets de apariencia (tela, cuero y placa)|Set de cada mazmorra, set PvP, set de temporada|Mazmorras, Honor, pase, tienda|
 |Efectos de habilidad|Bola de fuego azul|Logros, tienda, pase|
 |Auras|Brillo alrededor del personaje|Sellos, PvP, pase|
 |Títulos|"Matadragones"|Logros, Sellos, PvP|
@@ -707,7 +712,7 @@ El fondo continuo de las zonas queda en Roblox genérico porque un ambiente larg
 1. Concept art y moodboard por zona y jefe, generado con IA de imágenes por API (Gemini, con el script y las instrucciones de [assets/concepts/](../assets/concepts/prompts.json)) y aprobado antes de modelar; un artista lo retoca si hace falta.
 2. Guía visual aprobada: los 3 conceptos de prueba pasan juntos la checklist de [GUIA-VISUAL-TECNICA.md](GUIA-VISUAL-TECNICA.md#checklist-de-aprobación).
 3. Bloqueo de la zona en Roblox Studio con piezas grises.
-4. Modelado con Meshy desde el concepto aprobado (vista de frente, pose T para personajes), con el registro en `assets/models/generated.json`; los personajes y mobs pasan a R15 con el auto setup de Roblox Studio para usar las animaciones R15 y las poses del juego. Blender o un artista solo para retoques. Las IA de mallas y de modelos de Roblox Studio no respetan las fichas.
+4. Modelado con Meshy desde el concepto aprobado (vista de frente, pose T para personajes), con el registro en `assets/models/generated.json`; los personajes y mobs pasan a R15 con el auto setup de Roblox Studio para usar las animaciones R15 y las poses del juego. Blender o un artista solo para retoques. Las IA de mallas y de modelos de Roblox Studio no respetan las fichas. Cada set de apariencia son 3 cuerpos (tela, cuero y placa) hechos así; las 6 piezas de silueta de clase se ajustan a mano para que calcen en avatares distintos.
 5. Texturas y materiales con paletas compartidas, importación a Studio y prueba en móvil dentro de los presupuestos del anexo técnico.
 6. Iluminación, efectos, sonido y pulido.
 
@@ -951,10 +956,10 @@ Cada pieza del juego (zona, mazmorra, jefe, NPC, mob) pasa por los mismos 5 paso
 |---|---|---|---|
 |Fase|Ficha y concepto|Caja gris jugable|Arte final|
 |0 — Prototipo|Guía visual en borrador; plantillas de fichas; jefe de prueba y 3 mobs|Subárea de prueba y jefe de prueba|Nada (solo feedback provisorio de combate)|
-|1 — Núcleo técnico|Guía visual final; Ciudadela y sus NPCs; Bosque Sombrío completo y su mazmorra con 3 jefes|Ciudadela|Personaje base y armaduras iniciales; kit de piezas del Bosque; Warrior y Mage con animaciones, efectos y sonidos finales como referencia de calidad|
+|1 — Núcleo técnico|Guía visual final; Ciudadela y sus NPCs; Bosque Sombrío completo y su mazmorra con 3 jefes|Ciudadela|Personaje base, primer set de placa y piezas de silueta de clase; kit de piezas del Bosque; Warrior y Mage con animaciones, efectos y sonidos finales como referencia de calidad|
 |2 — Clases|Aspecto de las 6 clases, efectos e íconos de sus habilidades; Arenas Rojas y su mazmorra con 3 jefes|Bosque Sombrío y mazmorra 1; zona de práctica|Ciudadela y Bosque Sombrío; animaciones, efectos y sonidos de las 6 clases y 18 especializaciones|
 |3 — Mundo y mazmorras|Picos Helados, Pantano Maldito y Volcán Infernal con sus mazmorras y 9 jefes; NPCs de cada zona|Arenas Rojas y zonas 3 a 5 con sus mazmorras|Arenas Rojas y mazmorra 2 (para la beta del mes 7); música de zonas 1 y 2; animaciones, avisos y sonidos de los mobs y jefes de las zonas 1 y 2|
-|4 — Progresión|Aspecto del equipo por rareza, legendarios, monturas, mascotas e iconos|—|Picos Helados y Pantano Maldito con sus mazmorras, mobs y jefes animados; objetos; monturas y mascotas animadas|
+|4 — Progresión|Sets de apariencia en tela, cuero y placa, legendarios, monturas, mascotas e iconos|—|Picos Helados y Pantano Maldito con sus mazmorras, mobs y jefes animados; objetos; monturas y mascotas animadas|
 |5 — Endgame y PvP|Efectos visuales de los afijos de Sellos; mapas de Estandarte y Arena|Mapas de PvP|Volcán Infernal y mazmorra 5 con sus mobs y jefes animados; mapas de PvP; efectos de afijos y del PvP|
 |6 — Social y tienda|Cosméticos de la tienda y del pase de Temporada 1; primer evento|Evento 1|Cosméticos, tienda e interfaz final; emotes y efectos cosméticos|
 |7 — Pulido y lanzamiento|Temporada 2 y siguiente evento|Evento 2|Pulido general (incluye timing de animaciones y efectos, y versión de gráficos bajos), trailer, thumbnails e icono|
@@ -1014,7 +1019,7 @@ Las fichas viven en [fichas/](fichas/), y cada una enlaza a su concepto visual y
 ### Fase 4 — Progresión y economía (mes 7 a 8)
 
 - Rarezas, efectos legendarios, herrero completo, materiales.
-- Monedas, vendedores, monturas, mascotas, apariencias y colecciones.
+- Monedas, vendedores, monturas, mascotas, vestidor (Mi avatar o set), apariencias y colecciones.
 - **Terminado cuando:** la analítica de la beta muestra que el oro ganado y gastado se equilibran.
 
 ### Fase 5 — Endgame y PvP (mes 8 a 9,5)

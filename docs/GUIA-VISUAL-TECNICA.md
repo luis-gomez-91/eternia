@@ -60,8 +60,8 @@ Roblox **no permite shaders propios**. El aspecto sale de los materiales del mot
 
 ## Personajes R15
 
-- Base: avatar R15 del jugador. Las armaduras son **accesorios rígidos** colgados de los puntos estándar del rig (hombros, cabeza, cintura, espalda), así siguen cualquier animación R15.
-- La pieza de silueta de cada clase ([guía](GUIA-VISUAL.md#personajes-jugadores)) va en un accesorio propio que los cosméticos no reemplazan.
+- Dos modos ([guía](GUIA-VISUAL.md#personajes-jugadores)): **Mi avatar**, el R15 del jugador tal cual; y **set**, un cuerpo completo R15 (malla de Meshy pasada a R15 con el auto setup de Studio) que cambia las piezas del avatar con `Humanoid:ReplaceBodyPartR15` y quita su ropa y accesorios. Así conserva las uniones, animaciones y controles. Los sets viven en `ServerStorage.ClassBodies`.
+- La pieza de silueta de cada clase ([guía](GUIA-VISUAL.md#personajes-jugadores)) es un **accesorio rígido** colgado de los puntos estándar del rig (hombros, cabeza, cintura, espalda), en los dos modos, y los cosméticos no la reemplazan. Se ajusta a mano y se prueba en avatares de bloques, altos y de la comunidad. Las piezas sueltas generadas por IA no calzan solas en el cuerpo: se probó con el Warrior y quedaban dentro del cuerpo o flotando.
 - Las piezas grandes (hombreras, escudo) se prueban con correr, saltar, esquivar y cada habilidad de la clase para comprobar que no atraviesan el cuerpo de forma notoria.
 - Escala: los enemigos se dimensionan respecto a un jugador R15 estándar (~5 studs).
 - Pendiente: decidir si se limitan las proporciones de avatar (Rthro, cuerpos muy altos o chicos) en la configuración del juego para mantener la escala jugador–enemigo.
@@ -92,7 +92,8 @@ Puntos de partida, **pendientes de validación en dispositivos reales**. Según 
 
 | Asset | Triángulos | Texturas | Otras reglas |
 |---|---|---|---|
-| Set de armadura de clase (todas sus piezas juntas) | < 4.000 en total | 1 de 512 px | Máximo 6 accesorios. Cada pieza se revisa aparte según cómo se implemente (accesorio rígido o ropa en capas), con sus propios límites de Roblox |
+| Set de apariencia (cuerpo completo) | < 4.500 | 1 de 512 px | Un cuerpo por tipo de armadura (tela, cuero, placa). El primer set de placa (Warrior) tiene 4.053 triángulos y textura de 2K, a revisar al medir rendimiento |
+| Pieza de silueta de clase | < 1.500 | 256 px | Accesorio rígido, uno por clase |
 | Arma o accesorio | < 1.500 | 256 px | — |
 | Mob normal | < 3.000 (referencia actual) | 1 de 512 px | — |
 | Élite | < 5.000 | 1 de 512 px | — |
@@ -162,7 +163,7 @@ Validan la guía **juntos**, como un mismo juego. Sus conceptos 2D aprobados, qu
 
 ### 1. Warrior con armadura
 
-- **Objetivo:** fijar cómo se ve un personaje de jugador: avatar R15 con armadura modular y la silueta de su clase.
+- **Objetivo:** fijar cómo se ve un personaje de jugador: el primer set de placa (cuerpo completo R15) y la silueta de su clase.
 - **Obligatorios:** avatar R15 de proporciones estándar; **hombreras grandes** (cada una al menos 1,3 veces el ancho del hombro, sobresaliendo por los lados); peto; **espada ancha** de unos 4 studs de largo y hoja de 0,6 studs de ancho o más; cinturón y botas.
 - **Paleta:** metal acero en tonos medios `#8C96A5`, brillos `#E1EBFF`, acento de brasa `#FF8C3C`, cuero `#644630`.
 - **Silueta:** forma de V invertida por las hombreras; la espada se distingue del cuerpo de frente y de perfil.

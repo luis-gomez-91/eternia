@@ -68,7 +68,7 @@ Los colores están en `Data/Classes` (campo `Color`) y de ahí los toman los efe
 
 ## Personajes (jugadores)
 
-Avatares R15 de Roblox con armaduras como accesorios modulares, compatibles con las animaciones del rig. Cada clase se reconoce por una pieza grande que **se conserva aunque cambie el equipo o el cosmético**:
+Personajes R15 compatibles con las animaciones del rig, en dos modos que elige el jugador ([PLAN.md](PLAN.md#apariencias-transmog)): **Mi avatar** (su skin de Roblox) o un **set** de apariencia (cuerpo completo con armadura, en tela, cuero o placa según la clase). Las piezas de equipo dan stats y no cambian el aspecto. En los dos modos, cada clase se reconoce por una pieza grande y su arma, que **se conservan aunque cambie el equipo o el cosmético**:
 
 | Clase | Pieza de silueta | Arma |
 |---|---|---|
@@ -78,6 +78,9 @@ Avatares R15 de Roblox con armaduras como accesorios modulares, compatibles con 
 | Mage | Sombrero puntiagudo | Bastón con orbe |
 | Sacerdote | Túnica larga y aro de luz | Libro sagrado |
 | Brujo | Capucha con cuernos | Varita y grimorio |
+
+- **Tipo de armadura de los sets:** placa para Warrior y Paladín (acero, placas grandes), cuero para Ranger (marrones, capas ligeras) y tela para Mage, Sacerdote y Brujo (túnicas, telas largas). El color de la clase va en la pieza de silueta y el arma, no en el set, para que un mismo set sirva a todas las clases de su tipo.
+- **Sobre el avatar del jugador**, la pieza de silueta tiene que leerse con cualquier cuerpo: de bloques, alto o de la comunidad.
 
 ## Enemigos
 
