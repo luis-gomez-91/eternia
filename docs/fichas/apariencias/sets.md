@@ -1,0 +1,56 @@
+# Sets de apariencia
+
+**Estado:** Borrador · **Fase:** 1 (concepto 2D) y 4 (vestidor) · **Reglas:** [PLAN.md](../../PLAN.md#apariencias-transmog), [GUIA-VISUAL.md](../../GUIA-VISUAL.md#personajes-jugadores)
+
+Cada set es un cuerpo completo que el jugador elige en el vestidor en vez de "Mi avatar". Existe en **3 tipos de armadura**: placa (Warrior, Paladín), cuero (Ranger) y tela (Mage, Sacerdote, Brujo). No da stats.
+
+## Reglas para todos los sets
+
+- **Una identidad por set:** un motivo de silueta y una paleta que se reconocen en los 3 tipos. Si se tapan los colores, se distingue de qué set es por la forma; si se tapa la forma, por la paleta.
+- **Los 3 tipos se distinguen entre sí:** placa es ancha y rígida (placas grandes, casco permitido); cuero es ajustado y por capas (correas, piezas cosidas, capa corta); tela es larga y suelta (túnica hasta los tobillos, mangas anchas).
+- **Dejar lugar a la pieza de silueta de la clase**, que va encima ([guía](../../GUIA-VISUAL.md#personajes-jugadores)):
+  - **Placa:** hombros planos o chicos, porque las hombreras grandes son del Warrior. El casco está permitido, ya que ni el Warrior ni el Paladín llevan su pieza en la cabeza.
+  - **Cuero y tela:** cabeza descubierta, con cara simple y pelo corto o rapado, sin capucha ni sombrero. Encima van la capucha del Ranger, el sombrero del Mage, el aro del Sacerdote y la capucha con cuernos del Brujo.
+  - **Todos:** espalda sin capa larga (el carcaj del Ranger va ahí) y manos libres, sin armas ni escudo.
+- **Colores reservados fuera de la paleta principal** ([guía](../../GUIA-VISUAL.md#código-de-color-de-combate-reservado)): rojo de peligro, verde menta, azul cielo, dorado crítico `#FFD23C`, naranja de la definitiva `#FF7828` y verde ácido. Cuando un tema los pide (oro del faraón, brasa del dragón, veneno del pantano), se usa una versión más oscura o apagada.
+- **Estilo:** low-poly estilizado como el Warrior y el Goblin aprobados, con caras planas y bordes biselados, sin grabados finos ni realismo.
+- **Variantes** (se ven cuando el set esté en 3D):
+  - **Difícil:** la misma malla con otra paleta, retexturada.
+  - **Sellos:** la misma malla con brillo de temporada, Neon solo en runas o gemas.
+
+## Catálogo
+
+| Set | De dónde sale | Tema | Motivo de silueta | Paleta |
+|---|---|---|---|---|
+| Guardián de Raíz Negra | Mazmorra 1: Guarida de Raíz Negra (Bosque Sombrío, 7 a 10) | Cazadores que vencieron a la raíz negra y al Rey Goblin Krag | Raíces y cortezas que trepan por el cuerpo, ramas cortas en los hombros | Corteza oscura `#3B2A20`, verde musgo `#4E6B3A`, morado apagado `#5A3F6B`, hueso `#D8CDB0` |
+| Custodio de Ankhamon | Mazmorra 2: Tumba del Faraón Olvidado (Arenas Rojas, 17 a 20) | Guardia real del Faraón Ankhamon | Cuello ancho en abanico (collar egipcio), vendas cruzadas, faldón en punta | Arena `#C9A46A`, oro viejo `#B08A2E`, turquesa de oasis `#2E9C93`, vendas crema `#E8DCC0` |
+| Centinela de Escarcha | Mazmorra 3: Fortaleza de Escarcha (Picos Helados, 27 a 30) | Guardias de la Reina de Escarcha | Pelaje grueso en cuello y botas, cristales de hielo en punta | Blanco nieve `#E9EEF2`, azul glaciar `#4A78A8`, gris piedra `#6E7680`, verde aurora apagado `#5FA88A` |
+| Penitente de la Catedral | Mazmorra 4: Catedral Hundida (Pantano Maldito, 37 a 40) | Restos del clero que cayó con el Lich | Arcos góticos en hombros y faldón, vitrales rotos, cadenas cortas | Piedra mojada `#4A5150`, verde pantano apagado `#3E5A43`, granate de luna `#7A2B3A`, plata vieja `#9AA0A6` |
+| Escama de Ignaroth | Mazmorra 5: Guarida del Dragón (Volcán Infernal, 47 a 50) | Hechos con escamas del dragón Ignaroth | Escamas superpuestas, cuernos cortos hacia atrás, aletas en codos | Obsidiana `#1E1A1C`, rojo dragón oscuro `#7A1E1A`, brasa apagada `#C4581E`, ceniza `#8C8580` |
+| Abanderado | PvP: Honor (Captura del Estandarte y Arena) | Campeones del Estandarte en la Arena de la Ciudadela | Estandarte de tela al frente (tabardo largo), hombros escalonados, insignia en el pecho | Hierro negro `#2B2D31`, plata `#B9BEC5`, azul real `#2E4A9E`, blanco de la Ciudadela `#F2EEE4` |
+| Heraldo de Eternia | Temporada 1: pase | Guardianes de los Cristales de Eternia que aparecen con la primera temporada | Cristales facetados que salen de hombros y espalda, líneas de runas | Azul noche `#1F2A44`, plata `#C8CDD4`, cristal turquesa `#3FB8B0` (Neon solo en los cristales) |
+| Viajero del Mar | Paquete de bienvenida | El barco del tutorial: el viaje de llegada a la Ciudadela | Ropa de navegante: chaqueta cruzada, fajín anudado, botas altas con vuelta | Azul marino `#26385A`, crema de vela `#EDE3CC`, latón `#A8843E`, soga `#9C7A50` |
+
+## Cómo se ve cada set en los 3 tipos
+
+| Set | Placa | Cuero | Tela |
+|---|---|---|---|
+| Guardián de Raíz Negra | Placas de madera petrificada unidas con raíces, casco con corona de ramas cortas | Jubón de corteza y cuero con raíces enroscadas en brazos y piernas | Túnica musgo con bordes de raíz y hojas secas, cinturón de corteza |
+| Custodio de Ankhamon | Coraza de oro viejo con collar en abanico, casco con tocado de faraón | Cuero arena con vendas cruzadas, collar en abanico chico, brazaletes de oro | Túnica de lino crema con faldón en punta, collar en abanico y fajín turquesa |
+| Centinela de Escarcha | Placas azul glaciar con bordes de pelaje, casco con cristales de hielo | Cuero blanco forrado de pelaje, cristales chicos en hombros | Túnica larga de lana blanca y azul, cuello de pelaje, cristales colgando del cinturón |
+| Penitente de la Catedral | Placas de piedra con arcos góticos y vitral roto en el pecho, casco de capilla | Cuero oscuro con cadenas cortas y placas de piedra en hombros y rodillas | Hábito largo granate y gris con estola, arcos bordados y vitral en el pecho |
+| Escama de Ignaroth | Placas de escama de obsidiana, casco con cuernos hacia atrás, aletas en codos | Cuero de dragón con escamas en hombros y antebrazos, cola corta de escamas en la cintura | Túnica negra con escamas rojas en hombros y bajo, bordes de brasa |
+| Abanderado | Placas de hierro negro y plata con tabardo-estandarte azul hasta las rodillas, casco con cresta | Cuero negro con tabardo-estandarte corto y hombros escalonados de plata | Túnica azul real con estandarte bordado al frente, cuello alto de plata |
+| Heraldo de Eternia | Placas plata y azul noche con cristales turquesa en hombros y espalda, casco con visera de cristal | Cuero azul noche con placas de plata y un cristal en cada hombro | Túnica azul noche con runas plateadas y cristales flotando sobre los hombros |
+| Viajero del Mar | Media armadura de latón sobre chaqueta marina, casco abierto de capitán | Chaqueta de cuero cruzada, fajín y botas altas con vuelta | Abrigo largo de navegante, camisa crema y fajín anudado |
+
+## Concepto 2D
+
+- Una imagen por set con los 3 tipos de frente, en pose neutra, sobre gris claro y con el mismo encuadre. Generadas con Gemini (`assets/concepts/sets/prompts.json`).
+- Los nombres (set, de dónde sale, tipo y clases que lo usan) se ponen después con `assets/concepts/sets/label_sets.py`, no los dibuja la IA; `--sheet` arma la lámina.
+- Al final, una lámina con los 8 sets en miniatura para comprobar que la colección es coherente y que ningún set se parece a otro.
+
+## Pendiente
+
+- [ ] Concepto 2D de los 8 sets, aprobado por el dueño. Primera prueba (28 nov 2026): Raíz Negra y Abanderado, 2 candidatos cada uno, esperando revisión
+- [ ] El Warrior de Meshy ya en el juego trae las hombreras grandes pegadas al cuerpo. Cuando exista la pieza de silueta aparte, pasa a ser "set de placa de prueba" y los sets nuevos van con hombros chicos.

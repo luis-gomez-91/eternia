@@ -1,0 +1,22 @@
+{
+  "_comment": "Conceptos 2D de los sets de apariencia (docs/fichas/apariencias/sets.md): una imagen por set con los 3 tipos de armadura de frente. Los nombres se ponen después con label_sets.py. Se generan con: python3 -I assets/icons/generate_icons.py RootGuardian Standardbearer --prompts assets/concepts/sets/prompts.json --count 2. Los nombres se ponen con: python3 -I assets/concepts/sets/label_sets.py RootGuardian/gemini-3.1-flash-image_1.jpg ...",
+  "style": "Character outfit concept sheet for a stylized low-poly 3D fantasy action RPG, same art style as a faceted flat-shaded game model with slightly beveled edges, flat colors, clean silhouettes, soft even light, plain light grey background. Exactly three full-body characters standing side by side in the same neutral front-facing pose, arms slightly away from the body, empty hands, no weapons, no shields, no capes on the back. Same simple game-avatar body proportions for all three. LEFT: heavy PLATE armor version (broad rigid plates, flat small shoulder plates, a helmet). MIDDLE: LEATHER armor version (fitted layered leather, straps, bare head with short hair and a simple face, no hood). RIGHT: CLOTH robe version (long loose robe to the ankles, wide sleeves, bare head with short hair and a simple face, no hat, no hood). The three outfits clearly belong to the same set: same motif and palette, but each reads as a different armor type. No black outlines, no realism, no fine engravings, no text, no labels, no watermark.",
+  "abilities": {
+    "RootGuardian": {
+      "aspect": "16:9",
+      "prompt": "Set theme: Black Root Guardian, hunters who defeated a corrupted black root and a goblin king in a dark forest. Motif: dark roots and bark climbing over the body, short branch stubs on the shoulders. Palette: dark bark brown, muted moss green, muted purple accents, bone white details. Plate: petrified wood plates bound with roots, helmet with a crown of short branches. Leather: bark-and-leather jerkin with roots coiling around arms and legs. Cloth: moss green robe with root-patterned hems, dry leaves and a bark belt.",
+      "label": {
+        "name": "Guardián de Raíz Negra",
+        "source": "Mazmorra 1 · Guarida de Raíz Negra (Bosque Sombrío, nivel 7 a 10)"
+      }
+    },
+    "Standardbearer": {
+      "aspect": "16:9",
+      "prompt": "Set theme: Standardbearer, champions of the banner battles in the arena of a white and gold citadel. Motif: a long banner-like tabard hanging down the front, stepped layered shoulders, an emblem on the chest. Palette: blackened iron, silver, royal blue cloth, citadel off-white. Plate: blackened iron and silver plates with a royal blue banner tabard to the knees, crested helmet. Leather: black leather with a short banner tabard and stepped silver shoulder pieces. Cloth: royal blue robe with an embroidered banner panel on the front and a high silver collar.",
+      "label": {
+        "name": "Abanderado",
+        "source": "PvP · Honor (Captura del Estandarte y Arena)"
+      }
+    }
+  }
+}

@@ -10,7 +10,7 @@ Cada documento tiene un solo papel, para que no se contradigan:
 - `ESTADO.md`: lo hecho y lo pendiente. Es la fuente del avance: fase actual, tabla de fases, tareas de la fase con casillas, decisiones pendientes y registro por fecha.
 - `AUDIO.md`: catálogo de sonidos y su estado (`Por generar` → `Generado` → `Subido` → `En juego`).
 - `GUIA-VISUAL.md` y `GUIA-VISUAL-TECNICA.md`: reglas de arte y medidas para Roblox.
-- `fichas/`: una ficha por zona, mazmorra, jefe, NPC o mob, con su sección de sonidos.
+- `fichas/`: una ficha por zona, mazmorra, jefe, NPC o mob, con su sección de sonidos, y el catálogo de sets de apariencia (`fichas/apariencias/sets.md`).
 
 Al terminar un cambio (la skill `cerrar-cambio` lleva la revisión completa, documento por documento):
 

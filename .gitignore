@@ -32,3 +32,4 @@ assets/icons/candidates/
 .DS_Store
 __pycache__/
 assets/concepts/candidates/
+assets/concepts/sets/candidates/
