@@ -54,7 +54,17 @@
       ]
     },
     "enJuego": "ServerStorage.ClassBodies.Warrior (cuerpo R15, Body en Data/Classes) y ServerStorage.Gear.WarriorSword (Model en Data/Feedback.Weapons)",
-    "creditosMeshy": 40
+    "creditosMeshy": 40,
+    "hombrera": {
+      "concepto": "warrior/pauldron-concept.png (meshy text-to-image nano-banana-2, tarea 01a222a7-80d5-7182-8108-3228a74d30b4)",
+      "archivo": "warrior/pauldron-v2.glb",
+      "archivoPlano": "warrior/pauldron-v2-flat.glb (flat_shade.py, textura reducida a 256 px)",
+      "meshyTaskId": "01a222a9-6468-71f9-8d6a-f9b2e1964e32",
+      "modelo": "meshy-t2 smart-topology 700, textura meshy-n1, 778 triangulos",
+      "assetId": 98148797810311,
+      "enJuego": "ServerStorage.Gear.WarriorPauldron (MeshPart), las dos hombreras por Data/Feedback.Silhouettes; la derecha es la misma malla girada",
+      "creditosMeshy": 21
+    }
   },
   "claro": {
     "ficha": "docs/GUIA-VISUAL-TECNICA.md (3. Rincón del Claro del Molino)",

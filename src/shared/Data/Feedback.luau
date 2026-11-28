@@ -1013,6 +1013,36 @@ do
 	Weapons.Ranger = bow
 end
 
+-- Pieza de silueta de cada clase (GUIA-VISUAL.md, "Personajes"): mallas rígidas
+-- de ServerStorage.Gear pegadas a una parte del cuerpo, encima de "Mi avatar" o
+-- del set. Se adaptan al cuerpo: `Width` es el ancho de la pieza (el eje largo de
+-- la malla) en veces el ancho del UpperTorso (los brazos de un set ya traen su
+-- hombro y engañan), y `Offset` va en fracciones del tamaño de la parte, así
+-- calzan en avatares de bloques, altos o de la comunidad.
+export type SilhouettePart = {
+	Part: string,
+	Model: string,
+	Width: number,
+	Offset: Vector3,
+	Rotation: CFrame,
+}
+
+-- Hombrera de Meshy (assets/models/warrior/pauldron-v2-flat.glb): la punta
+-- (+Z de la malla) mira hacia afuera y sube 35° para formar la V invertida.
+local function pauldron(side: number): SilhouettePart
+	return {
+		Part = if side < 0 then "LeftUpperArm" else "RightUpperArm",
+		Model = "WarriorPauldron",
+		Width = 0.85,
+		Offset = Vector3.new(side * 0.3, 0.5, 0),
+		Rotation = CFrame.Angles(0, 0, side * math.rad(35)) * CFrame.Angles(0, side * math.rad(90), 0),
+	}
+end
+
+local Silhouettes: { [string]: { SilhouettePart } } = {
+	Warrior = { pauldron(-1), pauldron(1) },
+}
+
 for _, cue in Cues do
 	if cue.Effects then
 		for _, effect in cue.Effects do
@@ -1032,4 +1062,5 @@ return table.freeze({
 	Shakes = table.freeze(Shakes),
 	SoundGroups = table.freeze(SOUND_GROUPS),
 	Weapons = table.freeze(Weapons),
+	Silhouettes = table.freeze(Silhouettes),
 })

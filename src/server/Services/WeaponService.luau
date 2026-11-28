@@ -1,7 +1,8 @@
 --!strict
--- Arma según la clase (Data/Feedback.Weapons): mallas de ServerStorage.Gear o
--- piezas simples provisorias, pegadas a las manos para que cada clase se reconozca
--- y sus golpes se entiendan. Se crea en el servidor para que todos la vean.
+-- Arma y pieza de silueta según la clase (Data/Feedback.Weapons y .Silhouettes):
+-- mallas de ServerStorage.Gear o piezas simples provisorias, pegadas al cuerpo
+-- para que cada clase se reconozca y sus golpes se entiendan. Se crean en el
+-- servidor para que todos las vean.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,6 +14,7 @@ local Feedback = require(ReplicatedStorage.Shared.Data.Feedback)
 local ClassBody = require(script.Parent.Parent.Appearance.ClassBody)
 
 local WEAPON_NAME = "ProvisionalWeapon"
+local SILHOUETTE_NAME = "ClassSilhouette"
 -- La empuñadura queda un poco por delante del centro de la mano (-Z es al frente).
 local GRIP_OFFSET = CFrame.new(0, -0.15, -0.3)
 
@@ -53,6 +55,47 @@ local function newPiece(def: Feedback.WeaponPart, index: number): BasePart?
 	return part
 end
 
+local function equipSilhouette(character: Model, classId: unknown)
+	local existing = character:FindFirstChild(SILHOUETTE_NAME)
+	if existing then
+		existing:Destroy()
+	end
+	local defs = if typeof(classId) == "string" then Feedback.Silhouettes[classId] else nil
+	local folder = ServerStorage:FindFirstChild("Gear")
+	if not defs or not folder then
+		return
+	end
+	local model = Instance.new("Model")
+	model.Name = SILHOUETTE_NAME
+	for index, def in defs do
+		local bodyPart = character:WaitForChild(def.Part, 10)
+		local torso = character:FindFirstChild("UpperTorso")
+		local template = folder:FindFirstChild(def.Model)
+		if not (bodyPart and bodyPart:IsA("BasePart") and torso and torso:IsA("BasePart")) then
+			continue
+		end
+		if not (template and template:IsA("BasePart")) then
+			warn(`[WeaponService] Falta ServerStorage.Gear.{def.Model}`)
+			continue
+		end
+		local piece = template:Clone()
+		piece.Name = `Piece{index}`
+		piece.Size = template.Size * (def.Width * torso.Size.X / template.Size.Z)
+		piece.Anchored = false
+		piece.CanCollide = false
+		piece.CanQuery = false
+		piece.CanTouch = false
+		piece.Massless = true
+		local joint = Instance.new("Weld")
+		joint.Part0 = bodyPart
+		joint.Part1 = piece
+		joint.C0 = CFrame.new(def.Offset * bodyPart.Size) * def.Rotation
+		joint.Parent = piece
+		piece.Parent = model
+	end
+	model.Parent = character
+end
+
 local function equip(player: Player, character: Model)
 	local classId = player:GetAttribute("Class")
 	-- Primero el cuerpo de la clase: cambia las manos donde va el arma.
@@ -67,6 +110,7 @@ local function equip(player: Player, character: Model)
 		player:LoadCharacter() -- vuelve a entrar por CharacterAdded con el cuerpo nuevo
 		return
 	end
+	equipSilhouette(character, classId)
 	local parts = if typeof(classId) == "string" then Feedback.Weapons[classId] else nil
 	local existing = character:FindFirstChild(WEAPON_NAME)
 	if existing then
