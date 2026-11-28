@@ -1,0 +1,25 @@
+{
+  "goblin": {
+    "ficha": "docs/fichas/mobs (Goblin Saqueador)",
+    "concepto": "assets/concepts/goblin.jpg (vista de frente recortada en front.png)",
+    "malla": {
+      "archivo": "goblin-v1.glb",
+      "meshyTaskId": "01a22048-96cc-714e-80f6-fa3ec92f3812",
+      "modelo": "meshy-t2.5 smart-topology, 3000 objetivo (3119 reales), textura meshy-n1 2K, pose T",
+      "assetId": 89924637498717
+    },
+    "rigMeshy": {
+      "archivo": "goblin-rigged.glb",
+      "meshyTaskId": "01a2204a-3e9c-7103-9ed2-6b2f18b1efcc",
+      "nota": "Respaldo: el juego usa el rig R15 de auto setup de Studio"
+    },
+    "garrote": {
+      "archivo": "club.glb",
+      "meshyTaskId": "01a2204a-772f-745e-b912-07ecfe426e04",
+      "modelo": "meshy-t2.5 text-to-3d, 602 triangulos, sin textura (Wood #6E4B28 en Roblox)",
+      "assetId": 74074902065222
+    },
+    "enJuego": "ServerStorage.MobModels.Goblin (place, no Rojo): R15 de auto setup + garrote soldado a RightHand",
+    "creditosMeshy": 25
+  }
+}

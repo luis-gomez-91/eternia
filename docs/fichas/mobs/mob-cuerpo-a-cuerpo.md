@@ -1,13 +1,13 @@
 # Mob: Goblin Saqueador (cuerpo a cuerpo)
 
 **Estado:** En caja gris · **Fase:** 0 · **Zona o mazmorra:** Subárea de prueba (luego Bosque Sombrío, Claro del Molino)
-**Concepto visual:** pendiente · **Caja gris:** campamento de goblins de la subárea de prueba (`ArenaService`); datos en `Data/Mobs` (`GoblinRaider`)
+**Concepto visual:** [assets/concepts/goblin.jpg](../../../assets/concepts/goblin.jpg) aprobado; modelo 3D en prueba (`ServerStorage.MobModels.Goblin`, ver `assets/models/generated.json`) · **Caja gris:** campamento de goblins de la subárea de prueba (`ArenaService`); datos en `Data/Mobs` (`GoblinRaider`)
 
 ## Idea
 Se acerca y golpea. Enseña a esquivar y a pegar entre sus ataques. Es el mob más común: aparece en grupos de 3.
 
 ## Aspecto
-Goblin bajo y verde, orejas largas, ojos ámbar y un garrote de madera. Provisorio: bloques simples (`server/Mobs/Bodies`, `Goblin`).
+Goblin bajo y verde, orejas largas, ojos ámbar y un garrote de madera. Modelo 3D de Meshy con rig R15 y garrote en la mano derecha, a la espera de aprobación; si falta en el place, se usa el de bloques simples (`server/Mobs/Bodies`, `Goblin`). En el Garrotazo levanta el garrote sobre la cabeza durante el aviso (pose `GoblinClub`).
 
 ## Comportamiento
 - **Patrulla:** camina despacio (6) a puntos al azar hasta 8 studs de su sitio.

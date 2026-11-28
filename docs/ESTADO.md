@@ -93,6 +93,9 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 
 ### Pasan de la Fase 0
 - [ ] 3 conceptos de prueba en 3D (Warrior, Goblin Saqueador, rincón del Claro del Molino) aprobados con la checklist del anexo; son la base para aprobar la guía visual
+  - [ ] Goblin Saqueador: hecho con Meshy y en juego (`ServerStorage.MobModels.Goblin`), falta la aprobación del dueño. Quedan fuera del anexo: 3.721 triángulos con el garrote (tope 3.000), textura de 2K (tope 512 px) y ojos pintados en la textura en vez de Neon
+  - [ ] Warrior con armadura
+  - [ ] Rincón del Claro del Molino
 - [ ] Teclas reasignables en el menú de opciones
 
 ### Del plan
@@ -114,7 +117,8 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 
 ## Decisiones pendientes
 
-- [ ] Modelado 3D y animación con IA en vez de encargos en Talent Hub (lo prefiere el dueño): falta elegir la herramienta (recomendada: Meshy o Tripo desde los conceptos 2D, limpieza en Blender e importación con Open Cloud) y su presupuesto
+- [ ] Modelado 3D y animación con IA en vez de encargos en Talent Hub (lo prefiere el dueño): a prueba Meshy (malla desde el concepto 2D) + auto setup R15 de Studio (rig) + animaciones R15 de Roblox y poses en código. Plan de 1.100 créditos al mes; el Goblin costó 25. Se decide al aprobar el Goblin
+- [ ] Ojos de los modelos 3D: pintados y brillantes en la textura (como sale de Meshy) o piezas Neon aparte (lo que pide el anexo). Las piezas Neon quedaban tapadas por la malla animada
 
 ### Tomadas (27 nov 2026)
 
@@ -176,3 +180,4 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 | 27 nov 2026 | HUD más limpio, a pedido del dueño (intuitivo, poco invasivo, sin tanto texto): vida de 12 px pegada a la barra de recurso de 6 px, sin "Energía 71" ni "100 / 100" (el número sale al pasar el mouse o con el dedo apretado); rastro de daño crema que baja después de 0,4 s; bordes de la pantalla en rojo claro que laten con 30% de vida o menos (`LowHealthController`); espacios 4 a 6 ocultos hasta desbloquearse y barras al ancho de la fila; cargas del esquivar como dos puntos celestes a la izquierda de las barras (en móvil, puntos blancos en el botón, sin número); definitiva con el ícono que se enciende de abajo hacia arriba y aro que late al llenarse, sin %; barras finas de enemigos solo en combate o heridos. Probado en Studio y en el simulador de iPhone 17 Pro; en móvil los bordes rojos quedaban recortados por la muesca y se corrigió |
 | 27 nov 2026 | Barra de recurso más fina que la de vida (12 y 6 px). Esperas: segundos enteros y, en los últimos 3 s, un decimal ("2.4"), sin número si solo corre la espera global; el texto queda en 20 px en PC y 22 px en móvil. Cargas del esquivar que se recuperan en otro color: gris acero en PC y azul oscuro en el botón de móvil. Probado en Studio y en el simulador de iPhone 17 Pro |
 | 27 nov 2026 | Se quitan las pruebas con jugadores reales hasta la beta temprana: el criterio de la Fase 1 pasa a 1 hora en Studio con varios clientes y bots que simulan 30 jugadores, y antes de producción se prueba con varios clientes en Studio en vez de con 10 jugadores |
+| 27 nov 2026 | Goblin Saqueador en 3D con Meshy desde la vista de frente del concepto aprobado (`meshy-t2.5`, 3.119 triángulos, textura 2K, pose T): respeta la ficha (orejas largas, oliva, ojos ámbar, bolsa de botín). Garrote aparte por texto (602 triángulos, Wood `#6E4B28`) soldado a la mano. Subidos con Open Cloud a `assets/models/` (registro en `assets/models/generated.json`) y pasados a R15 con el auto setup de Studio, así usa las animaciones R15 de Roblox y el sistema de poses; el rig de Meshy queda de respaldo. Los cuerpos de mobs pueden salir de un modelo en `ServerStorage.MobModels` (campo `Model` en `Bodies`, con caja gris si falta), con quieto y caminar en el servidor, y los ataques de mobs pueden tener pose (`Pose` en `Data/Mobs`, ajustada al aviso con `Strike`): el Goblin levanta el garrote durante el aviso. La silueta en negro se distingue del jugador. No funcionó: ojos Neon aparte (quedaban tapados). 25 créditos de Meshy |
