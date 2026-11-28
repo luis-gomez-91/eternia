@@ -95,7 +95,7 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 - [ ] 3 conceptos de prueba en 3D (Warrior, Goblin Saqueador, rincón del Claro del Molino) aprobados con la checklist del anexo; son la base para aprobar la guía visual
   - [x] Goblin Saqueador: hecho con Meshy y en juego (`ServerStorage.MobModels.Goblin`), aprobado por el dueño. Se aceptan para la prueba 3.721 triángulos con el garrote (tope 3.000), textura de 2K (tope 512 px) y ojos pintados en la textura en vez de Neon; se revisan al medir rendimiento
   - [ ] Warrior con armadura: cuerpo completo de Meshy en juego como primer set de placa (`ServerStorage.ClassBodies.Warrior`, hoy puesto a todo Warrior hasta que exista el vestidor) y espada ancha (`ServerStorage.Gear.WarriorSword`); falta revisar de cerca que las hombreras no atraviesen la cabeza en el Grito y la Definitiva, y la silueta en negro
-  - [ ] Rincón del Claro del Molino
+  - [ ] Rincón del Claro del Molino: armado en el place (`Workspace.ClaroConcepto`, en x = 400) con 10 objetos de Meshy (molino, 3 árboles, roca, piedra con cristal, tienda, caja, barril, fogata), terreno de pasto con camino y luz de bosque; falta la aprobación del dueño. Los árboles tienen unos 860 triángulos (la ficha pide menos de 800) y los morados quedan más saturados que los personajes
 - [ ] Teclas reasignables en el menú de opciones
 
 ### Del plan
@@ -198,3 +198,4 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 | 28 nov 2026 | Con la clave de Gemini sin cupo, los conceptos de sets pasan al generador de imágenes de Meshy (nano-banana-2, 6 créditos por imagen). Raíz Negra y Abanderado rehechos: frente simétrico, pose A y sin sombra en el suelo (12 créditos) |
 | 28 nov 2026 | Conceptos 2D de los 8 sets generados con Meshy (una imagen por set) y lámina con todos (`label_sets.py --sheet`). Escarcha, Ignaroth y Heraldo rehechos por no cumplir las reglas; las instrucciones ahora piden botas. 66 créditos de Meshy en imágenes; quedan unos 969. Falta la revisión del dueño |
 | 28 nov 2026 | El dueño aprobó los conceptos 2D de los 8 sets; guardados en `assets/concepts/sets/` con la lámina `coleccion.png` |
+| 28 nov 2026 | Rincón del Claro del Molino en 3D: los 10 objetos salieron de una sola imagen de Meshy recortada por objeto y pasada a 3D (156 créditos; quedan 813), subidos como Model y puestos en `ServerStorage.ClaroProps`. Terreno con pasto, camino de tierra y loma del molino, y luz de bosque (bruma morada, rayos de sol). El camino no se veía porque quedaba bajo la superficie del pasto; arreglado. Toma conjunta con el Warrior, el Goblin y una zona roja de prueba en `assets/models/claro/toma-conjunta-3d.jpg` |

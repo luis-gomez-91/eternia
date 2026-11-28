@@ -55,5 +55,75 @@
     },
     "enJuego": "ServerStorage.ClassBodies.Warrior (cuerpo R15, Body en Data/Classes) y ServerStorage.Gear.WarriorSword (Model en Data/Feedback.Weapons)",
     "creditosMeshy": 40
+  },
+  "claro": {
+    "ficha": "docs/GUIA-VISUAL-TECNICA.md (3. Rincón del Claro del Molino)",
+    "concepto": "assets/concepts/claro-del-molino.jpg; los 10 objetos salen de una sola imagen de Meshy (props-sheet.png, nano-banana-2, tarea 01a22286-ae0d-74db-8963-c2edab041e3a) recortada en una imagen por objeto",
+    "piezas": {
+      "windmill": {
+        "archivo": "claro/windmill.glb",
+        "meshyTaskId": "01a22287-14e2-77fa-95fd-a4d1bf422194",
+        "triangulos": 1834,
+        "assetId": 127492703254708
+      },
+      "pine": {
+        "archivo": "claro/pine.glb",
+        "meshyTaskId": "01a22287-198f-7358-b6b2-94737b2a569c",
+        "triangulos": 862,
+        "assetId": 137546645631289
+      },
+      "tree-round": {
+        "archivo": "claro/tree-round.glb",
+        "meshyTaskId": "01a22287-1ec0-75e7-b781-693d606d7560",
+        "triangulos": 882,
+        "assetId": 133197789695956
+      },
+      "tree-purple": {
+        "archivo": "claro/tree-purple.glb",
+        "meshyTaskId": "01a22287-2464-70a6-92f5-d6462dd47c62",
+        "triangulos": 856,
+        "assetId": 114075159798518
+      },
+      "boulder": {
+        "archivo": "claro/boulder.glb",
+        "meshyTaskId": "01a22287-29e2-73ff-980a-01c4c8836b34",
+        "triangulos": 428,
+        "assetId": 118740527113916
+      },
+      "waystone": {
+        "archivo": "claro/waystone.glb",
+        "meshyTaskId": "01a22287-2f88-7708-a8ed-8186ad8b49f4",
+        "triangulos": 629,
+        "assetId": 89263035064052
+      },
+      "tent": {
+        "archivo": "claro/tent.glb",
+        "meshyTaskId": "01a22287-3507-769f-a347-d78f20d25aaa",
+        "triangulos": 481,
+        "assetId": 111520024785992
+      },
+      "crate": {
+        "archivo": "claro/crate.glb",
+        "meshyTaskId": "01a22287-3d75-705a-b8b3-b6b679529734",
+        "triangulos": 204,
+        "assetId": 122998726524004
+      },
+      "barrel": {
+        "archivo": "claro/barrel.glb",
+        "meshyTaskId": "01a22287-4095-7752-96e2-16ae973dfbf7",
+        "triangulos": 366,
+        "assetId": 90255263996357
+      },
+      "campfire": {
+        "archivo": "claro/campfire.glb",
+        "meshyTaskId": "01a22287-44d6-76a2-8a5c-dba4f58e3814",
+        "triangulos": 614,
+        "assetId": 126957169797601
+      }
+    },
+    "modelo": "meshy-t2 smart-topology, textura meshy-n1 2K",
+    "enJuego": "ServerStorage.ClaroProps (plantillas) y Workspace.ClaroConcepto en x = 400 con terreno propio (pasto, camino de Ground, loma del molino); place, no Rojo",
+    "creditosMeshy": 156,
+    "estado": "Esperando aprobación del dueño (28 nov 2026)"
   }
 }
