@@ -54,5 +54,5 @@ Cada set es un cuerpo completo que el jugador elige en el vestidor en vez de "Mi
 
 ## Pendiente
 
-- [ ] Concepto 2D de los 8 sets, aprobado por el dueño. Prueba (28 nov 2026): Raíz Negra y Abanderado rehechos con la regla de poco detalle y las instrucciones para Meshy, esperando revisión
+- [ ] Concepto 2D de los 8 sets, aprobado por el dueño. Generados los 8 y la lámina (28 nov 2026), esperando revisión. Escarcha, Ignaroth y Heraldo se rehicieron (celeste parecido al azul de defensa, cristales que sobresalían, figuras descalzas). A mirar: Abanderado, Heraldo y Viajero comparten el azul oscuro; los cristales de la placa del Heraldo siguen grandes
 - [ ] El Warrior de Meshy ya en el juego trae las hombreras grandes pegadas al cuerpo. Cuando exista la pieza de silueta aparte, pasa a ser "set de placa de prueba" y los sets nuevos van con hombros chicos.
