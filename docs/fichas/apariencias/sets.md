@@ -1,6 +1,6 @@
 # Sets de apariencia
 
-**Estado:** Borrador · **Fase:** 1 (concepto 2D) y 4 (vestidor) · **Reglas:** [PLAN.md](../../PLAN.md#apariencias-transmog), [GUIA-VISUAL.md](../../GUIA-VISUAL.md#personajes-jugadores)
+**Estado:** Aprobada (concepto 2D, 28 nov 2026) · **Fase:** 1 (concepto 2D) y 4 (vestidor) · **Reglas:** [PLAN.md](../../PLAN.md#apariencias-transmog), [GUIA-VISUAL.md](../../GUIA-VISUAL.md#personajes-jugadores)
 
 Cada set es un cuerpo completo que el jugador elige en el vestidor en vez de "Mi avatar". Existe en **3 tipos de armadura**: placa (Warrior, Paladín), cuero (Ranger) y tela (Mage, Sacerdote, Brujo). No da stats.
 
@@ -54,5 +54,6 @@ Cada set es un cuerpo completo que el jugador elige en el vestidor en vez de "Mi
 
 ## Pendiente
 
-- [ ] Concepto 2D de los 8 sets, aprobado por el dueño. Generados los 8 y la lámina (28 nov 2026), esperando revisión. Escarcha, Ignaroth y Heraldo se rehicieron (celeste parecido al azul de defensa, cristales que sobresalían, figuras descalzas). A mirar: Abanderado, Heraldo y Viajero comparten el azul oscuro; los cristales de la placa del Heraldo siguen grandes
+- [x] Concepto 2D de los 8 sets, aprobado por el dueño el 28 nov 2026: imágenes en `assets/concepts/sets/<Id>.png` y la lámina en `assets/concepts/sets/coleccion.png`. Quedan para el 3D: los cristales de la placa del Heraldo (probar que no atraviesen la cabeza) y el azul oscuro que comparten Abanderado, Heraldo y Viajero
+- [ ] Para cada set, al pasarlo a 3D: una imagen de cada figura sola para Meshy (Raíz Negra con las ramas del casco más cortas)
 - [ ] El Warrior de Meshy ya en el juego trae las hombreras grandes pegadas al cuerpo. Cuando exista la pieza de silueta aparte, pasa a ser "set de placa de prueba" y los sets nuevos van con hombros chicos.

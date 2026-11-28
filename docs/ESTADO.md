@@ -100,7 +100,7 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 
 ### Del plan
 - [ ] Pieza de silueta de las 6 clases como accesorio rígido, ajustada a mano y probada en avatares de bloques, altos y de la comunidad (primero las hombreras del Warrior)
-- [ ] Concepto 2D de los 8 sets de apariencia (5 mazmorras, PvP, Temporada 1 y bienvenida), cada uno en tela, cuero y placa, con nombres puestos por script; diseño en [fichas/apariencias/sets.md](fichas/apariencias/sets.md)
+- [x] Concepto 2D de los 8 sets de apariencia (5 mazmorras, PvP, Temporada 1 y bienvenida), cada uno en tela, cuero y placa, con nombres puestos por script; diseño en [fichas/apariencias/sets.md](fichas/apariencias/sets.md)
 - [ ] Modo "Mi avatar" por defecto y modo "set" elegible (hoy el Warrior siempre lleva el set de placa); el vestidor completo llega con las apariencias en la Fase 4
 - [ ] Places de desarrollo, pruebas y producción
 - [ ] ProfileStore, inventario, loot personal, XP y niveles
@@ -197,3 +197,4 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 | 28 nov 2026 | Instrucciones de los sets pensadas para Meshy: frente exacto y simétrico, pose A, luz pareja sin sombras pintadas, sin sombra en el suelo, proporciones R15; con el set aprobado, una imagen por figura para Meshy. No se pudieron rehacer Raíz Negra y Abanderado: Google frenó la clave de Gemini por el tope de gasto mensual del proyecto |
 | 28 nov 2026 | Con la clave de Gemini sin cupo, los conceptos de sets pasan al generador de imágenes de Meshy (nano-banana-2, 6 créditos por imagen). Raíz Negra y Abanderado rehechos: frente simétrico, pose A y sin sombra en el suelo (12 créditos) |
 | 28 nov 2026 | Conceptos 2D de los 8 sets generados con Meshy (una imagen por set) y lámina con todos (`label_sets.py --sheet`). Escarcha, Ignaroth y Heraldo rehechos por no cumplir las reglas; las instrucciones ahora piden botas. 66 créditos de Meshy en imágenes; quedan unos 969. Falta la revisión del dueño |
+| 28 nov 2026 | El dueño aprobó los conceptos 2D de los 8 sets; guardados en `assets/concepts/sets/` con la lámina `coleccion.png` |

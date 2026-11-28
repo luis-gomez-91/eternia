@@ -23,4 +23,4 @@ Una pieza no entra a construcción sin su ficha aprobada, ni a arte final sin pa
 | [Goblin Saqueador (cuerpo a cuerpo)](mobs/mob-cuerpo-a-cuerpo.md) | Mob | 0 | En caja gris |
 | [Araña Escupidora (a distancia)](mobs/mob-a-distancia.md) | Mob | 0 | En caja gris |
 | [Lobo Gris (de carga)](mobs/mob-de-carga.md) | Mob | 0 | En caja gris |
-| [Sets de apariencia (catálogo de los 8 sets)](apariencias/sets.md) | Apariencia | 1 y 4 | Borrador |
+| [Sets de apariencia (catálogo de los 8 sets)](apariencias/sets.md) | Apariencia | 1 y 4 | Aprobada |
