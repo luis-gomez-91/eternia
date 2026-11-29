@@ -17,6 +17,7 @@ local Feedback = require(ReplicatedStorage.Shared.Data.Feedback)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Effects = require(script.Parent.Parent.Feedback.Effects)
 local Poser = require(script.Parent.Parent.Feedback.Poser)
+local Quality = require(script.Parent.Parent.Feedback.Quality)
 
 local SOUND_MAX_DISTANCE = 90
 
@@ -122,6 +123,7 @@ local function playEffectsAndSound(cue: Feedback.Cue, ctx: Effects.Context, soun
 			caster = ctx.caster,
 			target = target,
 			origin = targetOrigin(target, ctx.origin.Position),
+			others = ctx.others,
 		}
 	end
 	if cue.Effects then
@@ -149,6 +151,7 @@ local function playEffectsAndSound(cue: Feedback.Cue, ctx: Effects.Context, soun
 					return
 				end
 				local impactCtx: Effects.Context = {
+					others = ctx.others,
 					caster = ctx.caster,
 					target = ctx.target,
 					origin = CFrame.new(position) * ctx.origin.Rotation,
@@ -196,8 +199,13 @@ function FeedbackController.Play(character: Model, cueId: string, replicated: bo
 	elseif cue.Pose then
 		Poser.Play(character, cue.Pose, speed)
 	end
-	local ctx: Effects.Context =
-		{ character = character, caster = character, target = target, origin = flatOrigin(root) }
+	local ctx: Effects.Context = {
+		character = character,
+		caster = character,
+		target = target,
+		origin = flatOrigin(root),
+		others = replicated,
+	}
 	playEffectsAndSound(cue, ctx, root)
 end
 
@@ -287,11 +295,13 @@ end
 -- Roblox libera un audio cuando se destruye la última instancia que lo usa, y
 -- volver a cargarlo tarda unos 300 ms. Por eso queda una instancia de cada
 -- sonido viva (sin sonar) toda la sesión: así cada golpe suena al siguiente frame.
+-- Las animaciones del arte final (`Animation` en las señales) se precargan igual,
+-- para que la primera vez no salga el personaje quieto.
 local function preload()
 	local folder = Instance.new("Folder")
-	folder.Name = "PreloadedCombatSounds"
+	folder.Name = "PreloadedCombatContent"
 	folder.Parent = SoundService
-	local sounds: { Instance } = {}
+	local content: { Instance } = {}
 	local seen: { [string]: boolean } = {}
 	local function add(def: Feedback.SoundDef?)
 		if def and not seen[def.Id] then
@@ -299,14 +309,22 @@ local function preload()
 			local sound = Instance.new("Sound")
 			sound.SoundId = def.Id
 			sound.Parent = folder
-			table.insert(sounds, sound)
+			table.insert(content, sound)
 		end
 	end
 	for _, cue in Feedback.Cues do
 		add(cue.Sound)
 		add(cue.Projectile and cue.Projectile.Impact and cue.Projectile.Impact.Sound)
+		local animationId = cue.Animation
+		if animationId and not seen[animationId] then
+			seen[animationId] = true
+			local animation = Instance.new("Animation")
+			animation.AnimationId = animationId
+			animation.Parent = folder
+			table.insert(content, animation)
+		end
 	end
-	ContentProvider:PreloadAsync(sounds)
+	ContentProvider:PreloadAsync(content)
 end
 
 -- Texturas de armas y piezas de silueta (las publica WeaponService),
@@ -354,6 +372,12 @@ function FeedbackController:Start()
 				continue -- las curaciones ya se ven en la señal que las lanzó
 			end
 			local crit = entry.Crit == true
+			-- En gráficos bajos no se dibujan los golpes de otros jugadores a enemigos
+			-- (solo los propios y los que recibe uno).
+			local mine = entry.Source == player or target == player.Character
+			if not mine and Quality.IsLow() and not Quality.Low.OthersImpacts then
+				continue
+			end
 			if entry.Tick then
 				FeedbackController.PlayAt(impactPosition(target), Feedback.ImpactTickCue)
 				continue

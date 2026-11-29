@@ -1137,7 +1137,36 @@ for _, cue in Cues do
 	table.freeze(cue)
 end
 
+-- Modo de gráficos bajos (PLAN.md, "Animación, efectos y sonido de combate").
+-- Se elige solo (calidad gráfica de Roblox baja o FPS bajos) o a mano con el
+-- atributo "GraphicsMode" del jugador ("Low", "High"; sin atributo, automático).
+-- Las zonas de aviso de los enemigos y los sonidos nunca se recortan: son
+-- información de combate.
+export type GraphicsKinds = { [EffectKind]: boolean }
+local Graphics = table.freeze({
+	-- Automático: bajo con la calidad de Roblox en este nivel o menos (1 a 10).
+	AutoQualityMax = 3,
+	-- Automático con calidad "Automática": bajo si el promedio de FPS de
+	-- `FpsWindow` segundos baja de `LowFps`. Queda en bajo el resto de la sesión
+	-- (si volviera a alto al subir los FPS, iría y vendría).
+	LowFps = 30,
+	FpsWindow = 5,
+	FpsGrace = 10, -- segundos sin medir al entrar (la carga baja los FPS)
+	Low = table.freeze({
+		PieceScale = 0.5, -- segmentos de arcos y ondas, esquirlas de chispas
+		RainInterval = 0.1, -- segundos entre flechas de la lluvia (en alto 0,035)
+		Lights = false, -- luces de explosiones y orbes
+		Trails = false, -- estelas del personaje al esquivar o embestir
+		-- De los otros jugadores no se dibujan estos efectos (los propios y los de
+		-- enemigos sí): son adorno, no dicen nada del combate.
+		OthersSkip = table.freeze({ Trail = true, Aura = true, Spark = true, Slash = true } :: GraphicsKinds),
+		-- Los impactos de golpes de otros jugadores contra enemigos tampoco se dibujan.
+		OthersImpacts = false,
+	}),
+})
+
 return table.freeze({
+	Graphics = Graphics,
 	Cues = table.freeze(Cues),
 	Impacts = table.freeze(Impacts),
 	ImpactTickCue = "ImpactTick",
