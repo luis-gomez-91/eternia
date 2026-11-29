@@ -23,6 +23,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local AbilityData = require(ReplicatedStorage.Shared.Data.Abilities)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
+local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Targeting = require(ReplicatedStorage.Shared.Targeting)
 local CueService = require(script.Parent.CueService)
@@ -369,8 +370,11 @@ local function checkReady(player: Player, abilityId: string): (ActiveDef?, Playe
 	end
 	-- La definitiva se paga con la barra llena en vez de recurso.
 	local isUltimate = abilityId == class.Ultimate
-	if not isUltimate and not table.find(class.Actives, abilityId) then
-		return nil, nil, nil, false
+	if not isUltimate then
+		local index = table.find(class.Actives, abilityId)
+		if not index or not Progression.IsActiveUnlocked(index, Progression.LevelOf(player)) then
+			return nil, nil, nil, false
+		end
 	end
 	local root = getAliveRoot(player)
 	if not root then

@@ -13,6 +13,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
@@ -85,6 +86,12 @@ local function onPlayerAdded(player: Player)
 	end
 	local data = profile.Data :: PlayerData
 	migrate(data)
+	-- En Studio con el almacén de prueba nada se guarda: se empieza más alto
+	-- para poder probar todas las activas sin subir de nivel cada vez.
+	local mock = RunService:IsStudio() and ProfileStore.DataStoreState ~= "Access"
+	if mock and data.Level < Progression.StudioStartLevel and data.XP == 0 then
+		data.Level = Progression.StudioStartLevel
+	end
 	if not Classes[data.Class] then
 		data.Class = TEMPLATE.Class
 	end

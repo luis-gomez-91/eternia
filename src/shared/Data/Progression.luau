@@ -10,12 +10,33 @@ Progression.MaxLevel = 50
 -- gris: muy fácil y sin XP (PLAN.md, "Mobs con nivel visible y color").
 Progression.GrayLevelGap = 5
 
+-- Nivel en que se desbloquea cada activa de clase, en orden de tecla (1, 2, 3).
+-- Ver PLAN.md, "Desbloqueo de habilidades". La definitiva provisoria no se bloquea:
+-- la definitiva de verdad llega con las especializaciones (Fase 2).
+Progression.ActiveLevels = { 1, 3, 6 }
+
+-- Solo en Studio sin acceso a las API (almacén de prueba, que no guarda): los
+-- perfiles nuevos empiezan en este nivel para poder probar las 3 activas.
+Progression.StudioStartLevel = 6
+
 -- XP que falta para pasar de `level` al siguiente (0 en el nivel máximo).
 function Progression.XpToNext(level: number): number
 	if level >= Progression.MaxLevel then
 		return 0
 	end
 	return math.round(100 * level ^ 1.8)
+end
+
+-- Si la activa número `index` de la clase está desbloqueada en `level`.
+function Progression.IsActiveUnlocked(index: number, level: number): boolean
+	local needed = Progression.ActiveLevels[index]
+	return needed ~= nil and level >= needed
+end
+
+-- Nivel del jugador publicado por el servidor (1 mientras cargan sus datos).
+function Progression.LevelOf(player: Player): number
+	local level = player:GetAttribute("Level")
+	return if typeof(level) == "number" then level else 1
 end
 
 -- XP que da matar un mob de `mobLevel` con `baseXp` (campo `XP` de Data/Mobs)

@@ -1,13 +1,17 @@
 --!strict
 -- Nivel y XP en el HUD: una barra muy fina de XP debajo de la de recurso y el
 -- nivel a la derecha de las barras ("Nv 3"). Al subir de nivel, un aviso grande
--- en el centro que se desvanece. Lee los atributos Level, XP y XPToNext que
+-- en el centro que se desvanece, con el nombre de la habilidad que se desbloquea. Lee los atributos Level, XP y XPToNext que
 -- publica el servidor (DataService).
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
+local AbilityData = require(ReplicatedStorage.Shared.Data.Abilities)
+local Classes = require(ReplicatedStorage.Shared.Data.Classes)
+local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local AbilityController = require(script.Parent.AbilityController)
 
 -- Debajo de la vida (12 px) y el recurso (6 px), en el espacio antes de las habilidades.
@@ -61,41 +65,77 @@ local function buildBar(bars: Frame): (Frame, Frame, TextLabel)
 	return back, fill, level
 end
 
-local function buildBanner(): TextLabel
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "LevelUp"
-	gui.ResetOnSpawn = false
+type Banner = { group: CanvasGroup, scale: UIScale, title: TextLabel, subtitle: TextLabel }
+
+local function newLabel(parent: Instance, y: number, height: number, size: number, color: Color3): TextLabel
 	local label = Instance.new("TextLabel")
-	label.AnchorPoint = Vector2.new(0.5, 0.5)
-	label.Position = UDim2.fromScale(0.5, 0.18)
-	label.Size = UDim2.fromOffset(400, 60)
+	label.Position = UDim2.fromOffset(0, y)
+	label.Size = UDim2.new(1, 0, 0, height)
 	label.BackgroundTransparency = 1
 	label.Font = Enum.Font.GothamBlack
-	label.TextSize = 44
-	label.TextColor3 = LEVEL_UP_COLOR
+	label.TextSize = size
+	label.TextColor3 = color
 	label.TextStrokeColor3 = Color3.fromRGB(60, 35, 10)
 	label.TextStrokeTransparency = 0.2
-	label.TextTransparency = 1
-	label.TextStrokeTransparency = 1
-	label.Parent = gui
-	gui.Parent = player:WaitForChild("PlayerGui")
+	label.Parent = parent
 	return label
 end
 
-local function showLevelUp(label: TextLabel, level: number)
-	label.Text = `¡Nivel {level}!`
-	label.TextTransparency = 0
-	label.TextStrokeTransparency = 0.2
-	label.Size = UDim2.fromOffset(280, 42)
-	TweenService:Create(label, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Size = UDim2.fromOffset(400, 60) }):Play()
-	task.delay(LEVEL_UP_HOLD, function()
-		if label.Text ~= `¡Nivel {level}!` then
+local function buildBanner(): Banner
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "LevelUp"
+	gui.ResetOnSpawn = false
+	-- Todo el aviso se desvanece junto (GroupTransparency).
+	local group = Instance.new("CanvasGroup")
+	group.AnchorPoint = Vector2.new(0.5, 0.5)
+	group.Position = UDim2.fromScale(0.5, 0.18)
+	group.Size = UDim2.fromOffset(520, 96)
+	group.BackgroundTransparency = 1
+	group.GroupTransparency = 1
+	group.Parent = gui
+	local scale = Instance.new("UIScale")
+	scale.Parent = group
+	local title = newLabel(group, 0, 60, 44, LEVEL_UP_COLOR)
+	local subtitle = newLabel(group, 60, 28, 20, Color3.new(1, 1, 1))
+	gui.Parent = player:WaitForChild("PlayerGui")
+	return { group = group, scale = scale, title = title, subtitle = subtitle }
+end
+
+-- Activas de la clase que se desbloquean al pasar de `from` a `to`.
+local function unlockedBetween(from: number, to: number): { string }
+	local classId = player:GetAttribute("Class")
+	local class = if typeof(classId) == "string" then Classes[classId] else nil
+	local names = {}
+	if not class then
+		return names
+	end
+	for index, abilityId in class.Actives do
+		local needed = Progression.ActiveLevels[index]
+		local def = AbilityData.Actives[abilityId]
+		if needed and needed > from and needed <= to and def then
+			table.insert(names, def.Name)
+		end
+	end
+	return names
+end
+
+local shownAt = 0
+
+local function showLevelUp(banner: Banner, level: number, unlocked: { string })
+	banner.title.Text = `¡Nivel {level}!`
+	banner.subtitle.Text = if #unlocked > 0 then `Nueva habilidad: {table.concat(unlocked, ", ")}` else ""
+	banner.group.GroupTransparency = 0
+	banner.scale.Scale = 0.7
+	TweenService:Create(banner.scale, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	local stamp = os.clock()
+	shownAt = stamp
+	-- Con habilidad nueva queda un poco más para alcanzar a leerla.
+	local hold = if #unlocked > 0 then LEVEL_UP_HOLD + 1 else LEVEL_UP_HOLD
+	task.delay(hold, function()
+		if shownAt ~= stamp then
 			return -- llegó otro aviso
 		end
-		TweenService:Create(label, TweenInfo.new(LEVEL_UP_FADE), {
-			TextTransparency = 1,
-			TextStrokeTransparency = 1,
-		}):Play()
+		TweenService:Create(banner.group, TweenInfo.new(LEVEL_UP_FADE), { GroupTransparency = 1 }):Play()
 	end)
 end
 
@@ -106,7 +146,7 @@ function ProgressController:Start()
 		local level = player:GetAttribute("Level")
 		-- La primera vez es la carga de los datos, no una subida.
 		if typeof(level) == "number" and typeof(lastLevel) == "number" and level > lastLevel then
-			showLevelUp(banner, level)
+			showLevelUp(banner, level, unlockedBetween(lastLevel, level))
 		end
 		lastLevel = level
 	end)
