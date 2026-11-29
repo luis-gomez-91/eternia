@@ -20,10 +20,32 @@ local Locale = require(ReplicatedStorage.Shared.Locale)
 local FeedbackController = require(script.Parent.FeedbackController)
 local SettingsController = require(script.Parent.SettingsController)
 
-local PANEL_SIZE = Vector2.new(710, 440)
-local CELL = 54
-local CELL_GAP = 6
 local COLUMNS = 8
+local BAG_ROWS = 5 -- 8 x 5 = Items.InventorySize
+-- En pantallas táctiles las celdas son más grandes y la mochila muestra las
+-- filas que entran con celdas de 44 px o más (el mínimo recomendado para
+-- tocar) una vez achicado el panel; el resto se ve deslizando.
+local TOUCH = UserInputService.TouchEnabled
+local MIN_TOUCH_CELL = 44
+local CELL = if TOUCH then 62 else 54
+local CELL_GAP = if TOUCH then 8 else 6
+local MIN_ROWS = if TOUCH then 3 else BAG_ROWS
+local SCROLL_BAR = if TOUCH then 6 else 0
+local BAG_WIDTH = COLUMNS * (CELL + CELL_GAP) - CELL_GAP
+local BAG_TOP = 44
+local PANEL_WIDTH = 204 + BAG_WIDTH + SCROLL_BAR + 32
+
+local function bagHeight(rows: number): number
+	return rows * (CELL + CELL_GAP) - CELL_GAP
+end
+
+local function detailTop(rows: number): number
+	return BAG_TOP + bagHeight(rows) + 8
+end
+
+local function panelHeight(rows: number): number
+	return detailTop(rows) + 76 + 12
+end
 local DARK = Color3.fromRGB(25, 25, 30)
 local PANEL = Color3.fromRGB(38, 34, 32)
 local CELL_COLOR = Color3.fromRGB(58, 50, 45)
@@ -44,6 +66,9 @@ local inventory: { Items.Item } = {}
 local equipped: { [string]: Items.Item } = {}
 -- Lo elegido para ver el detalle: un ítem de la mochila o una ranura de equipo.
 local selected: { kind: "Bag" | "Slot", id: string }? = nil
+-- Las stats van en columna bajo las ranuras, o en una línea arriba de la
+-- mochila cuando el panel se acorta (pantallas táctiles bajas).
+local statsSeparator = "\n"
 
 local function classId(): string
 	local value = player:GetAttribute("Class")
@@ -165,7 +190,7 @@ local function render()
 		statText("Health", attr("StatHealth")),
 		statText("Crit", attr("StatCrit")),
 		`{Locale.T("Stat.Power")} {Locale.Number(attr("GearPower"))}`,
-	}, "\n")
+	}, statsSeparator)
 
 	-- Detalle
 	local item: Items.Item? = nil
@@ -274,7 +299,7 @@ local function buildUi(): Ui
 	panel.Name = "Panel"
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
 	panel.Position = UDim2.fromScale(0.5, 0.5)
-	panel.Size = UDim2.fromOffset(PANEL_SIZE.X, PANEL_SIZE.Y)
+	panel.Size = UDim2.fromOffset(PANEL_WIDTH, panelHeight(BAG_ROWS))
 	panel.BackgroundColor3 = PANEL
 	panel.BackgroundTransparency = 0.05
 	panel.Visible = false
@@ -284,15 +309,6 @@ local function buildUi(): Ui
 	-- Se achica en pantallas chicas (móvil apaisado).
 	local scale = Instance.new("UIScale")
 	scale.Parent = panel
-	-- Con el espacio real de la pantalla (sin la barra de arriba de Roblox).
-	local function fit()
-		local view = gui.AbsoluteSize
-		if view.X > 0 and view.Y > 0 then
-			scale.Scale = math.min(1, (view.Y - 16) / PANEL_SIZE.Y, (view.X - 24) / PANEL_SIZE.X)
-		end
-	end
-	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
-	task.defer(fit)
 
 	local title = label(panel, Locale.T("Inventory.Title"), 20)
 	title.Position = UDim2.fromOffset(16, 10)
@@ -354,11 +370,15 @@ local function buildUi(): Ui
 	local count = label(panel, "", 14, MUTED)
 	count.Position = UDim2.fromOffset(204, 16)
 	count.Size = UDim2.fromOffset(200, 20)
-	local grid = Instance.new("Frame")
+	local grid = Instance.new("ScrollingFrame")
 	grid.Name = "Bag"
 	grid.BackgroundTransparency = 1
-	grid.Position = UDim2.fromOffset(204, 44)
-	grid.Size = UDim2.fromOffset(COLUMNS * (CELL + CELL_GAP), 5 * (CELL + CELL_GAP))
+	grid.BorderSizePixel = 0
+	grid.Position = UDim2.fromOffset(204, BAG_TOP)
+	grid.CanvasSize = UDim2.fromOffset(0, bagHeight(BAG_ROWS))
+	grid.ScrollingDirection = Enum.ScrollingDirection.Y
+	grid.ScrollBarThickness = SCROLL_BAR
+	grid.ScrollBarImageColor3 = MUTED
 	grid.Parent = panel
 	local layout = Instance.new("UIGridLayout")
 	layout.CellSize = UDim2.fromOffset(CELL, CELL)
@@ -378,7 +398,7 @@ local function buildUi(): Ui
 		stroke.Thickness = 1.5
 		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		stroke.Parent = button
-		local text = label(button, "", 11)
+		local text = label(button, "", if TOUCH then 13 else 11)
 		shrinkToFit(text, 7)
 		text.Size = UDim2.fromScale(1, 1)
 		text.TextXAlignment = Enum.TextXAlignment.Center
@@ -394,8 +414,7 @@ local function buildUi(): Ui
 	-- Detalle del ítem elegido, abajo a la derecha.
 	local detail = Instance.new("Frame")
 	detail.Name = "Detail"
-	detail.Position = UDim2.fromOffset(204, 352)
-	detail.Size = UDim2.fromOffset(474, 76)
+	detail.Size = UDim2.fromOffset(BAG_WIDTH, 76)
 	detail.BackgroundColor3 = DARK
 	detail.BackgroundTransparency = 0.2
 	detail.Visible = false
@@ -403,17 +422,18 @@ local function buildUi(): Ui
 	corner(detail, 8)
 	local detailName = label(detail, "", 16)
 	detailName.Position = UDim2.fromOffset(10, 6)
-	-- Ancho hasta el botón de acción (474 - 10 - 130 - 10 de margen).
-	detailName.Size = UDim2.fromOffset(314, 20)
+	-- Ancho hasta el botón de acción (10 de margen, 130 del botón y 10 de margen).
+	local detailText = BAG_WIDTH - 10 - 130 - 20
+	detailName.Size = UDim2.fromOffset(detailText, 20)
 	shrinkToFit(detailName, 11)
 	local detailInfo = label(detail, "", 12, MUTED)
 	detailInfo.Position = UDim2.fromOffset(10, 26)
-	detailInfo.Size = UDim2.fromOffset(314, 16)
+	detailInfo.Size = UDim2.fromOffset(detailText, 16)
 	detailInfo.TextWrapped = false
 	shrinkToFit(detailInfo, 9)
 	local detailStats = label(detail, "", 13)
 	detailStats.Position = UDim2.fromOffset(10, 42)
-	detailStats.Size = UDim2.fromOffset(314, 32)
+	detailStats.Size = UDim2.fromOffset(detailText, 32)
 	detailStats.RichText = true
 	detailStats.TextYAlignment = Enum.TextYAlignment.Top
 	local action = Instance.new("TextButton")
@@ -443,6 +463,51 @@ local function buildUi(): Ui
 		end
 		selected = nil
 	end)
+
+	-- Filas de la mochila a la vista: el alto del panel depende de ellas.
+	local function layoutRows(rows: number)
+		grid.Size = UDim2.fromOffset(BAG_WIDTH + SCROLL_BAR + 4, bagHeight(rows))
+		grid.ScrollingEnabled = rows < BAG_ROWS
+		detail.Position = UDim2.fromOffset(204, detailTop(rows))
+		panel.Size = UDim2.fromOffset(PANEL_WIDTH, panelHeight(rows))
+		-- La columna de stats (y = 300 a 376) no entra en un panel más bajo.
+		local inline = panelHeight(rows) < 300 + 76 + 12
+		local separator = if inline then "   " else "\n"
+		stats.Text = string.gsub(stats.Text, statsSeparator, separator)
+		statsSeparator = separator
+		stats.TextWrapped = not inline
+		if inline then
+			stats.Position = UDim2.fromOffset(204 + 120, 16)
+			-- Hasta antes del botón de cerrar (32 px a 10 del borde).
+			stats.Size = UDim2.fromOffset(PANEL_WIDTH - 204 - 120 - 52, 20)
+			stats.TextXAlignment = Enum.TextXAlignment.Right
+		else
+			stats.Position = UDim2.fromOffset(16, 300)
+			stats.Size = UDim2.fromOffset(170, 76)
+			stats.TextXAlignment = Enum.TextXAlignment.Left
+		end
+	end
+	-- Con el espacio real de la pantalla (sin la barra de arriba de Roblox). En
+	-- táctil, quita filas a la vista hasta que las celdas lleguen a 44 px.
+	local function fit()
+		local view = gui.AbsoluteSize
+		if view.X <= 0 or view.Y <= 0 then
+			return
+		end
+		local rows = BAG_ROWS
+		local value
+		while true do
+			value = math.min(1, (view.Y - 16) / panelHeight(rows), (view.X - 24) / PANEL_WIDTH)
+			if not TOUCH or CELL * value >= MIN_TOUCH_CELL or rows <= MIN_ROWS then
+				break
+			end
+			rows -= 1
+		end
+		layoutRows(rows)
+		scale.Scale = value
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	task.defer(fit)
 
 	-- Aviso de botín: arriba de la barra de habilidades.
 	local toast = Instance.new("TextLabel")
