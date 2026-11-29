@@ -899,7 +899,7 @@ Como gran parte del público es menor de edad, el juego no permite comercio, fil
 
 ### Respaldo de datos
 
-- Registro de cada cambio importante del inventario (loot, mejoras, compras) para poder devolver ítems perdidos.
+- Registro de cada cambio importante del inventario (loot, mejoras, compras) para poder devolver ítems perdidos. Vive aparte del perfil, para que un perfil dañado no se lleve su propio registro.
 - Herramienta interna para restaurar el perfil de un jugador a una versión anterior.
 
 ## Analítica y métricas
