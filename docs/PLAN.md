@@ -2,7 +2,7 @@
 
 25 nov 2026 · @Luis
 
-> **Fase actual: 1 — Núcleo técnico.** Lo hecho y lo pendiente, con la tabla de fases, está en [ESTADO.md](ESTADO.md).
+> **Fase actual: 2 — Clases.** Lo hecho y lo pendiente, con la tabla de fases, está en [ESTADO.md](ESTADO.md).
 
 ## Resumen
 

@@ -2,15 +2,15 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 1 — Núcleo técnico · **Última actualización:** 29 nov 2026
+**Fase actual:** 2 — Clases · **Última actualización:** 29 nov 2026
 
 ## Fases
 
 | Fase | Meses | Estado | Terminado cuando |
 |---|---|---|---|
 | 0 — Prototipo de combate | 0 a 1,5 | 🟢 Terminada | Al probarlo en PC y móvil, el combate se entiende sin explicación y dan ganas de seguir |
-| 1 — Núcleo técnico | 1,5 a 3 | 🟡 En curso | 1 hora en Studio con varios clientes y bots que simulan 30 jugadores, sin errores de datos ni lag notable |
-| 2 — Clases | 3 a 4,5 | ⚪ Pendiente | Cada especialización mata al muñeco dentro del 10% del promedio de su rol; tank y sanador cumplen en prueba de jefe |
+| 1 — Núcleo técnico | 1,5 a 3 | 🟢 Terminada | 1 hora en Studio con varios clientes y bots que simulan 30 jugadores, sin errores de datos ni lag notable |
+| 2 — Clases | 3 a 4,5 | 🟡 En curso | Cada especialización mata al muñeco dentro del 10% del promedio de su rol; tank y sanador cumplen en prueba de jefe |
 | 3 — Mundo y mazmorras | 4,5 a 7 | ⚪ Pendiente | Se llega del nivel 1 al 50 y se matan los 15 jefes (hito: beta temprana, zonas 1 y 2) |
 | 4 — Progresión y economía | 7 a 8 | ⚪ Pendiente | El oro ganado y gastado se equilibran en la analítica de la beta |
 | 5 — Endgame y PvP | 8 a 9,5 | ⚪ Pendiente | Un grupo hace un sello +10 y las colas de PvP se llenan en menos de 90 s con 200 jugadores |
@@ -149,8 +149,8 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
   - [x] Modo de gráficos bajos (`Feedback/Quality`, reglas en `Data/Feedback.Graphics`): la mitad de piezas por efecto, sin luces ni estelas, lluvia de flechas más rala, Consagración sin latido; de otros jugadores no se dibujan tajos, brillos, chispas ni sus golpes a enemigos. Nunca recorta las zonas de aviso ni los sonidos. Automático con la calidad gráfica de Roblox en 3 o menos, o si los FPS bajan de 30 (queda en bajo esa sesión); a mano con el atributo `GraphicsMode` ("Low"/"High"). Probado en Play: Bola de fuego 28 → 14 piezas, Nova sagrada 39 → 18
   - [x] Opción de gráficos (automático, alto, bajo) en el menú de opciones
 - [x] Sonidos finales de Warrior y Mage, impactos, interfaz y momentos clave ([AUDIO.md](AUDIO.md)): 19 sonidos nuevos de ElevenLabs. Torbellino y Lluvia de meteoros con sonido propio, impactos por material de quien recibe el golpe, voces de Warrior y Mage (quejido cada 0,8 s como máximo y muerte), botín por rareza e interfaz (mochila, opciones, clics y error)
-  - [ ] Voces de las demás clases (Fase 2)
-  - [ ] Primer mob de piedra que use ImpactStone (ya subido)
+  - Voces de las demás clases: pasan a la Fase 2
+  - Primer mob de piedra que use ImpactStone (ya subido): pasa a la Fase 2
 - [x] Guía visual aprobada (28 nov 2026; falta medir rendimiento en la tablet)
 
 ### Vistos al cerrar la Fase 0
@@ -159,6 +159,18 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 - [x] HUD con menos texto: barras sin números (la vida se lee al pasar el mouse o con el dedo apretado), rastro de daño, bordes rojos con vida baja, espacios bloqueados ocultos, cargas del esquivar como puntos y definitiva que se enciende de abajo hacia arriba y brilla al llenarse
 - [x] Barras finas de enemigos solo si están en combate o heridos
 - [x] Esperas con un decimal en los últimos 3 s; cargas del esquivar en otro color mientras se recuperan
+
+## Fase 2 — Tareas
+
+### Pasan de la Fase 1
+- [ ] Voces de las demás clases (Paladín, Ranger, Sacerdote y Brujo), como las de Warrior y Mage ([AUDIO.md](AUDIO.md))
+- [ ] Primer mob de piedra que use ImpactStone (ya subido)
+
+### Del plan
+- [ ] Las 6 clases y 18 especializaciones con sus habilidades, pasivas y definitivas
+- [ ] Árbol de puntos, cambio de especialización y zona de práctica
+- [ ] Íconos de las 18 especializaciones: activas, pasivas y definitivas
+- [ ] Prueba para cerrar la fase: cada especialización mata al muñeco de práctica dentro del 10% del promedio de su rol, y el tank y el sanador cumplen en una prueba de jefe
 
 ## Decisiones pendientes
 
@@ -280,3 +292,4 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 | 29 nov 2026 | Merge del PR #20 (botones de la mochila en móvil). Bots de prueba de carga (livianos: les pegan a los mobs por el mismo camino de daño y guardan datos de prueba, pero los mobs no los persiguen). 1 hora con 30 bots y 1 cliente: 60 cuadros/s, 1.700 guardados sin fallos, sin errores ni fugas. ProfileStore no sirve para los bots: con 1 jugador real se pasa el límite de suscripciones de MessagingService. Falta repetirla con varios clientes |
 | 29 nov 2026 | Merge del PR #21 (bots). Pendientes de la Fase 1 hechos en Studio sin otras personas: `InitialPoses` quitados de los modelos; escudo del Paladín revisado en todas sus poses, con el avatar y con la placa; amenaza probada con 2 clientes (Warrior y Mage); y 1 hora con 30 bots y 2 clientes a 60 cuadros/s, sin errores. Un HTTP 500 de DataStore apagaba el registro del inventario en Studio hasta el final de la sesión: corregido. Los 2 clientes se abren con el contador de jugadores de la barra de Test antes de pulsar ▶. Creadas las experiencias de Pruebas y Producción (privadas, vacías). Repaso de la UI en PC y en el simulador (iPhone 17 Pro, Galaxy A06): un panel a la vez y nombres de ítems sin cortar en táctil. Con esto la Fase 1 queda sin tareas propias pendientes (falta la primera publicación en Pruebas) |
 | 29 nov 2026 | Merge del PR #22 (cierre de la Fase 1). Primera publicación en Pruebas con Publish As desde Desarrollo y prueba ahí con servidor, 2 clientes y 10 bots, sin errores. Al abrir Pruebas, Rojo se conectó solo: se desconecta, porque solo va a Desarrollo. El MCP no puede renombrar los places nuevos (sin permiso sobre esas experiencias) |
+| 29 nov 2026 | Merge del PR #23. Fase 1 terminada (1 hora con 30 bots y 2 clientes sin errores, todas sus tareas hechas); empieza la Fase 2 — Clases, con las tareas del plan y las voces y el mob de piedra que pasan de la Fase 1 |
