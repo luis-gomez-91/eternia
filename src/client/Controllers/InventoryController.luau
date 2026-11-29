@@ -136,7 +136,7 @@ end
 type Ui = {
 	gui: ScreenGui,
 	panel: Frame,
-	slots: { [string]: { button: TextButton, name: TextLabel, stroke: UIStroke } },
+	slots: { [string]: { button: TextButton, slotName: TextLabel, name: TextLabel, stroke: UIStroke } },
 	cells: { { button: TextButton, text: TextLabel, stroke: UIStroke } },
 	stats: TextLabel,
 	count: TextLabel,
@@ -160,11 +160,14 @@ local function render()
 		local item = equipped[slot]
 		if item then
 			local works = Items.FitsClass(item, classId())
-			entry.name.Text = `{Items.NameOf(item)} · {Locale.T("Hud.Level", { level = item.Level })}`
+			-- El nivel va junto al nombre de la ranura, así el del ítem tiene la línea entera.
+			entry.slotName.Text = `{Items.SlotName(slot)} · {Locale.T("Hud.Level", { level = item.Level })}`
+			entry.name.Text = Items.NameOf(item)
 			entry.name.TextColor3 = if works then Items.Rarities[item.Rarity].Color else MUTED
 			entry.stroke.Color = Items.Rarities[item.Rarity].Color
 			entry.stroke.Transparency = if works then 0.1 else 0.6
 		else
+			entry.slotName.Text = Items.SlotName(slot)
 			entry.name.Text = Locale.T("Inventory.Empty")
 			entry.name.TextColor3 = MUTED
 			entry.stroke.Color = DARK
@@ -278,6 +281,26 @@ local function setOpen(open: boolean)
 	if open then
 		render()
 	end
+	-- Un panel a la vez: el atributo OpenPanel del jugador dice cuál está abierto,
+	-- y los demás se cierran y ocultan su botón (OptionsController hace lo mismo).
+	if open then
+		player:SetAttribute("OpenPanel", "Inventory")
+	elseif player:GetAttribute("OpenPanel") == "Inventory" then
+		player:SetAttribute("OpenPanel", nil)
+	end
+end
+
+local function onOpenPanelChanged()
+	if not ui then
+		return
+	end
+	local openPanel = player:GetAttribute("OpenPanel")
+	if openPanel ~= nil and openPanel ~= "Inventory" then
+		setOpen(false)
+		ui.toggle.Visible = false
+	elseif openPanel == nil then
+		ui.toggle.Visible = not ui.panel.Visible
+	end
 end
 
 local function buildUi(): Ui
@@ -383,17 +406,20 @@ local function buildUi(): Ui
 		local slotName = label(button, Items.SlotName(slot), if TOUCH then 13 else 11, MUTED)
 		slotName.Position = UDim2.fromOffset(8, if TOUCH then 8 else 2)
 		slotName.Size = UDim2.new(1, -12, 0, if TOUCH then 18 else 14)
-		local name = label(button, Locale.T("Inventory.Empty"), if TOUCH then 16 else 13)
-		name.Position = UDim2.fromOffset(8, if TOUCH then 28 else 16)
-		name.Size = UDim2.new(1, -12, 0, if TOUCH then 22 else 18)
+		-- En táctil la ranura es angosta (dos columnas): el nombre del ítem usa hasta
+		-- dos líneas; en PC entra en una.
+		local name = label(button, Locale.T("Inventory.Empty"), if TOUCH then 14 else 13)
+		name.Position = UDim2.fromOffset(8, if TOUCH then 26 else 16)
+		name.Size = UDim2.new(1, -12, 0, if TOUCH then 30 else 18)
 		name.TextTruncate = Enum.TextTruncate.AtEnd
-		name.TextWrapped = false
+		name.TextWrapped = TOUCH
+		name.LineHeight = if TOUCH then 0.9 else 1
 		button.Activated:Connect(function()
 			selected = if equipped[slot] then { kind = "Slot", id = slot } else nil
 			FeedbackController.PlayUi("Click")
 			render()
 		end)
-		slots[slot] = { button = button, name = name, stroke = stroke }
+		slots[slot] = { button = button, slotName = slotName, name = name, stroke = stroke }
 	end
 
 	local stats = label(panel, "", 13)
@@ -613,6 +639,7 @@ end
 
 function InventoryController:Start()
 	ui = buildUi()
+	player:GetAttributeChangedSignal("OpenPanel"):Connect(onOpenPanelChanged)
 
 	Remotes.Event("InventorySync").OnClientEvent:Connect(function(newInventory, newEquipped)
 		inventory = newInventory
