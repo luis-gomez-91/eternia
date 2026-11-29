@@ -9,6 +9,9 @@
 --     inmune (atributo Evading), y recupera la vida al llegar.
 --   Muere: desaparece y reaparece en su sitio a los `RespawnTime` segundos.
 -- Los jefes además cambian de fase según su vida (Data/Mobs, Phases).
+-- Amenaza: cada enemigo tiene su tabla (Mobs/Threat, reglas en Data/Threat). El
+-- daño y las curaciones a quienes pelean con él suman amenaza, y persigue al
+-- que más tiene; cambia de objetivo solo si otro lo supera por un margen.
 -- Ver las fichas en docs/fichas/mobs y docs/fichas/jefes.
 
 local CollectionService = game:GetService("CollectionService")
@@ -18,8 +21,10 @@ local RunService = game:GetService("RunService")
 
 local MobData = require(ReplicatedStorage.Shared.Data.Mobs)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
+local ThreatData = require(ReplicatedStorage.Shared.Data.Threat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Bodies = require(script.Parent.Parent.Mobs.Bodies)
+local Threat = require(script.Parent.Parent.Mobs.Threat)
 local ArenaService = require(script.Parent.ArenaService)
 local DamageService = require(script.Parent.DamageService)
 local DataService = require(script.Parent.DataService)
@@ -66,6 +71,7 @@ type Mob = {
 	phase: number,
 	adds: { Mob },
 	attackers: { [Player]: true }, -- los que le hicieron daño: se llevan la XP al matarlo
+	threat: Threat.Table,
 }
 
 local MobService = {}
@@ -149,7 +155,16 @@ local function findTarget(mob: Mob): Player?
 	return best
 end
 
+-- Multiplicador de amenaza del jugador (tanks: Data/Threat).
+local function threatMultiplier(player: Player): number
+	local classId = player:GetAttribute("Class")
+	return if typeof(classId) == "string" then ThreatData.ClassMultiplier[classId] or 1 else 1
+end
+
 local function aggro(mob: Mob, player: Player)
+	if not Threat.Has(mob.threat, player) then
+		Threat.Add(mob.threat, player, ThreatData.OnDetect)
+	end
 	if mob.state ~= "Idle" then
 		return
 	end
@@ -185,6 +200,7 @@ end
 local function startReturn(mob: Mob)
 	mob.state = "Return"
 	mob.target = nil
+	Threat.Clear(mob.threat)
 	mob.token += 1
 	mob.returnStarted = os.clock()
 	mob.model:SetAttribute("Evading", true)
@@ -482,16 +498,33 @@ local function updateChase(mob: Mob, now: number)
 		startReturn(mob)
 		return
 	end
-	if not targetRoot or flatDistance(targetRoot.Position, mob.home) > mob.def.LeashRange + TARGET_LEASH_MARGIN then
-		-- Busca a otro cerca; si no hay nadie, vuelve.
-		local other = findTarget(mob)
-		local otherRoot = other and aliveRoot(other)
-		if not other or not otherRoot then
-			startReturn(mob)
-			return
+	-- Objetivo: el de más amenaza que siga vivo y cerca; los que se fueron del
+	-- juego o murieron salen de la tabla.
+	for who in mob.threat.values do
+		if who.Parent ~= Players or not aliveRoot(who) then
+			Threat.Remove(mob.threat, who)
 		end
-		mob.target = other
-		targetRoot = otherRoot
+	end
+	local leash = mob.def.LeashRange + TARGET_LEASH_MARGIN
+	local best = Threat.Top(mob.threat, target, ThreatData.SwitchMargin, function(who)
+		local root = aliveRoot(who)
+		return root ~= nil and flatDistance(root.Position, mob.home) <= leash
+	end)
+	if not best then
+		-- Nadie en la tabla: busca a otro cerca; si no hay nadie, vuelve.
+		best = findTarget(mob)
+		if best then
+			Threat.Add(mob.threat, best, ThreatData.OnDetect)
+		end
+	end
+	if best ~= target then
+		target = best
+		targetRoot = best and aliveRoot(best)
+		mob.target = best
+	end
+	if not targetRoot then
+		startReturn(mob)
+		return
 	end
 	local goal = (targetRoot :: BasePart).Position
 	local edge = flatDistance(position, goal) - mob.def.HitRadius
@@ -562,6 +595,7 @@ local function onDeath(mob: Mob)
 	task.defer(awardRewards, mob)
 	mob.token += 1
 	mob.target = nil
+	Threat.Clear(mob.threat)
 	mob.model:SetAttribute("InCombat", false)
 	mob.root.Anchored = true
 	cue(mob, "Death")
@@ -612,6 +646,7 @@ spawnMob = function(def: MobDef, position: Vector3, spawn: ArenaService.Spawn?):
 		phase = 1,
 		adds = {},
 		attackers = {},
+		threat = Threat.new(),
 	}
 	mob.humanoid.WalkSpeed = def.PatrolSpeed
 	model.Parent = folder
@@ -640,12 +675,26 @@ function MobService:Start()
 	folder.Name = "Enemies"
 	folder.Parent = workspace
 
-	DamageService.OnDamaged(function(target, _dealt, source)
+	DamageService.OnDamaged(function(target, dealt, source)
 		local mob = mobs[target]
 		if mob and source then
 			mob.attackers[source] = true
+			Threat.Add(mob.threat, source, dealt * ThreatData.PerDamage * threatMultiplier(source))
 			if mob.state == "Idle" then
 				aggro(mob, source)
+			end
+		end
+	end)
+
+	-- Curar a alguien que pelea con un enemigo da amenaza al que cura en ese enemigo.
+	DamageService.OnHealed(function(character, healed, source)
+		local healedPlayer = Players:GetPlayerFromCharacter(character)
+		if not source or not healedPlayer then
+			return
+		end
+		for _, mob in mobs do
+			if (mob.state == "Chase" or mob.state == "Attack") and Threat.Has(mob.threat, healedPlayer) then
+				Threat.Add(mob.threat, source, healed * ThreatData.PerHeal * threatMultiplier(source))
 			end
 		end
 	end)

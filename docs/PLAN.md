@@ -205,7 +205,7 @@ La Energía se regenera rápido y se gasta en golpes; el Maná es una reserva m�
 - Se elige en el nivel 10 con una misión corta del entrenador de clase.
 - Se puede cambiar gratis en la ciudad, fuera de combate y fuera de mazmorras.
 - El equipo sirve para todas las especializaciones de la clase; no hay que farmear otro set.
-- **Amenaza (aggro):** los tanks generan 3 veces más amenaza; los jefes atacan a quien tenga más amenaza, salvo en mecánicas especiales.
+- **Amenaza (aggro):** los tanks generan 3 veces más amenaza; los jefes atacan a quien tenga más amenaza, salvo en mecánicas especiales. El daño da 1 de amenaza por punto y curar a alguien que pelea con el enemigo, 0,5 por punto curado; para quitarle el objetivo a otro hay que superarlo en un 10%. Hasta que existan las especializaciones, Warrior y Paladín cuentan como tanks.
 
 ## Niveles y habilidades
 
