@@ -13,15 +13,26 @@
 --
 -- Loot personal: al morir un mob, cada jugador que le pegó sortea su propio
 -- botín (Data/Mobs.Loot) y le llega directo a la mochila, con un aviso.
+--
+-- Cada cambio queda en el registro del inventario (InventoryLogService), y con
+-- él se devuelven los ítems perdidos. Desde la barra de comandos del servidor
+-- (un require desde ahí crea otra copia del módulo, sin los datos del juego):
+--   local Admin = game.ServerStorage.InventoryAdmin
+--   Admin:Invoke("Lost", player)               -- ítems perdidos según el registro
+--   Admin:Invoke("Return", player, "<ItemId>") -- lo devuelve a la mochila
+--   Admin:Invoke("Log", player)                -- el registro entero
 
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local MobData = require(ReplicatedStorage.Shared.Data.Mobs)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Log = require(script.Parent.Parent.Inventory.Log)
 local DataService = require(script.Parent.DataService)
+local InventoryLogService = require(script.Parent.InventoryLogService)
 
 local InventoryService = {}
 
@@ -87,14 +98,16 @@ local function changed(player: Player)
 	sync(player)
 end
 
--- Mete un ítem en la mochila. Devuelve false si está llena.
-function InventoryService.Give(player: Player, item: Items.Item): boolean
+-- Mete un ítem nuevo en la mochila y lo anota con su origen. Devuelve false si
+-- está llena.
+function InventoryService.Give(player: Player, item: Items.Item, source: string?): boolean
 	local data = DataService.Get(player)
 	if not data or #data.Inventory >= Items.InventorySize then
 		return false
 	end
 	item.Id = HttpService:GenerateGUID(false)
 	table.insert(data.Inventory, item)
+	InventoryLogService.Record(player, "Loot", item, source)
 	sync(player)
 	return true
 end
@@ -108,7 +121,11 @@ function InventoryService.RollLoot(player: Player, mob: MobData.MobDef)
 	end
 	local level = math.max(1, math.min(mob.Level, data.Level))
 	local item = Items.Roll(loot, level, data.Class, rng)
-	local given = InventoryService.Give(player, item)
+	local given = InventoryService.Give(player, item, mob.Id)
+	if not given then
+		item.Id = HttpService:GenerateGUID(false)
+		InventoryLogService.Record(player, "Full", item, mob.Id)
+	end
 	lootRemote:FireClient(player, item, given)
 end
 
@@ -138,6 +155,7 @@ local function equip(player: Player, itemId: unknown)
 		table.remove(data.Inventory, index)
 	end
 	data.Equipped[item.Slot] = item
+	InventoryLogService.Record(player, "Equip", item)
 	changed(player)
 end
 
@@ -152,7 +170,36 @@ local function unequip(player: Player, slot: unknown)
 	end
 	data.Equipped[slot] = nil
 	table.insert(data.Inventory, item)
+	InventoryLogService.Record(player, "Unequip", item)
 	changed(player)
+end
+
+-- Ítems que el registro dice que el jugador ganó y ya no tiene.
+function InventoryService.Lost(player: Player): { Items.Item }
+	local data = DataService.Get(player)
+	if not data then
+		return {}
+	end
+	local entries = InventoryLogService.Read(player.UserId)
+	return Log.Missing(entries, Log.Owned(data.Inventory, data.Equipped))
+end
+
+-- Devuelve a la mochila un ítem perdido, con el mismo Id. Solo si el registro
+-- lo da por perdido (así no se duplica) y si hay lugar.
+function InventoryService.Return(player: Player, itemId: string): boolean
+	local data = DataService.Get(player)
+	if not data or #data.Inventory >= Items.InventorySize then
+		return false
+	end
+	for _, item in InventoryService.Lost(player) do
+		if item.Id == itemId then
+			table.insert(data.Inventory, item)
+			InventoryLogService.Record(player, "Returned", item, "Return")
+			sync(player)
+			return true
+		end
+	end
+	return false
 end
 
 function InventoryService:Start()
@@ -179,6 +226,21 @@ function InventoryService:Start()
 	end)
 	-- El cliente lo pide al arrancar, por si el primer envío llegó antes que él.
 	Remotes.OnServerEvent("RequestInventory", sync)
+
+	-- Herramienta interna: solo se llega desde el servidor (ServerStorage).
+	local admin = Instance.new("BindableFunction")
+	admin.Name = "InventoryAdmin"
+	admin.OnInvoke = function(action: string, player: Player, itemId: string?): any
+		if action == "Lost" then
+			return InventoryService.Lost(player)
+		elseif action == "Return" and itemId then
+			return InventoryService.Return(player, itemId)
+		elseif action == "Log" then
+			return InventoryLogService.Read(player.UserId)
+		end
+		return nil
+	end
+	admin.Parent = ServerStorage
 
 	Remotes.OnServerEvent("EquipItem", equip)
 	Remotes.OnServerEvent("UnequipItem", unequip)
