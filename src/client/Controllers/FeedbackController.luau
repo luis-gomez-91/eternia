@@ -5,7 +5,11 @@
 -- Propias: los controles llaman a PlayLocal al instante, sin esperar al servidor.
 -- De otros jugadores: llegan por CombatCue cuando el servidor acepta la acción.
 -- Impactos: salen del daño que confirma el servidor (CombatFeedback); si el golpe
--- es propio, además sacude un poco la cámara.
+-- es propio, además sacude un poco la cámara. Los golpes físicos suman el sonido
+-- del material del objetivo (Data/Feedback.Surfaces).
+-- Voces: cada personaje de jugador se queja al recibir golpes y suena al morir
+-- según su clase (Data/Feedback.Voices).
+-- Interfaz y botín: PlayUi y PlayLoot, sin posición.
 
 local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
@@ -13,6 +17,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 
+local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Feedback = require(ReplicatedStorage.Shared.Data.Feedback)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Effects = require(script.Parent.Parent.Feedback.Effects)
@@ -30,6 +35,9 @@ local tracks: { [Model]: { [string]: AnimationTrack } } = {}
 
 -- Grupos de volumen (SFX, Music...) creados al arrancar.
 local soundGroups: { [string]: SoundGroup } = {}
+
+-- Última queja de cada personaje (para no repetirla en cada golpe).
+local lastHurt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 
 -- Sacudida de cámara en curso.
 local shakeMagnitude = 0
@@ -135,11 +143,19 @@ local function playEffectsAndSound(cue: Feedback.Cue, ctx: Effects.Context, soun
 			end
 		end
 	end
-	if cue.Sound then
-		if cue.Sound.AtTarget and targetCtx then
-			playSound(cue.Sound, anchorAt(targetCtx.origin.Position))
+	local function playCueSound(def: Feedback.SoundDef)
+		if def.AtTarget and targetCtx then
+			playSound(def, anchorAt(targetCtx.origin.Position))
 		else
-			playSound(cue.Sound, soundParent)
+			playSound(def, soundParent)
+		end
+	end
+	if cue.Sound then
+		playCueSound(cue.Sound)
+	end
+	if cue.Sounds then
+		for _, def in cue.Sounds do
+			playCueSound(def)
 		end
 	end
 	local projectile = cue.Projectile
@@ -257,6 +273,71 @@ local function impactPosition(target: Model): Vector3
 	return pivot.Position + front + jitter
 end
 
+-- Material de lo que recibe el golpe: atributo de los mobs o armadura de la clase.
+local function surfaceOf(target: Model): Feedback.SoundDef
+	local surface = target:GetAttribute("Surface")
+	if typeof(surface) ~= "string" then
+		local owner = Players:GetPlayerFromCharacter(target)
+		local classId = owner and owner:GetAttribute("Class")
+		local class = if typeof(classId) == "string" then Classes[classId] else nil
+		surface = if class then Feedback.ArmorSurfaces[class.Armor] else nil
+	end
+	return Feedback.Surfaces[surface :: any] or Feedback.Surfaces[Feedback.DefaultSurface]
+end
+
+local function voiceOf(character: Model): Feedback.VoiceSet?
+	local owner = Players:GetPlayerFromCharacter(character)
+	local classId = owner and owner:GetAttribute("Class")
+	return if typeof(classId) == "string" then Feedback.Voices[classId] else nil
+end
+
+local function playHurt(character: Model)
+	local voice = voiceOf(character)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local now = os.clock()
+	if not voice or not root or now - (lastHurt[character] or -math.huge) < Feedback.HurtInterval then
+		return
+	end
+	lastHurt[character] = now
+	playSound(voice.Hurt, root)
+end
+
+-- Sonido de interfaz ("Click", "Open", "Close", "Error"), sin posición.
+function FeedbackController.PlayUi(name: string)
+	local def = Feedback.Ui[name]
+	if def then
+		playSound(def, SoundService)
+	end
+end
+
+-- Sonido de botín según la rareza del ítem.
+function FeedbackController.PlayLoot(rarity: string)
+	local def = Feedback.Loot[rarity]
+	if def then
+		playSound(def, SoundService)
+	end
+end
+
+-- La voz de muerte sale de la raíz antes de que el personaje se desarme.
+local function watchDeaths(other: Player)
+	local function onCharacter(character: Model)
+		local humanoid = character:WaitForChild("Humanoid", 10)
+		if humanoid and humanoid:IsA("Humanoid") then
+			humanoid.Died:Once(function()
+				local voice = voiceOf(character)
+				local root = character:FindFirstChild("HumanoidRootPart")
+				if voice and root then
+					playSound(voice.Death, anchorAt((root :: BasePart).Position))
+				end
+			end)
+		end
+	end
+	other.CharacterAdded:Connect(onCharacter)
+	if other.Character then
+		task.spawn(onCharacter, other.Character)
+	end
+end
+
 local function shake(def: Feedback.ShakeDef)
 	local now = os.clock()
 	-- Si ya hay una más fuerte en curso, se queda esa.
@@ -314,6 +395,9 @@ local function preload()
 	end
 	for _, cue in Feedback.Cues do
 		add(cue.Sound)
+		for _, def in cue.Sounds or {} do
+			add(def)
+		end
 		add(cue.Projectile and cue.Projectile.Impact and cue.Projectile.Impact.Sound)
 		local animationId = cue.Animation
 		if animationId and not seen[animationId] then
@@ -323,6 +407,15 @@ local function preload()
 			animation.Parent = folder
 			table.insert(content, animation)
 		end
+	end
+	for _, list in { Feedback.Surfaces, Feedback.Ui, Feedback.Loot } :: { { [string]: Feedback.SoundDef } } do
+		for _, def in list do
+			add(def)
+		end
+	end
+	for _, voice in Feedback.Voices do
+		add(voice.Hurt)
+		add(voice.Death)
 	end
 	ContentProvider:PreloadAsync(content)
 end
@@ -350,6 +443,10 @@ function FeedbackController:Start()
 	task.spawn(preload)
 	task.spawn(preloadGear)
 	RunService:BindToRenderStep("CombatShake", Enum.RenderPriority.Camera.Value + 1, applyShake)
+	Players.PlayerAdded:Connect(watchDeaths)
+	for _, other in Players:GetPlayers() do
+		watchDeaths(other)
+	end
 
 	Remotes.Event("CombatCue").OnClientEvent:Connect(function(character: unknown, cueId: unknown, target: unknown)
 		if typeof(character) ~= "Instance" or not character:IsA("Model") or typeof(cueId) ~= "string" then
@@ -384,7 +481,14 @@ function FeedbackController:Start()
 			end
 			local set = Feedback.Impacts[if typeof(entry.Impact) == "string" then entry.Impact else "Melee"]
 				or Feedback.Impacts.Melee
-			FeedbackController.PlayAt(impactPosition(target), if crit then set.Crit else set.Hit)
+			local position = impactPosition(target)
+			FeedbackController.PlayAt(position, if crit then set.Crit else set.Hit)
+			if set.Surface then
+				playSound(surfaceOf(target), anchorAt(position))
+			end
+			if entry.Incoming and Players:GetPlayerFromCharacter(target) then
+				playHurt(target)
+			end
 			if entry.Source == player then
 				shake(if crit then Feedback.Shakes.Crit else Feedback.Shakes.Hit)
 			elseif entry.Incoming and target == player.Character then

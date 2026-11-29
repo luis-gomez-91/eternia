@@ -13,6 +13,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Locale = require(ReplicatedStorage.Shared.Locale)
 local Settings = require(ReplicatedStorage.Shared.Data.Settings)
+local FeedbackController = require(script.Parent.FeedbackController)
 local SettingsController = require(script.Parent.SettingsController)
 
 local PANEL_SIZE = Vector2.new(440, 440)
@@ -213,6 +214,7 @@ function OptionsController:Start()
 			keyButton.Position = UDim2.new(1, -4, 0.5, 0)
 			keyButton.Size = UDim2.fromOffset(130, ROW_HEIGHT - 6)
 			keyButton.Activated:Connect(function()
+				FeedbackController.PlayUi("Click")
 				status.Text = ""
 				capturing = if capturing == action.Id then nil else action.Id
 				SettingsController.SetCapturing(capturing ~= nil)
@@ -226,6 +228,7 @@ function OptionsController:Start()
 		reset.Size = UDim2.fromOffset(170, ROW_HEIGHT)
 		reset.LayoutOrder = nextOrder()
 		reset.Activated:Connect(function()
+			FeedbackController.PlayUi("Click")
 			local settings = SettingsController.Get()
 			settings.Keys = Settings.Default().Keys
 			status.Text = ""
@@ -248,10 +251,12 @@ function OptionsController:Start()
 		end
 		if not Settings.CanBind(input.KeyCode) then
 			status.Text = Locale.T("Options.KeyReserved")
+			FeedbackController.PlayUi("Error")
 			return
 		end
 		local settings = SettingsController.Get()
 		Settings.Bind(settings, actionId, input.KeyCode)
+		FeedbackController.PlayUi("Click")
 		status.Text = ""
 		SettingsController.Set(settings)
 		stopCapture()
@@ -275,6 +280,7 @@ function OptionsController:Start()
 		modeButton.LayoutOrder = i
 		modeButton.Size = UDim2.new(1 / #Settings.GraphicsModes, -6, 1, -6)
 		modeButton.Activated:Connect(function()
+			FeedbackController.PlayUi("Click")
 			local settings = SettingsController.Get()
 			settings.Graphics = mode
 			SettingsController.Set(settings)
@@ -291,6 +297,7 @@ function OptionsController:Start()
 		name.Position = UDim2.fromOffset(10, 0)
 		name.Size = UDim2.new(1, -150, 1, 0)
 		local function step(direction: number)
+			FeedbackController.PlayUi("Click")
 			local settings = SettingsController.Get()
 			settings.Volumes[group] = (settings.Volumes[group] or 1) + direction * Settings.VolumeStep
 			SettingsController.Set(settings)
@@ -336,6 +343,9 @@ function OptionsController:Start()
 	refresh()
 
 	local function setOpen(open: boolean)
+		if panel.Visible ~= open then
+			FeedbackController.PlayUi(if open then "Open" else "Close")
+		end
 		panel.Visible = open
 		toggle.Visible = not open
 		if not open and capturing then

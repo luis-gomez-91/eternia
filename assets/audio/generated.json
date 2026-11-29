@@ -335,5 +335,138 @@
     "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A bright triumphant level-up chime: a quick rising magical arpeggio of bells ending in a warm shimmering sparkle, uplifting and rewarding.",
     "duration": 2.0,
     "assetId": "85984702288168"
+  },
+  "WhirlwindSpin": {
+    "variant": "warrior/Whirlwind_a",
+    "folder": "warrior",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A warrior spinning in place with a heavy sword, four fast consecutive circular blade whooshes in a rapid rhythm, building wind vortex, ending in a sharp final swish.",
+    "duration": 0.6,
+    "assetId": "120803005244332"
+  },
+  "WarriorHurt": {
+    "variant": "warrior/WarriorHurt_c",
+    "folder": "warrior",
+    "text": "Stylized fantasy action game sound effect, dry close mic, no music, no words. A short sharp wordless grunt of pain from a tough armored fighter, gender-neutral voice, with a light metal armor clank.",
+    "duration": 0.45,
+    "assetId": "86648236834071"
+  },
+  "WarriorDeath": {
+    "variant": "warrior/WarriorDeath_c",
+    "folder": "warrior",
+    "text": "Stylized fantasy action game sound effect, dry close mic, no music, no words. An armored warrior falling defeated: a short wordless strained groan, gender-neutral voice, then heavy plate armor collapsing onto the ground with a metallic clatter. Not gory.",
+    "duration": 1.2,
+    "assetId": "127984600629630"
+  },
+  "MeteorCall": {
+    "variant": "mage/MeteorCall_c",
+    "folder": "mage",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A mage summoning meteors from the sky, deep rumbling fiery whoosh rising upward with a crackling magical roar.",
+    "duration": 1.1,
+    "assetId": "72567023774339"
+  },
+  "MeteorImpact": {
+    "variant": "mage/MeteorImpact_c",
+    "folder": "mage",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A flaming meteor slamming into the ground, a quick descending whistle then a punchy fiery explosion with rock debris and crackling embers.",
+    "duration": 0.9,
+    "assetId": "82609893516057"
+  },
+  "MageHurt": {
+    "variant": "mage/MageHurt_c",
+    "folder": "mage",
+    "text": "Stylized fantasy action game sound effect, dry close mic, no music, no words. A short wordless gasp of pain from a robed spellcaster, gender-neutral voice, with a faint magical crackle.",
+    "duration": 0.45,
+    "assetId": "137818635619582"
+  },
+  "MageDeath": {
+    "variant": "mage/MageDeath_c",
+    "folder": "mage",
+    "text": "Stylized fantasy action game sound effect, dry close mic, no music, no words. A robed mage falling defeated: a short wordless fading gasp, gender-neutral voice, magical energy dissipating with a soft fading shimmer, cloth collapsing to the ground. Not gory.",
+    "duration": 1.4,
+    "assetId": "89188076977533"
+  },
+  "ImpactFlesh": {
+    "variant": "impacts/ImpactFlesh_a",
+    "folder": "impacts",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A weapon hitting a creature, meaty dull thud with a short punchy body impact, not gory, no blood squish.",
+    "duration": 0.4,
+    "assetId": "123439809860993"
+  },
+  "ImpactWood": {
+    "variant": "impacts/ImpactWood_b",
+    "folder": "impacts",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A weapon hitting a wooden training dummy, hollow solid wooden knock with a short creak.",
+    "duration": 0.4,
+    "assetId": "73570693992150"
+  },
+  "ImpactStone": {
+    "variant": "impacts/ImpactStone_a",
+    "folder": "impacts",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A loud heavy weapon strike on a solid stone golem, hard sharp rock crack with a punchy impact and small rock chips scattering.",
+    "duration": 0.45,
+    "assetId": "123983884592671"
+  },
+  "ImpactMetal": {
+    "variant": "impacts/ImpactMetal_a",
+    "folder": "impacts",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A weapon hitting plate armor, solid metallic clang with a short bright ring.",
+    "duration": 0.45,
+    "assetId": "110542697980167"
+  },
+  "ImpactMagic": {
+    "variant": "impacts/ImpactMagic_c",
+    "folder": "impacts",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A small magic projectile hitting a target, soft energetic zap pop with a sparkling crackle.",
+    "duration": 0.35,
+    "assetId": "78065136456077"
+  },
+  "LootCommon": {
+    "variant": "common/LootCommon_c",
+    "folder": "common",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A punchy item reward pickup: a bright metallic coin clink and a quick sparkly magical pop, short, loud and clear.",
+    "duration": 0.6,
+    "assetId": "123967498517427"
+  },
+  "LootEpic": {
+    "variant": "common/LootEpic_b",
+    "folder": "common",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. Receiving a rare epic treasure, a bright magical shimmering chime with a rising sparkle and a soft mystical swell, exciting.",
+    "duration": 1.2,
+    "assetId": "85557355269286"
+  },
+  "LootLegendary": {
+    "variant": "common/LootLegendary_b",
+    "folder": "common",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. Receiving a legendary treasure, a triumphant golden fanfare-like chime burst: radiant bells, rising magical sparkle and a warm glowing shimmer tail, very rewarding.",
+    "duration": 2.0,
+    "assetId": "97241677914705"
+  },
+  "UiClick": {
+    "variant": "ui/UiClick_b",
+    "folder": "ui",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A crisp clear menu button click for a fantasy game interface, a single loud short tactile wooden click with a tiny bright tone.",
+    "duration": 0.2,
+    "assetId": "125797603672395"
+  },
+  "UiOpen": {
+    "variant": "ui/UiOpen_c",
+    "folder": "ui",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A fantasy game menu panel opening, soft quick leather and parchment swish with a light rising tone.",
+    "duration": 0.45,
+    "assetId": "138848524067122"
+  },
+  "UiClose": {
+    "variant": "ui/UiClose_b",
+    "folder": "ui",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A fantasy game menu panel closing, soft quick parchment swish with a light falling tone.",
+    "duration": 0.45,
+    "assetId": "82886524793223"
+  },
+  "UiError": {
+    "variant": "ui/UiError_c",
+    "folder": "ui",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A fantasy game interface error, short soft low dull buzz thud indicating an action is not allowed, not harsh.",
+    "duration": 0.45,
+    "assetId": "75594332226732"
   }
 }

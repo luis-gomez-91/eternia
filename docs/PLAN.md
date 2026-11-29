@@ -682,7 +682,7 @@ Regla: lo que identifica a Eternia y el jugador recuerda se genera con **ElevenL
 |Mobs|Detectar al jugador, atacar, recibir golpe, morir|ElevenLabs|
 |Jefes|Aviso de ataque fuerte, ataques, cambio de fase, rugido, muerte|ElevenLabs|
 |Ambiente|Fondo continuo de cada zona y de la Ciudadela|Roblox genérico; detalles propios de cada zona (criaturas, lava, viento helado) con ElevenLabs|
-|Interfaz|Clics, abrir y cerrar paneles, error|Roblox genérico|
+|Interfaz|Clics, abrir y cerrar paneles, error|ElevenLabs (en el Creator Store no había opciones de origen claro)|
 |Momentos clave|Subir de nivel, loot por rareza, mejora en el herrero, desbloquear portal, logros|ElevenLabs|
 |Movimiento|Pasos por superficie, saltar, caer|Roblox genérico|
 |Monturas, mascotas, eventos y PvP|Sonidos de cada montura y mascota, estandarte capturado, cuenta atrás, victoria|ElevenLabs|

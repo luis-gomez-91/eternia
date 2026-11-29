@@ -73,6 +73,7 @@ export type Cue = {
 	Speed: number?, -- velocidad de la animación o pose (1 = normal)
 	Effects: { EffectDef }?,
 	Sound: SoundDef?,
+	Sounds: { SoundDef }?, -- sonidos extra (p. ej. uno por cada golpe de una habilidad que pega varias veces)
 	Projectile: ProjectileDef?,
 	ClearAura: boolean?, -- apaga el brillo del personaje (carga cancelada)
 }
@@ -127,6 +128,25 @@ local SOUND_IDS = {
 	BossWarn = "rbxassetid://107925523957396",
 	OgreDeath = "rbxassetid://136022581058572",
 	LevelUp = "rbxassetid://85984702288168",
+	WhirlwindSpin = "rbxassetid://120803005244332",
+	WarriorHurt = "rbxassetid://86648236834071",
+	WarriorDeath = "rbxassetid://127984600629630",
+	MeteorCall = "rbxassetid://72567023774339",
+	MeteorImpact = "rbxassetid://82609893516057",
+	MageHurt = "rbxassetid://137818635619582",
+	MageDeath = "rbxassetid://89188076977533",
+	ImpactFlesh = "rbxassetid://123439809860993",
+	ImpactWood = "rbxassetid://73570693992150",
+	ImpactStone = "rbxassetid://123983884592671",
+	ImpactMetal = "rbxassetid://110542697980167",
+	ImpactMagic = "rbxassetid://78065136456077",
+	LootCommon = "rbxassetid://123967498517427",
+	LootEpic = "rbxassetid://85557355269286",
+	LootLegendary = "rbxassetid://97241677914705",
+	UiClick = "rbxassetid://125797603672395",
+	UiOpen = "rbxassetid://138848524067122",
+	UiClose = "rbxassetid://82886524793223",
+	UiError = "rbxassetid://75594332226732",
 }
 
 -- Sonidos ya generados (assets/audio) que falta subir a Roblox: mientras no
@@ -138,7 +158,7 @@ local function sound(
 	name: string,
 	volume: number,
 	jitter: number?,
-	extra: { Delay: number?, AtTarget: boolean?, Pitch: number? }?
+	extra: { Delay: number?, AtTarget: boolean?, Pitch: number?, Group: SoundGroupName? }?
 ): SoundDef
 	local pending = PENDING_UPLOAD[name]
 	local pitch = extra and extra.Pitch
@@ -155,6 +175,7 @@ local function sound(
 		Delay = extra and extra.Delay,
 		AtTarget = extra and extra.AtTarget,
 		Pitch = pitch,
+		Group = extra and extra.Group,
 	}
 end
 
@@ -523,8 +544,8 @@ local Cues: { [string]: Cue } = {
 		),
 	},
 
-	-- Definitivas provisorias (tecla R): versiones más grandes de efectos que
-	-- ya existen, con sonidos de las clases hasta generar los propios.
+	-- Definitivas (tecla R): versiones más grandes de efectos que ya existen. Las
+	-- de Warrior y Mage ya tienen sus sonidos; las demás usan los de su clase.
 	Whirlwind = {
 		Pose = "WarriorCleave",
 		Effects = (function()
@@ -545,7 +566,18 @@ local Cues: { [string]: Cue } = {
 			table.insert(list, { Kind = "Trail", Color = CRIMSON, Duration = 1.4 })
 			return list
 		end)(),
-		Sound = sound("Cleave", 0.8, 0, { Pitch = 0.85 }),
+		-- Un giro por cada golpe del servidor.
+		Sounds = (function()
+			local list: { SoundDef } = {}
+			local def = Actives.Whirlwind
+			for i = 0, (def.Ticks :: number) - 1 do
+				table.insert(
+					list,
+					sound("WhirlwindSpin", 0.75, 0.06, { Delay = (def.Delay :: number) + i * (def.Interval :: number) })
+				)
+			end
+			return list
+		end)(),
 	},
 	DawnHammer = {
 		Pose = "PaladinSlam",
@@ -623,12 +655,17 @@ local Cues: { [string]: Cue } = {
 			end
 			return list
 		end)(),
-		Sound = sound(
-			"FireballExplosion",
-			0.85,
-			0,
-			{ Delay = Actives.MeteorShower.Delay, AtTarget = true, Pitch = 0.75 }
-		),
+		Sound = sound("MeteorCall", 0.8),
+		-- Un meteoro por cada golpe del servidor, en el objetivo.
+		Sounds = (function()
+			local list: { SoundDef } = {}
+			local def = Actives.MeteorShower
+			for i = 0, (def.Ticks :: number) - 1 do
+				local delay = (def.Delay :: number) + i * (def.Interval :: number)
+				table.insert(list, sound("MeteorImpact", 0.75, 0.08, { Delay = delay, AtTarget = true }))
+			end
+			return list
+		end)(),
 	},
 	DivineHymn = {
 		Pose = "CastRaise",
@@ -797,13 +834,26 @@ local Cues: { [string]: Cue } = {
 		Effects = { { Kind = "Spark", Color = Color3.fromRGB(255, 200, 60), Size = 1.4 } },
 		Sound = sound("ImpactCrit", 0.5, 0.05, { Pitch = 1.15 }),
 	},
-	-- Los hechizos ya suenan al lanzarse: su impacto es solo visual.
-	ImpactArcane = { Effects = { { Kind = "Spark", Color = COBALT, Size = 0.9 } } },
-	ImpactArcaneCrit = { Effects = { { Kind = "Spark", Color = COBALT, Size = 1.8 } } },
+	-- Los hechizos ya suenan al lanzarse: al llegar, solo un chasquido bajo (los
+	-- de fuego tienen su explosión).
+	ImpactArcane = {
+		Effects = { { Kind = "Spark", Color = COBALT, Size = 0.9 } },
+		Sound = sound("ImpactMagic", 0.3, 0.1),
+	},
+	ImpactArcaneCrit = {
+		Effects = { { Kind = "Spark", Color = COBALT, Size = 1.8 } },
+		Sound = sound("ImpactMagic", 0.45, 0.06, { Pitch = 0.9 }),
+	},
 	ImpactFire = { Effects = { { Kind = "Spark", Color = FIRE, Size = 1 } } },
 	ImpactFireCrit = { Effects = { { Kind = "Spark", Color = FIRE, Size = 1.9 } } },
-	ImpactShadow = { Effects = { { Kind = "Spark", Color = SHADOW, Size = 0.9 } } },
-	ImpactShadowCrit = { Effects = { { Kind = "Spark", Color = SHADOW, Size = 1.8 } } },
+	ImpactShadow = {
+		Effects = { { Kind = "Spark", Color = SHADOW, Size = 0.9 } },
+		Sound = sound("ImpactMagic", 0.3, 0.1, { Pitch = 0.75 }),
+	},
+	ImpactShadowCrit = {
+		Effects = { { Kind = "Spark", Color = SHADOW, Size = 1.8 } },
+		Sound = sound("ImpactMagic", 0.45, 0.06, { Pitch = 0.7 }),
+	},
 	-- Golpes de mobs y jefes sobre los jugadores.
 	ImpactVenom = {
 		Effects = { { Kind = "Spark", Color = VENOM, Size = 1 } },
@@ -818,17 +868,65 @@ local Cues: { [string]: Cue } = {
 }
 
 -- Qué señal se ve cuando un golpe acierta, según el tipo de impacto de la habilidad.
-export type ImpactSet = { Hit: string, Crit: string }
+-- Surface: además suena el material de lo que recibe el golpe (ver Surfaces).
+export type ImpactSet = { Hit: string, Crit: string, Surface: boolean? }
 
 local Impacts: { [string]: ImpactSet } = {
-	Melee = { Hit = "Impact", Crit = "ImpactCrit" },
-	Holy = { Hit = "ImpactHoly", Crit = "ImpactHolyCrit" },
-	Arrow = { Hit = "ImpactArrow", Crit = "ImpactArrowCrit" },
+	Melee = { Hit = "Impact", Crit = "ImpactCrit", Surface = true },
+	Holy = { Hit = "ImpactHoly", Crit = "ImpactHolyCrit", Surface = true },
+	Arrow = { Hit = "ImpactArrow", Crit = "ImpactArrowCrit", Surface = true },
 	Arcane = { Hit = "ImpactArcane", Crit = "ImpactArcaneCrit" },
 	Fire = { Hit = "ImpactFire", Crit = "ImpactFireCrit" },
 	Shadow = { Hit = "ImpactShadow", Crit = "ImpactShadowCrit" },
 	Venom = { Hit = "ImpactVenom", Crit = "ImpactVenom" },
-	Heavy = { Hit = "ImpactHeavy", Crit = "ImpactHeavy" },
+	Heavy = { Hit = "ImpactHeavy", Crit = "ImpactHeavy", Surface = true },
+}
+
+-- Material de lo que recibe un golpe físico: suena encima del golpe del arma.
+-- Los mobs lo llevan en el atributo "Surface" (Data/Mobs, por defecto Flesh) y
+-- los jugadores según la armadura de su clase (ArmorSurfaces).
+export type SurfaceName = "Flesh" | "Wood" | "Stone" | "Metal"
+local Surfaces: { [SurfaceName]: SoundDef } = {
+	Flesh = sound("ImpactFlesh", 0.45, 0.1),
+	Wood = sound("ImpactWood", 0.5, 0.1),
+	Stone = sound("ImpactStone", 0.5, 0.08),
+	Metal = sound("ImpactMetal", 0.4, 0.08),
+}
+local ArmorSurfaces: { [string]: SurfaceName } = {
+	Plate = "Metal",
+	Leather = "Flesh",
+	Cloth = "Flesh",
+}
+
+-- Voces de cada clase (grupo "Voice"). Hurt suena al recibir un golpe, como
+-- mucho una vez cada `HurtInterval` segundos; Death al morir. Las clases que
+-- no estén aquí todavía no tienen voz.
+export type VoiceSet = { Hurt: SoundDef, Death: SoundDef }
+local Voices: { [string]: VoiceSet } = {
+	Warrior = {
+		Hurt = sound("WarriorHurt", 0.55, 0.06, { Group = "Voice" }),
+		Death = sound("WarriorDeath", 0.75, 0, { Group = "Voice" }),
+	},
+	Mage = {
+		Hurt = sound("MageHurt", 0.55, 0.06, { Group = "Voice" }),
+		Death = sound("MageDeath", 0.75, 0, { Group = "Voice" }),
+	},
+}
+
+-- Sonidos de interfaz (sin posición, grupo SFX).
+local Ui: { [string]: SoundDef } = {
+	Click = sound("UiClick", 0.4, 0.05),
+	Open = sound("UiOpen", 0.4),
+	Close = sound("UiClose", 0.4),
+	Error = sound("UiError", 0.45),
+}
+
+-- Botín recibido, según la rareza del ítem.
+local Loot: { [string]: SoundDef } = {
+	Common = sound("LootCommon", 0.5),
+	Rare = sound("LootCommon", 0.55, 0, { Pitch = 1.12 }),
+	Epic = sound("LootEpic", 0.6),
+	Legendary = sound("LootLegendary", 0.7),
 }
 
 -- Sacudida de cámara cuando un golpe propio acierta o cuando te golpean. Magnitude en grados.
@@ -1170,6 +1268,13 @@ return table.freeze({
 	Cues = table.freeze(Cues),
 	Impacts = table.freeze(Impacts),
 	ImpactTickCue = "ImpactTick",
+	Surfaces = table.freeze(Surfaces),
+	ArmorSurfaces = table.freeze(ArmorSurfaces),
+	DefaultSurface = "Flesh" :: SurfaceName,
+	Voices = table.freeze(Voices),
+	HurtInterval = 0.8,
+	Ui = table.freeze(Ui),
+	Loot = table.freeze(Loot),
 	Shakes = table.freeze(Shakes),
 	SoundGroups = table.freeze(SOUND_GROUPS),
 	Weapons = table.freeze(Weapons),
