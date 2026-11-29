@@ -10,8 +10,8 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Targeting = require(ReplicatedStorage.Shared.Targeting)
+local SettingsController = require(script.Parent.SettingsController)
 
-local SWITCH_KEY = Enum.KeyCode.T
 -- Distancia máxima para elegir un objetivo solo, y para mantenerlo.
 local ACQUIRE_RANGE = 30
 local KEEP_RANGE = 45
@@ -211,7 +211,7 @@ function TargetController:Start()
 	ring = buildRing()
 
 	UserInputService.InputBegan:Connect(function(input, gameProcessed)
-		if not gameProcessed and input.KeyCode == SWITCH_KEY then
+		if not gameProcessed and SettingsController.Pressed(input, "SwitchTarget") then
 			switchTarget()
 		end
 	end)

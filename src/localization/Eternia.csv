@@ -11,7 +11,7 @@ Mobile.Dodge,Dodge,Botón táctil,,Esquivar
 Mobile.SwitchTarget,Switch target,Botón táctil,,Cambiar objetivo
 ClassPicker.Title,Class (test),Selector de clase provisorio,,Clase (prueba)
 Inventory.Toggle,Bag,Botón para abrir el inventario (móvil),,Mochila
-Inventory.ToggleKey,Bag (I),"Botón para abrir el inventario (PC, con la tecla)",,Mochila (I)
+Inventory.ToggleKey,Bag ({key}),"Botón para abrir el inventario (PC, con su tecla)",,Mochila ({key})
 Inventory.Title,Gear,Título del panel,,Equipo
 Inventory.Count,Bag {count}/{max},Espacios usados,,Mochila {count}/{max}
 Inventory.Empty,Empty,Ranura sin ítem,,Vacío
@@ -143,3 +143,27 @@ Spec.Warlock.Chaos,Chaos,Glosario: especialización,,Caos
 Currency.EterniaSeals,Eternia Seals,Glosario: contenido del nivel 50,,Sellos de Eternia
 Currency.Insignias,Insignias,Glosario: moneda de las mazmorras,,Insignias
 Currency.Honor,Honor,Glosario: moneda del PvP,,Honor
+Options.Title,Options,Título del menú de opciones,,Opciones
+Options.Toggle,Options,Botón para abrir el menú (móvil),,Opciones
+Options.ToggleKey,Options ({key}),"Botón para abrir el menú (PC, con su tecla)",,Opciones ({key})
+Options.Controls,Controls,Sección del menú,,Controles
+Options.Graphics,Graphics,Sección del menú,,Gráficos
+Options.Volume,Volume,Sección del menú,,Volumen
+Options.PressKey,Press a key…,Esperando la tecla nueva,,Presiona una tecla…
+Options.KeyReserved,That key is reserved,"No se puede asignar (movimiento, chat, menú de Roblox)",,Esa tecla está reservada
+Options.ResetKeys,Reset keys,Botón,,Restaurar teclas
+Options.KeyboardOnly,Keys can be changed with a keyboard.,"En móvil, en lugar de la lista de teclas",,Las teclas se cambian con un teclado.
+Options.Basic,Basic attack: left click,No se reasigna,,Ataque básico: clic izquierdo
+Action.Ability,Ability {n},Acción del menú de teclas,,Habilidad {n}
+Action.Ultimate,Ultimate,Acción del menú de teclas,,Definitiva
+Action.Dodge,Dodge,Acción del menú de teclas,,Esquivar
+Action.SwitchTarget,Switch target,Acción del menú de teclas,,Cambiar objetivo
+Action.Inventory,Bag,Acción del menú de teclas,,Mochila
+Action.Options,Options,Acción del menú de teclas,,Opciones
+Graphics.Auto,Automatic,Modo de gráficos,,Automático
+Graphics.High,High,Modo de gráficos,,Alto
+Graphics.Low,Low,Modo de gráficos,,Bajo
+Volume.SFX,Effects,Grupo de volumen,,Efectos
+Volume.Music,Music,Grupo de volumen,,Música
+Volume.Ambience,Ambience,Grupo de volumen,,Ambiente
+Volume.Voice,Voices,Grupo de volumen,,Voces
