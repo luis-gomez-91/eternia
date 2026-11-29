@@ -1,13 +1,15 @@
 --!strict
 -- Efectos visuales provisorios hechos con piezas simples (sin texturas ni assets).
 -- Son solo del cliente: cada cliente dibuja los suyos y los de los demás.
--- Cada tipo de Data/Feedback (EffectKind) tiene aquí su constructor.
+-- Cada tipo de Data/Feedback (EffectKind) tiene aquí su constructor. En modo de
+-- gráficos bajos (Feedback/Quality) llevan menos piezas, sin luces ni estelas.
 
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Feedback = require(ReplicatedStorage.Shared.Data.Feedback)
+local Quality = require(script.Parent.Quality)
 
 -- Contexto de una señal: quién la hace, dónde y contra quién.
 export type Context = {
@@ -15,6 +17,7 @@ export type Context = {
 	origin: CFrame, -- centro del personaje mirando al frente (sin inclinación)
 	caster: Model?, -- el que la hace, siempre (para los rayos)
 	target: Model?, -- enemigo al que apunta, si hay
+	others: boolean?, -- es de otro jugador (en gráficos bajos se dibuja menos)
 }
 
 local Players = game:GetService("Players")
@@ -25,6 +28,7 @@ local SLASH_SEGMENTS = 12
 local SLASH_SWEEP_TIME = 0.08 -- lo que tarda el arco en dibujarse
 local SLASH_FADE_TIME = 0.22
 local RING_SEGMENTS = 24
+local RAIN_INTERVAL = 0.035
 
 local folder = Instance.new("Folder")
 folder.Name = "CombatEffects"
@@ -57,16 +61,17 @@ local function slash(def: Feedback.EffectDef, ctx: Context)
 	local sweep = def.Sweep or 1
 	local center = ctx.origin * CFrame.new(0, def.Height or 0.3, 0) * CFrame.Angles(0, 0, math.rad(def.Roll or 0))
 
-	local step = span / SLASH_SEGMENTS
+	local segments = Quality.Pieces(SLASH_SEGMENTS)
+	local step = span / segments
 	local chord = 2 * radius * math.sin(step / 2) * 1.15 -- un poco más largo para que no queden huecos
-	for i = 0, SLASH_SEGMENTS - 1 do
+	for i = 0, segments - 1 do
 		-- Ángulo 0 al frente y positivo a la derecha; con sweep 1 empieza a la derecha.
 		-- Con Roll 90 la derecha queda arriba: el arco baja.
 		local angle = sweep * (span / 2 - (i + 0.5) * step)
 		local position = Vector3.new(math.sin(angle) * radius, 0, -math.cos(angle) * radius)
 		local tangent = Vector3.new(math.cos(angle), 0, math.sin(angle)) * -sweep
 		-- Más ancho en el centro del recorrido y fino en las puntas.
-		local progress = (i + 0.5) / SLASH_SEGMENTS
+		local progress = (i + 0.5) / segments
 		local width = 0.25 + 0.9 * math.sin(progress * math.pi)
 
 		local part = newPart(def.Color)
@@ -89,11 +94,12 @@ local function ring(def: Feedback.EffectDef, ctx: Context)
 	local radius = (def.Size or 10) / 2
 	local startRadius = 1
 	local center = ctx.origin * CFrame.new(0, def.Height or (if def.Ground then 0.15 else -2.8), 0)
-	local step = 2 * math.pi / RING_SEGMENTS
+	local segments = Quality.Pieces(RING_SEGMENTS)
+	local step = 2 * math.pi / segments
 	local function chordAt(r: number): number
 		return 2 * r * math.sin(step / 2) * 1.1
 	end
-	for i = 0, RING_SEGMENTS - 1 do
+	for i = 0, segments - 1 do
 		local angle = i * step
 		local direction = Vector3.new(math.sin(angle), 0, -math.cos(angle))
 		local tangent = Vector3.new(math.cos(angle), 0, math.sin(angle))
@@ -113,6 +119,9 @@ end
 
 -- Estela que sigue al personaje mientras dura.
 local function trail(def: Feedback.EffectDef, ctx: Context)
+	if Quality.IsLow() and not Quality.Low.Trails then
+		return
+	end
 	local character = ctx.character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if not root then
@@ -204,7 +213,7 @@ local function spark(def: Feedback.EffectDef, ctx: Context)
 	fade(flash, 0.12, { Size = Vector3.one * 2.6 * scale, Transparency = 1 })
 	Debris:AddItem(flash, 0.15)
 
-	for _ = 1, math.round(5 * scale) do
+	for _ = 1, Quality.Pieces(math.round(5 * scale)) do
 		local direction = Vector3.new(math.random() - 0.5, math.random() * 0.8, math.random() - 0.5)
 		if direction.Magnitude < 1e-3 then
 			direction = Vector3.yAxis
@@ -276,7 +285,9 @@ local function column(def: Feedback.EffectDef, ctx: Context)
 		Debris:AddItem(part, duration + 0.05)
 		return part
 	end
-	piece(3.2, 0.45, def.Color)
+	if not Quality.IsLow() then
+		piece(3.2, 0.45, def.Color) -- halo exterior
+	end
 	piece(1.2, 0.05, Color3.new(1, 1, 1):Lerp(def.Color, 0.3))
 end
 
@@ -285,7 +296,11 @@ local function burst(def: Feedback.EffectDef, ctx: Context)
 	local duration = def.Duration or 0.35
 	local size = def.Size or 6
 	local center = ctx.origin.Position + Vector3.new(0, def.Height or 0, 0)
+	local low = Quality.IsLow()
 	for i, settings in { { 0.15, 1 }, { 0.6, 1.25 } } do
+		if low and i == 2 then
+			break -- la segunda esfera es adorno
+		end
 		local part = newPart(if i == 1 then def.Color else Color3.new(1, 1, 1):Lerp(def.Color, 0.5))
 		part.Shape = Enum.PartType.Ball
 		part.Size = Vector3.one * math.min(1.2, size * 0.2)
@@ -298,6 +313,9 @@ local function burst(def: Feedback.EffectDef, ctx: Context)
 			{ Size = Vector3.one * size * (if i == 1 then 1 else 0.6), Transparency = 1 }
 		)
 		Debris:AddItem(part, duration * settings[2] + 0.05)
+	end
+	if low and not Quality.Low.Lights then
+		return
 	end
 	local light = Instance.new("PointLight")
 	light.Color = def.Color
@@ -323,6 +341,14 @@ local function field(def: Feedback.EffectDef, ctx: Context)
 	disc.CFrame = CFrame.new(ctx.origin.Position + Vector3.new(0, 0.1, 0)) * CFrame.Angles(0, 0, math.rad(90))
 	disc.Transparency = 0.6
 	disc.Parent = folder
+	if Quality.IsLow() then
+		-- Sin latido (no se actualiza en cada frame).
+		task.delay(duration, function()
+			fade(disc, 0.3, { Transparency = 1 })
+			Debris:AddItem(disc, 0.35)
+		end)
+		return
+	end
 	local start = os.clock()
 	local connection
 	connection = RunService.Heartbeat:Connect(function()
@@ -342,6 +368,7 @@ local function rain(def: Feedback.EffectDef, ctx: Context)
 	local duration = def.Duration or 1
 	local radius = (def.Size or 16) / 2
 	local base = ctx.origin.Position
+	local interval = if Quality.IsLow() then Quality.Low.RainInterval else RAIN_INTERVAL
 	task.spawn(function()
 		local start = os.clock()
 		while os.clock() - start < duration do
@@ -362,7 +389,7 @@ local function rain(def: Feedback.EffectDef, ctx: Context)
 				fade(arrow, 0.25, { Transparency = 1 })
 			end)
 			Debris:AddItem(arrow, fall + 0.3)
-			task.wait(0.035)
+			task.wait(interval)
 		end
 	end)
 end
@@ -429,6 +456,9 @@ local function build(def: Feedback.EffectDef, ctx: Context)
 		warn(`[Effects] Tipo de efecto desconocido: {def.Kind}`)
 		return
 	end
+	if ctx.others and Quality.IsLow() and Quality.Low.OthersSkip[def.Kind] then
+		return
+	end
 	if def.Ground then
 		-- Se calcula al dibujarse: el objetivo pudo moverse durante el retraso.
 		local position = ctx.origin.Position
@@ -441,6 +471,7 @@ local function build(def: Feedback.EffectDef, ctx: Context)
 			caster = ctx.caster,
 			target = ctx.target,
 			origin = CFrame.new(ground) * ctx.origin.Rotation,
+			others = ctx.others,
 		}
 	end
 	builder(def, ctx)
@@ -469,11 +500,13 @@ function Effects.Projectile(def: Feedback.ProjectileDef, ctx: Context, onArrive:
 	if def.Shape == "Orb" then
 		part.Shape = Enum.PartType.Ball
 		part.Size = Vector3.one * def.Size
-		local light = Instance.new("PointLight")
-		light.Color = def.Color
-		light.Range = 2 + def.Size * 2
-		light.Brightness = 1
-		light.Parent = part
+		if not Quality.IsLow() or Quality.Low.Lights then
+			local light = Instance.new("PointLight")
+			light.Color = def.Color
+			light.Range = 2 + def.Size * 2
+			light.Brightness = 1
+			light.Parent = part
+		end
 	else
 		part.Size = Vector3.new(0.14, 0.14, 1.6 * def.Size)
 	end

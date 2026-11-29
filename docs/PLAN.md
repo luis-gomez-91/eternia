@@ -726,6 +726,7 @@ Van juntos y en 3 niveles, para que cada prueba se entienda y el arte final no o
 
 1. **Provisorio:** cada habilidad, mob o jefe entra a la caja gris con animación, efecto y sonido simples, hechos por quien programa la mecánica.
 2. **Sistema (Fase 1):** todo se define por datos (IDs de animación, efecto y sonido por habilidad), con precarga, avisos de ataques enemigos y modo de gráficos bajos. Pasar al arte final es cambiar IDs.
+   El modo de gráficos bajos recorta adornos y no información: menos piezas por efecto, sin luces ni estelas y menos efectos de otros jugadores, pero las zonas de aviso de los enemigos y los sonidos quedan siempre. Se elige solo (calidad gráfica de Roblox baja o FPS bajos) o a mano en las opciones.
 3. **Final:** primero Warrior y Mage como referencia de calidad y de tiempo por habilidad; después el resto según la tabla de fases.
 
 Volumen estimado: unas 250 animaciones (unas 110 de clases, 60 de mobs y 90 de jefes), además de sus efectos y sonidos.

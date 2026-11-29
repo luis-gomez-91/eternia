@@ -131,7 +131,11 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
   - [x] Glosario en la tabla (contexto "Glosario"): clases, mobs de prueba, set, las 5 zonas, sus élites, las 5 mazmorras, sus 15 jefes, las 18 especializaciones y Sellos de Eternia, Insignias y Honor, con nombre en inglés propuesto (p. ej. Bosque Sombrío → Shadowwood, Guarida de Raíz Negra → Blackroot Den)
   - [x] Números con el formato de cada idioma (`Locale.Number`, y `Locale.T` formatea solo los argumentos numéricos): vida, daño flotante y stats. Probado: 5,000 en inglés y 5.000 en español
   - [x] Repaso en el simulador (iPhone 17 Pro) en inglés y español: entra todo. Para el +30%, el texto del detalle del ítem y de las celdas se achica si no entra, el detalle llega hasta el botón y su línea de info usa "Nv" en vez de "Nivel". Probado con textos en alemán de prueba
-- [ ] Sistema de feedback por datos con precarga, avisos de ataques enemigos (zona y sonido) y modo de gráficos bajos
+- [x] Sistema de feedback por datos con precarga, avisos de ataques enemigos (zona y sonido) y modo de gráficos bajos
+  - [x] Por datos y con precarga: animación, efectos y sonido de cada señal en `Data/Feedback` (Fase 0); la precarga suma las animaciones del arte final (`Animation`), además de los sonidos
+  - [x] Avisos de ataques enemigos: zona roja en todos los ataques (Fase 0) y sonido de aviso en los fuertes (embestida del lobo, pisotón y rocas del ogro), como pide AUDIO.md
+  - [x] Modo de gráficos bajos (`Feedback/Quality`, reglas en `Data/Feedback.Graphics`): la mitad de piezas por efecto, sin luces ni estelas, lluvia de flechas más rala, Consagración sin latido; de otros jugadores no se dibujan tajos, brillos, chispas ni sus golpes a enemigos. Nunca recorta las zonas de aviso ni los sonidos. Automático con la calidad gráfica de Roblox en 3 o menos, o si los FPS bajan de 30 (queda en bajo esa sesión); a mano con el atributo `GraphicsMode` ("Low"/"High"). Probado en Play: Bola de fuego 28 → 14 piezas, Nova sagrada 39 → 18
+  - [ ] Opción de gráficos (automático, alto, bajo) en el menú de opciones cuando exista
 - [ ] Sonidos finales de Warrior y Mage, impactos, interfaz y momentos clave ([AUDIO.md](AUDIO.md))
 - [x] Guía visual aprobada (28 nov 2026; falta medir rendimiento en la tablet)
 
@@ -253,3 +257,4 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 | 28 nov 2026 | Mobs que se traban persiguiendo buscan una ruta con PathfindingService y rodean el obstáculo; probado con un muro de prueba en Play |
 | 28 nov 2026 | Merge del PR #12 (amenaza y rutas). Localización: tabla de textos en español e inglés con 93 claves, módulo `Locale` y todos los textos visibles del código pasados a claves; los datos ya no guardan nombres. Probado en Play en los dos idiomas |
 | 28 nov 2026 | Merge del PR #13 (localización). Glosario con nombres en inglés para zonas, mazmorras, jefes, élites, especializaciones y monedas (144 textos en total); números con el formato de cada idioma; textos del inventario que se achican si no entran. Repasado en el simulador en inglés y español |
+| 28 nov 2026 | Merge del PR #14 (glosario y números). Modo de gráficos bajos para los efectos de combate: automático por la calidad de Roblox o los FPS, con la mitad de piezas, sin luces ni estelas y menos efectos de otros jugadores; las zonas de aviso no se tocan. La precarga suma las animaciones del arte final |
