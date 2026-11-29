@@ -77,6 +77,10 @@ Texto base que se antepone: `Stylized fantasy action game sound effect, punchy a
 | FireballExplosion | Bola de fuego (explota) | ElevenLabs | A fiery magical explosion impact, punchy burst of flames with crackling embers. | 128669217440977 | En juego |
 | MeteorCall | Lluvia de meteoros (invocar) | ElevenLabs | A mage summoning meteors from the sky, deep rumbling fiery whoosh rising upward with a crackling magical roar. | 72567023774339 | En juego |
 | MeteorImpact | Lluvia de meteoros (cada uno de los 3 impactos, a 1, 1,35 y 1,7 s) | ElevenLabs | A flaming meteor slamming into the ground, a quick descending whistle then a punchy fiery explosion with rock debris and crackling embers. | 82609893516057 | En juego |
+| ManaBarrier | Barrera de maná (por ahora suena ArcaneOrb más grave) | ElevenLabs | A protective arcane barrier forming around a mage, a soft rising crystalline hum that settles into a shimmering bubble. | — | Por generar |
+| FlameWall | Muro de llamas (por ahora suena FireballExplosion más grave) | ElevenLabs | A wall of fire erupting from the ground, a fast whooshing roar of flames spreading sideways and settling into a steady crackle. | — | Por generar |
+| Phoenix | Fénix, definitiva de Fuego (por ahora suena FireballCast más grave) | ElevenLabs | A mage transforming into a phoenix, a rising fiery roar with a majestic bird-like cry and crackling wings of flame. | — | Por generar |
+| PhoenixRebirth | Fénix revive al Mage (por ahora suena FireballExplosion más agudo) | ElevenLabs | A phoenix rebirth from flames, a sudden bright fiery burst followed by a soaring shimmering whoosh. | — | Por generar |
 | MageHurt | Recibe un golpe (quejido) | ElevenLabs | A short wordless gasp of pain from a robed spellcaster, gender-neutral voice, with a faint magical crackle. | 137818635619582 | En juego |
 | MageDeath | Muere | ElevenLabs | A robed mage falling defeated: a short wordless fading gasp, gender-neutral voice, magical energy dissipating with a soft fading shimmer, cloth collapsing to the ground. Not gory. | 89188076977533 | En juego |
 

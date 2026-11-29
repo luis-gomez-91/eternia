@@ -355,7 +355,7 @@ local function charge(mob: Mob, attack: AttackDef, data: { [string]: any }, toke
 		for _, entry in charactersNear(mob.root.Position) do
 			if not hit[entry.character] and flatDistance(entry.root.Position, mob.root.Position) <= reach then
 				hit[entry.character] = true
-				DamageService.DamagePlayer(entry.character, attack.Damage, attack.Impact)
+				DamageService.DamagePlayer(entry.character, attack.Damage, attack.Impact, mob.model)
 			end
 		end
 	end
@@ -387,7 +387,7 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 	local kind = attack.Kind
 	if kind == "Swing" then
 		for _, character in inRect(data.Origin, data.Direction, data.Length, attack.Width :: number) do
-			DamageService.DamagePlayer(character, attack.Damage, attack.Impact)
+			DamageService.DamagePlayer(character, attack.Damage, attack.Impact, mob.model)
 		end
 	elseif kind == "Slam" then
 		for _, character in inCircle(data.Origin, attack.Radius :: number) do

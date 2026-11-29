@@ -61,4 +61,38 @@ return function(t: any)
 		expect.equal(Loadout.RankMultiplier(1), 1)
 		expect.equal(Loadout.RankMultiplier(5), 1.4)
 	end)
+
+	t.test("Fuego: activas de especialización en los niveles 10, 20 y 30", function()
+		expect.equal(Loadout.AbilityAt("Mage", "Mage.Fire", 10, 4), "Fireball")
+		expect.equal(Loadout.AbilityAt("Mage", "Mage.Fire", 19, 5), nil)
+		expect.equal(Loadout.AbilityAt("Mage", "Mage.Fire", 30, 6), "MeteorShower")
+		expect.equal(Loadout.AbilityAt("Mage", "Mage.Fire", 6, 3), "ManaBarrier")
+	end)
+
+	t.test("la definitiva provisoria no se repite si ya es activa de la rama", function()
+		expect.equal(Loadout.AbilityAt("Mage", "Mage.Fire", 29, "Ultimate"), "MeteorShower")
+		expect.equal(Loadout.AbilityAt("Mage", "Mage.Fire", 30, "Ultimate"), nil)
+		expect.equal(Loadout.AbilityAt("Mage", "Mage.Frost", 30, "Ultimate"), "MeteorShower")
+		expect.equal(Loadout.AbilityAt("Mage", "Mage.Fire", 50, "Ultimate"), "Phoenix")
+	end)
+
+	t.test("las pasivas se desbloquean en rango 0 en los niveles 15, 25, 35 y 40", function()
+		expect.equal(Loadout.Rank("Mage", "Mage.Fire", 14, {}, "Ignition"), 0)
+		expect.truthy(Loadout.CanRaise("Mage", "Mage.Fire", 15, {}, "Ignition"))
+		expect.falsy(Loadout.CanRaise("Mage", "Mage.Fire", 24, {}, "RisingHeat"))
+		expect.truthy(Loadout.CanRaise("Mage", "Mage.Fire", 40, {}, "Pyromaniac"))
+	end)
+
+	t.test("la definitiva va de 1 a 3", function()
+		expect.equal(Loadout.Rank("Mage", "Mage.Fire", 50, {}, "Phoenix"), 1)
+		expect.falsy(Loadout.CanRaise("Mage", "Mage.Fire", 50, { Phoenix = 3 }, "Phoenix"))
+	end)
+
+	t.test("el rango 5 suma el efecto extra", function()
+		local AbilityData = require(script.Parent.Data.Abilities)
+		local fireball = AbilityData.Actives.Fireball
+		expect.equal(Loadout.WithRank(fireball, 4).Ground, nil)
+		expect.truthy(Loadout.WithRank(fireball, 5).Ground)
+		expect.equal(Loadout.WithRank(AbilityData.Actives.MeteorShower, 5).Ticks, 4)
+	end)
 end

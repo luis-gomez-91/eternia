@@ -1,0 +1,59 @@
+--!strict
+-- Pasivas como datos. Ver PLAN.md, "Cómo funcionan las habilidades": no se
+-- aprietan, siempre están encendidas y cambian cómo funcionan las activas.
+-- Van de rango 0 (apagada) a 5; cada valor de `PerRank` se multiplica por el
+-- rango, así que el rango 5 da el número del plan. Qué hace cada una lo
+-- programa el servidor (Combat/Passives); aquí solo están sus números.
+
+export type PassiveDef = {
+	Id: string, -- su nombre sale de la tabla de textos: clave Ability.<Id>
+	Icon: string?,
+	PerRank: { [string]: number },
+	MaxStacks: number?, -- acumulaciones como máximo (Calor creciente)
+	Ticks: number?, -- pulsos de la quemadura que deja (Piel de brasas)
+	Interval: number?,
+}
+
+local Passives: { [string]: PassiveDef } = {
+	-- Mage de Fuego
+	-- Los críticos dejan al enemigo ardiendo 4 s más (en rango 5).
+	Ignition = {
+		Id = "Ignition",
+		PerRank = { BurnSeconds = 0.8 },
+	},
+	-- Cada Bola de fuego que acierta da +5% de crítico (en rango 5), hasta 5
+	-- veces. Se reinicia al hacer un crítico.
+	RisingHeat = {
+		Id = "RisingHeat",
+		PerRank = { CritPerStack = 0.01 },
+		MaxStacks = 5,
+	},
+	-- Quien te golpea cuerpo a cuerpo se quema: 3 pulsos de 10 de daño en rango 5.
+	EmberSkin = {
+		Id = "EmberSkin",
+		PerRank = { BurnDamage = 2 },
+		Ticks = 3,
+		Interval = 1,
+	},
+	-- Los enemigos que están ardiendo reciben 10% más de tu daño (en rango 5).
+	Pyromaniac = {
+		Id = "Pyromaniac",
+		PerRank = { BurningBonus = 0.02 },
+	},
+}
+
+for _, def in Passives do
+	table.freeze(def.PerRank)
+	table.freeze(def)
+end
+
+-- Valor de un efecto de la pasiva en `rank` (0 si está apagada).
+local function value(passiveId: string, key: string, rank: number): number
+	local def = Passives[passiveId]
+	return if def and rank > 0 then (def.PerRank[key] or 0) * rank else 0
+end
+
+return table.freeze({
+	Passives = table.freeze(Passives),
+	Value = value,
+})

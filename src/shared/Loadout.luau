@@ -15,6 +15,7 @@ local HttpService = game:GetService("HttpService")
 
 local AbilityData = require(script.Parent.Data.Abilities)
 local Classes = require(script.Parent.Data.Classes)
+local PassiveData = require(script.Parent.Data.Passives)
 local Progression = require(script.Parent.Data.Progression)
 local SpecData = require(script.Parent.Data.Specs)
 local ThreatData = require(script.Parent.Data.Threat)
@@ -54,6 +55,13 @@ function Loadout.AbilityAt(classId: string, specId: string?, level: number, slot
 	if slot == "Ultimate" then
 		if spec and spec.Ultimate and AbilityData.Actives[spec.Ultimate] and level >= Progression.UltimateLevel then
 			return spec.Ultimate
+		end
+		-- La provisoria de la clase, salvo que ya esté en la barra como activa de
+		-- la especialización (Lluvia de meteoros en Fuego).
+		for index, abilityId in if spec then spec.Actives else {} do
+			if abilityId == class.Ultimate and level >= Progression.SpecActiveLevels[index] then
+				return nil
+			end
 		end
 		return class.Ultimate
 	end
@@ -97,7 +105,7 @@ function Loadout.Rankables(classId: string, specId: string?, level: number): { R
 		end
 	end
 	for index, passiveId in spec.Passives do
-		if level >= Progression.PassiveLevels[index] then
+		if level >= Progression.PassiveLevels[index] and PassiveData.Passives[passiveId] then
 			add(passiveId, "Passive")
 		end
 	end
@@ -172,6 +180,33 @@ end
 -- Multiplicador de daño o curación por el rango de una activa.
 function Loadout.RankMultiplier(rank: number): number
 	return 1 + SpecData.RankBonus * math.max(0, rank - 1)
+end
+
+-- La activa en su rango: daño, curación, escudo y bono de daño suben un 10% por
+-- rango sobre el 1, y en el rango máximo se suma su efecto extra (Rank5). Los
+-- tiempos, el costo y el alcance no cambian salvo que lo diga Rank5.
+function Loadout.WithRank(def: AbilityData.ActiveDef, rank: number): AbilityData.ActiveDef
+	local multiplier = Loadout.RankMultiplier(rank)
+	local extra = if rank >= SpecData.Ranks.Active.Max then def.Rank5 else nil
+	if multiplier == 1 and not extra then
+		return def
+	end
+	local ranked = table.clone(def)
+	if extra then
+		for key, value in extra :: any do
+			(ranked :: any)[key] = value
+		end
+	end
+	ranked.Damage = if ranked.Damage then ranked.Damage * multiplier else nil
+	ranked.SplashDamage = if ranked.SplashDamage then ranked.SplashDamage * multiplier else nil
+	ranked.Heal = if ranked.Heal then ranked.Heal * multiplier else nil
+	ranked.Absorb = if ranked.Absorb then ranked.Absorb * multiplier else nil
+	ranked.DamageBonus = if ranked.DamageBonus then ranked.DamageBonus * multiplier else nil
+	local dot = ranked.Dot
+	if dot then
+		ranked.Dot = { Damage = dot.Damage * multiplier, Ticks = dot.Ticks, Interval = dot.Interval, Burn = dot.Burn }
+	end
+	return ranked
 end
 
 -- Lectura de los atributos del jugador (publicados por el servidor).

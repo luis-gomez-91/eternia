@@ -23,15 +23,17 @@ export type SpecDef = {
 	Ultimate: string?, -- definitiva (nivel 50)
 }
 
-local function spec(class: string, branch: string, order: number, role: Classes.Role): SpecDef
+type Kit = { Actives: { string }, Passives: { string }, Ultimate: string? }
+
+local function spec(class: string, branch: string, order: number, role: Classes.Role, kit: Kit?): SpecDef
 	return {
 		Id = `{class}.{branch}`,
 		Class = class,
 		Order = order,
 		Role = role,
-		Actives = {},
-		Passives = {},
-		Ultimate = nil,
+		Actives = if kit then kit.Actives else {},
+		Passives = if kit then kit.Passives else {},
+		Ultimate = if kit then kit.Ultimate else nil,
 	}
 end
 
@@ -45,7 +47,11 @@ local LIST: { SpecDef } = {
 	spec("Ranger", "Marksman", 1, "Damage"),
 	spec("Ranger", "Beasts", 2, "Damage"),
 	spec("Ranger", "Trapper", 3, "Damage"),
-	spec("Mage", "Fire", 1, "Damage"),
+	spec("Mage", "Fire", 1, "Damage", {
+		Actives = { "Fireball", "FlameWall", "MeteorShower" },
+		Passives = { "Ignition", "RisingHeat", "EmberSkin", "Pyromaniac" },
+		Ultimate = "Phoenix",
+	}),
 	spec("Mage", "Frost", 2, "Damage"),
 	spec("Mage", "Arcane", 3, "Damage"),
 	spec("Priest", "Light", 1, "Healer"),

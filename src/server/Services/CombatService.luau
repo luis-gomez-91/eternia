@@ -26,12 +26,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local AbilityData = require(ReplicatedStorage.Shared.Data.Abilities)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Loadout = require(ReplicatedStorage.Shared.Loadout)
+local PassiveData = require(ReplicatedStorage.Shared.Data.Passives)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Targeting = require(ReplicatedStorage.Shared.Targeting)
 local CueService = require(script.Parent.CueService)
 local DataService = require(script.Parent.DataService)
 local DamageService = require(script.Parent.DamageService)
 local UltimateService = require(script.Parent.UltimateService)
+local Burns = require(script.Parent.Parent.Combat.Burns)
 
 type ActiveDef = AbilityData.ActiveDef
 
@@ -52,6 +54,10 @@ local REGEN_INTERVAL = 0.5
 local CAST_TOLERANCE = 0.15
 -- Atributo del personaje que pone DodgeService: fin de la invulnerabilidad del esquive.
 local INVULNERABLE_ATTRIBUTE = "InvulnerableUntil"
+-- Sin daño en el plano vertical (muro).
+local FLAT = Vector3.new(1, 0, 1)
+-- Pulsos que el muro de fuego deja ardiendo a quien lo toca (para Pirómano).
+local WALL_BURN_TICKS = 2
 
 type Cast = {
 	abilityId: string,
@@ -67,6 +73,11 @@ type PlayerState = {
 	buffUntil: number,
 	buffBonus: number,
 	cast: Cast?, -- hechizo que está cargando
+	heatStacks: number, -- Calor creciente: aciertos de Bola de fuego sin crítico
+	transformUntil: number, -- definitiva Transform (Fénix): fin del bono
+	transformBonus: number,
+	revive: number?, -- vida con que revive mientras dura la transformación
+	revivedAt: number?, -- hora del servidor del último revivir (uno por combate)
 }
 
 local CombatService = {}
@@ -83,6 +94,9 @@ local function getState(player: Player): PlayerState
 			globalReadyAt = 0,
 			buffUntil = 0,
 			buffBonus = 0,
+			heatStacks = 0,
+			transformUntil = 0,
+			transformBonus = 0,
 		}
 		states[player] = state
 	end
@@ -139,12 +153,75 @@ local function critChance(player: Player): number
 	return if typeof(crit) == "number" then crit / 100 else AbilityData.BaseCritChance
 end
 
--- Daño base con bonos activos, stats y tirada de crítico.
-local function hit(player: Player, state: PlayerState, target: Model, base: number, impact: string?): number
-	local multiplier = statPower(player) * (if os.clock() < state.buffUntil then 1 + state.buffBonus else 1)
-	local crit = math.random() < critChance(player)
-	local amount = base * multiplier * (if crit then 2 else 1)
-	return DamageService.Apply(target, math.floor(amount + 0.5), crit, player, { Impact = impact })
+-- Rango de una pasiva del jugador (0 si no la tiene o está apagada).
+local function passive(player: Player, passiveId: string, key: string): number
+	return PassiveData.Value(passiveId, key, Loadout.PlayerRank(player, passiveId))
+end
+
+-- Multiplicador de daño del jugador contra un objetivo: stats, bonos activos
+-- y Pirómano si el objetivo arde por él.
+local function damageMultiplier(player: Player, state: PlayerState, target: Model): number
+	local now = os.clock()
+	local multiplier = statPower(player)
+	if now < state.buffUntil then
+		multiplier *= 1 + state.buffBonus
+	end
+	if now < state.transformUntil then
+		multiplier *= 1 + state.transformBonus
+	end
+	if Burns.IsBurning(target, player) then
+		multiplier *= 1 + passive(player, "Pyromaniac", "BurningBonus")
+	end
+	return multiplier
+end
+
+-- Daño base con bonos activos, stats y tirada de crítico. `abilityId`: la
+-- habilidad que pega (para las pasivas que dependen de cuál es).
+local function hit(
+	player: Player,
+	state: PlayerState,
+	target: Model,
+	base: number,
+	impact: string?,
+	abilityId: string?
+): number
+	local heat = state.heatStacks * passive(player, "RisingHeat", "CritPerStack")
+	local crit = math.random() < critChance(player) + heat
+	local amount = base * damageMultiplier(player, state, target) * (if crit then 2 else 1)
+	local dealt = DamageService.Apply(target, math.floor(amount + 0.5), crit, player, { Impact = impact })
+	if dealt <= 0 then
+		return dealt
+	end
+	if crit then
+		-- Ignición: los críticos de fuego alargan la quemadura.
+		if impact == "Fire" then
+			Burns.Extend(target, player, passive(player, "Ignition", "BurnSeconds"))
+		end
+		state.heatStacks = 0 -- Calor creciente se reinicia con un crítico
+	elseif abilityId == "Fireball" then
+		local max = PassiveData.Passives.RisingHeat.MaxStacks or 0
+		state.heatStacks = math.min(state.heatStacks + 1, max)
+	end
+	return dealt
+end
+
+-- Un pulso de daño de fuego con las stats del jugador (y Pirómano).
+local function fireTick(player: Player, state: PlayerState, enemy: Model, amount: number)
+	local total = math.floor(amount * damageMultiplier(player, state, enemy) + 0.5)
+	DamageService.Apply(enemy, total, false, player, { Impact = "Fire", Tick = true })
+end
+
+-- Quema al enemigo: cada pulso daña con las stats del jugador (y Pirómano).
+local function burn(player: Player, state: PlayerState, enemy: Model, damage: number, ticks: number, interval: number)
+	Burns.Apply(enemy, player, damage, ticks, interval, function(amount: number): boolean
+		if not Targeting.IsAlive(enemy) then
+			return false
+		end
+		if amount > 0 then
+			fireTick(player, state, enemy, amount)
+		end
+		return true
+	end)
 end
 
 -- Cura una fracción de la vida máxima al jugador y a los aliados a menos de `radius`.
@@ -183,23 +260,29 @@ local function travelTime(root: BasePart, target: Model, speed: number?): number
 	return math.max(0, offset.Magnitude - Targeting.Radius(target)) / speed
 end
 
-local function applyDot(player: Player, enemy: Model, def: ActiveDef)
+local function applyDot(player: Player, state: PlayerState, enemy: Model, def: ActiveDef)
 	local dot = def.Dot
 	if not dot then
 		return
 	end
-	for _ = 1, dot.Ticks do
-		task.wait(dot.Interval)
-		if not Targeting.IsAlive(enemy) then
-			return
-		end
-		local amount = math.floor(dot.Damage * statPower(player) + 0.5)
-		local dealt = DamageService.Apply(enemy, amount, false, player, { Impact = def.Impact, Tick = true })
-		local character = player.Character
-		if def.Drain and dealt > 0 and character then
-			DamageService.Heal(character, math.floor(dealt * def.Drain + 0.5), player)
-		end
+	if dot.Burn then
+		burn(player, state, enemy, dot.Damage, dot.Ticks, dot.Interval)
+		return
 	end
+	task.spawn(function()
+		for _ = 1, dot.Ticks do
+			task.wait(dot.Interval)
+			if not Targeting.IsAlive(enemy) then
+				return
+			end
+			local amount = math.floor(dot.Damage * statPower(player) + 0.5)
+			local dealt = DamageService.Apply(enemy, amount, false, player, { Impact = def.Impact, Tick = true })
+			local character = player.Character
+			if def.Drain and dealt > 0 and character then
+				DamageService.Heal(character, math.floor(dealt * def.Drain + 0.5), player)
+			end
+		end
+	end)
 end
 
 local function basicAttack(player: Player, target: unknown)
@@ -299,8 +382,10 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 				return
 			end
 			local position = primary:GetPivot().Position
+			-- La quemadura va antes del golpe para que un crítico (Ignición) la alargue.
+			applyDot(player, state, primary, def)
 			if (def.Damage or 0) > 0 then
-				local dealt = hit(player, state, primary, def.Damage :: number, def.Impact)
+				local dealt = hit(player, state, primary, def.Damage :: number, def.Impact, def.Id)
 				local character = player.Character
 				if def.Drain and dealt > 0 and character then
 					DamageService.Heal(character, math.floor(dealt * def.Drain + 0.5), player)
@@ -313,7 +398,18 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 					end
 				end
 			end
-			applyDot(player, primary, def)
+			local ground = def.Ground
+			if ground then
+				CueService.BroadcastAll(player, ground.Cue, primary)
+				for _ = 1, ground.Ticks do
+					task.wait(ground.Interval)
+					for _, other in Targeting.InRadius(position, ground.Radius) do
+						-- Daño propio del suelo; además lo deja ardiendo un pulso (Pirómano).
+						burn(player, state, other, 0, 1, ground.Interval)
+						fireTick(player, state, other, ground.Damage)
+					end
+				end
+			end
 		end)
 		return true, enemy
 	end,
@@ -365,6 +461,50 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 		return true
 	end,
 
+	Shield = function(_player, _state, root, def)
+		local character = root.Parent
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if not character or not humanoid then
+			return false
+		end
+		character:SetAttribute("Shield", math.floor(humanoid.MaxHealth * (def.Absorb :: number) + 0.5))
+		character:SetAttribute("ShieldUntil", workspace:GetServerTimeNow() + (def.Duration :: number))
+		return true
+	end,
+
+	Wall = function(player, state, root, def)
+		local look = (root.CFrame.LookVector * FLAT).Unit
+		local side = look:Cross(Vector3.yAxis)
+		local center = root.Position + look * (def.Forward :: number)
+		local halfLength = (def.Length :: number) / 2
+		local interval = def.Interval :: number
+		task.spawn(function()
+			for _ = 1, math.floor((def.Duration :: number) / interval) do
+				for _, enemy in Targeting.InRadius(center, halfLength + (def.Width :: number)) do
+					local offset = (enemy:GetPivot().Position - center) * FLAT
+					local radius = Targeting.Radius(enemy)
+					if
+						math.abs(offset:Dot(side)) <= halfLength + radius
+						and math.abs(offset:Dot(look)) <= (def.Width :: number) + radius
+					then
+						-- Queda ardiendo un momento después de salir (Pirómano).
+						burn(player, state, enemy, 0, WALL_BURN_TICKS, interval)
+						hit(player, state, enemy, def.Damage :: number, def.Impact, def.Id)
+					end
+				end
+				task.wait(interval)
+			end
+		end)
+		return true
+	end,
+
+	Transform = function(_player, state, _root, def)
+		state.transformUntil = os.clock() + (def.Duration :: number)
+		state.transformBonus = def.DamageBonus or 0
+		state.revive = def.Revive
+		return true
+	end,
+
 	-- Movimientos: el cliente mueve al personaje (como al esquivar) para que
 	-- responda al instante; aquí se cobra y empieza la espera.
 	Blink = function()
@@ -407,23 +547,6 @@ local function checkReady(player: Player, abilityId: string): (ActiveDef?, Playe
 		return nil, nil, nil, false
 	end
 	return def, state, root, isUltimate
-end
-
--- La activa con el daño y la curación de su rango (PLAN.md, "Puntos": +10% por
--- rango sobre el 1). Los tiempos, el costo y el alcance no cambian.
-local function withRank(def: ActiveDef, rank: number): ActiveDef
-	local multiplier = Loadout.RankMultiplier(rank)
-	if multiplier == 1 then
-		return def
-	end
-	local ranked = table.clone(def)
-	ranked.Damage = if def.Damage then def.Damage * multiplier else nil
-	ranked.SplashDamage = if def.SplashDamage then def.SplashDamage * multiplier else nil
-	ranked.Heal = if def.Heal then def.Heal * multiplier else nil
-	if def.Dot then
-		ranked.Dot = { Damage = def.Dot.Damage * multiplier, Ticks = def.Dot.Ticks, Interval = def.Dot.Interval }
-	end
-	return ranked
 end
 
 -- true si el jugador esquivó después de `since` (hora del servidor).
@@ -479,7 +602,7 @@ local function useActive(player: Player, abilityId: string, target: unknown)
 		end
 	end
 
-	local ranked = withRank(def, Loadout.PlayerRank(player, abilityId))
+	local ranked = Loadout.WithRank(def, Loadout.PlayerRank(player, abilityId))
 	local used, cueTarget = activeHandlers[def.Kind](player, state, root, ranked, target)
 	if not used then
 		return
@@ -523,6 +646,40 @@ function CombatService:Start()
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		states[player] = nil
+	end)
+
+	-- Piel de brasas: quien golpea cuerpo a cuerpo al jugador se quema.
+	DamageService.OnMeleeHit(function(character, attacker)
+		local player = Players:GetPlayerFromCharacter(character)
+		if not player or not Targeting.IsAlive(attacker) then
+			return
+		end
+		local damage = passive(player, "EmberSkin", "BurnDamage")
+		local def = PassiveData.Passives.EmberSkin
+		if damage > 0 then
+			burn(player, getState(player), attacker, damage, def.Ticks :: number, def.Interval :: number)
+		end
+	end)
+
+	-- Fénix: un golpe mortal durante la transformación lo revive, una vez por combate.
+	DamageService.AddLethalGuard(function(character)
+		local player = Players:GetPlayerFromCharacter(character)
+		local state = player and states[player]
+		local humanoid = character:FindFirstChildOfClass("Humanoid")
+		if not player or not state or not state.revive or not humanoid then
+			return false
+		end
+		if os.clock() >= state.transformUntil then
+			return false
+		end
+		local combatStart = player:GetAttribute("CombatStart")
+		if state.revivedAt and typeof(combatStart) == "number" and state.revivedAt >= combatStart then
+			return false -- ya revivió en este combate
+		end
+		state.revivedAt = workspace:GetServerTimeNow()
+		humanoid.Health = humanoid.MaxHealth * state.revive
+		CueService.BroadcastAll(player, "PhoenixRebirth")
+		return true
 	end)
 
 	Remotes.OnServerEvent("UseAbility", function(player: Player, abilityId: unknown, target: unknown)
