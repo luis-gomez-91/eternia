@@ -33,7 +33,19 @@ local MIN_ROWS = if TOUCH then 3 else BAG_ROWS
 local SCROLL_BAR = if TOUCH then 6 else 0
 local BAG_WIDTH = COLUMNS * (CELL + CELL_GAP) - CELL_GAP
 local BAG_TOP = 44
-local PANEL_WIDTH = 204 + BAG_WIDTH + SCROLL_BAR + 32
+-- Ranuras de equipo a la izquierda: en PC una columna; en táctil dos columnas
+-- de botones altos (también de 44 px o más) y una columna más ancha.
+local LEFT_WIDTH = if TOUCH then 250 else 170
+local SLOT_COLUMNS = if TOUCH then 2 else 1
+local SLOT_WIDTH = (LEFT_WIDTH - (SLOT_COLUMNS - 1) * 8) / SLOT_COLUMNS
+local SLOT_HEIGHT = if TOUCH then 60 else 36
+local SLOT_STEP = SLOT_HEIGHT + 6
+local BAG_LEFT = 16 + LEFT_WIDTH + 18
+local PANEL_WIDTH = BAG_LEFT + BAG_WIDTH + SCROLL_BAR + 32
+-- Las stats van debajo de las ranuras.
+local STATS_TOP = BAG_TOP + math.ceil(#Items.SlotOrder / SLOT_COLUMNS) * SLOT_STEP + 4
+local ACTION_HEIGHT = if TOUCH then 60 else 40
+local CLOSE_SIZE = if TOUCH then 44 else 32
 
 local function bagHeight(rows: number): number
 	return rows * (CELL + CELL_GAP) - CELL_GAP
@@ -306,6 +318,25 @@ local function buildUi(): Ui
 	panel.Active = true -- los clics en el panel no llegan al juego (no atacan)
 	panel.Parent = gui
 	corner(panel, 12)
+	-- En táctil, tocar fuera del panel lo cierra (la X queda chica en
+	-- pantallas bajas). Mientras está abierto, ese toque no llega al juego.
+	if TOUCH then
+		local backdrop = Instance.new("TextButton")
+		backdrop.Name = "Backdrop"
+		backdrop.Text = ""
+		backdrop.AutoButtonColor = false
+		backdrop.BackgroundTransparency = 1
+		backdrop.Size = UDim2.fromScale(1, 1)
+		backdrop.ZIndex = 0
+		backdrop.Visible = false
+		backdrop.Parent = gui
+		panel:GetPropertyChangedSignal("Visible"):Connect(function()
+			backdrop.Visible = panel.Visible
+		end)
+		backdrop.Activated:Connect(function()
+			setOpen(false)
+		end)
+	end
 	-- Se achica en pantallas chicas (móvil apaisado).
 	local scale = Instance.new("UIScale")
 	scale.Parent = panel
@@ -316,8 +347,10 @@ local function buildUi(): Ui
 
 	local close = Instance.new("TextButton")
 	close.AnchorPoint = Vector2.new(1, 0)
-	close.Position = UDim2.new(1, -10, 0, 8)
-	close.Size = UDim2.fromOffset(32, 32)
+	-- En táctil, más grande y pegado al borde (arriba de la mochila no hay más
+	-- lugar); además se cierra tocando fuera del panel.
+	close.Position = if TOUCH then UDim2.new(1, -6, 0, 0) else UDim2.new(1, -10, 0, 8)
+	close.Size = UDim2.fromOffset(CLOSE_SIZE, CLOSE_SIZE)
 	close.BackgroundColor3 = DARK
 	close.Font = Enum.Font.GothamBlack
 	close.TextSize = 18
@@ -336,8 +369,10 @@ local function buildUi(): Ui
 		button.Name = `Slot{slot}`
 		button.Text = ""
 		button.AutoButtonColor = true
-		button.Position = UDim2.fromOffset(16, 44 + (i - 1) * 42)
-		button.Size = UDim2.fromOffset(170, 36)
+		local column = (i - 1) % SLOT_COLUMNS
+		local row = (i - 1) // SLOT_COLUMNS
+		button.Position = UDim2.fromOffset(16 + column * (SLOT_WIDTH + 8), BAG_TOP + row * SLOT_STEP)
+		button.Size = UDim2.fromOffset(SLOT_WIDTH, SLOT_HEIGHT)
 		button.BackgroundColor3 = CELL_COLOR
 		button.Parent = panel
 		corner(button, 6)
@@ -345,12 +380,12 @@ local function buildUi(): Ui
 		stroke.Thickness = 1.5
 		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		stroke.Parent = button
-		local slotName = label(button, Items.SlotName(slot), 11, MUTED)
-		slotName.Position = UDim2.fromOffset(8, 2)
-		slotName.Size = UDim2.new(1, -12, 0, 14)
-		local name = label(button, Locale.T("Inventory.Empty"), 13)
-		name.Position = UDim2.fromOffset(8, 16)
-		name.Size = UDim2.new(1, -12, 0, 18)
+		local slotName = label(button, Items.SlotName(slot), if TOUCH then 13 else 11, MUTED)
+		slotName.Position = UDim2.fromOffset(8, if TOUCH then 8 else 2)
+		slotName.Size = UDim2.new(1, -12, 0, if TOUCH then 18 else 14)
+		local name = label(button, Locale.T("Inventory.Empty"), if TOUCH then 16 else 13)
+		name.Position = UDim2.fromOffset(8, if TOUCH then 28 else 16)
+		name.Size = UDim2.new(1, -12, 0, if TOUCH then 22 else 18)
 		name.TextTruncate = Enum.TextTruncate.AtEnd
 		name.TextWrapped = false
 		button.Activated:Connect(function()
@@ -362,19 +397,19 @@ local function buildUi(): Ui
 	end
 
 	local stats = label(panel, "", 13)
-	stats.Position = UDim2.fromOffset(16, 300)
-	stats.Size = UDim2.fromOffset(170, 76)
+	stats.Position = UDim2.fromOffset(16, STATS_TOP)
+	stats.Size = UDim2.fromOffset(LEFT_WIDTH, 76)
 	stats.TextYAlignment = Enum.TextYAlignment.Top
 
 	-- Mochila, a la derecha.
 	local count = label(panel, "", 14, MUTED)
-	count.Position = UDim2.fromOffset(204, 16)
+	count.Position = UDim2.fromOffset(BAG_LEFT, 16)
 	count.Size = UDim2.fromOffset(200, 20)
 	local grid = Instance.new("ScrollingFrame")
 	grid.Name = "Bag"
 	grid.BackgroundTransparency = 1
 	grid.BorderSizePixel = 0
-	grid.Position = UDim2.fromOffset(204, BAG_TOP)
+	grid.Position = UDim2.fromOffset(BAG_LEFT, BAG_TOP)
 	grid.CanvasSize = UDim2.fromOffset(0, bagHeight(BAG_ROWS))
 	grid.ScrollingDirection = Enum.ScrollingDirection.Y
 	grid.ScrollBarThickness = SCROLL_BAR
@@ -440,7 +475,7 @@ local function buildUi(): Ui
 	action.Name = "Action"
 	action.AnchorPoint = Vector2.new(1, 0.5)
 	action.Position = UDim2.new(1, -10, 0.5, 0)
-	action.Size = UDim2.fromOffset(130, 40)
+	action.Size = UDim2.fromOffset(130, ACTION_HEIGHT)
 	action.Font = Enum.Font.GothamBold
 	action.TextSize = 14
 	action.TextWrapped = true
@@ -468,22 +503,22 @@ local function buildUi(): Ui
 	local function layoutRows(rows: number)
 		grid.Size = UDim2.fromOffset(BAG_WIDTH + SCROLL_BAR + 4, bagHeight(rows))
 		grid.ScrollingEnabled = rows < BAG_ROWS
-		detail.Position = UDim2.fromOffset(204, detailTop(rows))
+		detail.Position = UDim2.fromOffset(BAG_LEFT, detailTop(rows))
 		panel.Size = UDim2.fromOffset(PANEL_WIDTH, panelHeight(rows))
-		-- La columna de stats (y = 300 a 376) no entra en un panel más bajo.
-		local inline = panelHeight(rows) < 300 + 76 + 12
+		-- La columna de stats no entra en un panel más bajo.
+		local inline = panelHeight(rows) < STATS_TOP + 76 + 12
 		local separator = if inline then "   " else "\n"
 		stats.Text = string.gsub(stats.Text, statsSeparator, separator)
 		statsSeparator = separator
 		stats.TextWrapped = not inline
 		if inline then
-			stats.Position = UDim2.fromOffset(204 + 120, 16)
+			stats.Position = UDim2.fromOffset(BAG_LEFT + 120, 16)
 			-- Hasta antes del botón de cerrar (32 px a 10 del borde).
-			stats.Size = UDim2.fromOffset(PANEL_WIDTH - 204 - 120 - 52, 20)
+			stats.Size = UDim2.fromOffset(PANEL_WIDTH - BAG_LEFT - 120 - CLOSE_SIZE - 20, 20)
 			stats.TextXAlignment = Enum.TextXAlignment.Right
 		else
-			stats.Position = UDim2.fromOffset(16, 300)
-			stats.Size = UDim2.fromOffset(170, 76)
+			stats.Position = UDim2.fromOffset(16, STATS_TOP)
+			stats.Size = UDim2.fromOffset(LEFT_WIDTH, 76)
 			stats.TextXAlignment = Enum.TextXAlignment.Left
 		end
 	end
