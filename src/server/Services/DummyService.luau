@@ -47,7 +47,7 @@ local function buildDummy(position: Vector3): Model
 	model.PrimaryPart = body
 	-- Con streaming, que llegue al cliente entero y no parte por parte.
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
-	model:SetAttribute("DisplayName", "Muñeco de práctica")
+	model:SetAttribute("NameKey", "Mob.TrainingDummy")
 	model:SetAttribute("MaxHealth", MAX_HEALTH)
 	model:SetAttribute("Health", MAX_HEALTH)
 	model:SetAttribute("HitRadius", 1.5)

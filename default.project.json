@@ -73,6 +73,12 @@
       "$properties": {
         "RespectFilteringEnabled": true
       }
+    },
+    "LocalizationService": {
+      "$className": "LocalizationService",
+      "Eternia": {
+        "$path": "src/localization/Eternia.csv"
+      }
     }
   }
 }

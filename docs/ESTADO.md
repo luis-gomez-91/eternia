@@ -127,6 +127,10 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
   - [x] Ruta con PathfindingService solo cuando un mob se traba persiguiendo (se movió menos de 1 stud en 0,8 s): sigue la ruta hasta 4 s y vuelve a ir derecho. Probado en Play con un muro entre un goblin y el jugador: lo rodea y llega en unos 4 s
 - [ ] UI base: vida, recurso, barra de habilidades, inventario (los cuatro hechos; falta repasarlos juntos en PC y móvil)
 - [ ] Localización: todo el texto en tablas, en español e inglés, y glosario de nombres iniciado
+  - [x] Tabla `src/localization/Eternia.csv` (Rojo la pone en `LocalizationService.Eternia`): clave, inglés (Source), contexto y español. Los datos ya no llevan nombres: se piden por clave (`Ability.<Id>`, `Class.<Id>`, `Mob.<Id>`, `Item.*`...) con `Shared/Locale` (`Locale.T`). Todos los textos del HUD, el inventario, los botones táctiles, los avisos y las expulsiones salen de la tabla. Probado en Play en inglés (idioma de Studio) y en español (atributo `Language` = "es" del jugador)
+  - [ ] Glosario de zonas, mazmorras y jefes del plan en la tabla: falta elegir sus nombres en inglés (los de clases, mobs de prueba y el set ya están, marcados "Glosario" en el contexto)
+  - [ ] Números con el formato de cada idioma (1.000 frente a 1,000) cuando aparezcan números grandes
+  - [ ] Repasar en móvil que los textos en inglés y español entren en botones y paneles (+30%)
 - [ ] Sistema de feedback por datos con precarga, avisos de ataques enemigos (zona y sonido) y modo de gráficos bajos
 - [ ] Sonidos finales de Warrior y Mage, impactos, interfaz y momentos clave ([AUDIO.md](AUDIO.md))
 - [x] Guía visual aprobada (28 nov 2026; falta medir rendimiento en la tablet)
@@ -247,3 +251,4 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 | 28 nov 2026 | El dueño encendió el acceso de Studio a las API: ProfileStore guarda de verdad y se probó que XP y clase siguen entre sesiones. Desde ahora Studio usa los datos reales del place, así que el perfil empieza en nivel 1 (el arranque en nivel 6 era solo con el almacén de prueba) |
 | 28 nov 2026 | Merge del PR #11. Amenaza por enemigo: tabla en el servidor con daño, curación, ×3 para Warrior y Paladín y margen de 10% para cambiar de objetivo; primeras pruebas unitarias del proyecto (`Mobs/Threat.spec.luau`, se corren desde Studio). Falta probarla con 2 clientes |
 | 28 nov 2026 | Mobs que se traban persiguiendo buscan una ruta con PathfindingService y rodean el obstáculo; probado con un muro de prueba en Play |
+| 28 nov 2026 | Merge del PR #12 (amenaza y rutas). Localización: tabla de textos en español e inglés con 93 claves, módulo `Locale` y todos los textos visibles del código pasados a claves; los datos ya no guardan nombres. Probado en Play en los dos idiomas |

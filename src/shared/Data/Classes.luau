@@ -6,8 +6,7 @@ export type Resource = "Energy" | "Mana"
 export type Role = "Tank" | "Healer" | "Damage" | "Support"
 
 export type ClassDef = {
-	Id: string,
-	Name: string,
+	Id: string, -- su nombre sale de la tabla de textos: clave Class.<Id>
 	Order: number, -- orden en el selector
 	Resource: Resource,
 	Roles: { Role },
@@ -29,7 +28,6 @@ export type ClassDef = {
 local Classes: { [string]: ClassDef } = {
 	Warrior = {
 		Id = "Warrior",
-		Name = "Warrior",
 		Order = 1,
 		Resource = "Energy",
 		Roles = { "Tank", "Damage" },
@@ -43,7 +41,6 @@ local Classes: { [string]: ClassDef } = {
 	},
 	Paladin = {
 		Id = "Paladin",
-		Name = "Paladín",
 		Order = 2,
 		Resource = "Energy",
 		Roles = { "Tank", "Healer", "Damage" },
@@ -57,7 +54,6 @@ local Classes: { [string]: ClassDef } = {
 	},
 	Ranger = {
 		Id = "Ranger",
-		Name = "Ranger",
 		Order = 3,
 		Resource = "Energy",
 		Roles = { "Damage" },
@@ -71,7 +67,6 @@ local Classes: { [string]: ClassDef } = {
 	},
 	Mage = {
 		Id = "Mage",
-		Name = "Mage",
 		Order = 4,
 		Resource = "Mana",
 		Roles = { "Damage" },
@@ -85,7 +80,6 @@ local Classes: { [string]: ClassDef } = {
 	},
 	Priest = {
 		Id = "Priest",
-		Name = "Sacerdote",
 		Order = 5,
 		Resource = "Mana",
 		Roles = { "Healer", "Damage" },
@@ -99,7 +93,6 @@ local Classes: { [string]: ClassDef } = {
 	},
 	Warlock = {
 		Id = "Warlock",
-		Name = "Brujo",
 		Order = 6,
 		Resource = "Mana",
 		Roles = { "Damage", "Support" },

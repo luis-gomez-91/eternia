@@ -12,6 +12,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
+local Locale = require(ReplicatedStorage.Shared.Locale)
 
 local AbilityController = require(script.Parent.AbilityController)
 local DodgeController = require(script.Parent.DodgeController)
@@ -289,11 +290,11 @@ local function build()
 	end
 
 	local attack = makeButton(holder, "Attack", CENTER, ATTACK_SIZE, COLORS.Attack)
-	attack.label.Text = "Atacar"
+	attack.label.Text = Locale.T("Mobile.Attack")
 	onHold(attack.button, InputController.SetAttacking)
 
 	local jumpButton = makeButton(holder, "Jump", arc(0, INNER_RADIUS), INNER_SIZE, COLORS.Utility)
-	jumpButton.label.Text = "Saltar"
+	jumpButton.label.Text = Locale.T("Mobile.Jump")
 	-- Al tocar, no al soltar: el salto tiene que sentirse inmediato.
 	onHold(jumpButton.button, setJumpHeld)
 
@@ -310,7 +311,7 @@ local function build()
 
 	local dodge = makeButton(holder, "Dodge", arc(8, OUTER_RADIUS), OUTER_SIZE, COLORS.Dodge)
 	dodge.button.Activated:Connect(DodgeController.Dodge)
-	dodge.label.Text = "Esquivar"
+	dodge.label.Text = Locale.T("Mobile.Dodge")
 	dodge.label.Size = UDim2.fromScale(0.86, 0.4)
 	-- Cargas: puntos abajo dentro del botón, sin número.
 	local dodgePips: { Frame } = {}
@@ -361,7 +362,7 @@ local function build()
 	end)
 
 	local target = makeButton(holder, "Target", arc(76, OUTER_RADIUS), OUTER_SIZE - 6, COLORS.Utility)
-	target.label.Text = "Cambiar objetivo"
+	target.label.Text = Locale.T("Mobile.SwitchTarget")
 	target.button.Activated:Connect(TargetController.Switch)
 
 	gui.Parent = player:WaitForChild("PlayerGui")

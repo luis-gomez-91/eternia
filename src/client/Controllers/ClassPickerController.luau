@@ -9,6 +9,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Locale = require(ReplicatedStorage.Shared.Locale)
 
 local BUTTON_SIZE = Vector2.new(110, 30)
 local SELECTED = Color3.fromRGB(240, 190, 50)
@@ -49,7 +50,7 @@ function ClassPickerController:Start()
 	title.TextColor3 = Color3.new(1, 1, 1)
 	title.TextStrokeTransparency = 0.5
 	title.TextXAlignment = Enum.TextXAlignment.Left
-	title.Text = "Clase (prueba)"
+	title.Text = Locale.T("ClassPicker.Title")
 	title.Parent = list
 
 	local buttons: { [string]: TextButton } = {}
@@ -63,7 +64,7 @@ function ClassPickerController:Start()
 		button.Font = Enum.Font.GothamBold
 		button.TextSize = 14
 		button.TextColor3 = Color3.new(1, 1, 1)
-		button.Text = class.Name
+		button.Text = Locale.T(`Class.{id}`)
 		button.Parent = list
 		Instance.new("UICorner", button).CornerRadius = UDim.new(0, 6)
 		-- Franja con el color de la clase (GUIA-VISUAL.md).

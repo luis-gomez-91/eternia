@@ -1,0 +1,94 @@
+Key,Source,Context,Example,es
+Hud.Level,Lv {level},Nivel junto a las barras y en los espacios bloqueados,,Nv {level}
+Hud.LevelUp,Level {level}!,Aviso al subir de nivel,,¡Nivel {level}!
+Hud.NewAbility,New ability: {names},Debajo del aviso de nivel,,Nueva habilidad: {names}
+Combat.Dodged,Dodged,Número flotante al esquivar,,Esquivado
+Enemy.NameLevel,{name} · Lv. {level},Nombre del enemigo con su nivel,,{name} · Nv. {level}
+Boss.Enraged,{name} is enraged!,Aviso al cambiar de fase,,¡{name} se enfurece!
+Mobile.Attack,Attack,Botón táctil,,Atacar
+Mobile.Jump,Jump,Botón táctil,,Saltar
+Mobile.Dodge,Dodge,Botón táctil,,Esquivar
+Mobile.SwitchTarget,Switch target,Botón táctil,,Cambiar objetivo
+ClassPicker.Title,Class (test),Selector de clase provisorio,,Clase (prueba)
+Inventory.Toggle,Bag,Botón para abrir el inventario (móvil),,Mochila
+Inventory.ToggleKey,Bag (I),"Botón para abrir el inventario (PC, con la tecla)",,Mochila (I)
+Inventory.Title,Gear,Título del panel,,Equipo
+Inventory.Count,Bag {count}/{max},Espacios usados,,Mochila {count}/{max}
+Inventory.Empty,Empty,Ranura sin ítem,,Vacío
+Inventory.Equip,Equip,Botón,,Equipar
+Inventory.Swap,Swap,Botón: reemplaza lo puesto,,Cambiar
+Inventory.Unequip,Unequip,Botón,,Quitar
+Inventory.OtherClassWeapon,Another class's weapon,Por qué no se puede equipar,,Arma de otra clase
+Inventory.OtherArmor,Wrong armor type,Por qué no se puede equipar,,Armadura de otro tipo
+Inventory.RequiresLevel,Requires level {level},Por qué no se puede equipar,,Requiere nivel {level}
+Inventory.ItemInfo,{rarity} · {slot} · Level {level} · Power {power},Detalle del ítem,,{rarity} · {slot} · Nivel {level} · Poder {power}
+Stat.Damage,Damage,,,Daño
+Stat.Health,Health,,,Vida
+Stat.Crit,Crit,,,Crítico
+Stat.Power,Gear power,,,Poder de equipo
+Loot.Received,Loot: {item},Aviso al recibir un ítem,,Botín: {item}
+Loot.Lost,Bag full: {item} was lost,Aviso con la mochila llena,,Mochila llena: se perdió {item}
+Loot.ItemRarity,{name} ({rarity}),Nombre del ítem con su rareza,,{name} ({rarity})
+Kick.LoadFailed,Your data could not be loaded. Please rejoin in a moment.,Al expulsar,,No se pudieron cargar tus datos. Vuelve a entrar en un momento.
+Kick.SessionTaken,Your data was opened on another server. Please rejoin.,Al expulsar,,Tus datos se abrieron en otro servidor. Vuelve a entrar.
+Class.Warrior,Warrior,Glosario,,Warrior
+Class.Paladin,Paladin,Glosario,,Paladín
+Class.Ranger,Ranger,Glosario,,Ranger
+Class.Mage,Mage,Glosario,,Mage
+Class.Priest,Priest,Glosario,,Sacerdote
+Class.Warlock,Warlock,Glosario,,Brujo
+Ability.WarriorCombo,Warrior combo,,,Combo de guerrero
+Ability.PaladinCombo,Mace strike,,,Golpe de maza
+Ability.RangerShot,Quick shot,,,Disparo rápido
+Ability.MagicBolt,Magic bolt,,,Proyectil mágico
+Ability.LightRay,Light ray,,,Rayo de luz
+Ability.ShadowBolt,Shadow bolt,,,Descarga de sombra
+Ability.Cleave,Cleave,,,Tajo
+Ability.BattleShout,Battle shout,,,Grito de batalla
+Ability.Charge,Charge,,,Embestida
+Ability.HolyStrike,Holy strike,,,Golpe sagrado
+Ability.Consecration,Consecration,,,Consagración
+Ability.HealingLight,Healing light,,,Luz sanadora
+Ability.PowerShot,Power shot,,,Disparo potente
+Ability.ArrowRain,Arrow rain,,,Lluvia de flechas
+Ability.Disengage,Disengage,,,Retirada
+Ability.ArcaneOrb,Arcane orb,,,Orbe arcano
+Ability.Blink,Blink,,,Parpadeo
+Ability.Fireball,Fireball,,,Bola de fuego
+Ability.Smite,Smite,,,Castigo
+Ability.Heal,Heal,,,Curación
+Ability.HolyNova,Holy nova,,,Nova sagrada
+Ability.Corruption,Corruption,,,Corrupción
+Ability.DrainLife,Drain life,,,Drenar vida
+Ability.ShadowBlast,Shadow blast,,,Explosión de sombra
+Ability.Whirlwind,Whirlwind,,,Torbellino
+Ability.DawnHammer,Dawn hammer,,,Martillo del alba
+Ability.Volley,Volley,,,Andanada
+Ability.MeteorShower,Meteor shower,,,Lluvia de meteoros
+Ability.DivineHymn,Divine hymn,,,Himno divino
+Ability.ShadowPact,Shadow pact,,,Pacto de sombras
+Mob.GoblinRaider,Goblin Raider,Glosario,,Goblin Saqueador
+Mob.VenomSpider,Spitting Spider,Glosario,,Araña Escupidora
+Mob.GreyWolf,Grey Wolf,Glosario,,Lobo Gris
+Mob.ClearingOgre,Clearing Ogre,Glosario: jefe de prueba,,Ogro del Claro
+Mob.TrainingDummy,Training dummy,,,Muñeco de práctica
+Set.RootGuardian,Blackroot Guardian,Glosario,,Guardián de Raíz Negra
+Item.Slot.Weapon,Weapon,,,Arma
+Item.Slot.Helmet,Helmet,,,Casco
+Item.Slot.Chest,Chestpiece,,,Pechera
+Item.Slot.Gloves,Gloves,,,Guantes
+Item.Slot.Boots,Boots,,,Botas
+Item.Slot.Amulet,Amulet,,,Amuleto
+Item.Armor.Plate,Plate {slot},Nombre de una pieza de armadura,,{slot} de placa
+Item.Armor.Leather,Leather {slot},Nombre de una pieza de armadura,,{slot} de cuero
+Item.Armor.Cloth,Cloth {slot},Nombre de una pieza de armadura,,{slot} de tela
+Item.Weapon.Warrior,Sword,,,Espada
+Item.Weapon.Paladin,Mace,,,Maza
+Item.Weapon.Ranger,Bow,,,Arco
+Item.Weapon.Mage,Staff,,,Bastón
+Item.Weapon.Priest,Holy staff,,,Báculo
+Item.Weapon.Warlock,Wand,,,Varita
+Item.Rarity.Common,Common,,,Común
+Item.Rarity.Rare,Rare,,,Raro
+Item.Rarity.Epic,Epic,,,Épico
+Item.Rarity.Legendary,Legendary,,,Legendario

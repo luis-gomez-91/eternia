@@ -48,8 +48,7 @@ export type PhaseDef = {
 }
 
 export type MobDef = {
-	Id: string,
-	Name: string,
+	Id: string, -- su nombre sale de la tabla de textos: clave Mob.<Id>
 	Level: number,
 	-- XP al matarlo (Data/Progression.KillXp). Los mobs sueltos dan poco: la
 	-- mayor parte sale de mazmorras y encargos. Los ayudantes que llama un jefe no dan.
@@ -216,7 +215,6 @@ local MOB_LOOT: Items.LootTable = {
 local Mobs: { [string]: MobDef } = {
 	GoblinRaider = {
 		Id = "GoblinRaider",
-		Name = "Goblin Saqueador",
 		Level = 2,
 		XP = 20,
 		Loot = MOB_LOOT,
@@ -236,7 +234,6 @@ local Mobs: { [string]: MobDef } = {
 	},
 	VenomSpider = {
 		Id = "VenomSpider",
-		Name = "Araña Escupidora",
 		Level = 2,
 		XP = 20,
 		Loot = MOB_LOOT,
@@ -257,7 +254,6 @@ local Mobs: { [string]: MobDef } = {
 	},
 	GreyWolf = {
 		Id = "GreyWolf",
-		Name = "Lobo Gris",
 		Level = 3,
 		XP = 25,
 		Loot = MOB_LOOT,
@@ -277,7 +273,6 @@ local Mobs: { [string]: MobDef } = {
 	},
 	ClearingOgre = {
 		Id = "ClearingOgre",
-		Name = "Ogro del Claro",
 		Level = 5,
 		XP = 150,
 		-- Jefe: siempre suelta algo, mejor y más armas y pecheras.

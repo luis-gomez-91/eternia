@@ -2,10 +2,10 @@
 -- Sets de apariencia (docs/fichas/apariencias/sets.md): cuerpos completos que el
 -- jugador elige en el vestidor en vez de su avatar. Cada set tiene un modelo R15
 -- por tipo de armadura en ServerStorage.ClassBodies; los que faltan todavía no
--- están hechos en 3D. No dan stats.
+-- están hechos en 3D. No dan stats. El nombre sale de la tabla de textos
+-- (clave Set.<Id>).
 
 export type SetDef = {
-	Name: string,
 	Bodies: { Plate: string?, Leather: string?, Cloth: string? },
 	-- Cuerpos armados en pose T (los de Meshy): la animación baja los brazos y
 	-- gira las manos 90°, así que lo que va en la mano se compensa.
@@ -14,7 +14,6 @@ export type SetDef = {
 
 local Sets: { [string]: SetDef } = {
 	RootGuardian = {
-		Name = "Guardián de Raíz Negra",
 		Bodies = { Plate = "RootGuardianPlate", Leather = "RootGuardianLeather", Cloth = "RootGuardianCloth" },
 		TPose = true,
 	},
