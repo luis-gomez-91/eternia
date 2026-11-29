@@ -57,6 +57,7 @@ export type MobDef = {
 	-- nivel del ítem es el del mob, sin pasar el del jugador (para que pueda usarlo).
 	Loot: Items.LootTable?,
 	Body: string, -- forma provisoria (server/Mobs/Bodies)
+	Surface: string?, -- material que suena al golpearlo (Data/Feedback.Surfaces); por defecto Flesh
 	MaxHealth: number,
 	HitRadius: number,
 	WalkSpeed: number, -- persiguiendo

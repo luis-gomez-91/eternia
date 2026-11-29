@@ -693,6 +693,7 @@ spawnMob = function(def: MobDef, position: Vector3, spawn: ArenaService.Spawn?):
 	model:SetAttribute("MobId", def.Id)
 	-- El cliente arma el nombre en su idioma: Mob.<Id> y el nivel.
 	model:SetAttribute("NameKey", `Mob.{def.Id}`)
+	model:SetAttribute("Surface", def.Surface or "Flesh")
 	model:SetAttribute("Level", def.Level)
 	model:SetAttribute("MaxHealth", def.MaxHealth)
 	model:SetAttribute("Health", def.MaxHealth)

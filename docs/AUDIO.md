@@ -39,8 +39,9 @@ Texto base que se antepone: `Stylized fantasy action game sound effect, punchy a
 | Cleave | Tajo (giro amplio) | ElevenLabs | A wide sweeping 180-degree heavy sword cleave, deep forceful whoosh with a fiery crackling edge. | 105049720867727 | En juego |
 | BattleShout | Grito de batalla | ElevenLabs | A fierce male warrior battle cry, short wordless roar, no words, with a deep resonant war horn swell underneath. | 104391889530290 | En juego |
 | Charge | Embestida | ElevenLabs | A warrior charging forward at high speed, heavy armored rush with a strong building wind whoosh. | 77904768404795 | En juego |
-| WarriorHurt | Recibe un golpe (quejido) | ElevenLabs | | | Por generar |
-| WarriorDeath | Muere | ElevenLabs | | | Por generar |
+| WhirlwindSpin | Torbellino (un giro por cada uno de sus 4 golpes) | ElevenLabs | A warrior spinning in place with a heavy sword, four fast consecutive circular blade whooshes in a rapid rhythm, building wind vortex, ending in a sharp final swish. | 120803005244332 | En juego |
+| WarriorHurt | Recibe un golpe (quejido) | ElevenLabs | A short sharp wordless grunt of pain from a tough armored fighter, gender-neutral voice, with a light metal armor clank. | 86648236834071 | En juego |
+| WarriorDeath | Muere | ElevenLabs | An armored warrior falling defeated: a short wordless strained groan, gender-neutral voice, then heavy plate armor collapsing onto the ground with a metallic clatter. Not gory. | 127984600629630 | En juego |
 
 ### Paladín
 
@@ -74,8 +75,10 @@ Texto base que se antepone: `Stylized fantasy action game sound effect, punchy a
 | Blink | Parpadeo | ElevenLabs | A magical teleport, quick bright pop and reversed shimmer, instant blink. | 101376722293859 | En juego |
 | FireballCast | Bola de fuego (lanzar) | ElevenLabs | A fireball spell cast, roaring flame whoosh launching forward. | 129423200161204 | En juego |
 | FireballExplosion | Bola de fuego (explota) | ElevenLabs | A fiery magical explosion impact, punchy burst of flames with crackling embers. | 128669217440977 | En juego |
-| MageHurt | Recibe un golpe (quejido) | ElevenLabs | | | Por generar |
-| MageDeath | Muere | ElevenLabs | | | Por generar |
+| MeteorCall | Lluvia de meteoros (invocar) | ElevenLabs | A mage summoning meteors from the sky, deep rumbling fiery whoosh rising upward with a crackling magical roar. | 72567023774339 | En juego |
+| MeteorImpact | Lluvia de meteoros (cada uno de los 3 impactos, a 1, 1,35 y 1,7 s) | ElevenLabs | A flaming meteor slamming into the ground, a quick descending whistle then a punchy fiery explosion with rock debris and crackling embers. | 82609893516057 | En juego |
+| MageHurt | Recibe un golpe (quejido) | ElevenLabs | A short wordless gasp of pain from a robed spellcaster, gender-neutral voice, with a faint magical crackle. | 137818635619582 | En juego |
+| MageDeath | Muere | ElevenLabs | A robed mage falling defeated: a short wordless fading gasp, gender-neutral voice, magical energy dissipating with a soft fading shimmer, cloth collapsing to the ground. Not gory. | 89188076977533 | En juego |
 
 ### Sacerdote
 
@@ -111,22 +114,22 @@ Texto base que se antepone: `Stylized fantasy action game sound effect, punchy a
 |---|---|---|---|---|---|
 | Impact | Golpe que acierta | ElevenLabs | A sword blade hitting a target, solid crisp thwack with a short bright metal ring. | 88644710053967 | En juego |
 | ImpactCrit | Golpe crítico | ElevenLabs | A heavy critical sword hit, crunchy powerful impact with a bright metallic ring and a short sparkling shimmer. | 125109039614338 | En juego |
-| ImpactMetal | Golpe a armadura o metal | ElevenLabs | | | Por generar |
-| ImpactFlesh | Golpe a criatura | ElevenLabs | | | Por generar |
-| ImpactWood | Golpe a madera (muñecos, escudos) | ElevenLabs | | | Por generar |
-| ImpactStone | Golpe a piedra | ElevenLabs | | | Por generar |
-| ImpactMagic | Golpe mágico | ElevenLabs | | | Por generar |
+| ImpactMetal | Golpe a armadura o metal | ElevenLabs | A weapon hitting plate armor, solid metallic clang with a short bright ring. | 110542697980167 | En juego |
+| ImpactFlesh | Golpe a criatura | ElevenLabs | A weapon hitting a creature, meaty dull thud with a short punchy body impact, not gory, no blood squish. | 123439809860993 | En juego |
+| ImpactWood | Golpe a madera (muñecos, escudos) | ElevenLabs | A weapon hitting a wooden training dummy, hollow solid wooden knock with a short creak. | 73570693992150 | En juego |
+| ImpactStone | Golpe a piedra | ElevenLabs | A loud heavy weapon strike on a solid stone golem, hard sharp rock crack with a punchy impact and small rock chips scattering. | 123983884592671 | Subido |
+| ImpactMagic | Golpe mágico | ElevenLabs | A small magic projectile hitting a target, soft energetic zap pop with a sparkling crackle. | 78065136456077 | En juego |
 
-En el prototipo, la maza y las flechas reusan Impact e ImpactCrit con otro tono (más grave o más agudo). Los hechizos no tienen sonido de impacto propio: ya suenan al lanzarse o al explotar.
+La maza y las flechas reusan Impact e ImpactCrit con otro tono (más grave o más agudo). A los golpes físicos se les suma el sonido del material de quien los recibe (`Surfaces` en `Data/Feedback`; los mobs lo eligen con `Surface` en `Data/Mobs`): el muñeco es madera, los mobs carne y las clases con armadura de placas metal. ImpactStone ya está subido, pero todavía ningún mob es de piedra. Los golpes arcanos y de sombra suman ImpactMagic, más bajo; los demás hechizos ya suenan al lanzarse o al explotar.
 
 ## Momentos clave
 
 | Sonido | Dónde suena | Fuente | Texto ElevenLabs | ID Roblox | Estado |
 |---|---|---|---|---|---|
 | LevelUp | Subir de nivel | ElevenLabs | A bright triumphant level-up chime: a quick rising magical arpeggio of bells ending in a warm shimmering sparkle, uplifting and rewarding. | 85984702288168 | En juego |
-| LootCommon | Loot gris o azul | ElevenLabs | | | Por generar |
-| LootEpic | Loot morado | ElevenLabs | | | Por generar |
-| LootLegendary | Loot naranja | ElevenLabs | | | Por generar |
+| LootCommon | Loot gris o azul | ElevenLabs | A punchy item reward pickup: a bright metallic coin clink and a quick sparkly magical pop, short, loud and clear. | 123967498517427 | En juego |
+| LootEpic | Loot morado | ElevenLabs | Receiving a rare epic treasure, a bright magical shimmering chime with a rising sparkle and a soft mystical swell, exciting. | 85557355269286 | En juego |
+| LootLegendary | Loot naranja | ElevenLabs | Receiving a legendary treasure, a triumphant golden fanfare-like chime burst: radiant bells, rising magical sparkle and a warm glowing shimmer tail, very rewarding. | 97241677914705 | En juego |
 | ForgeUpgrade | Mejora en el herrero | ElevenLabs | | | Por generar |
 | PortalUnlock | Se enciende un portal de zona | ElevenLabs | | | Por generar |
 
@@ -134,10 +137,10 @@ En el prototipo, la maza y las flechas reusan Impact e ImpactCrit con otro tono 
 
 | Sonido | Dónde suena | Fuente | Texto ElevenLabs | ID Roblox | Estado |
 |---|---|---|---|---|---|
-| UiClick | Botones | Roblox | — | | Por elegir |
-| UiOpen | Abrir panel | Roblox | — | | Por elegir |
-| UiClose | Cerrar panel | Roblox | — | | Por elegir |
-| UiError | Acción no permitida | Roblox | — | | Por elegir |
+| UiClick | Botones | ElevenLabs | A crisp clear menu button click for a fantasy game interface, a single loud short tactile wooden click with a tiny bright tone. | 125797603672395 | En juego |
+| UiOpen | Abrir panel | ElevenLabs | A fantasy game menu panel opening, soft quick leather and parchment swish with a light rising tone. | 138848524067122 | En juego |
+| UiClose | Cerrar panel | ElevenLabs | A fantasy game menu panel closing, soft quick parchment swish with a light falling tone. | 82886524793223 | En juego |
+| UiError | Acción no permitida (tecla reservada, equipar algo bloqueado, mochila llena) | ElevenLabs | A fantasy game interface error, short soft low dull buzz thud indicating an action is not allowed, not harsh. | 75594332226732 | En juego |
 
 ## Movimiento
 

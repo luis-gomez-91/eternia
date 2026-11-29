@@ -17,6 +17,7 @@ local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Locale = require(ReplicatedStorage.Shared.Locale)
+local FeedbackController = require(script.Parent.FeedbackController)
 local SettingsController = require(script.Parent.SettingsController)
 
 local PANEL_SIZE = Vector2.new(710, 440)
@@ -232,6 +233,9 @@ local function render()
 end
 
 local function setOpen(open: boolean)
+	if ui.panel.Visible ~= open then
+		FeedbackController.PlayUi(if open then "Open" else "Close")
+	end
 	ui.panel.Visible = open
 	ui.toggle.Visible = not open -- abierto, se cierra con la X
 	if open then
@@ -335,6 +339,7 @@ local function buildUi(): Ui
 		name.TextWrapped = false
 		button.Activated:Connect(function()
 			selected = if equipped[slot] then { kind = "Slot", id = slot } else nil
+			FeedbackController.PlayUi("Click")
 			render()
 		end)
 		slots[slot] = { button = button, name = name, stroke = stroke }
@@ -380,6 +385,7 @@ local function buildUi(): Ui
 		button.Activated:Connect(function()
 			local item = inventory[i]
 			selected = if item then { kind = "Bag", id = item.Id } else nil
+			FeedbackController.PlayUi("Click")
 			render()
 		end)
 		cells[i] = { button = button, text = text, stroke = stroke }
@@ -422,9 +428,14 @@ local function buildUi(): Ui
 	corner(action, 8)
 	action.Activated:Connect(function()
 		local current = selected
-		if not current or not action.Active then
+		if not current then
 			return
 		end
+		if not action.Active then
+			FeedbackController.PlayUi("Error")
+			return
+		end
+		FeedbackController.PlayUi("Click")
 		if current.kind == "Bag" then
 			Remotes.Event("EquipItem"):FireServer(current.id)
 		else
@@ -479,6 +490,11 @@ local function showLoot(item: Items.Item, given: boolean)
 	local name = `<font color="#{rarity.Color:ToHex()}">{itemName}</font>`
 	ui.toast.Text = Locale.T(if given then "Loot.Received" else "Loot.Lost", { item = name })
 	ui.toast.TextColor3 = if given then TEXT else BLOCKED
+	if given then
+		FeedbackController.PlayLoot(item.Rarity)
+	else
+		FeedbackController.PlayUi("Error") -- mochila llena
+	end
 	ui.toast.TextTransparency = 0
 	ui.toast.TextStrokeTransparency = 0.3
 	local stamp = os.clock()

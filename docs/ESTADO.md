@@ -2,7 +2,7 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 1 — Núcleo técnico · **Última actualización:** 28 nov 2026
+**Fase actual:** 1 — Núcleo técnico · **Última actualización:** 29 nov 2026
 
 ## Fases
 
@@ -138,7 +138,9 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
   - [x] Avisos de ataques enemigos: zona roja en todos los ataques (Fase 0) y sonido de aviso en los fuertes (embestida del lobo, pisotón y rocas del ogro), como pide AUDIO.md
   - [x] Modo de gráficos bajos (`Feedback/Quality`, reglas en `Data/Feedback.Graphics`): la mitad de piezas por efecto, sin luces ni estelas, lluvia de flechas más rala, Consagración sin latido; de otros jugadores no se dibujan tajos, brillos, chispas ni sus golpes a enemigos. Nunca recorta las zonas de aviso ni los sonidos. Automático con la calidad gráfica de Roblox en 3 o menos, o si los FPS bajan de 30 (queda en bajo esa sesión); a mano con el atributo `GraphicsMode` ("Low"/"High"). Probado en Play: Bola de fuego 28 → 14 piezas, Nova sagrada 39 → 18
   - [x] Opción de gráficos (automático, alto, bajo) en el menú de opciones
-- [ ] Sonidos finales de Warrior y Mage, impactos, interfaz y momentos clave ([AUDIO.md](AUDIO.md))
+- [x] Sonidos finales de Warrior y Mage, impactos, interfaz y momentos clave ([AUDIO.md](AUDIO.md)): 19 sonidos nuevos de ElevenLabs. Torbellino y Lluvia de meteoros con sonido propio, impactos por material de quien recibe el golpe, voces de Warrior y Mage (quejido cada 0,8 s como máximo y muerte), botín por rareza e interfaz (mochila, opciones, clics y error)
+  - [ ] Voces de las demás clases (Fase 2)
+  - [ ] Primer mob de piedra que use ImpactStone (ya subido)
 - [x] Guía visual aprobada (28 nov 2026; falta medir rendimiento en la tablet)
 
 ### Vistos al cerrar la Fase 0
@@ -261,3 +263,4 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 | 28 nov 2026 | Merge del PR #13 (localización). Glosario con nombres en inglés para zonas, mazmorras, jefes, élites, especializaciones y monedas (144 textos en total); números con el formato de cada idioma; textos del inventario que se achican si no entran. Repasado en el simulador en inglés y español |
 | 28 nov 2026 | Merge del PR #14 (glosario y números). Modo de gráficos bajos para los efectos de combate: automático por la calidad de Roblox o los FPS, con la mitad de piezas, sin luces ni estelas y menos efectos de otros jugadores; las zonas de aviso no se tocan. La precarga suma las animaciones del arte final |
 | 28 nov 2026 | Merge del PR #15 (gráficos bajos). Menú de opciones con teclas reasignables, gráficos y volumen, guardado en el perfil y validado en el servidor; la barra muestra la tecla asignada. Probado en PC y en el simulador |
+| 29 nov 2026 | Sonidos finales de Warrior y Mage, impactos por material (madera, carne, metal, piedra y magia), botín por rareza e interfaz: 19 sonidos de ElevenLabs subidos y probados en Play. La interfaz pasa de Roblox a ElevenLabs porque en el Creator Store no había opciones de origen claro. LootCommon, UiClick e ImpactStone salieron bajos y se regeneraron; la descarga pasó a curl (Python sin certificados SSL) y se bajó a 3 pedidos simultáneos (límite de ElevenLabs: 4). Unos 280 créditos |
