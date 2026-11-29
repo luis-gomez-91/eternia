@@ -9,17 +9,23 @@
 --     inmune (atributo Evading), y recupera la vida al llegar.
 --   Muere: desaparece y reaparece en su sitio a los `RespawnTime` segundos.
 -- Los jefes además cambian de fase según su vida (Data/Mobs, Phases).
+-- Amenaza: cada enemigo tiene su tabla (Mobs/Threat, reglas en Data/Threat). El
+-- daño y las curaciones a quienes pelean con él suman amenaza, y persigue al
+-- que más tiene; cambia de objetivo solo si otro lo supera por un margen.
 -- Ver las fichas en docs/fichas/mobs y docs/fichas/jefes.
 
 local CollectionService = game:GetService("CollectionService")
+local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local MobData = require(ReplicatedStorage.Shared.Data.Mobs)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
+local ThreatData = require(ReplicatedStorage.Shared.Data.Threat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Bodies = require(script.Parent.Parent.Mobs.Bodies)
+local Threat = require(script.Parent.Parent.Mobs.Threat)
 local ArenaService = require(script.Parent.ArenaService)
 local DamageService = require(script.Parent.DamageService)
 local DataService = require(script.Parent.DataService)
@@ -47,6 +53,13 @@ local DEATH_LINGER = 1.2
 local SUMMON_DISTANCE = 8
 -- Retraso medio del primer ataque al entrar en pelea (entre 0,5 y 1,5 veces esto).
 local FIRST_ATTACK_DELAY = 0.8
+-- Trabado: si quiere avanzar y en este tiempo se movió menos que esto, busca
+-- una ruta con PathfindingService y la sigue un rato (solo cuando hace falta).
+local STUCK_TIME = 0.8
+local STUCK_DISTANCE = 1
+local PATH_DURATION = 4
+local WAYPOINT_REACHED = 2.5
+local AGENT_HEIGHT = 5
 
 type State = "Idle" | "Chase" | "Attack" | "Return" | "Dead"
 
@@ -66,6 +79,14 @@ type Mob = {
 	phase: number,
 	adds: { Mob },
 	attackers: { [Player]: true }, -- los que le hicieron daño: se llevan la XP al matarlo
+	threat: Threat.Table,
+	-- Ruta para rodear obstáculos (nil si va derecho).
+	path: { PathWaypoint }?,
+	pathIndex: number,
+	pathUntil: number,
+	pathing: boolean, -- calculando una ruta
+	lastCheckPos: Vector3,
+	lastCheckAt: number,
 }
 
 local MobService = {}
@@ -109,6 +130,60 @@ end
 
 local function stop(mob: Mob)
 	mob.humanoid:MoveTo(mob.root.Position)
+	-- Quieto a propósito: no cuenta como trabado al volver a moverse.
+	mob.path = nil
+	mob.lastCheckPos = mob.root.Position
+	mob.lastCheckAt = os.clock()
+end
+
+local function computePath(mob: Mob, goal: Vector3)
+	mob.pathing = true
+	task.spawn(function()
+		local path = PathfindingService:CreatePath({
+			AgentRadius = mob.def.HitRadius,
+			AgentHeight = AGENT_HEIGHT,
+			AgentCanJump = true,
+		})
+		local ok = pcall(function()
+			path:ComputeAsync(mob.root.Position, goal)
+		end)
+		mob.pathing = false
+		if ok and path.Status == Enum.PathStatus.Success and mob.state == "Chase" then
+			mob.path = path:GetWaypoints()
+			mob.pathIndex = 2 -- el 1 es donde está
+			mob.pathUntil = os.clock() + PATH_DURATION
+		end
+	end)
+end
+
+-- Camina hacia `goal`; si se traba, sigue una ruta que rodea el obstáculo.
+local function moveToward(mob: Mob, goal: Vector3, now: number)
+	local position = mob.root.Position
+	local path = mob.path
+	if path and now < mob.pathUntil then
+		local waypoint = path[mob.pathIndex]
+		if waypoint and flatDistance(position, waypoint.Position) <= WAYPOINT_REACHED then
+			mob.pathIndex += 1
+			waypoint = path[mob.pathIndex]
+		end
+		if waypoint then
+			if waypoint.Action == Enum.PathWaypointAction.Jump then
+				mob.humanoid.Jump = true
+			end
+			mob.humanoid:MoveTo(waypoint.Position)
+			return
+		end
+	end
+	mob.path = nil
+	mob.humanoid:MoveTo(goal)
+	if now - mob.lastCheckAt >= STUCK_TIME then
+		local moved = flatDistance(position, mob.lastCheckPos)
+		mob.lastCheckPos = position
+		mob.lastCheckAt = now
+		if moved < STUCK_DISTANCE and not mob.pathing then
+			computePath(mob, goal)
+		end
+	end
 end
 
 local function face(mob: Mob, point: Vector3)
@@ -149,7 +224,16 @@ local function findTarget(mob: Mob): Player?
 	return best
 end
 
+-- Multiplicador de amenaza del jugador (tanks: Data/Threat).
+local function threatMultiplier(player: Player): number
+	local classId = player:GetAttribute("Class")
+	return if typeof(classId) == "string" then ThreatData.ClassMultiplier[classId] or 1 else 1
+end
+
 local function aggro(mob: Mob, player: Player)
+	if not Threat.Has(mob.threat, player) then
+		Threat.Add(mob.threat, player, ThreatData.OnDetect)
+	end
 	if mob.state ~= "Idle" then
 		return
 	end
@@ -185,6 +269,7 @@ end
 local function startReturn(mob: Mob)
 	mob.state = "Return"
 	mob.target = nil
+	Threat.Clear(mob.threat)
 	mob.token += 1
 	mob.returnStarted = os.clock()
 	mob.model:SetAttribute("Evading", true)
@@ -482,16 +567,33 @@ local function updateChase(mob: Mob, now: number)
 		startReturn(mob)
 		return
 	end
-	if not targetRoot or flatDistance(targetRoot.Position, mob.home) > mob.def.LeashRange + TARGET_LEASH_MARGIN then
-		-- Busca a otro cerca; si no hay nadie, vuelve.
-		local other = findTarget(mob)
-		local otherRoot = other and aliveRoot(other)
-		if not other or not otherRoot then
-			startReturn(mob)
-			return
+	-- Objetivo: el de más amenaza que siga vivo y cerca; los que se fueron del
+	-- juego o murieron salen de la tabla.
+	for who in mob.threat.values do
+		if who.Parent ~= Players or not aliveRoot(who) then
+			Threat.Remove(mob.threat, who)
 		end
-		mob.target = other
-		targetRoot = otherRoot
+	end
+	local leash = mob.def.LeashRange + TARGET_LEASH_MARGIN
+	local best = Threat.Top(mob.threat, target, ThreatData.SwitchMargin, function(who)
+		local root = aliveRoot(who)
+		return root ~= nil and flatDistance(root.Position, mob.home) <= leash
+	end)
+	if not best then
+		-- Nadie en la tabla: busca a otro cerca; si no hay nadie, vuelve.
+		best = findTarget(mob)
+		if best then
+			Threat.Add(mob.threat, best, ThreatData.OnDetect)
+		end
+	end
+	if best ~= target then
+		target = best
+		targetRoot = best and aliveRoot(best)
+		mob.target = best
+	end
+	if not targetRoot then
+		startReturn(mob)
+		return
 	end
 	local goal = (targetRoot :: BasePart).Position
 	local edge = flatDistance(position, goal) - mob.def.HitRadius
@@ -516,7 +618,7 @@ local function updateChase(mob: Mob, now: number)
 			mob.humanoid:MoveTo(position + away.Unit * 6)
 		end
 	elseif edge > approachRange(mob) then
-		mob.humanoid:MoveTo(goal)
+		moveToward(mob, goal, now)
 	else
 		stop(mob)
 		face(mob, goal)
@@ -562,6 +664,7 @@ local function onDeath(mob: Mob)
 	task.defer(awardRewards, mob)
 	mob.token += 1
 	mob.target = nil
+	Threat.Clear(mob.threat)
 	mob.model:SetAttribute("InCombat", false)
 	mob.root.Anchored = true
 	cue(mob, "Death")
@@ -612,6 +715,13 @@ spawnMob = function(def: MobDef, position: Vector3, spawn: ArenaService.Spawn?):
 		phase = 1,
 		adds = {},
 		attackers = {},
+		threat = Threat.new(),
+		path = nil,
+		pathIndex = 1,
+		pathUntil = 0,
+		pathing = false,
+		lastCheckPos = body.root.Position,
+		lastCheckAt = os.clock(),
 	}
 	mob.humanoid.WalkSpeed = def.PatrolSpeed
 	model.Parent = folder
@@ -640,12 +750,26 @@ function MobService:Start()
 	folder.Name = "Enemies"
 	folder.Parent = workspace
 
-	DamageService.OnDamaged(function(target, _dealt, source)
+	DamageService.OnDamaged(function(target, dealt, source)
 		local mob = mobs[target]
 		if mob and source then
 			mob.attackers[source] = true
+			Threat.Add(mob.threat, source, dealt * ThreatData.PerDamage * threatMultiplier(source))
 			if mob.state == "Idle" then
 				aggro(mob, source)
+			end
+		end
+	end)
+
+	-- Curar a alguien que pelea con un enemigo da amenaza al que cura en ese enemigo.
+	DamageService.OnHealed(function(character, healed, source)
+		local healedPlayer = Players:GetPlayerFromCharacter(character)
+		if not source or not healedPlayer then
+			return
+		end
+		for _, mob in mobs do
+			if (mob.state == "Chase" or mob.state == "Attack") and Threat.Has(mob.threat, healedPlayer) then
+				Threat.Add(mob.threat, source, healed * ThreatData.PerHeal * threatMultiplier(source))
 			end
 		end
 	end)
