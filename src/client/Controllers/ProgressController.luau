@@ -13,6 +13,7 @@ local AbilityData = require(ReplicatedStorage.Shared.Data.Abilities)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local AbilityController = require(script.Parent.AbilityController)
+local FeedbackController = require(script.Parent.FeedbackController)
 
 -- Debajo de la vida (12 px) y el recurso (6 px), en el espacio antes de las habilidades.
 local XP_BAR_TOP = 20
@@ -147,6 +148,7 @@ function ProgressController:Start()
 		-- La primera vez es la carga de los datos, no una subida.
 		if typeof(level) == "number" and typeof(lastLevel) == "number" and level > lastLevel then
 			showLevelUp(banner, level, unlockedBetween(lastLevel, level))
+			FeedbackController.PlayLocal("LevelUp")
 		end
 		lastLevel = level
 	end)

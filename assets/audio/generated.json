@@ -328,5 +328,12 @@
     "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music. A wolf's short deep menacing growl, about to attack.",
     "duration": 1.0,
     "assetId": "104088949958165"
+  },
+  "LevelUp": {
+    "variant": "common/LevelUp_b",
+    "folder": "common",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A bright triumphant level-up chime: a quick rising magical arpeggio of bells ending in a warm shimmering sparkle, uplifting and rewarding.",
+    "duration": 2.0,
+    "assetId": "85984702288168"
   }
 }
