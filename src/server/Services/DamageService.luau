@@ -53,6 +53,23 @@ function DamageService.OnPlayerHurt(listener: PlayerListener)
 	table.insert(hurtListeners, listener)
 end
 
+type MeleeListener = (character: Model, attacker: Model) -> ()
+local meleeListeners: { MeleeListener } = {}
+
+-- Avisa cuando un mob golpea cuerpo a cuerpo a un jugador (Piel de brasas).
+function DamageService.OnMeleeHit(listener: MeleeListener)
+	table.insert(meleeListeners, listener)
+end
+
+-- Guardián de muerte: se llama cuando un golpe mataría al personaje; si
+-- devuelve true, el golpe no se aplica (quien lo registra decide qué pasa).
+type LethalGuard = (character: Model) -> boolean
+local lethalGuards: { LethalGuard } = {}
+
+function DamageService.AddLethalGuard(guard: LethalGuard)
+	table.insert(lethalGuards, guard)
+end
+
 local function notify(listeners: { PlayerListener }, character: Model, amount: number, source: Player?)
 	if amount > 0 then
 		for _, listener in listeners do
@@ -92,7 +109,13 @@ end
 -- Daña al personaje de un jugador (ataques de mobs y jefes). Durante la ventana
 -- de invulnerabilidad del esquive no hace nada y se ve "Esquivado".
 -- Devuelve el daño que realmente se aplicó.
-function DamageService.DamagePlayer(character: Model, amount: number, impact: string?): number
+-- `attacker`: el mob que pega cuerpo a cuerpo (sin valor en ataques a distancia).
+--
+-- Escudo (Barrera de maná): los atributos Shield (lo que queda por absorber) y
+-- ShieldUntil (hora del servidor en que se acaba) del personaje se gastan antes
+-- que la vida. Si el golpe lo mataría, los guardianes de muerte (Fénix) pueden
+-- evitarlo antes de que baje la vida.
+function DamageService.DamagePlayer(character: Model, amount: number, impact: string?, attacker: Model?): number
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if not humanoid or humanoid.Health <= 0 or amount <= 0 then
 		return 0
@@ -100,6 +123,34 @@ function DamageService.DamagePlayer(character: Model, amount: number, impact: st
 	if DodgeService.IsInvulnerable(character) then
 		table.insert(pending, { Target = character, Amount = 0, Crit = false, Dodged = true })
 		return 0
+	end
+	if attacker then
+		for _, listener in meleeListeners do
+			task.spawn(listener, character, attacker)
+		end
+	end
+	local shield = character:GetAttribute("Shield")
+	local shieldUntil = character:GetAttribute("ShieldUntil")
+	if
+		typeof(shield) == "number"
+		and shield > 0
+		and typeof(shieldUntil) == "number"
+		and workspace:GetServerTimeNow() < shieldUntil
+	then
+		local absorbed = math.min(shield, amount)
+		character:SetAttribute("Shield", shield - absorbed)
+		amount -= absorbed
+		if amount <= 0 then
+			table.insert(pending, { Target = character, Amount = 0, Crit = false, Absorbed = true })
+			return 0
+		end
+	end
+	if amount >= humanoid.Health then
+		for _, guard in lethalGuards do
+			if guard(character) then
+				return 0
+			end
+		end
 	end
 	local dealt = math.min(amount, humanoid.Health)
 	humanoid:TakeDamage(amount)

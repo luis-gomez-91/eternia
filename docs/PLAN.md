@@ -247,8 +247,9 @@ La XP de un mob es personal: cada jugador que le hizo daño recibe la XP complet
 
 - **Puntos totales:** 41 (1 por nivel del 10 al 50).
 - **Activas:** empiezan en rango 1 al desbloquearse y suben hasta el 5; cada rango sube el daño o la curación un 10% y en el rango 5 añade un efecto (por ejemplo, Bola de fuego deja el suelo ardiendo).
-- **Pasivas:** rango 0 a 5; se desbloquean en rango 0 y cada rango cuesta 1 punto.
-- **Definitiva:** rango 1 a 3.
+- **Pasivas:** rango 0 a 5; se desbloquean en rango 0 y cada rango cuesta 1 punto. Cada rango da una quinta parte del efecto, así que el número que dice cada pasiva es el del rango 5 (Pirómano: 2% por rango, 10% en el 5).
+- **Definitiva:** rango 1 a 3; cada rango sube su efecto un 10%, igual que las activas.
+- **Escudos:** lo que absorben sube con el rango como la curación.
 - **Costo de subir todo:** 46 puntos (24 en activas, 20 en pasivas y 2 en la definitiva), así que siempre hay que elegir qué dejar sin maximizar.
 - **Reiniciar puntos:** gratis en la ciudad, fuera de combate. Subir un rango se puede en cualquier momento.
 
@@ -325,6 +326,20 @@ Así cada clase de tela tiene ramas con carga y ramas más móviles, y quien pre
 4. Mientras esperas los cooldowns, usas el ataque básico para recuperar maná.
 5. Si algo se te acerca, Parpadeo para alejarte o Barrera de maná si no alcanzas a escapar.
 6. Cuando la barra de definitiva se llena en el jefe, activas Fénix.
+
+**Efecto del rango 5:**
+
+|   |   |
+|---|---|
+|Habilidad|Rango 5|
+|Orbe arcano|Más ancho (5 en vez de 3 a cada lado)|
+|Parpadeo|Un tercio más lejos (unos 13 m en vez de 10)|
+|Barrera de maná|Absorbe el 30% de la vida en vez del 20%|
+|Bola de fuego|Deja el suelo ardiendo 3 s donde explota|
+|Muro de llamas|Dura 9 s en vez de 6|
+|Lluvia de meteoros|Caen 4 meteoros en vez de 3|
+
+Lluvia de meteoros es también la definitiva provisoria del Mage hasta el nivel 50. En Fuego, desde que se desbloquea como activa (nivel 30), deja de estar en el espacio de la definitiva para no repetirse.
 
 **Cómo podría repartir sus 41 puntos:**
 

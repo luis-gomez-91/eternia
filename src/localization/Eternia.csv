@@ -3,6 +3,7 @@ Hud.Level,Lv {level},Nivel junto a las barras y en los espacios bloqueados,,Nv {
 Hud.LevelUp,Level {level}!,Aviso al subir de nivel,,¡Nivel {level}!
 Hud.NewAbility,New ability: {names},Debajo del aviso de nivel,,Nueva habilidad: {names}
 Combat.Dodged,Dodged,Número flotante al esquivar,,Esquivado
+Combat.Absorbed,Absorbed,Número flotante cuando un escudo absorbe todo el golpe,,Absorbido
 Enemy.NameLevel,{name} · Lv. {level},Nombre del enemigo con su nivel,,{name} · Nv. {level}
 Boss.Enraged,{name} is enraged!,Aviso al cambiar de fase,,¡{name} se enfurece!
 Mobile.Attack,Attack,Botón táctil,,Atacar
@@ -68,6 +69,13 @@ Ability.Whirlwind,Whirlwind,,,Torbellino
 Ability.DawnHammer,Dawn hammer,,,Martillo del alba
 Ability.Volley,Volley,,,Andanada
 Ability.MeteorShower,Meteor shower,,,Lluvia de meteoros
+Ability.ManaBarrier,Mana barrier,,,Barrera de maná
+Ability.FlameWall,Wall of flames,,,Muro de llamas
+Ability.Phoenix,Phoenix,Definitiva del Mage de Fuego,,Fénix
+Ability.Ignition,Ignition,Pasiva del Mage de Fuego,,Ignición
+Ability.RisingHeat,Rising heat,Pasiva del Mage de Fuego,,Calor creciente
+Ability.EmberSkin,Ember skin,Pasiva del Mage de Fuego,,Piel de brasas
+Ability.Pyromaniac,Pyromaniac,Pasiva del Mage de Fuego,,Pirómano
 Ability.DivineHymn,Divine hymn,,,Himno divino
 Ability.ShadowPact,Shadow pact,,,Pacto de sombras
 Mob.GoblinRaider,Goblin Raider,Glosario,,Goblin Saqueador

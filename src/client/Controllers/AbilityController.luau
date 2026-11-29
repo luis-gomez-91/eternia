@@ -169,9 +169,10 @@ local function release(root: BasePart, abilityId: string, def: AbilityData.Activ
 	if def.Kind == "Charge" and target then
 		startCharge(root, def, target)
 	elseif def.Kind == "Blink" then
-		blink(root, def.Distance :: number)
+		-- La distancia puede cambiar en el rango 5.
+		blink(root, Loadout.WithRank(def, Loadout.PlayerRank(player, abilityId)).Distance :: number)
 	elseif def.Kind == "Leap" then
-		leap(root, def)
+		leap(root, Loadout.WithRank(def, Loadout.PlayerRank(player, abilityId)))
 	end
 	FeedbackController.PlayLocal(def.Cue, target)
 end

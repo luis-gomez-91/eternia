@@ -40,10 +40,40 @@ export type BasicAttack = {
 --   Heal: cura al que la usa y a los aliados cercanos.
 --   Blink: teletransporte hacia adelante.
 --   Leap: salto hacia atrás.
-export type ActiveKind = "Cleave" | "SelfBuff" | "Charge" | "Strike" | "Line" | "Area" | "Heal" | "Blink" | "Leap"
+--   Shield: escudo que absorbe daño (fracción de la vida máxima) por un tiempo.
+--   Wall: muro delante del personaje que daña y quema a quien esté en él, en pulsos.
+--   Transform: definitiva que da más daño por un tiempo y puede revivir una vez.
+export type ActiveKind =
+	"Cleave"
+	| "SelfBuff"
+	| "Charge"
+	| "Strike"
+	| "Line"
+	| "Area"
+	| "Heal"
+	| "Blink"
+	| "Leap"
+	| "Shield"
+	| "Wall"
+	| "Transform"
 
 -- Daño en el tiempo: `Damage` en cada pulso, `Ticks` pulsos cada `Interval` s.
-export type DotDef = { Damage: number, Ticks: number, Interval: number }
+-- Burn: es una quemadura (el enemigo queda "ardiendo" para las pasivas de Fuego).
+export type DotDef = { Damage: number, Ticks: number, Interval: number, Burn: boolean? }
+
+-- Suelo que arde: daña a quien esté dentro, en pulsos, y lo deja ardiendo.
+export type GroundDef = { Radius: number, Damage: number, Ticks: number, Interval: number, Cue: string }
+
+-- Lo que cambia en el rango 5 (PLAN.md, "Puntos"): campos que reemplazan a los
+-- de la habilidad. Solo los que usa cada tipo.
+export type Rank5Def = {
+	Ticks: number?, -- Area: un pulso más (Lluvia de meteoros: 4 meteoros)
+	Duration: number?, -- Wall: dura más · Shield: dura más
+	Absorb: number?, -- Shield: absorbe más
+	Width: number?, -- Line: más ancha
+	Distance: number?, -- Blink/Leap: más lejos
+	Ground: GroundDef?, -- Strike: deja el suelo ardiendo
+}
 
 export type ActiveDef = {
 	Id: string, -- su nombre sale de la tabla de textos: clave Ability.<Id>
@@ -78,6 +108,12 @@ export type ActiveDef = {
 	CastCue: string?, -- señal mientras carga (brillo que ven todos)
 	CastMove: number?, -- velocidad al cargar, fracción de la normal (CAST_MOVE por defecto)
 	CastMoveCancels: boolean?, -- moverse cancela la carga (prueba al estilo WoW)
+	Absorb: number?, -- Shield: fracción de la vida máxima que absorbe
+	Length: number?, -- Wall: largo del muro
+	Forward: number?, -- Wall: distancia del personaje al muro
+	Revive: number?, -- Transform: vida con que revive (fracción), una vez por combate
+	Ground: GroundDef?, -- Strike: suelo que arde donde explota
+	Rank5: Rank5Def?, -- efecto extra en el rango 5
 }
 
 local Abilities: { [string]: BasicAttack } = {
@@ -287,6 +323,7 @@ local Actives: { [string]: ActiveDef } = {
 		Width = 3,
 		Speed = 35,
 		Delay = 0.25,
+		Rank5 = { Width = 5 },
 	},
 	Blink = {
 		Id = "Blink",
@@ -296,6 +333,7 @@ local Actives: { [string]: ActiveDef } = {
 		Cost = 10,
 		Cooldown = 12,
 		Distance = 30,
+		Rank5 = { Distance = 40 },
 	},
 	Fireball = {
 		Id = "Fireball",
@@ -317,7 +355,44 @@ local Actives: { [string]: ActiveDef } = {
 		CastCue = "FireballCharge",
 		-- Para probar la regla de WoW: CastMove = 1 y CastMoveCancels = true.
 		CastMove = 0.5,
-		Dot = { Damage = 4, Ticks = 4, Interval = 1 },
+		-- Deja al enemigo ardiendo 4 s (PLAN.md, "Ejemplo: Mage de Fuego").
+		Dot = { Damage = 4, Ticks = 4, Interval = 1, Burn = true },
+		Rank5 = { Ground = { Radius = 6, Damage = 5, Ticks = 3, Interval = 1, Cue = "BurningGround" } },
+	},
+	ManaBarrier = {
+		Id = "ManaBarrier",
+		Cue = "ManaBarrier",
+		Kind = "Shield",
+		Cost = 20,
+		Cooldown = 25,
+		Absorb = 0.2,
+		Duration = 6,
+		Rank5 = { Absorb = 0.3 },
+	},
+	FlameWall = {
+		Id = "FlameWall",
+		Cue = "FlameWall",
+		Kind = "Wall",
+		Impact = "Fire",
+		Cost = 30,
+		Cooldown = 15,
+		Damage = 8, -- por pulso a quien esté en el muro
+		Interval = 0.5,
+		Duration = 6,
+		Length = 28, -- 8 m
+		Width = 2, -- grosor a cada lado
+		Forward = 8,
+		Rank5 = { Duration = 9 },
+	},
+	Phoenix = {
+		Id = "Phoenix",
+		Cue = "Phoenix",
+		Kind = "Transform",
+		Cost = 0,
+		Cooldown = 1,
+		Duration = 10,
+		DamageBonus = 0.3,
+		Revive = 0.5,
 	},
 
 	-- Sacerdote
@@ -452,14 +527,15 @@ local Actives: { [string]: ActiveDef } = {
 		Ticks = 5,
 		Interval = 0.3,
 	},
+	-- Activa de Fuego (nivel 30) y definitiva provisoria de las otras ramas del Mage.
 	MeteorShower = {
 		Id = "MeteorShower",
 		Cue = "MeteorShower",
 		Icon = "rbxassetid://126009370361460",
 		Kind = "Area",
 		Impact = "Fire",
-		Cost = 0,
-		Cooldown = 1,
+		Cost = 40,
+		Cooldown = 20,
 		Damage = 55,
 		Range = 40,
 		ArcDot = 0.8,
@@ -467,6 +543,7 @@ local Actives: { [string]: ActiveDef } = {
 		Delay = 1,
 		Ticks = 3,
 		Interval = 0.35,
+		Rank5 = { Ticks = 4 },
 	},
 	DivineHymn = {
 		Id = "DivineHymn",
@@ -547,6 +624,12 @@ end
 for _, def in Actives do
 	if def.Dot then
 		table.freeze(def.Dot)
+	end
+	if def.Rank5 then
+		if def.Rank5.Ground then
+			table.freeze(def.Rank5.Ground)
+		end
+		table.freeze(def.Rank5)
 	end
 	table.freeze(def)
 end

@@ -437,7 +437,50 @@ local function beam(def: Feedback.EffectDef, ctx: Context)
 	end)
 end
 
+-- Muro de llamas: fila de lenguas de fuego de través, delante del personaje,
+-- que tiemblan mientras dura.
+local function wall(def: Feedback.EffectDef, ctx: Context)
+	local duration = def.Duration or 3
+	local length = def.Length or 20
+	local height = def.Size or 6
+	local count = Quality.Pieces(10)
+	local center = ctx.origin * CFrame.new(0, 0, -(def.Forward or 6))
+	local flames: { Part } = {}
+	for i = 1, count do
+		local flame = newPart(if i % 2 == 0 then def.Color else Color3.new(1, 0.85, 0.4))
+		local x = (i - 0.5) / count * length - length / 2
+		flame.Size = Vector3.new(length / count * 0.9, height, 0.8)
+		flame.CFrame = center * CFrame.new(x, height / 2, 0)
+		flame.Transparency = 0.35
+		flame.Parent = folder
+		table.insert(flames, flame)
+	end
+	local start = os.clock()
+	local connection
+	connection = RunService.Heartbeat:Connect(function()
+		local t = os.clock() - start
+		if t >= duration then
+			connection:Disconnect()
+			for _, flame in flames do
+				fade(flame, 0.3, { Transparency = 1, Size = flame.Size * Vector3.new(1, 0.2, 1) })
+				Debris:AddItem(flame, 0.35)
+			end
+			return
+		end
+		if Quality.IsLow() then
+			return -- sin temblor (no se actualiza en cada frame)
+		end
+		for i, flame in flames do
+			local scale = 0.75 + 0.25 * math.sin(t * 9 + i * 1.7)
+			local x = (i - 0.5) / count * length - length / 2
+			flame.Size = Vector3.new(flame.Size.X, height * scale, flame.Size.Z)
+			flame.CFrame = center * CFrame.new(x, height * scale / 2, 0)
+		end
+	end)
+end
+
 local builders: { [Feedback.EffectKind]: (Feedback.EffectDef, Context) -> () } = {
+	Wall = wall,
 	Slash = slash,
 	Ring = ring,
 	Trail = trail,

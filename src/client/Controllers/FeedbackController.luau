@@ -448,16 +448,20 @@ function FeedbackController:Start()
 		watchDeaths(other)
 	end
 
-	Remotes.Event("CombatCue").OnClientEvent:Connect(function(character: unknown, cueId: unknown, target: unknown)
-		if typeof(character) ~= "Instance" or not character:IsA("Model") or typeof(cueId) ~= "string" then
-			return
-		end
-		if character == player.Character then
-			return -- la propia ya se reprodujo al apretar
-		end
-		local enemy = if typeof(target) == "Instance" and target:IsA("Model") then target else nil
-		FeedbackController.Play(character, cueId, true, enemy)
-	end)
+	-- `fromServer`: la decidió el servidor (CueService.BroadcastAll) y también
+	-- se ve en el propio cliente.
+	Remotes.Event("CombatCue").OnClientEvent
+		:Connect(function(character: unknown, cueId: unknown, target: unknown, fromServer: unknown)
+			if typeof(character) ~= "Instance" or not character:IsA("Model") or typeof(cueId) ~= "string" then
+				return
+			end
+			local own = character == player.Character
+			if own and fromServer ~= true then
+				return -- la propia ya se reprodujo al apretar
+			end
+			local enemy = if typeof(target) == "Instance" and target:IsA("Model") then target else nil
+			FeedbackController.Play(character, cueId, not own, enemy)
+		end)
 
 	Remotes.Event("CombatFeedback").OnClientEvent:Connect(function(batch: unknown)
 		if typeof(batch) ~= "table" then
@@ -465,7 +469,13 @@ function FeedbackController:Start()
 		end
 		for _, entry in batch :: { any } do
 			local target = entry.Target
-			if typeof(target) ~= "Instance" or not target:IsA("Model") or entry.Heal or entry.Dodged then
+			if
+				typeof(target) ~= "Instance"
+				or not target:IsA("Model")
+				or entry.Heal
+				or entry.Dodged
+				or entry.Absorbed
+			then
 				continue -- las curaciones ya se ven en la señal que las lanzó
 			end
 			local crit = entry.Crit == true

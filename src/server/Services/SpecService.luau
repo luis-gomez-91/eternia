@@ -8,8 +8,9 @@
 -- fuera de combate, y la elección es con el selector provisorio, sin la
 -- misión del entrenador.
 --
--- Publica en el jugador Spec, Ranks y SpecPoints (ver Loadout) y CombatUntil:
--- hora del servidor (workspace:GetServerTimeNow) en que sale de combate.
+-- Publica en el jugador Spec, Ranks y SpecPoints (ver Loadout), CombatUntil
+-- (hora del servidor, workspace:GetServerTimeNow, en que sale de combate) y
+-- CombatStart (hora en que empezó el combate actual; Fénix revive uno por combate).
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -39,7 +40,11 @@ end
 
 local function markCombat(player: Player?)
 	if player and player.Parent then
-		player:SetAttribute("CombatUntil", workspace:GetServerTimeNow() + COMBAT_TIMEOUT)
+		local now = workspace:GetServerTimeNow()
+		if not SpecService.InCombat(player) then
+			player:SetAttribute("CombatStart", now) -- empieza un combate nuevo
+		end
+		player:SetAttribute("CombatUntil", now + COMBAT_TIMEOUT)
 	end
 end
 

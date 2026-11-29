@@ -35,7 +35,19 @@ local SOUND_GROUPS: { SoundGroupName } = { "SFX", "Music", "Ambience", "Voice" }
 -- Spark: chispa en el punto de impacto. Beam: rayo de la mano al objetivo.
 -- Column: columna de luz que baja. Burst: esfera que se expande (explosión).
 -- Field: círculo en el suelo que dura. Rain: flechas que caen en un área.
-export type EffectKind = "Slash" | "Ring" | "Trail" | "Aura" | "Spark" | "Beam" | "Column" | "Burst" | "Field" | "Rain"
+-- Wall: fila de llamas que tiemblan, de través delante del personaje.
+export type EffectKind =
+	"Slash"
+	| "Ring"
+	| "Trail"
+	| "Aura"
+	| "Spark"
+	| "Beam"
+	| "Column"
+	| "Burst"
+	| "Field"
+	| "Rain"
+	| "Wall"
 
 export type EffectDef = {
 	Kind: EffectKind,
@@ -51,6 +63,8 @@ export type EffectDef = {
 	Ground: boolean?, -- se apoya en el suelo bajo el punto
 	From: string?, -- Beam: parte del personaje de donde sale (p. ej. "RightHand")
 	EndColor: Color3?, -- Beam: color en el extremo del objetivo
+	Length: number?, -- Wall: largo
+	Forward: number?, -- Wall: distancia delante del personaje
 }
 
 -- Proyectil que sale de la mano y vuela hasta el objetivo (o recto `Distance`
@@ -152,7 +166,12 @@ local SOUND_IDS = {
 -- Sonidos ya generados (assets/audio) que falta subir a Roblox: mientras no
 -- tengan ID suenan con uno provisorio y otro tono. Al subirlos, pasar su ID a
 -- SOUND_IDS y borrar la fila de aquí.
-local PENDING_UPLOAD: { [string]: { Use: string, Pitch: number } } = {}
+local PENDING_UPLOAD: { [string]: { Use: string, Pitch: number } } = {
+	ManaBarrier = { Use = "ArcaneOrb", Pitch = 0.75 },
+	FlameWall = { Use = "FireballExplosion", Pitch = 0.8 },
+	Phoenix = { Use = "FireballCast", Pitch = 0.7 },
+	PhoenixRebirth = { Use = "FireballExplosion", Pitch = 1.2 },
+}
 
 local function sound(
 	name: string,
@@ -419,6 +438,64 @@ local Cues: { [string]: Cue } = {
 			},
 		},
 		Sound = sound("FireballCast", 0.55, 0.04),
+	},
+
+	-- Rango 5 de la Bola de fuego: el suelo arde donde explota.
+	BurningGround = {
+		Effects = {
+			{
+				Kind = "Field",
+				Color = FIRE,
+				Duration = (function()
+					local ground = (Actives.Fireball.Rank5 :: any).Ground
+					return ground.Ticks * ground.Interval
+				end)(),
+				Size = ((Actives.Fireball.Rank5 :: any).Ground.Radius :: number) * 2,
+				AtTarget = true,
+				Ground = true,
+			},
+		},
+	},
+	ManaBarrier = {
+		Pose = "CastRaise",
+		Effects = {
+			{ Kind = "Burst", Color = COBALT, Duration = 0.4, Size = 8 },
+			{ Kind = "Aura", Color = COBALT, Duration = Actives.ManaBarrier.Duration },
+		},
+		Sound = sound("ManaBarrier", 0.6),
+	},
+	FlameWall = {
+		Pose = "CastPush",
+		Effects = {
+			{
+				Kind = "Wall",
+				Color = FIRE,
+				Duration = Actives.FlameWall.Duration,
+				Length = Actives.FlameWall.Length,
+				Forward = Actives.FlameWall.Forward,
+				Size = 6,
+				Ground = true,
+			},
+		},
+		Sound = sound("FlameWall", 0.7),
+	},
+	Phoenix = {
+		Pose = "CastRaise",
+		Effects = {
+			{ Kind = "Column", Color = FIRE, Duration = 0.5, Size = 24 },
+			{ Kind = "Burst", Color = EMBER, Delay = 0.2, Duration = 0.6, Size = 16 },
+			{ Kind = "Aura", Color = FIRE, Duration = Actives.Phoenix.Duration },
+		},
+		Sound = sound("Phoenix", 0.8),
+	},
+	-- Fénix revive al jugador: renace entre llamas.
+	PhoenixRebirth = {
+		Effects = {
+			{ Kind = "Column", Color = EMBER, Duration = 0.6, Size = 30 },
+			{ Kind = "Burst", Color = FIRE, Duration = 0.7, Size = 20 },
+			{ Kind = "Ring", Color = FIRE, Duration = 0.6, Size = 22, Height = -2.8 },
+		},
+		Sound = sound("PhoenixRebirth", 0.85),
 	},
 
 	-- Carga de la Bola de fuego: brillo de fuego que dura toda la carga.

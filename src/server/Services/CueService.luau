@@ -26,4 +26,15 @@ function CueService.Broadcast(player: Player, cueId: string, target: Model?)
 	end
 end
 
+-- Señales que decide el servidor (el cliente no las pudo anticipar, como el
+-- suelo que arde o el renacer de Fénix): van a todos, también al que la causa.
+function CueService.BroadcastAll(player: Player, cueId: string, target: Model?)
+	local character = player.Character
+	if not character then
+		return
+	end
+	assert(Feedback.Cues[cueId], `Señal desconocida: {cueId}`)
+	Remotes.Event("CombatCue"):FireAllClients(character, cueId, target, true)
+end
+
 return CueService

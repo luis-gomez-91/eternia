@@ -103,7 +103,7 @@ local function buildBanner(): Banner
 	return { group = group, scale = scale, title = title, subtitle = subtitle }
 end
 
--- Activas (y definitiva) que aparecen en la barra al pasar de `from` a `to`.
+-- Activas, definitiva y pasivas que se desbloquean al pasar de `from` a `to`.
 local function unlockedBetween(from: number, to: number): { string }
 	local classId, specId = Loadout.Of(player)
 	local names = {}
@@ -115,6 +115,16 @@ local function unlockedBetween(from: number, to: number): { string }
 		local now = Loadout.AbilityAt(classId, specId, to, slot)
 		if now and now ~= Loadout.AbilityAt(classId, specId, from, slot) then
 			table.insert(names, Locale.T(`Ability.{now}`))
+		end
+	end
+	-- Pasivas nuevas.
+	local before: { [string]: boolean } = {}
+	for _, entry in Loadout.Rankables(classId, specId, from) do
+		before[entry.Id] = true
+	end
+	for _, entry in Loadout.Rankables(classId, specId, to) do
+		if entry.Kind == "Passive" and not before[entry.Id] then
+			table.insert(names, Locale.T(`Ability.{entry.Id}`))
 		end
 	end
 	return names
