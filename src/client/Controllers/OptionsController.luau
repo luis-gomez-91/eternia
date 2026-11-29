@@ -352,7 +352,23 @@ function OptionsController:Start()
 			status.Text = ""
 			stopCapture()
 		end
+		-- Un panel a la vez (atributo OpenPanel del jugador, ver InventoryController).
+		if open then
+			player:SetAttribute("OpenPanel", "Options")
+		elseif player:GetAttribute("OpenPanel") == "Options" then
+			player:SetAttribute("OpenPanel", nil)
+		end
 	end
+	-- Si se abre otro panel, este se cierra y su botón se oculta hasta que aquel se cierre.
+	player:GetAttributeChangedSignal("OpenPanel"):Connect(function()
+		local openPanel = player:GetAttribute("OpenPanel")
+		if openPanel ~= nil and openPanel ~= "Options" then
+			setOpen(false)
+			toggle.Visible = false
+		elseif openPanel == nil then
+			toggle.Visible = not panel.Visible
+		end
+	end)
 	toggle.Activated:Connect(function()
 		setOpen(true)
 	end)

@@ -64,7 +64,12 @@ local function flush(userId: number)
 	if not ok then
 		-- Vuelven adelante de lo que se anotó mientras tanto.
 		pending[userId] = Log.Append(entries, pending[userId] or {})
-		if RunService:IsStudio() then
+		-- En Studio sin acceso a las API se apaga el guardado; un error pasajero
+		-- (p. ej. HTTP 500) no, y lo pendiente se reintenta en el próximo guardado.
+		local denied = string.find(tostring(err), "403", 1, true) ~= nil
+			or string.find(tostring(err), "Studio", 1, true) ~= nil
+			or string.find(tostring(err), "publish", 1, true) ~= nil
+		if RunService:IsStudio() and denied then
 			storeOff = true
 			warn(`[InventoryLog] Sin acceso a DataStore en Studio, el registro queda en memoria: {err}`)
 		else

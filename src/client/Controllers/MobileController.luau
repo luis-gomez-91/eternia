@@ -365,6 +365,14 @@ local function build()
 	target.label.Text = Locale.T("Mobile.SwitchTarget")
 	target.button.Activated:Connect(TargetController.Switch)
 
+	-- Con la mochila o las opciones abiertas (atributo OpenPanel) los botones de
+	-- combate se ocultan: el panel ocupa casi toda la pantalla.
+	local function syncPanel()
+		holder.Visible = player:GetAttribute("OpenPanel") == nil
+	end
+	player:GetAttributeChangedSignal("OpenPanel"):Connect(syncPanel)
+	syncPanel()
+
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	RunService.RenderStepped:Connect(function()
