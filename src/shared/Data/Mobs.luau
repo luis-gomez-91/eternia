@@ -49,6 +49,9 @@ export type MobDef = {
 	Id: string,
 	Name: string,
 	Level: number,
+	-- XP al matarlo (Data/Progression.KillXp). Los mobs sueltos dan poco: la
+	-- mayor parte sale de mazmorras y encargos. Los ayudantes que llama un jefe no dan.
+	XP: number,
 	Body: string, -- forma provisoria (server/Mobs/Bodies)
 	MaxHealth: number,
 	HitRadius: number,
@@ -203,6 +206,7 @@ local Mobs: { [string]: MobDef } = {
 		Id = "GoblinRaider",
 		Name = "Goblin Saqueador",
 		Level = 2,
+		XP = 20,
 		Body = "Goblin",
 		MaxHealth = 180,
 		HitRadius = 1.5,
@@ -221,6 +225,7 @@ local Mobs: { [string]: MobDef } = {
 		Id = "VenomSpider",
 		Name = "Araña Escupidora",
 		Level = 2,
+		XP = 20,
 		Body = "Spider",
 		MaxHealth = 140,
 		HitRadius = 2,
@@ -240,6 +245,7 @@ local Mobs: { [string]: MobDef } = {
 		Id = "GreyWolf",
 		Name = "Lobo Gris",
 		Level = 3,
+		XP = 25,
 		Body = "Wolf",
 		MaxHealth = 220,
 		HitRadius = 2,
@@ -258,6 +264,7 @@ local Mobs: { [string]: MobDef } = {
 		Id = "ClearingOgre",
 		Name = "Ogro del Claro",
 		Level = 5,
+		XP = 150,
 		Body = "Ogre",
 		MaxHealth = 3000,
 		HitRadius = 3.5,

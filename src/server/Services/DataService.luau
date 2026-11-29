@@ -1,0 +1,158 @@
+--!strict
+-- Datos guardados de cada jugador con ProfileStore (PLAN.md, "Datos del jugador"):
+-- bloqueo de sesión para que dos servidores no carguen el mismo perfil (sin
+-- ítems duplicados), guardado automático y al salir, y un campo de versión para
+-- migrar los datos cuando cambie su forma.
+--
+-- Nivel y XP se publican como atributos del jugador (Level, XP, XPToNext) para
+-- que el cliente los muestre. Si el perfil no carga, el jugador sale del juego:
+-- jugar sin datos haría perder lo que gane.
+--
+-- En Studio, sin acceso a las API de Roblox, ProfileStore usa un almacén de
+-- prueba en memoria que se borra al cerrar.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local Classes = require(ReplicatedStorage.Shared.Data.Classes)
+local Progression = require(ReplicatedStorage.Shared.Data.Progression)
+local ProfileStore = require(ServerScriptService:WaitForChild("ServerPackages"):WaitForChild("ProfileStore")) :: any
+
+local STORE_NAME = "PlayerData"
+local DATA_VERSION = 1
+
+export type PlayerData = {
+	Version: number,
+	Level: number,
+	XP: number, -- XP dentro del nivel actual
+	Class: string, -- última clase elegida
+}
+
+local TEMPLATE: PlayerData = {
+	Version = DATA_VERSION,
+	Level = 1,
+	XP = 0,
+	Class = "Warrior",
+}
+
+-- Pasos para llevar datos viejos a la versión actual: MIGRATIONS[n] pasa de n a n + 1.
+local MIGRATIONS: { [number]: (data: any) -> () } = {}
+
+local DataService = {}
+
+local store: any
+local profiles: { [Player]: any } = {}
+
+type LoadedListener = (player: Player, data: PlayerData) -> ()
+local loadedListeners: { LoadedListener } = {}
+
+local function migrate(data: any)
+	while data.Version < DATA_VERSION do
+		local step = MIGRATIONS[data.Version]
+		if step then
+			step(data)
+		end
+		data.Version += 1
+	end
+end
+
+local function publish(player: Player, data: PlayerData)
+	player:SetAttribute("Level", data.Level)
+	player:SetAttribute("XP", data.XP)
+	player:SetAttribute("XPToNext", Progression.XpToNext(data.Level))
+end
+
+local function onPlayerAdded(player: Player)
+	local profile = store:StartSessionAsync(`Player_{player.UserId}`, {
+		Cancel = function()
+			return player.Parent ~= Players
+		end,
+	})
+	if profile == nil then
+		player:Kick("No se pudieron cargar tus datos. Vuelve a entrar en un momento.")
+		return
+	end
+	profile:AddUserId(player.UserId) -- pedidos de borrado de datos (GDPR)
+	profile:Reconcile() -- campos nuevos del molde
+	profile.OnSessionEnd:Connect(function()
+		profiles[player] = nil
+		player:Kick("Tus datos se abrieron en otro servidor. Vuelve a entrar.")
+	end)
+	if player.Parent ~= Players then
+		profile:EndSession()
+		return
+	end
+	local data = profile.Data :: PlayerData
+	migrate(data)
+	if not Classes[data.Class] then
+		data.Class = TEMPLATE.Class
+	end
+	profiles[player] = profile
+	publish(player, data)
+	for _, listener in loadedListeners do
+		task.spawn(listener, player, data)
+	end
+end
+
+-- Datos del jugador, o nil si todavía no cargaron (o no van a cargar).
+function DataService.Get(player: Player): PlayerData?
+	local profile = profiles[player]
+	return if profile then profile.Data :: PlayerData else nil
+end
+
+-- Avisa cuando cargan los datos de un jugador (también a los que ya estaban).
+function DataService.OnLoaded(listener: LoadedListener)
+	table.insert(loadedListeners, listener)
+	for player, profile in profiles do
+		task.spawn(listener, player, profile.Data :: PlayerData)
+	end
+end
+
+-- Suma XP y sube los niveles que alcance. Devuelve cuántos niveles subió.
+function DataService.AddXP(player: Player, amount: number): number
+	local data = DataService.Get(player)
+	if not data or amount <= 0 or data.Level >= Progression.MaxLevel then
+		return 0
+	end
+	local gained = 0
+	data.XP += math.floor(amount)
+	while data.Level < Progression.MaxLevel and data.XP >= Progression.XpToNext(data.Level) do
+		data.XP -= Progression.XpToNext(data.Level)
+		data.Level += 1
+		gained += 1
+	end
+	if data.Level >= Progression.MaxLevel then
+		data.XP = 0
+	end
+	publish(player, data)
+	return gained
+end
+
+-- Guarda la clase elegida para la próxima vez que entre.
+function DataService.SetClass(player: Player, classId: string)
+	local data = DataService.Get(player)
+	if data and Classes[classId] then
+		data.Class = classId
+	end
+end
+
+function DataService:Init()
+	store = ProfileStore.New(STORE_NAME, TEMPLATE)
+end
+
+function DataService:Start()
+	Players.PlayerAdded:Connect(onPlayerAdded)
+	for _, player in Players:GetPlayers() do
+		task.spawn(onPlayerAdded, player)
+	end
+	Players.PlayerRemoving:Connect(function(player)
+		local profile = profiles[player]
+		profiles[player] = nil
+		if profile then
+			profile:EndSession()
+		end
+	end)
+end
+
+return DataService

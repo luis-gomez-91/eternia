@@ -14,6 +14,8 @@ Rol principal: **Daño**. Por qué: en la Fase 0 se juega solo o en grupos sin r
 
 **Duración objetivo:** 2 a 4 min. Con 3.000 de vida y ~25-35 de daño por segundo de una clase sola, son unos 2 min pegando, más los ayudantes.
 
+**XP:** 150 al matarlo (`XP` en `Data/Mobs`); los ayudantes que llama no dan XP.
+
 ## Fases
 | Fase | Empieza con vida | Qué cambia |
 |---|---|---|

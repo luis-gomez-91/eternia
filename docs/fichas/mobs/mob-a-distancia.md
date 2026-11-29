@@ -22,7 +22,7 @@ Araña grande morada oscura, con una marca verde brillante en el abdomen, ojos �
 | Mordida | Rectángulo rojo de 5 × 4 al frente, 0,5 s | Solo si el jugador se le pega | 7 | 3 s |
 
 ## Vida y daño por nivel
-Propuesta: +12% por nivel. En la prueba es nivel 2. Tiene menos vida que el goblin a cambio de pegar de lejos.
+Propuesta: +12% por nivel. En la prueba es nivel 2. Da 20 XP al matarlo (`XP` en `Data/Mobs`). Tiene menos vida que el goblin a cambio de pegar de lejos.
 | Nivel | Vida | Daño (escupitajo / mordida) |
 |---|---|---|
 | 1 | 125 | 8 / 6 |

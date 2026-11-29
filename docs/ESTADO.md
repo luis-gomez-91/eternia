@@ -112,6 +112,12 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 - [x] Modo "Mi avatar" por defecto y modo "set" elegible por datos (`Armor` en `Data/Classes`, `Data/Sets`, atributo `AppearanceSet` del jugador); el vestidor que lo elige llega con las apariencias en la Fase 4
 - [ ] Places de desarrollo, pruebas y producción
 - [ ] ProfileStore, inventario, loot personal, XP y niveles
+  - [x] Perfil del jugador con ProfileStore (`DataService`, paquete de Wally en `ServerPackages`): bloqueo de sesión, guardado automático y al salir, `Version` para migrar, y la clase elegida se guarda. Si no carga, el jugador sale del juego. En Studio sin acceso a las API usa un almacén de prueba que no guarda
+  - [x] XP y niveles: curva del plan (`Data/Progression`), XP personal por mob (`XP` en `Data/Mobs`) para todos los que le pegaron, sin XP de mobs grises ni de los ayudantes del jefe; nivel y XP como atributos del jugador. HUD: barra fina de XP lila bajo la de recurso, "Nv N" a la derecha de las barras y aviso "¡Nivel N!" al subir (`ProgressController`). Probado en Studio: 5 mobs dan 110 XP y suben al nivel 2 (10/348)
+  - [ ] Probar el guardado real entre sesiones (activar el acceso de Studio a las API o en el juego publicado)
+  - [ ] Desbloqueo de las activas de clase por nivel (1, 3 y 6), validado en el servidor
+  - [ ] Sonido de subir de nivel (`LevelUp` en [AUDIO.md](AUDIO.md))
+  - [ ] Inventario y loot personal
 - [ ] Amenaza, IA de mobs y sistema de jefes por datos
 - [ ] UI base: vida, recurso, barra de habilidades, inventario
 - [ ] Localización: todo el texto en tablas, en español e inglés, y glosario de nombres iniciado
@@ -228,3 +234,4 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 | 28 nov 2026 | Cuero y tela de Raíz Negra en 3D (30 créditos; quedan 624), pasados a R15 con el auto setup y puestos en `Data/Sets` (`ClassBodies.RootGuardianLeather` y `RootGuardianCloth`). El cuero salió casi negro y se aclaró con gamma 0,6 como la placa; la tela salió bien. Probados en Play con sus clases y piezas de silueta: capucha y carcaj en cuero; sombrero, aro y capucha con cuernos en tela (el sombrero queda un poco alto porque la cabeza del set es más alta). Falta revisar de cerca la túnica al caminar |
 | 28 nov 2026 | El dueño aprobó los cuerpos de cuero y tela de Raíz Negra: el set queda completo en los 3 tipos |
 | 28 nov 2026 | Túnica de tela de Raíz Negra revisada en Play con el Mage caminando (video de lado, de frente y de espaldas): la falda sigue a las piernas sin abrirse; queda cerrada la tarea de las piezas de silueta. Visto de paso: el bastón provisorio del Mage gira de más con el braceo al caminar (pasa de horizontal también con "Mi avatar"), se revisa con el arma final |
+| 28 nov 2026 | Merge de los PR #8, #9 y #10. Empieza ProfileStore + XP y niveles: perfil con bloqueo de sesión y versión (`DataService`), clase guardada, XP personal por mob con la curva del plan (100 × n^1,8), barra de XP, nivel en el HUD y aviso al subir. Probado en Studio con el almacén de prueba (el acceso de Studio a las API está apagado, así que no se guarda entre sesiones). Quedan el desbloqueo por nivel, el sonido, el guardado real y el inventario |

@@ -26,6 +26,7 @@ local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Targeting = require(ReplicatedStorage.Shared.Targeting)
 local CueService = require(script.Parent.CueService)
+local DataService = require(script.Parent.DataService)
 local DamageService = require(script.Parent.DamageService)
 local UltimateService = require(script.Parent.UltimateService)
 
@@ -482,6 +483,12 @@ function CombatService:Start()
 	for _, player in Players:GetPlayers() do
 		setClass(player, DEFAULT_CLASS)
 	end
+	-- Al cargar sus datos, vuelve con la última clase que eligió.
+	DataService.OnLoaded(function(player, data)
+		if player:GetAttribute("Class") ~= data.Class then
+			setClass(player, data.Class)
+		end
+	end)
 	Players.PlayerRemoving:Connect(function(player)
 		states[player] = nil
 	end)
@@ -508,6 +515,7 @@ function CombatService:Start()
 	Remotes.OnServerEvent("SelectClass", function(player: Player, classId: unknown)
 		if typeof(classId) == "string" and Classes[classId] and player:GetAttribute("Class") ~= classId then
 			setClass(player, classId)
+			DataService.SetClass(player, classId)
 		end
 	end)
 

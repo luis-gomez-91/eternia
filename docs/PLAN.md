@@ -215,6 +215,8 @@ El nivel máximo es 50 y llegar toma unas 30 horas de juego. Cada especializaci�
 
 XP para pasar del nivel n al siguiente = 100 × n^1.8, redondeado. Las mazmorras y los encargos dan la mayor parte; matar mobs sueltos da poco para que no convenga solo farmear.
 
+La XP de un mob es personal: cada jugador que le hizo daño recibe la XP completa (campo `XP` de cada mob), sin repartirla. Un mob 5 o más niveles por debajo del jugador es gris y no da XP, y los ayudantes que llama un jefe tampoco dan.
+
 |   |   |   |   |
 |---|---|---|---|
 |Banda|Zona|Tiempo aproximado|De dónde sale la XP|
