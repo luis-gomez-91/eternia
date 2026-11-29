@@ -123,7 +123,7 @@ En el prototipo, la maza y las flechas reusan Impact e ImpactCrit con otro tono 
 
 | Sonido | Dónde suena | Fuente | Texto ElevenLabs | ID Roblox | Estado |
 |---|---|---|---|---|---|
-| LevelUp | Subir de nivel | ElevenLabs | | | Por generar |
+| LevelUp | Subir de nivel | ElevenLabs | A bright triumphant level-up chime: a quick rising magical arpeggio of bells ending in a warm shimmering sparkle, uplifting and rewarding. | 85984702288168 | En juego |
 | LootCommon | Loot gris o azul | ElevenLabs | | | Por generar |
 | LootEpic | Loot morado | ElevenLabs | | | Por generar |
 | LootLegendary | Loot naranja | ElevenLabs | | | Por generar |

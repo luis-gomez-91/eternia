@@ -23,6 +23,7 @@ Al terminar un cambio (la skill `cerrar-cambio` lleva la revisión completa, doc
 - `src/server/Services`, `src/client/Controllers`, `src/shared/Data` (datos de habilidades, clases, mobs y feedback) y `src/shared/Remotes.luau` (cada remoto con su límite por segundo).
 - El servidor valida todo el combate; el cliente solo anticipa.
 - Animación, efectos, sonidos e íconos se definen por datos: cambiar un asset es cambiar un ID, no código.
+- Paquetes con Wally (`wally.toml`; `wally install` crea `Packages/` y `ServerPackages/`, fuera de Git). ProfileStore guarda los datos del jugador en `DataService`.
 - Antes de commitear: `stylua --check src` y `selene src`.
 
 ## Assets

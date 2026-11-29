@@ -23,9 +23,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local AbilityData = require(ReplicatedStorage.Shared.Data.Abilities)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
+local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Targeting = require(ReplicatedStorage.Shared.Targeting)
 local CueService = require(script.Parent.CueService)
+local DataService = require(script.Parent.DataService)
 local DamageService = require(script.Parent.DamageService)
 local UltimateService = require(script.Parent.UltimateService)
 
@@ -123,10 +125,22 @@ local function getAliveRoot(player: Player): BasePart?
 	return root
 end
 
--- Daño base con bonos activos y tirada de crítico.
+-- Multiplicador de daño y curación por la stat Daño (InventoryService: nivel y equipo).
+local function statPower(player: Player): number
+	local damage = player:GetAttribute("StatDamage")
+	return 1 + (if typeof(damage) == "number" then damage else 0) / 100
+end
+
+-- Probabilidad de crítico por la stat Crítico; sin stats, la base de Data/Abilities.
+local function critChance(player: Player): number
+	local crit = player:GetAttribute("StatCrit")
+	return if typeof(crit) == "number" then crit / 100 else AbilityData.BaseCritChance
+end
+
+-- Daño base con bonos activos, stats y tirada de crítico.
 local function hit(player: Player, state: PlayerState, target: Model, base: number, impact: string?): number
-	local multiplier = if os.clock() < state.buffUntil then 1 + state.buffBonus else 1
-	local crit = math.random() < AbilityData.BaseCritChance
+	local multiplier = statPower(player) * (if os.clock() < state.buffUntil then 1 + state.buffBonus else 1)
+	local crit = math.random() < critChance(player)
 	local amount = base * multiplier * (if crit then 2 else 1)
 	return DamageService.Apply(target, math.floor(amount + 0.5), crit, player, { Impact = impact })
 end
@@ -141,7 +155,8 @@ local function healAround(player: Player, root: BasePart, fraction: number, radi
 			continue
 		end
 		if other == player or (otherRoot.Position - root.Position).Magnitude <= radius then
-			DamageService.Heal(character, math.floor(humanoid.MaxHealth * fraction + 0.5), player)
+			local amount = humanoid.MaxHealth * fraction * statPower(player)
+			DamageService.Heal(character, math.floor(amount + 0.5), player)
 		end
 	end
 end
@@ -176,7 +191,8 @@ local function applyDot(player: Player, enemy: Model, def: ActiveDef)
 		if not Targeting.IsAlive(enemy) then
 			return
 		end
-		local dealt = DamageService.Apply(enemy, dot.Damage, false, player, { Impact = def.Impact, Tick = true })
+		local amount = math.floor(dot.Damage * statPower(player) + 0.5)
+		local dealt = DamageService.Apply(enemy, amount, false, player, { Impact = def.Impact, Tick = true })
 		local character = player.Character
 		if def.Drain and dealt > 0 and character then
 			DamageService.Heal(character, math.floor(dealt * def.Drain + 0.5), player)
@@ -368,8 +384,11 @@ local function checkReady(player: Player, abilityId: string): (ActiveDef?, Playe
 	end
 	-- La definitiva se paga con la barra llena en vez de recurso.
 	local isUltimate = abilityId == class.Ultimate
-	if not isUltimate and not table.find(class.Actives, abilityId) then
-		return nil, nil, nil, false
+	if not isUltimate then
+		local index = table.find(class.Actives, abilityId)
+		if not index or not Progression.IsActiveUnlocked(index, Progression.LevelOf(player)) then
+			return nil, nil, nil, false
+		end
 	end
 	local root = getAliveRoot(player)
 	if not root then
@@ -482,6 +501,12 @@ function CombatService:Start()
 	for _, player in Players:GetPlayers() do
 		setClass(player, DEFAULT_CLASS)
 	end
+	-- Al cargar sus datos, vuelve con la última clase que eligió.
+	DataService.OnLoaded(function(player, data)
+		if player:GetAttribute("Class") ~= data.Class then
+			setClass(player, data.Class)
+		end
+	end)
 	Players.PlayerRemoving:Connect(function(player)
 		states[player] = nil
 	end)
@@ -508,6 +533,7 @@ function CombatService:Start()
 	Remotes.OnServerEvent("SelectClass", function(player: Player, classId: unknown)
 		if typeof(classId) == "string" and Classes[classId] and player:GetAttribute("Class") ~= classId then
 			setClass(player, classId)
+			DataService.SetClass(player, classId)
 		end
 	end)
 

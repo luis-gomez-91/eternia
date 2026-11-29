@@ -21,6 +21,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local AbilityData = require(ReplicatedStorage.Shared.Data.Abilities)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
+local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Targeting = require(ReplicatedStorage.Shared.Targeting)
 local Dash = require(script.Parent.Parent.Util.Dash)
@@ -160,6 +161,9 @@ local function abilityAt(slot: number | "Ultimate"): (string?, AbilityData.Activ
 	local class = getClass()
 	if not class then
 		return nil, nil
+	end
+	if slot ~= "Ultimate" and not Progression.IsActiveUnlocked(slot, Progression.LevelOf(player)) then
+		return nil, nil -- bloqueada: el espacio no se muestra hasta el nivel
 	end
 	local abilityId = if slot == "Ultimate" then class.Ultimate else class.Actives[slot]
 	return abilityId, abilityId and AbilityData.Actives[abilityId]

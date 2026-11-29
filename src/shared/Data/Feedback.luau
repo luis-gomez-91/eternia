@@ -126,6 +126,7 @@ local SOUND_IDS = {
 	OgreRock = "rbxassetid://113569782966951",
 	BossWarn = "rbxassetid://107925523957396",
 	OgreDeath = "rbxassetid://136022581058572",
+	LevelUp = "rbxassetid://85984702288168",
 }
 
 -- Sonidos ya generados (assets/audio) que falta subir a Roblox: mientras no
@@ -676,6 +677,14 @@ local Cues: { [string]: Cue } = {
 	},
 
 	-- Esquivar (todas las clases)
+	-- Subir de nivel (lo pide ProgressController en el propio personaje).
+	LevelUp = {
+		Effects = {
+			{ Kind = "Burst", Color = HOLY, Duration = 0.5, Size = 9 },
+			{ Kind = "Aura", Color = HOLY, Duration = 1.2 },
+		},
+		Sound = sound("LevelUp", 0.7),
+	},
 	Dodge = {
 		Pose = "Dodge",
 		Effects = {

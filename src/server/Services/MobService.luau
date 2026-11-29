@@ -17,10 +17,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local MobData = require(ReplicatedStorage.Shared.Data.Mobs)
+local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Bodies = require(script.Parent.Parent.Mobs.Bodies)
 local ArenaService = require(script.Parent.ArenaService)
 local DamageService = require(script.Parent.DamageService)
+local DataService = require(script.Parent.DataService)
+local InventoryService = require(script.Parent.InventoryService)
 
 type MobDef = MobData.MobDef
 type AttackDef = MobData.AttackDef
@@ -62,6 +65,7 @@ type Mob = {
 	returnStarted: number,
 	phase: number,
 	adds: { Mob },
+	attackers: { [Player]: true }, -- los que le hicieron daño: se llevan la XP al matarlo
 }
 
 local MobService = {}
@@ -530,13 +534,32 @@ local function updateReturn(mob: Mob, now: number)
 	end
 	mob.model:SetAttribute("Health", mob.def.MaxHealth)
 	mob.model:SetAttribute("Evading", false)
+	mob.attackers = {} -- volvió con la vida llena: la pelea empieza de cero
 	mob.state = "Idle"
 	mob.nextPatrol = now + 2
 	setSpeed(mob, mob.def.PatrolSpeed)
 end
 
+-- XP y botín personales: cada jugador que le hizo daño y sigue en el juego
+-- recibe la XP completa según su nivel y sortea su propio botín. Los ayudantes
+-- de un jefe (sin sitio propio) no dan nada.
+local function awardRewards(mob: Mob)
+	if not mob.spawn then
+		return
+	end
+	for player in mob.attackers do
+		local data = player.Parent and DataService.Get(player)
+		if data then
+			DataService.AddXP(player, Progression.KillXp(mob.def.XP, mob.def.Level, data.Level))
+			InventoryService.RollLoot(player, mob.def)
+		end
+	end
+end
+
 local function onDeath(mob: Mob)
 	mob.state = "Dead"
+	-- Al final del cuadro: el que dio el golpe final ya quedó anotado.
+	task.defer(awardRewards, mob)
 	mob.token += 1
 	mob.target = nil
 	mob.model:SetAttribute("InCombat", false)
@@ -588,6 +611,7 @@ spawnMob = function(def: MobDef, position: Vector3, spawn: ArenaService.Spawn?):
 		returnStarted = 0,
 		phase = 1,
 		adds = {},
+		attackers = {},
 	}
 	mob.humanoid.WalkSpeed = def.PatrolSpeed
 	model.Parent = folder
@@ -618,8 +642,11 @@ function MobService:Start()
 
 	DamageService.OnDamaged(function(target, _dealt, source)
 		local mob = mobs[target]
-		if mob and source and mob.state == "Idle" then
-			aggro(mob, source)
+		if mob and source then
+			mob.attackers[source] = true
+			if mob.state == "Idle" then
+				aggro(mob, source)
+			end
 		end
 	end)
 
