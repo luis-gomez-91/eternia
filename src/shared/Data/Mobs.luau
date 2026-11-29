@@ -33,6 +33,7 @@ export type AttackDef = {
 	Impact: string?, -- tipo de impacto que se ve en el jugador (Data/Feedback.Impacts)
 	Cue: string?, -- señal de Data/Feedback al soltar el ataque
 	WarnCue: string?, -- señal al empezar el aviso (sonido de aviso)
+	Pose: string?, -- pose del mob (Data/Poses) desde el aviso hasta el golpe; se ajusta a `WindUp` con su `Strike`
 }
 
 export type PhaseDef = {
@@ -80,6 +81,7 @@ local Attacks: { [string]: AttackDef } = {
 		Width = 5,
 		Impact = "Melee",
 		Cue = "GoblinClub",
+		Pose = "GoblinClub",
 	},
 	-- Araña Escupidora: escupitajo de veneno en línea recta.
 	SpiderSpit = {

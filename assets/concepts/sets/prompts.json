@@ -1,0 +1,70 @@
+{
+  "_comment": "Conceptos 2D de los sets de apariencia (docs/fichas/apariencias/sets.md): una imagen por set con los 3 tipos de armadura de frente. Los nombres se ponen después con label_sets.py. Se generan con: python3 -I assets/icons/generate_icons.py RootGuardian Standardbearer --prompts assets/concepts/sets/prompts.json --count 1. Los nombres se ponen con: python3 -I assets/concepts/sets/label_sets.py RootGuardian/gemini-3.1-flash-image_1.jpg .... Mientras la clave de Gemini esté sin cupo se generan con meshy_text_to_image (nano-banana-2, 16:9, 6 créditos), con el texto de style + prompt de cada set, y se guardan en candidates/<Id>/meshy_<n>.png. Elegidos para la lámina: RootGuardian/meshy_1, AnkhamonCustodian/meshy_1, FrostSentinel/meshy_2, CathedralPenitent/meshy_1, IgnarothScale/meshy_2, Standardbearer/meshy_1, EterniaHerald/meshy_2, SeaVoyager/meshy_1",
+  "style": "Character outfit concept sheet for a stylized low-poly 3D fantasy action RPG, same art style as a faceted flat-shaded game model with slightly beveled edges, flat colors, clean silhouettes, plain flat light grey background. This sheet is the reference for an image-to-3D model generator, so it must be clean to convert: exactly three full-body characters standing side by side, each in a perfectly straight front view (not three-quarter), perfectly symmetrical left and right, in an A-pose with arms held about 30 degrees away from the body and legs slightly apart so arms and legs never touch the torso or each other, whole body visible from head to feet with nothing covering hands or feet, flat even lighting with no strong shadows painted on the outfits, no shadow on the floor, all three wear boots or shoes (never barefoot), empty hands, no weapons, no shields, no capes on the back. Same simple game-avatar body proportions for all three. LEFT: heavy PLATE armor version (broad rigid plates, flat small shoulder plates, a helmet). MIDDLE: LEATHER armor version (fitted layered leather, straps, bare head with short hair and a simple face, no hood). RIGHT: CLOTH robe version (long loose robe to the ankles, wide sleeves, bare head with short hair and a simple face, no hat, no hood). The three outfits clearly belong to the same set: same motif and palette, but each reads as a different armor type. LOW DETAIL: each outfit uses only one big motif and one small motif, made of thick chunky shapes attached close to the body; nothing thin or sticking out (no thin branches, vines, chains, spikes, crests or floating pieces); small details like trims, emblems and runes are flat painted colors, not modeled. Faces have simple painted eyes, eyebrows and mouth. No black outlines, no realism, no fine engravings, no text, no labels, no watermark. Body proportions of a standard Roblox R15 game avatar.",
+  "abilities": {
+    "RootGuardian": {
+      "aspect": "16:9",
+      "prompt": "Set theme: Black Root Guardian, hunters who defeated a corrupted black root and a goblin king in a dark forest. Motif: chunky bark plates and a few thick roots. Palette: dark bark brown, muted moss green, muted purple accents, bone white trims. Plate: bark-like plates with two or three thick roots wrapping the torso, helmet with three short thick branch stubs. Leather: bark-and-leather jerkin with one thick root crossing the chest. Cloth: moss green robe with a painted root pattern on the hem and a bark belt.",
+      "label": {
+        "name": "Guardián de Raíz Negra",
+        "source": "Mazmorra 1 · Guarida de Raíz Negra (Bosque Sombrío, nivel 7 a 10)"
+      }
+    },
+    "Standardbearer": {
+      "aspect": "16:9",
+      "prompt": "Set theme: Standardbearer, champions of the banner battles in the arena of a white and gold citadel. Motif: a long banner-like tabard hanging down the front with a painted emblem on the chest. Palette: blackened iron, silver, royal blue cloth, citadel off-white. Plate: blackened iron plates with silver trims and a royal blue banner tabard to the knees, simple rounded helmet. Leather: black leather with a short banner tabard and plain silver shoulder pieces. Cloth: royal blue robe with a banner panel painted on the front and a silver collar.",
+      "label": {
+        "name": "Abanderado",
+        "source": "PvP · Honor (Captura del Estandarte y Arena)"
+      }
+    },
+    "AnkhamonCustodian": {
+      "aspect": "16:9",
+      "prompt": "Set theme: Custodian of Ankhamon, royal guards of a forgotten pharaoh in a red desert tomb. Motif: a wide flat Egyptian fan-shaped collar on the shoulders and chest, and a pointed front skirt flap. Palette: sand beige, dark old gold (muted, not bright yellow), oasis teal, cream linen. Plate: old gold and sand plates with a wide fan collar and a pointed skirt flap, simple helmet shaped like a pharaoh headdress with teal stripes. Leather: sand-colored leather with a smaller fan collar and plain gold bracers. Cloth: cream linen robe with a teal sash, a fan collar and a pointed front panel.",
+      "label": {
+        "name": "Custodio de Ankhamon",
+        "source": "Mazmorra 2 · Tumba del Faraón Olvidado (Arenas Rojas, nivel 17 a 20)"
+      }
+    },
+    "FrostSentinel": {
+      "aspect": "16:9",
+      "prompt": "Set theme: Frost Sentinel, guards of a frost queen's fortress in snowy mountains. Motif: thick white fur at the collar and boot tops, and small flat ice crystal shapes set into the armor (not sticking out). Palette: snow white, DARK glacier steel blue (deep and greyish, never light sky blue or pale cyan), stone grey, muted aurora green accents. Plate: dark glacier steel blue plates with thick white fur trims, rounded helmet with one small flat crystal on the brow. Leather: white leather lined with thick fur at the collar, dark blue straps. Cloth: long white and dark glacier blue wool robe with a thick fur collar and a painted crystal pattern on the hem.",
+      "label": {
+        "name": "Centinela de Escarcha",
+        "source": "Mazmorra 3 · Fortaleza de Escarcha (Picos Helados, nivel 27 a 30)"
+      }
+    },
+    "CathedralPenitent": {
+      "aspect": "16:9",
+      "prompt": "Set theme: Cathedral Penitent, the fallen clergy of a sunken gothic cathedral in a cursed swamp. Motif: pointed gothic arch shapes on the shoulders and skirt, and a stained-glass window painted on the chest. Palette: wet dark stone grey, muted swamp green, dark garnet red, old silver. Plate: stone-grey plates with gothic arch shapes on the shoulders, a painted stained-glass window on the chest, simple chapel helmet. Leather: dark leather with stone plates on shoulders and knees shaped like small gothic arches. Cloth: long garnet and grey robe with a painted stained-glass panel on the chest and a straight stole.",
+      "label": {
+        "name": "Penitente de la Catedral",
+        "source": "Mazmorra 4 · Catedral Hundida (Pantano Maldito, nivel 37 a 40)"
+      }
+    },
+    "IgnarothScale": {
+      "aspect": "16:9",
+      "prompt": "Set theme: Ignaroth Scale, armor made from the scales of a fire dragon in a volcano. Motif: big overlapping dragon scales and short thick horns swept back. Palette: obsidian black, dark dragon red, muted ember orange accents (not bright), ash grey. Plate: obsidian plates of big overlapping scales, helmet with two short thick horns swept back. Leather: dark red dragon leather with big scales on shoulders and forearms. Cloth: black robe with big dark red scales painted on the shoulders and hem, muted ember trim. All three wear sturdy boots: plate sabatons, dark red leather boots, black cloth boots.",
+      "label": {
+        "name": "Escama de Ignaroth",
+        "source": "Mazmorra 5 · Guarida del Dragón (Volcán Infernal, nivel 47 a 50)"
+      }
+    },
+    "EterniaHerald": {
+      "aspect": "16:9",
+      "prompt": "Set theme: Herald of Eternia, guardians of the Eternia crystals who arrive with the first season. Motif: chunky faceted turquoise crystals attached flat on the shoulders, and painted silver rune lines. Palette: night blue, silver, crystal turquoise. Plate: silver and night blue plates with one chunky turquoise crystal on each shoulder, helmet with a turquoise crystal visor. Leather: night blue leather with plain silver plates and one small crystal on each shoulder. Cloth: night blue robe with painted silver runes and one chunky crystal set flat on each shoulder. All three wear boots: silver plate sabatons, night blue leather boots, dark cloth boots.",
+      "label": {
+        "name": "Heraldo de Eternia",
+        "source": "Temporada 1 · Pase de temporada"
+      }
+    },
+    "SeaVoyager": {
+      "aspect": "16:9",
+      "prompt": "Set theme: Sea Voyager, the travelers who arrive by ship at the citadel at the start of the game. Motif: a double-breasted sailor coat and a knotted sash at the waist. Palette: navy blue, sail cream, dull brass, rope tan. Plate: brass half-armor over a navy sailor coat, open captain-style helmet. Leather: navy double-breasted leather jacket with brass buttons, knotted tan sash and tall boots. Cloth: long navy sailor coat over a cream shirt with a knotted sash.",
+      "label": {
+        "name": "Viajero del Mar",
+        "source": "Paquete de bienvenida"
+      }
+    }
+  }
+}

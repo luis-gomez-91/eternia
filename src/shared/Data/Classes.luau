@@ -21,6 +21,9 @@ export type ClassDef = {
 	-- Color de la clase (GUIA-VISUAL.md, "Colores de las clases"): sus efectos,
 	-- el acento del arma provisoria y el borde de sus botones.
 	Color: Color3,
+	-- Tipo de armadura (PLAN.md, "Clases"): elige la versión de cada set de
+	-- apariencia que usa la clase (Data/Sets).
+	Armor: "Plate" | "Leather" | "Cloth",
 }
 
 local Classes: { [string]: ClassDef } = {
@@ -36,6 +39,7 @@ local Classes: { [string]: ClassDef } = {
 		Actives = { "Cleave", "BattleShout", "Charge" },
 		Ultimate = "Whirlwind",
 		Color = Color3.fromRGB(160, 32, 46),
+		Armor = "Plate",
 	},
 	Paladin = {
 		Id = "Paladin",
@@ -49,6 +53,7 @@ local Classes: { [string]: ClassDef } = {
 		Actives = { "HolyStrike", "Consecration", "HealingLight" },
 		Ultimate = "DawnHammer",
 		Color = Color3.fromRGB(224, 160, 48),
+		Armor = "Plate",
 	},
 	Ranger = {
 		Id = "Ranger",
@@ -62,6 +67,7 @@ local Classes: { [string]: ClassDef } = {
 		Actives = { "PowerShot", "ArrowRain", "Disengage" },
 		Ultimate = "Volley",
 		Color = Color3.fromRGB(216, 200, 58),
+		Armor = "Leather",
 	},
 	Mage = {
 		Id = "Mage",
@@ -75,6 +81,7 @@ local Classes: { [string]: ClassDef } = {
 		Actives = { "ArcaneOrb", "Blink", "Fireball" },
 		Ultimate = "MeteorShower",
 		Color = Color3.fromRGB(47, 107, 255),
+		Armor = "Cloth",
 	},
 	Priest = {
 		Id = "Priest",
@@ -88,6 +95,7 @@ local Classes: { [string]: ClassDef } = {
 		Actives = { "Smite", "Heal", "HolyNova" },
 		Ultimate = "DivineHymn",
 		Color = Color3.fromRGB(255, 244, 214),
+		Armor = "Cloth",
 	},
 	Warlock = {
 		Id = "Warlock",
@@ -101,6 +109,7 @@ local Classes: { [string]: ClassDef } = {
 		Actives = { "Corruption", "DrainLife", "ShadowBlast" },
 		Ultimate = "ShadowPact",
 		Color = Color3.fromRGB(138, 63, 208),
+		Armor = "Cloth",
 	},
 }
 

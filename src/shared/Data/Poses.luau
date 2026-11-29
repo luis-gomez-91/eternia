@@ -20,9 +20,56 @@ export type Key = {
 export type PoseDef = {
 	Duration: number,
 	Keys: { Key },
+	-- Momento del golpe. En los ataques de mobs, la pose se acelera o frena para
+	-- que este momento caiga al final del aviso.
+	Strike: number?,
 }
 
 local Poses: { [string]: PoseDef } = {
+	-- Garrotazo del Goblin: levanta el garrote atrás durante el aviso (se lee a
+	-- 15 studs, GUIA-VISUAL-TECNICA) y baja de golpe al terminar.
+	GoblinClub = {
+		Duration = 1.15,
+		Strike = 0.7,
+		Keys = {
+			{
+				Time = 0.55,
+				Joints = {
+					Waist = { 15, 25, 0 },
+					RightShoulder = { 150, 0, 25 },
+					RightElbow = { 50, 0, 0 },
+					Neck = { -10, 0, 0 },
+				},
+			},
+			{
+				Time = 0.65,
+				Joints = {
+					Waist = { 18, 28, 0 },
+					RightShoulder = { 160, 0, 25 },
+					RightElbow = { 55, 0, 0 },
+					Neck = { -10, 0, 0 },
+				},
+			},
+			{
+				Time = 0.8,
+				Joints = {
+					Waist = { -25, -20, 0 },
+					RightShoulder = { 40, 0, -10 },
+					RightElbow = { 5, 0, 0 },
+					Neck = { 10, 0, 0 },
+				},
+			},
+			{
+				Time = 0.95,
+				Joints = {
+					Waist = { -20, -15, 0 },
+					RightShoulder = { 35, 0, -5 },
+					RightElbow = { 10, 0, 0 },
+				},
+			},
+		},
+	},
+
 	-- Tajo de derecha a izquierda
 	WarriorSlashRight = {
 		Duration = 0.42,

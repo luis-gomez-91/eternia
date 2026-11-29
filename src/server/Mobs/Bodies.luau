@@ -1,7 +1,8 @@
 --!strict
--- Cuerpos provisorios de mobs (caja gris): piezas simples pegadas a una raíz con
--- Humanoid, para que caminen con MoveTo y choquen con el escenario.
--- Se cambian por los modelos finales en la fase de arte.
+-- Cuerpos de mobs: piezas simples pegadas a una raíz con Humanoid (caja gris),
+-- o un modelo R15 de ServerStorage.MobModels si el cuerpo lo nombra en `Model`.
+-- Así caminan con MoveTo y chocan con el escenario. Si el modelo falta en el
+-- place, se usa la caja gris.
 
 export type Body = {
 	model: Model,
@@ -22,6 +23,10 @@ type BodyDef = {
 	RootSize: Vector3,
 	HipHeight: number, -- distancia del suelo a la base de la raíz
 	Parts: { PartDef },
+	-- Modelo R15 en ServerStorage.MobModels (con HumanoidRootPart y Humanoid)
+	-- y sus animaciones. Reemplaza a `Parts`.
+	Model: string?,
+	Animations: { Idle: string, Walk: string }?,
 }
 
 local function p(
@@ -34,6 +39,14 @@ local function p(
 ): PartDef
 	return { Name = name, Size = size, At = at, Color = color, Shape = shape, Material = material }
 end
+
+local ServerStorage = game:GetService("ServerStorage")
+
+-- Animaciones R15 de Roblox (sirven en cualquier juego).
+local R15_IDLE = "rbxassetid://507766388"
+local R15_WALK = "rbxassetid://507777826"
+-- Velocidad a la que la animación de caminar se ve a ritmo normal.
+local WALK_ANIM_SPEED = 10
 
 local BALL = Enum.PartType.Ball
 local NEON = Enum.Material.Neon
@@ -75,6 +88,8 @@ local Defs: { [string]: BodyDef } = {
 	Goblin = {
 		RootSize = Vector3.new(2, 2, 1),
 		HipHeight = 1.2,
+		Model = "Goblin", -- concepto 3D (Meshy + auto setup R15), ver assets/models/goblin
+		Animations = { Idle = R15_IDLE, Walk = R15_WALK },
 		Parts = {
 			p("LeftLeg", Vector3.new(0.6, 1.3, 0.6), CFrame.new(-0.45, 0.65, 0), LEATHER),
 			p("RightLeg", Vector3.new(0.6, 1.3, 0.6), CFrame.new(0.45, 0.65, 0), LEATHER),
@@ -167,10 +182,104 @@ local Defs: { [string]: BodyDef } = {
 
 local Bodies = {}
 
+-- El Humanoid solo camina: la vida real está en atributos.
+local function setupHumanoid(humanoid: Humanoid)
+	humanoid.RigType = Enum.HumanoidRigType.R15
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	humanoid.BreakJointsOnDeath = false
+	humanoid.RequiresNeck = false
+	for _, state in
+		{
+			Enum.HumanoidStateType.Dead,
+			Enum.HumanoidStateType.FallingDown,
+			Enum.HumanoidStateType.Ragdoll,
+			Enum.HumanoidStateType.Climbing,
+			Enum.HumanoidStateType.Swimming,
+			Enum.HumanoidStateType.Seated,
+		}
+	do
+		humanoid:SetStateEnabled(state, false)
+	end
+end
+
+-- Quieto o caminando según la velocidad. Se reproduce en el servidor y llega
+-- sola a los clientes por el Animator.
+local function animate(humanoid: Humanoid, animations: { Idle: string, Walk: string })
+	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator")
+	animator.Parent = humanoid
+	local function load(id: string): AnimationTrack
+		local animation = Instance.new("Animation")
+		animation.AnimationId = id
+		local track = animator:LoadAnimation(animation)
+		track.Looped = true
+		return track
+	end
+	local idle = load(animations.Idle)
+	local walk = load(animations.Walk)
+	idle:Play()
+	humanoid.Running:Connect(function(speed: number)
+		if speed > 0.5 then
+			walk:AdjustSpeed(speed / WALK_ANIM_SPEED)
+			if not walk.IsPlaying then
+				walk:Play(0.2)
+				idle:Stop(0.2)
+			end
+		elseif walk.IsPlaying then
+			walk:Stop(0.2)
+			idle:Play(0.2)
+		end
+	end)
+end
+
+local function buildFromModel(def: BodyDef, template: Model, ground: CFrame): Body?
+	local model = template:Clone()
+	local root = model:FindFirstChild("HumanoidRootPart")
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	if not (root and root:IsA("BasePart") and humanoid) then
+		warn(`[Bodies] {template.Name} no tiene HumanoidRootPart o Humanoid`)
+		model:Destroy()
+		return nil
+	end
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.Anchored = false
+			if part ~= root then
+				part.CanCollide = false
+				part.CanTouch = false
+				part.Massless = true
+			end
+		end
+	end
+	root.Transparency = 1
+	root.CanCollide = true
+	model.PrimaryPart = root
+	model:PivotTo(ground * CFrame.new(0, humanoid.HipHeight + root.Size.Y / 2, 0))
+	setupHumanoid(humanoid)
+	if def.Animations then
+		animate(humanoid, def.Animations)
+	end
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	return { model = model, root = root, humanoid = humanoid }
+end
+
 -- Arma el cuerpo parado en `ground` (punto del suelo, mirando a su -Z).
 function Bodies.Build(bodyId: string, ground: CFrame): Body
 	local def = Defs[bodyId]
 	assert(def, `Cuerpo desconocido: {bodyId}`)
+
+	if def.Model then
+		local folder = ServerStorage:FindFirstChild("MobModels")
+		local template = folder and folder:FindFirstChild(def.Model)
+		if template and template:IsA("Model") then
+			local body = buildFromModel(def, template, ground)
+			if body then
+				return body
+			end
+		else
+			warn(`[Bodies] Falta ServerStorage.MobModels.{def.Model}; se usa la caja gris`)
+		end
+	end
 
 	local model = Instance.new("Model")
 	local rootHeight = def.HipHeight + def.RootSize.Y / 2
@@ -206,25 +315,8 @@ function Bodies.Build(bodyId: string, ground: CFrame): Body
 	end
 
 	local humanoid = Instance.new("Humanoid")
-	humanoid.RigType = Enum.HumanoidRigType.R15
 	humanoid.HipHeight = def.HipHeight
-	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
-	humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
-	humanoid.BreakJointsOnDeath = false
-	humanoid.RequiresNeck = false
-	-- La vida real está en atributos; el Humanoid solo camina.
-	for _, state in
-		{
-			Enum.HumanoidStateType.Dead,
-			Enum.HumanoidStateType.FallingDown,
-			Enum.HumanoidStateType.Ragdoll,
-			Enum.HumanoidStateType.Climbing,
-			Enum.HumanoidStateType.Swimming,
-			Enum.HumanoidStateType.Seated,
-		}
-	do
-		humanoid:SetStateEnabled(state, false)
-	end
+	setupHumanoid(humanoid)
 	humanoid.Parent = model
 
 	model.PrimaryPart = root

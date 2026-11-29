@@ -14,6 +14,8 @@ local TweenService = game:GetService("TweenService")
 local MobData = require(ReplicatedStorage.Shared.Data.Mobs)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Effects = require(script.Parent.Parent.Feedback.Effects)
+local Poser = require(script.Parent.Parent.Feedback.Poser)
+local Poses = require(ReplicatedStorage.Shared.Data.Poses)
 local FeedbackController = require(script.Parent.FeedbackController)
 
 local TELEGRAPH_COLOR = Color3.fromRGB(255, 45, 35)
@@ -208,6 +210,11 @@ local function onWarn(mob: Model, data: { [string]: any })
 		end
 	end
 	windUpGlow(mob, windUp)
+	local pose = attack.Pose and Poses[attack.Pose]
+	if pose and attack.Pose then
+		local strike = pose.Strike or pose.Duration
+		Poser.Play(mob, attack.Pose, if windUp > 0 then strike / windUp else 1)
+	end
 	if attack.WarnCue then
 		FeedbackController.PlayFrom(mob, attack.WarnCue, CFrame.lookAt(data.Origin, data.Origin + data.Direction))
 	end

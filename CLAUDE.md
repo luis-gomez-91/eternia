@@ -10,7 +10,7 @@ Cada documento tiene un solo papel, para que no se contradigan:
 - `ESTADO.md`: lo hecho y lo pendiente. Es la fuente del avance: fase actual, tabla de fases, tareas de la fase con casillas, decisiones pendientes y registro por fecha.
 - `AUDIO.md`: catálogo de sonidos y su estado (`Por generar` → `Generado` → `Subido` → `En juego`).
 - `GUIA-VISUAL.md` y `GUIA-VISUAL-TECNICA.md`: reglas de arte y medidas para Roblox.
-- `fichas/`: una ficha por zona, mazmorra, jefe, NPC o mob, con su sección de sonidos.
+- `fichas/`: una ficha por zona, mazmorra, jefe, NPC o mob, con su sección de sonidos, y el catálogo de sets de apariencia (`fichas/apariencias/sets.md`).
 
 Al terminar un cambio (la skill `cerrar-cambio` lleva la revisión completa, documento por documento):
 
@@ -29,4 +29,5 @@ Al terminar un cambio (la skill `cerrar-cambio` lleva la revisión completa, doc
 
 - Sonidos: generados con ElevenLabs (clave en `.env`), guardados en `assets/audio/<grupo>/` y registrados en `assets/audio/generated.json` con su `assetId`. Se suben con Open Cloud (MCP de Roblox Studio, `/assets/v1/assets`, creador = usuario dueño del place) y el ID va a `SOUND_IDS` en `src/shared/Data/Feedback.luau`.
 - Íconos de habilidades: PNG de 256 px en `assets/icons/<clase>/`, registrados en `assets/icons/uploaded.json`. Se suben como `Image` (no `Decal`, cuyo ID no sirve en scripts) y el ID va al campo `Icon` de `src/shared/Data/Abilities.luau`. Se generan con Gemini (`assets/icons/generate_icons.py`, clave `GEMINI_API_KEY` en `.env`, instrucciones en `prompts.json`), se elige un candidato en `finalize_icons.py` y se muestran al usuario antes de subirlos.
+- Modelos 3D: generados con Meshy (MCP) desde el concepto 2D aprobado, guardados en `assets/models/<modelo>/` y registrados en `assets/models/generated.json`. Se suben como `Model` con Open Cloud, se pasan a R15 con el auto setup de Studio y la versión lista para el juego vive en el place (Rojo no maneja `ServerStorage`): mobs en `ServerStorage.MobModels` (`Model` en `server/Mobs/Bodies`), cuerpos de los sets de apariencia en `ServerStorage.ClassBodies` (`Bodies` en `Data/Sets`) y armas en `ServerStorage.Gear` (`Model` en `Data/Feedback.Weapons`); los objetos de escenario en `ServerStorage.ClaroProps` y el rincón de prueba en `Workspace.ClaroConcepto`. Los objetos facetados se pasan antes por `assets/models/flat_shade.py` (caras planas) y el follaje usa material Fabric. Guardar el place después de cambiarla.
 - Pruebas en PC y en móvil (simulador de Studio y celular real) antes de dar algo por terminado.

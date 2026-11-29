@@ -2,7 +2,7 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 1 — Núcleo técnico · **Última actualización:** 27 nov 2026
+**Fase actual:** 1 — Núcleo técnico · **Última actualización:** 28 nov 2026
 
 ## Fases
 
@@ -82,7 +82,7 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 ### Diseño (fuera del código)
 - [x] Guía visual en borrador: [GUIA-VISUAL.md](GUIA-VISUAL.md), con anexo técnico [GUIA-VISUAL-TECNICA.md](GUIA-VISUAL-TECNICA.md) (presupuestos orientativos, fichas y checklist)
 - [x] Conceptos 2D de los 3 conceptos de prueba y de la toma conjunta aprobados: [assets/concepts/](../assets/concepts/) (generados con Gemini desde las fichas del anexo)
-- [ ] 3 conceptos de prueba en 3D (Warrior con armadura, Goblin Saqueador, rincón del Claro del Molino) aprobados juntos con la checklist del anexo (la parte de rendimiento en la tablet, postergada) — pasa a la Fase 1
+- [x] 3 conceptos de prueba en 3D (Warrior con armadura, Goblin Saqueador, rincón del Claro del Molino) aprobados juntos con la checklist del anexo (la parte de rendimiento en la tablet, postergada) — terminado en la Fase 1
 - [ ] Medir en los dispositivos de prueba (tablet Redmi para rendimiento; Poco X8 Pro e iPhone para lectura): distancia de cámara, luz (Voxel o ShadowMap) y presupuestos por escena — **postergado**: por ahora solo Studio y simulador
 - [x] Plantillas de fichas (zona, mazmorra, jefe, NPC, mob) — ver [fichas/](fichas/)
 - [x] Fichas del jefe de prueba y los 3 mobs llenas (estado: En caja gris)
@@ -92,10 +92,16 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 ## Fase 1 — Tareas
 
 ### Pasan de la Fase 0
-- [ ] 3 conceptos de prueba en 3D (Warrior, Goblin Saqueador, rincón del Claro del Molino) aprobados con la checklist del anexo; son la base para aprobar la guía visual
+- [x] 3 conceptos de prueba en 3D (Warrior, Goblin Saqueador, rincón del Claro del Molino) aprobados con la checklist del anexo; son la base para aprobar la guía visual
+  - [x] Goblin Saqueador: hecho con Meshy y en juego (`ServerStorage.MobModels.Goblin`), aprobado por el dueño. Se aceptan para la prueba 3.721 triángulos con el garrote (tope 3.000), textura de 2K (tope 512 px) y ojos pintados en la textura en vez de Neon; se revisan al medir rendimiento
+  - [x] Warrior: por defecto con "Mi avatar" y espada ancha (`ServerStorage.Gear.WarriorSword`); con el set elegido, la placa del Guardián de Raíz Negra (`ServerStorage.ClassBodies.RootGuardianPlate`, set `RootGuardian` en `Data/Sets`). Probados los dos en el Claro y aprobados por el dueño (28 nov 2026). El Warrior viejo de Meshy queda en `ClassBodies.Warrior` sin usarse
+  - [x] Rincón del Claro del Molino: armado en el place (`Workspace.ClaroConcepto`, en x = 400) con 10 objetos de Meshy (molino, 3 árboles, roca, piedra con cristal, tienda, caja, barril, fogata), terreno de pasto con camino y luz de bosque, con caras planas (`assets/models/flat_shade.py`) y follaje mate; aprobado por el dueño (28 nov 2026). Se aceptan para la prueba los árboles de unos 860 triángulos (la ficha pide menos de 800) y el morado saturado; se revisan al medir rendimiento
 - [ ] Teclas reasignables en el menú de opciones
 
 ### Del plan
+- [ ] Pieza de silueta de las 6 clases como accesorio rígido, ajustada a mano y probada en avatares de bloques, altos y de la comunidad (primero las hombreras del Warrior)
+- [x] Concepto 2D de los 8 sets de apariencia (5 mazmorras, PvP, Temporada 1 y bienvenida), cada uno en tela, cuero y placa, con nombres puestos por script; diseño en [fichas/apariencias/sets.md](fichas/apariencias/sets.md)
+- [x] Modo "Mi avatar" por defecto y modo "set" elegible por datos (`Armor` en `Data/Classes`, `Data/Sets`, atributo `AppearanceSet` del jugador); el vestidor que lo elige llega con las apariencias en la Fase 4
 - [ ] Places de desarrollo, pruebas y producción
 - [ ] ProfileStore, inventario, loot personal, XP y niveles
 - [ ] Amenaza, IA de mobs y sistema de jefes por datos
@@ -103,7 +109,7 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 - [ ] Localización: todo el texto en tablas, en español e inglés, y glosario de nombres iniciado
 - [ ] Sistema de feedback por datos con precarga, avisos de ataques enemigos (zona y sonido) y modo de gráficos bajos
 - [ ] Sonidos finales de Warrior y Mage, impactos, interfaz y momentos clave ([AUDIO.md](AUDIO.md))
-- [ ] Guía visual aprobada
+- [x] Guía visual aprobada (28 nov 2026; falta medir rendimiento en la tablet)
 
 ### Vistos al cerrar la Fase 0
 - [x] Vida propia siempre visible: barra abajo, sobre la de Energía o Maná (la de Roblox solo aparecía al recibir daño)
@@ -114,15 +120,21 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 
 ## Decisiones pendientes
 
-- [ ] Modelado 3D y animación con IA en vez de encargos en Talent Hub (lo prefiere el dueño): falta elegir la herramienta (recomendada: Meshy o Tripo desde los conceptos 2D, limpieza en Blender e importación con Open Cloud) y su presupuesto
+
+### Tomadas (28 nov 2026)
+
+- [x] Apariencia del jugador: las stats salen del equipo (6 piezas, tela, cuero o placa según la clase) y el aspecto lo elige el jugador en el vestidor: **Mi avatar** (su skin de Roblox con la pieza de silueta y el arma de su clase, lo que trae un jugador nuevo) o un **set** de cuerpo completo, hecho por tipo de armadura (tela, cuero, placa) en vez de por clase. El Warrior de Meshy es el primer set de placa (ver [PLAN.md](PLAN.md#apariencias-transmog))
 
 ### Tomadas (27 nov 2026)
+
+- [x] Modelado 3D con IA en vez de Talent Hub: Meshy (malla desde el concepto 2D aprobado) + auto setup R15 de Studio + animaciones R15 de Roblox y poses en código, con el plan de Meshy de 1.100 créditos al mes. Decidido al aprobar el Goblin
+- [x] Ojos de los modelos 3D: pintados y brillantes en la textura, como salen de Meshy; las piezas Neon aparte quedaban tapadas por la malla animada
 
 - [x] Normal de mazmorra jugable solo: sí, escalado de 1 a 4 jugadores y sin roles; el grupo queda para Difícil
 - [x] Nivel máximo 50 al lanzamiento, con recorte de reserva: si la Fase 3 se atrasa más de un mes, 40 y el Volcán Infernal en la Temporada 1 (ver riesgos en [PLAN.md](PLAN.md#riesgos-principales))
 - [x] Nombres de zonas, mazmorras y jefes: quedan los del plan y se fijan en el glosario de localización en la Fase 1
 - [x] Estilo visual: low-poly estilizado ([GUIA-VISUAL.md](GUIA-VISUAL.md)), confirmado con los conceptos 2D aprobados; los 3 conceptos en 3D lo validan en el juego
-- [x] Equipo: diseño y código con Claude Code; concept art, íconos, sonidos y música con IA; modelado 3D y animación por encargo en Talent Hub (ver [PLAN.md](PLAN.md#equipo))
+- [x] Equipo: diseño y código con Claude Code; concept art, íconos, sonidos y música con IA; modelado 3D y animación por encargo en Talent Hub (ver [PLAN.md](PLAN.md#equipo)); reemplazado el mismo día por Meshy, ver arriba
 - [x] Música final: ElevenLabs Music; un compositor solo si la primera pista no llega al nivel
 - [x] Precios iniciales: los de referencia del plan (pase de temporada 400 Robux, Cristales de 80 a 1.700 Robux), ajustados con datos de la beta
 - [x] Beta temprana solo por invitación desde el Discord; la beta abierta queda para la Fase 7
@@ -176,3 +188,16 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 | 27 nov 2026 | HUD más limpio, a pedido del dueño (intuitivo, poco invasivo, sin tanto texto): vida de 12 px pegada a la barra de recurso de 6 px, sin "Energía 71" ni "100 / 100" (el número sale al pasar el mouse o con el dedo apretado); rastro de daño crema que baja después de 0,4 s; bordes de la pantalla en rojo claro que laten con 30% de vida o menos (`LowHealthController`); espacios 4 a 6 ocultos hasta desbloquearse y barras al ancho de la fila; cargas del esquivar como dos puntos celestes a la izquierda de las barras (en móvil, puntos blancos en el botón, sin número); definitiva con el ícono que se enciende de abajo hacia arriba y aro que late al llenarse, sin %; barras finas de enemigos solo en combate o heridos. Probado en Studio y en el simulador de iPhone 17 Pro; en móvil los bordes rojos quedaban recortados por la muesca y se corrigió |
 | 27 nov 2026 | Barra de recurso más fina que la de vida (12 y 6 px). Esperas: segundos enteros y, en los últimos 3 s, un decimal ("2.4"), sin número si solo corre la espera global; el texto queda en 20 px en PC y 22 px en móvil. Cargas del esquivar que se recuperan en otro color: gris acero en PC y azul oscuro en el botón de móvil. Probado en Studio y en el simulador de iPhone 17 Pro |
 | 27 nov 2026 | Se quitan las pruebas con jugadores reales hasta la beta temprana: el criterio de la Fase 1 pasa a 1 hora en Studio con varios clientes y bots que simulan 30 jugadores, y antes de producción se prueba con varios clientes en Studio en vez de con 10 jugadores |
+| 27 nov 2026 | Goblin Saqueador en 3D con Meshy desde la vista de frente del concepto aprobado (`meshy-t2.5`, 3.119 triángulos, textura 2K, pose T): respeta la ficha (orejas largas, oliva, ojos ámbar, bolsa de botín). Garrote aparte por texto (602 triángulos, Wood `#6E4B28`) soldado a la mano. Subidos con Open Cloud a `assets/models/` (registro en `assets/models/generated.json`) y pasados a R15 con el auto setup de Studio, así usa las animaciones R15 de Roblox y el sistema de poses; el rig de Meshy queda de respaldo. Los cuerpos de mobs pueden salir de un modelo en `ServerStorage.MobModels` (campo `Model` en `Bodies`, con caja gris si falta), con quieto y caminar en el servidor, y los ataques de mobs pueden tener pose (`Pose` en `Data/Mobs`, ajustada al aviso con `Strike`): el Goblin levanta el garrote durante el aviso. La silueta en negro se distingue del jugador. No funcionó: ojos Neon aparte (quedaban tapados). 25 créditos de Meshy |
+| 27 nov 2026 | Goblin aprobado por el dueño (con triángulos, textura y ojos fuera del anexo, a revisar al medir rendimiento); queda decidido el modelado 3D con Meshy + auto setup R15. Warrior: las piezas sueltas de armadura generadas por texto (hombrera, peto, bota, cinturón) no calzaban en el cuerpo R15 y se descartaron; el Warrior completo desde el concepto (4.053 triángulos, sin la espada) sí respeta el concepto y entra como cuerpo de clase: `ClassBody` cambia las piezas R15 del avatar por las del modelo (`Body` en `Data/Classes`) y quita ropa y accesorios; cambiar a una clase sin cuerpo recarga el personaje. Espada ancha de Meshy como arma por datos (`Model` en `Data/Feedback.Weapons`, mallas en `ServerStorage.Gear`). Probado en Studio: el combo, Tajo, Grito y Torbellino se ven con el cuerpo nuevo; falta revisar de cerca las hombreras con los brazos arriba. 40 créditos de Meshy (quedan 1.035) |
+| 28 nov 2026 | Plan: las stats salen siempre del equipo y el aspecto lo elige el jugador en el vestidor, entre **Mi avatar** (skin de Roblox con la pieza de silueta y el arma de la clase, por defecto) y un **set** de cuerpo completo. Los sets se hacen por tipo de armadura (tela, cuero, placa), no por clase; el Warrior de Meshy pasa a ser el primer set de placa. Actualizados el plan (apariencias, loot, cosméticos, flujo de arte), la guía visual (personajes) y el anexo (personajes R15, presupuestos y ficha del Warrior). Nuevas tareas: piezas de silueta como accesorios en avatares distintos y modo "Mi avatar" |
+| 28 nov 2026 | Diseño de los 8 sets de apariencia en [fichas/apariencias/sets.md](fichas/apariencias/sets.md): cada mazmorra sale de su zona y su jefe final (Raíz Negra, Ankhamon, Escarcha, Catedral, Ignaroth) y se proponen PvP (Abanderado), Temporada 1 (Heraldo de Eternia) y bienvenida (Viajero del Mar, por el barco del tutorial). Reglas: una identidad por set en los 3 tipos, lugar para la pieza de silueta de la clase, sin colores reservados y variantes de Difícil y Sellos por retextura |
+| 28 nov 2026 | Primera prueba de conceptos de sets con Gemini: Raíz Negra y Abanderado, 2 candidatos cada uno (4 imágenes, 55 pedidas en total). Los 3 tipos salen distintos y con la misma identidad; los nombres los pone `assets/concepts/sets/label_sets.py`. Faltan la revisión del dueño y los otros 6 sets |
+| 28 nov 2026 | Sets de apariencia con poco detalle (1 motivo grande y 1 chico, formas gruesas, lo chico pintado en la textura), porque Meshy pierde lo fino, en el celular no se ve y lo que sobresale atraviesa el cuerpo. Raíz Negra y Abanderado rehechos así (59 imágenes pedidas en total). Desde ahora, una sola imagen por set |
+| 28 nov 2026 | Instrucciones de los sets pensadas para Meshy: frente exacto y simétrico, pose A, luz pareja sin sombras pintadas, sin sombra en el suelo, proporciones R15; con el set aprobado, una imagen por figura para Meshy. No se pudieron rehacer Raíz Negra y Abanderado: Google frenó la clave de Gemini por el tope de gasto mensual del proyecto |
+| 28 nov 2026 | Con la clave de Gemini sin cupo, los conceptos de sets pasan al generador de imágenes de Meshy (nano-banana-2, 6 créditos por imagen). Raíz Negra y Abanderado rehechos: frente simétrico, pose A y sin sombra en el suelo (12 créditos) |
+| 28 nov 2026 | Conceptos 2D de los 8 sets generados con Meshy (una imagen por set) y lámina con todos (`label_sets.py --sheet`). Escarcha, Ignaroth y Heraldo rehechos por no cumplir las reglas; las instrucciones ahora piden botas. 66 créditos de Meshy en imágenes; quedan unos 969. Falta la revisión del dueño |
+| 28 nov 2026 | El dueño aprobó los conceptos 2D de los 8 sets; guardados en `assets/concepts/sets/` con la lámina `coleccion.png` |
+| 28 nov 2026 | Rincón del Claro del Molino en 3D: los 10 objetos salieron de una sola imagen de Meshy recortada por objeto y pasada a 3D (156 créditos; quedan 813), subidos como Model y puestos en `ServerStorage.ClaroProps`. Terreno con pasto, camino de tierra y loma del molino, y luz de bosque (bruma morada, rayos de sol). El camino no se veía porque quedaba bajo la superficie del pasto; arreglado. Toma conjunta con el Warrior, el Goblin y una zona roja de prueba en `assets/models/claro/toma-conjunta-3d.jpg` |
+| 28 nov 2026 | Objetos del Claro con caras planas: `assets/models/flat_shade.py` separa los vértices y pone la normal de cada cara (orientada como la original, porque el molino y el pino traían caras al revés); resubidos los 10. El follaje pasa a Fabric porque con SmoothPlastic las caras al sol se veían blancas. Bajar la saturación del árbol morado no funcionó (la textura nueva no cargaba en Studio). El Warrior usa "Mi avatar" por defecto; la placa del Guardián de Raíz Negra (21 créditos de Meshy) pasó a R15 como primer set (`Data/Sets`, `Armor` por clase). Tomas en `assets/models/claro/toma-mi-avatar.jpg` y `toma-conjunta-set.jpg` |
+| 28 nov 2026 | Aprobados por el dueño el Claro del Molino con caras planas y el Warrior (Mi avatar por defecto, set de placa de Raíz Negra). Con el Goblin, quedan aprobados los 3 conceptos de prueba en 3D y con ellos la guía visual y su anexo |
