@@ -1,5 +1,5 @@
 --!strict
--- Panel de inventario (tecla I o botón "Mochila"): a la izquierda las 6 ranuras
+-- Panel de inventario (tecla I por defecto o botón "Mochila"): a la izquierda las 6 ranuras
 -- de equipo y las stats del personaje; a la derecha la mochila de 40 espacios.
 -- Al tocar un ítem se ve su detalle, comparado con lo que hay puesto en esa
 -- ranura, con el botón para equiparlo o quitarlo. El servidor decide: el panel
@@ -17,8 +17,8 @@ local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Locale = require(ReplicatedStorage.Shared.Locale)
+local SettingsController = require(script.Parent.SettingsController)
 
-local TOGGLE_KEY = Enum.KeyCode.I
 local PANEL_SIZE = Vector2.new(710, 440)
 local CELL = 54
 local CELL_GAP = 6
@@ -256,7 +256,13 @@ local function buildUi(): Ui
 	toggle.Font = Enum.Font.GothamBold
 	toggle.TextSize = 15
 	toggle.TextColor3 = TEXT
-	toggle.Text = Locale.T(if UserInputService.TouchEnabled then "Inventory.Toggle" else "Inventory.ToggleKey")
+	local function toggleText()
+		toggle.Text = if UserInputService.TouchEnabled
+			then Locale.T("Inventory.Toggle")
+			else Locale.T("Inventory.ToggleKey", { key = SettingsController.ActionLabel("Inventory") })
+	end
+	toggleText()
+	SettingsController.OnChanged(toggleText)
 	toggle.Parent = gui
 	corner(toggle, 8)
 
@@ -503,7 +509,7 @@ function InventoryController:Start()
 	end
 
 	UserInputService.InputBegan:Connect(function(input, gameProcessed)
-		if not gameProcessed and input.KeyCode == TOGGLE_KEY then
+		if not gameProcessed and SettingsController.Pressed(input, "Inventory") then
 			setOpen(not ui.panel.Visible)
 		end
 	end)

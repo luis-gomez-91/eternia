@@ -1,5 +1,5 @@
 --!strict
--- Esquivar con Q: dash corto hacia donde te mueves (o hacia adelante si estás quieto).
+-- Esquivar (Q por defecto, reasignable): dash corto hacia donde te mueves (o hacia adelante si estás quieto).
 -- Cancela la carga de un hechizo.
 -- El movimiento se hace aquí para que responda al instante; el servidor lleva
 -- las cargas con las mismas reglas (Shared/Charges) y da la invulnerabilidad.
@@ -15,10 +15,10 @@ local Charges = require(ReplicatedStorage.Shared.Charges)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Dash = require(script.Parent.Parent.Util.Dash)
 local AbilityController = require(script.Parent.AbilityController)
+local SettingsController = require(script.Parent.SettingsController)
 local FeedbackController = require(script.Parent.FeedbackController)
 
 local DODGE = AbilityData.Dodge
-local KEY = Enum.KeyCode.Q
 
 local player = Players.LocalPlayer
 
@@ -130,7 +130,7 @@ function DodgeController:Start()
 	end
 
 	UserInputService.InputBegan:Connect(function(input, gameProcessed)
-		if not gameProcessed and input.KeyCode == KEY then
+		if not gameProcessed and SettingsController.Pressed(input, "Dodge") then
 			tryDodge()
 		end
 	end)

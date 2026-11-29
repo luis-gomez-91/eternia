@@ -27,10 +27,13 @@ local EVENTS: { [string]: Limit | false } = {
 	EquipItem = { rate = 5, burst = 8 }, -- cliente -> servidor: equipa un ítem del inventario
 	UnequipItem = { rate = 5, burst = 8 }, -- cliente -> servidor: devuelve al inventario lo de una ranura
 	RequestInventory = { rate = 1, burst = 3 }, -- cliente -> servidor: pide el inventario (al arrancar)
+	RequestSettings = { rate = 1, burst = 3 }, -- cliente -> servidor: pide sus opciones (al arrancar)
+	SaveSettings = { rate = 1, burst = 3 }, -- cliente -> servidor: guarda sus opciones (el cliente espera 1 s entre cambios)
 	CombatFeedback = false, -- servidor -> clientes: daño aplicado, para números y efectos
 	CombatCue = false, -- servidor -> clientes: un jugador hizo un ataque (animación, efectos, sonido)
 	InventorySync = false, -- servidor -> cliente: inventario y equipo completos tras cada cambio
 	LootReceived = false, -- servidor -> cliente: ítem nuevo (o que no entró por inventario lleno)
+	SettingsSync = false, -- servidor -> cliente: opciones guardadas del jugador
 	MobCue = false, -- servidor -> clientes: un mob detecta, avisa un ataque, lo suelta, cambia de fase o muere
 }
 

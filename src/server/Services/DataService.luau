@@ -20,6 +20,7 @@ local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Locale = require(ReplicatedStorage.Shared.Locale)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
+local Settings = require(ReplicatedStorage.Shared.Data.Settings)
 local ProfileStore = require(ServerScriptService:WaitForChild("ServerPackages"):WaitForChild("ProfileStore")) :: any
 
 local STORE_NAME = "PlayerData"
@@ -32,6 +33,7 @@ export type PlayerData = {
 	Class: string, -- última clase elegida
 	Inventory: { Items.Item }, -- mochila (hasta Items.InventorySize)
 	Equipped: { [string]: Items.Item }, -- por ranura (Items.Slot)
+	Settings: Settings.PlayerSettings, -- menú de opciones (Data/Settings)
 }
 
 local TEMPLATE: PlayerData = {
@@ -41,6 +43,7 @@ local TEMPLATE: PlayerData = {
 	Class = "Warrior",
 	Inventory = {},
 	Equipped = {},
+	Settings = Settings.Default(),
 }
 
 -- Pasos para llevar datos viejos a la versión actual: MIGRATIONS[n] pasa de n a n + 1.

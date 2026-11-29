@@ -27,17 +27,11 @@ local Targeting = require(ReplicatedStorage.Shared.Targeting)
 local Locale = require(ReplicatedStorage.Shared.Locale)
 local Dash = require(script.Parent.Parent.Util.Dash)
 local FeedbackController = require(script.Parent.FeedbackController)
+local SettingsController = require(script.Parent.SettingsController)
 local TargetController = require(script.Parent.TargetController)
 
-local KEYS = {
-	Enum.KeyCode.One,
-	Enum.KeyCode.Two,
-	Enum.KeyCode.Three,
-	Enum.KeyCode.Four,
-	Enum.KeyCode.Five,
-	Enum.KeyCode.Six,
-}
-local ULTIMATE_KEY = Enum.KeyCode.R
+-- Acciones de las teclas de la barra (Data/Settings): Ability1 a Ability6 y Ultimate.
+local SLOT_COUNT = 6
 -- Nivel en que se desbloquea cada habilidad de especialización (espacios 4 a 6).
 local SPEC_LEVELS = { [4] = 10, [5] = 20, [6] = 30 }
 local ULTIMATE_COLOR = Color3.fromRGB(255, 120, 40)
@@ -458,7 +452,7 @@ local function buildHud(): Hud
 	local root = Instance.new("Frame")
 	root.AnchorPoint = Vector2.new(0.5, 1)
 	root.Position = UDim2.new(0.5, 0, 1, -62)
-	root.Size = UDim2.fromOffset((#KEYS + 1) * (SLOT_SIZE + 8) + 12, SLOT_SIZE + BARS_HEIGHT)
+	root.Size = UDim2.fromOffset((SLOT_COUNT + 1) * (SLOT_SIZE + 8) + 12, SLOT_SIZE + BARS_HEIGHT)
 	root.BackgroundTransparency = 1
 	root.Parent = gui
 
@@ -581,13 +575,17 @@ local function buildHud(): Hud
 		local key = Instance.new("TextLabel")
 		key.BackgroundTransparency = 1
 		key.Position = UDim2.fromOffset(5, 3)
-		key.Size = UDim2.fromOffset(14, 14)
+		key.Size = UDim2.fromOffset(30, 14)
 		key.Font = Enum.Font.GothamBlack
 		key.TextSize = 13
 		key.TextColor3 = Color3.fromRGB(240, 190, 50)
 		key.TextXAlignment = Enum.TextXAlignment.Left
 		key.TextStrokeTransparency = 0.2 -- se lee sobre la ilustración del ícono
-		key.Text = if isUltimate then "R" else tostring(i)
+		local actionId = if isUltimate then "Ultimate" else `Ability{i}`
+		key.Text = SettingsController.ActionLabel(actionId)
+		SettingsController.OnChanged(function()
+			key.Text = SettingsController.ActionLabel(actionId)
+		end)
 		key.ZIndex = 3
 		key.Parent = frame
 
@@ -730,10 +728,13 @@ function AbilityController:Start()
 		if gameProcessed then
 			return
 		end
-		local slot = table.find(KEYS, input.KeyCode)
-		if slot then
-			tryUse(slot)
-		elseif input.KeyCode == ULTIMATE_KEY then
+		for slot = 1, SLOT_COUNT do
+			if SettingsController.Pressed(input, `Ability{slot}`) then
+				tryUse(slot)
+				return
+			end
+		end
+		if SettingsController.Pressed(input, "Ultimate") then
 			tryUse("Ultimate")
 		end
 	end)

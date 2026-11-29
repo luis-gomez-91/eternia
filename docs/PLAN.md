@@ -354,7 +354,7 @@ Las otras 2 ramas del Mage usan las mismas 3 habilidades de clase y cambian el r
 - **Barra:** ataque básico, esquivar, 6 habilidades y la definitiva. En móvil, botones en arco alrededor del pulgar derecho.
 - **Esquivar:** un dash corto con 2 cargas que se recuperan en 4 segundos.
 - **Fijar objetivo:** automático al enemigo más cercano en el centro de la pantalla, con botón para cambiar. Las habilidades que necesitan objetivo van siempre al fijado; si está fuera de alcance no se usan (no saltan a otro enemigo). Sin objetivo fijado, van al primero al frente.
-- **PC y consola:** teclas 1 a 6, Q para esquivar, R para la definitiva, todo reasignable.
+- **PC y consola:** teclas 1 a 6, Q para esquivar, R para la definitiva, T para cambiar de objetivo, I para la mochila y O para las opciones, todo reasignable en el menú de opciones (salvo el ataque básico con el clic y el movimiento). Las teclas, los gráficos y el volumen se guardan en el perfil del jugador.
 
 ### Stats
 
