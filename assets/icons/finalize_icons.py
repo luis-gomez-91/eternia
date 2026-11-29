@@ -51,6 +51,22 @@ CHOSEN = {
     "RisingHeat": "gemini-3.1-flash-image_1.jpg",
     "EmberSkin": "gemini-3.1-flash-image_1.jpg",
     "Pyromaniac": "gemini-3.1-flash-image_1.jpg",
+    "IceLance": "gemini-3.1-flash-image_1.jpg",
+    "FrostNova": "gemini-3.1-flash-image_1.jpg",
+    "Blizzard": "gemini-3.1-flash-image_1.jpg",
+    "IceAge": "gemini-3.1-flash-image_1.jpg",
+    "Shatter": "gemini-3.1-flash-image_1.jpg",
+    "BitingCold": "gemini-3.1-flash-image_1.jpg",
+    "FrostArmor": "gemini-3.1-flash-image_1.jpg",
+    "Frostbite": "gemini-3.1-flash-image_1.jpg",
+    "ArcaneBlast": "gemini-3.1-flash-image_1.jpg",
+    "ArcaneMissiles": "gemini-3.1-flash-image_1.jpg",
+    "ArcanePower": "gemini-3.1-flash-image_1.jpg",
+    "Singularity": "gemini-3.1-flash-image_1.jpg",
+    "Clearcasting": "gemini-3.1-flash-image_1.jpg",
+    "ArcaneSurge": "gemini-3.1-flash-image_1.jpg",
+    "Displacement": "gemini-3.1-flash-image_1.jpg",
+    "ArcaneMastery": "gemini-3.1-flash-image_1.jpg",
 }
 
 
