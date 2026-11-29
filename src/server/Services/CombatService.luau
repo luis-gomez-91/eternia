@@ -34,6 +34,7 @@ local DataService = require(script.Parent.DataService)
 local DamageService = require(script.Parent.DamageService)
 local UltimateService = require(script.Parent.UltimateService)
 local Burns = require(script.Parent.Parent.Combat.Burns)
+local Status = require(script.Parent.Parent.Combat.Status)
 
 type ActiveDef = AbilityData.ActiveDef
 
@@ -65,6 +66,12 @@ type Cast = {
 	serverStart: number, -- workspace:GetServerTimeNow(), para compararlo con el esquive
 }
 
+-- Hechizo canalizado en curso: sus pulsos siguen mientras sea el mismo.
+type Channel = {
+	abilityId: string,
+	serverStart: number, -- para compararlo con el esquive
+}
+
 type PlayerState = {
 	comboIndex: number,
 	lastSwing: number,
@@ -73,11 +80,15 @@ type PlayerState = {
 	buffUntil: number,
 	buffBonus: number,
 	cast: Cast?, -- hechizo que está cargando
+	channel: Channel?, -- hechizo que está canalizando
 	heatStacks: number, -- Calor creciente: aciertos de Bola de fuego sin crítico
 	transformUntil: number, -- definitiva Transform (Fénix): fin del bono
 	transformBonus: number,
 	revive: number?, -- vida con que revive mientras dura la transformación
 	revivedAt: number?, -- hora del servidor del último revivir (uno por combate)
+	arcaneCharges: number, -- cargas arcanas (Explosión arcana las suma, Misiles las gastan)
+	chargesUntil: number, -- os.clock() en que se pierden
+	clearcast: boolean, -- Claridad: los próximos Misiles arcanos son gratis
 }
 
 local CombatService = {}
@@ -97,6 +108,9 @@ local function getState(player: Player): PlayerState
 			heatStacks = 0,
 			transformUntil = 0,
 			transformBonus = 0,
+			arcaneCharges = 0,
+			chargesUntil = 0,
+			clearcast = false,
 		}
 		states[player] = state
 	end
@@ -111,6 +125,9 @@ end
 local function setClass(player: Player, classId: string)
 	local class = Classes[classId]
 	states[player] = nil -- combo, esperas y bonos no pasan de una clase a otra
+	player:SetAttribute("ArcaneCharges", nil)
+	player:SetAttribute("ArcaneChargesUntil", nil)
+	player:SetAttribute("Clearcasting", nil)
 	player:SetAttribute("Class", classId)
 	player:SetAttribute("ResourceKind", class.Resource)
 	player:SetAttribute("MaxResource", class.MaxResource)
@@ -158,6 +175,34 @@ local function passive(player: Player, passiveId: string, key: string): number
 	return PassiveData.Value(passiveId, key, Loadout.PlayerRank(player, passiveId))
 end
 
+-- Cargas arcanas que tiene ahora (se pierden a los AbilityData.ArcaneCharges.Duration s).
+local function arcaneCharges(state: PlayerState): number
+	if os.clock() >= state.chargesUntil then
+		state.arcaneCharges = 0
+	end
+	return state.arcaneCharges
+end
+
+-- Cambia las cargas y las publica para el cliente (puntos sobre el personaje y
+-- costo de la Explosión arcana).
+local function setArcaneCharges(player: Player, state: PlayerState, count: number)
+	local duration = AbilityData.ArcaneCharges.Duration
+	state.arcaneCharges = count
+	state.chargesUntil = if count > 0 then os.clock() + duration else 0
+	player:SetAttribute("ArcaneCharges", if count > 0 then count else nil)
+	player:SetAttribute("ArcaneChargesUntil", if count > 0 then workspace:GetServerTimeNow() + duration else nil)
+end
+
+local function setClearcast(player: Player, state: PlayerState, on: boolean)
+	state.clearcast = on
+	player:SetAttribute("Clearcasting", if on then true else nil)
+end
+
+-- Costo real de la activa: las cargas arcanas lo suben y Claridad lo anula.
+local function costOf(state: PlayerState, def: ActiveDef): number
+	return AbilityData.CostOf(def, arcaneCharges(state), state.clearcast)
+end
+
 -- Multiplicador de daño del jugador contra un objetivo: stats, bonos activos
 -- y Pirómano si el objetivo arde por él.
 local function damageMultiplier(player: Player, state: PlayerState, target: Model): number
@@ -172,6 +217,9 @@ local function damageMultiplier(player: Player, state: PlayerState, target: Mode
 	if Burns.IsBurning(target, player) then
 		multiplier *= 1 + passive(player, "Pyromaniac", "BurningBonus")
 	end
+	if Status.IsChilled(target) then
+		multiplier *= 1 + passive(player, "BitingCold", "ChilledBonus")
+	end
 	return multiplier
 end
 
@@ -185,8 +233,14 @@ local function hit(
 	impact: string?,
 	abilityId: string?
 ): number
-	local heat = state.heatStacks * passive(player, "RisingHeat", "CritPerStack")
-	local crit = math.random() < critChance(player) + heat
+	local bonus = state.heatStacks * passive(player, "RisingHeat", "CritPerStack")
+	-- Fragmentar: la Lanza de hielo es más crítica contra congelados.
+	if abilityId == "IceLance" and Status.IsFrozen(target) then
+		bonus += passive(player, "Shatter", "CritVsFrozen")
+	end
+	-- Oleada arcana: crítico por cada carga arcana.
+	bonus += arcaneCharges(state) * passive(player, "ArcaneSurge", "CritPerCharge")
+	local crit = math.random() < critChance(player) + bonus
 	local amount = base * damageMultiplier(player, state, target) * (if crit then 2 else 1)
 	local dealt = DamageService.Apply(target, math.floor(amount + 0.5), crit, player, { Impact = impact })
 	if dealt <= 0 then
@@ -222,6 +276,61 @@ local function burn(player: Player, state: PlayerState, enemy: Model, damage: nu
 		end
 		return true
 	end)
+end
+
+-- Frío de la habilidad sobre un enemigo golpeado: congela, ralentiza y, con
+-- Congelación, la Lanza de hielo puede congelar a quien ya estaba ralentizado.
+local function frost(player: Player, enemy: Model, def: ActiveDef)
+	if not Targeting.IsAlive(enemy) then
+		return
+	end
+	if def.Id == "IceLance" and Status.IsSlowed(enemy) then
+		if math.random() < passive(player, "Frostbite", "FreezeChance") then
+			Status.Freeze(enemy, PassiveData.Passives.Frostbite.Duration :: number)
+		end
+	end
+	if def.Freeze then
+		Status.Freeze(enemy, def.Freeze)
+	end
+	local chill = def.Chill
+	if chill then
+		Status.Slow(enemy, chill.Amount, chill.Duration)
+	end
+end
+
+-- true si el jugador esquivó después de `since` (hora del servidor).
+local function dodgedSince(player: Player, since: number): boolean
+	local character = player.Character
+	local untilTime = character and character:GetAttribute(INVULNERABLE_ATTRIBUTE)
+	return typeof(untilTime) == "number" and untilTime - AbilityData.Dodge.Invulnerable > since
+end
+
+-- Si sigue canalizando `channel`: no lo cortó (otra habilidad, cancelar o
+-- esquivar) y sigue vivo.
+local function channeling(player: Player, state: PlayerState, channel: Channel?): boolean
+	if not channel or state.channel ~= channel then
+		return false
+	end
+	if dodgedSince(player, channel.serverStart) or not getAliveRoot(player) then
+		state.channel = nil
+		return false
+	end
+	return true
+end
+
+-- Singularidad: acerca al enemigo `studs` hacia `center` (sin pasarse). No mueve
+-- a los jefes ni a lo que no camina (muñecos de práctica).
+local PULL_STOP = 2
+local function pull(enemy: Model, center: Vector3, studs: number)
+	if enemy:GetAttribute("Boss") or not enemy:FindFirstChildOfClass("Humanoid") then
+		return
+	end
+	local position = enemy:GetPivot().Position
+	local offset = (center - position) * FLAT
+	local step = math.min(studs, offset.Magnitude - PULL_STOP)
+	if step > 0 then
+		enemy:PivotTo(enemy:GetPivot() + offset.Unit * step)
+	end
 end
 
 -- Cura una fracción de la vida máxima al jugador y a los aliados a menos de `radius`.
@@ -304,6 +413,7 @@ local function basicAttack(player: Player, target: unknown)
 	end
 	state.comboIndex = state.comboIndex % #ability.Hits + 1
 	state.lastSwing = now
+	state.channel = nil -- atacar corta el canalizado
 	local swing = ability.Hits[state.comboIndex]
 
 	-- Un golpe al aire también avanza el combo.
@@ -391,10 +501,12 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 					DamageService.Heal(character, math.floor(dealt * def.Drain + 0.5), player)
 				end
 			end
+			frost(player, primary, def)
 			if def.SplashDamage and def.Radius then
 				for _, other in Targeting.InRadius(position, def.Radius) do
 					if other ~= primary then
 						hit(player, state, other, def.SplashDamage, def.Impact)
+						frost(player, other, def)
 					end
 				end
 			end
@@ -439,10 +551,22 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 			center = enemy:GetPivot().Position
 		end
 		local ticks = def.Ticks or 1
+		-- Canalizado: cada pulso sale solo si sigue canalizando el mismo hechizo.
+		local channel = if def.Channel then state.channel else nil
 		for i = 0, ticks - 1 do
 			task.delay((def.Delay or 0) + i * (def.Interval or 0), function()
+				if def.Channel and not channeling(player, state, channel) then
+					return
+				end
 				for _, other in Targeting.InRadius(center, def.Radius :: number) do
-					hit(player, state, other, def.Damage :: number, def.Impact)
+					if def.Pull then
+						pull(other, center, def.Pull)
+					end
+					hit(player, state, other, def.Damage :: number, def.Impact, def.Id)
+					frost(player, other, def)
+				end
+				if def.Channel and i == ticks - 1 and state.channel == channel then
+					state.channel = nil
 				end
 				if i == 0 and def.Heal then
 					healAround(player, root, def.Heal, def.Radius :: number)
@@ -505,9 +629,58 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 		return true
 	end,
 
+	-- Misiles arcanos: un proyectil al objetivo en cada pulso mientras canaliza.
+	Barrage = function(player, state, root, def, target)
+		local enemy = resolveTarget(root, def.Range :: number, def.ArcDot or 0.5, target)
+		if not enemy then
+			return false
+		end
+		local primary = enemy
+		local channel = state.channel
+		local interval = def.Interval :: number
+		local ticks = def.Ticks :: number
+		for i = 0, ticks - 1 do
+			task.delay((def.Delay or 0) + i * interval, function()
+				if not channeling(player, state, channel) or not Targeting.IsAlive(primary) then
+					return
+				end
+				local character = player.Character
+				local from = character and character:FindFirstChild("HumanoidRootPart")
+				if not from or not from:IsA("BasePart") then
+					return
+				end
+				CueService.BroadcastAll(player, "ArcaneMissile", primary)
+				task.delay(travelTime(from, primary, def.Speed), function()
+					if Targeting.IsAlive(primary) then
+						hit(player, state, primary, def.Damage :: number, def.Impact, def.Id)
+					end
+				end)
+				if i == ticks - 1 and state.channel == channel then
+					state.channel = nil
+				end
+			end)
+		end
+		return true, enemy
+	end,
+
 	-- Movimientos: el cliente mueve al personaje (como al esquivar) para que
 	-- responda al instante; aquí se cobra y empieza la espera.
-	Blink = function()
+	-- Desplazamiento: el Parpadeo deja un escudo.
+	Blink = function(player, _state, root)
+		local absorb = passive(player, "Displacement", "Absorb")
+		local character = root.Parent
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if absorb > 0 and character and humanoid then
+			local amount = math.floor(humanoid.MaxHealth * absorb + 0.5)
+			local current = character:GetAttribute("Shield")
+			local untilTime = character:GetAttribute("ShieldUntil")
+			local now = workspace:GetServerTimeNow()
+			local active = typeof(untilTime) == "number" and untilTime > now and typeof(current) == "number"
+			if not active or amount > current then
+				character:SetAttribute("Shield", amount)
+				character:SetAttribute("ShieldUntil", now + (PassiveData.Passives.Displacement.Duration :: number))
+			end
+		end
 		return true
 	end,
 
@@ -543,17 +716,10 @@ local function checkReady(player: Player, abilityId: string): (ActiveDef?, Playe
 		if not UltimateService.IsFull(player) then
 			return nil, nil, nil, false
 		end
-	elseif getResource(player) < def.Cost then
+	elseif getResource(player) < costOf(state, def) then
 		return nil, nil, nil, false
 	end
 	return def, state, root, isUltimate
-end
-
--- true si el jugador esquivó después de `since` (hora del servidor).
-local function dodgedSince(player: Player, since: number): boolean
-	local character = player.Character
-	local untilTime = character and character:GetAttribute(INVULNERABLE_ATTRIBUTE)
-	return typeof(untilTime) == "number" and untilTime - AbilityData.Dodge.Invulnerable > since
 end
 
 local function startCast(player: Player, abilityId: string, target: unknown)
@@ -576,8 +742,9 @@ end
 
 local function cancelCast(player: Player)
 	local state = states[player]
-	if state and state.cast then
+	if state and (state.cast or state.channel) then
 		state.cast = nil
+		state.channel = nil
 		CueService.Broadcast(player, "CastCancel")
 	end
 end
@@ -587,14 +754,15 @@ local function useActive(player: Player, abilityId: string, target: unknown)
 	if not def or not state or not root then
 		return
 	end
-	if def.CastTime then
+	local ranked = Loadout.WithRank(def, Loadout.PlayerRank(player, abilityId))
+	if ranked.CastTime then
 		-- Solo vale si cargó todo el tiempo, sin esquivar, este mismo hechizo.
 		local cast = state.cast
 		state.cast = nil
 		if not cast or cast.abilityId ~= abilityId then
 			return
 		end
-		if os.clock() - cast.startedAt < def.CastTime - CAST_TOLERANCE then
+		if os.clock() - cast.startedAt < (ranked.CastTime :: number) - CAST_TOLERANCE then
 			return
 		end
 		if dodgedSince(player, cast.serverStart) then
@@ -602,15 +770,41 @@ local function useActive(player: Player, abilityId: string, target: unknown)
 		end
 	end
 
-	local ranked = Loadout.WithRank(def, Loadout.PlayerRank(player, abilityId))
+	-- Otra activa corta el canalizado en curso; uno nuevo empieza aquí.
+	state.channel = if def.Channel then { abilityId = abilityId, serverStart = workspace:GetServerTimeNow() } else nil
+	-- Cargas arcanas: lo que las suma o las gasta pega más con cada una.
+	local charges = arcaneCharges(state)
+	local cost = costOf(state, def)
+	if (def.ChargeGain or def.ChargeConsume) and charges > 0 and ranked.Damage then
+		ranked = table.clone(ranked)
+		ranked.Damage = (ranked.Damage :: number) * (1 + AbilityData.ArcaneCharges.Damage * charges)
+	end
 	local used, cueTarget = activeHandlers[def.Kind](player, state, root, ranked, target)
 	if not used then
+		state.channel = nil
 		return
 	end
 	if isUltimate then
 		UltimateService.Consume(player)
 	else
-		addResource(player, -def.Cost)
+		addResource(player, -cost)
+	end
+	if def.ChargeGain then
+		setArcaneCharges(player, state, math.min(charges + def.ChargeGain, AbilityData.ArcaneCharges.Max))
+		-- Claridad: puede dejar gratis los próximos Misiles.
+		if math.random() < passive(player, "Clearcasting", "Chance") then
+			setClearcast(player, state, true)
+		end
+	elseif def.ChargeConsume then
+		setArcaneCharges(player, state, 0)
+		if state.clearcast then
+			setClearcast(player, state, false)
+		end
+		-- Maestría arcana: devuelve maná por cada carga gastada.
+		local maxResource = player:GetAttribute("MaxResource")
+		if charges > 0 and typeof(maxResource) == "number" then
+			addResource(player, maxResource * passive(player, "ArcaneMastery", "ManaPerCharge") * charges)
+		end
 	end
 	local now = os.clock()
 	state.readyAt[abilityId] = now + def.Cooldown
@@ -648,7 +842,8 @@ function CombatService:Start()
 		states[player] = nil
 	end)
 
-	-- Piel de brasas: quien golpea cuerpo a cuerpo al jugador se quema.
+	-- Piel de brasas y Armadura de escarcha: quien golpea cuerpo a cuerpo al
+	-- jugador se quema o se ralentiza.
 	DamageService.OnMeleeHit(function(character, attacker)
 		local player = Players:GetPlayerFromCharacter(character)
 		if not player or not Targeting.IsAlive(attacker) then
@@ -658,6 +853,11 @@ function CombatService:Start()
 		local def = PassiveData.Passives.EmberSkin
 		if damage > 0 then
 			burn(player, getState(player), attacker, damage, def.Ticks :: number, def.Interval :: number)
+		end
+		-- Armadura de escarcha: lo deja más lento.
+		local slow = passive(player, "FrostArmor", "Slow")
+		if slow > 0 then
+			Status.Slow(attacker, slow, PassiveData.Passives.FrostArmor.Duration :: number)
 		end
 	end)
 

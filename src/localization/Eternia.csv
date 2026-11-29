@@ -205,6 +205,44 @@ Ability.Ignition.Desc,Critical fire hits keep the enemy burning {seconds} s long
 Ability.RisingHeat.Desc,"Each Fireball hit gives +{percent}% critical chance, up to 5 times. Resets on a critical hit.",Descripción de pasiva (valor del rango actual),,"Cada Bola de fuego que acierta da +{percent}% de crítico, hasta 5 veces. Se reinicia al hacer un crítico."
 Ability.EmberSkin.Desc,Enemies that hit you in melee burn for {damage} damage per second for 3 seconds.,Descripción de pasiva (valor del rango actual),,Quien te golpea cuerpo a cuerpo se quema: {damage} de daño por segundo durante 3 segundos.
 Ability.Pyromaniac.Desc,Burning enemies take {percent}% more of your damage.,Descripción de pasiva (valor del rango actual),,Los enemigos que están ardiendo reciben un {percent}% más de tu daño.
+Ability.IceLance,Ice lance,Habilidad del Mage de Escarcha,,Lanza de hielo
+Ability.IceLance.Desc,A fast shard of ice that slows the enemy by 30% for 3 seconds.,Descripción de habilidad,,Un fragmento de hielo rápido que ralentiza al enemigo un 30% durante 3 segundos.
+Ability.IceLance.Rank5,Rank 5: it shatters and also hits nearby enemies.,Efecto extra en el rango 5,,Rango 5: estalla y golpea también a los enemigos cercanos.
+Ability.FrostNova,Frost nova,Habilidad del Mage de Escarcha,,Nova helada
+Ability.FrostNova.Desc,Damages the enemies around you and freezes them for 3 seconds.,Descripción de habilidad,,Daña a los enemigos a tu alrededor y los congela durante 3 segundos.
+Ability.FrostNova.Rank5,Rank 5: freezes for 4 seconds.,Efecto extra en el rango 5,,Rango 5: congela durante 4 segundos.
+Ability.Blizzard,Blizzard,Habilidad del Mage de Escarcha,,Ventisca
+Ability.Blizzard.Desc,"Channel for 3 seconds: ice falls on an area, damaging and slowing enemies. Dodging stops it.",Descripción de habilidad,,"Canalizas 3 segundos: cae hielo en un área que daña y ralentiza a los enemigos. Esquivar la corta."
+Ability.Blizzard.Rank5,Rank 5: a bigger area.,Efecto extra en el rango 5,,Rango 5: un área más grande.
+Ability.IceAge,Ice age,Definitiva del Mage de Escarcha,,Era glacial
+Ability.IceAge.Desc,Freezes every enemy around you for 3 seconds (bosses for less).,Descripción de habilidad,,Congela a todos los enemigos a tu alrededor durante 3 segundos (a los jefes menos).
+Ability.Shatter,Shatter,Pasiva del Mage de Escarcha,,Fragmentar
+Ability.Shatter.Desc,Ice lance has +{percent}% critical chance against frozen enemies.,Descripción de pasiva (valor del rango actual),,La Lanza de hielo tiene +{percent}% de crítico contra enemigos congelados.
+Ability.BitingCold,Biting cold,Pasiva del Mage de Escarcha,,Frío cortante
+Ability.BitingCold.Desc,Slowed or frozen enemies take {percent}% more of your damage.,Descripción de pasiva (valor del rango actual),,Los enemigos ralentizados o congelados reciben un {percent}% más de tu daño.
+Ability.FrostArmor,Frost armor,Pasiva del Mage de Escarcha,,Armadura de escarcha
+Ability.FrostArmor.Desc,Enemies that hit you in melee are {percent}% slower for 3 seconds.,Descripción de pasiva (valor del rango actual),,Quien te golpea cuerpo a cuerpo queda un {percent}% más lento durante 3 segundos.
+Ability.Frostbite,Frostbite,Pasiva del Mage de Escarcha,,Congelación
+Ability.Frostbite.Desc,Each Ice lance on a slowed enemy has a {percent}% chance to freeze it for 1.5 seconds.,Descripción de pasiva (valor del rango actual),,"Cada Lanza de hielo a un enemigo ralentizado tiene un {percent}% de probabilidad de congelarlo 1,5 segundos."
+Ability.ArcaneBlast,Arcane blast,Habilidad del Mage Arcano,,Explosión arcana
+Ability.ArcaneBlast.Desc,"Charges for 0.75 seconds. Each blast adds an arcane charge (up to 4): +25% damage and +50% mana cost per charge. Charges fade after 10 seconds.",Descripción de habilidad,,"Carga 0,75 segundos. Cada explosión suma una carga arcana (hasta 4): +25% de daño y +50% de maná por carga. Las cargas se pierden a los 10 segundos."
+Ability.ArcaneBlast.Rank5,Rank 5: charges in 0.5 seconds.,Efecto extra en el rango 5,,"Rango 5: carga en 0,5 segundos."
+Ability.ArcaneMissiles,Arcane missiles,Habilidad del Mage Arcano,,Misiles arcanos
+Ability.ArcaneMissiles.Desc,"Channel for 1.5 seconds: 5 missiles at your target. They spend your arcane charges and deal 25% more per charge.",Descripción de habilidad,,"Canalizas 1,5 segundos: 5 misiles a tu objetivo. Gastan tus cargas arcanas y pegan un 25% más por cada una."
+Ability.ArcaneMissiles.Rank5,Rank 5: 6 missiles.,Efecto extra en el rango 5,,Rango 5: 6 misiles.
+Ability.ArcanePower,Arcane power,Habilidad del Mage Arcano,,Poder arcano
+Ability.ArcanePower.Desc,30% more damage for 10 seconds.,Descripción de habilidad,,Un 30% más de daño durante 10 segundos.
+Ability.ArcanePower.Rank5,Rank 5: lasts 14 seconds.,Efecto extra en el rango 5,,Rango 5: dura 14 segundos.
+Ability.Singularity,Singularity,Definitiva del Mage Arcano,,Singularidad
+Ability.Singularity.Desc,"Opens a rift that pulls enemies to its center and damages them for 2 seconds (bosses are not pulled).",Descripción de habilidad,,"Abre una grieta que atrae a los enemigos a su centro y los daña durante 2 segundos (a los jefes no los mueve)."
+Ability.Clearcasting,Clearcasting,Pasiva del Mage Arcano,,Claridad
+Ability.Clearcasting.Desc,Each Arcane blast has a {percent}% chance to make your next Arcane missiles free.,Descripción de pasiva (valor del rango actual),,Cada Explosión arcana tiene un {percent}% de probabilidad de dejar gratis tus próximos Misiles arcanos.
+Ability.ArcaneSurge,Arcane surge,Pasiva del Mage Arcano,,Oleada arcana
+Ability.ArcaneSurge.Desc,Each arcane charge gives +{percent}% critical chance to all your spells.,Descripción de pasiva (valor del rango actual),,Cada carga arcana da +{percent}% de crítico a todos tus hechizos.
+Ability.Displacement,Displacement,Pasiva del Mage Arcano,,Desplazamiento
+Ability.Displacement.Desc,Blink leaves you a shield that absorbs {percent}% of your health for 4 seconds.,Descripción de pasiva (valor del rango actual),,El Parpadeo te deja un escudo que absorbe el {percent}% de tu vida durante 4 segundos.
+Ability.ArcaneMastery,Arcane mastery,Pasiva del Mage Arcano,,Maestría arcana
+Ability.ArcaneMastery.Desc,Each charge spent by Arcane missiles gives back {percent}% of your mana.,Descripción de pasiva (valor del rango actual),,Cada carga que gastan los Misiles arcanos te devuelve un {percent}% de tu maná.
 Graphics.Auto,Automatic,Modo de gráficos,,Automático
 Graphics.High,High,Modo de gráficos,,Alto
 Graphics.Low,Low,Modo de gráficos,,Bajo

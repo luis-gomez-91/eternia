@@ -12,6 +12,9 @@
 -- Hechizos con carga (CastTime): al apretar empieza la carga (barra en pantalla,
 -- brillo y velocidad reducida) y el hechizo sale solo al terminar. Esquivar,
 -- perder el objetivo o salirse de alcance la cancelan sin gastar nada.
+-- Canalizados (Channel): el hechizo sale (y se cobra) al apretar, y mientras
+-- dura la barra se vacía con la misma velocidad reducida; esquivar, atacar o
+-- usar otra habilidad lo corta.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -86,6 +89,7 @@ type Cast = {
 	startedAt: number,
 	humanoid: Humanoid,
 	baseSpeed: number, -- velocidad antes de la carga, para devolverla
+	channel: boolean, -- canalizado: ya salió, solo falta que termine
 }
 local cast: Cast? = nil
 
@@ -98,6 +102,16 @@ local function getResource(): (number, number)
 	local value = player:GetAttribute("Resource")
 	local max = player:GetAttribute("MaxResource")
 	return if typeof(value) == "number" then value else 0, if typeof(max) == "number" then max else 0
+end
+
+-- Costo de la activa ahora: cargas arcanas y Claridad (atributos del servidor).
+local function costOf(def: AbilityData.ActiveDef): number
+	local charges = player:GetAttribute("ArcaneCharges")
+	local untilTime = player:GetAttribute("ArcaneChargesUntil")
+	local active = typeof(charges) == "number"
+		and typeof(untilTime) == "number"
+		and workspace:GetServerTimeNow() < untilTime
+	return AbilityData.CostOf(def, if active then charges :: number else 0, player:GetAttribute("Clearcasting") == true)
 end
 
 local function getAliveRoot(): BasePart?
@@ -198,13 +212,20 @@ local function cancelCast()
 	end
 end
 
-local function startCast(abilityId: string, def: AbilityData.ActiveDef, target: Model?)
+-- Segundos que dura la carga o el canalizado.
+local function castDuration(def: AbilityData.ActiveDef): number
+	return def.CastTime or def.Channel or 0
+end
+
+local function startCast(abilityId: string, def: AbilityData.ActiveDef, target: Model?, channel: boolean?)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if not humanoid then
 		return
 	end
-	Remotes.Event("StartCast"):FireServer(abilityId, target)
+	if not channel then
+		Remotes.Event("StartCast"):FireServer(abilityId, target)
+	end
 	cast = {
 		abilityId = abilityId,
 		def = def,
@@ -212,6 +233,7 @@ local function startCast(abilityId: string, def: AbilityData.ActiveDef, target: 
 		startedAt = os.clock(),
 		humanoid = humanoid,
 		baseSpeed = humanoid.WalkSpeed,
+		channel = channel == true,
 	}
 	humanoid.WalkSpeed *= def.CastMove or AbilityData.CastMove
 	FeedbackController.PlayLocal(def.CastCue, target)
@@ -231,7 +253,8 @@ local function updateCast()
 	end
 	local def = current.def
 	local target = current.target
-	if target then
+	-- El canalizado ya salió hacia su lugar: el objetivo puede irse.
+	if target and not current.channel then
 		local range = (def.Range or 0) + CAST_RANGE_TOLERANCE
 		if not Targeting.IsAlive(target) or not Targeting.Distance(target, root.CFrame, range, ANY_DIRECTION) then
 			cancelCast()
@@ -242,10 +265,13 @@ local function updateCast()
 		cancelCast()
 		return
 	end
-	if os.clock() - current.startedAt < (def.CastTime :: number) then
+	if os.clock() - current.startedAt < castDuration(def) then
 		return
 	end
 	endCast()
+	if current.channel then
+		return -- terminó de canalizar: el servidor ya dio todos los pulsos
+	end
 	if target then
 		local position = target:GetPivot().Position
 		local flat = Vector3.new(position.X, root.Position.Y, position.Z)
@@ -274,7 +300,7 @@ local function tryUse(slot: number | "Ultimate")
 		if getUltimateCharge() < 1 then
 			return
 		end
-	elseif getResource() < def.Cost then
+	elseif getResource() < costOf(def) then
 		return
 	end
 
@@ -300,7 +326,11 @@ local function tryUse(slot: number | "Ultimate")
 	end
 
 	if def.CastTime then
-		startCast(abilityId, def, target)
+		-- El rango 5 puede acortar la carga (Explosión arcana).
+		startCast(abilityId, Loadout.WithRank(def, Loadout.PlayerRank(player, abilityId)), target)
+	elseif def.Channel then
+		release(root, abilityId, def, target)
+		startCast(abilityId, def, target, true)
 	else
 		release(root, abilityId, def, target)
 	end
@@ -383,7 +413,7 @@ function AbilityController.Info(slot: number | "Ultimate"): SlotInfo?
 		icon = def.Icon,
 		remaining = math.max(own, global, 0),
 		total = if own >= global then def.Cooldown else AbilityData.GlobalCooldown,
-		usable = if charge then charge >= 1 else getResource() >= def.Cost,
+		usable = if charge then charge >= 1 else getResource() >= costOf(def),
 		charge = charge,
 		globalOnly = global > own,
 	}
@@ -755,8 +785,10 @@ function AbilityController:Start()
 		local current = cast
 		castBack.Visible = current ~= nil
 		if current then
-			local progress = (os.clock() - current.startedAt) / (current.def.CastTime :: number)
-			castFill.Size = UDim2.fromScale(math.clamp(progress, 0, 1), 1)
+			local progress = (os.clock() - current.startedAt) / castDuration(current.def)
+			-- La carga se llena; el canalizado se vacía.
+			local fill = if current.channel then 1 - progress else progress
+			castFill.Size = UDim2.fromScale(math.clamp(fill, 0, 1), 1)
 			castLabel.Text = Locale.T(`Ability.{current.abilityId}`)
 		end
 

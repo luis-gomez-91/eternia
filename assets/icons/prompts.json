@@ -40,6 +40,22 @@
     "Ignition": { "class": "mage", "prompt": "A small spark exploding into a sudden burst of bright orange flame, a jagged critical-hit star shape of fire at the center." },
     "RisingHeat": { "class": "mage", "prompt": "Three stacked rising flames growing larger from bottom to top, heat shimmer, glowing orange with a white-hot tip." },
     "EmberSkin": { "class": "mage", "prompt": "A robed forearm covered in glowing cracked ember patterns like cooling lava, small sparks flying off it." },
-    "Pyromaniac": { "class": "mage", "prompt": "A grinning skull-free mask of living fire with burning eyes, surrounded by swirling orange flames, menacing but not gory." }
+    "Pyromaniac": { "class": "mage", "prompt": "A grinning skull-free mask of living fire with burning eyes, surrounded by swirling orange flames, menacing but not gory." },
+    "IceLance": { "class": "mage", "prompt": "A sharp crystal lance of pale blue ice flying diagonally across the square, frost trail behind it, glittering tip." },
+    "FrostNova": { "class": "mage", "prompt": "A ring of jagged ice crystals bursting outward on the ground from a bright pale blue center, frost spreading in a circle." },
+    "Blizzard": { "class": "mage", "prompt": "A swirling storm of snow and falling ice shards from a dark cloud, pale blue and white, cold wind streaks." },
+    "IceAge": { "class": "mage", "prompt": "A massive glacier of pale blue ice encasing everything, huge ice spikes rising from the ground, glowing cold white light at the center." },
+    "Shatter": { "class": "mage", "prompt": "A block of pale blue ice cracking and shattering into sharp glittering shards, a bright critical-hit star at the break." },
+    "BitingCold": { "class": "mage", "prompt": "A sharp fang-shaped icicle biting into frost, cold mist curling around it, pale blue and white." },
+    "FrostArmor": { "class": "mage", "prompt": "A robed forearm covered in plates of pale blue ice armor, frost crystals growing on it, cold mist around." },
+    "Frostbite": { "class": "mage", "prompt": "A single large snowflake turning into solid ice at its center, frost cracks spreading outward, pale blue glow." },
+    "ArcaneBlast": { "class": "mage", "prompt": "A bright explosion of cobalt blue and violet arcane energy, a glowing rune circle at the center, sparkling magic particles." },
+    "ArcaneMissiles": { "class": "mage", "prompt": "Five small glowing cobalt blue arcane bolts flying in a curved volley, bright trails of magic sparkles." },
+    "ArcanePower": { "class": "mage", "prompt": "A glowing cobalt blue arcane rune floating above an open hand, intense beams of violet light radiating outward." },
+    "Singularity": { "class": "mage", "prompt": "A swirling vortex of cobalt blue and violet arcane energy pulling everything into a bright center, spiral arms of light." },
+    "Clearcasting": { "class": "mage", "prompt": "A clear glowing crystal with a bright cobalt blue rune inside, calm aura of light around it." },
+    "ArcaneSurge": { "class": "mage", "prompt": "Four stacked glowing cobalt blue diamonds rising like a surge, crackling violet arcane lightning between them." },
+    "Displacement": { "class": "mage", "prompt": "A faint ghostly afterimage of a robed figure left behind a bright cobalt blue blink flash, shield shimmer around the afterimage." },
+    "ArcaneMastery": { "class": "mage", "prompt": "An open spellbook with a glowing cobalt blue rune rising from its pages, mana droplets flowing back into it." }
   }
 }
