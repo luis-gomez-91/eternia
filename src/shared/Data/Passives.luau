@@ -19,18 +19,21 @@ local Passives: { [string]: PassiveDef } = {
 	-- Los críticos dejan al enemigo ardiendo 4 s más (en rango 5).
 	Ignition = {
 		Id = "Ignition",
+		Icon = "rbxassetid://85595001685393",
 		PerRank = { BurnSeconds = 0.8 },
 	},
 	-- Cada Bola de fuego que acierta da +5% de crítico (en rango 5), hasta 5
 	-- veces. Se reinicia al hacer un crítico.
 	RisingHeat = {
 		Id = "RisingHeat",
+		Icon = "rbxassetid://120673090117127",
 		PerRank = { CritPerStack = 0.01 },
 		MaxStacks = 5,
 	},
 	-- Quien te golpea cuerpo a cuerpo se quema: 3 pulsos de 10 de daño en rango 5.
 	EmberSkin = {
 		Id = "EmberSkin",
+		Icon = "rbxassetid://117008409198233",
 		PerRank = { BurnDamage = 2 },
 		Ticks = 3,
 		Interval = 1,
@@ -38,6 +41,7 @@ local Passives: { [string]: PassiveDef } = {
 	-- Los enemigos que están ardiendo reciben 10% más de tu daño (en rango 5).
 	Pyromaniac = {
 		Id = "Pyromaniac",
+		Icon = "rbxassetid://74775682881076",
 		PerRank = { BurningBonus = 0.02 },
 	},
 }

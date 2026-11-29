@@ -33,6 +33,13 @@
     "Corruption": { "class": "warlock", "prompt": "A dripping sphere of purple shadow with sickly acid green veins spreading across it." },
     "DrainLife": { "class": "warlock", "prompt": "A wisp of glowing life essence being pulled through the air by purple shadow tendrils toward a clawed hand, acid green sparks." },
     "ShadowBlast": { "class": "warlock", "prompt": "An explosion of dark purple shadow flames with a blazing acid green core." },
-    "ShadowPact": { "class": "warlock", "prompt": "A single glowing acid green demonic eye opening inside swirling purple shadow smoke." }
+    "ShadowPact": { "class": "warlock", "prompt": "A single glowing acid green demonic eye opening inside swirling purple shadow smoke." },
+    "ManaBarrier": { "class": "mage", "prompt": "A translucent glowing dome of cobalt blue arcane energy, hexagonal shimmering pattern on its surface, bright rim of light." },
+    "FlameWall": { "class": "mage", "prompt": "A tall wall of roaring orange and yellow flames rising from cracked ground, stretching across the whole square, deep cobalt blue night behind." },
+    "Phoenix": { "class": "mage", "prompt": "A majestic phoenix made of blazing orange and gold fire with wide spread wings, rising upward, bright white-hot core, deep cobalt blue background." },
+    "Ignition": { "class": "mage", "prompt": "A small spark exploding into a sudden burst of bright orange flame, a jagged critical-hit star shape of fire at the center." },
+    "RisingHeat": { "class": "mage", "prompt": "Three stacked rising flames growing larger from bottom to top, heat shimmer, glowing orange with a white-hot tip." },
+    "EmberSkin": { "class": "mage", "prompt": "A robed forearm covered in glowing cracked ember patterns like cooling lava, small sparks flying off it." },
+    "Pyromaniac": { "class": "mage", "prompt": "A grinning skull-free mask of living fire with burning eyes, surrounded by swirling orange flames, menacing but not gory." }
   }
 }

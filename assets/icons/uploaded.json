@@ -118,5 +118,40 @@
     "file": "warlock/ShadowPact.png",
     "assetId": "118667443740862",
     "source": "candidates/ShadowPact/gemini-3.1-flash-image_1.jpg"
+  },
+  "ManaBarrier": {
+    "file": "mage/ManaBarrier.png",
+    "assetId": "111453638704785",
+    "source": "candidates/ManaBarrier/gemini-3.1-flash-image_1.jpg"
+  },
+  "FlameWall": {
+    "file": "mage/FlameWall.png",
+    "assetId": "88279551281630",
+    "source": "candidates/FlameWall/gemini-3.1-flash-image_1.jpg"
+  },
+  "Phoenix": {
+    "file": "mage/Phoenix.png",
+    "assetId": "99693925373002",
+    "source": "candidates/Phoenix/gemini-3.1-flash-image_1.jpg"
+  },
+  "Ignition": {
+    "file": "mage/Ignition.png",
+    "assetId": "85595001685393",
+    "source": "candidates/Ignition/gemini-3.1-flash-image_1.jpg"
+  },
+  "RisingHeat": {
+    "file": "mage/RisingHeat.png",
+    "assetId": "120673090117127",
+    "source": "candidates/RisingHeat/gemini-3.1-flash-image_1.jpg"
+  },
+  "EmberSkin": {
+    "file": "mage/EmberSkin.png",
+    "assetId": "117008409198233",
+    "source": "candidates/EmberSkin/gemini-3.1-flash-image_1.jpg"
+  },
+  "Pyromaniac": {
+    "file": "mage/Pyromaniac.png",
+    "assetId": "74775682881076",
+    "source": "candidates/Pyromaniac/gemini-3.1-flash-image_1.jpg"
   }
 }

@@ -43,6 +43,14 @@ CHOSEN = {
     "DrainLife": "gemini-3.1-flash-image_1.jpg",
     "ShadowBlast": "gemini-3.1-flash-image_1.jpg",
     "ShadowPact": "gemini-3.1-flash-image_1.jpg",
+    # Mage de Fuego (Fase 2)
+    "ManaBarrier": "gemini-3.1-flash-image_1.jpg",
+    "FlameWall": "gemini-3.1-flash-image_1.jpg",
+    "Phoenix": "gemini-3.1-flash-image_1.jpg",
+    "Ignition": "gemini-3.1-flash-image_1.jpg",
+    "RisingHeat": "gemini-3.1-flash-image_1.jpg",
+    "EmberSkin": "gemini-3.1-flash-image_1.jpg",
+    "Pyromaniac": "gemini-3.1-flash-image_1.jpg",
 }
 
 
