@@ -880,19 +880,15 @@ local Weapons: { [string]: { WeaponPart } } = {
 			Color = BRONZE,
 			Material = Enum.Material.Neon,
 		},
+		-- Escudo de Meshy, la pieza de silueta del Paladín (assets/models/paladin):
+		-- en Roblox la malla queda con el emblema hacia -Z (en el GLB es +Z) y la
+		-- punta abajo; se gira para que el emblema mire hacia afuera y adelante
+		-- (45°), así se lee de frente y de costado. Alto de 2,6.
 		{
 			Hand = "LeftHand",
-			Size = Vector3.new(0.25, 2.6, 2.1),
-			Offset = CFrame.new(-0.35, 0.6, 0),
-			Color = Color3.fromRGB(140, 150, 165), -- acero en tonos medios
-			Material = Enum.Material.Metal,
-		},
-		{
-			Hand = "LeftHand",
-			Size = Vector3.new(0.27, 0.9, 0.9),
-			Offset = CFrame.new(-0.36, 0.6, 0),
-			Color = BRONZE,
-			Material = Enum.Material.Neon,
+			Model = "PaladinShield",
+			Size = Vector3.new(0.67, 1, 0.125) * 2.6,
+			Offset = CFrame.new(-0.4, 0.6, -0.2) * CFrame.Angles(0, math.rad(45), 0),
 		},
 	},
 	-- Arco en la izquierda, curvado hacia adelante (se arma en WeaponService).
@@ -1013,6 +1009,113 @@ do
 	Weapons.Ranger = bow
 end
 
+-- Pieza de silueta de cada clase (GUIA-VISUAL.md, "Personajes"): mallas rígidas
+-- de ServerStorage.Gear pegadas al cuerpo, encima de "Mi avatar" o del set.
+-- `Part` es la parte a la que se pega: UpperTorso o Head, nunca los brazos,
+-- porque los cuerpos de los sets salen de Meshy en pose T y la animación los
+-- baja (la pieza bajaría con ellos). Se adaptan al cuerpo: `Joint` (opcional)
+-- es la unión desde la que se mide (si no, el centro de la parte), `Offset` va en
+-- fracciones del tamaño de la parte y `Width` es el ancho de la pieza (su eje X)
+-- en veces el ancho de la parte; así calzan en avatares de bloques, altos o de
+-- la comunidad. `HidesHair` oculta el pelo y los sombreros del avatar, que
+-- atravesarían una capucha o un sombrero.
+export type SilhouettePart = {
+	Part: "UpperTorso" | "Head",
+	Joint: string?,
+	Model: string,
+	Width: number,
+	Offset: Vector3,
+	Rotation: CFrame,
+	HidesHair: boolean?,
+}
+
+-- Hombrera de Meshy (assets/models/warrior/pauldron-v2-flat.glb): tal como sale
+-- es la izquierda, con el acero arriba, el forro abajo y la punta hacia -X y
+-- arriba (la V invertida). La derecha es la misma malla girada 180°.
+local function pauldron(side: number): SilhouettePart
+	return {
+		Part = "UpperTorso",
+		Joint = if side < 0 then "LeftShoulder" else "RightShoulder",
+		Model = "WarriorPauldron",
+		Width = 0.85,
+		Offset = Vector3.new(side * 0.25, 0.18, 0),
+		Rotation = if side < 0 then CFrame.identity else CFrame.Angles(0, math.pi, 0),
+	}
+end
+
+local Silhouettes: { [string]: { SilhouettePart } } = {
+	Warrior = { pauldron(-1), pauldron(1) },
+	-- Capucha y carcaj de Meshy (assets/models/ranger). La capucha tal como sale
+	-- ya mira al frente (-Z); por detrás tiene un hueco (Meshy no vio esa parte),
+	-- que tapa un forro: una esfera marrón (Gear.RangerHoodLining) detrás de la
+	-- cara. El carcaj va en la espalda (+Z del torso), con la boca hacia el
+	-- hombro derecho, de donde saca las flechas la mano derecha.
+	Ranger = {
+		{
+			Part = "Head",
+			Model = "RangerHood",
+			Width = 1.5,
+			Offset = Vector3.new(0, 0.14, 0.12),
+			Rotation = CFrame.identity,
+			HidesHair = true,
+		},
+		{
+			Part = "Head",
+			Model = "RangerHoodLining",
+			Width = 1.08,
+			Offset = Vector3.new(0, 0.1, 0.2),
+			Rotation = CFrame.identity,
+		},
+		{
+			Part = "UpperTorso",
+			Model = "RangerQuiver",
+			Width = 0.42,
+			Offset = Vector3.new(0.12, 0.12, 0.8),
+			Rotation = CFrame.Angles(0, 0, math.rad(-25)),
+		},
+	},
+	-- Sombrero puntiagudo de Meshy (assets/models/mage): tela cobalto con banda
+	-- dorada; el ala apoya arriba de la cabeza (más abajo, la cabeza atraviesa el
+	-- cono) y tapa el pelo del avatar. Tal como sale la punta se dobla hacia -X;
+	-- girado 90° cae hacia atrás (+Z).
+	Mage = {
+		{
+			Part = "Head",
+			Model = "MageHat",
+			Width = 1.7,
+			Offset = Vector3.new(0, 1, 0),
+			Rotation = CFrame.Angles(0, math.rad(90), 0),
+			HidesHair = true,
+		},
+	},
+	-- Aro de luz: un toro low-poly simple (assets/models/priest/make_halo.py), sin
+	-- Meshy, en Neon dorado suave (Gear.PriestHalo, estirado en alto para que el
+	-- tubo se lea). Flota por encima del pelo del avatar, un poco hacia atrás e
+	-- inclinado hacia la cámara de juego, que lo mira desde atrás y arriba.
+	Priest = {
+		{
+			Part = "Head",
+			Model = "PriestHalo",
+			Width = 1,
+			Offset = Vector3.new(0, 1, 0.15),
+			Rotation = CFrame.Angles(math.rad(20), 0, 0),
+		},
+	},
+	-- Capucha con cuernos de Meshy (assets/models/warlock): tela morada con borde
+	-- verde vil y cuernos de hueso. Tal como sale ya mira al frente (-Z) y está
+	-- cerrada por detrás (sin forro); tapa el pelo y los sombreros del avatar.
+	Warlock = {
+		{
+			Part = "Head",
+			Model = "WarlockHood",
+			Width = 1.7,
+			Offset = Vector3.new(0, 0.32, 0.1),
+			Rotation = CFrame.identity,
+			HidesHair = true,
+		},
+	},
+}
+
 for _, cue in Cues do
 	if cue.Effects then
 		for _, effect in cue.Effects do
@@ -1032,4 +1135,8 @@ return table.freeze({
 	Shakes = table.freeze(Shakes),
 	SoundGroups = table.freeze(SOUND_GROUPS),
 	Weapons = table.freeze(Weapons),
+	Silhouettes = table.freeze(Silhouettes),
+	-- Atributo de ReplicatedStorage con los IDs de textura de ServerStorage.Gear,
+	-- separados por espacios, para la precarga del cliente.
+	GearContentAttribute = "GearContent",
 })

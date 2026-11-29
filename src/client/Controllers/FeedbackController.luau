@@ -309,12 +309,28 @@ local function preload()
 	ContentProvider:PreloadAsync(sounds)
 end
 
+-- Texturas de armas y piezas de silueta (las publica WeaponService),
+-- para que no se vean grises la primera vez que aparecen.
+local function preloadGear()
+	local attribute = Feedback.GearContentAttribute
+	local content = ReplicatedStorage:GetAttribute(attribute)
+	while typeof(content) ~= "string" do
+		ReplicatedStorage:GetAttributeChangedSignal(attribute):Wait()
+		content = ReplicatedStorage:GetAttribute(attribute)
+	end
+	local ids = string.split(content :: string, " ")
+	if ids[1] ~= "" then
+		ContentProvider:PreloadAsync(ids)
+	end
+end
+
 function FeedbackController:Init()
 	createSoundGroups()
 end
 
 function FeedbackController:Start()
 	task.spawn(preload)
+	task.spawn(preloadGear)
 	RunService:BindToRenderStep("CombatShake", Enum.RenderPriority.Camera.Value + 1, applyShake)
 
 	Remotes.Event("CombatCue").OnClientEvent:Connect(function(character: unknown, cueId: unknown, target: unknown)
