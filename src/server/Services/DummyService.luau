@@ -1,6 +1,6 @@
 --!strict
 -- Muñecos de práctica: reciben daño, nunca mueren y vuelven a vida completa
--- tras unos segundos sin recibir golpes.
+-- tras unos segundos sin recibir golpes. El medidor de daño es PracticeService.
 
 local CollectionService = game:GetService("CollectionService")
 
@@ -53,6 +53,7 @@ local function buildDummy(position: Vector3): Model
 	model:SetAttribute("Health", MAX_HEALTH)
 	model:SetAttribute("HitRadius", 1.5)
 	CollectionService:AddTag(model, "Enemy")
+	CollectionService:AddTag(model, "TrainingDummy") -- zona de práctica (PracticeService)
 	return model
 end
 
