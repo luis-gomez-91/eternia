@@ -116,7 +116,7 @@ local function attachHealthBar(model: Model)
 			return
 		end
 		fill.Size = UDim2.fromScale(math.clamp(health / maxHealth, 0, 1), 1)
-		hpText.Text = `{math.ceil(health)} / {maxHealth}`
+		hpText.Text = `{Locale.Number(math.ceil(health))} / {Locale.Number(maxHealth)}`
 	end
 	refresh()
 	model:GetAttributeChangedSignal("Health"):Connect(refresh)
@@ -174,11 +174,11 @@ local function showNumber(model: Model, amount: number, crit: boolean, kind: Num
 		else Color3.new(1, 1, 1)
 	label.TextStrokeTransparency = 0.3
 	label.Text = if kind == "Heal"
-		then `+{math.floor(amount)}`
-		elseif kind == "Incoming" then `-{math.floor(amount)}`
+		then `+{Locale.Number(math.floor(amount))}`
+		elseif kind == "Incoming" then `-{Locale.Number(math.floor(amount))}`
 		elseif kind == "Dodged" then Locale.T("Combat.Dodged")
-		elseif crit then `{math.floor(amount)}!`
-		else tostring(math.floor(amount))
+		elseif crit then `{Locale.Number(math.floor(amount))}!`
+		else Locale.Number(math.floor(amount))
 	label.Parent = gui
 	gui.Parent = screenFolder
 

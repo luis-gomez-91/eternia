@@ -21,7 +21,7 @@ Inventory.Unequip,Unequip,Botón,,Quitar
 Inventory.OtherClassWeapon,Another class's weapon,Por qué no se puede equipar,,Arma de otra clase
 Inventory.OtherArmor,Wrong armor type,Por qué no se puede equipar,,Armadura de otro tipo
 Inventory.RequiresLevel,Requires level {level},Por qué no se puede equipar,,Requiere nivel {level}
-Inventory.ItemInfo,{rarity} · {slot} · Level {level} · Power {power},Detalle del ítem,,{rarity} · {slot} · Nivel {level} · Poder {power}
+Inventory.ItemInfo,{rarity} · {slot} · Lv {level} · Power {power},Detalle del ítem,,{rarity} · {slot} · Nv {level} · Poder {power}
 Stat.Damage,Damage,,,Daño
 Stat.Health,Health,,,Vida
 Stat.Crit,Crit,,,Crítico
@@ -92,3 +92,54 @@ Item.Rarity.Common,Common,,,Común
 Item.Rarity.Rare,Rare,,,Raro
 Item.Rarity.Epic,Epic,,,Épico
 Item.Rarity.Legendary,Legendary,,,Legendario
+Zone.Shadowwood,Shadowwood,Glosario: zona 1,,Bosque Sombrío
+Zone.RedSands,Red Sands,Glosario: zona 2,,Arenas Rojas
+Zone.FrozenPeaks,Frozen Peaks,Glosario: zona 3,,Picos Helados
+Zone.CursedMarsh,Cursed Marsh,Glosario: zona 4,,Pantano Maldito
+Zone.InfernalVolcano,Infernal Volcano,Glosario: zona 5,,Volcán Infernal
+Elite.Greyfang,Greyfang,"Glosario: élite raro, lobo alfa",,Colmillo Gris
+Elite.KingScorpion,King Scorpion,Glosario: élite raro,,Escorpión Rey
+Elite.AncientYeti,Ancient Yeti,Glosario: élite raro,,Yeti Ancestral
+Elite.Morgana,Mor'gana the Witch,Glosario: élite raro,,Bruja Mor'gana
+Elite.LavaLord,Lava Lord,Glosario: élite raro,,Señor de Lava
+Dungeon.BlackrootDen,Blackroot Den,Glosario: mazmorra 1,,Guarida de Raíz Negra
+Dungeon.ForgottenTomb,Tomb of the Forgotten Pharaoh,Glosario: mazmorra 2,,Tumba del Faraón Olvidado
+Dungeon.FrostFortress,Frost Fortress,Glosario: mazmorra 3,,Fortaleza de Escarcha
+Dungeon.SunkenCathedral,Sunken Cathedral,Glosario: mazmorra 4,,Catedral Hundida
+Dungeon.DragonLair,Dragon's Lair,Glosario: mazmorra 5,,Guarida del Dragón
+Boss.Growler,Growler the Hunter,Glosario: jefe 1 de la Guarida de Raíz Negra,,Gruñón el Cazador
+Boss.SpiderMother,Spider Mother,Glosario: jefe 2 de la Guarida de Raíz Negra,,Madre Araña
+Boss.Krag,Goblin King Krag,Glosario: jefe final de la Guarida de Raíz Negra,,Rey Goblin Krag
+Boss.SandGuardian,Sand Guardian,Glosario: jefe 1 de la Tumba,,Guardián de Arena
+Boss.MummyPriestess,Mummy Priestess,Glosario: jefe 2 de la Tumba,,Sacerdotisa Momia
+Boss.Ankhamon,Pharaoh Ankhamon,Glosario: jefe final de la Tumba,,Faraón Ankhamon
+Boss.Borin,Captain Borin,Glosario: jefe 1 de la Fortaleza,,Capitán Borin
+Boss.IceGolem,Ice Golem,Glosario: jefe 2 de la Fortaleza,,Gólem de Hielo
+Boss.FrostQueen,Frost Queen,Glosario: jefe final de la Fortaleza,,Reina de Escarcha
+Boss.Abomination,Abomination,Glosario: jefe 1 de la Catedral,,Abominación
+Boss.Vael,Necromancer Vael,Glosario: jefe 2 de la Catedral,,Nigromante Vael
+Boss.Lich,The Lich,Glosario: jefe final de la Catedral,,El Lich
+Boss.DraconidGuardian,Draconid Guardian,Glosario: jefe 1 de la Guarida del Dragón,,Guardián Dracónido
+Boss.PrimordialElemental,Primordial Elemental,Glosario: jefe 2 de la Guarida del Dragón,,Elemental Primordial
+Boss.Ignaroth,"Ignaroth, the Dragon",Glosario: jefe final de la Guarida del Dragón,,"Ignaroth, el Dragón"
+Spec.Warrior.Arms,Arms,Glosario: especialización,,Armas
+Spec.Warrior.Fury,Fury,Glosario: especialización,,Furia
+Spec.Warrior.Guardian,Guardian,Glosario: especialización,,Guardián
+Spec.Paladin.Protection,Protection,Glosario: especialización,,Protección
+Spec.Paladin.Holy,Holy,Glosario: especialización,,Sagrado
+Spec.Paladin.Retribution,Retribution,Glosario: especialización,,Castigo
+Spec.Ranger.Marksman,Marksman,Glosario: especialización,,Tirador
+Spec.Ranger.Beasts,Beasts,Glosario: especialización,,Bestias
+Spec.Ranger.Trapper,Trapper,Glosario: especialización,,Trampero
+Spec.Mage.Fire,Fire,Glosario: especialización,,Fuego
+Spec.Mage.Frost,Frost,Glosario: especialización,,Escarcha
+Spec.Mage.Arcane,Arcane,Glosario: especialización,,Arcano
+Spec.Priest.Light,Light,Glosario: especialización,,Luz
+Spec.Priest.Discipline,Discipline,Glosario: especialización,,Disciplina
+Spec.Priest.Shadow,Shadow,Glosario: especialización,,Sombra
+Spec.Warlock.Curses,Curses,Glosario: especialización,,Maldiciones
+Spec.Warlock.Summoning,Summoning,Glosario: especialización,,Invocación
+Spec.Warlock.Chaos,Chaos,Glosario: especialización,,Caos
+Currency.EterniaSeals,Eternia Seals,Glosario: contenido del nivel 50,,Sellos de Eternia
+Currency.Insignias,Insignias,Glosario: moneda de las mazmorras,,Insignias
+Currency.Honor,Honor,Glosario: moneda del PvP,,Honor

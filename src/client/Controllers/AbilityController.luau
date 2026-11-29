@@ -800,7 +800,7 @@ function AbilityController:Start()
 			local bar = built.healthBack
 			local gui = tooltip.Parent :: ScreenGui
 			local corner = bar.AbsolutePosition - gui.AbsolutePosition
-			tooltip.Text = `{math.ceil(health)} / {math.floor(maxHealth)}`
+			tooltip.Text = `{Locale.Number(math.ceil(health))} / {Locale.Number(math.floor(maxHealth))}`
 			tooltip.Position = UDim2.fromOffset(corner.X + bar.AbsoluteSize.X / 2, corner.Y - 6)
 		elseif hoveredInfo and hovered then
 			local frame = slots[hovered].frame

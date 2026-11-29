@@ -312,7 +312,7 @@ local function bossBar(gui: ScreenGui)
 				nameLabel.Text = Locale.EnemyName(shown)
 				if typeof(health) == "number" and typeof(maxHealth) == "number" and maxHealth > 0 then
 					fill.Size = UDim2.fromScale(math.clamp(health / maxHealth, 0, 1), 1)
-					hpText.Text = `{math.ceil(health)} / {maxHealth}`
+					hpText.Text = `{Locale.Number(math.ceil(health))} / {Locale.Number(maxHealth)}`
 				end
 			end
 		end

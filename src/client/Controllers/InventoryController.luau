@@ -52,9 +52,9 @@ end
 local function statText(stat: string, value: number): string
 	local name = Locale.T(`Stat.{stat}`)
 	if stat == "Health" then
-		return `{name} {math.floor(value)}`
+		return `{name} {Locale.Number(math.floor(value))}`
 	end
-	return `{name} +{value}%`
+	return `{name} +{Locale.Number(value)}%`
 end
 
 -- Por qué no se puede equipar (nil si se puede).
@@ -83,6 +83,16 @@ local function label(parent: Instance, text: string, size: number, color: Color3
 	l.Text = text
 	l.Parent = parent
 	return l
+end
+
+-- Achica el texto (hasta `minSize`) si no entra: los textos traducidos pueden
+-- ser hasta un 30% más largos (PLAN.md, "Idiomas y localización").
+local function shrinkToFit(l: TextLabel, minSize: number)
+	local constraint = Instance.new("UITextSizeConstraint")
+	constraint.MaxTextSize = l.TextSize
+	constraint.MinTextSize = minSize
+	constraint.Parent = l
+	l.TextScaled = true
 end
 
 type Ui = {
@@ -153,7 +163,7 @@ local function render()
 		statText("Damage", attr("StatDamage")),
 		statText("Health", attr("StatHealth")),
 		statText("Crit", attr("StatCrit")),
-		`{Locale.T("Stat.Power")} {attr("GearPower")}`,
+		`{Locale.T("Stat.Power")} {Locale.Number(attr("GearPower"))}`,
 	}, "\n")
 
 	-- Detalle
@@ -199,7 +209,7 @@ local function render()
 			if diff ~= 0 then
 				local color = if diff > 0 then BETTER else WORSE
 				local hex = color:ToHex()
-				line ..= ` <font color="#{hex}">({if diff > 0 then "+" else ""}{diff})</font>`
+				line ..= ` <font color="#{hex}">({if diff > 0 then "+" else ""}{Locale.Number(diff)})</font>`
 			end
 		end
 		table.insert(lines, line)
@@ -358,6 +368,7 @@ local function buildUi(): Ui
 		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		stroke.Parent = button
 		local text = label(button, "", 11)
+		shrinkToFit(text, 7)
 		text.Size = UDim2.fromScale(1, 1)
 		text.TextXAlignment = Enum.TextXAlignment.Center
 		button.Activated:Connect(function()
@@ -380,13 +391,17 @@ local function buildUi(): Ui
 	corner(detail, 8)
 	local detailName = label(detail, "", 16)
 	detailName.Position = UDim2.fromOffset(10, 6)
-	detailName.Size = UDim2.fromOffset(280, 20)
+	-- Ancho hasta el botón de acción (474 - 10 - 130 - 10 de margen).
+	detailName.Size = UDim2.fromOffset(314, 20)
+	shrinkToFit(detailName, 11)
 	local detailInfo = label(detail, "", 12, MUTED)
 	detailInfo.Position = UDim2.fromOffset(10, 26)
-	detailInfo.Size = UDim2.fromOffset(280, 16)
+	detailInfo.Size = UDim2.fromOffset(314, 16)
+	detailInfo.TextWrapped = false
+	shrinkToFit(detailInfo, 9)
 	local detailStats = label(detail, "", 13)
 	detailStats.Position = UDim2.fromOffset(10, 42)
-	detailStats.Size = UDim2.fromOffset(280, 32)
+	detailStats.Size = UDim2.fromOffset(314, 32)
 	detailStats.RichText = true
 	detailStats.TextYAlignment = Enum.TextYAlignment.Top
 	local action = Instance.new("TextButton")

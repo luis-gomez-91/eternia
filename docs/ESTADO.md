@@ -126,11 +126,11 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
   - [ ] Probar la amenaza con 2 clientes en Studio (Test → Clients and Servers): un Warrior y un Mage pegándole al mismo mob
   - [x] Ruta con PathfindingService solo cuando un mob se traba persiguiendo (se movió menos de 1 stud en 0,8 s): sigue la ruta hasta 4 s y vuelve a ir derecho. Probado en Play con un muro entre un goblin y el jugador: lo rodea y llega en unos 4 s
 - [ ] UI base: vida, recurso, barra de habilidades, inventario (los cuatro hechos; falta repasarlos juntos en PC y móvil)
-- [ ] Localización: todo el texto en tablas, en español e inglés, y glosario de nombres iniciado
+- [x] Localización: todo el texto en tablas, en español e inglés, y glosario de nombres iniciado
   - [x] Tabla `src/localization/Eternia.csv` (Rojo la pone en `LocalizationService.Eternia`): clave, inglés (Source), contexto y español. Los datos ya no llevan nombres: se piden por clave (`Ability.<Id>`, `Class.<Id>`, `Mob.<Id>`, `Item.*`...) con `Shared/Locale` (`Locale.T`). Todos los textos del HUD, el inventario, los botones táctiles, los avisos y las expulsiones salen de la tabla. Probado en Play en inglés (idioma de Studio) y en español (atributo `Language` = "es" del jugador)
-  - [ ] Glosario de zonas, mazmorras y jefes del plan en la tabla: falta elegir sus nombres en inglés (los de clases, mobs de prueba y el set ya están, marcados "Glosario" en el contexto)
-  - [ ] Números con el formato de cada idioma (1.000 frente a 1,000) cuando aparezcan números grandes
-  - [ ] Repasar en móvil que los textos en inglés y español entren en botones y paneles (+30%)
+  - [x] Glosario en la tabla (contexto "Glosario"): clases, mobs de prueba, set, las 5 zonas, sus élites, las 5 mazmorras, sus 15 jefes, las 18 especializaciones y Sellos de Eternia, Insignias y Honor, con nombre en inglés propuesto (p. ej. Bosque Sombrío → Shadowwood, Guarida de Raíz Negra → Blackroot Den)
+  - [x] Números con el formato de cada idioma (`Locale.Number`, y `Locale.T` formatea solo los argumentos numéricos): vida, daño flotante y stats. Probado: 5,000 en inglés y 5.000 en español
+  - [x] Repaso en el simulador (iPhone 17 Pro) en inglés y español: entra todo. Para el +30%, el texto del detalle del ítem y de las celdas se achica si no entra, el detalle llega hasta el botón y su línea de info usa "Nv" en vez de "Nivel". Probado con textos en alemán de prueba
 - [ ] Sistema de feedback por datos con precarga, avisos de ataques enemigos (zona y sonido) y modo de gráficos bajos
 - [ ] Sonidos finales de Warrior y Mage, impactos, interfaz y momentos clave ([AUDIO.md](AUDIO.md))
 - [x] Guía visual aprobada (28 nov 2026; falta medir rendimiento en la tablet)
@@ -252,3 +252,4 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 | 28 nov 2026 | Merge del PR #11. Amenaza por enemigo: tabla en el servidor con daño, curación, ×3 para Warrior y Paladín y margen de 10% para cambiar de objetivo; primeras pruebas unitarias del proyecto (`Mobs/Threat.spec.luau`, se corren desde Studio). Falta probarla con 2 clientes |
 | 28 nov 2026 | Mobs que se traban persiguiendo buscan una ruta con PathfindingService y rodean el obstáculo; probado con un muro de prueba en Play |
 | 28 nov 2026 | Merge del PR #12 (amenaza y rutas). Localización: tabla de textos en español e inglés con 93 claves, módulo `Locale` y todos los textos visibles del código pasados a claves; los datos ya no guardan nombres. Probado en Play en los dos idiomas |
+| 28 nov 2026 | Merge del PR #13 (localización). Glosario con nombres en inglés para zonas, mazmorras, jefes, élites, especializaciones y monedas (144 textos en total); números con el formato de cada idioma; textos del inventario que se achican si no entran. Repasado en el simulador en inglés y español |
