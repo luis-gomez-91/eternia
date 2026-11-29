@@ -43,6 +43,7 @@ export type BasicAttack = {
 --   Shield: escudo que absorbe daño (fracción de la vida máxima) por un tiempo.
 --   Wall: muro delante del personaje que daña y quema a quien esté en él, en pulsos.
 --   Transform: definitiva que da más daño por un tiempo y puede revivir una vez.
+--   Barrage: canalizado que dispara un proyectil al objetivo en cada pulso.
 export type ActiveKind =
 	"Cleave"
 	| "SelfBuff"
@@ -56,6 +57,7 @@ export type ActiveKind =
 	| "Shield"
 	| "Wall"
 	| "Transform"
+	| "Barrage"
 
 -- Daño en el tiempo: `Damage` en cada pulso, `Ticks` pulsos cada `Interval` s.
 -- Burn: es una quemadura (el enemigo queda "ardiendo" para las pasivas de Fuego).
@@ -64,15 +66,24 @@ export type DotDef = { Damage: number, Ticks: number, Interval: number, Burn: bo
 -- Suelo que arde: daña a quien esté dentro, en pulsos, y lo deja ardiendo.
 export type GroundDef = { Radius: number, Damage: number, Ticks: number, Interval: number, Cue: string }
 
+-- Frío sobre el enemigo (Mage de Escarcha, server/Combat/Status): lo ralentiza
+-- `Amount` (0,3 = 30% más lento) durante `Duration` s.
+export type ChillDef = { Amount: number, Duration: number }
+
 -- Lo que cambia en el rango 5 (PLAN.md, "Puntos"): campos que reemplazan a los
 -- de la habilidad. Solo los que usa cada tipo.
 export type Rank5Def = {
-	Ticks: number?, -- Area: un pulso más (Lluvia de meteoros: 4 meteoros)
+	Ticks: number?, -- Area: un pulso más (Lluvia de meteoros: 4 meteoros) · Barrage: más proyectiles
+	Interval: number?, -- Barrage: más seguidos para que entren en el canalizado
+	CastTime: number?, -- carga más corta
 	Duration: number?, -- Wall: dura más · Shield: dura más
 	Absorb: number?, -- Shield: absorbe más
 	Width: number?, -- Line: más ancha
 	Distance: number?, -- Blink/Leap: más lejos
 	Ground: GroundDef?, -- Strike: deja el suelo ardiendo
+	Radius: number?, -- Area: más grande · Strike: salpica alrededor
+	SplashDamage: number?, -- Strike: daño de la salpicadura
+	Freeze: number?, -- Area: congela más tiempo
 }
 
 export type ActiveDef = {
@@ -113,6 +124,16 @@ export type ActiveDef = {
 	Forward: number?, -- Wall: distancia del personaje al muro
 	Revive: number?, -- Transform: vida con que revive (fracción), una vez por combate
 	Ground: GroundDef?, -- Strike: suelo que arde donde explota
+	Chill: ChillDef?, -- Strike/Area: ralentiza a quien golpea
+	Freeze: number?, -- Area: segundos que congela a quien golpea
+	-- Canalizado (PLAN.md, "Hechizos con carga"): se cobra al empezar y los
+	-- `Ticks` pulsos salen mientras dura; esquivar o cancelar corta lo que falta.
+	Channel: number?,
+	-- Cargas arcanas (Mage Arcano, ver ARCANE_CHARGES): la habilidad suma
+	-- cargas o las gasta; las dos pegan más con cada carga.
+	ChargeGain: number?,
+	ChargeConsume: boolean?,
+	Pull: number?, -- Area: studs que acerca al centro a cada enemigo por pulso (no a jefes)
 	Rank5: Rank5Def?, -- efecto extra en el rango 5
 }
 
@@ -386,6 +407,130 @@ local Actives: { [string]: ActiveDef } = {
 		Forward = 8,
 		Rank5 = { Duration = 9 },
 	},
+	-- Mage de Escarcha (PLAN.md, "Las 18 especializaciones"): daño constante
+	-- que ralentiza y congela.
+	IceLance = {
+		Id = "IceLance",
+		Cue = "IceLance",
+		Kind = "Strike",
+		Impact = "Frost",
+		Cost = 12,
+		Cooldown = 2,
+		Damage = 52,
+		Range = 40,
+		ArcDot = 0.8,
+		Speed = 90,
+		Delay = 0.1,
+		Chill = { Amount = 0.3, Duration = 3 },
+		Rank5 = { Radius = 6, SplashDamage = 20 },
+	},
+	FrostNova = {
+		Id = "FrostNova",
+		Cue = "FrostNova",
+		Kind = "Area",
+		Impact = "Frost",
+		Cost = 25,
+		Cooldown = 18,
+		Damage = 30,
+		Radius = 12,
+		AtSelf = true,
+		Freeze = 3,
+		Rank5 = { Freeze = 4 },
+	},
+	Blizzard = {
+		Id = "Blizzard",
+		Cue = "Blizzard",
+		CastCue = "BlizzardChannel",
+		Kind = "Area",
+		Impact = "Frost",
+		Cost = 35,
+		Cooldown = 12,
+		Damage = 25, -- por pulso
+		Range = 40,
+		ArcDot = 0.8,
+		Radius = 12,
+		Delay = 0.3,
+		Ticks = 6,
+		Interval = 0.5,
+		Channel = 3,
+		Chill = { Amount = 0.5, Duration = 1.5 },
+		Rank5 = { Radius = 15 },
+	},
+	IceAge = {
+		Id = "IceAge",
+		Cue = "IceAge",
+		Kind = "Area",
+		Impact = "Frost",
+		Cost = 0,
+		Cooldown = 1,
+		Damage = 60,
+		Radius = 25,
+		AtSelf = true,
+		Delay = 0.3,
+		Freeze = 3,
+	},
+	-- Mage Arcano: daño muy alto que crece mientras más maná gastas.
+	ArcaneBlast = {
+		Id = "ArcaneBlast",
+		Cue = "ArcaneBlast",
+		Kind = "Strike",
+		Impact = "Arcane",
+		Cost = 10, -- sube con cada carga (CostOf)
+		Cooldown = 0,
+		Damage = 30,
+		Range = 40,
+		ArcDot = 0.8,
+		Speed = 80,
+		Delay = 0.05,
+		CastTime = 0.75,
+		CastCue = "ArcaneBlastCharge",
+		ChargeGain = 1,
+		Rank5 = { CastTime = 0.5 },
+	},
+	ArcaneMissiles = {
+		Id = "ArcaneMissiles",
+		Cue = "ArcaneMissiles",
+		CastCue = "ArcaneMissilesChannel",
+		Kind = "Barrage",
+		Impact = "Arcane",
+		Cost = 15,
+		Cooldown = 4,
+		Damage = 16, -- por misil
+		Range = 40,
+		ArcDot = 0.8,
+		Speed = 60,
+		Ticks = 5,
+		Interval = 0.3,
+		Channel = 1.5,
+		ChargeConsume = true,
+		Rank5 = { Ticks = 6, Interval = 0.25 },
+	},
+	ArcanePower = {
+		Id = "ArcanePower",
+		Cue = "ArcanePower",
+		Kind = "SelfBuff",
+		Cost = 20,
+		Cooldown = 45,
+		Duration = 10,
+		DamageBonus = 0.3,
+		Rank5 = { Duration = 14 },
+	},
+	Singularity = {
+		Id = "Singularity",
+		Cue = "Singularity",
+		Kind = "Area",
+		Impact = "Arcane",
+		Cost = 0,
+		Cooldown = 1,
+		Damage = 35,
+		Range = 40,
+		ArcDot = 0.8,
+		Radius = 18,
+		Delay = 0.3,
+		Ticks = 4,
+		Interval = 0.5,
+		Pull = 5,
+	},
 	Phoenix = {
 		Id = "Phoenix",
 		Cue = "Phoenix",
@@ -589,7 +734,24 @@ local ULTIMATE_TAKEN_WEIGHT = 2
 local NEEDS_TARGET: { [ActiveKind]: boolean } = {
 	Charge = true,
 	Strike = true,
+	Barrage = true,
 }
+
+-- Cargas arcanas (Mage Arcano): como mucho `Max`; cada una suma `Damage` al
+-- daño y `Cost` al costo de lo que las suma; se pierden a los `Duration` s sin
+-- sumar otra. El jugador las lleva en el atributo ArcaneCharges.
+local ARCANE_CHARGES = { Max = 4, Damage = 0.25, Cost = 0.5, Duration = 10 }
+
+-- Costo de la activa con `charges` cargas arcanas; `free` (Claridad) la deja gratis.
+local function costOf(def: ActiveDef, charges: number, free: boolean?): number
+	if free and def.ChargeConsume then
+		return 0
+	end
+	if def.ChargeGain then
+		return def.Cost * (1 + ARCANE_CHARGES.Cost * charges)
+	end
+	return def.Cost
+end
 
 -- Espera mínima entre dos activas cualesquiera.
 local GLOBAL_COOLDOWN = 0.5
@@ -628,6 +790,9 @@ for _, def in Actives do
 	if def.Dot then
 		table.freeze(def.Dot)
 	end
+	if def.Chill then
+		table.freeze(def.Chill)
+	end
 	if def.Rank5 then
 		if def.Rank5.Ground then
 			table.freeze(def.Rank5.Ground)
@@ -648,6 +813,8 @@ return table.freeze({
 	Abilities = table.freeze(Abilities),
 	Actives = table.freeze(Actives),
 	NeedsTarget = needsTarget,
+	ArcaneCharges = table.freeze(ARCANE_CHARGES),
+	CostOf = costOf,
 	GlobalCooldown = GLOBAL_COOLDOWN,
 	CastMove = CAST_MOVE,
 	UltimateFill = ULTIMATE_FILL,

@@ -362,7 +362,49 @@ Las de las otras clases (las 3 primeras, iguales para sus 3 especializaciones):
 |Sacerdote|Castigo: luz que cae sobre el objetivo|Curación: cura 30% a uno mismo y aliados cercanos|Nova sagrada: daña alrededor y cura un poco al grupo|
 |Brujo|Corrupción: daño en el tiempo|Drenar vida: daño en el tiempo que cura al que lo lanza|Explosión de sombra: área en el objetivo|
 
-Las otras 2 ramas del Mage usan las mismas 3 habilidades de clase y cambian el resto. Escarcha usa Lanza de hielo, Nova helada y Ventisca, con pasivas que hacen más daño a enemigos ralentizados o congelados. Arcano usa Explosión arcana, Misiles arcanos y Poder arcano, con pasivas de cargas arcanas: cada Explosión suma una carga que sube el daño y el costo de maná, y los Misiles las gastan.
+Las otras 2 ramas del Mage usan las mismas 3 habilidades de clase y cambian el resto.
+
+**Mage de Escarcha:** daño constante que ralentiza y congela, con pasivas que pegan más a enemigos con frío.
+
+|   |   |   |   |   |   |
+|---|---|---|---|---|---|
+|Nivel|Habilidad|Tipo|Qué hace|Maná|Espera|
+|10|Lanza de hielo|Activa|Fragmento rápido que ralentiza 30% durante 3 s.|12|2 s|
+|15|Fragmentar|Pasiva|La Lanza de hielo tiene +50% de crítico contra congelados.|—|—|
+|20|Nova helada|Activa|Daña alrededor y congela 3 s.|25|18 s|
+|25|Frío cortante|Pasiva|Los enemigos ralentizados o congelados reciben 10% más de tu daño.|—|—|
+|30|Ventisca|Activa|Canalizado de 3 s: 6 pulsos de hielo en un área que dañan y ralentizan 50%.|35|12 s|
+|35|Armadura de escarcha|Pasiva|Quien te golpea cuerpo a cuerpo queda 30% más lento durante 3 s.|—|—|
+|40|Congelación|Pasiva|Cada Lanza de hielo a un enemigo ralentizado tiene 20% de congelarlo 1,5 s.|—|—|
+|50|Era glacial|Definitiva|Daña y congela 3 s a todos alrededor.|Barra llena|—|
+
+**Mage Arcano:** daño muy alto que crece mientras más maná gastas. Cada Explosión arcana suma una carga arcana (hasta 4): +25% de daño y +50% de costo por carga; las cargas se pierden a los 10 s sin sumar otra y los Misiles las gastan pegando más por cada una. Se ven como 4 rombos encima de la barra de carga.
+
+|   |   |   |   |   |   |
+|---|---|---|---|---|---|
+|Nivel|Habilidad|Tipo|Qué hace|Maná|Espera|
+|10|Explosión arcana|Activa|Carga 0,75 s; suma una carga arcana.|10 (+50% por carga)|—|
+|15|Claridad|Pasiva|Cada Explosión tiene 20% de dejar gratis los próximos Misiles.|—|—|
+|20|Misiles arcanos|Activa|Canalizado de 1,5 s: 5 misiles al objetivo que gastan las cargas.|15|4 s|
+|25|Oleada arcana|Pasiva|Cada carga arcana da +5% de crítico a todos tus hechizos.|—|—|
+|30|Poder arcano|Activa|30% más de daño durante 10 s.|20|45 s|
+|35|Desplazamiento|Pasiva|El Parpadeo deja un escudo del 10% de la vida durante 4 s.|—|—|
+|40|Maestría arcana|Pasiva|Cada carga que gastan los Misiles devuelve 2,5% del maná.|—|—|
+|50|Singularidad|Definitiva|Grieta que durante 2 s atrae a los enemigos a su centro y los daña.|Barra llena|—|
+
+**Efecto del rango 5:**
+
+|   |   |
+|---|---|
+|Habilidad|Rango 5|
+|Lanza de hielo|Estalla y golpea también a los enemigos cercanos|
+|Nova helada|Congela 4 s en vez de 3|
+|Ventisca|Área más grande|
+|Explosión arcana|Carga en 0,5 s en vez de 0,75|
+|Misiles arcanos|6 misiles en vez de 5|
+|Poder arcano|Dura 14 s en vez de 10|
+
+**Control sobre enemigos:** ralentizado se mueve más lento; congelado no se mueve ni empieza ataques (el que ya estaba cargando sale igual). Los jefes se congelan un tercio del tiempo y después quedan 10 s inmunes al congelamiento, para que no se los pueda tener quietos encadenando congelamientos; la Singularidad no los mueve.
 
 ### Controles
 

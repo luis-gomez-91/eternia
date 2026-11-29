@@ -171,6 +171,14 @@ local PENDING_UPLOAD: { [string]: { Use: string, Pitch: number } } = {
 	FlameWall = { Use = "FireballExplosion", Pitch = 0.8 },
 	Phoenix = { Use = "FireballCast", Pitch = 0.7 },
 	PhoenixRebirth = { Use = "FireballExplosion", Pitch = 1.2 },
+	IceLance = { Use = "MagicBolt", Pitch = 1.35 },
+	FrostNova = { Use = "Blink", Pitch = 0.7 },
+	Blizzard = { Use = "ArrowRain", Pitch = 1.3 },
+	IceAge = { Use = "FireballExplosion", Pitch = 1.4 },
+	ArcaneBlast = { Use = "ArcaneOrb", Pitch = 1.25 },
+	ArcaneMissile = { Use = "MagicBolt", Pitch = 0.85 },
+	ArcanePower = { Use = "Blink", Pitch = 0.6 },
+	Singularity = { Use = "ArcaneOrb", Pitch = 0.5 },
 }
 
 local function sound(
@@ -212,6 +220,8 @@ local HOLY = Color3.fromRGB(255, 225, 130)
 local WOOD_LIGHT = Color3.fromRGB(200, 160, 100)
 local HEAL = Color3.fromRGB(120, 255, 170) -- verde menta: solo curación (docs/GUIA-VISUAL.md)
 local FIRE = Color3.fromRGB(255, 120, 35)
+local ICE = Color3.fromRGB(160, 225, 255) -- hielo: celeste claro, distinto del cobalto arcano
+local FROST = Color3.fromRGB(90, 175, 245)
 local FEL = Color3.fromRGB(175, 255, 50) -- verde ácido, distinto de la curación
 local VENOM = Color3.fromRGB(200, 240, 40)
 local BRUTE = Color3.fromRGB(255, 130, 90)
@@ -496,6 +506,127 @@ local Cues: { [string]: Cue } = {
 			{ Kind = "Ring", Color = FIRE, Duration = 0.6, Size = 22, Height = -2.8 },
 		},
 		Sound = sound("PhoenixRebirth", 0.85),
+	},
+
+	-- Mage de Escarcha: hielo celeste.
+	IceLance = {
+		Pose = "CastRight",
+		Projectile = {
+			Shape = "Arrow",
+			Color = ICE,
+			Size = 1.2,
+			Speed = Actives.IceLance.Speed :: number,
+			Delay = Actives.IceLance.Delay,
+			Impact = { Effects = { { Kind = "Burst", Color = ICE, Duration = 0.25, Size = 4 } } },
+		},
+		Sound = sound("IceLance", 0.55, 0.06),
+	},
+	FrostNova = {
+		Pose = "CastRaise",
+		Effects = {
+			{
+				Kind = "Ring",
+				Color = ICE,
+				Duration = 0.5,
+				Size = (Actives.FrostNova.Radius :: number) * 2,
+				Height = -2.8,
+			},
+			{ Kind = "Burst", Color = FROST, Duration = 0.4, Size = (Actives.FrostNova.Radius :: number) * 2 },
+		},
+		Sound = sound("FrostNova", 0.7),
+	},
+	Blizzard = {
+		Pose = "CastOverhead",
+		Effects = {
+			{
+				Kind = "Field",
+				Color = ICE,
+				Duration = Actives.Blizzard.Channel :: number,
+				Size = (Actives.Blizzard.Radius :: number) * 2,
+				AtTarget = true,
+				Ground = true,
+			},
+			{
+				Kind = "Rain",
+				Color = ICE,
+				Delay = Actives.Blizzard.Delay,
+				Duration = Actives.Blizzard.Channel :: number,
+				Size = (Actives.Blizzard.Radius :: number) * 2,
+				AtTarget = true,
+				Ground = true,
+			},
+		},
+		Sound = sound("Blizzard", 0.7),
+	},
+	-- Brillo mientras canaliza la Ventisca.
+	BlizzardChannel = {
+		Effects = { { Kind = "Aura", Color = ICE, Duration = Actives.Blizzard.Channel :: number } },
+	},
+	IceAge = {
+		Pose = "CastRaise",
+		Effects = {
+			{ Kind = "Column", Color = ICE, Duration = 0.5, Size = 24 },
+			{
+				Kind = "Ring",
+				Color = ICE,
+				Delay = 0.3,
+				Duration = 0.7,
+				Size = (Actives.IceAge.Radius :: number) * 2,
+				Height = -2.8,
+			},
+			{ Kind = "Burst", Color = FROST, Delay = 0.3, Duration = 0.6, Size = 30 },
+		},
+		Sound = sound("IceAge", 0.85),
+	},
+
+	-- Mage Arcano: cobalto.
+	ArcaneBlast = {
+		Pose = "CastPush",
+		Projectile = {
+			Shape = "Orb",
+			Color = COBALT,
+			Size = 1.6,
+			Speed = Actives.ArcaneBlast.Speed :: number,
+			Delay = Actives.ArcaneBlast.Delay,
+			Impact = { Effects = { { Kind = "Burst", Color = COBALT, Duration = 0.3, Size = 6 } } },
+		},
+		Sound = sound("ArcaneBlast", 0.6, 0.05),
+	},
+	ArcaneBlastCharge = {
+		Effects = { { Kind = "Aura", Color = COBALT, Duration = (Actives.ArcaneBlast.CastTime :: number) + 0.2 } },
+	},
+	-- Al empezar los Misiles solo la pose: cada misil es su propia señal.
+	ArcaneMissiles = { Pose = "CastRight" },
+	ArcaneMissilesChannel = {
+		Effects = { { Kind = "Aura", Color = COBALT, Duration = Actives.ArcaneMissiles.Channel :: number } },
+	},
+	ArcaneMissile = {
+		Projectile = { Shape = "Orb", Color = COBALT, Size = 0.8, Speed = Actives.ArcaneMissiles.Speed :: number },
+		Sound = sound("ArcaneMissile", 0.35, 0.1),
+	},
+	ArcanePower = {
+		Pose = "CastRaise",
+		Effects = {
+			{ Kind = "Burst", Color = COBALT, Duration = 0.4, Size = 10 },
+			{ Kind = "Aura", Color = COBALT, Duration = Actives.ArcanePower.Duration },
+		},
+		Sound = sound("ArcanePower", 0.7),
+	},
+	Singularity = {
+		Pose = "CastOverhead",
+		Effects = {
+			{
+				Kind = "Field",
+				Color = COBALT,
+				Duration = (Actives.Singularity.Delay :: number)
+					+ (Actives.Singularity.Ticks :: number) * (Actives.Singularity.Interval :: number),
+				Size = (Actives.Singularity.Radius :: number) * 2,
+				AtTarget = true,
+				Ground = true,
+			},
+			{ Kind = "Burst", Color = COBALT, Delay = 0.3, Duration = 1.8, Size = 8, AtTarget = true },
+		},
+		Sound = sound("Singularity", 0.8),
 	},
 
 	-- Carga de la Bola de fuego: brillo de fuego que dura toda la carga.
@@ -922,6 +1053,14 @@ local Cues: { [string]: Cue } = {
 		Sound = sound("ImpactMagic", 0.45, 0.06, { Pitch = 0.9 }),
 	},
 	ImpactFire = { Effects = { { Kind = "Spark", Color = FIRE, Size = 1 } } },
+	ImpactFrost = {
+		Effects = { { Kind = "Spark", Color = ICE, Size = 1 } },
+		Sound = sound("ImpactMagic", 0.3, 0.1, { Pitch = 1.3 }),
+	},
+	ImpactFrostCrit = {
+		Effects = { { Kind = "Spark", Color = ICE, Size = 1.9 } },
+		Sound = sound("ImpactMagic", 0.45, 0.06, { Pitch = 1.2 }),
+	},
 	ImpactFireCrit = { Effects = { { Kind = "Spark", Color = FIRE, Size = 1.9 } } },
 	ImpactShadow = {
 		Effects = { { Kind = "Spark", Color = SHADOW, Size = 0.9 } },
@@ -954,6 +1093,7 @@ local Impacts: { [string]: ImpactSet } = {
 	Arrow = { Hit = "ImpactArrow", Crit = "ImpactArrowCrit", Surface = true },
 	Arcane = { Hit = "ImpactArcane", Crit = "ImpactArcaneCrit" },
 	Fire = { Hit = "ImpactFire", Crit = "ImpactFireCrit" },
+	Frost = { Hit = "ImpactFrost", Crit = "ImpactFrostCrit" },
 	Shadow = { Hit = "ImpactShadow", Crit = "ImpactShadowCrit" },
 	Venom = { Hit = "ImpactVenom", Crit = "ImpactVenom" },
 	Heavy = { Hit = "ImpactHeavy", Crit = "ImpactHeavy", Surface = true },

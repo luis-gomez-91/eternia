@@ -52,8 +52,16 @@ local LIST: { SpecDef } = {
 		Passives = { "Ignition", "RisingHeat", "EmberSkin", "Pyromaniac" },
 		Ultimate = "Phoenix",
 	}),
-	spec("Mage", "Frost", 2, "Damage"),
-	spec("Mage", "Arcane", 3, "Damage"),
+	spec("Mage", "Frost", 2, "Damage", {
+		Actives = { "IceLance", "FrostNova", "Blizzard" },
+		Passives = { "Shatter", "BitingCold", "FrostArmor", "Frostbite" },
+		Ultimate = "IceAge",
+	}),
+	spec("Mage", "Arcane", 3, "Damage", {
+		Actives = { "ArcaneBlast", "ArcaneMissiles", "ArcanePower" },
+		Passives = { "Clearcasting", "ArcaneSurge", "Displacement", "ArcaneMastery" },
+		Ultimate = "Singularity",
+	}),
 	spec("Priest", "Light", 1, "Healer"),
 	spec("Priest", "Discipline", 2, "Healer"),
 	spec("Priest", "Shadow", 3, "Damage"),

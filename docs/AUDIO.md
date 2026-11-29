@@ -81,6 +81,14 @@ Texto base que se antepone: `Stylized fantasy action game sound effect, punchy a
 | FlameWall | Muro de llamas (por ahora suena FireballExplosion más grave) | ElevenLabs | A wall of fire erupting from the ground, a fast whooshing roar of flames spreading sideways and settling into a steady crackle. | — | Por generar |
 | Phoenix | Fénix, definitiva de Fuego (por ahora suena FireballCast más grave) | ElevenLabs | A mage transforming into a phoenix, a rising fiery roar with a majestic bird-like cry and crackling wings of flame. | — | Por generar |
 | PhoenixRebirth | Fénix revive al Mage (por ahora suena FireballExplosion más agudo) | ElevenLabs | A phoenix rebirth from flames, a sudden bright fiery burst followed by a soaring shimmering whoosh. | — | Por generar |
+| IceLance | Lanza de hielo (por ahora suena MagicBolt más agudo) | ElevenLabs | A fast ice shard spell, a sharp crystalline whoosh with a cold glassy ring. | — | Por generar |
+| FrostNova | Nova helada (por ahora suena Blink más grave) | ElevenLabs | A burst of frost exploding outward, ice crackling and freezing quickly in a ring. | — | Por generar |
+| Blizzard | Ventisca (por ahora suena ArrowRain más agudo) | ElevenLabs | A short magical blizzard, howling icy wind with tinkling ice shards falling for three seconds. | — | Por generar |
+| IceAge | Era glacial, definitiva de Escarcha (por ahora suena FireballExplosion más agudo) | ElevenLabs | A massive freezing spell, deep rumbling ice forming and cracking, a huge glacier slamming into place. | — | Por generar |
+| ArcaneBlast | Explosión arcana (por ahora suena ArcaneOrb más agudo) | ElevenLabs | A charged arcane blast released, a bright humming magical burst with a sparkling tail. | — | Por generar |
+| ArcaneMissile | Cada misil de Misiles arcanos (por ahora suena MagicBolt más grave) | ElevenLabs | A small arcane missile, a quick glowing magical zip, light and short. | — | Por generar |
+| ArcanePower | Poder arcano (por ahora suena Blink más grave) | ElevenLabs | Arcane power surging into a mage, a rising resonant magical hum with shimmering sparkles. | — | Por generar |
+| Singularity | Singularidad, definitiva de Arcano (por ahora suena ArcaneOrb más grave) | ElevenLabs | A magical singularity opening, a deep swirling vortex hum pulling inward with crackling energy. | — | Por generar |
 | MageHurt | Recibe un golpe (quejido) | ElevenLabs | A short wordless gasp of pain from a robed spellcaster, gender-neutral voice, with a faint magical crackle. | 137818635619582 | En juego |
 | MageDeath | Muere | ElevenLabs | A robed mage falling defeated: a short wordless fading gasp, gender-neutral voice, magical energy dissipating with a soft fading shimmer, cloth collapsing to the ground. Not gory. | 89188076977533 | En juego |
 

@@ -26,6 +26,7 @@ local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local ThreatData = require(ReplicatedStorage.Shared.Data.Threat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Bodies = require(script.Parent.Parent.Mobs.Bodies)
+local Status = require(script.Parent.Parent.Combat.Status)
 local Threat = require(script.Parent.Parent.Mobs.Threat)
 local ArenaService = require(script.Parent.ArenaService)
 local DamageService = require(script.Parent.DamageService)
@@ -126,7 +127,9 @@ end
 
 local function setSpeed(mob: Mob, base: number)
 	local phase = currentPhase(mob)
-	mob.humanoid.WalkSpeed = base * (if phase and phase.SpeedMultiplier then phase.SpeedMultiplier else 1)
+	-- Ralentizado o congelado (Combat/Status) se mueve más lento o nada.
+	local status = Status.SpeedFactor(mob.model)
+	mob.humanoid.WalkSpeed = base * (if phase and phase.SpeedMultiplier then phase.SpeedMultiplier else 1) * status
 end
 
 local function stop(mob: Mob)
@@ -274,6 +277,7 @@ local function startReturn(mob: Mob)
 	mob.returnStarted = os.clock()
 	mob.model:SetAttribute("Evading", true)
 	mob.model:SetAttribute("InCombat", false)
+	Status.Clear(mob.model)
 	mob.root.Anchored = false
 	mob.humanoid.AutoRotate = true
 	if mob.def.Phases then
@@ -558,6 +562,12 @@ end
 
 local function updateChase(mob: Mob, now: number)
 	if checkPhase(mob) then
+		return
+	end
+	-- Congelado: quieto y sin empezar ataques hasta que se descongele.
+	if Status.IsFrozen(mob.model) then
+		setSpeed(mob, 0)
+		stop(mob)
 		return
 	end
 	local target = mob.target
