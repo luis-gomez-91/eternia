@@ -29,6 +29,7 @@ local ACTIONS: { ActionDef } = {
 	{ Id = "Dodge", Default = Enum.KeyCode.Q },
 	{ Id = "SwitchTarget", Default = Enum.KeyCode.T },
 	{ Id = "Inventory", Default = Enum.KeyCode.I },
+	{ Id = "Skills", Default = Enum.KeyCode.K },
 	{ Id = "Options", Default = Enum.KeyCode.O },
 }
 
