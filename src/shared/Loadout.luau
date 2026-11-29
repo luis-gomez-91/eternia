@@ -1,0 +1,245 @@
+--!strict
+-- Qué habilidades tiene un jugador y en qué rango, según su clase, su
+-- especialización y su nivel. Cliente y servidor usan las mismas reglas: el
+-- cliente para dibujar la barra y el servidor para validar.
+--
+-- Espacios de la barra: 1 a 3, activas de clase; 4 a 6, de especialización;
+-- "Ultimate", la definitiva de la especialización desde el nivel 50 (antes,
+-- la provisoria de la clase). Ver PLAN.md, "Desbloqueo de habilidades" y "Puntos".
+--
+-- El servidor (SpecService) publica en el jugador los atributos Spec (Id de la
+-- especialización, sin valor antes de elegirla), Ranks (rangos subidos de la
+-- especialización actual, en JSON) y SpecPoints (puntos sin gastar).
+
+local HttpService = game:GetService("HttpService")
+
+local AbilityData = require(script.Parent.Data.Abilities)
+local Classes = require(script.Parent.Data.Classes)
+local Progression = require(script.Parent.Data.Progression)
+local SpecData = require(script.Parent.Data.Specs)
+local ThreatData = require(script.Parent.Data.Threat)
+
+export type Slot = number | "Ultimate"
+export type RankKind = "Active" | "Passive" | "Ultimate"
+export type Ranks = { [string]: number } -- rango por Id de habilidad; sin valor, el mínimo
+
+-- Una habilidad que se puede subir con puntos.
+export type Rankable = { Id: string, Kind: RankKind, Min: number, Max: number }
+
+local Loadout = {}
+
+Loadout.SlotCount = 6
+
+local function specOf(classId: string, specId: string?): SpecData.SpecDef?
+	local spec = if specId then SpecData.Specs[specId] else nil
+	return if spec and spec.Class == classId then spec else nil
+end
+
+-- Nivel en que se desbloquea el espacio (1 a 6).
+function Loadout.SlotLevel(slot: number): number?
+	if slot <= 3 then
+		return Progression.ActiveLevels[slot]
+	end
+	return Progression.SpecActiveLevels[slot - 3]
+end
+
+-- Habilidad del espacio para esta clase, especialización y nivel, o nil si el
+-- espacio está vacío (bloqueado, sin especialización o sin habilidad hecha).
+function Loadout.AbilityAt(classId: string, specId: string?, level: number, slot: Slot): string?
+	local class = Classes[classId]
+	if not class then
+		return nil
+	end
+	local spec = specOf(classId, specId)
+	if slot == "Ultimate" then
+		if spec and spec.Ultimate and AbilityData.Actives[spec.Ultimate] and level >= Progression.UltimateLevel then
+			return spec.Ultimate
+		end
+		return class.Ultimate
+	end
+	local needed = Loadout.SlotLevel(slot)
+	if not needed or level < needed then
+		return nil
+	end
+	local abilityId = if slot <= 3 then class.Actives[slot] elseif spec then spec.Actives[slot - 3] else nil
+	return if abilityId and AbilityData.Actives[abilityId] then abilityId else nil
+end
+
+-- Espacio en que está la habilidad (nil si el jugador no la tiene).
+function Loadout.SlotOf(classId: string, specId: string?, level: number, abilityId: string): Slot?
+	for slot = 1, Loadout.SlotCount do
+		if Loadout.AbilityAt(classId, specId, level, slot) == abilityId then
+			return slot
+		end
+	end
+	if Loadout.AbilityAt(classId, specId, level, "Ultimate") == abilityId then
+		return "Ultimate"
+	end
+	return nil
+end
+
+-- Habilidades desbloqueadas que se suben con puntos (vacío sin especialización):
+-- las activas de la barra, las pasivas y la definitiva propia.
+function Loadout.Rankables(classId: string, specId: string?, level: number): { Rankable }
+	local spec = specOf(classId, specId)
+	local list: { Rankable } = {}
+	if not spec then
+		return list
+	end
+	local function add(id: string, kind: RankKind)
+		local ranks = SpecData.Ranks[kind]
+		table.insert(list, { Id = id, Kind = kind, Min = ranks.Min, Max = ranks.Max })
+	end
+	for slot = 1, Loadout.SlotCount do
+		local abilityId = Loadout.AbilityAt(classId, specId, level, slot)
+		if abilityId then
+			add(abilityId, "Active")
+		end
+	end
+	for index, passiveId in spec.Passives do
+		if level >= Progression.PassiveLevels[index] then
+			add(passiveId, "Passive")
+		end
+	end
+	local ultimate = Loadout.AbilityAt(classId, specId, level, "Ultimate")
+	if ultimate and ultimate == spec.Ultimate then
+		add(ultimate, "Ultimate")
+	end
+	return list
+end
+
+local function find(list: { Rankable }, abilityId: string): Rankable?
+	for _, entry in list do
+		if entry.Id == abilityId then
+			return entry
+		end
+	end
+	return nil
+end
+
+-- Rango actual de una habilidad (0 si no la tiene; 1 para las activas sin especialización).
+function Loadout.Rank(classId: string, specId: string?, level: number, ranks: Ranks, abilityId: string): number
+	local entry = find(Loadout.Rankables(classId, specId, level), abilityId)
+	if not entry then
+		return if Loadout.SlotOf(classId, specId, level, abilityId) then 1 else 0
+	end
+	return math.clamp(ranks[abilityId] or entry.Min, entry.Min, entry.Max)
+end
+
+-- Puntos gastados en estos rangos.
+function Loadout.Spent(classId: string, specId: string?, level: number, ranks: Ranks): number
+	local spent = 0
+	for _, entry in Loadout.Rankables(classId, specId, level) do
+		spent += math.clamp(ranks[entry.Id] or entry.Min, entry.Min, entry.Max) - entry.Min
+	end
+	return spent
+end
+
+-- Puntos sin gastar.
+function Loadout.FreePoints(classId: string, specId: string?, level: number, ranks: Ranks): number
+	return Progression.SpecPoints(level) - Loadout.Spent(classId, specId, level, ranks)
+end
+
+-- Si se puede subir un rango a la habilidad: la tiene, no está en el máximo y queda un punto.
+function Loadout.CanRaise(classId: string, specId: string?, level: number, ranks: Ranks, abilityId: string): boolean
+	local entry = find(Loadout.Rankables(classId, specId, level), abilityId)
+	if not entry then
+		return false
+	end
+	local rank = math.clamp(ranks[abilityId] or entry.Min, entry.Min, entry.Max)
+	return rank < entry.Max and Loadout.FreePoints(classId, specId, level, ranks) > 0
+end
+
+-- Rangos guardados limpios: solo habilidades que existen, dentro de su mínimo y
+-- máximo. Si gastan más puntos de los que hay (cambió el diseño), se reinician.
+function Loadout.Sanitize(classId: string, specId: string?, level: number, ranks: unknown): Ranks
+	local clean: Ranks = {}
+	if typeof(ranks) ~= "table" then
+		return clean
+	end
+	for _, entry in Loadout.Rankables(classId, specId, level) do
+		local rank = (ranks :: any)[entry.Id]
+		if typeof(rank) == "number" and rank > entry.Min then
+			clean[entry.Id] = math.min(math.floor(rank), entry.Max)
+		end
+	end
+	if Loadout.FreePoints(classId, specId, level, clean) < 0 then
+		return {}
+	end
+	return clean
+end
+
+-- Multiplicador de daño o curación por el rango de una activa.
+function Loadout.RankMultiplier(rank: number): number
+	return 1 + SpecData.RankBonus * math.max(0, rank - 1)
+end
+
+-- Lectura de los atributos del jugador (publicados por el servidor).
+
+local decoded: { [string]: Ranks } = {}
+local decodedCount = 0
+-- Rangos distintos que se recuerdan decodificados antes de vaciar la memoria.
+local DECODED_LIMIT = 256
+
+-- Clase, especialización y nivel del jugador.
+function Loadout.Of(player: Player): (string?, string?, number)
+	local classId = player:GetAttribute("Class")
+	local specId = player:GetAttribute("Spec")
+	return if typeof(classId) == "string" then classId else nil,
+		if typeof(specId) == "string" then specId else nil,
+		Progression.LevelOf(player)
+end
+
+-- Rangos subidos de la especialización actual del jugador.
+function Loadout.RanksOf(player: Player): Ranks
+	local json = player:GetAttribute("Ranks")
+	if typeof(json) ~= "string" then
+		return {}
+	end
+	local cached = decoded[json]
+	if not cached then
+		local ok, value = pcall(HttpService.JSONDecode, HttpService, json)
+		cached = if ok and typeof(value) == "table" then value else {}
+		if decodedCount >= DECODED_LIMIT then
+			table.clear(decoded)
+			decodedCount = 0
+		end
+		decoded[json] = cached
+		decodedCount += 1
+	end
+	return cached
+end
+
+-- Habilidad del espacio del jugador.
+function Loadout.PlayerAbilityAt(player: Player, slot: Slot): string?
+	local classId, specId, level = Loadout.Of(player)
+	return if classId then Loadout.AbilityAt(classId, specId, level, slot) else nil
+end
+
+-- Espacio del jugador en que está la habilidad.
+function Loadout.PlayerSlotOf(player: Player, abilityId: string): Slot?
+	local classId, specId, level = Loadout.Of(player)
+	return if classId then Loadout.SlotOf(classId, specId, level, abilityId) else nil
+end
+
+-- Rango de una habilidad del jugador.
+function Loadout.PlayerRank(player: Player, abilityId: string): number
+	local classId, specId, level = Loadout.Of(player)
+	return if classId then Loadout.Rank(classId, specId, level, Loadout.RanksOf(player), abilityId) else 0
+end
+
+-- Multiplicador de amenaza (PLAN.md, "Amenaza"): el de los tanks si su
+-- especialización es de tank; antes de elegirla, el de su clase.
+function Loadout.ThreatMultiplier(player: Player): number
+	local classId, specId = Loadout.Of(player)
+	if not classId then
+		return 1
+	end
+	local spec = specOf(classId, specId)
+	if spec then
+		return if spec.Role == "Tank" then ThreatData.TankMultiplier else 1
+	end
+	return ThreatData.ClassMultiplier[classId] or 1
+end
+
+return Loadout

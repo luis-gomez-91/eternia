@@ -15,6 +15,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
+local ServerStorage = game:GetService("ServerStorage")
 
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
@@ -34,6 +35,8 @@ export type PlayerData = {
 	Inventory: { Items.Item }, -- mochila (hasta Items.InventorySize)
 	Equipped: { [string]: Items.Item }, -- por ranura (Items.Slot)
 	Settings: Settings.PlayerSettings, -- menú de opciones (Data/Settings)
+	Specs: { [string]: string }, -- especialización elegida en cada clase (Data/Specs)
+	Ranks: { [string]: { [string]: number } }, -- rangos subidos por especialización (Loadout)
 }
 
 local TEMPLATE: PlayerData = {
@@ -44,6 +47,8 @@ local TEMPLATE: PlayerData = {
 	Inventory = {},
 	Equipped = {},
 	Settings = Settings.Default(),
+	Specs = {},
+	Ranks = {},
 }
 
 -- Pasos para llevar datos viejos a la versión actual: MIGRATIONS[n] pasa de n a n + 1.
@@ -157,7 +162,34 @@ function DataService:Init()
 	store = ProfileStore.New(STORE_NAME, TEMPLATE)
 end
 
+-- Solo en Studio: herramienta de desarrollo para probar cualquier nivel.
+-- ServerStorage.DevData:Invoke("SetLevel", player, nivel) (como el registro del
+-- inventario, va por una BindableFunction: un `require` desde la barra de
+-- comandos tendría otra copia del módulo sin los perfiles cargados). Con
+-- acceso a las API se guarda en el perfil real.
+local function createDevTools()
+	local bindable = Instance.new("BindableFunction")
+	bindable.Name = "DevData"
+	bindable.OnInvoke = function(action: string, player: Player, value: number?): any
+		local data = DataService.Get(player)
+		if not data then
+			return nil
+		end
+		if action == "SetLevel" and typeof(value) == "number" then
+			data.Level = math.clamp(math.floor(value), 1, Progression.MaxLevel)
+			data.XP = 0
+			publish(player, data)
+			return data.Level
+		end
+		return nil
+	end
+	bindable.Parent = ServerStorage
+end
+
 function DataService:Start()
+	if RunService:IsStudio() then
+		createDevTools()
+	end
 	Players.PlayerAdded:Connect(onPlayerAdded)
 	for _, player in Players:GetPlayers() do
 		task.spawn(onPlayerAdded, player)

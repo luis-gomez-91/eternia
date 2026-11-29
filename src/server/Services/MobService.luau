@@ -20,6 +20,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Loadout = require(ReplicatedStorage.Shared.Loadout)
 local MobData = require(ReplicatedStorage.Shared.Data.Mobs)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local ThreatData = require(ReplicatedStorage.Shared.Data.Threat)
@@ -226,8 +227,7 @@ end
 
 -- Multiplicador de amenaza del jugador (tanks: Data/Threat).
 local function threatMultiplier(player: Player): number
-	local classId = player:GetAttribute("Class")
-	return if typeof(classId) == "string" then ThreatData.ClassMultiplier[classId] or 1 else 1
+	return Loadout.ThreatMultiplier(player)
 end
 
 local function aggro(mob: Mob, player: Player)

@@ -25,6 +25,8 @@ Al terminar un cambio (la skill `cerrar-cambio` lleva la revisión completa, doc
 - Ningún texto visible va en el código: se agrega su clave a `src/localization/Eternia.csv` (inglés en Source, español en `es`) y se pide con `Locale.T("Clave", { arg = valor })` (`src/shared/Locale.luau`). Los nombres de habilidades, clases, mobs e ítems salen de claves por Id (`Ability.<Id>`, `Mob.<Id>`...).
 - Animación, efectos, sonidos e íconos se definen por datos: cambiar un asset es cambiar un ID, no código.
 - Paquetes con Wally (`wally.toml`; `wally install` crea `Packages/` y `ServerPackages/`, fuera de Git). ProfileStore guarda los datos del jugador en `DataService`.
+- Herramientas de desarrollo (solo en Studio, por `BindableFunction` en `ServerStorage`, porque un `require` desde la barra de comandos crea otra copia del módulo): `DevData:Invoke("SetLevel", player, nivel)` cambia el nivel (con acceso a las API se guarda en el perfil real: devolverlo al terminar) y `LoadTest` arranca los bots de carga.
+- Las pruebas unitarias son los `*.spec.luau` (devuelven una función que recibe `t` con `t.test` y `t.expect`) y se corren desde Studio con `execute_luau`.
 - Antes de commitear: `stylua --check src` y `selene src`.
 
 ## Assets

@@ -24,6 +24,9 @@ local EVENTS: { [string]: Limit | false } = {
 	StartCast = { rate = 5, burst = 6 }, -- cliente -> servidor: empieza a cargar un hechizo
 	CancelCast = { rate = 5, burst = 6 }, -- cliente -> servidor: canceló la carga
 	SelectClass = { rate = 2, burst = 3 }, -- cliente -> servidor: cambia de clase (selector provisorio)
+	SelectSpec = { rate = 2, burst = 3 }, -- cliente -> servidor: elige o cambia de especialización
+	RaiseRank = { rate = 5, burst = 8 }, -- cliente -> servidor: gasta un punto en una habilidad
+	ResetRanks = { rate = 1, burst = 2 }, -- cliente -> servidor: devuelve todos los puntos
 	EquipItem = { rate = 5, burst = 8 }, -- cliente -> servidor: equipa un ítem del inventario
 	UnequipItem = { rate = 5, burst = 8 }, -- cliente -> servidor: devuelve al inventario lo de una ranura
 	RequestInventory = { rate = 1, burst = 3 }, -- cliente -> servidor: pide el inventario (al arrancar)
