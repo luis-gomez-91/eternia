@@ -37,8 +37,12 @@ end
 
 -- Anota un cambio de un ítem del jugador.
 function InventoryLogService.Record(player: Player, kind: Log.Kind, item: Items.Item, source: string?)
+	InventoryLogService.RecordUser(player.UserId, kind, item, source)
+end
+
+-- Igual, por UserId (los bots de la prueba de carga usan Ids negativos).
+function InventoryLogService.RecordUser(userId: number, kind: Log.Kind, item: Items.Item, source: string?)
 	local entry = Log.Entry(kind, item, source)
-	local userId = player.UserId
 	pending[userId] = Log.Append(pending[userId] or {}, { entry })
 	session[userId] = Log.Append(session[userId] or {}, { entry })
 end
@@ -85,6 +89,12 @@ function InventoryLogService.Read(userId: number): { Log.Entry }
 	return Log.Append(saved or {}, pending[userId] or {})
 end
 
+-- Guarda lo pendiente de alguien que se fue y suelta su registro de la sesión.
+function InventoryLogService.Release(userId: number)
+	flush(userId)
+	session[userId] = nil
+end
+
 function InventoryLogService:Init()
 	local ok, result = pcall(DataStoreService.GetDataStore, DataStoreService, STORE_NAME)
 	if ok then
@@ -97,9 +107,7 @@ end
 
 function InventoryLogService:Start()
 	Players.PlayerRemoving:Connect(function(player)
-		local userId = player.UserId
-		flush(userId)
-		session[userId] = nil
+		InventoryLogService.Release(player.UserId)
 	end)
 	game:BindToClose(function()
 		for userId in pending do
