@@ -9,6 +9,9 @@ export type PassiveDef = {
 	Id: string, -- su nombre sale de la tabla de textos: clave Ability.<Id>
 	Icon: string?,
 	PerRank: { [string]: number },
+	-- Número de su descripción (Ability.<Id>.Desc) en la pantalla de habilidades:
+	-- el valor de `Key` en el rango actual por `Scale`, en el argumento `Arg`.
+	Shows: { Arg: string, Key: string, Scale: number },
 	MaxStacks: number?, -- acumulaciones como máximo (Calor creciente)
 	Ticks: number?, -- pulsos de la quemadura que deja (Piel de brasas)
 	Interval: number?,
@@ -20,6 +23,7 @@ local Passives: { [string]: PassiveDef } = {
 	Ignition = {
 		Id = "Ignition",
 		Icon = "rbxassetid://85595001685393",
+		Shows = { Arg = "seconds", Key = "BurnSeconds", Scale = 1 },
 		PerRank = { BurnSeconds = 0.8 },
 	},
 	-- Cada Bola de fuego que acierta da +5% de crítico (en rango 5), hasta 5
@@ -27,6 +31,7 @@ local Passives: { [string]: PassiveDef } = {
 	RisingHeat = {
 		Id = "RisingHeat",
 		Icon = "rbxassetid://120673090117127",
+		Shows = { Arg = "percent", Key = "CritPerStack", Scale = 100 },
 		PerRank = { CritPerStack = 0.01 },
 		MaxStacks = 5,
 	},
@@ -34,6 +39,7 @@ local Passives: { [string]: PassiveDef } = {
 	EmberSkin = {
 		Id = "EmberSkin",
 		Icon = "rbxassetid://117008409198233",
+		Shows = { Arg = "damage", Key = "BurnDamage", Scale = 1 },
 		PerRank = { BurnDamage = 2 },
 		Ticks = 3,
 		Interval = 1,
@@ -42,11 +48,13 @@ local Passives: { [string]: PassiveDef } = {
 	Pyromaniac = {
 		Id = "Pyromaniac",
 		Icon = "rbxassetid://74775682881076",
+		Shows = { Arg = "percent", Key = "BurningBonus", Scale = 100 },
 		PerRank = { BurningBonus = 0.02 },
 	},
 }
 
 for _, def in Passives do
+	table.freeze(def.Shows)
 	table.freeze(def.PerRank)
 	table.freeze(def)
 end

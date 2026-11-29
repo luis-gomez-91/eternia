@@ -116,6 +116,44 @@ function Loadout.Rankables(classId: string, specId: string?, level: number): { R
 	return list
 end
 
+-- Una habilidad del árbol de la pantalla de habilidades, desbloqueada o no.
+export type TreeEntry = Rankable & { Level: number }
+
+-- Todo el árbol de la clase y la especialización, en orden: las 6 activas, la
+-- definitiva propia y las 4 pasivas, con el nivel en que se desbloquea cada una.
+-- Sin especialización, solo las activas de clase. Las habilidades que todavía
+-- no existen en los datos no aparecen.
+function Loadout.Tree(classId: string, specId: string?): { TreeEntry }
+	local class = Classes[classId]
+	local list: { TreeEntry } = {}
+	if not class then
+		return list
+	end
+	local spec = specOf(classId, specId)
+	local function add(id: string, kind: RankKind, level: number)
+		local ranks = SpecData.Ranks[kind]
+		table.insert(list, { Id = id, Kind = kind, Min = ranks.Min, Max = ranks.Max, Level = level })
+	end
+	for slot = 1, Loadout.SlotCount do
+		local abilityId = if slot <= 3 then class.Actives[slot] elseif spec then spec.Actives[slot - 3] else nil
+		local level = Loadout.SlotLevel(slot)
+		if abilityId and level and AbilityData.Actives[abilityId] then
+			add(abilityId, "Active", level)
+		end
+	end
+	if spec then
+		if spec.Ultimate and AbilityData.Actives[spec.Ultimate] then
+			add(spec.Ultimate, "Ultimate", Progression.UltimateLevel)
+		end
+		for index, passiveId in spec.Passives do
+			if PassiveData.Passives[passiveId] then
+				add(passiveId, "Passive", Progression.PassiveLevels[index])
+			end
+		end
+	end
+	return list
+end
+
 local function find(list: { Rankable }, abilityId: string): Rankable?
 	for _, entry in list do
 		if entry.Id == abilityId then
