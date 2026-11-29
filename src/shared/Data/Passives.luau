@@ -57,18 +57,21 @@ local Passives: { [string]: PassiveDef } = {
 	-- Lanza de hielo contra enemigos congelados: +50% de crítico (en rango 5).
 	Shatter = {
 		Id = "Shatter",
+		Icon = "rbxassetid://76914509255163",
 		Shows = { Arg = "percent", Key = "CritVsFrozen", Scale = 100 },
 		PerRank = { CritVsFrozen = 0.1 },
 	},
 	-- Los enemigos ralentizados o congelados reciben 10% más de tu daño (en rango 5).
 	BitingCold = {
 		Id = "BitingCold",
+		Icon = "rbxassetid://72663334829705",
 		Shows = { Arg = "percent", Key = "ChilledBonus", Scale = 100 },
 		PerRank = { ChilledBonus = 0.02 },
 	},
 	-- Quien te golpea cuerpo a cuerpo queda 30% más lento durante 3 s (en rango 5).
 	FrostArmor = {
 		Id = "FrostArmor",
+		Icon = "rbxassetid://114183318451492",
 		Shows = { Arg = "percent", Key = "Slow", Scale = 100 },
 		PerRank = { Slow = 0.06 },
 		Duration = 3,
@@ -76,6 +79,7 @@ local Passives: { [string]: PassiveDef } = {
 	-- Cada Lanza de hielo a un enemigo ralentizado tiene 20% de congelarlo 1,5 s (en rango 5).
 	Frostbite = {
 		Id = "Frostbite",
+		Icon = "rbxassetid://108329968860716",
 		Shows = { Arg = "percent", Key = "FreezeChance", Scale = 100 },
 		PerRank = { FreezeChance = 0.04 },
 		Duration = 1.5,
@@ -85,18 +89,21 @@ local Passives: { [string]: PassiveDef } = {
 	-- Cada Explosión arcana tiene 20% de dejar gratis los próximos Misiles arcanos (en rango 5).
 	Clearcasting = {
 		Id = "Clearcasting",
+		Icon = "rbxassetid://74871613535269",
 		Shows = { Arg = "percent", Key = "Chance", Scale = 100 },
 		PerRank = { Chance = 0.04 },
 	},
 	-- Cada carga arcana da +5% de crítico a todos tus hechizos (en rango 5).
 	ArcaneSurge = {
 		Id = "ArcaneSurge",
+		Icon = "rbxassetid://78640731358244",
 		Shows = { Arg = "percent", Key = "CritPerCharge", Scale = 100 },
 		PerRank = { CritPerCharge = 0.01 },
 	},
 	-- Parpadeo te deja un escudo del 10% de tu vida durante 4 s (en rango 5).
 	Displacement = {
 		Id = "Displacement",
+		Icon = "rbxassetid://91167088117841",
 		Shows = { Arg = "percent", Key = "Absorb", Scale = 100 },
 		PerRank = { Absorb = 0.02 },
 		Duration = 4,
@@ -104,6 +111,7 @@ local Passives: { [string]: PassiveDef } = {
 	-- Cada carga que gastan los Misiles arcanos devuelve 2,5% de tu maná (en rango 5).
 	ArcaneMastery = {
 		Id = "ArcaneMastery",
+		Icon = "rbxassetid://120128372494222",
 		Shows = { Arg = "percent", Key = "ManaPerCharge", Scale = 100 },
 		PerRank = { ManaPerCharge = 0.005 },
 	},

@@ -411,6 +411,7 @@ local Actives: { [string]: ActiveDef } = {
 	-- que ralentiza y congela.
 	IceLance = {
 		Id = "IceLance",
+		Icon = "rbxassetid://86534093186028",
 		Cue = "IceLance",
 		Kind = "Strike",
 		Impact = "Frost",
@@ -426,6 +427,7 @@ local Actives: { [string]: ActiveDef } = {
 	},
 	FrostNova = {
 		Id = "FrostNova",
+		Icon = "rbxassetid://73413074184743",
 		Cue = "FrostNova",
 		Kind = "Area",
 		Impact = "Frost",
@@ -439,6 +441,7 @@ local Actives: { [string]: ActiveDef } = {
 	},
 	Blizzard = {
 		Id = "Blizzard",
+		Icon = "rbxassetid://98041581044254",
 		Cue = "Blizzard",
 		CastCue = "BlizzardChannel",
 		Kind = "Area",
@@ -458,6 +461,7 @@ local Actives: { [string]: ActiveDef } = {
 	},
 	IceAge = {
 		Id = "IceAge",
+		Icon = "rbxassetid://78434346250774",
 		Cue = "IceAge",
 		Kind = "Area",
 		Impact = "Frost",
@@ -472,6 +476,7 @@ local Actives: { [string]: ActiveDef } = {
 	-- Mage Arcano: daño muy alto que crece mientras más maná gastas.
 	ArcaneBlast = {
 		Id = "ArcaneBlast",
+		Icon = "rbxassetid://81933877508995",
 		Cue = "ArcaneBlast",
 		Kind = "Strike",
 		Impact = "Arcane",
@@ -489,6 +494,7 @@ local Actives: { [string]: ActiveDef } = {
 	},
 	ArcaneMissiles = {
 		Id = "ArcaneMissiles",
+		Icon = "rbxassetid://100404636202435",
 		Cue = "ArcaneMissiles",
 		CastCue = "ArcaneMissilesChannel",
 		Kind = "Barrage",
@@ -507,6 +513,7 @@ local Actives: { [string]: ActiveDef } = {
 	},
 	ArcanePower = {
 		Id = "ArcanePower",
+		Icon = "rbxassetid://93429193948490",
 		Cue = "ArcanePower",
 		Kind = "SelfBuff",
 		Cost = 20,
@@ -517,6 +524,7 @@ local Actives: { [string]: ActiveDef } = {
 	},
 	Singularity = {
 		Id = "Singularity",
+		Icon = "rbxassetid://109745044990747",
 		Cue = "Singularity",
 		Kind = "Area",
 		Impact = "Arcane",

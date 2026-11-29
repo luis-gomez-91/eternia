@@ -153,5 +153,85 @@
     "file": "mage/Pyromaniac.png",
     "assetId": "74775682881076",
     "source": "candidates/Pyromaniac/gemini-3.1-flash-image_1.jpg"
+  },
+  "IceLance": {
+    "file": "mage/IceLance.png",
+    "assetId": "86534093186028",
+    "source": "candidates/IceLance/gemini-3.1-flash-image_1.jpg"
+  },
+  "FrostNova": {
+    "file": "mage/FrostNova.png",
+    "assetId": "73413074184743",
+    "source": "candidates/FrostNova/gemini-3.1-flash-image_1.jpg"
+  },
+  "Blizzard": {
+    "file": "mage/Blizzard.png",
+    "assetId": "98041581044254",
+    "source": "candidates/Blizzard/gemini-3.1-flash-image_1.jpg"
+  },
+  "IceAge": {
+    "file": "mage/IceAge.png",
+    "assetId": "78434346250774",
+    "source": "candidates/IceAge/gemini-3.1-flash-image_1.jpg"
+  },
+  "Shatter": {
+    "file": "mage/Shatter.png",
+    "assetId": "76914509255163",
+    "source": "candidates/Shatter/gemini-3.1-flash-image_1.jpg"
+  },
+  "BitingCold": {
+    "file": "mage/BitingCold.png",
+    "assetId": "72663334829705",
+    "source": "candidates/BitingCold/gemini-3.1-flash-image_1.jpg"
+  },
+  "FrostArmor": {
+    "file": "mage/FrostArmor.png",
+    "assetId": "114183318451492",
+    "source": "candidates/FrostArmor/gemini-3.1-flash-image_1.jpg"
+  },
+  "Frostbite": {
+    "file": "mage/Frostbite.png",
+    "assetId": "108329968860716",
+    "source": "candidates/Frostbite/gemini-3.1-flash-image_1.jpg"
+  },
+  "ArcaneBlast": {
+    "file": "mage/ArcaneBlast.png",
+    "assetId": "81933877508995",
+    "source": "candidates/ArcaneBlast/gemini-3.1-flash-image_1.jpg"
+  },
+  "ArcaneMissiles": {
+    "file": "mage/ArcaneMissiles.png",
+    "assetId": "100404636202435",
+    "source": "candidates/ArcaneMissiles/gemini-3.1-flash-image_1.jpg"
+  },
+  "ArcanePower": {
+    "file": "mage/ArcanePower.png",
+    "assetId": "93429193948490",
+    "source": "candidates/ArcanePower/gemini-3.1-flash-image_1.jpg"
+  },
+  "Singularity": {
+    "file": "mage/Singularity.png",
+    "assetId": "109745044990747",
+    "source": "candidates/Singularity/gemini-3.1-flash-image_1.jpg"
+  },
+  "Clearcasting": {
+    "file": "mage/Clearcasting.png",
+    "assetId": "74871613535269",
+    "source": "candidates/Clearcasting/gemini-3.1-flash-image_1.jpg"
+  },
+  "ArcaneSurge": {
+    "file": "mage/ArcaneSurge.png",
+    "assetId": "78640731358244",
+    "source": "candidates/ArcaneSurge/gemini-3.1-flash-image_1.jpg"
+  },
+  "Displacement": {
+    "file": "mage/Displacement.png",
+    "assetId": "91167088117841",
+    "source": "candidates/Displacement/gemini-3.1-flash-image_1.jpg"
+  },
+  "ArcaneMastery": {
+    "file": "mage/ArcaneMastery.png",
+    "assetId": "120128372494222",
+    "source": "candidates/ArcaneMastery/gemini-3.1-flash-image_1.jpg"
   }
 }
