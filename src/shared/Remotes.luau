@@ -24,8 +24,13 @@ local EVENTS: { [string]: Limit | false } = {
 	StartCast = { rate = 5, burst = 6 }, -- cliente -> servidor: empieza a cargar un hechizo
 	CancelCast = { rate = 5, burst = 6 }, -- cliente -> servidor: canceló la carga
 	SelectClass = { rate = 2, burst = 3 }, -- cliente -> servidor: cambia de clase (selector provisorio)
+	EquipItem = { rate = 5, burst = 8 }, -- cliente -> servidor: equipa un ítem del inventario
+	UnequipItem = { rate = 5, burst = 8 }, -- cliente -> servidor: devuelve al inventario lo de una ranura
+	RequestInventory = { rate = 1, burst = 3 }, -- cliente -> servidor: pide el inventario (al arrancar)
 	CombatFeedback = false, -- servidor -> clientes: daño aplicado, para números y efectos
 	CombatCue = false, -- servidor -> clientes: un jugador hizo un ataque (animación, efectos, sonido)
+	InventorySync = false, -- servidor -> cliente: inventario y equipo completos tras cada cambio
+	LootReceived = false, -- servidor -> cliente: ítem nuevo (o que no entró por inventario lleno)
 	MobCue = false, -- servidor -> clientes: un mob detecta, avisa un ataque, lo suelta, cambia de fase o muere
 }
 

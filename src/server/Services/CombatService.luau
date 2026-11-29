@@ -125,10 +125,22 @@ local function getAliveRoot(player: Player): BasePart?
 	return root
 end
 
--- Daño base con bonos activos y tirada de crítico.
+-- Multiplicador de daño y curación por la stat Daño (InventoryService: nivel y equipo).
+local function statPower(player: Player): number
+	local damage = player:GetAttribute("StatDamage")
+	return 1 + (if typeof(damage) == "number" then damage else 0) / 100
+end
+
+-- Probabilidad de crítico por la stat Crítico; sin stats, la base de Data/Abilities.
+local function critChance(player: Player): number
+	local crit = player:GetAttribute("StatCrit")
+	return if typeof(crit) == "number" then crit / 100 else AbilityData.BaseCritChance
+end
+
+-- Daño base con bonos activos, stats y tirada de crítico.
 local function hit(player: Player, state: PlayerState, target: Model, base: number, impact: string?): number
-	local multiplier = if os.clock() < state.buffUntil then 1 + state.buffBonus else 1
-	local crit = math.random() < AbilityData.BaseCritChance
+	local multiplier = statPower(player) * (if os.clock() < state.buffUntil then 1 + state.buffBonus else 1)
+	local crit = math.random() < critChance(player)
 	local amount = base * multiplier * (if crit then 2 else 1)
 	return DamageService.Apply(target, math.floor(amount + 0.5), crit, player, { Impact = impact })
 end
@@ -143,7 +155,8 @@ local function healAround(player: Player, root: BasePart, fraction: number, radi
 			continue
 		end
 		if other == player or (otherRoot.Position - root.Position).Magnitude <= radius then
-			DamageService.Heal(character, math.floor(humanoid.MaxHealth * fraction + 0.5), player)
+			local amount = humanoid.MaxHealth * fraction * statPower(player)
+			DamageService.Heal(character, math.floor(amount + 0.5), player)
 		end
 	end
 end
@@ -178,7 +191,8 @@ local function applyDot(player: Player, enemy: Model, def: ActiveDef)
 		if not Targeting.IsAlive(enemy) then
 			return
 		end
-		local dealt = DamageService.Apply(enemy, dot.Damage, false, player, { Impact = def.Impact, Tick = true })
+		local amount = math.floor(dot.Damage * statPower(player) + 0.5)
+		local dealt = DamageService.Apply(enemy, amount, false, player, { Impact = def.Impact, Tick = true })
 		local character = player.Character
 		if def.Drain and dealt > 0 and character then
 			DamageService.Heal(character, math.floor(dealt * def.Drain + 0.5), player)

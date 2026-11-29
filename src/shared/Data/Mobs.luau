@@ -12,6 +12,8 @@
 -- primero que cruza o con una pared. Charge: el mob embiste en línea recta y daña
 -- a todos los que atraviesa. Slam: círculo alrededor del mob. Barrage: círculos
 -- bajo cada jugador cercano y unos al azar. Summon: llama ayudantes (sin aviso).
+local Items = require(script.Parent.Items)
+
 export type AttackKind = "Swing" | "Bolt" | "Charge" | "Slam" | "Barrage" | "Summon"
 
 export type AttackDef = {
@@ -52,6 +54,9 @@ export type MobDef = {
 	-- XP al matarlo (Data/Progression.KillXp). Los mobs sueltos dan poco: la
 	-- mayor parte sale de mazmorras y encargos. Los ayudantes que llama un jefe no dan.
 	XP: number,
+	-- Botín personal (Data/Items.Roll): cada jugador que le pegó sortea aparte. El
+	-- nivel del ítem es el del mob, sin pasar el del jugador (para que pueda usarlo).
+	Loot: Items.LootTable?,
 	Body: string, -- forma provisoria (server/Mobs/Bodies)
 	MaxHealth: number,
 	HitRadius: number,
@@ -201,12 +206,20 @@ local Attacks: { [string]: AttackDef } = {
 	},
 }
 
+-- Mobs sueltos: poco botín, más guantes y botas (PLAN.md, "Piezas de equipo").
+local MOB_LOOT: Items.LootTable = {
+	Chance = 0.25,
+	Rarities = { Common = 85, Rare = 15 },
+	Slots = { Gloves = 3, Boots = 3, Helmet = 1, Chest = 1, Weapon = 1, Amulet = 0.5 },
+}
+
 local Mobs: { [string]: MobDef } = {
 	GoblinRaider = {
 		Id = "GoblinRaider",
 		Name = "Goblin Saqueador",
 		Level = 2,
 		XP = 20,
+		Loot = MOB_LOOT,
 		Body = "Goblin",
 		MaxHealth = 180,
 		HitRadius = 1.5,
@@ -226,6 +239,7 @@ local Mobs: { [string]: MobDef } = {
 		Name = "Araña Escupidora",
 		Level = 2,
 		XP = 20,
+		Loot = MOB_LOOT,
 		Body = "Spider",
 		MaxHealth = 140,
 		HitRadius = 2,
@@ -246,6 +260,7 @@ local Mobs: { [string]: MobDef } = {
 		Name = "Lobo Gris",
 		Level = 3,
 		XP = 25,
+		Loot = MOB_LOOT,
 		Body = "Wolf",
 		MaxHealth = 220,
 		HitRadius = 2,
@@ -265,6 +280,12 @@ local Mobs: { [string]: MobDef } = {
 		Name = "Ogro del Claro",
 		Level = 5,
 		XP = 150,
+		-- Jefe: siempre suelta algo, mejor y más armas y pecheras.
+		Loot = {
+			Chance = 1,
+			Rarities = { Rare = 70, Epic = 30 },
+			Slots = { Weapon = 3, Chest = 3, Helmet = 2, Amulet = 1 },
+		},
 		Body = "Ogre",
 		MaxHealth = 3000,
 		HitRadius = 3.5,

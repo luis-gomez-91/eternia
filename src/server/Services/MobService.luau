@@ -23,6 +23,7 @@ local Bodies = require(script.Parent.Parent.Mobs.Bodies)
 local ArenaService = require(script.Parent.ArenaService)
 local DamageService = require(script.Parent.DamageService)
 local DataService = require(script.Parent.DataService)
+local InventoryService = require(script.Parent.InventoryService)
 
 type MobDef = MobData.MobDef
 type AttackDef = MobData.AttackDef
@@ -539,9 +540,10 @@ local function updateReturn(mob: Mob, now: number)
 	setSpeed(mob, mob.def.PatrolSpeed)
 end
 
--- XP personal: cada jugador que le hizo daño y sigue en el juego recibe la XP
--- completa según su nivel. Los ayudantes de un jefe (sin sitio propio) no dan.
-local function awardXp(mob: Mob)
+-- XP y botín personales: cada jugador que le hizo daño y sigue en el juego
+-- recibe la XP completa según su nivel y sortea su propio botín. Los ayudantes
+-- de un jefe (sin sitio propio) no dan nada.
+local function awardRewards(mob: Mob)
 	if not mob.spawn then
 		return
 	end
@@ -549,6 +551,7 @@ local function awardXp(mob: Mob)
 		local data = player.Parent and DataService.Get(player)
 		if data then
 			DataService.AddXP(player, Progression.KillXp(mob.def.XP, mob.def.Level, data.Level))
+			InventoryService.RollLoot(player, mob.def)
 		end
 	end
 end
@@ -556,7 +559,7 @@ end
 local function onDeath(mob: Mob)
 	mob.state = "Dead"
 	-- Al final del cuadro: el que dio el golpe final ya quedó anotado.
-	task.defer(awardXp, mob)
+	task.defer(awardRewards, mob)
 	mob.token += 1
 	mob.target = nil
 	mob.model:SetAttribute("InCombat", false)

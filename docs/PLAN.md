@@ -392,9 +392,11 @@ El personaje lleva 6 piezas de equipo en 4 rarezas, y el herrero las mejora de +
 |Épico|Morado|+45%|+8|Mazmorra normal y difícil, Sellos|
 |Legendario|Naranja|+75% y un efecto único|+10|Mazmorra difícil, Sellos, eventos|
 
-- **Nivel de ítem:** cada pieza tiene un nivel igual al de la zona donde cayó; solo se puede equipar con ese nivel o más.
+- **Nivel de ítem:** cada pieza tiene un nivel igual al de la zona donde cayó (mientras no haya zonas, el del mob), sin pasar el del jugador; solo se puede equipar con ese nivel o más.
+- **Stats base:** 100 de vida y 5% de crítico; cada nivel suma 1% de daño y 5 de vida. Cada nivel de ítem sube sus stats un 12% (salvo el crítico, que es una probabilidad con tope de 50%). Los números viven en `Data/Items`.
+- **Clase y equipo:** el arma es de una clase y las armaduras de un tipo (tela, cuero, placa); el amuleto sirve a todas. Al cambiar de clase, lo puesto que no le sirve queda en su ranura pero no suma.
 - **Efectos legendarios:** cambian cómo funciona una habilidad (por ejemplo, Torbellino atrae enemigos). Hay 2 por especialización y 1 por clase, 42 en total al lanzamiento.
-- **Loot personal:** cada jugador ve y recoge solo su botín. El loot cae para tu clase el 80% de las veces.
+- **Loot personal:** cada jugador que le pegó al enemigo sortea su propio botín, que llega directo a su mochila con un aviso (si está llena, se pierde y también se avisa). El loot cae para tu clase el 80% de las veces.
 - **Inventario:** 40 espacios; banco personal de 60 en la ciudad. Botón de "vender todo lo gris" y de "desmontar lo peor".
 
 ### Herrero

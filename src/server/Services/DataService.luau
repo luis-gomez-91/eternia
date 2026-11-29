@@ -17,6 +17,7 @@ local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
+local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local ProfileStore = require(ServerScriptService:WaitForChild("ServerPackages"):WaitForChild("ProfileStore")) :: any
 
@@ -28,6 +29,8 @@ export type PlayerData = {
 	Level: number,
 	XP: number, -- XP dentro del nivel actual
 	Class: string, -- última clase elegida
+	Inventory: { Items.Item }, -- mochila (hasta Items.InventorySize)
+	Equipped: { [string]: Items.Item }, -- por ranura (Items.Slot)
 }
 
 local TEMPLATE: PlayerData = {
@@ -35,6 +38,8 @@ local TEMPLATE: PlayerData = {
 	Level = 1,
 	XP = 0,
 	Class = "Warrior",
+	Inventory = {},
+	Equipped = {},
 }
 
 -- Pasos para llevar datos viejos a la versión actual: MIGRATIONS[n] pasa de n a n + 1.

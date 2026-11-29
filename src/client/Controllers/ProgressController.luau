@@ -78,6 +78,7 @@ local function newLabel(parent: Instance, y: number, height: number, size: numbe
 	label.TextColor3 = color
 	label.TextStrokeColor3 = Color3.fromRGB(60, 35, 10)
 	label.TextStrokeTransparency = 0.2
+	label.Text = ""
 	label.Parent = parent
 	return label
 end
@@ -93,6 +94,7 @@ local function buildBanner(): Banner
 	group.Size = UDim2.fromOffset(520, 96)
 	group.BackgroundTransparency = 1
 	group.GroupTransparency = 1
+	group.Visible = false -- un CanvasGroup transparente igual se dejaba ver un poco
 	group.Parent = gui
 	local scale = Instance.new("UIScale")
 	scale.Parent = group
@@ -126,6 +128,7 @@ local function showLevelUp(banner: Banner, level: number, unlocked: { string })
 	banner.title.Text = `¡Nivel {level}!`
 	banner.subtitle.Text = if #unlocked > 0 then `Nueva habilidad: {table.concat(unlocked, ", ")}` else ""
 	banner.group.GroupTransparency = 0
+	banner.group.Visible = true
 	banner.scale.Scale = 0.7
 	TweenService:Create(banner.scale, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 	local stamp = os.clock()
@@ -136,7 +139,13 @@ local function showLevelUp(banner: Banner, level: number, unlocked: { string })
 		if shownAt ~= stamp then
 			return -- llegó otro aviso
 		end
-		TweenService:Create(banner.group, TweenInfo.new(LEVEL_UP_FADE), { GroupTransparency = 1 }):Play()
+		local fade = TweenService:Create(banner.group, TweenInfo.new(LEVEL_UP_FADE), { GroupTransparency = 1 })
+		fade.Completed:Connect(function()
+			if shownAt == stamp then
+				banner.group.Visible = false
+			end
+		end)
+		fade:Play()
 	end)
 end
 

@@ -1,0 +1,494 @@
+--!strict
+-- Panel de inventario (tecla I o botón "Mochila"): a la izquierda las 6 ranuras
+-- de equipo y las stats del personaje; a la derecha la mochila de 40 espacios.
+-- Al tocar un ítem se ve su detalle, comparado con lo que hay puesto en esa
+-- ranura, con el botón para equiparlo o quitarlo. El servidor decide: el panel
+-- solo pide (EquipItem, UnequipItem) y se redibuja con lo que llega por
+-- InventorySync.
+--
+-- También muestra el aviso de botín (LootReceived) arriba de la barra.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local Items = require(ReplicatedStorage.Shared.Data.Items)
+local Progression = require(ReplicatedStorage.Shared.Data.Progression)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+
+local TOGGLE_KEY = Enum.KeyCode.I
+local PANEL_SIZE = Vector2.new(710, 440)
+local CELL = 54
+local CELL_GAP = 6
+local COLUMNS = 8
+local DARK = Color3.fromRGB(25, 25, 30)
+local PANEL = Color3.fromRGB(38, 34, 32)
+local CELL_COLOR = Color3.fromRGB(58, 50, 45)
+local TEXT = Color3.fromRGB(240, 235, 225)
+local MUTED = Color3.fromRGB(160, 150, 140)
+local BETTER = Color3.fromRGB(110, 220, 120)
+local WORSE = Color3.fromRGB(255, 110, 100)
+local BLOCKED = Color3.fromRGB(255, 140, 120)
+local TOAST_HOLD = 3
+
+local STAT_NAMES = { Damage = "Daño", Health = "Vida", Crit = "Crítico" }
+local STAT_ORDER = { "Damage", "Health", "Crit" }
+
+local player = Players.LocalPlayer
+
+local InventoryController = {}
+
+local inventory: { Items.Item } = {}
+local equipped: { [string]: Items.Item } = {}
+-- Lo elegido para ver el detalle: un ítem de la mochila o una ranura de equipo.
+local selected: { kind: "Bag" | "Slot", id: string }? = nil
+
+local function classId(): string
+	local value = player:GetAttribute("Class")
+	return if typeof(value) == "string" then value else ""
+end
+
+local function statText(stat: string, value: number): string
+	if stat == "Health" then
+		return `{STAT_NAMES[stat]} {math.floor(value)}`
+	end
+	return `{STAT_NAMES[stat]} +{value}%`
+end
+
+-- Por qué no se puede equipar (nil si se puede).
+local function blockReason(item: Items.Item): string?
+	if not Items.FitsClass(item, classId()) then
+		return if item.Slot == "Weapon" then "Arma de otra clase" else "Armadura de otro tipo"
+	end
+	if Progression.LevelOf(player) < item.Level then
+		return `Requiere nivel {item.Level}`
+	end
+	return nil
+end
+
+local function corner(parent: Instance, radius: number)
+	Instance.new("UICorner", parent).CornerRadius = UDim.new(0, radius)
+end
+
+local function label(parent: Instance, text: string, size: number, color: Color3?): TextLabel
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Font = Enum.Font.GothamBold
+	l.TextSize = size
+	l.TextColor3 = color or TEXT
+	l.TextXAlignment = Enum.TextXAlignment.Left
+	l.TextWrapped = true
+	l.Text = text
+	l.Parent = parent
+	return l
+end
+
+type Ui = {
+	gui: ScreenGui,
+	panel: Frame,
+	slots: { [string]: { button: TextButton, name: TextLabel, stroke: UIStroke } },
+	cells: { { button: TextButton, text: TextLabel, stroke: UIStroke } },
+	stats: TextLabel,
+	count: TextLabel,
+	detail: Frame,
+	detailName: TextLabel,
+	detailInfo: TextLabel,
+	detailStats: TextLabel,
+	action: TextButton,
+	toast: TextLabel,
+	toggle: TextButton,
+}
+
+local ui: Ui
+
+local function render()
+	if not ui then
+		return
+	end
+	-- Ranuras de equipo
+	for slot, entry in ui.slots do
+		local item = equipped[slot]
+		if item then
+			local works = Items.FitsClass(item, classId())
+			entry.name.Text = `{Items.NameOf(item)} · Nv {item.Level}`
+			entry.name.TextColor3 = if works then Items.Rarities[item.Rarity].Color else MUTED
+			entry.stroke.Color = Items.Rarities[item.Rarity].Color
+			entry.stroke.Transparency = if works then 0.1 else 0.6
+		else
+			entry.name.Text = "Vacío"
+			entry.name.TextColor3 = MUTED
+			entry.stroke.Color = DARK
+			entry.stroke.Transparency = 0.5
+		end
+	end
+	-- Mochila
+	for i, cell in ui.cells do
+		local item = inventory[i]
+		cell.button.Visible = true
+		if item then
+			local color = Items.Rarities[item.Rarity].Color
+			cell.text.Text = `{Items.Slots[item.Slot].Name}\nNv {item.Level}`
+			cell.text.TextColor3 = if blockReason(item) then MUTED else color
+			cell.stroke.Color = color
+			cell.stroke.Transparency = 0.1
+			cell.button.BackgroundColor3 = CELL_COLOR
+		else
+			cell.text.Text = ""
+			cell.stroke.Color = DARK
+			cell.stroke.Transparency = 0.6
+			cell.button.BackgroundColor3 = Color3.fromRGB(45, 40, 37)
+		end
+		local isSelected = selected ~= nil and selected.kind == "Bag" and item ~= nil and item.Id == selected.id
+		cell.stroke.Thickness = if isSelected then 3 else 1.5
+	end
+	ui.count.Text = `Mochila {#inventory}/{Items.InventorySize}`
+	-- Stats del personaje
+	local function attr(name: string): number
+		local v = player:GetAttribute(name)
+		return if typeof(v) == "number" then v else 0
+	end
+	ui.stats.Text = string.format(
+		"Daño +%s%%\nVida %d\nCrítico %s%%\nPoder de equipo %d",
+		tostring(attr("StatDamage")),
+		attr("StatHealth"),
+		tostring(attr("StatCrit")),
+		attr("GearPower")
+	)
+
+	-- Detalle
+	local item: Items.Item? = nil
+	local current = selected
+	if current and current.kind == "Bag" then
+		for _, it in inventory do
+			if it.Id == current.id then
+				item = it
+			end
+		end
+	elseif current then
+		item = equipped[current.id]
+	end
+	ui.detail.Visible = item ~= nil
+	if not item or not current then
+		selected = nil
+		return
+	end
+	local rarity = Items.Rarities[item.Rarity]
+	ui.detailName.Text = Items.NameOf(item)
+	ui.detailName.TextColor3 = rarity.Color
+	ui.detailInfo.Text =
+		`{rarity.Name} · {Items.Slots[item.Slot].Name} · Nivel {item.Level} · Poder {Items.PowerOf(item)}`
+	-- Stats con la diferencia contra lo puesto en esa ranura.
+	local stats = Items.StatsOf(item)
+	local other = if current.kind == "Bag" then equipped[item.Slot] else nil
+	local otherStats = if other then Items.StatsOf(other) else nil
+	local lines = {}
+	for _, stat in STAT_ORDER do
+		local value = (stats :: any)[stat] :: number
+		local before = if otherStats then (otherStats :: any)[stat] :: number else 0
+		if value == 0 and before == 0 then
+			continue
+		end
+		local line = statText(stat, value)
+		if current.kind == "Bag" then
+			local diff = math.round((value - before) * 10) / 10
+			if diff ~= 0 then
+				local color = if diff > 0 then BETTER else WORSE
+				local hex = color:ToHex()
+				line ..= ` <font color="#{hex}">({if diff > 0 then "+" else ""}{diff})</font>`
+			end
+		end
+		table.insert(lines, line)
+	end
+	ui.detailStats.Text = table.concat(lines, "\n")
+
+	local reason = if current.kind == "Bag" then blockReason(item) else nil
+	if current.kind == "Slot" then
+		ui.action.Text = "Quitar"
+		ui.action.Active = #inventory < Items.InventorySize
+	elseif reason then
+		ui.action.Text = reason
+		ui.action.Active = false
+	else
+		ui.action.Text = if other then "Cambiar" else "Equipar"
+		ui.action.Active = true
+	end
+	ui.action.BackgroundColor3 = if ui.action.Active then Color3.fromRGB(70, 130, 80) else Color3.fromRGB(70, 60, 55)
+	ui.action.TextColor3 = if ui.action.Active then TEXT else BLOCKED
+end
+
+local function setOpen(open: boolean)
+	ui.panel.Visible = open
+	ui.toggle.Visible = not open -- abierto, se cierra con la X
+	if open then
+		render()
+	end
+end
+
+local function buildUi(): Ui
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "Inventory"
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 5
+
+	-- Botón para abrir: arriba a la derecha, en PC y en móvil.
+	local toggle = Instance.new("TextButton")
+	toggle.Name = "Toggle"
+	toggle.AnchorPoint = Vector2.new(1, 0)
+	toggle.Position = UDim2.new(1, -12, 0, 12)
+	toggle.Size = UDim2.fromOffset(110, 36)
+	toggle.BackgroundColor3 = DARK
+	toggle.BackgroundTransparency = 0.2
+	toggle.Font = Enum.Font.GothamBold
+	toggle.TextSize = 15
+	toggle.TextColor3 = TEXT
+	toggle.Text = if UserInputService.TouchEnabled then "Mochila" else "Mochila (I)"
+	toggle.Parent = gui
+	corner(toggle, 8)
+
+	local panel = Instance.new("Frame")
+	panel.Name = "Panel"
+	panel.AnchorPoint = Vector2.new(0.5, 0.5)
+	panel.Position = UDim2.fromScale(0.5, 0.5)
+	panel.Size = UDim2.fromOffset(PANEL_SIZE.X, PANEL_SIZE.Y)
+	panel.BackgroundColor3 = PANEL
+	panel.BackgroundTransparency = 0.05
+	panel.Visible = false
+	panel.Active = true -- los clics en el panel no llegan al juego (no atacan)
+	panel.Parent = gui
+	corner(panel, 12)
+	-- Se achica en pantallas chicas (móvil apaisado).
+	local scale = Instance.new("UIScale")
+	scale.Parent = panel
+	-- Con el espacio real de la pantalla (sin la barra de arriba de Roblox).
+	local function fit()
+		local view = gui.AbsoluteSize
+		if view.X > 0 and view.Y > 0 then
+			scale.Scale = math.min(1, (view.Y - 16) / PANEL_SIZE.Y, (view.X - 24) / PANEL_SIZE.X)
+		end
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	task.defer(fit)
+
+	local title = label(panel, "Equipo", 20)
+	title.Position = UDim2.fromOffset(16, 10)
+	title.Size = UDim2.fromOffset(200, 26)
+
+	local close = Instance.new("TextButton")
+	close.AnchorPoint = Vector2.new(1, 0)
+	close.Position = UDim2.new(1, -10, 0, 8)
+	close.Size = UDim2.fromOffset(32, 32)
+	close.BackgroundColor3 = DARK
+	close.Font = Enum.Font.GothamBlack
+	close.TextSize = 18
+	close.TextColor3 = TEXT
+	close.Text = "X"
+	close.Parent = panel
+	corner(close, 8)
+	close.Activated:Connect(function()
+		setOpen(false)
+	end)
+
+	-- Ranuras de equipo, a la izquierda.
+	local slots = {}
+	for i, slot in Items.SlotOrder do
+		local button = Instance.new("TextButton")
+		button.Name = `Slot{slot}`
+		button.Text = ""
+		button.AutoButtonColor = true
+		button.Position = UDim2.fromOffset(16, 44 + (i - 1) * 42)
+		button.Size = UDim2.fromOffset(170, 36)
+		button.BackgroundColor3 = CELL_COLOR
+		button.Parent = panel
+		corner(button, 6)
+		local stroke = Instance.new("UIStroke")
+		stroke.Thickness = 1.5
+		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		stroke.Parent = button
+		local slotName = label(button, Items.Slots[slot].Name, 11, MUTED)
+		slotName.Position = UDim2.fromOffset(8, 2)
+		slotName.Size = UDim2.new(1, -12, 0, 14)
+		local name = label(button, "Vacío", 13)
+		name.Position = UDim2.fromOffset(8, 16)
+		name.Size = UDim2.new(1, -12, 0, 18)
+		name.TextTruncate = Enum.TextTruncate.AtEnd
+		name.TextWrapped = false
+		button.Activated:Connect(function()
+			selected = if equipped[slot] then { kind = "Slot", id = slot } else nil
+			render()
+		end)
+		slots[slot] = { button = button, name = name, stroke = stroke }
+	end
+
+	local stats = label(panel, "", 13)
+	stats.Position = UDim2.fromOffset(16, 300)
+	stats.Size = UDim2.fromOffset(170, 76)
+	stats.TextYAlignment = Enum.TextYAlignment.Top
+
+	-- Mochila, a la derecha.
+	local count = label(panel, "", 14, MUTED)
+	count.Position = UDim2.fromOffset(204, 16)
+	count.Size = UDim2.fromOffset(200, 20)
+	local grid = Instance.new("Frame")
+	grid.Name = "Bag"
+	grid.BackgroundTransparency = 1
+	grid.Position = UDim2.fromOffset(204, 44)
+	grid.Size = UDim2.fromOffset(COLUMNS * (CELL + CELL_GAP), 5 * (CELL + CELL_GAP))
+	grid.Parent = panel
+	local layout = Instance.new("UIGridLayout")
+	layout.CellSize = UDim2.fromOffset(CELL, CELL)
+	layout.CellPadding = UDim2.fromOffset(CELL_GAP, CELL_GAP)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = grid
+	local cells = {}
+	for i = 1, Items.InventorySize do
+		local button = Instance.new("TextButton")
+		button.Name = `Cell{i}`
+		button.Text = ""
+		button.LayoutOrder = i
+		button.BackgroundColor3 = CELL_COLOR
+		button.Parent = grid
+		corner(button, 6)
+		local stroke = Instance.new("UIStroke")
+		stroke.Thickness = 1.5
+		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		stroke.Parent = button
+		local text = label(button, "", 11)
+		text.Size = UDim2.fromScale(1, 1)
+		text.TextXAlignment = Enum.TextXAlignment.Center
+		button.Activated:Connect(function()
+			local item = inventory[i]
+			selected = if item then { kind = "Bag", id = item.Id } else nil
+			render()
+		end)
+		cells[i] = { button = button, text = text, stroke = stroke }
+	end
+
+	-- Detalle del ítem elegido, abajo a la derecha.
+	local detail = Instance.new("Frame")
+	detail.Name = "Detail"
+	detail.Position = UDim2.fromOffset(204, 352)
+	detail.Size = UDim2.fromOffset(474, 76)
+	detail.BackgroundColor3 = DARK
+	detail.BackgroundTransparency = 0.2
+	detail.Visible = false
+	detail.Parent = panel
+	corner(detail, 8)
+	local detailName = label(detail, "", 16)
+	detailName.Position = UDim2.fromOffset(10, 6)
+	detailName.Size = UDim2.fromOffset(280, 20)
+	local detailInfo = label(detail, "", 12, MUTED)
+	detailInfo.Position = UDim2.fromOffset(10, 26)
+	detailInfo.Size = UDim2.fromOffset(280, 16)
+	local detailStats = label(detail, "", 13)
+	detailStats.Position = UDim2.fromOffset(10, 42)
+	detailStats.Size = UDim2.fromOffset(280, 32)
+	detailStats.RichText = true
+	detailStats.TextYAlignment = Enum.TextYAlignment.Top
+	local action = Instance.new("TextButton")
+	action.Name = "Action"
+	action.AnchorPoint = Vector2.new(1, 0.5)
+	action.Position = UDim2.new(1, -10, 0.5, 0)
+	action.Size = UDim2.fromOffset(130, 40)
+	action.Font = Enum.Font.GothamBold
+	action.TextSize = 14
+	action.TextWrapped = true
+	action.Parent = detail
+	corner(action, 8)
+	action.Activated:Connect(function()
+		local current = selected
+		if not current or not action.Active then
+			return
+		end
+		if current.kind == "Bag" then
+			Remotes.Event("EquipItem"):FireServer(current.id)
+		else
+			Remotes.Event("UnequipItem"):FireServer(current.id)
+		end
+		selected = nil
+	end)
+
+	-- Aviso de botín: arriba de la barra de habilidades.
+	local toast = Instance.new("TextLabel")
+	toast.Name = "Toast"
+	toast.Text = ""
+	toast.AnchorPoint = Vector2.new(0.5, 1)
+	toast.Position = UDim2.new(0.5, 0, 1, -180)
+	toast.Size = UDim2.fromOffset(420, 30)
+	toast.BackgroundTransparency = 1
+	toast.Font = Enum.Font.GothamBold
+	toast.TextSize = 18
+	toast.TextStrokeTransparency = 0.3
+	toast.RichText = true
+	toast.TextTransparency = 1
+	toast.TextStrokeTransparency = 1
+	toast.Parent = gui
+
+	toggle.Activated:Connect(function()
+		setOpen(not panel.Visible)
+	end)
+
+	gui.Parent = player:WaitForChild("PlayerGui")
+	return {
+		gui = gui,
+		panel = panel,
+		slots = slots,
+		cells = cells,
+		stats = stats,
+		count = count,
+		detail = detail,
+		detailName = detailName,
+		detailInfo = detailInfo,
+		detailStats = detailStats,
+		action = action,
+		toast = toast,
+		toggle = toggle,
+	}
+end
+
+local toastStamp = 0
+
+local function showLoot(item: Items.Item, given: boolean)
+	local rarity = Items.Rarities[item.Rarity]
+	local name = `<font color="#{rarity.Color:ToHex()}">{Items.NameOf(item)} ({rarity.Name})</font>`
+	ui.toast.Text = if given then `Botín: {name}` else `Mochila llena: se perdió {name}`
+	ui.toast.TextColor3 = if given then TEXT else BLOCKED
+	ui.toast.TextTransparency = 0
+	ui.toast.TextStrokeTransparency = 0.3
+	local stamp = os.clock()
+	toastStamp = stamp
+	task.delay(TOAST_HOLD, function()
+		if toastStamp == stamp then
+			TweenService:Create(ui.toast, TweenInfo.new(0.6), { TextTransparency = 1, TextStrokeTransparency = 1 })
+				:Play()
+		end
+	end)
+end
+
+function InventoryController.IsOpen(): boolean
+	return ui ~= nil and ui.panel.Visible
+end
+
+function InventoryController:Start()
+	ui = buildUi()
+
+	Remotes.Event("InventorySync").OnClientEvent:Connect(function(newInventory, newEquipped)
+		inventory = newInventory
+		equipped = newEquipped
+		render()
+	end)
+	Remotes.Event("LootReceived").OnClientEvent:Connect(showLoot)
+	for _, name in { "StatDamage", "StatHealth", "StatCrit", "GearPower", "Level", "Class" } do
+		player:GetAttributeChangedSignal(name):Connect(render)
+	end
+
+	UserInputService.InputBegan:Connect(function(input, gameProcessed)
+		if not gameProcessed and input.KeyCode == TOGGLE_KEY then
+			setOpen(not ui.panel.Visible)
+		end
+	end)
+
+	Remotes.Event("RequestInventory"):FireServer()
+end
+
+return InventoryController
