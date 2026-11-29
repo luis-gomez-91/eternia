@@ -24,6 +24,7 @@ local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Targeting = require(ReplicatedStorage.Shared.Targeting)
+local Locale = require(ReplicatedStorage.Shared.Locale)
 local Dash = require(script.Parent.Parent.Util.Dash)
 local FeedbackController = require(script.Parent.FeedbackController)
 local TargetController = require(script.Parent.TargetController)
@@ -389,7 +390,7 @@ function AbilityController.Info(slot: number | "Ultimate"): SlotInfo?
 	local global = globalReadyAt - now
 	local charge = if slot == "Ultimate" then getUltimateCharge() else nil
 	return {
-		name = def.Name,
+		name = Locale.T(`Ability.{abilityId}`),
 		icon = def.Icon,
 		remaining = math.max(own, global, 0),
 		total = if own >= global then def.Cooldown else AbilityData.GlobalCooldown,
@@ -760,7 +761,7 @@ function AbilityController:Start()
 		if current then
 			local progress = (os.clock() - current.startedAt) / (current.def.CastTime :: number)
 			castFill.Size = UDim2.fromScale(math.clamp(progress, 0, 1), 1)
-			castLabel.Text = current.def.Name
+			castLabel.Text = Locale.T(`Ability.{current.abilityId}`)
 		end
 
 		local character = player.Character
@@ -828,7 +829,7 @@ function AbilityController:Start()
 			end
 			if not info then
 				-- Bloqueado hasta la especialización.
-				slot.name.Text = if specLevel then `Nv {specLevel}` else ""
+				slot.name.Text = if specLevel then Locale.T("Hud.Level", { level = specLevel }) else ""
 				slot.name.Visible = true
 				slot.icon.Visible = false
 				slot.frame.BackgroundTransparency = 0.7

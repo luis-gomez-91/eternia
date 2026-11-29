@@ -16,6 +16,7 @@ local UserInputService = game:GetService("UserInputService")
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Locale = require(ReplicatedStorage.Shared.Locale)
 
 local TOGGLE_KEY = Enum.KeyCode.I
 local PANEL_SIZE = Vector2.new(710, 440)
@@ -32,7 +33,6 @@ local WORSE = Color3.fromRGB(255, 110, 100)
 local BLOCKED = Color3.fromRGB(255, 140, 120)
 local TOAST_HOLD = 3
 
-local STAT_NAMES = { Damage = "Daño", Health = "Vida", Crit = "Crítico" }
 local STAT_ORDER = { "Damage", "Health", "Crit" }
 
 local player = Players.LocalPlayer
@@ -50,19 +50,20 @@ local function classId(): string
 end
 
 local function statText(stat: string, value: number): string
+	local name = Locale.T(`Stat.{stat}`)
 	if stat == "Health" then
-		return `{STAT_NAMES[stat]} {math.floor(value)}`
+		return `{name} {math.floor(value)}`
 	end
-	return `{STAT_NAMES[stat]} +{value}%`
+	return `{name} +{value}%`
 end
 
 -- Por qué no se puede equipar (nil si se puede).
 local function blockReason(item: Items.Item): string?
 	if not Items.FitsClass(item, classId()) then
-		return if item.Slot == "Weapon" then "Arma de otra clase" else "Armadura de otro tipo"
+		return Locale.T(if item.Slot == "Weapon" then "Inventory.OtherClassWeapon" else "Inventory.OtherArmor")
 	end
 	if Progression.LevelOf(player) < item.Level then
-		return `Requiere nivel {item.Level}`
+		return Locale.T("Inventory.RequiresLevel", { level = item.Level })
 	end
 	return nil
 end
@@ -111,12 +112,12 @@ local function render()
 		local item = equipped[slot]
 		if item then
 			local works = Items.FitsClass(item, classId())
-			entry.name.Text = `{Items.NameOf(item)} · Nv {item.Level}`
+			entry.name.Text = `{Items.NameOf(item)} · {Locale.T("Hud.Level", { level = item.Level })}`
 			entry.name.TextColor3 = if works then Items.Rarities[item.Rarity].Color else MUTED
 			entry.stroke.Color = Items.Rarities[item.Rarity].Color
 			entry.stroke.Transparency = if works then 0.1 else 0.6
 		else
-			entry.name.Text = "Vacío"
+			entry.name.Text = Locale.T("Inventory.Empty")
 			entry.name.TextColor3 = MUTED
 			entry.stroke.Color = DARK
 			entry.stroke.Transparency = 0.5
@@ -128,7 +129,7 @@ local function render()
 		cell.button.Visible = true
 		if item then
 			local color = Items.Rarities[item.Rarity].Color
-			cell.text.Text = `{Items.Slots[item.Slot].Name}\nNv {item.Level}`
+			cell.text.Text = `{Items.SlotName(item.Slot)}\n{Locale.T("Hud.Level", { level = item.Level })}`
 			cell.text.TextColor3 = if blockReason(item) then MUTED else color
 			cell.stroke.Color = color
 			cell.stroke.Transparency = 0.1
@@ -142,19 +143,18 @@ local function render()
 		local isSelected = selected ~= nil and selected.kind == "Bag" and item ~= nil and item.Id == selected.id
 		cell.stroke.Thickness = if isSelected then 3 else 1.5
 	end
-	ui.count.Text = `Mochila {#inventory}/{Items.InventorySize}`
+	ui.count.Text = Locale.T("Inventory.Count", { count = #inventory, max = Items.InventorySize })
 	-- Stats del personaje
 	local function attr(name: string): number
 		local v = player:GetAttribute(name)
 		return if typeof(v) == "number" then v else 0
 	end
-	ui.stats.Text = string.format(
-		"Daño +%s%%\nVida %d\nCrítico %s%%\nPoder de equipo %d",
-		tostring(attr("StatDamage")),
-		attr("StatHealth"),
-		tostring(attr("StatCrit")),
-		attr("GearPower")
-	)
+	ui.stats.Text = table.concat({
+		statText("Damage", attr("StatDamage")),
+		statText("Health", attr("StatHealth")),
+		statText("Crit", attr("StatCrit")),
+		`{Locale.T("Stat.Power")} {attr("GearPower")}`,
+	}, "\n")
 
 	-- Detalle
 	local item: Items.Item? = nil
@@ -176,8 +176,12 @@ local function render()
 	local rarity = Items.Rarities[item.Rarity]
 	ui.detailName.Text = Items.NameOf(item)
 	ui.detailName.TextColor3 = rarity.Color
-	ui.detailInfo.Text =
-		`{rarity.Name} · {Items.Slots[item.Slot].Name} · Nivel {item.Level} · Poder {Items.PowerOf(item)}`
+	ui.detailInfo.Text = Locale.T("Inventory.ItemInfo", {
+		rarity = Items.RarityName(item.Rarity),
+		slot = Items.SlotName(item.Slot),
+		level = item.Level,
+		power = Items.PowerOf(item),
+	})
 	-- Stats con la diferencia contra lo puesto en esa ranura.
 	local stats = Items.StatsOf(item)
 	local other = if current.kind == "Bag" then equipped[item.Slot] else nil
@@ -204,13 +208,13 @@ local function render()
 
 	local reason = if current.kind == "Bag" then blockReason(item) else nil
 	if current.kind == "Slot" then
-		ui.action.Text = "Quitar"
+		ui.action.Text = Locale.T("Inventory.Unequip")
 		ui.action.Active = #inventory < Items.InventorySize
 	elseif reason then
 		ui.action.Text = reason
 		ui.action.Active = false
 	else
-		ui.action.Text = if other then "Cambiar" else "Equipar"
+		ui.action.Text = Locale.T(if other then "Inventory.Swap" else "Inventory.Equip")
 		ui.action.Active = true
 	end
 	ui.action.BackgroundColor3 = if ui.action.Active then Color3.fromRGB(70, 130, 80) else Color3.fromRGB(70, 60, 55)
@@ -242,7 +246,7 @@ local function buildUi(): Ui
 	toggle.Font = Enum.Font.GothamBold
 	toggle.TextSize = 15
 	toggle.TextColor3 = TEXT
-	toggle.Text = if UserInputService.TouchEnabled then "Mochila" else "Mochila (I)"
+	toggle.Text = Locale.T(if UserInputService.TouchEnabled then "Inventory.Toggle" else "Inventory.ToggleKey")
 	toggle.Parent = gui
 	corner(toggle, 8)
 
@@ -270,7 +274,7 @@ local function buildUi(): Ui
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	task.defer(fit)
 
-	local title = label(panel, "Equipo", 20)
+	local title = label(panel, Locale.T("Inventory.Title"), 20)
 	title.Position = UDim2.fromOffset(16, 10)
 	title.Size = UDim2.fromOffset(200, 26)
 
@@ -305,10 +309,10 @@ local function buildUi(): Ui
 		stroke.Thickness = 1.5
 		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		stroke.Parent = button
-		local slotName = label(button, Items.Slots[slot].Name, 11, MUTED)
+		local slotName = label(button, Items.SlotName(slot), 11, MUTED)
 		slotName.Position = UDim2.fromOffset(8, 2)
 		slotName.Size = UDim2.new(1, -12, 0, 14)
-		local name = label(button, "Vacío", 13)
+		local name = label(button, Locale.T("Inventory.Empty"), 13)
 		name.Position = UDim2.fromOffset(8, 16)
 		name.Size = UDim2.new(1, -12, 0, 18)
 		name.TextTruncate = Enum.TextTruncate.AtEnd
@@ -450,8 +454,9 @@ local toastStamp = 0
 
 local function showLoot(item: Items.Item, given: boolean)
 	local rarity = Items.Rarities[item.Rarity]
-	local name = `<font color="#{rarity.Color:ToHex()}">{Items.NameOf(item)} ({rarity.Name})</font>`
-	ui.toast.Text = if given then `Botín: {name}` else `Mochila llena: se perdió {name}`
+	local itemName = Locale.T("Loot.ItemRarity", { name = Items.NameOf(item), rarity = Items.RarityName(item.Rarity) })
+	local name = `<font color="#{rarity.Color:ToHex()}">{itemName}</font>`
+	ui.toast.Text = Locale.T(if given then "Loot.Received" else "Loot.Lost", { item = name })
 	ui.toast.TextColor3 = if given then TEXT else BLOCKED
 	ui.toast.TextTransparency = 0
 	ui.toast.TextStrokeTransparency = 0.3

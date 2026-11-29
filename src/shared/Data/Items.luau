@@ -6,9 +6,11 @@
 --
 -- Un ítem guardado es una tabla chica (ver `Item`); su nombre, sus stats y su
 -- poder se calculan siempre desde estos datos, así un ajuste de números llega
--- también a lo que el jugador ya tiene.
+-- también a lo que el jugador ya tiene. Los nombres salen de la tabla de textos
+-- (claves Item.Slot.*, Item.Rarity.*, Item.Weapon.<clase>, Item.Armor.*).
 
 local Classes = require(script.Parent.Classes)
+local Locale = require(script.Parent.Parent.Locale)
 
 export type Slot = "Weapon" | "Helmet" | "Chest" | "Gloves" | "Boots" | "Amulet"
 export type Rarity = "Common" | "Rare" | "Epic" | "Legendary"
@@ -35,21 +37,21 @@ Items.SlotOrder = { "Weapon", "Helmet", "Chest", "Gloves", "Boots", "Amulet" } :
 -- Stats de cada ranura en el nivel 1 y rareza Común. Daño: % de daño y
 -- curación; Vida: puntos de vida; Crítico: puntos de % de probabilidad.
 Items.Slots = {
-	Weapon = { Name = "Arma", Stats = { Damage = 6 } },
-	Helmet = { Name = "Casco", Stats = { Health = 15 } },
-	Chest = { Name = "Pechera", Stats = { Health = 25 } },
-	Gloves = { Name = "Guantes", Stats = { Crit = 2 } },
-	Boots = { Name = "Botas", Stats = { Health = 10 } },
-	Amulet = { Name = "Amuleto", Stats = { Damage = 3, Crit = 1 } },
-} :: { [Slot]: { Name: string, Stats: { [Stat]: number } } }
+	Weapon = { Stats = { Damage = 6 } },
+	Helmet = { Stats = { Health = 15 } },
+	Chest = { Stats = { Health = 25 } },
+	Gloves = { Stats = { Crit = 2 } },
+	Boots = { Stats = { Health = 10 } },
+	Amulet = { Stats = { Damage = 3, Crit = 1 } },
+} :: { [Slot]: { Stats: { [Stat]: number } } }
 
 -- Rarezas: color del nombre y del borde, multiplicador de stats (PLAN.md) y orden.
 Items.Rarities = {
-	Common = { Name = "Común", Color = Color3.fromRGB(190, 190, 190), Multiplier = 1, Order = 1 },
-	Rare = { Name = "Raro", Color = Color3.fromRGB(70, 150, 255), Multiplier = 1.2, Order = 2 },
-	Epic = { Name = "Épico", Color = Color3.fromRGB(170, 90, 240), Multiplier = 1.45, Order = 3 },
-	Legendary = { Name = "Legendario", Color = Color3.fromRGB(255, 140, 30), Multiplier = 1.75, Order = 4 },
-} :: { [Rarity]: { Name: string, Color: Color3, Multiplier: number, Order: number } }
+	Common = { Color = Color3.fromRGB(190, 190, 190), Multiplier = 1, Order = 1 },
+	Rare = { Color = Color3.fromRGB(70, 150, 255), Multiplier = 1.2, Order = 2 },
+	Epic = { Color = Color3.fromRGB(170, 90, 240), Multiplier = 1.45, Order = 3 },
+	Legendary = { Color = Color3.fromRGB(255, 140, 30), Multiplier = 1.75, Order = 4 },
+} :: { [Rarity]: { Color: Color3, Multiplier: number, Order: number } }
 
 -- Cada nivel de ítem sube las stats un 12% del valor del nivel 1.
 Items.LevelGrowth = 0.12
@@ -58,18 +60,6 @@ Items.LevelGrowth = 0.12
 Items.BaseStats = { Damage = 0, Health = 100, Crit = 5 } :: Stats
 Items.StatsPerLevel = { Damage = 1, Health = 5, Crit = 0 } :: Stats
 Items.CritCap = 50
-
--- Nombre del arma de cada clase.
-Items.WeaponNames = {
-	Warrior = "Espada",
-	Paladin = "Maza",
-	Ranger = "Arco",
-	Mage = "Bastón",
-	Priest = "Báculo",
-	Warlock = "Varita",
-} :: { [string]: string }
-
-Items.ArmorNames = { Plate = "de placa", Leather = "de cuero", Cloth = "de tela" }
 
 -- El loot cae para la clase del jugador esta fracción de las veces (PLAN.md).
 Items.OwnClassChance = 0.8
@@ -91,12 +81,23 @@ function Items.PowerOf(item: Item): number
 	return math.round(item.Level * 10 * Items.Rarities[item.Rarity].Multiplier)
 end
 
+function Items.SlotName(slot: Slot): string
+	return Locale.T(`Item.Slot.{slot}`)
+end
+
+function Items.RarityName(rarity: Rarity): string
+	return Locale.T(`Item.Rarity.{rarity}`)
+end
+
+-- Nombre del ítem en el idioma del jugador: el arma de su clase ("Espada") o la
+-- pieza con su tipo de armadura ("Pechera de placa").
 function Items.NameOf(item: Item): string
 	if item.Slot == "Weapon" then
-		return Items.WeaponNames[item.Class or ""] or "Arma"
+		local key = `Item.Weapon.{item.Class or ""}`
+		return if Locale.Has(key) then Locale.T(key) else Items.SlotName("Weapon")
 	end
-	local base = Items.Slots[item.Slot].Name
-	return if item.Armor then `{base} {Items.ArmorNames[item.Armor]}` else base
+	local slotName = Items.SlotName(item.Slot)
+	return if item.Armor then Locale.T(`Item.Armor.{item.Armor}`, { slot = slotName }) else slotName
 end
 
 -- Si la clase puede usar el ítem (sin mirar el nivel).

@@ -16,6 +16,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Effects = require(script.Parent.Parent.Feedback.Effects)
 local Poser = require(script.Parent.Parent.Feedback.Poser)
 local Poses = require(ReplicatedStorage.Shared.Data.Poses)
+local Locale = require(ReplicatedStorage.Shared.Locale)
 local FeedbackController = require(script.Parent.FeedbackController)
 
 local TELEGRAPH_COLOR = Color3.fromRGB(255, 45, 35)
@@ -240,9 +241,7 @@ local function onPhase(mob: Model)
 	if root then
 		FeedbackController.PlayFrom(mob, "OgreRoar", CFrame.new(root.Position))
 	end
-	local name = mob:GetAttribute("DisplayName")
-	local short = if typeof(name) == "string" then string.split(name, " · ")[1] else "El jefe"
-	showBanner(`¡{short} se enfurece!`)
+	showBanner(Locale.T("Boss.Enraged", { name = Locale.EnemyName(mob, false) }))
 end
 
 -- Barra del jefe: aparece mientras un jefe cercano está en pelea.
@@ -310,8 +309,7 @@ local function bossBar(gui: ScreenGui)
 			if shown then
 				local health = shown:GetAttribute("Health")
 				local maxHealth = shown:GetAttribute("MaxHealth")
-				local name = shown:GetAttribute("DisplayName")
-				nameLabel.Text = if typeof(name) == "string" then name else shown.Name
+				nameLabel.Text = Locale.EnemyName(shown)
 				if typeof(health) == "number" and typeof(maxHealth) == "number" and maxHealth > 0 then
 					fill.Size = UDim2.fromScale(math.clamp(health / maxHealth, 0, 1), 1)
 					hpText.Text = `{math.ceil(health)} / {maxHealth}`

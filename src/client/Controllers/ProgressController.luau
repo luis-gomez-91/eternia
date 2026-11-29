@@ -12,6 +12,7 @@ local TweenService = game:GetService("TweenService")
 local AbilityData = require(ReplicatedStorage.Shared.Data.Abilities)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
+local Locale = require(ReplicatedStorage.Shared.Locale)
 local AbilityController = require(script.Parent.AbilityController)
 local FeedbackController = require(script.Parent.FeedbackController)
 
@@ -116,7 +117,7 @@ local function unlockedBetween(from: number, to: number): { string }
 		local needed = Progression.ActiveLevels[index]
 		local def = AbilityData.Actives[abilityId]
 		if needed and needed > from and needed <= to and def then
-			table.insert(names, def.Name)
+			table.insert(names, Locale.T(`Ability.{abilityId}`))
 		end
 	end
 	return names
@@ -125,8 +126,10 @@ end
 local shownAt = 0
 
 local function showLevelUp(banner: Banner, level: number, unlocked: { string })
-	banner.title.Text = `¡Nivel {level}!`
-	banner.subtitle.Text = if #unlocked > 0 then `Nueva habilidad: {table.concat(unlocked, ", ")}` else ""
+	banner.title.Text = Locale.T("Hud.LevelUp", { level = level })
+	banner.subtitle.Text = if #unlocked > 0
+		then Locale.T("Hud.NewAbility", { names = table.concat(unlocked, ", ") })
+		else ""
 	banner.group.GroupTransparency = 0
 	banner.group.Visible = true
 	banner.scale.Scale = 0.7
@@ -177,7 +180,7 @@ function ProgressController:Start()
 		end
 		local toNext = number("XPToNext")
 		fill.Size = UDim2.fromScale(if toNext > 0 then math.clamp(number("XP") / toNext, 0, 1) else 1, 1)
-		level.Text = `Nv {number("Level")}`
+		level.Text = Locale.T("Hud.Level", { level = number("Level") })
 	end)
 end
 

@@ -13,6 +13,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Locale = require(ReplicatedStorage.Shared.Locale)
 local TargetController = require(script.Parent.TargetController)
 
 local BAR_WIDTH = 120
@@ -84,8 +85,7 @@ local function attachHealthBar(model: Model)
 	nameLabel.TextSize = 14
 	nameLabel.TextColor3 = Color3.new(1, 1, 1)
 	nameLabel.TextStrokeTransparency = 0.5
-	local displayName = model:GetAttribute("DisplayName")
-	nameLabel.Text = if typeof(displayName) == "string" then displayName else model.Name
+	nameLabel.Text = Locale.EnemyName(model)
 	nameLabel.Parent = gui
 
 	local back = Instance.new("Frame")
@@ -176,7 +176,7 @@ local function showNumber(model: Model, amount: number, crit: boolean, kind: Num
 	label.Text = if kind == "Heal"
 		then `+{math.floor(amount)}`
 		elseif kind == "Incoming" then `-{math.floor(amount)}`
-		elseif kind == "Dodged" then "Esquivado"
+		elseif kind == "Dodged" then Locale.T("Combat.Dodged")
 		elseif crit then `{math.floor(amount)}!`
 		else tostring(math.floor(amount))
 	label.Parent = gui

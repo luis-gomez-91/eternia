@@ -18,6 +18,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local Locale = require(ReplicatedStorage.Shared.Locale)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local ProfileStore = require(ServerScriptService:WaitForChild("ServerPackages"):WaitForChild("ProfileStore")) :: any
 
@@ -76,14 +77,14 @@ local function onPlayerAdded(player: Player)
 		end,
 	})
 	if profile == nil then
-		player:Kick("No se pudieron cargar tus datos. Vuelve a entrar en un momento.")
+		player:Kick(Locale.ForPlayer(player, "Kick.LoadFailed"))
 		return
 	end
 	profile:AddUserId(player.UserId) -- pedidos de borrado de datos (GDPR)
 	profile:Reconcile() -- campos nuevos del molde
 	profile.OnSessionEnd:Connect(function()
 		profiles[player] = nil
-		player:Kick("Tus datos se abrieron en otro servidor. Vuelve a entrar.")
+		player:Kick(Locale.ForPlayer(player, "Kick.SessionTaken"))
 	end)
 	if player.Parent ~= Players then
 		profile:EndSession()

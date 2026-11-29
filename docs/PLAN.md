@@ -772,7 +772,7 @@ Eternia sale con 2 idiomas traducidos a mano y suma más con el tiempo. Todo el 
 - **Página del juego:** el nombre, la descripción y los thumbnails se hacen en español, inglés y portugués.
 - **Chat:** la traducción del chat de Roblox queda activada para que jugadores de distintos países se entiendan en grupo.
 
-**Herramientas:** tablas de localización de Roblox Studio para los textos y sus traducciones, traducción automática de Roblox para los idiomas que no se traducen a mano, y una hoja de cálculo compartida (Google Sheets) para el glosario y el trabajo de los traductores antes de importar a Roblox.
+**Herramientas:** tablas de localización de Roblox Studio para los textos y sus traducciones, traducción automática de Roblox para los idiomas que no se traducen a mano, y una hoja de cálculo compartida (Google Sheets) para el glosario y el trabajo de los traductores antes de importar a Roblox. La tabla vive en el repositorio como CSV; su texto base (Source) está en inglés, porque la traducción automática de Roblox parte de ahí, y el español va en su propia columna.
 
 **Métricas:** porcentaje de jugadores y retención por idioma. Si un idioma con traducción automática supera el 10% de los jugadores, pasa a tener traducción revisada por una persona.
 
