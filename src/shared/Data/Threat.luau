@@ -13,8 +13,10 @@ return table.freeze({
 	-- Para cambiar de objetivo, el otro tiene que superar al actual en esta
 	-- proporción (evita que el enemigo salte de un jugador a otro a cada golpe).
 	SwitchMargin = 1.1,
-	-- Los tanks generan 3 veces más amenaza (PLAN.md). Provisorio: por clase
-	-- hasta que existan las especializaciones de tank (Fase 2).
+	-- Los tanks generan 3 veces más amenaza (PLAN.md): las especializaciones
+	-- de tank (Data/Specs, rol Tank).
+	TankMultiplier = 3,
+	-- Antes de elegir especialización (niveles 1 a 9), por clase.
 	ClassMultiplier = table.freeze({
 		Warrior = 3,
 		Paladin = 3,

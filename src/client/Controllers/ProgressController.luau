@@ -9,9 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
-local AbilityData = require(ReplicatedStorage.Shared.Data.Abilities)
-local Classes = require(ReplicatedStorage.Shared.Data.Classes)
-local Progression = require(ReplicatedStorage.Shared.Data.Progression)
+local Loadout = require(ReplicatedStorage.Shared.Loadout)
 local Locale = require(ReplicatedStorage.Shared.Locale)
 local AbilityController = require(script.Parent.AbilityController)
 local FeedbackController = require(script.Parent.FeedbackController)
@@ -105,19 +103,18 @@ local function buildBanner(): Banner
 	return { group = group, scale = scale, title = title, subtitle = subtitle }
 end
 
--- Activas de la clase que se desbloquean al pasar de `from` a `to`.
+-- Activas (y definitiva) que aparecen en la barra al pasar de `from` a `to`.
 local function unlockedBetween(from: number, to: number): { string }
-	local classId = player:GetAttribute("Class")
-	local class = if typeof(classId) == "string" then Classes[classId] else nil
+	local classId, specId = Loadout.Of(player)
 	local names = {}
-	if not class then
+	if not classId then
 		return names
 	end
-	for index, abilityId in class.Actives do
-		local needed = Progression.ActiveLevels[index]
-		local def = AbilityData.Actives[abilityId]
-		if needed and needed > from and needed <= to and def then
-			table.insert(names, Locale.T(`Ability.{abilityId}`))
+	local slots: { Loadout.Slot } = { 1, 2, 3, 4, 5, 6, "Ultimate" }
+	for _, slot in slots do
+		local now = Loadout.AbilityAt(classId, specId, to, slot)
+		if now and now ~= Loadout.AbilityAt(classId, specId, from, slot) then
+			table.insert(names, Locale.T(`Ability.{now}`))
 		end
 	end
 	return names

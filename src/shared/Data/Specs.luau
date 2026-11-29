@@ -1,0 +1,98 @@
+--!strict
+-- Especializaciones como datos. Ver PLAN.md, "Las 18 especializaciones" y
+-- "Reglas de especialización". Cada clase elige 1 de 3 en el nivel 10; el
+-- equipo sirve para las 3 y se cambia gratis fuera de combate.
+--
+-- Cada especialización suma 3 activas (espacios 4 a 6, en orden de desbloqueo:
+-- niveles 10, 20 y 30), 4 pasivas (15, 25, 35 y 40) y una definitiva (50).
+-- Las listas se llenan a medida que se hacen sus habilidades (una clase por
+-- PR): una habilidad que todavía no está en Data/Abilities no aparece en la
+-- barra ni se puede subir, y sin definitiva propia queda la provisoria de la clase.
+
+local Classes = require(script.Parent.Classes)
+
+export type SpecDef = {
+	Id: string, -- "<Clase>.<Rama>"; su nombre sale de la clave Spec.<Id>
+	Class: string,
+	Order: number, -- orden dentro de su clase en el selector
+	-- Rol con que se mide en la zona de práctica y se arma el grupo. Trampero
+	-- ("daño y control") y Maldiciones ("daño y soporte") cuentan como daño.
+	Role: Classes.Role,
+	Actives: { string }, -- espacios 4, 5 y 6
+	Passives: { string }, -- pasivas 1 a 4
+	Ultimate: string?, -- definitiva (nivel 50)
+}
+
+local function spec(class: string, branch: string, order: number, role: Classes.Role): SpecDef
+	return {
+		Id = `{class}.{branch}`,
+		Class = class,
+		Order = order,
+		Role = role,
+		Actives = {},
+		Passives = {},
+		Ultimate = nil,
+	}
+end
+
+local LIST: { SpecDef } = {
+	spec("Warrior", "Arms", 1, "Damage"),
+	spec("Warrior", "Fury", 2, "Damage"),
+	spec("Warrior", "Guardian", 3, "Tank"),
+	spec("Paladin", "Protection", 1, "Tank"),
+	spec("Paladin", "Holy", 2, "Healer"),
+	spec("Paladin", "Retribution", 3, "Damage"),
+	spec("Ranger", "Marksman", 1, "Damage"),
+	spec("Ranger", "Beasts", 2, "Damage"),
+	spec("Ranger", "Trapper", 3, "Damage"),
+	spec("Mage", "Fire", 1, "Damage"),
+	spec("Mage", "Frost", 2, "Damage"),
+	spec("Mage", "Arcane", 3, "Damage"),
+	spec("Priest", "Light", 1, "Healer"),
+	spec("Priest", "Discipline", 2, "Healer"),
+	spec("Priest", "Shadow", 3, "Damage"),
+	spec("Warlock", "Curses", 1, "Damage"),
+	spec("Warlock", "Summoning", 2, "Damage"),
+	spec("Warlock", "Chaos", 3, "Damage"),
+}
+
+-- Rangos (PLAN.md, "Puntos"): cada punto sube un rango. Las activas empiezan
+-- en 1 al desbloquearse, las pasivas en 0 y la definitiva en 1.
+local RANKS = table.freeze({
+	Active = table.freeze({ Min = 1, Max = 5 }),
+	Passive = table.freeze({ Min = 0, Max = 5 }),
+	Ultimate = table.freeze({ Min = 1, Max = 3 }),
+})
+
+-- Cada rango de una activa sobre el 1 sube su daño o curación en esta fracción.
+local RANK_BONUS = 0.1
+
+local byId: { [string]: SpecDef } = {}
+local byClass: { [string]: { SpecDef } } = {}
+for _, def in LIST do
+	assert(Classes[def.Class], `Especialización de una clase que no existe: {def.Id}`)
+	assert(#def.Actives <= 3 and #def.Passives <= 4, `Demasiadas habilidades en {def.Id}`)
+	table.freeze(def.Actives)
+	table.freeze(def.Passives)
+	table.freeze(def)
+	byId[def.Id] = def
+	local list = byClass[def.Class] or {}
+	table.insert(list, def)
+	byClass[def.Class] = list
+end
+for _, list in byClass do
+	table.sort(list, function(a, b)
+		return a.Order < b.Order
+	end)
+	table.freeze(list)
+end
+
+return table.freeze({
+	Specs = table.freeze(byId),
+	-- Las 3 especializaciones de la clase, en orden.
+	ForClass = function(classId: string): { SpecDef }
+		return byClass[classId] or {}
+	end,
+	Ranks = RANKS,
+	RankBonus = RANK_BONUS,
+})

@@ -167,13 +167,18 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 - [ ] Primer mob de piedra que use ImpactStone (ya subido)
 
 ### Del plan
-- [ ] Las 6 clases y 18 especializaciones con sus habilidades, pasivas y definitivas
-- [ ] Árbol de puntos, cambio de especialización y zona de práctica
+- [x] Base de las especializaciones: las 18 en `Data/Specs`, elegirlas desde el nivel 10 con el selector provisorio, cambiarlas gratis fuera de combate, puntos (1 por nivel desde el 10) y rangos guardados por especialización, +10% de daño o curación por rango, espacios 4 a 6 y definitiva propia en la barra (`Shared/Loadout`), y amenaza ×3 solo para Guardián y Protección
+- [ ] Pasivas que cambian cómo funcionan las activas, y efecto extra de las activas en rango 5 (con el Mage de Fuego)
+- [ ] Mage de Fuego completo como primera especialización: Barrera de maná como activa de clase 3, Bola de fuego, Muro de llamas, Lluvia de meteoros, sus 4 pasivas y Fénix
+- [ ] Las otras 17 especializaciones con sus habilidades, pasivas y definitivas (una clase por PR)
+- [ ] Pantalla de habilidades (árbol de puntos) en PC y móvil
+- [ ] Zona de práctica con medidor de daño por segundo
 - [ ] Íconos de las 18 especializaciones: activas, pasivas y definitivas
 - [ ] Prueba para cerrar la fase: cada especialización mata al muñeco de práctica dentro del 10% del promedio de su rol, y el tank y el sanador cumplen en una prueba de jefe
 
 ## Decisiones pendientes
 
+- [ ] Habilidades clave repetidas: en la tabla de especializaciones de [PLAN.md](PLAN.md#las-18-especializaciones), varias "habilidades clave" ya son activas de clase (Consagración en Protección, Retirada en Tirador, Curación en Luz, Castigo en Disciplina, Corrupción y Drenar vida en Maldiciones) o definitivas provisorias (Torbellino en Armas, Lluvia de meteoros en Fuego). Hay que elegir, clase por clase, si la rama la mejora con sus pasivas y suma otra activa en su lugar, o si la activa de clase cambia. Se decide al hacer cada clase
 
 ### Tomadas (28 nov 2026)
 
@@ -293,3 +298,4 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 | 29 nov 2026 | Merge del PR #21 (bots). Pendientes de la Fase 1 hechos en Studio sin otras personas: `InitialPoses` quitados de los modelos; escudo del Paladín revisado en todas sus poses, con el avatar y con la placa; amenaza probada con 2 clientes (Warrior y Mage); y 1 hora con 30 bots y 2 clientes a 60 cuadros/s, sin errores. Un HTTP 500 de DataStore apagaba el registro del inventario en Studio hasta el final de la sesión: corregido. Los 2 clientes se abren con el contador de jugadores de la barra de Test antes de pulsar ▶. Creadas las experiencias de Pruebas y Producción (privadas, vacías). Repaso de la UI en PC y en el simulador (iPhone 17 Pro, Galaxy A06): un panel a la vez y nombres de ítems sin cortar en táctil. Con esto la Fase 1 queda sin tareas propias pendientes (falta la primera publicación en Pruebas) |
 | 29 nov 2026 | Merge del PR #22 (cierre de la Fase 1). Primera publicación en Pruebas con Publish As desde Desarrollo y prueba ahí con servidor, 2 clientes y 10 bots, sin errores. Al abrir Pruebas, Rojo se conectó solo: se desconecta, porque solo va a Desarrollo. El MCP no puede renombrar los places nuevos (sin permiso sobre esas experiencias) |
 | 29 nov 2026 | Merge del PR #23. Fase 1 terminada (1 hora con 30 bots y 2 clientes sin errores, todas sus tareas hechas); empieza la Fase 2 — Clases, con las tareas del plan y las voces y el mob de piedra que pasan de la Fase 1 |
+| 29 nov 2026 | Base de las especializaciones: `Data/Specs` (las 18, con su rol), `Shared/Loadout` (qué habilidad va en cada espacio, puntos y rangos, mismas reglas en cliente y servidor) y `SpecService` (elegir desde el nivel 10, cambiar y reiniciar puntos gratis fuera de combate, que es 5 s sin hacer ni recibir daño; subir rangos se puede en combate). Cada especialización guarda sus rangos en el perfil; las activas de clase también suben de rango. La amenaza ×3 pasa a las especializaciones de tank (antes del nivel 10 siguen Warrior y Paladín). Selector provisorio en dos columnas, clases y especializaciones, para no tapar el joystick en móvil. Herramienta de desarrollo solo en Studio para cambiar el nivel (`ServerStorage.DevData`). Probado en Play con el Paladín: Golpe sagrado pasa de 44 a 58 de daño en rango 4, el cambio en combate se rechaza, cada rama recuerda sus rangos y la especialización sigue entre sesiones; 29 pruebas unitarias en verde; revisado en PC y en el simulador (Galaxy A06). Las listas de habilidades de cada rama quedan vacías hasta su PR |

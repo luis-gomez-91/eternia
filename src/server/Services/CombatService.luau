@@ -3,8 +3,10 @@
 -- falta, a quién); el servidor revisa clase, distancia, ritmo, tiempos de espera
 -- y recurso, y aplica el resultado.
 --
--- Definitiva: la de la clase (Classes.Ultimate) se usa con la barra llena
--- (UltimateService) en vez de gastar recurso.
+-- Barra: lo que puede usar cada jugador sale de Shared/Loadout (clase,
+-- especialización y nivel). La definitiva se usa con la barra llena
+-- (UltimateService) en vez de gastar recurso. El rango de cada activa
+-- (SpecService) sube su daño y su curación.
 --
 -- Recurso: atributos Resource y MaxResource del jugador (Energía o Maná según la
 -- clase, ver Data/Classes). La Energía la genera el ataque básico; el Maná se
@@ -23,7 +25,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local AbilityData = require(ReplicatedStorage.Shared.Data.Abilities)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
-local Progression = require(ReplicatedStorage.Shared.Data.Progression)
+local Loadout = require(ReplicatedStorage.Shared.Loadout)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Targeting = require(ReplicatedStorage.Shared.Targeting)
 local CueService = require(script.Parent.CueService)
@@ -374,22 +376,16 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 	end,
 }
 
--- Revisa que el jugador pueda usar la activa ahora: es de su clase (o su
--- definitiva), está vivo, terminó las esperas y tiene recurso o barra llena.
+-- Revisa que el jugador pueda usar la activa ahora: está en su barra, está vivo, terminó las esperas y tiene recurso o barra llena.
 local function checkReady(player: Player, abilityId: string): (ActiveDef?, PlayerState?, BasePart?, boolean)
-	local class = getClass(player)
 	local def = AbilityData.Actives[abilityId]
-	if not class or not def then
+	-- Tiene que estar en su barra: de su clase o especialización y desbloqueada.
+	local slot = Loadout.PlayerSlotOf(player, abilityId)
+	if not def or not slot then
 		return nil, nil, nil, false
 	end
 	-- La definitiva se paga con la barra llena en vez de recurso.
-	local isUltimate = abilityId == class.Ultimate
-	if not isUltimate then
-		local index = table.find(class.Actives, abilityId)
-		if not index or not Progression.IsActiveUnlocked(index, Progression.LevelOf(player)) then
-			return nil, nil, nil, false
-		end
-	end
+	local isUltimate = slot == "Ultimate"
 	local root = getAliveRoot(player)
 	if not root then
 		return nil, nil, nil, false
@@ -411,6 +407,23 @@ local function checkReady(player: Player, abilityId: string): (ActiveDef?, Playe
 		return nil, nil, nil, false
 	end
 	return def, state, root, isUltimate
+end
+
+-- La activa con el daño y la curación de su rango (PLAN.md, "Puntos": +10% por
+-- rango sobre el 1). Los tiempos, el costo y el alcance no cambian.
+local function withRank(def: ActiveDef, rank: number): ActiveDef
+	local multiplier = Loadout.RankMultiplier(rank)
+	if multiplier == 1 then
+		return def
+	end
+	local ranked = table.clone(def)
+	ranked.Damage = if def.Damage then def.Damage * multiplier else nil
+	ranked.SplashDamage = if def.SplashDamage then def.SplashDamage * multiplier else nil
+	ranked.Heal = if def.Heal then def.Heal * multiplier else nil
+	if def.Dot then
+		ranked.Dot = { Damage = def.Dot.Damage * multiplier, Ticks = def.Dot.Ticks, Interval = def.Dot.Interval }
+	end
+	return ranked
 end
 
 -- true si el jugador esquivó después de `since` (hora del servidor).
@@ -466,7 +479,8 @@ local function useActive(player: Player, abilityId: string, target: unknown)
 		end
 	end
 
-	local used, cueTarget = activeHandlers[def.Kind](player, state, root, def, target)
+	local ranked = withRank(def, Loadout.PlayerRank(player, abilityId))
+	local used, cueTarget = activeHandlers[def.Kind](player, state, root, ranked, target)
 	if not used then
 		return
 	end

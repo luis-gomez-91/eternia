@@ -10,6 +10,9 @@ Mobile.Jump,Jump,Botón táctil,,Saltar
 Mobile.Dodge,Dodge,Botón táctil,,Esquivar
 Mobile.SwitchTarget,Switch target,Botón táctil,,Cambiar objetivo
 ClassPicker.Title,Class (test),Selector de clase provisorio,,Clase (prueba)
+SpecPicker.Title,Specialization (test),Selector de especialización provisorio,,Especialización (prueba)
+SpecPicker.Locked,Unlocks at Lv {level},Debajo del selector de especialización antes de desbloquearla,,Se desbloquea en Nv {level}
+SpecPicker.Points,Points: {points},Puntos de habilidad sin gastar,,Puntos: {points}
 Inventory.Toggle,Bag,Botón para abrir el inventario (móvil),,Mochila
 Inventory.ToggleKey,Bag ({key}),"Botón para abrir el inventario (PC, con su tecla)",,Mochila ({key})
 Inventory.Title,Gear,Título del panel,,Equipo

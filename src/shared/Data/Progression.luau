@@ -11,9 +11,17 @@ Progression.MaxLevel = 50
 Progression.GrayLevelGap = 5
 
 -- Nivel en que se desbloquea cada activa de clase, en orden de tecla (1, 2, 3).
--- Ver PLAN.md, "Desbloqueo de habilidades". La definitiva provisoria no se bloquea:
--- la definitiva de verdad llega con las especializaciones (Fase 2).
+-- Ver PLAN.md, "Desbloqueo de habilidades". La definitiva provisoria de la clase
+-- no se bloquea: la de cada especialización llega en el nivel 50.
 Progression.ActiveLevels = { 1, 3, 6 }
+
+-- Especialización (PLAN.md, "Desbloqueo de habilidades" y "Puntos"): se elige
+-- en este nivel, que también da el primer punto (1 por nivel hasta el 50).
+Progression.SpecLevel = 10
+-- Activas de especialización (espacios 4, 5 y 6), pasivas 1 a 4 y definitiva.
+Progression.SpecActiveLevels = { 10, 20, 30 }
+Progression.PassiveLevels = { 15, 25, 35, 40 }
+Progression.UltimateLevel = 50
 
 -- Solo en Studio sin acceso a las API (almacén de prueba, que no guarda): los
 -- perfiles nuevos empiezan en este nivel para poder probar las 3 activas.
@@ -25,6 +33,11 @@ function Progression.XpToNext(level: number): number
 		return 0
 	end
 	return math.round(100 * level ^ 1.8)
+end
+
+-- Puntos de habilidad que da `level` en total (41 en el nivel 50).
+function Progression.SpecPoints(level: number): number
+	return math.max(0, math.min(level, Progression.MaxLevel) - Progression.SpecLevel + 1)
 end
 
 -- Si la activa número `index` de la clase está desbloqueada en `level`.

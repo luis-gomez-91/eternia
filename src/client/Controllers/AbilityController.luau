@@ -21,7 +21,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local AbilityData = require(ReplicatedStorage.Shared.Data.Abilities)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
-local Progression = require(ReplicatedStorage.Shared.Data.Progression)
+local Loadout = require(ReplicatedStorage.Shared.Loadout)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Targeting = require(ReplicatedStorage.Shared.Targeting)
 local Locale = require(ReplicatedStorage.Shared.Locale)
@@ -153,14 +153,8 @@ end
 
 -- Habilidad del espacio `slot` (1 a 6) o la definitiva ("Ultimate").
 local function abilityAt(slot: number | "Ultimate"): (string?, AbilityData.ActiveDef?)
-	local class = getClass()
-	if not class then
-		return nil, nil
-	end
-	if slot ~= "Ultimate" and not Progression.IsActiveUnlocked(slot, Progression.LevelOf(player)) then
-		return nil, nil -- bloqueada: el espacio no se muestra hasta el nivel
-	end
-	local abilityId = if slot == "Ultimate" then class.Ultimate else class.Actives[slot]
+	-- Bloqueada o sin especialización: el espacio no se muestra.
+	local abilityId = Loadout.PlayerAbilityAt(player, slot)
 	return abilityId, abilityId and AbilityData.Actives[abilityId]
 end
 

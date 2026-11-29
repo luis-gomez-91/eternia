@@ -203,9 +203,9 @@ La Energía se regenera rápido y se gasta en golpes; el Maná es una reserva m�
 ### Reglas de especialización
 
 - Se elige en el nivel 10 con una misión corta del entrenador de clase.
-- Se puede cambiar gratis en la ciudad, fuera de combate y fuera de mazmorras.
+- Se puede cambiar gratis en la ciudad, fuera de combate (5 s sin hacer ni recibir daño) y fuera de mazmorras. Cada especialización guarda sus propios puntos, así que cambiar no obliga a repartirlos de nuevo.
 - El equipo sirve para todas las especializaciones de la clase; no hay que farmear otro set.
-- **Amenaza (aggro):** los tanks generan 3 veces más amenaza; los jefes atacan a quien tenga más amenaza, salvo en mecánicas especiales. El daño da 1 de amenaza por punto y curar a alguien que pelea con el enemigo, 0,5 por punto curado; para quitarle el objetivo a otro hay que superarlo en un 10%. Hasta que existan las especializaciones, Warrior y Paladín cuentan como tanks.
+- **Amenaza (aggro):** los tanks generan 3 veces más amenaza; los jefes atacan a quien tenga más amenaza, salvo en mecánicas especiales. El daño da 1 de amenaza por punto y curar a alguien que pelea con el enemigo, 0,5 por punto curado; para quitarle el objetivo a otro hay que superarlo en un 10%. Cuentan como tanks las especializaciones de tank (Guardián y Protección); antes del nivel 10, sin especialización, Warrior y Paladín.
 
 ## Niveles y habilidades
 
@@ -250,7 +250,7 @@ La XP de un mob es personal: cada jugador que le hizo daño recibe la XP complet
 - **Pasivas:** rango 0 a 5; se desbloquean en rango 0 y cada rango cuesta 1 punto.
 - **Definitiva:** rango 1 a 3.
 - **Costo de subir todo:** 46 puntos (24 en activas, 20 en pasivas y 2 en la definitiva), así que siempre hay que elegir qué dejar sin maximizar.
-- **Reiniciar puntos:** gratis en la ciudad.
+- **Reiniciar puntos:** gratis en la ciudad, fuera de combate. Subir un rango se puede en cualquier momento.
 
 ### Cómo funcionan las habilidades
 
