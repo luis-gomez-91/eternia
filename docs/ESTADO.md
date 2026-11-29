@@ -124,7 +124,7 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
   - [x] IA de mobs (patrulla, persigue, ataca con aviso, vuelve) y jefe por datos con fases: hechos en la Fase 0 (`MobService`, `Data/Mobs`)
   - [x] Tabla de amenaza por enemigo (`Mobs/Threat`, reglas en `Data/Threat`): daño y curación dan amenaza, Warrior y Paladín ×3 (provisorio hasta las especializaciones de tank), persigue al de más amenaza y cambia solo si otro lo supera en 10%; muertos y desconectados salen de la tabla. Pruebas del módulo en `Mobs/Threat.spec.luau` (10, pasan). Probado en Play con un jugador: persigue, pega y vuelve al alejarse
   - [ ] Probar la amenaza con 2 clientes en Studio (Test → Clients and Servers): un Warrior y un Mage pegándole al mismo mob
-  - [ ] Ruta con PathfindingService cuando un mob se traba contra un obstáculo (PLAN.md, "IA de enemigos")
+  - [x] Ruta con PathfindingService solo cuando un mob se traba persiguiendo (se movió menos de 1 stud en 0,8 s): sigue la ruta hasta 4 s y vuelve a ir derecho. Probado en Play con un muro entre un goblin y el jugador: lo rodea y llega en unos 4 s
 - [ ] UI base: vida, recurso, barra de habilidades, inventario (los cuatro hechos; falta repasarlos juntos en PC y móvil)
 - [ ] Localización: todo el texto en tablas, en español e inglés, y glosario de nombres iniciado
 - [ ] Sistema de feedback por datos con precarga, avisos de ataques enemigos (zona y sonido) y modo de gráficos bajos
@@ -246,3 +246,4 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 | 28 nov 2026 | Inventario y loot personal: datos de equipo (`Data/Items`), botín por mob directo a la mochila, equipar y quitar en el servidor, stats aplicadas al combate y a la vida, y panel de inventario (tecla I o botón "Mochila") con detalle comparado. En móvil el panel se cortaba (la escala no descontaba la barra de arriba de Roblox) y el botón tapaba el panel; corregido. El acceso de Studio a las API sigue apagado: lo tiene que activar el dueño en Game Settings |
 | 28 nov 2026 | El dueño encendió el acceso de Studio a las API: ProfileStore guarda de verdad y se probó que XP y clase siguen entre sesiones. Desde ahora Studio usa los datos reales del place, así que el perfil empieza en nivel 1 (el arranque en nivel 6 era solo con el almacén de prueba) |
 | 28 nov 2026 | Merge del PR #11. Amenaza por enemigo: tabla en el servidor con daño, curación, ×3 para Warrior y Paladín y margen de 10% para cambiar de objetivo; primeras pruebas unitarias del proyecto (`Mobs/Threat.spec.luau`, se corren desde Studio). Falta probarla con 2 clientes |
+| 28 nov 2026 | Mobs que se traban persiguiendo buscan una ruta con PathfindingService y rodean el obstáculo; probado con un muro de prueba en Play |

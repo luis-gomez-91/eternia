@@ -15,6 +15,7 @@
 -- Ver las fichas en docs/fichas/mobs y docs/fichas/jefes.
 
 local CollectionService = game:GetService("CollectionService")
+local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -52,6 +53,13 @@ local DEATH_LINGER = 1.2
 local SUMMON_DISTANCE = 8
 -- Retraso medio del primer ataque al entrar en pelea (entre 0,5 y 1,5 veces esto).
 local FIRST_ATTACK_DELAY = 0.8
+-- Trabado: si quiere avanzar y en este tiempo se movió menos que esto, busca
+-- una ruta con PathfindingService y la sigue un rato (solo cuando hace falta).
+local STUCK_TIME = 0.8
+local STUCK_DISTANCE = 1
+local PATH_DURATION = 4
+local WAYPOINT_REACHED = 2.5
+local AGENT_HEIGHT = 5
 
 type State = "Idle" | "Chase" | "Attack" | "Return" | "Dead"
 
@@ -72,6 +80,13 @@ type Mob = {
 	adds: { Mob },
 	attackers: { [Player]: true }, -- los que le hicieron daño: se llevan la XP al matarlo
 	threat: Threat.Table,
+	-- Ruta para rodear obstáculos (nil si va derecho).
+	path: { PathWaypoint }?,
+	pathIndex: number,
+	pathUntil: number,
+	pathing: boolean, -- calculando una ruta
+	lastCheckPos: Vector3,
+	lastCheckAt: number,
 }
 
 local MobService = {}
@@ -115,6 +130,60 @@ end
 
 local function stop(mob: Mob)
 	mob.humanoid:MoveTo(mob.root.Position)
+	-- Quieto a propósito: no cuenta como trabado al volver a moverse.
+	mob.path = nil
+	mob.lastCheckPos = mob.root.Position
+	mob.lastCheckAt = os.clock()
+end
+
+local function computePath(mob: Mob, goal: Vector3)
+	mob.pathing = true
+	task.spawn(function()
+		local path = PathfindingService:CreatePath({
+			AgentRadius = mob.def.HitRadius,
+			AgentHeight = AGENT_HEIGHT,
+			AgentCanJump = true,
+		})
+		local ok = pcall(function()
+			path:ComputeAsync(mob.root.Position, goal)
+		end)
+		mob.pathing = false
+		if ok and path.Status == Enum.PathStatus.Success and mob.state == "Chase" then
+			mob.path = path:GetWaypoints()
+			mob.pathIndex = 2 -- el 1 es donde está
+			mob.pathUntil = os.clock() + PATH_DURATION
+		end
+	end)
+end
+
+-- Camina hacia `goal`; si se traba, sigue una ruta que rodea el obstáculo.
+local function moveToward(mob: Mob, goal: Vector3, now: number)
+	local position = mob.root.Position
+	local path = mob.path
+	if path and now < mob.pathUntil then
+		local waypoint = path[mob.pathIndex]
+		if waypoint and flatDistance(position, waypoint.Position) <= WAYPOINT_REACHED then
+			mob.pathIndex += 1
+			waypoint = path[mob.pathIndex]
+		end
+		if waypoint then
+			if waypoint.Action == Enum.PathWaypointAction.Jump then
+				mob.humanoid.Jump = true
+			end
+			mob.humanoid:MoveTo(waypoint.Position)
+			return
+		end
+	end
+	mob.path = nil
+	mob.humanoid:MoveTo(goal)
+	if now - mob.lastCheckAt >= STUCK_TIME then
+		local moved = flatDistance(position, mob.lastCheckPos)
+		mob.lastCheckPos = position
+		mob.lastCheckAt = now
+		if moved < STUCK_DISTANCE and not mob.pathing then
+			computePath(mob, goal)
+		end
+	end
 end
 
 local function face(mob: Mob, point: Vector3)
@@ -549,7 +618,7 @@ local function updateChase(mob: Mob, now: number)
 			mob.humanoid:MoveTo(position + away.Unit * 6)
 		end
 	elseif edge > approachRange(mob) then
-		mob.humanoid:MoveTo(goal)
+		moveToward(mob, goal, now)
 	else
 		stop(mob)
 		face(mob, goal)
@@ -647,6 +716,12 @@ spawnMob = function(def: MobDef, position: Vector3, spawn: ArenaService.Spawn?):
 		adds = {},
 		attackers = {},
 		threat = Threat.new(),
+		path = nil,
+		pathIndex = 1,
+		pathUntil = 0,
+		pathing = false,
+		lastCheckPos = body.root.Position,
+		lastCheckAt = os.clock(),
 	}
 	mob.humanoid.WalkSpeed = def.PatrolSpeed
 	model.Parent = folder
