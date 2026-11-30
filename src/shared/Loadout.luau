@@ -220,8 +220,8 @@ function Loadout.RankMultiplier(rank: number): number
 	return 1 + SpecData.RankBonus * math.max(0, rank - 1)
 end
 
--- La activa en su rango: daño, curación, escudo, bonos de daño y de crítico y
--- reducción del daño recibido suben un 10% por rango sobre el 1, y en el rango
+-- La activa en su rango: daño, curación, escudo, bonos de daño y de crítico,
+-- curación por daño (Faro de luz) y reducción del daño recibido suben un 10% por rango sobre el 1, y en el rango
 -- máximo se suma su efecto extra (Rank5). Los tiempos, el costo y el alcance
 -- no cambian salvo que lo diga Rank5.
 function Loadout.WithRank(def: AbilityData.ActiveDef, rank: number): AbilityData.ActiveDef
@@ -243,6 +243,7 @@ function Loadout.WithRank(def: AbilityData.ActiveDef, rank: number): AbilityData
 	ranked.DamageBonus = if ranked.DamageBonus then ranked.DamageBonus * multiplier else nil
 	ranked.CritBonus = if ranked.CritBonus then ranked.CritBonus * multiplier else nil
 	ranked.Reduction = if ranked.Reduction then ranked.Reduction * multiplier else nil
+	ranked.HealShare = if ranked.HealShare then ranked.HealShare * multiplier else nil
 	local dot = ranked.Dot
 	if dot then
 		ranked.Dot = { Damage = dot.Damage * multiplier, Ticks = dot.Ticks, Interval = dot.Interval, Burn = dot.Burn }

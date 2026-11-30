@@ -104,8 +104,12 @@ local function getResource(): (number, number)
 	return if typeof(value) == "number" then value else 0, if typeof(max) == "number" then max else 0
 end
 
--- Costo de la activa ahora: cargas arcanas y Claridad (atributos del servidor).
+-- Costo de la activa ahora: cargas arcanas, Claridad y Arte de la guerra
+-- (atributos del servidor).
 local function costOf(def: AbilityData.ActiveDef): number
+	if player:GetAttribute("FreeNext") == def.Id then
+		return 0
+	end
 	local charges = player:GetAttribute("ArcaneCharges")
 	local untilTime = player:GetAttribute("ArcaneChargesUntil")
 	local active = typeof(charges) == "number"
@@ -340,7 +344,9 @@ local function tryUse(slot: number | "Ultimate")
 		return -- nadie al alcance: no se gasta
 	end
 
-	if def.CastTime then
+	-- Infusión de luz: esta vez la Luz sagrada sale sin carga.
+	local instant = player:GetAttribute("InstantNext") == abilityId
+	if def.CastTime and not instant then
 		-- El rango 5 puede acortar la carga (Explosión arcana).
 		startCast(abilityId, Loadout.WithRank(def, Loadout.PlayerRank(player, abilityId)), target)
 	elseif def.Channel then

@@ -114,6 +114,99 @@ local Passives: { [string]: PassiveDef } = {
 		PerRank = { Heal = 0.04 },
 	},
 
+	-- Paladín de Protección
+	-- En tu Consagración recibes 10% menos daño (en rango 5).
+	HallowedGround = {
+		Id = "HallowedGround",
+		Icon = "rbxassetid://87287730934783",
+		Shows = { Arg = "percent", Key = "Reduction", Scale = 100 },
+		PerRank = { Reduction = 0.02 },
+	},
+	-- Escudo sagrado te da un escudo del 10% de tu vida durante 6 s (en rango 5).
+	FaithShield = {
+		Id = "FaithShield",
+		Icon = "rbxassetid://74371478257562",
+		Shows = { Arg = "percent", Key = "Absorb", Scale = 100 },
+		PerRank = { Absorb = 0.02 },
+		Duration = 6,
+	},
+	-- Con menos del 35% de vida recibes 20% menos daño (en rango 5).
+	UnwaveringFaith = {
+		Id = "UnwaveringFaith",
+		Icon = "rbxassetid://99511698276698",
+		Shows = { Arg = "percent", Key = "Reduction", Scale = 100 },
+		PerRank = { Reduction = 0.04 },
+		Threshold = 0.35,
+	},
+	-- Cada golpe del combo te cura el 1% de la vida (en rango 5).
+	RighteousHand = {
+		Id = "RighteousHand",
+		Icon = "rbxassetid://128891480186604",
+		Shows = { Arg = "percent", Key = "Heal", Scale = 100 },
+		PerRank = { Heal = 0.002 },
+	},
+
+	-- Paladín Sagrado
+	-- Golpe sagrado tiene 100% (en rango 5) de dejar sin carga la próxima Luz sagrada.
+	InfusionOfLight = {
+		Id = "InfusionOfLight",
+		Icon = "rbxassetid://128363850532777",
+		Shows = { Arg = "percent", Key = "Chance", Scale = 100 },
+		PerRank = { Chance = 0.2 },
+	},
+	-- Tus curaciones son 15% más fuertes (en rango 5).
+	RadiantLight = {
+		Id = "RadiantLight",
+		Icon = "rbxassetid://122876411686002",
+		Shows = { Arg = "percent", Key = "HealBonus", Scale = 100 },
+		PerRank = { HealBonus = 0.03 },
+	},
+	-- Cada golpe del combo cura al aliado más herido el 2% de su vida (en rango 5).
+	JudgmentOfLight = {
+		Id = "JudgmentOfLight",
+		Icon = "rbxassetid://132412060226632",
+		Shows = { Arg = "percent", Key = "Heal", Scale = 100 },
+		PerRank = { Heal = 0.004 },
+	},
+	-- Cada Luz sagrada te devuelve 10 de Energía (en rango 5).
+	Wisdom = {
+		Id = "Wisdom",
+		Icon = "rbxassetid://84296551258139",
+		Shows = { Arg = "energy", Key = "Energy", Scale = 1 },
+		PerRank = { Energy = 2 },
+	},
+
+	-- Paladín de Castigo
+	-- El combo hace 20% más daño (en rango 5).
+	SealOfRighteousness = {
+		Id = "SealOfRighteousness",
+		Icon = "rbxassetid://110086636356351",
+		Shows = { Arg = "percent", Key = "Bonus", Scale = 100 },
+		PerRank = { Bonus = 0.04 },
+	},
+	-- Cada golpe del combo tiene 20% (en rango 5) de dejar gratis el próximo Veredicto.
+	ArtOfWar = {
+		Id = "ArtOfWar",
+		Icon = "rbxassetid://128614495140157",
+		Shows = { Arg = "percent", Key = "Chance", Scale = 100 },
+		PerRank = { Chance = 0.04 },
+	},
+	-- Cada Veredicto te da 10% más de daño durante 5 s (en rango 5).
+	Zeal = {
+		Id = "Zeal",
+		Icon = "rbxassetid://80713068590657",
+		Shows = { Arg = "percent", Key = "DamageBonus", Scale = 100 },
+		PerRank = { DamageBonus = 0.02 },
+		Duration = 5,
+	},
+	-- Tus críticos te curan el 3% de la vida (en rango 5).
+	CrusaderLight = {
+		Id = "CrusaderLight",
+		Icon = "rbxassetid://76980639136818",
+		Shows = { Arg = "percent", Key = "Heal", Scale = 100 },
+		PerRank = { Heal = 0.006 },
+	},
+
 	-- Mage de Fuego
 	-- Los críticos dejan al enemigo ardiendo 4 s más (en rango 5).
 	Ignition = {

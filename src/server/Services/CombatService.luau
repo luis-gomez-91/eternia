@@ -74,7 +74,11 @@ type Channel = {
 }
 
 -- Bono de una activa SelfBuff mientras dura (uno por habilidad, se suman).
-type Buff = { untilTime: number, damage: number, crit: number }
+-- `healShare`: fracción del daño que cura al aliado más herido (Faro de luz).
+type Buff = { untilTime: number, damage: number, crit: number, healShare: number }
+
+-- Consagración del jugador (para Suelo bendito): dónde está y hasta cuándo.
+type Ground = { center: Vector3, radius: number, untilTime: number }
 
 -- Reducción de daño recibido de una activa Guard (Muro de escudo, Bastión).
 type Guard = { untilTime: number, reduction: number }
@@ -97,6 +101,10 @@ type PlayerState = {
 	arcaneCharges: number, -- cargas arcanas (Explosión arcana las suma, Misiles las gastan)
 	chargesUntil: number, -- os.clock() en que se pierden
 	clearcast: boolean, -- Claridad: los próximos Misiles arcanos son gratis
+	transformDrain: number, -- Ira vengadora: fracción del daño que cura mientras dura
+	freeNext: string?, -- Arte de la guerra: la próxima vez esta activa no cuesta
+	instantNext: string?, -- Infusión de luz: la próxima vez esta activa sale sin carga
+	consecration: Ground?,
 }
 
 local CombatService = {}
@@ -122,6 +130,7 @@ local function getState(player: Player): PlayerState
 			arcaneCharges = 0,
 			chargesUntil = 0,
 			clearcast = false,
+			transformDrain = 0,
 		}
 		states[player] = state
 	end
@@ -140,6 +149,8 @@ local function setClass(player: Player, classId: string)
 	player:SetAttribute("ArcaneChargesUntil", nil)
 	player:SetAttribute("Clearcasting", nil)
 	player:SetAttribute("NoCooldownsUntil", nil)
+	player:SetAttribute("FreeNext", nil)
+	player:SetAttribute("InstantNext", nil)
 	player:SetAttribute("Class", classId)
 	player:SetAttribute("ResourceKind", class.Resource)
 	player:SetAttribute("MaxResource", class.MaxResource)
@@ -210,9 +221,81 @@ local function setClearcast(player: Player, state: PlayerState, on: boolean)
 	player:SetAttribute("Clearcasting", if on then true else nil)
 end
 
--- Costo real de la activa: las cargas arcanas lo suben y Claridad lo anula.
+-- Costo real de la activa: las cargas arcanas lo suben y Claridad o Arte de
+-- la guerra lo anulan.
 local function costOf(state: PlayerState, def: ActiveDef): number
+	if state.freeNext == def.Id then
+		return 0
+	end
 	return AbilityData.CostOf(def, arcaneCharges(state), state.clearcast)
+end
+
+-- Arte de la guerra e Infusión de luz: la próxima vez que use `abilityId` sale
+-- gratis o sin carga. Se publica para que el cliente lo sepa.
+local function setFreeNext(player: Player, state: PlayerState, abilityId: string?)
+	state.freeNext = abilityId
+	player:SetAttribute("FreeNext", abilityId)
+end
+
+local function setInstantNext(player: Player, state: PlayerState, abilityId: string?)
+	state.instantNext = abilityId
+	player:SetAttribute("InstantNext", abilityId)
+end
+
+-- Curación que hace el jugador con sus hechizos: stat Daño y Luz radiante.
+local function healPower(player: Player): number
+	return statPower(player) * (1 + passive(player, "RadiantLight", "HealBonus"))
+end
+
+-- Personaje del aliado más herido (fracción de vida más baja) a menos de
+-- `radius` de `position`, contando al jugador; con todos sanos, el propio.
+local function mostHurt(player: Player, position: Vector3, radius: number): Model?
+	local best: Model? = player.Character
+	local bestFraction = math.huge
+	for _, other in Players:GetPlayers() do
+		local character = other.Character
+		local otherRoot = character and character:FindFirstChild("HumanoidRootPart")
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if not character or not otherRoot or not otherRoot:IsA("BasePart") or not humanoid then
+			continue
+		end
+		if humanoid.Health <= 0 or humanoid.MaxHealth <= 0 then
+			continue
+		end
+		if other ~= player and (otherRoot.Position - position).Magnitude > radius then
+			continue
+		end
+		local fraction = humanoid.Health / humanoid.MaxHealth
+		if fraction < bestFraction or (fraction == bestFraction and other ~= player) then
+			best, bestFraction = character, fraction
+		end
+	end
+	return best
+end
+
+-- Cura al personaje una fracción de su vida máxima (con healPower).
+local function healFraction(player: Player, character: Model, fraction: number)
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if humanoid and fraction > 0 then
+		DamageService.Heal(character, math.floor(humanoid.MaxHealth * fraction * healPower(player) + 0.5), player)
+	end
+end
+
+-- Escudo sobre el personaje (fracción de su vida); no pisa uno más grande.
+local function grantShield(character: Model, fraction: number, duration: number)
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if not humanoid or fraction <= 0 then
+		return
+	end
+	local amount = math.floor(humanoid.MaxHealth * fraction + 0.5)
+	local current = character:GetAttribute("Shield")
+	local untilTime = character:GetAttribute("ShieldUntil")
+	local now = workspace:GetServerTimeNow()
+	local active = typeof(untilTime) == "number" and untilTime > now and typeof(current) == "number"
+	if not active or amount > current then
+		character:SetAttribute("Shield", amount)
+		character:SetAttribute("ShieldUntil", now + duration)
+	end
 end
 
 -- Multiplicador de daño del jugador contra un objetivo: stats, bonos activos
@@ -279,6 +362,12 @@ local function damageOverTime(
 	end)
 end
 
+-- Imposición de manos en rango 5: segundos que dura su escudo.
+local LAY_ON_HANDS_SHIELD = 8
+
+-- Faro de luz: alcance hasta el aliado que cura.
+local BEACON_RADIUS = 30
+
 -- Golpe mortal y Ejecutar: más crítico con Precisión.
 local PRECISION_ABILITIES = { MortalStrike = true, Execute = true }
 
@@ -316,7 +405,35 @@ local function hit(
 	if dealt <= 0 then
 		return dealt
 	end
+	local character = player.Character
+	local now = os.clock()
+	-- Ira vengadora: cura una parte del daño mientras dura.
+	if character and now < state.transformUntil and state.transformDrain > 0 then
+		DamageService.Heal(character, math.floor(dealt * state.transformDrain + 0.5), player)
+	end
+	-- Faro de luz: una parte del daño cura al aliado más herido.
+	local share = 0
+	for _, buff in state.buffs do
+		if now < buff.untilTime then
+			share += buff.healShare
+		end
+	end
+	if share > 0 and character then
+		local root = character:FindFirstChild("HumanoidRootPart")
+		local ally = root and root:IsA("BasePart") and mostHurt(player, root.Position, BEACON_RADIUS)
+		if ally then
+			DamageService.Heal(
+				ally,
+				math.floor(dealt * share * (1 + passive(player, "RadiantLight", "HealBonus")) + 0.5),
+				player
+			)
+		end
+	end
 	if crit then
+		-- Luz del cruzado: los críticos curan.
+		if character then
+			healFraction(player, character, passive(player, "CrusaderLight", "Heal"))
+		end
 		-- Táctico: Energía por crítico. Heridas profundas: sangrado.
 		-- Enfurecer: más daño unos segundos.
 		local energy = passive(player, "Tactician", "Energy")
@@ -332,7 +449,6 @@ local function hit(
 			local duration = PassiveData.Passives.Enrage.Duration :: number
 			state.enrageUntil = os.clock() + duration
 			-- Para que el cliente lo dibuje (StatusController).
-			local character = player.Character
 			if character then
 				character:SetAttribute("EnragedUntil", workspace:GetServerTimeNow() + duration)
 			end
@@ -433,8 +549,7 @@ local function healAround(player: Player, root: BasePart, fraction: number, radi
 			continue
 		end
 		if other == player or (otherRoot.Position - root.Position).Magnitude <= radius then
-			local amount = humanoid.MaxHealth * fraction * statPower(player)
-			DamageService.Heal(character, math.floor(amount + 0.5), player)
+			healFraction(player, character, fraction)
 		end
 	end
 end
@@ -488,9 +603,53 @@ local function ownHealthFraction(player: Player): number
 	return if humanoid and humanoid.MaxHealth > 0 then humanoid.Health / humanoid.MaxHealth else 1
 end
 
+-- Pasivas del Paladín que dependen de qué activa acertó.
+local function afterStrike(player: Player, state: PlayerState, def: ActiveDef)
+	local character = player.Character
+	if def.Id == "HolyShield" and character then
+		-- Escudo de fe: el Escudo sagrado deja un escudo.
+		local faith = PassiveData.Passives.FaithShield
+		grantShield(character, passive(player, "FaithShield", "Absorb"), faith.Duration :: number)
+	elseif def.Id == "HolyStrike" then
+		-- Infusión de luz: la próxima Luz sagrada sale sin carga.
+		if math.random() < passive(player, "InfusionOfLight", "Chance") then
+			setInstantNext(player, state, "HolyLight")
+		end
+	elseif def.Id == "Verdict" then
+		-- Fervor: más daño unos segundos.
+		local bonus = passive(player, "Zeal", "DamageBonus")
+		if bonus > 0 then
+			local duration = PassiveData.Passives.Zeal.Duration :: number
+			state.buffs.Zeal = { untilTime = os.clock() + duration, damage = bonus, crit = 0, healShare = 0 }
+		end
+	end
+end
+
 -- Frenesí: el ataque básico es más rápido (espera más corta entre golpes).
 local function basicRecovery(player: Player, recovery: number): number
 	return recovery * (1 - passive(player, "Frenzy", "Speed"))
+end
+
+-- Pasivas del Paladín que se activan con cada golpe del combo que acierta.
+local function comboHit(player: Player, state: PlayerState)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not character or not root or not root:IsA("BasePart") then
+		return
+	end
+	-- Mano justa: se cura a sí mismo. Juicio de luz: cura al aliado más herido.
+	healFraction(player, character, passive(player, "RighteousHand", "Heal"))
+	local heal = passive(player, "JudgmentOfLight", "Heal")
+	if heal > 0 then
+		local ally = mostHurt(player, root.Position, BEACON_RADIUS)
+		if ally then
+			healFraction(player, ally, heal)
+		end
+	end
+	-- Arte de la guerra: puede dejar gratis el próximo Veredicto.
+	if state.freeNext ~= "Verdict" and math.random() < passive(player, "ArtOfWar", "Chance") then
+		setFreeNext(player, state, "Verdict")
+	end
 end
 
 local function basicAttack(player: Player, target: unknown)
@@ -535,8 +694,11 @@ local function basicAttack(player: Player, target: unknown)
 	if state.comboIndex == #ability.Hits and #ability.Hits > 1 then
 		damage *= 1 + passive(player, "CrushingBlow", "Bonus")
 	end
+	-- Sello de rectitud: todo el combo pega más.
+	damage *= 1 + passive(player, "SealOfRighteousness", "Bonus")
 	task.delay(travelTime(root, hitEnemy, ability.Speed), function()
 		if Targeting.IsAlive(hitEnemy) and hit(player, state, hitEnemy, damage, ability.Impact) > 0 then
+			comboHit(player, state)
 			-- Implacable: enfurecido genera más Energía.
 			local gain = ability.ResourcePerHit
 			if os.clock() < state.enrageUntil then
@@ -571,6 +733,7 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 			untilTime = os.clock() + duration,
 			damage = def.DamageBonus or 0,
 			crit = def.CritBonus or 0,
+			healShare = def.HealShare or 0,
 		}
 		addResource(player, def.EnergyGain or 0)
 		-- Masacre: las activas no tienen espera mientras dura (el cliente lo lee
@@ -632,6 +795,9 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 					damage *= 1 + (def.ExecuteBonus or 0)
 				end
 				local dealt = hit(player, state, primary, damage, def.Impact, def.Id)
+				if dealt > 0 then
+					afterStrike(player, state, def)
+				end
 				local character = player.Character
 				if def.Drain and dealt > 0 and character then
 					-- Sed insaciable: con poca vida, Sed de sangre cura más.
@@ -693,6 +859,14 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 			center = enemy:GetPivot().Position
 		end
 		local ticks = def.Ticks or 1
+		-- Suelo bendito: recuerda dónde está la Consagración mientras dura.
+		if def.Id == "Consecration" then
+			state.consecration = {
+				center = center,
+				radius = def.Radius :: number,
+				untilTime = os.clock() + (def.Delay or 0) + ticks * (def.Interval or 0),
+			}
+		end
 		-- Canalizado: cada pulso sale solo si sigue canalizando el mismo hechizo.
 		local channel = if def.Channel then state.channel else nil
 		for i = 0, ticks - 1 do
@@ -700,12 +874,18 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 				if def.Channel and not channeling(player, state, channel) then
 					return
 				end
+				local dealt = 0
 				for _, other in Targeting.InRadius(center, def.Radius :: number) do
 					if def.Pull then
 						pull(other, center, def.Pull)
 					end
-					hit(player, state, other, def.Damage :: number, def.Impact, def.Id)
+					dealt += hit(player, state, other, def.Damage :: number, def.Impact, def.Id)
 					frost(player, other, def)
+				end
+				-- Tormenta divina: cura una parte del daño hecho.
+				local character = player.Character
+				if def.Drain and dealt > 0 and character then
+					DamageService.Heal(character, math.floor(dealt * def.Drain + 0.5), player)
 				end
 				if def.Channel and i == ticks - 1 and state.channel == channel then
 					state.channel = nil
@@ -718,10 +898,27 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 		return true, enemy
 	end,
 
+	-- Con Single cura solo al aliado más herido (Luz sagrada, Imposición de
+	-- manos) y, con Absorb, le deja además un escudo.
 	Heal = function(player, _state, root, def)
 		task.delay(def.Delay or 0, function()
-			if root.Parent then
+			if not root.Parent then
+				return
+			end
+			if not def.Single then
 				healAround(player, root, def.Heal :: number, def.Radius or 0)
+				return
+			end
+			local ally = mostHurt(player, root.Position, def.Radius or 0)
+			if ally then
+				healFraction(player, ally, def.Heal :: number)
+				if def.Absorb then
+					grantShield(ally, def.Absorb, LAY_ON_HANDS_SHIELD)
+				end
+			end
+			-- Sabiduría: la Luz sagrada devuelve Energía.
+			if def.Id == "HolyLight" then
+				addResource(player, passive(player, "Wisdom", "Energy"))
 			end
 		end)
 		return true
@@ -768,6 +965,7 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 		local duration = def.Duration :: number
 		state.transformUntil = os.clock() + duration
 		state.transformBonus = def.DamageBonus or 0
+		state.transformDrain = def.Drain or 0
 		state.revive = def.Revive
 		-- Avatar de guerra: el personaje crece mientras dura y después vuelve a su tamaño.
 		local character = root.Parent
@@ -807,7 +1005,8 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 	-- también para los aliados cercanos.
 	Guard = function(player, _state, root, def)
 		local untilTime = os.clock() + (def.Duration :: number)
-		local reduction = math.clamp(def.Reduction :: number, 0, 0.9)
+		-- Sin Immune nunca llega al 100% (el rango sube la reducción).
+		local reduction = if def.Immune then 1 else math.clamp(def.Reduction :: number, 0, 0.9)
 		for _, other in Players:GetPlayers() do
 			local character = other.Character
 			local otherRoot = character and character:FindFirstChild("HumanoidRootPart")
@@ -822,6 +1021,12 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 				local shown = character:GetAttribute("GuardUntil")
 				local guardEnd = workspace:GetServerTimeNow() + (def.Duration :: number)
 				character:SetAttribute("GuardUntil", math.max(guardEnd, if typeof(shown) == "number" then shown else 0))
+			end
+		end
+		-- Defensor divino: provoca a todos los enemigos alrededor.
+		if def.TauntRadius then
+			for _, enemy in Targeting.InRadius(root.Position, def.TauntRadius) do
+				MobService.Taunt(enemy, player)
 			end
 		end
 		-- Muro inquebrantable: el Muro de escudo además cura.
@@ -872,19 +1077,10 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 	-- responda al instante; aquí se cobra y empieza la espera.
 	-- Desplazamiento: el Parpadeo deja un escudo.
 	Blink = function(player, _state, root)
-		local absorb = passive(player, "Displacement", "Absorb")
 		local character = root.Parent
-		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		if absorb > 0 and character and humanoid then
-			local amount = math.floor(humanoid.MaxHealth * absorb + 0.5)
-			local current = character:GetAttribute("Shield")
-			local untilTime = character:GetAttribute("ShieldUntil")
-			local now = workspace:GetServerTimeNow()
-			local active = typeof(untilTime) == "number" and untilTime > now and typeof(current) == "number"
-			if not active or amount > current then
-				character:SetAttribute("Shield", amount)
-				character:SetAttribute("ShieldUntil", now + (PassiveData.Passives.Displacement.Duration :: number))
-			end
+		if character and character:IsA("Model") then
+			local duration = PassiveData.Passives.Displacement.Duration :: number
+			grantShield(character, passive(player, "Displacement", "Absorb"), duration)
 		end
 		return true
 	end,
@@ -961,7 +1157,9 @@ local function useActive(player: Player, abilityId: string, target: unknown)
 		return
 	end
 	local ranked = Loadout.WithRank(def, Loadout.PlayerRank(player, abilityId))
-	if ranked.CastTime then
+	-- Infusión de luz: esta vez sale sin carga.
+	local instant = ranked.CastTime ~= nil and state.instantNext == abilityId
+	if ranked.CastTime and not instant then
 		-- Solo vale si cargó todo el tiempo, sin esquivar, este mismo hechizo.
 		local cast = state.cast
 		state.cast = nil
@@ -994,6 +1192,12 @@ local function useActive(player: Player, abilityId: string, target: unknown)
 		UltimateService.Consume(player)
 	else
 		addResource(player, -cost)
+	end
+	if state.freeNext == abilityId then
+		setFreeNext(player, state, nil)
+	end
+	if instant then
+		setInstantNext(player, state, nil)
 	end
 	if def.ChargeGain then
 		setArcaneCharges(player, state, math.min(charges + def.ChargeGain, AbilityData.ArcaneCharges.Max))
@@ -1079,7 +1283,8 @@ function CombatService:Start()
 		end
 	end)
 
-	-- Daño recibido: Muro de escudo y Bastión, Piel de hierro y Bloqueo (con
+	-- Daño recibido: Muro de escudo, Bastión, Aura de devoción y Defensor
+	-- divino, Piel de hierro, Suelo bendito, Fe inquebrantable y Bloqueo (con
 	-- Revancha, que da Energía al bloquear).
 	DamageService.AddIncomingModifier(function(character, amount)
 		local now = os.clock()
@@ -1093,6 +1298,20 @@ function CombatService:Start()
 			return amount
 		end
 		amount *= 1 - passive(player, "IronSkin", "Reduction")
+		-- Suelo bendito: menos daño dentro de su Consagración.
+		local state = states[player]
+		local ground = state and state.consecration
+		local root = character:FindFirstChild("HumanoidRootPart")
+		if ground and now < ground.untilTime and root and root:IsA("BasePart") then
+			if ((root.Position - ground.center) * FLAT).Magnitude <= ground.radius then
+				amount *= 1 - passive(player, "HallowedGround", "Reduction")
+			end
+		end
+		-- Fe inquebrantable: menos daño con poca vida.
+		local faith = PassiveData.Passives.UnwaveringFaith
+		if ownHealthFraction(player) < (faith.Threshold :: number) then
+			amount *= 1 - passive(player, "UnwaveringFaith", "Reduction")
+		end
 		if math.random() < passive(player, "Block", "Chance") then
 			amount *= 1 - PassiveData.BlockReduction
 			local energy = passive(player, "Revenge", "Energy")

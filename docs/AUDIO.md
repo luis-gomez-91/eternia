@@ -14,7 +14,7 @@ Todo texto parte de esta base para que el juego suene coherente:
 - **Estilo:** fantasía estilizada de acción, como un juego de rol para jóvenes: claro y con fuerza, nunca gore ni realista crudo.
 - **Mezcla:** seco y cercano, sin reverberación larga, sin música de fondo, sin voces salvo que se pidan.
 - **Duración:** la justa. Golpes y habilidades de 0,3 a 1,5 s; momentos clave hasta 3 s; detalles de ambiente hasta 8 s.
-- **Variantes:** se generan 3 por sonido y se elige la mejor midiendo inicio, subida, duración útil y si se concentra en un solo golpe. Se descarta antes cualquier variante con pico bajo −6 dB (a veces sale casi en silencio).
+- **Variantes:** se generan 3 por sonido y se elige la mejor midiendo inicio, subida, duración útil y si se concentra en un solo golpe. Se descarta antes cualquier variante con pico bajo −6 dB (a veces sale casi en silencio). La elección la hace Claude y el sonido se sube y conecta sin pedir aprobación.
 - **Mínimo de ElevenLabs:** 0,5 s por sonido.
 - **Voces:** solo gritos, esfuerzos y quejidos sin palabras.
 
@@ -63,6 +63,18 @@ Texto base que se antepone: `Stylized fantasy action game sound effect, punchy a
 | HolyStrike | Golpe sagrado | ElevenLabs | A powerful holy mace strike, deep impact with a bright angelic shimmer and bell tone. | 111709778313341 | En juego |
 | Consecration | Consagración | ElevenLabs | Holy ground ignites in a circle around the hero, warm radiant hum with sparkling chimes. | 95021981650169 | En juego |
 | HealingLight | Luz sanadora | ElevenLabs | A gentle healing spell, soft warm shimmering chimes rising, soothing magical sparkle. | 114515546991936 | En juego |
+| HolyShield | Escudo sagrado | ElevenLabs | A heavy metal shield thrown spinning through the air with a bright holy shimmer, ending in a clanging impact. | 92445336854093 | En juego |
+| Judgment | Juicio | ElevenLabs | A beam of holy light slamming down from above, bright crystalline chime and a solid thump. | 76470469131828 | En juego |
+| DevotionAura | Aura de devoción | ElevenLabs | A protective holy aura switching on around a knight, a clear bright bell strike followed by a warm shimmering hum that slowly fades. | 129148522426740 | En juego |
+| DivineDefender | Defensor divino | ElevenLabs | A radiant divine dome slamming into place around a knight, bright bell-like boom and a sustained shimmering hum. | 89076595476431 | En juego |
+| HolyLight | Luz sagrada (al soltar la carga) | ElevenLabs | A soft bright healing light released, gentle chimes and a warm rising shimmer. | 109913939745915 | En juego |
+| BeaconOfLight | Faro de luz | ElevenLabs | A beacon of holy light igniting, a clear rising tone with sparkling chimes that settles into a steady glow. | 135675293843439 | En juego |
+| LayOnHands | Imposición de manos | ElevenLabs | A powerful healing touch, deep warm swell of light with radiant chimes and a soft sigh of relief from the magic, no voice. | 110478939092245 | En juego |
+| Dawn | Amanecer | ElevenLabs | A sunrise of holy light bursting over a group, huge warm swell of shimmering chimes and a bright triumphant glow. | 88014707790567 | En juego |
+| Verdict | Veredicto | ElevenLabs | A heavy holy warhammer smashing down, deep whoosh into a bright metallic crash with a ringing holy chime. | 127107441862777 | En juego |
+| DivineStorm | Tormenta divina | ElevenLabs | A warhammer spun in a full circle wrapped in holy light, swirling whoosh with bright shimmering sparks. | 85634876577203 | En juego |
+| HammerOfWrath | Martillo de ira | ElevenLabs | A glowing hammer of light hurled through the air, rushing whoosh ending in a bright explosive holy impact. | 105128863740215 | En juego |
+| AvengingWrath | Ira vengadora | ElevenLabs | Huge wings of light unfolding with a powerful holy surge, deep rising swell, bright choir-like shimmer and a final radiant burst. | 109924713703752 | En juego |
 | PaladinHurt | Recibe un golpe (quejido) | ElevenLabs | | | Por generar |
 | PaladinDeath | Muere | ElevenLabs | | | Por generar |
 

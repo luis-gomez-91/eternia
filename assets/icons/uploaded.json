@@ -348,5 +348,125 @@
     "file": "warrior/Unbreakable.png",
     "assetId": "113307649857901",
     "source": "candidates/Unbreakable/gemini-3.1-flash-image_1.jpg"
+  },
+  "HolyShield": {
+    "file": "paladin/HolyShield.png",
+    "assetId": "87156055032850",
+    "source": "candidates/HolyShield/gemini-3.1-flash-image_1.jpg"
+  },
+  "Judgment": {
+    "file": "paladin/Judgment.png",
+    "assetId": "100986705248774",
+    "source": "candidates/Judgment/gemini-3.1-flash-image_1.jpg"
+  },
+  "DevotionAura": {
+    "file": "paladin/DevotionAura.png",
+    "assetId": "127004080338301",
+    "source": "candidates/DevotionAura/gemini-3.1-flash-image_1.jpg"
+  },
+  "DivineDefender": {
+    "file": "paladin/DivineDefender.png",
+    "assetId": "112497249805290",
+    "source": "candidates/DivineDefender/gemini-3.1-flash-image_1.jpg"
+  },
+  "HolyLight": {
+    "file": "paladin/HolyLight.png",
+    "assetId": "106055294530413",
+    "source": "candidates/HolyLight/gemini-3.1-flash-image_1.jpg"
+  },
+  "BeaconOfLight": {
+    "file": "paladin/BeaconOfLight.png",
+    "assetId": "122220695442746",
+    "source": "candidates/BeaconOfLight/gemini-3.1-flash-image_1.jpg"
+  },
+  "LayOnHands": {
+    "file": "paladin/LayOnHands.png",
+    "assetId": "129940368538829",
+    "source": "candidates/LayOnHands/gemini-3.1-flash-image_1.jpg"
+  },
+  "Dawn": {
+    "file": "paladin/Dawn.png",
+    "assetId": "130649789466647",
+    "source": "candidates/Dawn/gemini-3.1-flash-image_1.jpg"
+  },
+  "Verdict": {
+    "file": "paladin/Verdict.png",
+    "assetId": "88309116220967",
+    "source": "candidates/Verdict/gemini-3.1-flash-image_1.jpg"
+  },
+  "DivineStorm": {
+    "file": "paladin/DivineStorm.png",
+    "assetId": "118523498822574",
+    "source": "candidates/DivineStorm/gemini-3.1-flash-image_1.jpg"
+  },
+  "HammerOfWrath": {
+    "file": "paladin/HammerOfWrath.png",
+    "assetId": "76459778158122",
+    "source": "candidates/HammerOfWrath/gemini-3.1-flash-image_1.jpg"
+  },
+  "AvengingWrath": {
+    "file": "paladin/AvengingWrath.png",
+    "assetId": "110195363132967",
+    "source": "candidates/AvengingWrath/gemini-3.1-flash-image_1.jpg"
+  },
+  "HallowedGround": {
+    "file": "paladin/HallowedGround.png",
+    "assetId": "87287730934783",
+    "source": "candidates/HallowedGround/gemini-3.1-flash-image_1.jpg"
+  },
+  "FaithShield": {
+    "file": "paladin/FaithShield.png",
+    "assetId": "74371478257562",
+    "source": "candidates/FaithShield/gemini-3.1-flash-image_1.jpg"
+  },
+  "UnwaveringFaith": {
+    "file": "paladin/UnwaveringFaith.png",
+    "assetId": "99511698276698",
+    "source": "candidates/UnwaveringFaith/gemini-3.1-flash-image_1.jpg"
+  },
+  "RighteousHand": {
+    "file": "paladin/RighteousHand.png",
+    "assetId": "128891480186604",
+    "source": "candidates/RighteousHand/gemini-3.1-flash-image_1.jpg"
+  },
+  "InfusionOfLight": {
+    "file": "paladin/InfusionOfLight.png",
+    "assetId": "128363850532777",
+    "source": "candidates/InfusionOfLight/gemini-3.1-flash-image_1.jpg"
+  },
+  "RadiantLight": {
+    "file": "paladin/RadiantLight.png",
+    "assetId": "122876411686002",
+    "source": "candidates/RadiantLight/gemini-3.1-flash-image_1.jpg"
+  },
+  "JudgmentOfLight": {
+    "file": "paladin/JudgmentOfLight.png",
+    "assetId": "132412060226632",
+    "source": "candidates/JudgmentOfLight/gemini-3.1-flash-image_1.jpg"
+  },
+  "Wisdom": {
+    "file": "paladin/Wisdom.png",
+    "assetId": "84296551258139",
+    "source": "candidates/Wisdom/gemini-3.1-flash-image_1.jpg"
+  },
+  "SealOfRighteousness": {
+    "file": "paladin/SealOfRighteousness.png",
+    "assetId": "110086636356351",
+    "source": "candidates/SealOfRighteousness/gemini-3.1-flash-image_1.jpg"
+  },
+  "ArtOfWar": {
+    "file": "paladin/ArtOfWar.png",
+    "assetId": "128614495140157",
+    "source": "candidates/ArtOfWar/gemini-3.1-flash-image_1.jpg"
+  },
+  "Zeal": {
+    "file": "paladin/Zeal.png",
+    "assetId": "80713068590657",
+    "source": "candidates/Zeal/gemini-3.1-flash-image_1.jpg"
+  },
+  "CrusaderLight": {
+    "file": "paladin/CrusaderLight.png",
+    "assetId": "76980639136818",
+    "source": "candidates/CrusaderLight/gemini-3.1-flash-image_1.jpg"
   }
 }
