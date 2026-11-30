@@ -929,10 +929,11 @@ Cada habilidad lleva un ícono en su botón, porque en un botón de móvil de 44
 - **Cuántos:** unos 170. Por clase son 27 (3 activas de clase y, por cada especialización, 3 activas, 4 pasivas y la definitiva), o sea 162 entre las 6 clases. A eso se suman el ataque básico de cada clase y el esquivar.
 - **Estilo:** sigue la [guía visual](GUIA-VISUAL.md#interfaz). Ilustración pintada de borde a borde con luz dramática y un solo motivo grande, sin texto dentro, que se entienda a 44 px. El color de la clase es una guía (fondo o brillo) y manda el del elemento; se respetan los colores reservados: verde menta solo si cura y nunca el rojo de peligro.
 - **Tipo por marco:** el marco lo pone la interfaz, no la imagen. Cuadrado para las activas, redondo para las pasivas y naranja de definitiva para la R. Así una misma imagen sirve en la barra, en el árbol de puntos y en el libro de habilidades.
-- **Cómo se hacen:** con IA de imágenes por API, desde un script, con un texto de estilo igual para todos más uno por habilidad (`assets/icons/prompts.json`). Se generan varias versiones de cada una y se elige. Se pueden encargar a un artista de Talent Hub si la IA no llega al nivel de la guía.
+- **Cómo se hacen:** con IA de imágenes por API, desde un script, con un texto de estilo igual para todos más uno por habilidad (`assets/icons/prompts.json`). Claude genera una versión de cada una, la revisa contra la guía y la rehace si no cumple. Se pueden encargar a un artista de Talent Hub si la IA no llega al nivel de la guía.
 - **Formato:** PNG cuadrado de 256 × 256, opaco. Se suben por tandas con Open Cloud como Image, igual que los sonidos.
 - **Por datos:** el ID de cada ícono va en `Data/Abilities` (campo `Icon`). Una habilidad sin ícono muestra su nombre, así que cambiar o agregar un ícono no toca código.
-- **Aprobación:** cada tanda se muestra antes de subirla, en grande y a tamaño de botón, y solo se sube a Roblox cuando está aprobada.
+- **Quién decide:** Claude. Revisa cada ícono en grande y a tamaño de botón, elige, lo sube y conecta su ID sin pedir aprobación; al terminar avisa que los eligió él. El dueño puede pedir que se rehaga cualquiera.
+- **Moderación:** antes de subir, cada imagen se revisa como lo haría la moderación de Roblox: sin sangre, gotas o líquido rojo, heridas, gore, calaveras ni cadáveres (el rojo solo como luz, fuego o brillo). Ante la duda se rehace: un rechazo es una falta en la cuenta del dueño.
 - **Prueba:** cada tanda se mira en el Poco X8 Pro y en el iPhone a tamaño real. Se aprueba si se distinguen las 6 habilidades de la barra sin leer nada.
 
 **Por fases**
@@ -975,7 +976,8 @@ Eternia lo hace un equipo chico que encarga afuera lo que no se puede generar ni
 |Área|Quién|
 |---|---|
 |Diseño y código|El dueño del proyecto, con Claude Code|
-|Concept art, íconos, sonidos y música|Generados con IA (Gemini y ElevenLabs) y aprobados por el dueño|
+|Íconos, sonidos y efectos de habilidades|Generados con IA (Gemini y ElevenLabs); Claude los elige, los sube y los conecta sin pedir aprobación|
+|Concept art, modelos 3D y música|Generados con IA (Gemini, Meshy y ElevenLabs) y aprobados por el dueño|
 |Modelado 3D y animación|Generados con IA (Meshy) desde los conceptos aprobados y pasados a R15 en Studio; animaciones R15 de Roblox y poses en código. Talent Hub solo si la IA no llega al nivel de la guía|
 |Traducción al inglés|A mano por el equipo; portugués, con un freelancer (ver [Idiomas](#idiomas-y-localización))|
 
