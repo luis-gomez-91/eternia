@@ -495,6 +495,99 @@ local Passives: { [string]: PassiveDef } = {
 		Shows = { Arg = "percent", Key = "ManaPerCharge", Scale = 100 },
 		PerRank = { ManaPerCharge = 0.005 },
 	},
+
+	-- Brujo de Maldiciones
+	-- Tus maldiciones (Corrupción, Maldición de debilidad, Plaga) hacen 30% más daño (en rango 5).
+	Malignancy = {
+		Id = "Malignancy",
+		Icon = "rbxassetid://136713601597384",
+		Shows = { Arg = "percent", Key = "Bonus", Scale = 100 },
+		PerRank = { Bonus = 0.06 },
+	},
+	-- Drenar vida hace 20% más daño por cada maldición tuya en el objetivo (en rango 5).
+	SoulSiphon = {
+		Id = "SoulSiphon",
+		Icon = "rbxassetid://128311384474437",
+		Shows = { Arg = "percent", Key = "BonusPerCurse", Scale = 100 },
+		PerRank = { BonusPerCurse = 0.04 },
+	},
+	-- Los enemigos con tu Corrupción reciben 10% más de tu daño (en rango 5).
+	Torment = {
+		Id = "Torment",
+		Icon = "rbxassetid://136292630915438",
+		Shows = { Arg = "percent", Key = "CorruptedBonus", Scale = 100 },
+		PerRank = { CorruptedBonus = 0.02 },
+	},
+	-- Los enemigos con tu Maldición de debilidad reciben 10% más daño de todos (en rango 5).
+	Misery = {
+		Id = "Misery",
+		Icon = "rbxassetid://108860234832318",
+		Shows = { Arg = "percent", Key = "Bonus", Scale = 100 },
+		PerRank = { Bonus = 0.02 },
+	},
+
+	-- Brujo de Invocación
+	-- Tus demonios hacen 20% más daño (en rango 5).
+	DemonicMastery = {
+		Id = "DemonicMastery",
+		Icon = "rbxassetid://96353572572663",
+		Shows = { Arg = "percent", Key = "Bonus", Scale = 100 },
+		PerRank = { Bonus = 0.04 },
+	},
+	-- Cada golpe de tus demonios te devuelve 1 de maná (en rango 5).
+	FelPact = {
+		Id = "FelPact",
+		Icon = "rbxassetid://139772618503710",
+		Shows = { Arg = "mana", Key = "Mana", Scale = 1 },
+		PerRank = { Mana = 0.2 },
+	},
+	-- Con tu guardián a menos de 20 studs recibes 10% menos daño (en rango 5).
+	DemonicWard = {
+		Id = "DemonicWard",
+		Icon = "rbxassetid://96856726953437",
+		Shows = { Arg = "percent", Key = "Reduction", Scale = 100 },
+		PerRank = { Reduction = 0.02 },
+		Distance = 20,
+	},
+	-- Explosión de sombra hace que tus demonios ataquen al objetivo al instante
+	-- con 100% más daño (en rango 5).
+	Demonfire = {
+		Id = "Demonfire",
+		Icon = "rbxassetid://137807091331174",
+		Shows = { Arg = "percent", Key = "Bonus", Scale = 100 },
+		PerRank = { Bonus = 0.2 },
+	},
+
+	-- Brujo de Caos
+	-- Descarga del caos tiene +25% de crítico (en rango 5).
+	ChaoticEnergy = {
+		Id = "ChaoticEnergy",
+		Icon = "rbxassetid://72790809801135",
+		Shows = { Arg = "percent", Key = "Crit", Scale = 100 },
+		PerRank = { Crit = 0.05 },
+	},
+	-- Los enemigos que arden por ti reciben 10% más de tu daño (en rango 5).
+	Conflagration = {
+		Id = "Conflagration",
+		Icon = "rbxassetid://121680651316482",
+		Shows = { Arg = "percent", Key = "BurningBonus", Scale = 100 },
+		PerRank = { BurningBonus = 0.02 },
+	},
+	-- Cada pulso de tu quemadura tiene 10% de dejar sin carga la próxima
+	-- Descarga del caos (en rango 5).
+	Pyroclasm = {
+		Id = "Pyroclasm",
+		Icon = "rbxassetid://94030566664180",
+		Shows = { Arg = "percent", Key = "Chance", Scale = 100 },
+		PerRank = { Chance = 0.02 },
+	},
+	-- Tus críticos hacen 50% más daño (×2,5 en vez de ×2, en rango 5).
+	Ruin = {
+		Id = "Ruin",
+		Icon = "rbxassetid://94428277411972",
+		Shows = { Arg = "percent", Key = "CritDamage", Scale = 100 },
+		PerRank = { CritDamage = 0.1 },
+	},
 }
 
 for _, def in Passives do

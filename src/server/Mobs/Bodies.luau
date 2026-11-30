@@ -62,6 +62,12 @@ local WOLF = Color3.fromRGB(125, 125, 130)
 local WOLF_DARK = Color3.fromRGB(80, 80, 88)
 local OGRE = Color3.fromRGB(150, 120, 85)
 local OGRE_CLOTH = Color3.fromRGB(90, 60, 50)
+-- Demonios del Brujo de Invocación (compañeros, no enemigos): piel violeta,
+-- cuernos claros y ojos y fuego verde vil, los colores del Brujo.
+local DEMON = Color3.fromRGB(105, 55, 140)
+local DEMON_DARK = Color3.fromRGB(55, 35, 75)
+local HORN = Color3.fromRGB(215, 205, 185)
+local FEL = Color3.fromRGB(175, 255, 50)
 
 local function spiderLegs(): { PartDef }
 	local legs = {}
@@ -156,6 +162,81 @@ local Defs: { [string]: BodyDef } = {
 				Vector3.new(0.4, 0.4, 1.8),
 				CFrame.new(0, 2.9, 2.9) * CFrame.Angles(math.rad(25), 0, 0),
 				WOLF_DARK
+			),
+		},
+	},
+	-- Diablillo: chico, con cuernos y alas cortas; lanza fuego vil desde la mano.
+	Imp = {
+		RootSize = Vector3.new(1.4, 1.4, 1),
+		HipHeight = 0.8,
+		Parts = {
+			p("LeftLeg", Vector3.new(0.4, 0.9, 0.4), CFrame.new(-0.3, 0.45, 0), DEMON_DARK),
+			p("RightLeg", Vector3.new(0.4, 0.9, 0.4), CFrame.new(0.3, 0.45, 0), DEMON_DARK),
+			p("Torso", Vector3.new(1.2, 1.1, 0.8), CFrame.new(0, 1.45, 0), DEMON),
+			p("Head", Vector3.new(1.1, 1, 1), CFrame.new(0, 2.5, -0.05), DEMON),
+			p("LeftHorn", Vector3.new(0.2, 0.6, 0.2), CFrame.new(-0.35, 3.15, 0) * CFrame.Angles(0, 0, 0.35), HORN),
+			p("RightHorn", Vector3.new(0.2, 0.6, 0.2), CFrame.new(0.35, 3.15, 0) * CFrame.Angles(0, 0, -0.35), HORN),
+			p("LeftEye", Vector3.new(0.22, 0.16, 0.1), CFrame.new(-0.25, 2.6, -0.57), FEL, nil, NEON),
+			p("RightEye", Vector3.new(0.22, 0.16, 0.1), CFrame.new(0.25, 2.6, -0.57), FEL, nil, NEON),
+			p("LeftArm", Vector3.new(0.35, 1, 0.35), CFrame.new(-0.8, 1.45, 0), DEMON),
+			p(
+				"RightArm",
+				Vector3.new(0.35, 1, 0.35),
+				CFrame.new(0.8, 1.55, -0.3) * CFrame.Angles(math.rad(-40), 0, 0),
+				DEMON
+			),
+			p("Flame", Vector3.new(0.5, 0.5, 0.5), CFrame.new(0.8, 1.6, -0.9), FEL, BALL, NEON),
+			p(
+				"LeftWing",
+				Vector3.new(0.9, 0.7, 0.1),
+				CFrame.new(-0.6, 1.9, 0.5) * CFrame.Angles(0, 0.5, 0.3),
+				DEMON_DARK
+			),
+			p(
+				"RightWing",
+				Vector3.new(0.9, 0.7, 0.1),
+				CFrame.new(0.6, 1.9, 0.5) * CFrame.Angles(0, -0.5, -0.3),
+				DEMON_DARK
+			),
+			p(
+				"Tail",
+				Vector3.new(0.2, 0.2, 1.2),
+				CFrame.new(0, 1, 0.9) * CFrame.Angles(math.rad(30), 0, 0),
+				DEMON_DARK
+			),
+		},
+	},
+	-- Guardián vil (y, más grande, el Demonio colosal): demonio de armadura oscura con hacha.
+	Felguard = {
+		RootSize = Vector3.new(2.4, 2.4, 1.4),
+		HipHeight = 1.8,
+		Parts = {
+			p("LeftLeg", Vector3.new(0.9, 1.8, 0.9), CFrame.new(-0.6, 0.9, 0), DEMON_DARK),
+			p("RightLeg", Vector3.new(0.9, 1.8, 0.9), CFrame.new(0.6, 0.9, 0), DEMON_DARK),
+			p("Torso", Vector3.new(2.6, 2.2, 1.4), CFrame.new(0, 2.9, 0), DEMON),
+			p("Belt", Vector3.new(2.7, 0.4, 1.5), CFrame.new(0, 1.9, 0), DEMON_DARK),
+			p("LeftPauldron", Vector3.new(1.1, 0.6, 1.3), CFrame.new(-1.6, 3.9, 0), DEMON_DARK),
+			p("RightPauldron", Vector3.new(1.1, 0.6, 1.3), CFrame.new(1.6, 3.9, 0), DEMON_DARK),
+			p("Head", Vector3.new(1.3, 1.3, 1.2), CFrame.new(0, 4.7, -0.1), DEMON),
+			p("LeftHorn", Vector3.new(0.3, 1, 0.3), CFrame.new(-0.55, 5.6, 0) * CFrame.Angles(0, 0, 0.4), HORN),
+			p("RightHorn", Vector3.new(0.3, 1, 0.3), CFrame.new(0.55, 5.6, 0) * CFrame.Angles(0, 0, -0.4), HORN),
+			p("LeftEye", Vector3.new(0.3, 0.2, 0.1), CFrame.new(-0.3, 4.85, -0.72), FEL, nil, NEON),
+			p("RightEye", Vector3.new(0.3, 0.2, 0.1), CFrame.new(0.3, 4.85, -0.72), FEL, nil, NEON),
+			p("LeftArm", Vector3.new(0.8, 2.2, 0.8), CFrame.new(-1.75, 2.8, 0), DEMON),
+			p("RightArm", Vector3.new(0.8, 2.2, 0.8), CFrame.new(1.75, 2.8, -0.2), DEMON),
+			p(
+				"Haft",
+				Vector3.new(0.3, 3.6, 0.3),
+				CFrame.new(1.8, 3.2, -1.3) * CFrame.Angles(math.rad(-45), 0, 0),
+				WOOD
+			),
+			p(
+				"AxeHead",
+				Vector3.new(0.2, 1.2, 1.4),
+				CFrame.new(1.8, 4.5, -2.6) * CFrame.Angles(math.rad(-45), 0, 0),
+				FEL,
+				nil,
+				NEON
 			),
 		},
 	},

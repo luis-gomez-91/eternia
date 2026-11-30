@@ -60,7 +60,7 @@ Estos colores ya están en el juego (`Data/Feedback`, `EnemyUIController`, `MobF
 | Ranger | Amarillo mostaza `#D8C83A`, con madera | Más verdoso que el amarillo de la barra de Energía |
 | Mage | Azul cobalto `#2F6BFF`, con fuego naranja | Más oscuro y saturado que el azul cielo de defensa `#8CD2FF` |
 | Sacerdote | Blanco cálido `#FFF4D6`, con dorado | Las curaciones siguen en verde menta y los escudos en azul cielo. Sombra usa índigo oscuro `#5F3CAA` con un borde de blanco cálido, sin verde vil, para no parecer el Brujo |
-| Brujo | Morado `#8A3FD0`, con verde ácido vil | El verde vil sigue siendo amarillento, nunca menta |
+| Brujo | Morado `#8A3FD0`, con verde ácido vil | El verde vil sigue siendo amarillento, nunca menta. El enemigo debilitado (Maldición de debilidad) se tiñe del morado del Brujo; Caos usa fuego vil verde ácido con humo morado (impacto `Fel`), distinto del fuego naranja del Mage. Los demonios de Invocación son violetas con cuernos claros y ojos y fuego verde vil (cuerpos provisorios de bloques) |
 
 Los colores están en `Data/Classes` (campo `Color`) y de ahí los toman los efectos (`Data/Feedback`), el arma provisoria y la interfaz (borde de los botones de habilidad y franja del selector de clase). **En el suelo no va un color de clase rojo:** los anillos y zonas del Warrior usan acero, para que el único rojo en el suelo sea el de peligro.
 

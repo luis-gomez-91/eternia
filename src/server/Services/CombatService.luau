@@ -35,6 +35,7 @@ local DamageService = require(script.Parent.DamageService)
 local MobService = require(script.Parent.MobService)
 local UltimateService = require(script.Parent.UltimateService)
 local Burns = require(script.Parent.Parent.Combat.Burns)
+local Curses = require(script.Parent.Parent.Combat.Curses)
 local Pains = require(script.Parent.Parent.Combat.Pains)
 local Pets = require(script.Parent.Parent.Combat.Pets)
 local Poisons = require(script.Parent.Parent.Combat.Poisons)
@@ -370,6 +371,15 @@ local function damageMultiplier(player: Player, state: PlayerState, target: Mode
 	if Pains.IsPained(target, player) then
 		multiplier *= 1 + passive(player, "Despair", "PainedBonus")
 	end
+	-- Tormento: más daño a quien tiene su Corrupción. Conflagración: a quien arde por él.
+	if Curses.Has("Corruption", target, player) then
+		multiplier *= 1 + passive(player, "Torment", "CorruptedBonus")
+	end
+	if Burns.IsBurning(target, player) then
+		multiplier *= 1 + passive(player, "Conflagration", "BurningBonus")
+	end
+	-- Miseria: el enemigo debilitado por un Brujo recibe más daño de todos.
+	multiplier *= 1 + Status.Misery(target)
 	local sniper = passive(player, "Sniper", "Bonus")
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -396,6 +406,8 @@ end
 
 -- Daño en el tiempo que no es quemadura (sangrado, sombra): `damage` en cada
 -- pulso con la stat Daño. `drain`: fracción de lo hecho que cura al que lo lanza.
+-- `scale`: multiplicador de cada pulso en vez de la stat Daño sola (Drenar
+-- vida usa todos los bonos de daño).
 local function damageOverTime(
 	player: Player,
 	enemy: Model,
@@ -403,7 +415,8 @@ local function damageOverTime(
 	ticks: number,
 	interval: number,
 	impact: string?,
-	drain: number?
+	drain: number?,
+	scale: (() -> number)?
 )
 	task.spawn(function()
 		for _ = 1, ticks do
@@ -411,7 +424,7 @@ local function damageOverTime(
 			if not Targeting.IsAlive(enemy) then
 				return
 			end
-			local amount = math.floor(damage * statPower(player) + 0.5)
+			local amount = math.floor(damage * (if scale then scale() else statPower(player)) + 0.5)
 			local dealt = DamageService.Apply(enemy, amount, false, player, { Impact = impact, Tick = true })
 			local character = player.Character
 			if drain and dealt > 0 and character then
@@ -474,13 +487,18 @@ local PRECISION_ABILITIES = { MortalStrike = true, Execute = true }
 -- Trampas afiladas: las trampas y la Red pegan más.
 local TRAP_ABILITIES = { FrostTrap = true, PoisonBomb = true, Net = true }
 
--- Mordida de la bestia (no es una activa: la usan las pasivas que dependen de quién pega).
-local BEAST_BITE = "BeastBite"
+-- Ataque de un compañero (no es una activa: la usan las pasivas que dependen
+-- de quién pega). No cambia a quién atacan los compañeros.
+local PET_ATTACK = "PetAttack"
 
--- Multiplicador del daño de la bestia: Líder de la manada y Furia salvaje.
-local function petMultiplier(player: Player, state: PlayerState): number
+-- Multiplicador del daño de un compañero: Líder de la manada (bestia) o
+-- Dominio demoníaco (demonios), y Furia salvaje u Ofrenda.
+local function petMultiplier(player: Player, state: PlayerState, kind: Pets.Kind): number
 	local now = os.clock()
-	local multiplier = 1 + passive(player, "PackLeader", "Bonus")
+	local mastery = if kind == "Beast"
+		then passive(player, "PackLeader", "Bonus")
+		else passive(player, "DemonicMastery", "Bonus")
+	local multiplier = 1 + mastery
 	for _, buff in state.buffs do
 		if now < buff.untilTime then
 			multiplier *= 1 + buff.pet
@@ -517,14 +535,18 @@ local function hit(
 	if abilityId and TRAP_ABILITIES[abilityId] then
 		base *= 1 + passive(player, "SharpTraps", "Bonus")
 	end
-	-- La bestia ataca a lo último que atacó su dueño.
-	if abilityId ~= BEAST_BITE then
+	-- Energía caótica: Descarga del caos más crítica.
+	if abilityId == "ChaosBolt" then
+		bonus += passive(player, "ChaoticEnergy", "Crit")
+	end
+	-- Los compañeros atacan a lo último que atacó su dueño.
+	if abilityId ~= PET_ATTACK then
 		Pets.SetTarget(player, target)
 	end
 	local def = abilityId and AbilityData.Actives[abilityId]
 	local crit = math.random() < critChance(player) + bonus
-	-- Letalidad: los críticos pegan más que el doble.
-	local critMultiplier = 2 + passive(player, "Lethality", "CritDamage")
+	-- Letalidad y Ruina: los críticos pegan más que el doble.
+	local critMultiplier = 2 + passive(player, "Lethality", "CritDamage") + passive(player, "Ruin", "CritDamage")
 	local amount = base * damageMultiplier(player, state, target) * (if crit then critMultiplier else 1)
 	local dealt = DamageService.Apply(
 		target,
@@ -596,6 +618,7 @@ local function fireTick(player: Player, state: PlayerState, enemy: Model, amount
 end
 
 -- Quema al enemigo: cada pulso daña con las stats del jugador (y Pirómano).
+-- Piroclasmo: cada pulso puede dejar sin carga la próxima Descarga del caos.
 local function burn(player: Player, state: PlayerState, enemy: Model, damage: number, ticks: number, interval: number)
 	Burns.Apply(enemy, player, damage, ticks, interval, function(amount: number): boolean
 		if not Targeting.IsAlive(enemy) then
@@ -603,6 +626,9 @@ local function burn(player: Player, state: PlayerState, enemy: Model, damage: nu
 		end
 		if amount > 0 then
 			fireTick(player, state, enemy, amount)
+			if state.instantNext ~= "ChaosBolt" and math.random() < passive(player, "Pyroclasm", "Chance") then
+				setInstantNext(player, state, "ChaosBolt")
+			end
 		end
 		return true
 	end)
@@ -656,8 +682,30 @@ local function renewPain(player: Player, state: PlayerState, enemy: Model)
 	end
 end
 
+-- Maldición del Brujo (Corrupción, Maldición de debilidad): cada pulso daña
+-- con todos los bonos de daño del jugador (Tormento, Miseria) y Malignidad.
+local function curse(
+	player: Player,
+	state: PlayerState,
+	enemy: Model,
+	kind: Curses.Kind,
+	damage: number,
+	ticks: number,
+	interval: number
+)
+	Curses.Apply(kind, enemy, player, damage, ticks, interval, function(amount: number): boolean
+		if not Targeting.IsAlive(enemy) then
+			return false
+		end
+		local bonus = 1 + passive(player, "Malignancy", "Bonus")
+		local total = math.floor(amount * damageMultiplier(player, state, enemy) * bonus + 0.5)
+		DamageService.Apply(enemy, total, false, player, { Impact = "Shadow", Tick = true })
+		return true
+	end)
+end
+
 -- Control de la habilidad sobre un enemigo golpeado: congela, ralentiza,
--- enreda (Red) y, con Congelación, la Lanza de hielo puede congelar a quien ya
+-- debilita (Maldición de debilidad, con Miseria), enreda (Red) y, con Congelación, la Lanza de hielo puede congelar a quien ya
 -- estaba ralentizado.
 local function control(player: Player, enemy: Model, def: ActiveDef)
 	if not Targeting.IsAlive(enemy) then
@@ -677,6 +725,10 @@ local function control(player: Player, enemy: Model, def: ActiveDef)
 	end
 	if def.Root then
 		Status.Root(enemy, def.Root)
+	end
+	local weaken = def.Weaken
+	if weaken then
+		Status.Weaken(enemy, weaken.Amount, weaken.Duration, passive(player, "Misery", "Bonus"))
 	end
 end
 
@@ -779,6 +831,9 @@ local function applyDot(player: Player, state: PlayerState, enemy: Model, def: A
 	if not dot then
 		return
 	end
+	-- Los compañeros también atacan a quien recibe un daño en el tiempo sin golpe
+	-- (Corrupción, Drenar vida).
+	Pets.SetTarget(player, enemy)
 	if dot.Burn then
 		burn(player, state, enemy, dot.Damage, dot.Ticks, dot.Interval)
 		return
@@ -791,7 +846,20 @@ local function applyDot(player: Player, state: PlayerState, enemy: Model, def: A
 		shadowPain(player, state, enemy, dot.Damage, dot.Ticks, dot.Interval)
 		return
 	end
-	damageOverTime(player, enemy, dot.Damage, dot.Ticks, dot.Interval, def.Impact, def.Drain)
+	if dot.Curse == "Corruption" or dot.Curse == "Weakness" then
+		curse(player, state, enemy, dot.Curse, dot.Damage, dot.Ticks, dot.Interval)
+		return
+	end
+	-- Con robo de vida (Drenar vida, Pacto de sombras) cada pulso usa todos los
+	-- bonos de daño; Sifón de almas: Drenar vida pega más por cada maldición.
+	local scale = nil
+	if def.Drain then
+		local siphon = if def.Id == "DrainLife" then passive(player, "SoulSiphon", "BonusPerCurse") else 0
+		scale = function(): number
+			return damageMultiplier(player, state, enemy) * (1 + siphon * Curses.Count(enemy, player))
+		end
+	end
+	damageOverTime(player, enemy, dot.Damage, dot.Ticks, dot.Interval, def.Impact, def.Drain, scale)
 end
 
 -- Fracción de vida del jugador (1 si no tiene personaje).
@@ -801,20 +869,53 @@ local function ownHealthFraction(player: Player): number
 	return if humanoid and humanoid.MaxHealth > 0 then humanoid.Health / humanoid.MaxHealth else 1
 end
 
--- Mordida de la bestia: daño de Llamar bestia en su rango (con `bonus` extra),
--- y Energía para el dueño con Vínculo salvaje. Devuelve los segundos hasta la
--- próxima mordida.
-local function beastBite(player: Player, state: PlayerState, enemy: Model, bonus: number?): number
-	local def = Loadout.WithRank(AbilityData.Actives.CallBeast, Loadout.PlayerRank(player, "CallBeast"))
-	CueService.BroadcastAll(player, "BeastBite", enemy)
-	local damage = (def.Damage :: number) * petMultiplier(player, state) * (1 + (bonus or 0))
-	if hit(player, state, enemy, damage, "Melee", BEAST_BITE) > 0 then
-		local energy = passive(player, "WildBond", "Energy")
-		if energy > 0 then
-			addResource(player, energy)
+-- Qué activa llama a cada compañero (su daño y su ritmo suben con su rango),
+-- su señal al atacar y su tipo de impacto.
+local PET_ATTACKS: { [Pets.Kind]: { Ability: string, Cue: string, Impact: string } } = {
+	Beast = { Ability = "CallBeast", Cue = "BeastBite", Impact = "Melee" },
+	Imp = { Ability = "SummonImp", Cue = "ImpBolt", Impact = "Fel" },
+	Guardian = { Ability = "SummonGuardian", Cue = "GuardianCleave", Impact = "Melee" },
+	Colossus = { Ability = "ColossalDemon", Cue = "ColossusSmash", Impact = "Heavy" },
+}
+
+-- Ataque de un compañero: daño de su activa en su rango (con `bonus` extra;
+-- con Radius, a todos alrededor del objetivo). Vínculo salvaje da Energía por
+-- mordida y Pacto vil, maná por golpe de demonio. Devuelve los segundos hasta
+-- el próximo ataque.
+local function petAttack(player: Player, state: PlayerState, enemy: Model, kind: Pets.Kind, bonus: number?): number
+	local attack = PET_ATTACKS[kind]
+	local def = Loadout.WithRank(AbilityData.Actives[attack.Ability], Loadout.PlayerRank(player, attack.Ability))
+	CueService.BroadcastAll(player, attack.Cue, enemy)
+	local damage = (def.Damage :: number) * petMultiplier(player, state, kind) * (1 + (bonus or 0))
+	local targets = if def.Radius then Targeting.InRadius(enemy:GetPivot().Position, def.Radius) else { enemy }
+	local landed = false
+	for _, other in targets do
+		if hit(player, state, other, damage, attack.Impact, PET_ATTACK) > 0 then
+			landed = true
+		end
+	end
+	if landed then
+		local gain = if kind == "Beast"
+			then passive(player, "WildBond", "Energy")
+			else passive(player, "FelPact", "Mana")
+		if gain > 0 then
+			addResource(player, gain)
 		end
 	end
 	return def.Interval :: number
+end
+
+-- Fuego demoníaco: el diablillo y el guardián atacan al instante, más fuerte.
+local function demonfire(player: Player, state: PlayerState, enemy: Model)
+	local bonus = passive(player, "Demonfire", "Bonus")
+	if bonus <= 0 or not Targeting.IsAlive(enemy) then
+		return
+	end
+	for _, kind in { "Imp", "Guardian" } :: { Pets.Kind } do
+		if Pets.Get(player, kind) then
+			petAttack(player, state, enemy, kind, bonus)
+		end
+	end
 end
 
 -- Pasivas que dependen de qué activa acertó (Paladín, Ranger de Bestias y Sacerdote).
@@ -844,12 +945,12 @@ local function afterStrike(player: Player, state: PlayerState, def: ActiveDef, t
 			local duration = PassiveData.Passives.Zeal.Duration :: number
 			state.buffs.Zeal = damageBuff(os.clock() + duration, bonus)
 		end
-	elseif def.Id == "PowerShot" and Pets.Get(player) then
+	elseif def.Id == "PowerShot" and Pets.Get(player, "Beast") then
 		-- Ataque coordinado: la bestia muerde al instante, más fuerte.
 		local bonus = passive(player, "Coordination", "Bonus")
 		if bonus > 0 and Targeting.IsAlive(target) then
 			Pets.SetTarget(player, target)
-			beastBite(player, state, target, bonus)
+			petAttack(player, state, target, "Beast", bonus)
 		end
 	end
 end
@@ -990,10 +1091,11 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 			player:SetAttribute("Haste", def.BasicHaste)
 			player:SetAttribute("HasteUntil", workspace:GetServerTimeNow() + duration)
 		end
-		-- Furia salvaje: la bestia brilla mientras dura.
-		local pet = Pets.Get(player)
-		if def.PetBonus and pet then
-			CueService.BroadcastAll(player, "BeastEmpower", pet)
+		-- Furia salvaje y Ofrenda: los compañeros brillan mientras dura.
+		if def.PetBonus then
+			for kind, pet in Pets.All(player) do
+				CueService.BroadcastAll(player, if kind == "Beast" then "BeastEmpower" else "DemonEmpower", pet)
+			end
 		end
 		-- Masacre: las activas no tienen espera mientras dura (el cliente lo lee
 		-- del atributo para dejarlas usar).
@@ -1141,6 +1243,10 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 					dealt += hit(player, state, other, def.Damage :: number, def.Impact, def.Id)
 					control(player, other, def)
 					applyDot(player, state, other, def)
+				end
+				-- Fuego demoníaco: la Explosión de sombra hace atacar a los demonios.
+				if i == 0 and def.Id == "ShadowBlast" and enemy then
+					demonfire(player, state, enemy)
 				end
 				-- Tormenta divina: cura una parte del daño hecho.
 				local character = player.Character
@@ -1379,16 +1485,17 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 		return true, enemy
 	end,
 
-	-- Llamar bestia: la crea al lado del jugador o la trae de vuelta.
-	Summon = function(player, _state, _root)
-		local pet = Pets.Summon(player)
+	-- Llamar bestia e invocar demonios: crea al compañero al lado del jugador
+	-- o lo trae de vuelta (el Demonio colosal se va a los Duration s).
+	Summon = function(player, _state, _root, def)
+		local pet = Pets.Summon(player, (def.Pet or "Beast") :: Pets.Kind, def.Duration)
 		return pet ~= nil, pet
 	end,
 
 	-- Orden de ataque: la bestia salta al objetivo y lo golpea (con el bono de
 	-- la bestia); en el rango 5 golpea también a los de alrededor.
 	Command = function(player, state, root, def, target)
-		if not Pets.Get(player) then
+		if not Pets.Get(player, "Beast") then
 			return false
 		end
 		local enemy = resolveTarget(root, def.Range :: number, def.ArcDot or 0.5, target)
@@ -1396,12 +1503,12 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 			return false
 		end
 		local primary = enemy
-		Pets.Leap(player, primary)
+		Pets.Leap(player, primary, "Beast")
 		task.delay(def.Delay or 0, function()
 			if not Targeting.IsAlive(primary) then
 				return
 			end
-			local multiplier = petMultiplier(player, state)
+			local multiplier = petMultiplier(player, state, "Beast")
 			local position = primary:GetPivot().Position
 			hit(player, state, primary, (def.Damage :: number) * multiplier, def.Impact, def.Id)
 			if def.SplashDamage and def.Radius then
@@ -1714,9 +1821,17 @@ function CombatService:Start()
 		local loyalty = passive(player, "Loyalty", "Reduction")
 		local root0 = character:FindFirstChild("HumanoidRootPart")
 		if loyalty > 0 and root0 and root0:IsA("BasePart") then
-			local distance = Pets.DistanceTo(player, root0.Position)
+			local distance = Pets.DistanceTo(player, root0.Position, "Beast")
 			if distance and distance <= (PassiveData.Passives.Loyalty.Distance :: number) then
 				amount *= 1 - loyalty
+			end
+		end
+		-- Guardia demoníaca: menos daño con el guardián cerca.
+		local ward = passive(player, "DemonicWard", "Reduction")
+		if ward > 0 and root0 and root0:IsA("BasePart") then
+			local distance = Pets.DistanceTo(player, root0.Position, "Guardian")
+			if distance and distance <= (PassiveData.Passives.DemonicWard.Distance :: number) then
+				amount *= 1 - ward
 			end
 		end
 		-- Suelo bendito: menos daño dentro de su Consagración.
@@ -1764,14 +1879,19 @@ function CombatService:Start()
 		return true
 	end)
 
-	-- Bestia del Ranger de Bestias: se queda mientras el jugador vive y tiene
-	-- Llamar bestia en la barra; muerde con las stats y pasivas del dueño.
+	-- Compañeros (bestia del Ranger, demonios del Brujo): se quedan mientras el
+	-- jugador vive y tiene en la barra la activa que los llama (el Demonio
+	-- colosal, hasta que se le acaba el tiempo); atacan con las stats y pasivas
+	-- del dueño.
 	Pets.Start({
-		keep = function(player)
-			return getAliveRoot(player) ~= nil and Loadout.PlayerSlotOf(player, "CallBeast") ~= nil
+		keep = function(player, kind)
+			if getAliveRoot(player) == nil then
+				return false
+			end
+			return kind == "Colossus" or Loadout.PlayerSlotOf(player, PET_ATTACKS[kind].Ability) ~= nil
 		end,
-		bite = function(player, enemy)
-			return beastBite(player, getState(player), enemy)
+		attack = function(player, enemy, kind)
+			return petAttack(player, getState(player), enemy, kind)
 		end,
 	})
 

@@ -797,5 +797,117 @@
     "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A rift of the void opening and collapsing, a deep rumbling dark implosion with a reversed whoosh and a heavy hollow boom.",
     "duration": 2.2,
     "assetId": "131042029408487"
+  },
+  "CurseOfWeakness": {
+    "variant": "warlock/CurseOfWeakness_b",
+    "folder": "warlock",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A dark curse sapping an enemy's strength, a descending sinister whisper-like hiss with a dull draining low tone.",
+    "duration": 1.2,
+    "assetId": "127029991925381"
+  },
+  "SeedOfCorruption": {
+    "variant": "warlock/SeedOfCorruption_c",
+    "folder": "warlock",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A dark magic spell cast on an enemy, a sharp crackling zap of shadow energy followed by a loud ominous pulsing throb.",
+    "duration": 0.8,
+    "assetId": "131963832921722"
+  },
+  "SeedOfCorruptionBurst": {
+    "variant": "warlock/SeedOfCorruptionBurst_b",
+    "folder": "warlock",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A dark magic seed bursting outward, a muffled shadowy explosion with a crackling sizzle of green fel energy.",
+    "duration": 1.2,
+    "assetId": "88156524634587"
+  },
+  "SoulHarvest": {
+    "variant": "warlock/SoulHarvest_a",
+    "folder": "warlock",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A warlock gathering wisps of dark energy, a rising ghostly airy swirl ending in a deep resonant hum.",
+    "duration": 1.5,
+    "assetId": "98182981792130"
+  },
+  "Plague": {
+    "variant": "warlock/Plague_c",
+    "folder": "warlock",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A spreading cloud of dark curses, a swelling rush of hissing shadow energy with crackling sparks rippling outward.",
+    "duration": 2.0,
+    "assetId": "106544959631358"
+  },
+  "SummonImp": {
+    "variant": "warlock/SummonImp_a",
+    "folder": "warlock",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A small demon imp summoned from a portal, a quick fiery whoosh with a crackling green flame pop and a tiny mischievous chitter.",
+    "duration": 1.2,
+    "assetId": "123528041038201"
+  },
+  "SummonGuardian": {
+    "variant": "warlock/SummonGuardian_a",
+    "folder": "warlock",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A large armored demon summoned from a fel portal, a deep rumbling portal whoosh, heavy armored footstep thud and a low growl.",
+    "duration": 1.6,
+    "assetId": "87422559605986"
+  },
+  "ImpBolt": {
+    "variant": "warlock/ImpBolt_a",
+    "folder": "warlock",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A small ball of green fel fire thrown, a quick light fiery whoosh with a crisp sizzle.",
+    "duration": 0.6,
+    "assetId": "140605511789260"
+  },
+  "GuardianCleave": {
+    "variant": "warlock/GuardianCleave_a",
+    "folder": "warlock",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A heavy demonic axe swing hitting, a fast whoosh and a meaty metallic chop.",
+    "duration": 0.6,
+    "assetId": "81985337645761"
+  },
+  "Offering": {
+    "variant": "warlock/Offering_b",
+    "folder": "warlock",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A dark ritual empowering demons, a deep ominous chime with a rising crackle of fel fire.",
+    "duration": 1.2,
+    "assetId": "87981600169733"
+  },
+  "ColossalDemon": {
+    "variant": "warlock/ColossalDemon_c",
+    "folder": "warlock",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A colossal demon erupting from a giant portal, a massive earth-shaking rumble with a huge roaring fiery blast.",
+    "duration": 2.4,
+    "assetId": "90140946142514"
+  },
+  "ChaosBolt": {
+    "variant": "warlock/ChaosBolt_a",
+    "folder": "warlock",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A powerful bolt of chaotic dark fire launched, an intense crackling fiery whoosh with unstable electric sizzling.",
+    "duration": 1.0,
+    "assetId": "78153689908508"
+  },
+  "ChaosBoltImpact": {
+    "variant": "warlock/ChaosBoltImpact_b",
+    "folder": "warlock",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A bolt of chaotic dark fire exploding on impact, a punchy fiery boom with crackling sparks.",
+    "duration": 1.0,
+    "assetId": "104881363658389"
+  },
+  "Immolate": {
+    "variant": "warlock/Immolate_a",
+    "folder": "warlock",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. An enemy set ablaze with green fel fire, a quick ignition whoosh followed by roaring crackling flames.",
+    "duration": 1.0,
+    "assetId": "78962566024566"
+  },
+  "RainOfFire": {
+    "variant": "warlock/RainOfFire_b",
+    "folder": "warlock",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. Fiery meteors of green flame raining down on an area, a series of whistling fiery streaks and small crackling impacts.",
+    "duration": 2.5,
+    "assetId": "102631135429966"
+  },
+  "Cataclysm": {
+    "variant": "warlock/Cataclysm_b",
+    "folder": "warlock",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A huge cataclysmic explosion of dark fire, a deep rising rumble then a massive booming blast with debris crackle.",
+    "duration": 2.5,
+    "assetId": "81236678263599"
   }
 }

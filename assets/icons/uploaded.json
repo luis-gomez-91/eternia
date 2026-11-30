@@ -703,5 +703,125 @@
     "file": "priest/VampiricEmbrace.png",
     "assetId": "126062300354238",
     "source": "candidates/VampiricEmbrace/gemini-3.1-flash-image_1.jpg"
+  },
+  "CurseOfWeakness": {
+    "file": "warlock/CurseOfWeakness.png",
+    "assetId": "89833324492796",
+    "source": "candidates/CurseOfWeakness/gemini-3.1-flash-image_1.jpg"
+  },
+  "SeedOfCorruption": {
+    "file": "warlock/SeedOfCorruption.png",
+    "assetId": "126481916225873",
+    "source": "candidates/SeedOfCorruption/gemini-3.1-flash-image_1.jpg"
+  },
+  "SoulHarvest": {
+    "file": "warlock/SoulHarvest.png",
+    "assetId": "127309499921445",
+    "source": "candidates/SoulHarvest/gemini-3.1-flash-image_1.jpg"
+  },
+  "Plague": {
+    "file": "warlock/Plague.png",
+    "assetId": "128577466117375",
+    "source": "candidates/Plague/gemini-3.1-flash-image_1.jpg"
+  },
+  "Malignancy": {
+    "file": "warlock/Malignancy.png",
+    "assetId": "136713601597384",
+    "source": "candidates/Malignancy/gemini-3.1-flash-image_1.jpg"
+  },
+  "SoulSiphon": {
+    "file": "warlock/SoulSiphon.png",
+    "assetId": "128311384474437",
+    "source": "candidates/SoulSiphon/gemini-3.1-flash-image_1.jpg"
+  },
+  "Torment": {
+    "file": "warlock/Torment.png",
+    "assetId": "136292630915438",
+    "source": "candidates/Torment/gemini-3.1-flash-image_1.jpg"
+  },
+  "Misery": {
+    "file": "warlock/Misery.png",
+    "assetId": "108860234832318",
+    "source": "candidates/Misery/gemini-3.1-flash-image_1.jpg"
+  },
+  "SummonImp": {
+    "file": "warlock/SummonImp.png",
+    "assetId": "123222807023807",
+    "source": "candidates/SummonImp/gemini-3.1-flash-image_1.jpg"
+  },
+  "SummonGuardian": {
+    "file": "warlock/SummonGuardian.png",
+    "assetId": "98166149496559",
+    "source": "candidates/SummonGuardian/gemini-3.1-flash-image_1.jpg"
+  },
+  "Offering": {
+    "file": "warlock/Offering.png",
+    "assetId": "123235398777870",
+    "source": "candidates/Offering/gemini-3.1-flash-image_1.jpg"
+  },
+  "ColossalDemon": {
+    "file": "warlock/ColossalDemon.png",
+    "assetId": "134018186631514",
+    "source": "candidates/ColossalDemon/gemini-3.1-flash-image_1.jpg"
+  },
+  "DemonicMastery": {
+    "file": "warlock/DemonicMastery.png",
+    "assetId": "96353572572663",
+    "source": "candidates/DemonicMastery/gemini-3.1-flash-image_1.jpg"
+  },
+  "FelPact": {
+    "file": "warlock/FelPact.png",
+    "assetId": "139772618503710",
+    "source": "candidates/FelPact/gemini-3.1-flash-image_1.jpg"
+  },
+  "DemonicWard": {
+    "file": "warlock/DemonicWard.png",
+    "assetId": "96856726953437",
+    "source": "candidates/DemonicWard/gemini-3.1-flash-image_1.jpg"
+  },
+  "Demonfire": {
+    "file": "warlock/Demonfire.png",
+    "assetId": "137807091331174",
+    "source": "candidates/Demonfire/gemini-3.1-flash-image_1.jpg"
+  },
+  "ChaosBolt": {
+    "file": "warlock/ChaosBolt.png",
+    "assetId": "105723241737603",
+    "source": "candidates/ChaosBolt/gemini-3.1-flash-image_1.jpg"
+  },
+  "Immolate": {
+    "file": "warlock/Immolate.png",
+    "assetId": "77395224278703",
+    "source": "candidates/Immolate/gemini-3.1-flash-image_1.jpg"
+  },
+  "RainOfFire": {
+    "file": "warlock/RainOfFire.png",
+    "assetId": "75123113676344",
+    "source": "candidates/RainOfFire/gemini-3.1-flash-image_1.jpg"
+  },
+  "Cataclysm": {
+    "file": "warlock/Cataclysm.png",
+    "assetId": "79334218419459",
+    "source": "candidates/Cataclysm/gemini-3.1-flash-image_1.jpg"
+  },
+  "ChaoticEnergy": {
+    "file": "warlock/ChaoticEnergy.png",
+    "assetId": "72790809801135",
+    "source": "candidates/ChaoticEnergy/gemini-3.1-flash-image_1.jpg"
+  },
+  "Conflagration": {
+    "file": "warlock/Conflagration.png",
+    "assetId": "121680651316482",
+    "source": "candidates/Conflagration/gemini-3.1-flash-image_1.jpg"
+  },
+  "Pyroclasm": {
+    "file": "warlock/Pyroclasm.png",
+    "assetId": "94030566664180",
+    "source": "candidates/Pyroclasm/gemini-3.1-flash-image_1.jpg"
+  },
+  "Ruin": {
+    "file": "warlock/Ruin.png",
+    "assetId": "94428277411972",
+    "source": "candidates/Ruin/gemini-3.1-flash-image_1.jpg"
   }
 }
