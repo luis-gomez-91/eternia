@@ -187,7 +187,7 @@ La Energía se regenera rápido y se gasta en golpes; el Maná es una reserva m�
 |Paladín|Protección|Tank|Auras y algo de curación propia|Escudo sagrado, Juicio, Aura de devoción|Defensor divino: inmune 4 s y provoca a todos|
 |Paladín|Sagrado|Sanador|Sanador cuerpo a cuerpo|Luz sagrada, Imposición de manos, Faro de luz|Amanecer: cura al grupo un 50%|
 |Paladín|Castigo|Daño|Melee con daño sagrado|Veredicto, Tormenta divina, Martillo de ira|Ira vengadora: alas, más daño y curación propia|
-|Ranger|Tirador|Daño|A distancia, mucho crítico|Disparo apuntado, Ráfaga, Retirada|Lluvia de flechas masiva|
+|Ranger|Tirador|Daño|A distancia, mucho crítico|Disparo apuntado, Ráfaga, Tiro certero|Tormenta de flechas: lluvia masiva que frena|
 |Ranger|Bestias|Daño|Mascota que pelea a su lado|Llamar bestia, Furia salvaje, Orden de ataque|Estampida: 6 bestias cargan|
 |Ranger|Trampero|Daño y control|Trampas, venenos, control|Trampa de hielo, Bomba de veneno, Red|Campo minado|
 |Mage|Fuego|Daño|Daño en área y quemaduras|Bola de fuego, Lluvia de meteoros, Muro de llamas|Fénix: revive una vez por combate|
@@ -539,6 +539,74 @@ Las reducciones del Aura de devoción, Suelo bendito y Fe inquebrantable se mult
 - Castigo tarda 69 s, contra unos 72 s de promedio de las 6 ramas de daño.
 - Protección tarda 111 s; Guardián tarda 101 s y el promedio de los tanks queda en 106 s.
 - Sagrado tarda 134 s. Es el primer sanador y su tiempo queda como referencia para el rol. Para que no fuera tan lento, Faro de luz además da 35% más daño y espera 20 s en vez de 30.
+
+#### Ranger: sus 3 ramas
+
+Las 3 usan las mismas habilidades de clase (Disparo potente, Lluvia de flechas y Retirada) y la Energía que genera el disparo rápido (6 por disparo). Solo hay cargas en Disparo apuntado (Tirador) y Llamar bestia (Bestias), como dice la tabla de hechizos con carga.
+
+**Ranger Tirador:** a distancia y con mucho crítico. La Retirada de la tabla ya es activa de clase, así que la rama la mejora con Disparo en retirada y su lugar lo ocupa Tiro certero. Su definitiva es propia (Tormenta de flechas); la Andanada queda como definitiva provisoria del Ranger hasta el nivel 50.
+
+|   |   |   |   |   |   |
+|---|---|---|---|---|---|
+|Nivel|Habilidad|Tipo|Qué hace|Energía|Espera|
+|10|Disparo apuntado|Activa|Carga 1 s y dispara una flecha muy fuerte.|25|3 s|
+|15|Puntería|Pasiva|Contra enemigos con más del 70% de vida tienes +40% de crítico.|—|—|
+|20|Ráfaga|Activa|6 flechas rápidas al objetivo; se puede seguir moviendo (no es canalizada).|20|10 s|
+|25|Francotirador|Pasiva|A más de 20 studs del objetivo haces 10% más daño.|—|—|
+|30|Tiro certero|Activa|Durante 10 s, +25% de crítico y el disparo rápido un 30% más rápido.|0|45 s|
+|35|Disparo en retirada|Pasiva|La Retirada deja sin carga el próximo Disparo apuntado.|—|—|
+|40|Letalidad|Pasiva|Tus críticos hacen 50% más daño (×2,5 en vez de ×2).|—|—|
+|50|Tormenta de flechas|Definitiva|8 oleadas de flechas en un área grande que dañan y frenan 30%.|Barra llena|—|
+
+**Ranger de Bestias:** un lobo compañero pelea a su lado. Llamar bestia lo trae (o lo acerca si ya está); muerde a lo último que atacó el Ranger y lo suelta si el Ranger deja de atacar 5 s, para no quedar en combate para siempre. Desaparece si el Ranger muere, cambia de clase o de rama. Por ahora no recibe daño ni lo atacan los mobs: es parte del daño del Ranger; si se le da vida, se decide con los jefes de la Fase 3. Sus mordidas usan las stats y críticos del Ranger.
+
+|   |   |   |   |   |   |
+|---|---|---|---|---|---|
+|Nivel|Habilidad|Tipo|Qué hace|Energía|Espera|
+|10|Llamar bestia|Activa|Carga 1,5 s y llama al lobo, que muerde cada 1,5 s.|20|20 s|
+|15|Líder de la manada|Pasiva|Tu bestia hace 20% más daño.|—|—|
+|20|Furia salvaje|Activa|Durante 10 s haces 20% más daño y tu bestia 50% más.|0|30 s|
+|25|Vínculo salvaje|Pasiva|Cada mordida de tu bestia te da 4 de Energía.|—|—|
+|30|Orden de ataque|Activa|La bestia salta al objetivo (hasta 40 studs) y lo golpea fuerte. Necesita la bestia.|20|6 s|
+|35|Lealtad|Pasiva|Con tu bestia a menos de 20 studs recibes 10% menos daño.|—|—|
+|40|Ataque coordinado|Pasiva|Disparo potente hace que tu bestia muerda al objetivo al instante con 100% más daño.|—|—|
+|50|Estampida|Definitiva|6 bestias cruzan el área del objetivo y pisotean a todos.|Barra llena|—|
+
+**Ranger Trampero (daño y control):** trampas, venenos y control. El veneno, como la quemadura, es uno por enemigo y por jugador y se renueva; el enemigo envenenado se tiñe de verde.
+
+|   |   |   |   |   |   |
+|---|---|---|---|---|---|
+|Nivel|Habilidad|Tipo|Qué hace|Energía|Espera|
+|10|Trampa de hielo|Activa|Cae a los pies del objetivo, se arma en 0,5 s y estalla cuando un enemigo la pisa: daña y congela 3 s en el área. Una a la vez; sin estallar dura 20 s.|15|12 s|
+|15|Flechas envenenadas|Pasiva|El disparo rápido envenena: 4 de daño por segundo durante 3 s.|—|—|
+|20|Bomba de veneno|Activa|Nube de 5 s en el área del objetivo que daña y envenena.|25|10 s|
+|25|Toxinas|Pasiva|Los enemigos envenenados reciben 10% más de tu daño.|—|—|
+|30|Red|Activa|El objetivo queda enredado 4 s: no camina, pero sí ataca. A los jefes solo los frena a la mitad.|10|15 s|
+|35|Trampas afiladas|Pasiva|Trampa de hielo, Bomba de veneno y Red hacen 25% más daño.|—|—|
+|40|Cosecha tóxica|Pasiva|Cada pulso de tu veneno te da 2 de Energía.|—|—|
+|50|Campo minado|Definitiva|Minas que estallan en toda el área del objetivo, dañan y frenan 50% durante 3 s.|Barra llena|—|
+
+El rango sube un 10% el bono de daño de Furia salvaje y el crítico de Tiro certero, igual que el daño; el bono de la bestia y la velocidad del disparo no cambian. La mordida y la Orden de ataque suben con el rango de Llamar bestia y de la Orden. La congelación de la Trampa de hielo sigue la regla de jefes del Mage de Escarcha.
+
+**Efecto del rango 5:**
+
+|   |   |
+|---|---|
+|Habilidad|Rango 5|
+|Disparo apuntado|Carga en 0,75 s|
+|Ráfaga|8 flechas en vez de 6|
+|Tiro certero|Dura 14 s|
+|Llamar bestia|La bestia muerde cada 1,2 s|
+|Furia salvaje|Dura 14 s|
+|Orden de ataque|Golpea también a los enemigos cercanos|
+|Trampa de hielo|Congela 4 s|
+|Bomba de veneno|Nube más grande|
+|Red|Atrapa también a los enemigos cercanos|
+
+**Ajuste con el muñeco (Fase 2):** el disparo rápido del Ranger de la Fase 0 (11 de daño y 8 de Energía cada 0,5 s) pegaba y cargaba mucho más que el combo del Warrior o el disparo del Mage, y con sus ramas Tirador tardaba 46 s y Bestias 38 s. Bajó a 7 de daño y 6 de Energía, Disparo potente de 45 a 30, Disparo apuntado de 70 a 55, Ráfaga de 14 a 12 por flecha, la mordida de 18 a 9 y la Orden de ataque de 60 a 36. Con rangos a medias, 3 pasivas de daño en rango 5 y el muñeco a 30 studs (el Ranger pelea a distancia), tres corridas por rama:
+
+- Tirador tarda 71 s, Bestias 68 s y Trampero 74 s.
+- Con ellas, las 9 ramas de daño medidas promedian 72 s y todas quedan dentro del 10%.
 
 ### Controles
 

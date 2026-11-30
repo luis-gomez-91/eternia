@@ -68,9 +68,21 @@ local LIST: { SpecDef } = {
 		Passives = { "SealOfRighteousness", "ArtOfWar", "Zeal", "CrusaderLight" },
 		Ultimate = "AvengingWrath",
 	}),
-	spec("Ranger", "Marksman", 1, "Damage"),
-	spec("Ranger", "Beasts", 2, "Damage"),
-	spec("Ranger", "Trapper", 3, "Damage"),
+	spec("Ranger", "Marksman", 1, "Damage", {
+		Actives = { "AimedShot", "RapidFire", "Trueshot" },
+		Passives = { "CarefulAim", "Sniper", "ParthianShot", "Lethality" },
+		Ultimate = "ArrowStorm",
+	}),
+	spec("Ranger", "Beasts", 2, "Damage", {
+		Actives = { "CallBeast", "BestialWrath", "KillCommand" },
+		Passives = { "PackLeader", "WildBond", "Loyalty", "Coordination" },
+		Ultimate = "Stampede",
+	}),
+	spec("Ranger", "Trapper", 3, "Damage", {
+		Actives = { "FrostTrap", "PoisonBomb", "Net" },
+		Passives = { "ToxicArrows", "Toxins", "SharpTraps", "ToxicHarvest" },
+		Ultimate = "Minefield",
+	}),
 	spec("Mage", "Fire", 1, "Damage", {
 		Actives = { "Fireball", "FlameWall", "MeteorShower" },
 		Passives = { "Ignition", "RisingHeat", "EmberSkin", "Pyromaniac" },

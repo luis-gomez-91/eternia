@@ -50,6 +50,21 @@ selene src
 
 Los documentos se escriben en español; los mensajes de commit, en inglés.
 
-## 5. Contar el resultado
+## 5. Subir y unir
 
-Al cerrar, decirle al usuario en una línea qué documentos se actualizaron (o por qué no hacía falta tocar ninguno más que `ESTADO.md`).
+En una tarea larga: commit, push y PR (cuerpo en inglés). Hacer el merge a `main` (`gh pr merge --merge`) solo si se cumple todo:
+
+- `stylua --check src`, `selene src` y las pruebas unitarias pasan.
+- Se probó en Studio sin errores en la consola.
+- Ningún asset subido sigue en revisión ni fue rechazado por la moderación de Roblox (consultar sus operaciones de Open Cloud).
+- No hay nada que el dueño deba aprobar (concept art, modelos 3D, música).
+
+Si algo falta, dejar el PR abierto y decir qué falta. Después del merge, volver a `main` actualizado y sumar la fila "Merge del PR #N" al registro de `ESTADO.md`.
+
+## 6. Próxima sesión
+
+Actualizar la línea **Próxima sesión** al principio de `ESTADO.md` con el texto para pegar en una sesión nueva de Claude Code: la tarea que sigue, en una o dos frases, con lo que hay que hacer y cómo cerrarla.
+
+## 7. Contar el resultado
+
+Al cerrar, decirle al usuario en una línea qué documentos se actualizaron (o por qué no hacía falta tocar ninguno más que `ESTADO.md`), si se hizo el merge (o qué falta para hacerlo) y, al final, el texto de la próxima sesión en un bloque para copiar.

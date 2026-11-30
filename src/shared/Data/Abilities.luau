@@ -38,7 +38,7 @@ export type BasicAttack = {
 --     salpicar alrededor, dejar daño en el tiempo y curar al que lo lanza.
 --   Line: proyectil que avanza recto y atraviesa a todos los que toca.
 --   Area: daña (y puede curar aliados) en un círculo, en el objetivo o en uno mismo,
---     una vez o en varios pulsos.
+--     una vez o en varios pulsos; con Dot, lo deja en cada enemigo que toca.
 --   Heal: cura al que la usa y a los aliados cercanos.
 --   Blink: teletransporte hacia adelante.
 --   Leap: salto hacia atrás.
@@ -51,6 +51,13 @@ export type BasicAttack = {
 --   Guard: el que la usa (y con Radius, sus aliados cercanos) recibe menos daño;
 --     con Immune no recibe daño y con TauntRadius provoca a los enemigos cercanos.
 --   Heal con Single: cura solo al aliado más herido a menos de Radius (o a uno mismo).
+--   Summon: llama a la bestia del Ranger, que lo sigue y muerde a lo que él ataca
+--     (`Damage` por mordida cada `Interval` s).
+--   Command: la bestia salta al objetivo y lo golpea (necesita la bestia viva).
+--   Trap: trampa lanzada a los pies del objetivo; se arma tras `Delay` s y estalla
+--     cuando un enemigo pisa `TriggerRadius`, dañando a todos en `Radius`.
+--   Barrage sin Channel: los proyectiles salen igual aunque el que la usa se mueva
+--     o use otra habilidad (Ráfaga).
 export type ActiveKind =
 	"Cleave"
 	| "SelfBuff"
@@ -67,10 +74,15 @@ export type ActiveKind =
 	| "Barrage"
 	| "Taunt"
 	| "Guard"
+	| "Summon"
+	| "Command"
+	| "Trap"
 
 -- Daño en el tiempo: `Damage` en cada pulso, `Ticks` pulsos cada `Interval` s.
 -- Burn: es una quemadura (el enemigo queda "ardiendo" para las pasivas de Fuego).
-export type DotDef = { Damage: number, Ticks: number, Interval: number, Burn: boolean? }
+-- Poison: es veneno (el enemigo queda "envenenado" para las pasivas del Trampero);
+-- como la quemadura, uno por enemigo y por jugador: otro lo renueva.
+export type DotDef = { Damage: number, Ticks: number, Interval: number, Burn: boolean?, Poison: boolean? }
 
 -- Suelo que arde: daña a quien esté dentro, en pulsos, y lo deja ardiendo.
 export type GroundDef = { Radius: number, Damage: number, Ticks: number, Interval: number, Cue: string }
@@ -96,6 +108,7 @@ export type Rank5Def = {
 	Dot: DotDef?, -- Strike: deja daño en el tiempo (Golpe mortal: sangrado)
 	Drain: number?, -- Strike: cura más
 	ExecuteBelow: number?, -- Strike: umbral de vida más alto para el daño extra
+	Root: number?, -- Strike: enreda más tiempo
 }
 
 export type ActiveDef = {
@@ -120,7 +133,7 @@ export type ActiveDef = {
 	SplashDamage: number?, -- Strike: daño a los demás dentro de Radius
 	Width: number?, -- Line: ancho a cada lado
 	Ticks: number?, -- Area: cantidad de pulsos (1 por defecto)
-	Interval: number?, -- Area: segundos entre pulsos
+	Interval: number?, -- Area: segundos entre pulsos · Summon: entre mordidas · Barrage: entre proyectiles
 	AtSelf: boolean?, -- Area: centrada en uno mismo en vez del objetivo
 	Dot: DotDef?, -- Strike: daño en el tiempo tras el golpe
 	Drain: number?, -- Strike/Area/Transform: fracción del daño que cura al que la lanza
@@ -145,6 +158,7 @@ export type ActiveDef = {
 	-- cargas o las gasta; las dos pegan más con cada carga.
 	ChargeGain: number?,
 	ChargeConsume: boolean?,
+	PulseCue: string?, -- Barrage: señal de cada proyectil
 	Pull: number?, -- Area: studs que acerca al centro a cada enemigo por pulso (no a jefes)
 	-- Warrior (PLAN.md, "Warrior: sus 3 ramas").
 	Threat: number?, -- multiplica la amenaza de su daño (Golpe de escudo)
@@ -160,6 +174,11 @@ export type ActiveDef = {
 	HealShare: number?, -- SelfBuff: fracción del daño hecho que cura al aliado más herido (Faro de luz)
 	Immune: boolean?, -- Guard: no recibe daño mientras dura (Defensor divino)
 	TauntRadius: number?, -- Guard: provoca a los enemigos a menos de este radio
+	-- Ranger (PLAN.md, "Ranger: sus 3 ramas").
+	BasicHaste: number?, -- SelfBuff: ataque básico más rápido mientras dura (0,3 = 30%)
+	PetBonus: number?, -- SelfBuff: daño extra de la bestia mientras dura (Furia salvaje)
+	TriggerRadius: number?, -- Trap: distancia a la que un enemigo la hace estallar
+	Root: number?, -- Strike: segundos que el enemigo queda enredado (no camina, sí ataca)
 	Rank5: Rank5Def?, -- efecto extra en el rango 5
 }
 
@@ -201,10 +220,12 @@ local Abilities: { [string]: BasicAttack } = {
 		Range = 40,
 		ArcDot = 0.8,
 		ComboReset = 1,
-		ResourcePerHit = 8,
+		-- Antes 11 de daño y 8 de Energía: medido en el muñeco, pegaba y cargaba
+		-- mucho más que el combo del Warrior o el disparo del Mage (Fase 2).
+		ResourcePerHit = 6,
 		Speed = 140,
 		Impact = "Arrow",
-		Hits = { { Damage = 11, Recovery = 0.5, Cue = "RangerShot" } },
+		Hits = { { Damage = 7, Recovery = 0.5, Cue = "RangerShot" } },
 	},
 	MagicBolt = {
 		Id = "MagicBolt",
@@ -650,7 +671,7 @@ local Actives: { [string]: ActiveDef } = {
 		Impact = "Arrow",
 		Cost = 25,
 		Cooldown = 6,
-		Damage = 45,
+		Damage = 30, -- antes 45 (ver RangerShot)
 		Range = 45,
 		ArcDot = 0.8,
 		Speed = 170,
@@ -681,6 +702,203 @@ local Actives: { [string]: ActiveDef } = {
 		Cooldown = 10,
 		Distance = 20,
 		Duration = 0.35,
+	},
+
+	-- Ranger Tirador: a distancia, mucho crítico.
+	AimedShot = {
+		Id = "AimedShot",
+		Icon = "rbxassetid://123141305545476",
+		Cue = "AimedShot",
+		CastCue = "AimedShotCharge",
+		Kind = "Strike",
+		Impact = "Arrow",
+		Cost = 25,
+		Cooldown = 3,
+		Damage = 55,
+		Range = 45,
+		ArcDot = 0.8,
+		Speed = 200,
+		Delay = 0.05,
+		CastTime = 1,
+		Rank5 = { CastTime = 0.75 },
+	},
+	RapidFire = {
+		Id = "RapidFire",
+		Icon = "rbxassetid://114749817201983",
+		Cue = "RapidFire",
+		Kind = "Barrage",
+		Impact = "Arrow",
+		Cost = 20,
+		Cooldown = 10,
+		Damage = 12, -- por flecha
+		Range = 40,
+		ArcDot = 0.8,
+		Speed = 160,
+		Delay = 0.1,
+		Ticks = 6,
+		Interval = 0.2,
+		PulseCue = "RapidFireArrow",
+		Rank5 = { Ticks = 8 },
+	},
+	Trueshot = {
+		Id = "Trueshot",
+		Icon = "rbxassetid://95220724778405",
+		Cue = "Trueshot",
+		Kind = "SelfBuff",
+		Cost = 0,
+		Cooldown = 45,
+		Duration = 10,
+		CritBonus = 0.25,
+		BasicHaste = 0.3,
+		Rank5 = { Duration = 14 },
+	},
+	-- Tormenta de flechas (definitiva de Tirador): una lluvia enorme que frena.
+	ArrowStorm = {
+		Id = "ArrowStorm",
+		Icon = "rbxassetid://127594246120285",
+		Cue = "ArrowStorm",
+		Kind = "Area",
+		Impact = "Arrow",
+		Cost = 0,
+		Cooldown = 1,
+		Damage = 35,
+		Range = 45,
+		ArcDot = 0.8,
+		Radius = 16,
+		Delay = 0.6,
+		Ticks = 8,
+		Interval = 0.3,
+		Chill = { Amount = 0.3, Duration = 1 },
+	},
+
+	-- Ranger de Bestias: una bestia que pelea a su lado.
+	CallBeast = {
+		Id = "CallBeast",
+		Icon = "rbxassetid://107360010254312",
+		Cue = "CallBeast",
+		CastCue = "CallBeastCharge",
+		Kind = "Summon",
+		Cost = 20,
+		Cooldown = 20,
+		Damage = 9, -- por mordida
+		Interval = 1.5, -- segundos entre mordidas
+		CastTime = 1.5,
+		Rank5 = { Interval = 1.2 },
+	},
+	BestialWrath = {
+		Id = "BestialWrath",
+		Icon = "rbxassetid://86607385449850",
+		Cue = "BestialWrath",
+		Kind = "SelfBuff",
+		Cost = 0,
+		Cooldown = 30,
+		Duration = 10,
+		DamageBonus = 0.2,
+		PetBonus = 0.5,
+		Rank5 = { Duration = 14 },
+	},
+	KillCommand = {
+		Id = "KillCommand",
+		Icon = "rbxassetid://89644420647641",
+		Cue = "KillCommand",
+		Kind = "Command",
+		Impact = "Heavy",
+		Cost = 20,
+		Cooldown = 6,
+		Damage = 36,
+		Range = 40,
+		ArcDot = 0.8,
+		Delay = 0.25,
+		Rank5 = { Radius = 6, SplashDamage = 25 },
+	},
+	-- Estampida (definitiva de Bestias): 6 bestias cruzan el área del objetivo.
+	Stampede = {
+		Id = "Stampede",
+		Icon = "rbxassetid://89747756530611",
+		Cue = "Stampede",
+		Kind = "Area",
+		Impact = "Heavy",
+		Cost = 0,
+		Cooldown = 1,
+		Damage = 45,
+		Range = 40,
+		ArcDot = 0.8,
+		Radius = 12,
+		Delay = 0.5,
+		Ticks = 6,
+		Interval = 0.3,
+	},
+
+	-- Ranger Trampero: trampas, venenos y control.
+	FrostTrap = {
+		Id = "FrostTrap",
+		Icon = "rbxassetid://137234296869636",
+		Cue = "FrostTrap",
+		Kind = "Trap",
+		Impact = "Frost",
+		Cost = 15,
+		Cooldown = 12,
+		Damage = 40,
+		Range = 35,
+		ArcDot = 0.8,
+		Radius = 8,
+		TriggerRadius = 4,
+		Delay = 0.5, -- se arma
+		Duration = 20, -- sin estallar, desaparece
+		Freeze = 3,
+		Rank5 = { Freeze = 4 },
+	},
+	PoisonBomb = {
+		Id = "PoisonBomb",
+		Icon = "rbxassetid://77931492503238",
+		Cue = "PoisonBomb",
+		Kind = "Area",
+		Impact = "Venom",
+		Cost = 25,
+		Cooldown = 10,
+		Damage = 15, -- por pulso
+		Range = 35,
+		ArcDot = 0.8,
+		Radius = 9,
+		Delay = 0.4,
+		Ticks = 5,
+		Interval = 1,
+		Dot = { Damage = 5, Ticks = 3, Interval = 1, Poison = true },
+		Rank5 = { Radius = 12 },
+	},
+	Net = {
+		Id = "Net",
+		Icon = "rbxassetid://93431929897757",
+		Cue = "Net",
+		Kind = "Strike",
+		Impact = "Arrow",
+		Cost = 10,
+		Cooldown = 15,
+		Damage = 30,
+		Range = 35,
+		ArcDot = 0.8,
+		Speed = 90,
+		Delay = 0.15,
+		Root = 4,
+		Rank5 = { Radius = 8, SplashDamage = 15 },
+	},
+	-- Campo minado (definitiva de Trampero): minas que estallan y frenan.
+	Minefield = {
+		Id = "Minefield",
+		Icon = "rbxassetid://78550704166321",
+		Cue = "Minefield",
+		Kind = "Area",
+		Impact = "Fire",
+		Cost = 0,
+		Cooldown = 1,
+		Damage = 50,
+		Range = 40,
+		ArcDot = 0.8,
+		Radius = 14,
+		Delay = 0.5,
+		Ticks = 6,
+		Interval = 0.35,
+		Chill = { Amount = 0.5, Duration = 3 },
 	},
 
 	-- Mage
@@ -861,6 +1079,7 @@ local Actives: { [string]: ActiveDef } = {
 		Ticks = 5,
 		Interval = 0.3,
 		Channel = 1.5,
+		PulseCue = "ArcaneMissile",
 		ChargeConsume = true,
 		Rank5 = { Ticks = 6, Interval = 0.25 },
 	},
@@ -1100,6 +1319,8 @@ local NEEDS_TARGET: { [ActiveKind]: boolean } = {
 	Strike = true,
 	Barrage = true,
 	Taunt = true,
+	Command = true,
+	Trap = true,
 }
 
 -- Cargas arcanas (Mage Arcano): como mucho `Max`; cada una suma `Damage` al

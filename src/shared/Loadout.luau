@@ -246,7 +246,13 @@ function Loadout.WithRank(def: AbilityData.ActiveDef, rank: number): AbilityData
 	ranked.HealShare = if ranked.HealShare then ranked.HealShare * multiplier else nil
 	local dot = ranked.Dot
 	if dot then
-		ranked.Dot = { Damage = dot.Damage * multiplier, Ticks = dot.Ticks, Interval = dot.Interval, Burn = dot.Burn }
+		ranked.Dot = {
+			Damage = dot.Damage * multiplier,
+			Ticks = dot.Ticks,
+			Interval = dot.Interval,
+			Burn = dot.Burn,
+			Poison = dot.Poison,
+		}
 	end
 	return ranked
 end

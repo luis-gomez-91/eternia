@@ -118,6 +118,11 @@ local function costOf(def: AbilityData.ActiveDef): number
 	return AbilityData.CostOf(def, if active then charges :: number else 0, player:GetAttribute("Clearcasting") == true)
 end
 
+-- La Orden de ataque (Command) solo con la bestia llamada (atributo del servidor).
+local function petReady(def: AbilityData.ActiveDef): boolean
+	return def.Kind ~= "Command" or player:GetAttribute("HasPet") == true
+end
+
 local function getAliveRoot(): BasePart?
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -322,6 +327,9 @@ local function tryUse(slot: number | "Ultimate")
 	elseif getResource() < costOf(def) then
 		return
 	end
+	if not petReady(def) then
+		return -- la Orden de ataque necesita la bestia
+	end
 
 	-- Con objetivo fijado, la habilidad va siempre a él: el personaje gira hacia
 	-- él, y si está fuera de alcance no se usa (no salta a otro enemigo más cerca).
@@ -434,7 +442,7 @@ function AbilityController.Info(slot: number | "Ultimate"): SlotInfo?
 		icon = def.Icon,
 		remaining = math.max(own, global, 0),
 		total = if own >= global then def.Cooldown else AbilityData.GlobalCooldown,
-		usable = if charge then charge >= 1 else getResource() >= costOf(def),
+		usable = petReady(def) and (if charge then charge >= 1 else getResource() >= costOf(def)),
 		charge = charge,
 		globalOnly = global > own,
 	}

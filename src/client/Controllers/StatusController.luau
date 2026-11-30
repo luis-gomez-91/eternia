@@ -1,7 +1,10 @@
 --!strict
 -- Estados de control que se ven en los enemigos (server/Combat/Status):
--- ralentizado con un tinte celeste suave y congelado con una capa de hielo
--- marcada. Lee los atributos SlowUntil y FrozenUntil del modelo.
+-- ralentizado con un tinte celeste suave, congelado con una capa de hielo
+-- marcada, enredado (Red del Trampero) con un contorno de cuerda y envenenado
+-- con un tinte verde veneno. Lee los atributos SlowUntil, FrozenUntil,
+-- RootedUntil y PoisonedUntil del modelo; si hay varios, manda el primero de
+-- esa lista al revés (congelado, enredado, ralentizado, envenenado).
 -- Roblox dibuja como mucho 31 Highlight a la vez: solo existen mientras dura
 -- el estado.
 --
@@ -16,6 +19,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 
 local ICE = Color3.fromRGB(160, 225, 255)
+local ROPE = Color3.fromRGB(200, 160, 100) -- madera clara de los efectos del Ranger
+local VENOM = Color3.fromRGB(200, 240, 40)
+local ROOTED_FILL = 0.7
+local POISON_FILL = 0.8
 local SLOW_FILL = 0.8
 local FROZEN_FILL = 0.35
 local CHECK_INTERVAL = 0.15
@@ -32,9 +39,11 @@ end
 
 local function update(model: Instance, now: number)
 	local frozen = untilOf(model, "FrozenUntil") > now
-	local slowed = not frozen and untilOf(model, "SlowUntil") > now
+	local rooted = untilOf(model, "RootedUntil") > now
+	local slowed = untilOf(model, "SlowUntil") > now
+	local poisoned = untilOf(model, "PoisonedUntil") > now
 	local highlight = model:FindFirstChild("StatusHighlight")
-	if not frozen and not slowed then
+	if not frozen and not rooted and not slowed and not poisoned then
 		if highlight then
 			highlight:Destroy()
 		end
@@ -43,15 +52,24 @@ local function update(model: Instance, now: number)
 	if not highlight then
 		local h = Instance.new("Highlight")
 		h.Name = "StatusHighlight"
-		h.FillColor = ICE
-		h.OutlineColor = ICE
 		h.DepthMode = Enum.HighlightDepthMode.Occluded
 		h.Parent = model
 		highlight = h
 	end
 	local h = highlight :: Highlight
-	h.FillTransparency = if frozen then FROZEN_FILL else SLOW_FILL
-	h.OutlineTransparency = if frozen then 0 else 1
+	if frozen then
+		h.FillColor, h.OutlineColor = ICE, ICE
+		h.FillTransparency, h.OutlineTransparency = FROZEN_FILL, 0
+	elseif rooted then
+		h.FillColor, h.OutlineColor = ROPE, ROPE
+		h.FillTransparency, h.OutlineTransparency = ROOTED_FILL, 0
+	elseif slowed then
+		h.FillColor, h.OutlineColor = ICE, ICE
+		h.FillTransparency, h.OutlineTransparency = SLOW_FILL, 1
+	else
+		h.FillColor, h.OutlineColor = VENOM, VENOM
+		h.FillTransparency, h.OutlineTransparency = POISON_FILL, 1
+	end
 end
 
 -- Contorno de los estados del jugador sobre su personaje.
@@ -88,6 +106,8 @@ function StatusController:Start()
 				if
 					model:GetAttribute("SlowUntil")
 					or model:GetAttribute("FrozenUntil")
+					or model:GetAttribute("RootedUntil")
+					or model:GetAttribute("PoisonedUntil")
 					or model:FindFirstChild("StatusHighlight")
 				then
 					update(model, now)

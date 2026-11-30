@@ -468,5 +468,125 @@
     "file": "paladin/CrusaderLight.png",
     "assetId": "76980639136818",
     "source": "candidates/CrusaderLight/gemini-3.1-flash-image_1.jpg"
+  },
+  "AimedShot": {
+    "file": "ranger/AimedShot.png",
+    "assetId": "123141305545476",
+    "source": "candidates/AimedShot/gemini-3.1-flash-image_1.jpg"
+  },
+  "RapidFire": {
+    "file": "ranger/RapidFire.png",
+    "assetId": "114749817201983",
+    "source": "candidates/RapidFire/gemini-3.1-flash-image_1.jpg"
+  },
+  "Trueshot": {
+    "file": "ranger/Trueshot.png",
+    "assetId": "95220724778405",
+    "source": "candidates/Trueshot/gemini-3.1-flash-image_1.jpg"
+  },
+  "ArrowStorm": {
+    "file": "ranger/ArrowStorm.png",
+    "assetId": "127594246120285",
+    "source": "candidates/ArrowStorm/gemini-3.1-flash-image_1.jpg"
+  },
+  "CarefulAim": {
+    "file": "ranger/CarefulAim.png",
+    "assetId": "78999067756149",
+    "source": "candidates/CarefulAim/gemini-3.1-flash-image_1.jpg"
+  },
+  "Sniper": {
+    "file": "ranger/Sniper.png",
+    "assetId": "72364717823654",
+    "source": "candidates/Sniper/gemini-3.1-flash-image_1.jpg"
+  },
+  "ParthianShot": {
+    "file": "ranger/ParthianShot.png",
+    "assetId": "88336419646075",
+    "source": "candidates/ParthianShot/gemini-3.1-flash-image_1.jpg"
+  },
+  "Lethality": {
+    "file": "ranger/Lethality.png",
+    "assetId": "81385444050632",
+    "source": "candidates/Lethality/gemini-3.1-flash-image_1.jpg"
+  },
+  "CallBeast": {
+    "file": "ranger/CallBeast.png",
+    "assetId": "107360010254312",
+    "source": "candidates/CallBeast/gemini-3.1-flash-image_1.jpg"
+  },
+  "BestialWrath": {
+    "file": "ranger/BestialWrath.png",
+    "assetId": "86607385449850",
+    "source": "candidates/BestialWrath/gemini-3.1-flash-image_1.jpg"
+  },
+  "KillCommand": {
+    "file": "ranger/KillCommand.png",
+    "assetId": "89644420647641",
+    "source": "candidates/KillCommand/gemini-3.1-flash-image_1.jpg"
+  },
+  "Stampede": {
+    "file": "ranger/Stampede.png",
+    "assetId": "89747756530611",
+    "source": "candidates/Stampede/gemini-3.1-flash-image_1.jpg"
+  },
+  "PackLeader": {
+    "file": "ranger/PackLeader.png",
+    "assetId": "128998289410715",
+    "source": "candidates/PackLeader/gemini-3.1-flash-image_1.jpg"
+  },
+  "WildBond": {
+    "file": "ranger/WildBond.png",
+    "assetId": "100084794019148",
+    "source": "candidates/WildBond/gemini-3.1-flash-image_1.jpg"
+  },
+  "Loyalty": {
+    "file": "ranger/Loyalty.png",
+    "assetId": "108695355317504",
+    "source": "candidates/Loyalty/gemini-3.1-flash-image_1.jpg"
+  },
+  "Coordination": {
+    "file": "ranger/Coordination.png",
+    "assetId": "89490738526262",
+    "source": "candidates/Coordination/gemini-3.1-flash-image_1.jpg"
+  },
+  "FrostTrap": {
+    "file": "ranger/FrostTrap.png",
+    "assetId": "137234296869636",
+    "source": "candidates/FrostTrap/gemini-3.1-flash-image_1.jpg"
+  },
+  "PoisonBomb": {
+    "file": "ranger/PoisonBomb.png",
+    "assetId": "77931492503238",
+    "source": "candidates/PoisonBomb/gemini-3.1-flash-image_1.jpg"
+  },
+  "Net": {
+    "file": "ranger/Net.png",
+    "assetId": "93431929897757",
+    "source": "candidates/Net/gemini-3.1-flash-image_1.jpg"
+  },
+  "Minefield": {
+    "file": "ranger/Minefield.png",
+    "assetId": "78550704166321",
+    "source": "candidates/Minefield/gemini-3.1-flash-image_1.jpg"
+  },
+  "ToxicArrows": {
+    "file": "ranger/ToxicArrows.png",
+    "assetId": "135582255711950",
+    "source": "candidates/ToxicArrows/gemini-3.1-flash-image_1.jpg"
+  },
+  "Toxins": {
+    "file": "ranger/Toxins.png",
+    "assetId": "88345793558590",
+    "source": "candidates/Toxins/gemini-3.1-flash-image_1.jpg"
+  },
+  "SharpTraps": {
+    "file": "ranger/SharpTraps.png",
+    "assetId": "100492912641606",
+    "source": "candidates/SharpTraps/gemini-3.1-flash-image_1.jpg"
+  },
+  "ToxicHarvest": {
+    "file": "ranger/ToxicHarvest.png",
+    "assetId": "71302845464136",
+    "source": "candidates/ToxicHarvest/gemini-3.1-flash-image_1.jpg"
   }
 }

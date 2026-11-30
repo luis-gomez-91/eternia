@@ -17,6 +17,8 @@ Al terminar un cambio (la skill `cerrar-cambio` lleva la revisión completa, doc
 1. Marcar la tarea en `ESTADO.md` (o agregarla si es nueva) y sumar una fila al registro con la fecha.
 2. Si cambia el diseño, actualizar `PLAN.md` y, si suma trabajo, la tarea en `ESTADO.md`.
 3. Al cambiar de fase, actualizar a la vez la línea "Fase actual" de `PLAN.md`, la de `ESTADO.md` y su tabla de fases.
+4. Al terminar una tarea larga: commit, push, PR y merge a `main` sin preguntar, solo si pasan `stylua`, `selene` y las pruebas unitarias, se probó en Studio sin errores, no queda ningún asset en revisión o rechazado por la moderación y no hay nada que el dueño deba aprobar (concept art, modelos 3D, música). Si algo falta, se deja el PR abierto y se avisa qué falta.
+5. Al cerrar, dejar en `ESTADO.md` (línea "Próxima sesión") y al final del mensaje el texto listo para copiar en una sesión nueva de Claude Code con la tarea que sigue.
 
 ## Código
 
