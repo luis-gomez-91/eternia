@@ -24,7 +24,7 @@ local Passives: { [string]: PassiveDef } = {
 	-- Tus críticos dejan al enemigo sangrando: 3 pulsos de 8 de daño (en rango 5).
 	DeepWounds = {
 		Id = "DeepWounds",
-		Icon = "rbxassetid://99995591766640",
+		Icon = "rbxassetid://92034259636291",
 		Shows = { Arg = "damage", Key = "BleedDamage", Scale = 1 },
 		PerRank = { BleedDamage = 1.6 },
 		Ticks = 3,

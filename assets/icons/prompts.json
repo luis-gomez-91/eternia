@@ -68,7 +68,7 @@
     "Taunt": { "class": "warrior", "prompt": "A warrior's sword striking a steel shield with a loud crimson shockwave ring, angry glowing red eyes of enemies turning toward it." },
     "ShieldWall": { "class": "warrior", "prompt": "A tall steel tower shield planted firmly in the ground, glowing steel-blue protective barrier spreading around it, crimson emblem." },
     "Bastion": { "class": "warrior", "prompt": "A huge glowing steel dome of light protecting a group of small silhouettes, crimson banner rising at its center." },
-    "DeepWounds": { "class": "warrior", "prompt": "A long sword cut glowing deep crimson on dark steel armor, droplets of crimson light trailing from it, not gory." },
+    "DeepWounds": { "class": "warrior", "prompt": "A deep jagged gash glowing like molten embers carved across a dark steel breastplate, sparks and heat shimmer rising from the cut. Clean metal, no blood, no liquid, no drips." },
     "CrushingBlow": { "class": "warrior", "prompt": "A massive war hammer head crushing a steel plate, three crimson impact rings radiating outward." },
     "Precision": { "class": "warrior", "prompt": "A sword tip aligned with a glowing crimson target sigil, a thin bright line of light along the blade edge." },
     "Tactician": { "class": "warrior", "prompt": "A steel war helmet in front of a glowing tactical battle map with crimson arrows, ember sparks around it." },

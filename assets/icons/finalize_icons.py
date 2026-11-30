@@ -78,7 +78,7 @@ CHOSEN = {
     "Taunt": "gemini-3.1-flash-image_1.jpg",
     "ShieldWall": "gemini-3.1-flash-image_1.jpg",
     "Bastion": "gemini-3.1-flash-image_1.jpg",
-    "DeepWounds": "gemini-3.1-flash-image_1.jpg",
+    "DeepWounds": "gemini-3.1-flash-image_2.jpg",
     "CrushingBlow": "gemini-3.1-flash-image_1.jpg",
     "Precision": "gemini-3.1-flash-image_1.jpg",
     "Tactician": "gemini-3.1-flash-image_1.jpg",
