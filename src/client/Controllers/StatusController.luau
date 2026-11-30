@@ -1,16 +1,19 @@
 --!strict
 -- Estados de control que se ven en los enemigos (server/Combat/Status):
 -- ralentizado con un tinte celeste suave, congelado con una capa de hielo
--- marcada, enredado (Red del Trampero) con un contorno de cuerda y envenenado
--- con un tinte verde veneno. Lee los atributos SlowUntil, FrozenUntil,
--- RootedUntil y PoisonedUntil del modelo; si hay varios, manda el primero de
--- esa lista al revés (congelado, enredado, ralentizado, envenenado).
+-- marcada, enredado (Red del Trampero) con un contorno de cuerda, envenenado
+-- con un tinte verde veneno y con el Dolor sombrío del Sacerdote con un tinte
+-- índigo. Lee los atributos SlowUntil, FrozenUntil, RootedUntil, PoisonedUntil
+-- y PainedUntil del modelo; si hay varios, manda el primero de esa lista al
+-- revés (congelado, enredado, ralentizado, envenenado, dolorido).
 -- Roblox dibuja como mucho 31 Highlight a la vez: solo existen mientras dura
 -- el estado.
 --
 -- En los jugadores (Warrior): contorno carmesí mientras está enfurecido
 -- (atributo EnragedUntil del personaje) y de acero mientras recibe menos daño
--- por Muro de escudo o Bastión (GuardUntil). La protección manda si hay las dos.
+-- por Muro de escudo, Bastión o Barrera (GuardUntil), y azul cielo mientras
+-- tiene un escudo que absorbe daño (Shield y ShieldUntil: Barrera de maná,
+-- Escudo de luz). Manda la protección, después el enfurecido y después el escudo.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -21,6 +24,9 @@ local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local ICE = Color3.fromRGB(160, 225, 255)
 local ROPE = Color3.fromRGB(200, 160, 100) -- madera clara de los efectos del Ranger
 local VENOM = Color3.fromRGB(200, 240, 40)
+local VOID = Color3.fromRGB(95, 60, 170) -- sombra del Sacerdote (Data/Feedback)
+local SHIELD = Color3.fromRGB(140, 210, 255) -- azul cielo de los escudos (GUIA-VISUAL.md)
+local PAIN_FILL = 0.75
 local ROOTED_FILL = 0.7
 local POISON_FILL = 0.8
 local SLOW_FILL = 0.8
@@ -42,8 +48,9 @@ local function update(model: Instance, now: number)
 	local rooted = untilOf(model, "RootedUntil") > now
 	local slowed = untilOf(model, "SlowUntil") > now
 	local poisoned = untilOf(model, "PoisonedUntil") > now
+	local pained = untilOf(model, "PainedUntil") > now
 	local highlight = model:FindFirstChild("StatusHighlight")
-	if not frozen and not rooted and not slowed and not poisoned then
+	if not frozen and not rooted and not slowed and not poisoned and not pained then
 		if highlight then
 			highlight:Destroy()
 		end
@@ -66,9 +73,12 @@ local function update(model: Instance, now: number)
 	elseif slowed then
 		h.FillColor, h.OutlineColor = ICE, ICE
 		h.FillTransparency, h.OutlineTransparency = SLOW_FILL, 1
-	else
+	elseif poisoned then
 		h.FillColor, h.OutlineColor = VENOM, VENOM
 		h.FillTransparency, h.OutlineTransparency = POISON_FILL, 1
+	else
+		h.FillColor, h.OutlineColor = VOID, VOID
+		h.FillTransparency, h.OutlineTransparency = PAIN_FILL, 1
 	end
 end
 
@@ -76,8 +86,10 @@ end
 local function updatePlayer(character: Model, now: number)
 	local guarded = untilOf(character, "GuardUntil") > now
 	local enraged = untilOf(character, "EnragedUntil") > now
+	local shield = character:GetAttribute("Shield")
+	local shielded = untilOf(character, "ShieldUntil") > now and typeof(shield) == "number" and shield > 0
 	local highlight = character:FindFirstChild("PlayerStatusHighlight")
-	if not guarded and not enraged then
+	if not guarded and not enraged and not shielded then
 		if highlight then
 			highlight:Destroy()
 		end
@@ -92,7 +104,7 @@ local function updatePlayer(character: Model, now: number)
 		highlight = h
 	end
 	local h = highlight :: Highlight
-	local color = if guarded then GUARD else ENRAGE
+	local color = if guarded then GUARD elseif enraged then ENRAGE else SHIELD
 	h.FillColor = color
 	h.OutlineColor = color
 end
@@ -108,6 +120,7 @@ function StatusController:Start()
 					or model:GetAttribute("FrozenUntil")
 					or model:GetAttribute("RootedUntil")
 					or model:GetAttribute("PoisonedUntil")
+					or model:GetAttribute("PainedUntil")
 					or model:FindFirstChild("StatusHighlight")
 				then
 					update(model, now)
@@ -120,6 +133,7 @@ function StatusController:Start()
 					and (
 						character:GetAttribute("GuardUntil")
 						or character:GetAttribute("EnragedUntil")
+						or character:GetAttribute("ShieldUntil")
 						or character:FindFirstChild("PlayerStatusHighlight")
 					)
 				then

@@ -203,6 +203,18 @@ local SOUND_IDS = {
 	PoisonBomb = "rbxassetid://89485253644234",
 	Net = "rbxassetid://81523607182879",
 	Minefield = "rbxassetid://137232481888576",
+	Renew = "rbxassetid://70404010008010",
+	CircleOfHealing = "rbxassetid://85536146164486",
+	HolyWord = "rbxassetid://129825233204562",
+	DivineHymn = "rbxassetid://140088817805385",
+	LightShield = "rbxassetid://89178452453473",
+	Penance = "rbxassetid://98190546429581",
+	Atonement = "rbxassetid://127720427490266",
+	Barrier = "rbxassetid://138648711926622",
+	ShadowPain = "rbxassetid://109967509949329",
+	MindFlay = "rbxassetid://139882124558581",
+	Shadowform = "rbxassetid://137625767975160",
+	Void = "rbxassetid://131042029408487",
 }
 
 -- Sonidos ya generados (assets/audio) que falta subir a Roblox: mientras no
@@ -261,6 +273,9 @@ local EMBER = Color3.fromRGB(255, 140, 60)
 local HOLY = Color3.fromRGB(255, 225, 130)
 local WOOD_LIGHT = Color3.fromRGB(200, 160, 100)
 local HEAL = Color3.fromRGB(120, 255, 170) -- verde menta: solo curación (docs/GUIA-VISUAL.md)
+local DEFENSE = Color3.fromRGB(140, 210, 255) -- azul cielo: esquivar y escudos (docs/GUIA-VISUAL.md)
+-- Sombra del Sacerdote: índigo más oscuro que el morado del Brujo y sin verde vil.
+local VOID = Color3.fromRGB(95, 60, 170)
 local FIRE = Color3.fromRGB(255, 120, 35)
 local ICE = Color3.fromRGB(160, 225, 255) -- hielo: celeste claro, distinto del cobalto arcano
 local FROST = Color3.fromRGB(90, 175, 245)
@@ -1251,6 +1266,169 @@ local Cues: { [string]: Cue } = {
 		Sound = sound("HolyNova", 0.65, 0.03, { Delay = 0.22 }),
 	},
 
+	-- Sacerdote de Luz: curación verde sobre el aliado y luz blanca.
+	-- El objetivo de las curaciones de una persona es el aliado curado.
+	Renew = {
+		Pose = "CastRight",
+		Effects = {
+			{ Kind = "Ring", Color = HEAL, Delay = 0.1, Duration = 0.5, Size = 7, AtTarget = true, Ground = true },
+			{ Kind = "Aura", Color = HEAL, Delay = 0.1, Duration = 6, AtTarget = true },
+		},
+		Sound = sound("Renew", 0.55, 0.04, { AtTarget = true }),
+	},
+	-- Renovar que deja la Plegaria (lo manda el servidor sobre cada aliado).
+	RenewTick = {
+		Effects = { { Kind = "Aura", Color = HEAL, Duration = 6, AtTarget = true } },
+	},
+	CircleOfHealingCharge = {
+		Pose = "CastChannel",
+		Effects = { { Kind = "Aura", Color = LIGHT, Duration = Actives.CircleOfHealing.CastTime } },
+	},
+	CircleOfHealing = {
+		Pose = "CastRaise",
+		ClearAura = true,
+		Effects = {
+			{
+				Kind = "Ring",
+				Color = HEAL,
+				Duration = 0.7,
+				Size = (Actives.CircleOfHealing.Radius :: number) * 2,
+				Ground = true,
+			},
+			{ Kind = "Column", Color = LIGHT, Duration = 0.6, Size = 18, Ground = true },
+			{ Kind = "Aura", Color = HEAL, Delay = 0.1, Duration = 1.2 },
+		},
+		Sound = sound("CircleOfHealing", 0.7),
+	},
+	HolyWord = {
+		Pose = "CastOverhead",
+		Effects = {
+			{ Kind = "Column", Color = LIGHT, Delay = 0.1, Duration = 0.6, Size = 20, AtTarget = true, Ground = true },
+			{ Kind = "Burst", Color = HEAL, Delay = 0.15, Duration = 0.45, Size = 7, AtTarget = true },
+		},
+		Sound = sound("HolyWord", 0.7, 0.03, { AtTarget = true }),
+	},
+
+	-- Sacerdote de Disciplina: escudos azul cielo y luz que cura al golpear.
+	LightShield = {
+		Pose = "CastPush",
+		Effects = {
+			{ Kind = "Burst", Color = DEFENSE, Delay = 0.1, Duration = 0.4, Size = 7, AtTarget = true },
+			{ Kind = "Aura", Color = DEFENSE, Delay = 0.1, Duration = Actives.LightShield.Duration, AtTarget = true },
+		},
+		Sound = sound("LightShield", 0.6, 0.04, { AtTarget = true }),
+	},
+	Penance = {
+		Pose = "CastPush",
+		Effects = { { Kind = "Aura", Color = LIGHT, Duration = 1 } },
+		Sound = sound("Penance", 0.65, 0.03),
+	},
+	PenanceBolt = {
+		Pose = "CastRight",
+		Speed = 1.8,
+		Projectile = {
+			Shape = "Orb",
+			Color = LIGHT,
+			Size = 0.9,
+			Speed = Actives.Penance.Speed :: number,
+			Impact = { Effects = { { Kind = "Spark", Color = HOLY, Size = 1.2 } } },
+		},
+	},
+	Atonement = {
+		Pose = "CastRaise",
+		Effects = {
+			{ Kind = "Column", Color = HOLY, Duration = 0.5, Size = 16, Ground = true },
+			{ Kind = "Aura", Color = HOLY, Delay = 0.1, Duration = Actives.Atonement.Duration },
+		},
+		Sound = sound("Atonement", 0.7),
+	},
+	Barrier = {
+		Pose = "CastRaise",
+		Effects = {
+			{
+				Kind = "Field",
+				Color = DEFENSE,
+				Duration = Actives.Barrier.Duration,
+				Size = (Actives.Barrier.Radius :: number) * 2,
+				Ground = true,
+			},
+			{
+				Kind = "Burst",
+				Color = DEFENSE,
+				Delay = 0.1,
+				Duration = 0.5,
+				Size = (Actives.Barrier.Radius :: number) * 2,
+			},
+		},
+		Sound = sound("Barrier", 0.8),
+	},
+
+	-- Sacerdote de Sombra: índigo oscuro con un poco de luz blanca.
+	ShadowPain = {
+		Pose = "CastRight",
+		Effects = {
+			{
+				Kind = "Beam",
+				Color = VOID,
+				EndColor = LIGHT,
+				Delay = 0.1,
+				Duration = 0.25,
+				From = "RightHand",
+				AtTarget = true,
+			},
+			{ Kind = "Burst", Color = VOID, Delay = 0.2, Duration = 0.35, Size = 5, AtTarget = true },
+		},
+		Sound = sound("ShadowPain", 0.6, 0.05, { AtTarget = true }),
+	},
+	MindFlay = { Pose = "CastChannel", Sound = sound("MindFlay", 0.6, 0.03) },
+	MindFlayChannel = {
+		Effects = { { Kind = "Aura", Color = VOID, Duration = Actives.MindFlay.Channel :: number } },
+	},
+	MindFlayPulse = {
+		Effects = {
+			{ Kind = "Beam", Color = VOID, EndColor = LIGHT, Duration = 0.35, From = "RightHand", AtTarget = true },
+			{ Kind = "Spark", Color = VOID, Size = 1, AtTarget = true },
+		},
+	},
+	Shadowform = {
+		Pose = "WarriorShout",
+		Effects = {
+			{ Kind = "Burst", Color = VOID, Duration = 0.45, Size = 10 },
+			{ Kind = "Aura", Color = VOID, Delay = 0.1, Duration = Actives.Shadowform.Duration },
+		},
+		Sound = sound("Shadowform", 0.75),
+	},
+	Void = {
+		Pose = "CastOverhead",
+		Effects = {
+			{
+				Kind = "Ring",
+				Color = VOID,
+				Duration = 0.6,
+				Size = (Actives.Void.Radius :: number) * 2,
+				AtTarget = true,
+				Ground = true,
+			},
+			{
+				Kind = "Burst",
+				Color = VOID,
+				Delay = Actives.Void.Delay,
+				Duration = 1,
+				Size = (Actives.Void.Radius :: number) * 2,
+				AtTarget = true,
+			},
+			{
+				Kind = "Ring",
+				Color = HEAL,
+				Delay = Actives.Void.Delay,
+				Duration = 0.7,
+				Size = (Actives.Void.HealRadius :: number) * 2,
+				Ground = true,
+			},
+		},
+		Sound = sound("Void", 0.85, 0, { Delay = 0.3 }),
+	},
+
 	-- Brujo: sombra violeta y verde vil.
 	ShadowBolt = {
 		Pose = "CastRight",
@@ -1462,7 +1640,7 @@ local Cues: { [string]: Cue } = {
 				Height = -2.8,
 			},
 		},
-		Sound = sound("PriestHeal", 0.85, 0, { Pitch = 0.85 }),
+		Sound = sound("DivineHymn", 0.85),
 	},
 	ShadowPact = {
 		Pose = "CastChannel",

@@ -713,5 +713,89 @@
     "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A series of small explosive mines going off one after another across the ground, punchy blasts and debris.",
     "duration": 2.4,
     "assetId": "137232481888576"
+  },
+  "Renew": {
+    "variant": "priest/Renew_b",
+    "folder": "priest",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A gentle renewing healing spell, a soft rising chime with warm airy sparkles, calm and bright.",
+    "duration": 1.0,
+    "assetId": "70404010008010"
+  },
+  "CircleOfHealing": {
+    "variant": "priest/CircleOfHealing_b",
+    "folder": "priest",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A loud bright burst of holy healing magic spreading outward in a ring, a strong shimmering whoosh with ringing chimes and a warm swell.",
+    "duration": 1.4,
+    "assetId": "85536146164486"
+  },
+  "HolyWord": {
+    "variant": "priest/HolyWord_b",
+    "folder": "priest",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A loud bright holy spell impact, a strong resonant bell strike with a sparkling magical burst of light.",
+    "duration": 1.0,
+    "assetId": "129825233204562"
+  },
+  "DivineHymn": {
+    "variant": "priest/DivineHymn_c",
+    "folder": "priest",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A grand divine hymn of light, a wordless angelic choir chord swelling with bright bells and a warm radiant burst.",
+    "duration": 2.5,
+    "assetId": "140088817805385"
+  },
+  "LightShield": {
+    "variant": "priest/LightShield_b",
+    "folder": "priest",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A loud magical force shield snapping on, a bright crystalline shimmer and a punchy glassy impact.",
+    "duration": 0.8,
+    "assetId": "89178452453473"
+  },
+  "Penance": {
+    "variant": "priest/Penance_a",
+    "folder": "priest",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. Three quick bolts of holy light fired in a row, bright zapping whooshes with a light chime on each one.",
+    "duration": 1.0,
+    "assetId": "98190546429581"
+  },
+  "Atonement": {
+    "variant": "priest/Atonement_a",
+    "folder": "priest",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A loud surge of holy power empowering a hero, a strong rising magical whoosh ending in a bright ringing shimmer.",
+    "duration": 1.2,
+    "assetId": "127720427490266"
+  },
+  "Barrier": {
+    "variant": "priest/Barrier_a",
+    "folder": "priest",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A loud huge magic dome shield slamming into place over a group, a deep punchy boom with a bright crystalline ring and shimmer.",
+    "duration": 1.6,
+    "assetId": "138648711926622"
+  },
+  "ShadowPain": {
+    "variant": "priest/ShadowPain_a",
+    "folder": "priest",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A dark shadow curse spell hitting a target, a low eerie whoosh with a hollow dark pulse and faint whispering wind, no voice.",
+    "duration": 0.9,
+    "assetId": "109967509949329"
+  },
+  "MindFlay": {
+    "variant": "priest/MindFlay_c",
+    "folder": "priest",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A channeled beam of dark shadow energy, a pulsing eerie droning hum with wavering dark tones for two seconds.",
+    "duration": 2.0,
+    "assetId": "139882124558581"
+  },
+  "Shadowform": {
+    "variant": "priest/Shadowform_a",
+    "folder": "priest",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A priest transforming into a dark shadow form, a deep rising dark swell with swirling smoky whoosh and a low resonant hum.",
+    "duration": 1.5,
+    "assetId": "137625767975160"
+  },
+  "Void": {
+    "variant": "priest/Void_a",
+    "folder": "priest",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A rift of the void opening and collapsing, a deep rumbling dark implosion with a reversed whoosh and a heavy hollow boom.",
+    "duration": 2.2,
+    "assetId": "131042029408487"
   }
 }

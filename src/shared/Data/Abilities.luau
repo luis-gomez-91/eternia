@@ -58,6 +58,9 @@ export type BasicAttack = {
 --     cuando un enemigo pisa `TriggerRadius`, dañando a todos en `Radius`.
 --   Barrage sin Channel: los proyectiles salen igual aunque el que la usa se mueva
 --     o use otra habilidad (Ráfaga).
+--   Heal con Ticks: cura en el tiempo (`Heal` en cada pulso; Renovar), una por
+--     aliado y por jugador: otra la renueva.
+--   Shield con Single: escudo al aliado más herido a menos de Radius (Escudo de luz).
 export type ActiveKind =
 	"Cleave"
 	| "SelfBuff"
@@ -82,7 +85,16 @@ export type ActiveKind =
 -- Burn: es una quemadura (el enemigo queda "ardiendo" para las pasivas de Fuego).
 -- Poison: es veneno (el enemigo queda "envenenado" para las pasivas del Trampero);
 -- como la quemadura, uno por enemigo y por jugador: otro lo renueva.
-export type DotDef = { Damage: number, Ticks: number, Interval: number, Burn: boolean?, Poison: boolean? }
+-- Shadow: es el Dolor sombrío del Sacerdote de Sombra (para sus pasivas), con
+-- la misma regla de uno por enemigo y por jugador.
+export type DotDef = {
+	Damage: number,
+	Ticks: number,
+	Interval: number,
+	Burn: boolean?,
+	Poison: boolean?,
+	Shadow: boolean?,
+}
 
 -- Suelo que arde: daña a quien esté dentro, en pulsos, y lo deja ardiendo.
 export type GroundDef = { Radius: number, Damage: number, Ticks: number, Interval: number, Cue: string }
@@ -171,7 +183,7 @@ export type ActiveDef = {
 	Reduction: number?, -- Guard: fracción menos de daño recibido (0,4 = 40% menos)
 	-- Paladín (PLAN.md, "Paladín: sus 3 ramas").
 	Single: boolean?, -- Heal: cura al aliado más herido a menos de Radius en vez de a todos
-	HealShare: number?, -- SelfBuff: fracción del daño hecho que cura al aliado más herido (Faro de luz)
+	HealShare: number?, -- SelfBuff/Strike/Barrage: fracción del daño hecho que cura al aliado más herido (Faro de luz, Penitencia)
 	Immune: boolean?, -- Guard: no recibe daño mientras dura (Defensor divino)
 	TauntRadius: number?, -- Guard: provoca a los enemigos a menos de este radio
 	-- Ranger (PLAN.md, "Ranger: sus 3 ramas").
@@ -179,6 +191,9 @@ export type ActiveDef = {
 	PetBonus: number?, -- SelfBuff: daño extra de la bestia mientras dura (Furia salvaje)
 	TriggerRadius: number?, -- Trap: distancia a la que un enemigo la hace estallar
 	Root: number?, -- Strike: segundos que el enemigo queda enredado (no camina, sí ataca)
+	-- Sacerdote (PLAN.md, "Sacerdote: sus 3 ramas"). HealShare también vale en
+	-- Strike y Barrage: cada golpe cura al aliado más herido esa fracción del daño.
+	HealRadius: number?, -- Area: alcance de su curación alrededor del que la usa (Radius si no hay)
 	Rank5: Rank5Def?, -- efecto extra en el rango 5
 }
 
@@ -246,7 +261,9 @@ local Abilities: { [string]: BasicAttack } = {
 		ComboReset = 1,
 		ResourcePerHit = 3,
 		Impact = "Holy",
-		Hits = { { Damage = 9, Recovery = 0.6, Cue = "LightRay" } },
+		-- Antes 9: medido en el muñeco, el kit de clase solo ya hacía al
+		-- Sacerdote más rápido que el resto de su rol (Fase 2).
+		Hits = { { Damage = 6, Recovery = 0.6, Cue = "LightRay" } },
 	},
 	ShadowBolt = {
 		Id = "ShadowBolt",
@@ -1132,7 +1149,7 @@ local Actives: { [string]: ActiveDef } = {
 		Impact = "Holy",
 		Cost = 20,
 		Cooldown = 6,
-		Damage = 35,
+		Damage = 30, -- antes 35 (ver LightRay)
 		Range = 35,
 		ArcDot = 0.8,
 		Delay = 0.35,
@@ -1161,6 +1178,173 @@ local Actives: { [string]: ActiveDef } = {
 		AtSelf = true,
 		Delay = 0.3,
 		Heal = 0.1,
+	},
+
+	-- Sacerdote de Luz (sanador): curación directa, en el tiempo y en área.
+	Renew = {
+		Id = "Renew",
+		Icon = "rbxassetid://86841901166142",
+		Cue = "Renew",
+		Kind = "Heal",
+		Cost = 15,
+		Cooldown = 4,
+		Heal = 0.05, -- por pulso
+		Radius = 30,
+		Single = true,
+		Ticks = 6,
+		Interval = 1,
+		Rank5 = { Ticks = 8 },
+	},
+	CircleOfHealing = {
+		Id = "CircleOfHealing",
+		Icon = "rbxassetid://120988002234142",
+		Cue = "CircleOfHealing",
+		CastCue = "CircleOfHealingCharge",
+		Kind = "Heal",
+		Cost = 30,
+		Cooldown = 12,
+		Heal = 0.35,
+		Radius = 30,
+		CastTime = 1,
+		Rank5 = { CastTime = 0.75 },
+	},
+	HolyWord = {
+		Id = "HolyWord",
+		Icon = "rbxassetid://126499091300099",
+		Cue = "HolyWord",
+		Kind = "Heal",
+		Cost = 20,
+		Cooldown = 20,
+		Heal = 0.6,
+		Radius = 30,
+		Single = true,
+		Delay = 0.15,
+		Rank5 = { Absorb = 0.15 },
+	},
+
+	-- Sacerdote de Disciplina (sanador): escudos y curar haciendo daño, sin cargas.
+	LightShield = {
+		Id = "LightShield",
+		Icon = "rbxassetid://84810193841303",
+		Cue = "LightShield",
+		Kind = "Shield",
+		Cost = 20,
+		Cooldown = 6,
+		Absorb = 0.25,
+		Duration = 10,
+		Radius = 30,
+		Single = true,
+		Rank5 = { Duration = 15 },
+	},
+	Penance = {
+		Id = "Penance",
+		Icon = "rbxassetid://88144744481877",
+		Cue = "Penance",
+		Kind = "Barrage",
+		Impact = "Holy",
+		Cost = 20,
+		Cooldown = 8,
+		Damage = 20, -- por rayo
+		Range = 35,
+		ArcDot = 0.8,
+		Speed = 120,
+		Delay = 0.1,
+		Ticks = 3,
+		Interval = 0.3,
+		HealShare = 0.5,
+		PulseCue = "PenanceBolt",
+		Rank5 = { Ticks = 4 },
+	},
+	Atonement = {
+		Id = "Atonement",
+		Icon = "rbxassetid://78638214312727",
+		Cue = "Atonement",
+		Kind = "SelfBuff",
+		Cost = 0,
+		Cooldown = 30,
+		Duration = 12,
+		DamageBonus = 0.1,
+		HealShare = 0.5,
+		Rank5 = { Duration = 16 },
+	},
+	-- Barrera (definitiva de Disciplina): el grupo recibe menos daño.
+	Barrier = {
+		Id = "Barrier",
+		Icon = "rbxassetid://112020048084735",
+		Cue = "Barrier",
+		Kind = "Guard",
+		Cost = 0,
+		Cooldown = 1,
+		Duration = 10,
+		Reduction = 0.4,
+		Radius = 20,
+	},
+
+	-- Sacerdote de Sombra (daño): daño en el tiempo y robo de vida.
+	ShadowPain = {
+		Id = "ShadowPain",
+		Icon = "rbxassetid://110723610139186",
+		Cue = "ShadowPain",
+		Kind = "Strike",
+		Impact = "Shadow",
+		Cost = 15,
+		Cooldown = 3,
+		Damage = 10,
+		Range = 38,
+		ArcDot = 0.8,
+		Delay = 0.2,
+		Dot = { Damage = 7, Ticks = 12, Interval = 1, Shadow = true },
+		Rank5 = { Dot = { Damage = 7, Ticks = 16, Interval = 1, Shadow = true } },
+	},
+	MindFlay = {
+		Id = "MindFlay",
+		Icon = "rbxassetid://73725466790573",
+		Cue = "MindFlay",
+		CastCue = "MindFlayChannel",
+		Kind = "Barrage",
+		Impact = "Shadow",
+		Cost = 15,
+		Cooldown = 4,
+		Damage = 22, -- por pulso
+		Range = 38,
+		ArcDot = 0.8,
+		Ticks = 4,
+		Interval = 0.5,
+		Channel = 2,
+		Chill = { Amount = 0.3, Duration = 1 },
+		PulseCue = "MindFlayPulse",
+		Rank5 = { Ticks = 5, Interval = 0.4 },
+	},
+	Shadowform = {
+		Id = "Shadowform",
+		Icon = "rbxassetid://128742705682958",
+		Cue = "Shadowform",
+		Kind = "Transform",
+		Cost = 0,
+		Cooldown = 45,
+		Duration = 15,
+		DamageBonus = 0.25,
+		Drain = 0.15,
+		Rank5 = { Duration = 20 },
+	},
+	-- Vacío (definitiva de Sombra): daño enorme en el área y cura al grupo.
+	Void = {
+		Id = "Void",
+		Icon = "rbxassetid://110544853333747",
+		Cue = "Void",
+		Kind = "Area",
+		Impact = "Shadow",
+		Cost = 0,
+		Cooldown = 1,
+		Damage = 60,
+		Range = 38,
+		ArcDot = 0.8,
+		Radius = 12,
+		Delay = 0.5,
+		Ticks = 3,
+		Interval = 0.4,
+		Heal = 0.3,
+		HealRadius = 30,
 	},
 
 	-- Brujo
@@ -1276,6 +1460,7 @@ local Actives: { [string]: ActiveDef } = {
 		Interval = 0.35,
 		Rank5 = { Ticks = 4 },
 	},
+	-- Definitiva provisoria del Sacerdote y definitiva propia de Luz.
 	DivineHymn = {
 		Id = "DivineHymn",
 		Cue = "DivineHymn",
@@ -1289,6 +1474,7 @@ local Actives: { [string]: ActiveDef } = {
 		AtSelf = true,
 		Delay = 0.4,
 		Heal = 0.5,
+		HealRadius = 30,
 	},
 	ShadowPact = {
 		Id = "ShadowPact",

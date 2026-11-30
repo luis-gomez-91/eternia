@@ -431,3 +431,62 @@ Ability.SharpTraps,Sharp traps,Pasiva del Ranger Trampero,,Trampas afiladas
 Ability.SharpTraps.Desc,"Frost trap, Poison bomb and Net deal {percent}% more damage.",Descripción de pasiva (valor del rango actual),,"Trampa de hielo, Bomba de veneno y Red hacen un {percent}% más de daño."
 Ability.ToxicHarvest,Toxic harvest,Pasiva del Ranger Trampero,,Cosecha tóxica
 Ability.ToxicHarvest.Desc,Each tick of your poison gives you {energy} Energy.,Descripción de pasiva (valor del rango actual),,Cada pulso de tu veneno te da {energy} de Energía.
+Ability.Smite.Desc,Calls down a beam of light on your target.,Descripción de habilidad,,Haces caer un rayo de luz sobre tu objetivo.
+Ability.Heal.Desc,Heals you and nearby allies for 30% of their health.,Descripción de habilidad,,Te cura a ti y a tus aliados cercanos un 30% de su vida.
+Ability.HolyNova.Desc,A burst of light around you that damages enemies and heals you and nearby allies a little.,Descripción de habilidad,,Un estallido de luz a tu alrededor que daña a los enemigos y te cura un poco a ti y a tus aliados cercanos.
+Ability.DivineHymn.Desc,A hymn of light: damages enemies around you and heals you and every ally within 30 studs for 50% of their health.,Descripción de habilidad,,Un himno de luz: daña a los enemigos a tu alrededor y te cura a ti y a todos tus aliados a menos de 30 studs un 50% de su vida.
+Ability.Renew,Renew,Habilidad del Sacerdote de Luz,,Renovar
+Ability.Renew.Desc,Heals your most wounded nearby ally for 30% of their health over 6 seconds.,Descripción de habilidad,,Cura al aliado cercano más herido un 30% de su vida en 6 segundos.
+Ability.Renew.Rank5,Rank 5: lasts 8 seconds.,Efecto extra en el rango 5,,Rango 5: dura 8 segundos.
+Ability.CircleOfHealing,Circle of healing,Habilidad del Sacerdote de Luz,,Círculo de sanación
+Ability.CircleOfHealing.Desc,Pray for 1 second and heal yourself and every ally within 30 studs for 35% of their health.,Descripción de habilidad,,Rezas 1 segundo y te curas a ti y a todos tus aliados a menos de 30 studs un 35% de su vida.
+Ability.CircleOfHealing.Rank5,Rank 5: takes 0.75 seconds to cast.,Efecto extra en el rango 5,,"Rango 5: carga en 0,75 segundos."
+Ability.HolyWord,Holy word,Habilidad del Sacerdote de Luz,,Palabra sagrada
+Ability.HolyWord.Desc,Instantly heals your most wounded nearby ally for 60% of their health.,Descripción de habilidad,,Cura al instante al aliado cercano más herido un 60% de su vida.
+Ability.HolyWord.Rank5,Rank 5: also gives them a shield of 21% of their health.,Efecto extra en el rango 5,,Rango 5: además le da un escudo del 21% de su vida.
+Ability.HolyFire,Holy fire,Pasiva del Sacerdote de Luz,,Fuego sagrado
+Ability.HolyFire.Desc,Smite sets your target ablaze with light: {damage} damage per second for 5 seconds.,Descripción de pasiva (valor del rango actual),,Castigo deja a tu objetivo ardiendo de luz: {damage} de daño por segundo durante 5 segundos.
+Ability.Prayer,Prayer,Pasiva del Sacerdote de Luz,,Plegaria
+Ability.Prayer.Desc,Heal has a {percent}% chance to leave Renew on everyone it heals.,Descripción de pasiva (valor del rango actual),,Curación tiene un {percent}% de dejar Renovar en todos los que cura.
+Ability.BlindingLight,Blinding light,Pasiva del Sacerdote de Luz,,Luz cegadora
+Ability.BlindingLight.Desc,Your light ray deals {percent}% more damage.,Descripción de pasiva (valor del rango actual),,Tu rayo de luz hace un {percent}% más de daño.
+Ability.DivineGrace,Divine grace,Pasiva del Sacerdote de Luz,,Gracia divina
+Ability.DivineGrace.Desc,Your heals are {percent}% stronger on allies below half health.,Descripción de pasiva (valor del rango actual),,Tus curaciones son un {percent}% más fuertes en aliados con menos de la mitad de la vida.
+Ability.LightShield,Shield of light,Habilidad del Sacerdote de Disciplina,,Escudo de luz
+Ability.LightShield.Desc,"Shields your most wounded nearby ally, absorbing 25% of their health for 10 seconds.",Descripción de habilidad,,Le das un escudo al aliado cercano más herido que absorbe un 25% de su vida durante 10 segundos.
+Ability.LightShield.Rank5,Rank 5: lasts 15 seconds.,Efecto extra en el rango 5,,Rango 5: dura 15 segundos.
+Ability.Penance,Penance,Habilidad del Sacerdote de Disciplina,,Penitencia
+Ability.Penance.Desc,Fires 3 quick bolts of light at your target. Each one heals your most wounded ally for half its damage. You can keep moving.,Descripción de habilidad,,Disparas 3 rayos rápidos de luz a tu objetivo. Cada uno cura al aliado más herido la mitad de su daño. Puedes seguir moviéndote.
+Ability.Penance.Rank5,Rank 5: 4 bolts instead of 3.,Efecto extra en el rango 5,,Rango 5: 4 rayos en vez de 3.
+Ability.Atonement,Atonement,Habilidad del Sacerdote de Disciplina,,Expiación
+Ability.Atonement.Desc,For 12 seconds you deal 10% more damage and 50% of your damage heals your most wounded nearby ally.,Descripción de habilidad,,Durante 12 segundos haces un 10% más de daño y el 50% de tu daño cura al aliado cercano más herido.
+Ability.Atonement.Rank5,Rank 5: lasts 16 seconds.,Efecto extra en el rango 5,,Rango 5: dura 16 segundos.
+Ability.Barrier,Barrier,Definitiva del Sacerdote de Disciplina,,Barrera
+Ability.Barrier.Desc,For 10 seconds you and allies within 20 studs take 40% less damage.,Descripción de habilidad,,Durante 10 segundos tú y tus aliados a menos de 20 studs reciben un 40% menos de daño.
+Ability.Contrition,Contrition,Pasiva del Sacerdote de Disciplina,,Contrición
+Ability.Contrition.Desc,Smite heals your most wounded nearby ally for {percent}% of its damage.,Descripción de pasiva (valor del rango actual),,Castigo cura al aliado cercano más herido el {percent}% del daño que hace.
+Ability.BorrowedTime,Borrowed time,Pasiva del Sacerdote de Disciplina,,Tiempo prestado
+Ability.BorrowedTime.Desc,Shield of light gives you {percent}% more damage for 6 seconds.,Descripción de pasiva (valor del rango actual),,Escudo de luz te da un {percent}% más de daño durante 6 segundos.
+Ability.Grace,Grace,Pasiva del Sacerdote de Disciplina,,Gracia
+Ability.Grace.Desc,Shield of light absorbs {percent}% more.,Descripción de pasiva (valor del rango actual),,Escudo de luz absorbe un {percent}% más.
+Ability.Mercy,Mercy,Pasiva del Sacerdote de Disciplina,,Misericordia
+Ability.Mercy.Desc,Your light ray heals your most wounded nearby ally for {percent}% of its damage.,Descripción de pasiva (valor del rango actual),,Tu rayo de luz cura al aliado cercano más herido el {percent}% del daño que hace.
+Ability.ShadowPain,Shadow pain,Habilidad del Sacerdote de Sombra,,Dolor sombrío
+Ability.ShadowPain.Desc,Fills your target with shadow pain: it takes damage every second for 12 seconds.,Descripción de habilidad,,Llenas a tu objetivo de dolor sombrío: recibe daño cada segundo durante 12 segundos.
+Ability.ShadowPain.Rank5,Rank 5: lasts 16 seconds.,Efecto extra en el rango 5,,Rango 5: dura 16 segundos.
+Ability.MindFlay,Mind flay,Habilidad del Sacerdote de Sombra,,Tortura mental
+Ability.MindFlay.Desc,Channel for 2 seconds: shadow pulses hurt and slow your target.,Descripción de habilidad,,Canalizas 2 segundos: pulsos de sombra dañan y frenan a tu objetivo.
+Ability.MindFlay.Rank5,Rank 5: 5 pulses instead of 4.,Efecto extra en el rango 5,,Rango 5: 5 pulsos en vez de 4.
+Ability.Shadowform,Shadowform,Habilidad del Sacerdote de Sombra,,Forma de sombra
+Ability.Shadowform.Desc,For 15 seconds you deal 25% more damage and heal for 15% of the damage you deal.,Descripción de habilidad,,Durante 15 segundos haces un 25% más de daño y te curas el 15% del daño que haces.
+Ability.Shadowform.Rank5,Rank 5: lasts 20 seconds.,Efecto extra en el rango 5,,Rango 5: dura 20 segundos.
+Ability.Void,Void,Definitiva del Sacerdote de Sombra,,Vacío
+Ability.Void.Desc,"Opens the void on the target's area: huge damage to every enemy in it, and heals you and allies within 30 studs for 30% of their health.",Descripción de habilidad,,"Abres el vacío en el área del objetivo: daño enorme a todos los enemigos dentro, y te cura a ti y a tus aliados a menos de 30 studs un 30% de su vida."
+Ability.DarkThoughts,Dark thoughts,Pasiva del Sacerdote de Sombra,,Pensamientos oscuros
+Ability.DarkThoughts.Desc,Each tick of your Shadow pain gives you back {mana} mana.,Descripción de pasiva (valor del rango actual),,Cada pulso de tu Dolor sombrío te devuelve {mana} de maná.
+Ability.Despair,Despair,Pasiva del Sacerdote de Sombra,,Desesperación
+Ability.Despair.Desc,Enemies with your Shadow pain take {percent}% more damage from you.,Descripción de pasiva (valor del rango actual),,Los enemigos con tu Dolor sombrío reciben un {percent}% más de tu daño.
+Ability.Agony,Agony,Pasiva del Sacerdote de Sombra,,Agonía
+Ability.Agony.Desc,Each pulse of Mind flay has a {percent}% chance to renew your Shadow pain on the target.,Descripción de pasiva (valor del rango actual),,Cada pulso de Tortura mental tiene un {percent}% de renovar tu Dolor sombrío en el objetivo.
+Ability.VampiricEmbrace,Vampiric embrace,Pasiva del Sacerdote de Sombra,,Abrazo vampírico
+Ability.VampiricEmbrace.Desc,{percent}% of your shadow damage heals you and allies within 20 studs.,Descripción de pasiva (valor del rango actual),,El {percent}% de tu daño de sombra te cura a ti y a tus aliados a menos de 20 studs.
