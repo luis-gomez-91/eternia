@@ -588,5 +588,120 @@
     "file": "ranger/ToxicHarvest.png",
     "assetId": "71302845464136",
     "source": "candidates/ToxicHarvest/gemini-3.1-flash-image_1.jpg"
+  },
+  "Renew": {
+    "file": "priest/Renew.png",
+    "assetId": "86841901166142",
+    "source": "candidates/Renew/gemini-3.1-flash-image_1.jpg"
+  },
+  "CircleOfHealing": {
+    "file": "priest/CircleOfHealing.png",
+    "assetId": "120988002234142",
+    "source": "candidates/CircleOfHealing/gemini-3.1-flash-image_1.jpg"
+  },
+  "HolyWord": {
+    "file": "priest/HolyWord.png",
+    "assetId": "126499091300099",
+    "source": "candidates/HolyWord/gemini-3.1-flash-image_1.jpg"
+  },
+  "HolyFire": {
+    "file": "priest/HolyFire.png",
+    "assetId": "110852820845995",
+    "source": "candidates/HolyFire/gemini-3.1-flash-image_1.jpg"
+  },
+  "Prayer": {
+    "file": "priest/Prayer.png",
+    "assetId": "135205308001371",
+    "source": "candidates/Prayer/gemini-3.1-flash-image_1.jpg"
+  },
+  "BlindingLight": {
+    "file": "priest/BlindingLight.png",
+    "assetId": "91339357500422",
+    "source": "candidates/BlindingLight/gemini-3.1-flash-image_1.jpg"
+  },
+  "DivineGrace": {
+    "file": "priest/DivineGrace.png",
+    "assetId": "88502990530940",
+    "source": "candidates/DivineGrace/gemini-3.1-flash-image_1.jpg"
+  },
+  "LightShield": {
+    "file": "priest/LightShield.png",
+    "assetId": "84810193841303",
+    "source": "candidates/LightShield/gemini-3.1-flash-image_1.jpg"
+  },
+  "Penance": {
+    "file": "priest/Penance.png",
+    "assetId": "88144744481877",
+    "source": "candidates/Penance/gemini-3.1-flash-image_1.jpg"
+  },
+  "Atonement": {
+    "file": "priest/Atonement.png",
+    "assetId": "78638214312727",
+    "source": "candidates/Atonement/gemini-3.1-flash-image_1.jpg"
+  },
+  "Barrier": {
+    "file": "priest/Barrier.png",
+    "assetId": "112020048084735",
+    "source": "candidates/Barrier/gemini-3.1-flash-image_1.jpg"
+  },
+  "Contrition": {
+    "file": "priest/Contrition.png",
+    "assetId": "120244564360610",
+    "source": "candidates/Contrition/gemini-3.1-flash-image_1.jpg"
+  },
+  "BorrowedTime": {
+    "file": "priest/BorrowedTime.png",
+    "assetId": "72696813948555",
+    "source": "candidates/BorrowedTime/gemini-3.1-flash-image_1.jpg"
+  },
+  "Grace": {
+    "file": "priest/Grace.png",
+    "assetId": "135494522870975",
+    "source": "candidates/Grace/gemini-3.1-flash-image_1.jpg"
+  },
+  "Mercy": {
+    "file": "priest/Mercy.png",
+    "assetId": "116863323397323",
+    "source": "candidates/Mercy/gemini-3.1-flash-image_1.jpg"
+  },
+  "ShadowPain": {
+    "file": "priest/ShadowPain.png",
+    "assetId": "110723610139186",
+    "source": "candidates/ShadowPain/gemini-3.1-flash-image_1.jpg"
+  },
+  "MindFlay": {
+    "file": "priest/MindFlay.png",
+    "assetId": "73725466790573",
+    "source": "candidates/MindFlay/gemini-3.1-flash-image_1.jpg"
+  },
+  "Shadowform": {
+    "file": "priest/Shadowform.png",
+    "assetId": "128742705682958",
+    "source": "candidates/Shadowform/gemini-3.1-flash-image_1.jpg"
+  },
+  "Void": {
+    "file": "priest/Void.png",
+    "assetId": "110544853333747",
+    "source": "candidates/Void/gemini-3.1-flash-image_1.jpg"
+  },
+  "DarkThoughts": {
+    "file": "priest/DarkThoughts.png",
+    "assetId": "74572060342912",
+    "source": "candidates/DarkThoughts/gemini-3.1-flash-image_1.jpg"
+  },
+  "Despair": {
+    "file": "priest/Despair.png",
+    "assetId": "101900373845405",
+    "source": "candidates/Despair/gemini-3.1-flash-image_1.jpg"
+  },
+  "Agony": {
+    "file": "priest/Agony.png",
+    "assetId": "88052067653889",
+    "source": "candidates/Agony/gemini-3.1-flash-image_2.jpg"
+  },
+  "VampiricEmbrace": {
+    "file": "priest/VampiricEmbrace.png",
+    "assetId": "126062300354238",
+    "source": "candidates/VampiricEmbrace/gemini-3.1-flash-image_1.jpg"
   }
 }

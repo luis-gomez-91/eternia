@@ -46,7 +46,7 @@ Estos colores ya están en el juego (`Data/Feedback`, `EnemyUIController`, `MobF
 | Daño recibido | Rojo claro `#FF463C` | Números sobre el jugador |
 | **Curación** | Verde menta `#78FFAA` | Números "+", efectos de curar. Nadie más usa este verde |
 | Crítico | Dorado `#FFD23C` | Números con "!" |
-| Defensa y esquivar | Azul cielo `#8CD2FF` | "Esquivado", esquivar, escudos |
+| Defensa y esquivar | Azul cielo `#8CD2FF` | "Esquivado", esquivar, escudos (también el contorno del personaje mientras tiene uno) |
 | Definitiva | Naranja `#FF7828` | Botón y barra de la R |
 | Vida propia | Verde `#3CB45A`; con 30% o menos, rojo claro `#FF463C` y bordes de la pantalla en el mismo rojo | Barra de vida del jugador. Más oscuro que el menta, que sigue siendo solo de curación. El rastro de daño es crema `#FFEBC8` |
 | Veneno y magia vil | Verde ácido `#AFFF32` a `#C8F028` | Araña, Brujo. Amarillento a propósito, para no confundirse con la curación |
@@ -59,7 +59,7 @@ Estos colores ya están en el juego (`Data/Feedback`, `EnemyUIController`, `MobF
 | Paladín | Dorado bronce `#E0A030`, con blanco | Más cálido que el dorado de los críticos `#FFD23C` |
 | Ranger | Amarillo mostaza `#D8C83A`, con madera | Más verdoso que el amarillo de la barra de Energía |
 | Mage | Azul cobalto `#2F6BFF`, con fuego naranja | Más oscuro y saturado que el azul cielo de defensa `#8CD2FF` |
-| Sacerdote | Blanco cálido `#FFF4D6`, con dorado | Las curaciones siguen en verde menta |
+| Sacerdote | Blanco cálido `#FFF4D6`, con dorado | Las curaciones siguen en verde menta y los escudos en azul cielo. Sombra usa índigo oscuro `#5F3CAA` con un borde de blanco cálido, sin verde vil, para no parecer el Brujo |
 | Brujo | Morado `#8A3FD0`, con verde ácido vil | El verde vil sigue siendo amarillento, nunca menta |
 
 Los colores están en `Data/Classes` (campo `Color`) y de ahí los toman los efectos (`Data/Feedback`), el arma provisoria y la interfaz (borde de los botones de habilidad y franja del selector de clase). **En el suelo no va un color de clase rojo:** los anillos y zonas del Warrior usan acero, para que el único rojo en el suelo sea el de peligro.

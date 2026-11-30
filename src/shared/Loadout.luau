@@ -109,8 +109,10 @@ function Loadout.Rankables(classId: string, specId: string?, level: number): { R
 			add(passiveId, "Passive")
 		end
 	end
+	-- Antes del 50 la definitiva es la provisoria de la clase, aunque sea la
+	-- misma que la propia (Himno divino en Luz): no se sube con puntos.
 	local ultimate = Loadout.AbilityAt(classId, specId, level, "Ultimate")
-	if ultimate and ultimate == spec.Ultimate then
+	if ultimate and ultimate == spec.Ultimate and level >= Progression.UltimateLevel then
 		add(ultimate, "Ultimate")
 	end
 	return list
@@ -252,6 +254,7 @@ function Loadout.WithRank(def: AbilityData.ActiveDef, rank: number): AbilityData
 			Interval = dot.Interval,
 			Burn = dot.Burn,
 			Poison = dot.Poison,
+			Shadow = dot.Shadow,
 		}
 	end
 	return ranked

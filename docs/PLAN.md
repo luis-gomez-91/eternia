@@ -608,6 +608,76 @@ El rango sube un 10% el bono de daño de Furia salvaje y el crítico de Tiro cer
 - Tirador tarda 71 s, Bestias 68 s y Trampero 74 s.
 - Con ellas, las 9 ramas de daño medidas promedian 72 s y todas quedan dentro del 10%.
 
+#### Sacerdote: sus 3 ramas
+
+Las 3 usan las mismas habilidades de clase (Castigo, Curación y Nova sagrada) y el Maná (150, se recupera 2% por segundo). Solo hay hechizos con carga en Círculo de sanación (Luz) y Tortura mental (canalizada, Sombra); Disciplina no carga nada. Como en el Paladín, las curaciones de una sola persona van al aliado más herido a menos de 30 studs (o a uno mismo), y la curación por daño también.
+
+**Sacerdote de Luz (sanador):** curación directa, en el tiempo y en área. La Curación de la tabla ya es activa de clase, así que la rama la mejora con Plegaria y su lugar lo ocupa Palabra sagrada. Su definitiva es el Himno divino, que también es la provisoria del Sacerdote: en Luz se sube con puntos desde el nivel 50, como las demás definitivas.
+
+|   |   |   |   |   |   |
+|---|---|---|---|---|---|
+|Nivel|Habilidad|Tipo|Qué hace|Maná|Espera|
+|10|Renovar|Activa|Cura al aliado más herido un 30% de su vida en 6 s (5% por segundo).|15|4 s|
+|15|Fuego sagrado|Pasiva|Castigo deja al objetivo ardiendo de luz: 6 de daño por segundo durante 5 s.|—|—|
+|20|Círculo de sanación|Activa|Carga 1 s y te cura a ti y a los aliados a menos de 30 studs un 35% de la vida.|30|12 s|
+|25|Plegaria|Pasiva|La Curación deja Renovar en todos los que cura.|—|—|
+|30|Palabra sagrada|Activa|Cura al instante al aliado más herido un 60% de su vida.|20|20 s|
+|35|Luz cegadora|Pasiva|El rayo de luz hace 40% más daño.|—|—|
+|40|Gracia divina|Pasiva|Tus curaciones a aliados con menos de la mitad de la vida son 30% más fuertes.|—|—|
+|50|Himno divino|Definitiva|Daña a los enemigos a tu alrededor y te cura a ti y a los aliados a menos de 30 studs un 50% de la vida.|Barra llena|—|
+
+**Sacerdote de Disciplina (sanador):** escudos y curar haciendo daño, sin cargas: es el sanador que cura mientras se mueve. El Castigo de la tabla ya es activa de clase, así que la rama lo mejora con Contrición (Castigo cura) y su lugar lo ocupa Penitencia.
+
+|   |   |   |   |   |   |
+|---|---|---|---|---|---|
+|Nivel|Habilidad|Tipo|Qué hace|Maná|Espera|
+|10|Escudo de luz|Activa|Escudo al aliado más herido que absorbe el 25% de su vida durante 10 s.|20|6 s|
+|15|Contrición|Pasiva|Castigo cura al aliado más herido el 100% del daño que hace.|—|—|
+|20|Penitencia|Activa|3 rayos de luz rápidos al objetivo; cada uno cura al aliado más herido la mitad de su daño. Se puede seguir moviendo (no es canalizada).|20|8 s|
+|25|Tiempo prestado|Pasiva|Escudo de luz te da 10% más de daño durante 6 s.|—|—|
+|30|Expiación|Activa|Durante 12 s haces 10% más daño y el 50% de tu daño cura al aliado más herido.|0|30 s|
+|35|Gracia|Pasiva|Escudo de luz absorbe 30% más.|—|—|
+|40|Misericordia|Pasiva|El rayo de luz cura al aliado más herido el 50% del daño que hace.|—|—|
+|50|Barrera|Definitiva|Durante 10 s tú y los aliados a menos de 20 studs reciben 40% menos daño.|Barra llena|—|
+
+**Sacerdote de Sombra (daño):** daño en el tiempo y robo de vida. El Dolor sombrío, como la quemadura y el veneno, es uno por enemigo y por jugador y se renueva; el enemigo con él se tiñe de índigo.
+
+|   |   |   |   |   |   |
+|---|---|---|---|---|---|
+|Nivel|Habilidad|Tipo|Qué hace|Maná|Espera|
+|10|Dolor sombrío|Activa|Un golpe chico y daño de sombra cada segundo durante 12 s.|15|3 s|
+|15|Pensamientos oscuros|Pasiva|Cada pulso de tu Dolor sombrío te devuelve 1 de maná.|—|—|
+|20|Tortura mental|Activa|Canaliza 2 s: 4 pulsos de sombra al objetivo que lo frenan 30%.|15|4 s|
+|25|Desesperación|Pasiva|Los enemigos con tu Dolor sombrío reciben 10% más de tu daño.|—|—|
+|30|Forma de sombra|Activa|Durante 15 s haces 25% más daño y te curas el 15% del daño que haces.|0|45 s|
+|35|Agonía|Pasiva|Cada pulso de Tortura mental renueva tu Dolor sombrío en el objetivo.|—|—|
+|40|Abrazo vampírico|Pasiva|El 10% de tu daño de sombra te cura a ti y a los aliados a menos de 20 studs.|—|—|
+|50|Vacío|Definitiva|Abre el vacío en el área del objetivo: daño enorme a todos dentro y te cura a ti y a los aliados a menos de 30 studs un 30% de la vida.|Barra llena|—|
+
+Los escudos del Sacerdote siguen la regla de siempre: uno nuevo no pisa uno más grande. El personaje con escudo lleva un contorno azul cielo. Plegaria, Agonía y las curaciones por daño usan el rango de la activa que dejan o renuevan. Las curaciones por daño (Expiación, Penitencia, Contrición y Misericordia) suman Luz radiante y Gracia divina, pero no la stat Daño, que ya está en el daño.
+
+**Efecto del rango 5:**
+
+|   |   |
+|---|---|
+|Habilidad|Rango 5|
+|Renovar|Dura 8 s|
+|Círculo de sanación|Carga en 0,75 s|
+|Palabra sagrada|Además deja un escudo del 21% de la vida durante 8 s (el 15% de los datos, por el bono de rango)|
+|Escudo de luz|Dura 15 s|
+|Penitencia|4 rayos en vez de 3|
+|Expiación|Dura 16 s|
+|Dolor sombrío|Dura 16 s|
+|Tortura mental|5 pulsos en vez de 4|
+|Forma de sombra|Dura 20 s|
+
+**Ajuste con el muñeco (Fase 2):** con el rayo de luz de la Fase 0 (9 de daño) el kit de clase solo ya hacía al Sacerdote más rápido que el resto de su rol: Sombra tardaba 58 s, Disciplina 82 s y Luz 98 s. Bajó el rayo de luz a 6 y Castigo de 35 a 30; Penitencia quedó en 20 por rayo (se probó con 30 y 15), Tortura mental en 22 por pulso, el Dolor sombrío en 7 por segundo, Expiación y Tiempo prestado en 10% de daño, y Luz se compensó con sus pasivas (Fuego sagrado y Luz cegadora). Con rangos a medias, 3 pasivas en rango 5 y el muñeco a 8 studs (para que la Nova sagrada alcance):
+
+- Sombra: 70 s (69, 68,9 y 71,9), dentro del 10% de los 72 s del daño.
+- Luz: 124,7 s (121,9, 127,0 y 125,3). Salía en 98 s con el kit de clase de antes, en 183 s tras bajarlo y en 113 s con Fuego sagrado a 10 por segundo y Luz cegadora al 50%; quedó en 6 y 40%.
+- Disciplina: 134,4 s (132,1, 134,3 y 136,8). Salía en 82 s y en 151 s con Penitencia a 15 por rayo.
+- Con Sagrado (134 s), los sanadores promedian 131 s y los tres quedan dentro del 10%.
+
 ### Controles
 
 - **Barra:** ataque básico, esquivar, 6 habilidades y la definitiva. En móvil, botones en arco alrededor del pulgar derecho.

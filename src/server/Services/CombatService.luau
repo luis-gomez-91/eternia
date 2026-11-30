@@ -35,9 +35,11 @@ local DamageService = require(script.Parent.DamageService)
 local MobService = require(script.Parent.MobService)
 local UltimateService = require(script.Parent.UltimateService)
 local Burns = require(script.Parent.Parent.Combat.Burns)
+local Pains = require(script.Parent.Parent.Combat.Pains)
 local Pets = require(script.Parent.Parent.Combat.Pets)
 local Poisons = require(script.Parent.Parent.Combat.Poisons)
 local Status = require(script.Parent.Parent.Combat.Status)
+local Ticking = require(script.Parent.Parent.Combat.Ticking)
 
 type ActiveDef = AbilityData.ActiveDef
 
@@ -126,6 +128,8 @@ local CombatService = {}
 local states: { [Player]: PlayerState } = {}
 -- Reducciones de daño activas sobre cada personaje, por Id de la activa.
 local guards: { [Model]: { [string]: Guard } } = {}
+-- Curaciones en el tiempo (Renovar): una por aliado y por jugador, otra la renueva.
+local renews = Ticking.new()
 
 local function getState(player: Player): PlayerState
 	local state = states[player]
@@ -290,11 +294,22 @@ local function mostHurt(player: Player, position: Vector3, radius: number): Mode
 	return best
 end
 
--- Cura al personaje una fracción de su vida máxima (con healPower).
+-- Gracia divina: las curaciones a un aliado con poca vida son más fuertes.
+local function graceBonus(player: Player, character: Model): number
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local threshold = PassiveData.Passives.DivineGrace.Threshold :: number
+	if humanoid and humanoid.MaxHealth > 0 and humanoid.Health / humanoid.MaxHealth < threshold then
+		return 1 + passive(player, "DivineGrace", "HealBonus")
+	end
+	return 1
+end
+
+-- Cura al personaje una fracción de su vida máxima (con healPower y Gracia divina).
 local function healFraction(player: Player, character: Model, fraction: number)
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if humanoid and fraction > 0 then
-		DamageService.Heal(character, math.floor(humanoid.MaxHealth * fraction * healPower(player) + 0.5), player)
+		local amount = humanoid.MaxHealth * fraction * healPower(player) * graceBonus(player, character)
+		DamageService.Heal(character, math.floor(amount + 0.5), player)
 	end
 end
 
@@ -351,6 +366,10 @@ local function damageMultiplier(player: Player, state: PlayerState, target: Mode
 	if Poisons.IsPoisoned(target, player) then
 		multiplier *= 1 + passive(player, "Toxins", "PoisonedBonus")
 	end
+	-- Desesperación: más daño a quien tiene su Dolor sombrío.
+	if Pains.IsPained(target, player) then
+		multiplier *= 1 + passive(player, "Despair", "PainedBonus")
+	end
 	local sniper = passive(player, "Sniper", "Bonus")
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -402,11 +421,52 @@ local function damageOverTime(
 	end)
 end
 
--- Imposición de manos en rango 5: segundos que dura su escudo.
+-- Imposición de manos y Palabra sagrada en rango 5: segundos que dura su escudo.
 local LAY_ON_HANDS_SHIELD = 8
 
 -- Faro de luz: alcance hasta el aliado que cura.
 local BEACON_RADIUS = 30
+
+-- Curación por daño (Faro de luz, Expiación, Penitencia, Contrición,
+-- Misericordia): `share` del daño hecho cura al aliado más herido, con Luz
+-- radiante y Gracia divina (la stat Daño ya está en el daño).
+local function shareHeal(player: Player, dealt: number, share: number)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if share <= 0 or dealt <= 0 or not root or not root:IsA("BasePart") then
+		return
+	end
+	local ally = mostHurt(player, root.Position, BEACON_RADIUS)
+	if ally then
+		local amount = dealt * share * (1 + passive(player, "RadiantLight", "HealBonus")) * graceBonus(player, ally)
+		DamageService.Heal(ally, math.floor(amount + 0.5), player)
+	end
+end
+
+-- Abrazo vampírico: una parte del daño de sombra cura al jugador y a los
+-- aliados cercanos.
+local function vampiricEmbrace(player: Player, dealt: number)
+	local fraction = passive(player, "VampiricEmbrace", "Heal")
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if fraction <= 0 or dealt <= 0 or not root or not root:IsA("BasePart") then
+		return
+	end
+	local amount = math.floor(dealt * fraction + 0.5)
+	if amount <= 0 then
+		return
+	end
+	local radius = PassiveData.Passives.VampiricEmbrace.Distance :: number
+	for _, other in Players:GetPlayers() do
+		local otherCharacter = other.Character
+		local otherRoot = otherCharacter and otherCharacter:FindFirstChild("HumanoidRootPart")
+		if otherCharacter and otherRoot and otherRoot:IsA("BasePart") then
+			if other == player or (otherRoot.Position - root.Position).Magnitude <= radius then
+				DamageService.Heal(otherCharacter, amount, player)
+			end
+		end
+	end
+end
 
 -- Golpe mortal y Ejecutar: más crítico con Precisión.
 local PRECISION_ABILITIES = { MortalStrike = true, Execute = true }
@@ -482,23 +542,16 @@ local function hit(
 	if character and now < state.transformUntil and state.transformDrain > 0 then
 		DamageService.Heal(character, math.floor(dealt * state.transformDrain + 0.5), player)
 	end
-	-- Faro de luz: una parte del daño cura al aliado más herido.
+	-- Faro de luz y Expiación: una parte del daño cura al aliado más herido.
 	local share = 0
 	for _, buff in state.buffs do
 		if now < buff.untilTime then
 			share += buff.healShare
 		end
 	end
-	if share > 0 and character then
-		local root = character:FindFirstChild("HumanoidRootPart")
-		local ally = root and root:IsA("BasePart") and mostHurt(player, root.Position, BEACON_RADIUS)
-		if ally then
-			DamageService.Heal(
-				ally,
-				math.floor(dealt * share * (1 + passive(player, "RadiantLight", "HealBonus")) + 0.5),
-				player
-			)
-		end
+	shareHeal(player, dealt, share)
+	if impact == "Shadow" then
+		vampiricEmbrace(player, dealt)
 	end
 	if crit then
 		-- Luz del cruzado: los críticos curan.
@@ -572,6 +625,37 @@ local function poison(player: Player, state: PlayerState, enemy: Model, damage: 
 	end)
 end
 
+-- Dolor sombrío: cada pulso daña con las stats del jugador (y Desesperación),
+-- le devuelve maná con Pensamientos oscuros y cura con Abrazo vampírico.
+local function shadowPain(
+	player: Player,
+	state: PlayerState,
+	enemy: Model,
+	damage: number,
+	ticks: number,
+	interval: number
+)
+	Pains.Apply(enemy, player, damage, ticks, interval, function(amount: number): boolean
+		if not Targeting.IsAlive(enemy) then
+			return false
+		end
+		local total = math.floor(amount * damageMultiplier(player, state, enemy) + 0.5)
+		local dealt = DamageService.Apply(enemy, total, false, player, { Impact = "Shadow", Tick = true })
+		addResource(player, passive(player, "DarkThoughts", "Mana"))
+		vampiricEmbrace(player, dealt)
+		return true
+	end)
+end
+
+-- Dolor sombrío del jugador en su rango actual (para Agonía, que lo renueva).
+local function renewPain(player: Player, state: PlayerState, enemy: Model)
+	local def = Loadout.WithRank(AbilityData.Actives.ShadowPain, Loadout.PlayerRank(player, "ShadowPain"))
+	local dot = def.Dot
+	if dot then
+		shadowPain(player, state, enemy, dot.Damage, dot.Ticks, dot.Interval)
+	end
+end
+
 -- Control de la habilidad sobre un enemigo golpeado: congela, ralentiza,
 -- enreda (Red) y, con Congelación, la Lanza de hielo puede congelar a quien ya
 -- estaba ralentizado.
@@ -631,8 +715,10 @@ local function pull(enemy: Model, center: Vector3, studs: number)
 	end
 end
 
--- Cura una fracción de la vida máxima al jugador y a los aliados a menos de `radius`.
-local function healAround(player: Player, root: BasePart, fraction: number, radius: number)
+-- Cura una fracción de la vida máxima al jugador y a los aliados a menos de
+-- `radius`. Devuelve a quiénes curó.
+local function healAround(player: Player, root: BasePart, fraction: number, radius: number): { Model }
+	local healed: { Model } = {}
 	for _, other in Players:GetPlayers() do
 		local character = other.Character
 		local otherRoot = character and character:FindFirstChild("HumanoidRootPart")
@@ -642,8 +728,30 @@ local function healAround(player: Player, root: BasePart, fraction: number, radi
 		end
 		if other == player or (otherRoot.Position - root.Position).Magnitude <= radius then
 			healFraction(player, character, fraction)
+			table.insert(healed, character)
 		end
 	end
+	return healed
+end
+
+-- Curación en el tiempo sobre un aliado (Renovar): `fraction` de su vida en
+-- cada pulso. Otra del mismo jugador la renueva en vez de sumarse.
+local function healOverTime(player: Player, character: Model, fraction: number, ticks: number, interval: number)
+	renews.Apply(character, player, fraction, ticks, interval, function(amount: number): boolean
+		local humanoid = character:FindFirstChildOfClass("Humanoid")
+		if not character.Parent or not humanoid or humanoid.Health <= 0 then
+			return false
+		end
+		healFraction(player, character, amount)
+		return true
+	end)
+end
+
+-- Renovar del jugador en su rango actual sobre un aliado (Plegaria).
+local function renew(player: Player, character: Model)
+	local def = Loadout.WithRank(AbilityData.Actives.Renew, Loadout.PlayerRank(player, "Renew"))
+	healOverTime(player, character, def.Heal :: number, def.Ticks :: number, def.Interval :: number)
+	CueService.BroadcastAll(player, "RenewTick", character)
 end
 
 -- El objetivo que mandó el cliente si es válido; si no, el primero en el cono.
@@ -679,6 +787,10 @@ local function applyDot(player: Player, state: PlayerState, enemy: Model, def: A
 		poison(player, state, enemy, dot.Damage, dot.Ticks, dot.Interval)
 		return
 	end
+	if dot.Shadow then
+		shadowPain(player, state, enemy, dot.Damage, dot.Ticks, dot.Interval)
+		return
+	end
 	damageOverTime(player, enemy, dot.Damage, dot.Ticks, dot.Interval, def.Impact, def.Drain)
 end
 
@@ -705,10 +817,18 @@ local function beastBite(player: Player, state: PlayerState, enemy: Model, bonus
 	return def.Interval :: number
 end
 
--- Pasivas que dependen de qué activa acertó (Paladín y Ranger de Bestias).
-local function afterStrike(player: Player, state: PlayerState, def: ActiveDef, target: Model)
+-- Pasivas que dependen de qué activa acertó (Paladín, Ranger de Bestias y Sacerdote).
+local function afterStrike(player: Player, state: PlayerState, def: ActiveDef, target: Model, dealt: number)
 	local character = player.Character
-	if def.Id == "HolyShield" and character then
+	if def.Id == "Smite" then
+		-- Fuego sagrado: deja al objetivo ardiendo de luz. Contrición: cura al aliado más herido.
+		local fire = passive(player, "HolyFire", "DotDamage")
+		if fire > 0 and Targeting.IsAlive(target) then
+			local holyFire = PassiveData.Passives.HolyFire
+			damageOverTime(player, target, fire, holyFire.Ticks :: number, holyFire.Interval :: number, "Holy")
+		end
+		shareHeal(player, dealt, passive(player, "Contrition", "Share"))
+	elseif def.Id == "HolyShield" and character then
 		-- Escudo de fe: el Escudo sagrado deja un escudo.
 		local faith = PassiveData.Passives.FaithShield
 		grantShield(character, passive(player, "FaithShield", "Absorb"), faith.Duration :: number)
@@ -811,11 +931,15 @@ local function basicAttack(player: Player, target: unknown)
 	if state.comboIndex == #ability.Hits and #ability.Hits > 1 then
 		damage *= 1 + passive(player, "CrushingBlow", "Bonus")
 	end
-	-- Sello de rectitud: todo el combo pega más.
+	-- Sello de rectitud: todo el combo pega más. Luz cegadora: el rayo de luz también.
 	damage *= 1 + passive(player, "SealOfRighteousness", "Bonus")
+	damage *= 1 + passive(player, "BlindingLight", "Bonus")
 	task.delay(travelTime(root, hitEnemy, ability.Speed), function()
-		if Targeting.IsAlive(hitEnemy) and hit(player, state, hitEnemy, damage, ability.Impact) > 0 then
+		local dealt = if Targeting.IsAlive(hitEnemy) then hit(player, state, hitEnemy, damage, ability.Impact) else 0
+		if dealt > 0 then
 			comboHit(player, state)
+			-- Misericordia: el rayo de luz cura al aliado más herido.
+			shareHeal(player, dealt, passive(player, "Mercy", "Share"))
 			-- Flechas envenenadas: el disparo deja veneno.
 			local venom = passive(player, "ToxicArrows", "PoisonDamage")
 			if venom > 0 then
@@ -931,7 +1055,7 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 				end
 				local dealt = hit(player, state, primary, damage, def.Impact, def.Id)
 				if dealt > 0 then
-					afterStrike(player, state, def, primary)
+					afterStrike(player, state, def, primary, dealt)
 				end
 				local character = player.Character
 				if def.Drain and dealt > 0 and character then
@@ -1027,7 +1151,7 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 					state.channel = nil
 				end
 				if i == 0 and def.Heal then
-					healAround(player, root, def.Heal, def.Radius :: number)
+					healAround(player, root, def.Heal, def.HealRadius or def.Radius :: number)
 				end
 			end)
 		end
@@ -1035,40 +1159,69 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 	end,
 
 	-- Con Single cura solo al aliado más herido (Luz sagrada, Imposición de
-	-- manos) y, con Absorb, le deja además un escudo.
+	-- manos, Palabra sagrada) y, con Absorb, le deja además un escudo. Con
+	-- Ticks cura en el tiempo (Renovar). El aliado se elige al usarla, para
+	-- que el efecto se dibuje sobre él.
 	Heal = function(player, _state, root, def)
+		local ally = if def.Single then mostHurt(player, root.Position, def.Radius or 0) else nil
+		if def.Single and not ally then
+			return false
+		end
 		task.delay(def.Delay or 0, function()
 			if not root.Parent then
 				return
 			end
-			if not def.Single then
-				healAround(player, root, def.Heal :: number, def.Radius or 0)
+			if not ally then
+				local healed = healAround(player, root, def.Heal :: number, def.Radius or 0)
+				-- Plegaria: la Curación puede dejar Renovar en quienes cura.
+				if def.Id == "Heal" and math.random() < passive(player, "Prayer", "Chance") then
+					for _, character in healed do
+						renew(player, character)
+					end
+				end
 				return
 			end
-			local ally = mostHurt(player, root.Position, def.Radius or 0)
-			if ally then
+			if def.Ticks then
+				healOverTime(player, ally, def.Heal :: number, def.Ticks, def.Interval :: number)
+			else
 				healFraction(player, ally, def.Heal :: number)
-				if def.Absorb then
-					grantShield(ally, def.Absorb, LAY_ON_HANDS_SHIELD)
-				end
+			end
+			if def.Absorb then
+				grantShield(ally, def.Absorb, LAY_ON_HANDS_SHIELD)
 			end
 			-- Sabiduría: la Luz sagrada devuelve Energía.
 			if def.Id == "HolyLight" then
 				addResource(player, passive(player, "Wisdom", "Energy"))
 			end
 		end)
-		return true
+		return true, ally
 	end,
 
-	Shield = function(_player, _state, root, def)
+	-- Barrera de maná: escudo propio. Con Single (Escudo de luz), al aliado más
+	-- herido, con Gracia (absorbe más) y Tiempo prestado (más daño unos segundos).
+	Shield = function(player, state, root, def)
 		local character = root.Parent
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		if not character or not humanoid then
+		if not character or not character:IsA("Model") or not humanoid then
 			return false
 		end
-		character:SetAttribute("Shield", math.floor(humanoid.MaxHealth * (def.Absorb :: number) + 0.5))
-		character:SetAttribute("ShieldUntil", workspace:GetServerTimeNow() + (def.Duration :: number))
-		return true
+		if not def.Single then
+			character:SetAttribute("Shield", math.floor(humanoid.MaxHealth * (def.Absorb :: number) + 0.5))
+			character:SetAttribute("ShieldUntil", workspace:GetServerTimeNow() + (def.Duration :: number))
+			return true
+		end
+		local ally = mostHurt(player, root.Position, def.Radius or 0)
+		if not ally then
+			return false
+		end
+		local absorb = (def.Absorb :: number) * (1 + passive(player, "Grace", "AbsorbBonus"))
+		grantShield(ally, absorb, def.Duration :: number)
+		local bonus = passive(player, "BorrowedTime", "DamageBonus")
+		if bonus > 0 then
+			local duration = PassiveData.Passives.BorrowedTime.Duration :: number
+			state.buffs.BorrowedTime = damageBuff(os.clock() + duration, bonus)
+		end
+		return true, ally
 	end,
 
 	Wall = function(player, state, root, def)
@@ -1203,9 +1356,20 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 					CueService.BroadcastAll(player, def.PulseCue, primary)
 				end
 				task.delay(travelTime(from, primary, def.Speed), function()
-					if Targeting.IsAlive(primary) then
-						hit(player, state, primary, def.Damage :: number, def.Impact, def.Id)
+					if not Targeting.IsAlive(primary) then
+						return
 					end
+					-- Agonía: Tortura mental renueva el Dolor sombrío (antes del
+					-- golpe, para que Desesperación cuente en él).
+					if def.Id == "MindFlay" and Pains.IsPained(primary, player) then
+						if math.random() < passive(player, "Agony", "Chance") then
+							renewPain(player, state, primary)
+						end
+					end
+					local dealt = hit(player, state, primary, def.Damage :: number, def.Impact, def.Id)
+					control(player, primary, def)
+					-- Penitencia: cada rayo cura al aliado más herido.
+					shareHeal(player, dealt, def.HealShare or 0)
 				end)
 				if def.Channel and i == ticks - 1 and state.channel == channel then
 					state.channel = nil

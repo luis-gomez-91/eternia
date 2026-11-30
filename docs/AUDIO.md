@@ -136,6 +136,18 @@ Texto base que se antepone: `Stylized fantasy action game sound effect, punchy a
 | Smite | Castigo | ElevenLabs | A powerful holy smite, bright divine impact with a heavenly bell strike. | 115490442257201 | En juego |
 | PriestHeal | Curación | ElevenLabs | A healing prayer spell, rising warm angelic synth pad and soft chimes. | 105090647961010 | En juego |
 | HolyNova | Nova sagrada | ElevenLabs | A burst of holy light radiating outward, bright whoosh with ringing chimes. | 138263651658995 | En juego |
+| Renew | Renovar (en el aliado curado) | ElevenLabs | A gentle renewing healing spell, a soft rising chime with warm airy sparkles, calm and bright. | 70404010008010 | En juego |
+| CircleOfHealing | Círculo de sanación (al terminar la carga) | ElevenLabs | A loud bright burst of holy healing magic spreading outward in a ring, a strong shimmering whoosh with ringing chimes and a warm swell. | 85536146164486 | En juego |
+| HolyWord | Palabra sagrada (en el aliado curado) | ElevenLabs | A loud bright holy spell impact, a strong resonant bell strike with a sparkling magical burst of light. | 129825233204562 | En juego |
+| DivineHymn | Himno divino, definitiva provisoria y de Luz (antes sonaba PriestHeal más grave) | ElevenLabs | A grand divine hymn of light, a wordless angelic choir chord swelling with bright bells and a warm radiant burst. | 140088817805385 | En juego |
+| LightShield | Escudo de luz (en el aliado) | ElevenLabs | A loud magical force shield snapping on, a bright crystalline shimmer and a punchy glassy impact. | 89178452453473 | En juego |
+| Penance | Penitencia | ElevenLabs | Three quick bolts of holy light fired in a row, bright zapping whooshes with a light chime on each one. | 98190546429581 | En juego |
+| Atonement | Expiación | ElevenLabs | A loud surge of holy power empowering a hero, a strong rising magical whoosh ending in a bright ringing shimmer. | 127720427490266 | En juego |
+| Barrier | Barrera, definitiva de Disciplina | ElevenLabs | A loud huge magic dome shield slamming into place over a group, a deep punchy boom with a bright crystalline ring and shimmer. | 138648711926622 | En juego |
+| ShadowPain | Dolor sombrío (en el objetivo) | ElevenLabs | A dark shadow curse spell hitting a target, a low eerie whoosh with a hollow dark pulse and faint whispering wind, no voice. | 109967509949329 | En juego |
+| MindFlay | Tortura mental (al empezar a canalizar) | ElevenLabs | A channeled beam of dark shadow energy, a pulsing eerie droning hum with wavering dark tones for two seconds. | 139882124558581 | En juego |
+| Shadowform | Forma de sombra | ElevenLabs | A priest transforming into a dark shadow form, a deep rising dark swell with swirling smoky whoosh and a low resonant hum. | 137625767975160 | En juego |
+| Void | Vacío, definitiva de Sombra | ElevenLabs | A rift of the void opening and collapsing, a deep rumbling dark implosion with a reversed whoosh and a heavy hollow boom. | 131042029408487 | En juego |
 | PriestHurt | Recibe un golpe (quejido) | ElevenLabs | | | Por generar |
 | PriestDeath | Muere | ElevenLabs | | | Por generar |
 

@@ -304,6 +304,101 @@ local Passives: { [string]: PassiveDef } = {
 		PerRank = { Energy = 0.4 },
 	},
 
+	-- Sacerdote de Luz
+	-- Castigo deja al objetivo ardiendo de luz: 6 de daño por segundo durante 5 s (en rango 5).
+	HolyFire = {
+		Id = "HolyFire",
+		Icon = "rbxassetid://110852820845995",
+		Shows = { Arg = "damage", Key = "DotDamage", Scale = 1 },
+		PerRank = { DotDamage = 1.2 },
+		Ticks = 5,
+		Interval = 1,
+	},
+	-- Curación tiene 100% (en rango 5) de dejar Renovar en quienes cura.
+	Prayer = {
+		Id = "Prayer",
+		Icon = "rbxassetid://135205308001371",
+		Shows = { Arg = "percent", Key = "Chance", Scale = 100 },
+		PerRank = { Chance = 0.2 },
+	},
+	-- El rayo de luz hace 40% más daño (en rango 5).
+	BlindingLight = {
+		Id = "BlindingLight",
+		Icon = "rbxassetid://91339357500422",
+		Shows = { Arg = "percent", Key = "Bonus", Scale = 100 },
+		PerRank = { Bonus = 0.08 },
+	},
+	-- Tus curaciones a aliados con menos de la mitad de la vida son 30% más fuertes (en rango 5).
+	DivineGrace = {
+		Id = "DivineGrace",
+		Icon = "rbxassetid://88502990530940",
+		Shows = { Arg = "percent", Key = "HealBonus", Scale = 100 },
+		PerRank = { HealBonus = 0.06 },
+		Threshold = 0.5,
+	},
+
+	-- Sacerdote de Disciplina
+	-- Castigo cura al aliado más herido el 100% del daño que hace (en rango 5).
+	Contrition = {
+		Id = "Contrition",
+		Icon = "rbxassetid://120244564360610",
+		Shows = { Arg = "percent", Key = "Share", Scale = 100 },
+		PerRank = { Share = 0.2 },
+	},
+	-- Escudo de luz te da 10% más de daño durante 6 s (en rango 5).
+	BorrowedTime = {
+		Id = "BorrowedTime",
+		Icon = "rbxassetid://72696813948555",
+		Shows = { Arg = "percent", Key = "DamageBonus", Scale = 100 },
+		PerRank = { DamageBonus = 0.02 },
+		Duration = 6,
+	},
+	-- Escudo de luz absorbe 30% más (en rango 5).
+	Grace = {
+		Id = "Grace",
+		Icon = "rbxassetid://135494522870975",
+		Shows = { Arg = "percent", Key = "AbsorbBonus", Scale = 100 },
+		PerRank = { AbsorbBonus = 0.06 },
+	},
+	-- El rayo de luz cura al aliado más herido el 50% del daño que hace (en rango 5).
+	Mercy = {
+		Id = "Mercy",
+		Icon = "rbxassetid://116863323397323",
+		Shows = { Arg = "percent", Key = "Share", Scale = 100 },
+		PerRank = { Share = 0.1 },
+	},
+
+	-- Sacerdote de Sombra
+	-- Cada pulso de tu Dolor sombrío te devuelve 1 de maná (en rango 5).
+	DarkThoughts = {
+		Id = "DarkThoughts",
+		Icon = "rbxassetid://74572060342912",
+		Shows = { Arg = "mana", Key = "Mana", Scale = 1 },
+		PerRank = { Mana = 0.2 },
+	},
+	-- Los enemigos con tu Dolor sombrío reciben 10% más de tu daño (en rango 5).
+	Despair = {
+		Id = "Despair",
+		Icon = "rbxassetid://101900373845405",
+		Shows = { Arg = "percent", Key = "PainedBonus", Scale = 100 },
+		PerRank = { PainedBonus = 0.02 },
+	},
+	-- Cada pulso de Tortura mental tiene 100% (en rango 5) de renovar tu Dolor sombrío en el objetivo.
+	Agony = {
+		Id = "Agony",
+		Icon = "rbxassetid://88052067653889",
+		Shows = { Arg = "percent", Key = "Chance", Scale = 100 },
+		PerRank = { Chance = 0.2 },
+	},
+	-- El 10% de tu daño de sombra (en rango 5) te cura a ti y a los aliados a menos de 20 studs.
+	VampiricEmbrace = {
+		Id = "VampiricEmbrace",
+		Icon = "rbxassetid://126062300354238",
+		Shows = { Arg = "percent", Key = "Heal", Scale = 100 },
+		PerRank = { Heal = 0.02 },
+		Distance = 20,
+	},
+
 	-- Mage de Fuego
 	-- Los críticos dejan al enemigo ardiendo 4 s más (en rango 5).
 	Ignition = {
