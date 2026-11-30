@@ -159,7 +159,7 @@ Texto base que se antepone: `Stylized fantasy action game sound effect, punchy a
 | Corruption | Corrupción | ElevenLabs | A dark curse applied to an enemy, sinister low hiss with dark crackling energy. | 87196410508863 | En juego |
 | DrainLife | Drenar vida | ElevenLabs | A dark life-draining spell, eerie sucking energy stream with low pulsing hum. | 127601950191336 | En juego |
 | ShadowBlast | Explosión de sombra | ElevenLabs | A dark shadow explosion, deep booming void burst with eerie crackle. | 102715922573898 | En juego |
-| CurseOfWeakness | Maldición de debilidad (en el objetivo); en revisión de moderación, suena ya con su ID | ElevenLabs | A dark curse sapping an enemy's strength, a descending sinister whisper-like hiss with a dull draining low tone. | 127029991925381 | Subido |
+| CurseOfWeakness | Maldición de debilidad (en el objetivo) | ElevenLabs | A dark curse sapping an enemy's strength, a descending sinister whisper-like hiss with a dull draining low tone. | 127029991925381 | En juego |
 | SeedOfCorruption | Semilla de corrupción (al lanzarla) | ElevenLabs | A dark magic spell cast on an enemy, a sharp crackling zap of shadow energy followed by a loud ominous pulsing throb. | 131963832921722 | En juego |
 | SeedOfCorruptionBurst | Semilla de corrupción (al estallar, en el objetivo) | ElevenLabs | A dark magic seed bursting outward, a muffled shadowy explosion with a crackling sizzle of green fel energy. | 88156524634587 | En juego |
 | SoulHarvest | Cosecha de almas | ElevenLabs | A warlock gathering wisps of dark energy, a rising ghostly airy swirl ending in a deep resonant hum. | 98182981792130 | En juego |
