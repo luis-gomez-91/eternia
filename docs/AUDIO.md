@@ -86,6 +86,19 @@ Texto base que se antepone: `Stylized fantasy action game sound effect, punchy a
 | PowerShot | Disparo potente | ElevenLabs | A powerful longbow shot, deep heavy string twang and a piercing arrow whoosh flying away fast. | 77676074139895 | En juego |
 | ArrowRain | Lluvia de flechas (sin los primeros 0,5 s) | ElevenLabs | A dense volley of arrows whistling overhead, followed by a continuous rapid series of arrows thudding into the ground all around, lasting the whole clip. | 93857486191598 | En juego |
 | Disengage | Retirada | ElevenLabs | A quick acrobatic backward leap, cloth flutter and light air whoosh. | 90439571976116 | En juego |
+| AimedShot | Disparo apuntado (al soltar la carga) | ElevenLabs | A loud powerful longbow shot: a heavy bowstring snap and a sharp piercing arrow whoosh flying away fast, ending in a solid thud. | 73807305403457 | En juego |
+| RapidFire | Ráfaga | ElevenLabs | A rapid burst of six quick bow shots in a row, fast string twangs and arrow whooshes. | 107406667714567 | En juego |
+| Trueshot | Tiro certero | ElevenLabs | An archer focusing, a sharp hawk cry far away and a bright rising metallic shimmer of concentration. | 85654612275752 | En juego |
+| ArrowStorm | Tormenta de flechas | ElevenLabs | A huge storm of arrows whistling down from the sky, a dense roaring hail of arrows thudding into the ground all around, lasting the whole clip. | 78686447900252 | En juego |
+| CallBeast | Llamar bestia (al terminar la carga) | ElevenLabs | A hunting horn short call answered by a wolf howl, rustling leaves as the wolf arrives. | 76304890395429 | En juego |
+| BestialWrath | Furia salvaje | ElevenLabs | A wolf snarling ferociously with a deep primal roar and a rush of wild energy. | 109188339797386 | En juego |
+| KillCommand | Orden de ataque | ElevenLabs | A sharp whistle command followed by a wolf lunging with a fierce growl and a heavy bite snap. | 133212927575128 | En juego |
+| Stampede | Estampida | ElevenLabs | A thundering stampede of wild beasts galloping past, rumbling hooves and paws, growls and roars. | 104651652210496 | En juego |
+| FrostTrap | Trampa de hielo (al estallar) | ElevenLabs | A metal hunter's trap snapping shut and bursting into crackling shattering ice. | 73533792198800 | En juego |
+| PoisonBomb | Bomba de veneno | ElevenLabs | A small clay bomb shattering, releasing a hissing bubbling cloud of toxic gas. | 89485253644234 | En juego |
+| Net | Red | ElevenLabs | A weighted rope net thrown through the air with a whoosh and landing with a soft rope thump. | 81523607182879 | En juego |
+| Minefield | Campo minado | ElevenLabs | A series of small explosive mines going off one after another across the ground, punchy blasts and debris. | 137232481888576 | En juego |
+| BeastBite | Mordida de la bestia | ElevenLabs | (usa WolfBite, un poco más agudo) | 135549966444463 | En juego |
 | RangerHurt | Recibe un golpe (quejido) | ElevenLabs | | | Por generar |
 | RangerDeath | Muere | ElevenLabs | | | Por generar |
 
@@ -152,7 +165,7 @@ Texto base que se antepone: `Stylized fantasy action game sound effect, punchy a
 | ImpactMetal | Golpe a armadura o metal | ElevenLabs | A weapon hitting plate armor, solid metallic clang with a short bright ring. | 110542697980167 | En juego |
 | ImpactFlesh | Golpe a criatura | ElevenLabs | A weapon hitting a creature, meaty dull thud with a short punchy body impact, not gory, no blood squish. | 123439809860993 | En juego |
 | ImpactWood | Golpe a madera (muñecos, escudos) | ElevenLabs | A weapon hitting a wooden training dummy, hollow solid wooden knock with a short creak. | 73570693992150 | En juego |
-| ImpactStone | Golpe a piedra | ElevenLabs | A loud heavy weapon strike on a solid stone golem, hard sharp rock crack with a punchy impact and small rock chips scattering. | 123983884592671 | Subido |
+| ImpactStone | Golpe a piedra | ElevenLabs | A loud heavy weapon strike on a solid stone golem, hard sharp rock crack with a punchy impact and small rock chips scattering. | 123983884592671 | En juego |
 | ImpactMagic | Golpe mágico | ElevenLabs | A small magic projectile hitting a target, soft energetic zap pop with a sparkling crackle. | 78065136456077 | En juego |
 
 La maza y las flechas reusan Impact e ImpactCrit con otro tono (más grave o más agudo). A los golpes físicos se les suma el sonido del material de quien los recibe (`Surfaces` en `Data/Feedback`; los mobs lo eligen con `Surface` en `Data/Mobs`): el muñeco es madera, los mobs carne y las clases con armadura de placas metal. ImpactStone ya está subido, pero todavía ningún mob es de piedra. Los golpes arcanos y de sombra suman ImpactMagic, más bajo; los demás hechizos ya suenan al lanzarse o al explotar.

@@ -370,3 +370,64 @@ Ability.Zeal,Zeal,Pasiva del Paladín de Castigo,,Fervor
 Ability.Zeal.Desc,Each Verdict gives you {percent}% more damage for 5 seconds.,Descripción de pasiva (valor del rango actual),,Cada Veredicto te da un {percent}% más de daño durante 5 segundos.
 Ability.CrusaderLight,Crusader's light,Pasiva del Paladín de Castigo,,Luz del cruzado
 Ability.CrusaderLight.Desc,Your critical hits heal you for {percent}% of your health.,Descripción de pasiva (valor del rango actual),,Tus críticos te curan el {percent}% de tu vida.
+Ability.PowerShot.Desc,A fully drawn arrow that hits your target hard.,Descripción de habilidad,,Una flecha bien tensada que golpea fuerte a tu objetivo.
+Ability.ArrowRain.Desc,Arrows rain on the target's area in 3 waves.,Descripción de habilidad,,Llueven flechas sobre el área del objetivo en 3 oleadas.
+Ability.Disengage.Desc,"You leap backwards, away from danger.",Descripción de habilidad,,"Saltas hacia atrás, lejos del peligro."
+Ability.Volley.Desc,A huge volley of arrows on the target's area.,Descripción de habilidad,,Una gran andanada de flechas sobre el área del objetivo.
+Ability.AimedShot,Aimed shot,Habilidad del Ranger Tirador,,Disparo apuntado
+Ability.AimedShot.Desc,Aim for 1 second and fire a very powerful arrow.,Descripción de habilidad,,Apuntas 1 segundo y disparas una flecha muy fuerte.
+Ability.AimedShot.Rank5,Rank 5: aims in 0.75 seconds.,Efecto extra en el rango 5,,"Rango 5: apuntas en 0,75 segundos."
+Ability.RapidFire,Rapid fire,Habilidad del Ranger Tirador,,Ráfaga
+Ability.RapidFire.Desc,Fires 6 quick arrows at your target. You can keep moving.,Descripción de habilidad,,Disparas 6 flechas rápidas a tu objetivo. Puedes seguir moviéndote.
+Ability.RapidFire.Rank5,Rank 5: 8 arrows instead of 6.,Efecto extra en el rango 5,,Rango 5: 8 flechas en vez de 6.
+Ability.Trueshot,Trueshot,Habilidad del Ranger Tirador,,Tiro certero
+Ability.Trueshot.Desc,For 10 seconds: +25% critical chance and your quick shot is 30% faster.,Descripción de habilidad,,Durante 10 segundos: +25% de crítico y tu disparo rápido es un 30% más rápido.
+Ability.Trueshot.Rank5,Rank 5: lasts 14 seconds.,Efecto extra en el rango 5,,Rango 5: dura 14 segundos.
+Ability.ArrowStorm,Arrow storm,Definitiva del Ranger Tirador,,Tormenta de flechas
+Ability.ArrowStorm.Desc,A huge storm of arrows on the target's area that damages and slows every enemy in it.,Descripción de habilidad,,Una enorme tormenta de flechas sobre el área del objetivo que daña y frena a todos los enemigos dentro.
+Ability.CarefulAim,Careful aim,Pasiva del Ranger Tirador,,Puntería
+Ability.CarefulAim.Desc,Against enemies above 70% health you have +{percent}% critical chance.,Descripción de pasiva (valor del rango actual),,Contra enemigos con más del 70% de vida tienes +{percent}% de crítico.
+Ability.Sniper,Sniper,Pasiva del Ranger Tirador,,Francotirador
+Ability.Sniper.Desc,You deal {percent}% more damage to targets more than 20 studs away.,Descripción de pasiva (valor del rango actual),,Haces un {percent}% más de daño a objetivos a más de 20 studs.
+Ability.ParthianShot,Parting shot,Pasiva del Ranger Tirador,,Disparo en retirada
+Ability.ParthianShot.Desc,Disengage has a {percent}% chance to make your next Aimed shot instant.,Descripción de pasiva (valor del rango actual),,La Retirada tiene un {percent}% de dejar sin carga tu próximo Disparo apuntado.
+Ability.Lethality,Lethality,Pasiva del Ranger Tirador,,Letalidad
+Ability.Lethality.Desc,Your critical hits deal {percent}% more damage.,Descripción de pasiva (valor del rango actual),,Tus críticos hacen un {percent}% más de daño.
+Ability.CallBeast,Call beast,Habilidad del Ranger de Bestias,,Llamar bestia
+Ability.CallBeast.Desc,Call for 1.5 seconds and a wolf comes to fight at your side. It bites whatever you attack.,Descripción de habilidad,,"Llamas 1,5 segundos y un lobo viene a pelear a tu lado. Muerde a lo que tú atacas."
+Ability.CallBeast.Rank5,Rank 5: your beast bites faster.,Efecto extra en el rango 5,,Rango 5: tu bestia muerde más rápido.
+Ability.BestialWrath,Bestial wrath,Habilidad del Ranger de Bestias,,Furia salvaje
+Ability.BestialWrath.Desc,For 10 seconds you deal 20% more damage and your beast 50% more.,Descripción de habilidad,,Durante 10 segundos haces un 20% más de daño y tu bestia un 50% más.
+Ability.BestialWrath.Rank5,Rank 5: lasts 14 seconds.,Efecto extra en el rango 5,,Rango 5: dura 14 segundos.
+Ability.KillCommand,Kill command,Habilidad del Ranger de Bestias,,Orden de ataque
+Ability.KillCommand.Desc,Your beast leaps at the target and strikes it hard. Needs your beast.,Descripción de habilidad,,Tu bestia salta sobre el objetivo y lo golpea fuerte. Necesita a tu bestia.
+Ability.KillCommand.Rank5,Rank 5: it also hits nearby enemies.,Efecto extra en el rango 5,,Rango 5: golpea también a los enemigos cercanos.
+Ability.Stampede,Stampede,Definitiva del Ranger de Bestias,,Estampida
+Ability.Stampede.Desc,"6 beasts charge through the target's area, trampling every enemy in it.",Descripción de habilidad,,6 bestias cargan por el área del objetivo y pisotean a todos los enemigos dentro.
+Ability.PackLeader,Pack leader,Pasiva del Ranger de Bestias,,Líder de la manada
+Ability.PackLeader.Desc,Your beast deals {percent}% more damage.,Descripción de pasiva (valor del rango actual),,Tu bestia hace un {percent}% más de daño.
+Ability.WildBond,Wild bond,Pasiva del Ranger de Bestias,,Vínculo salvaje
+Ability.WildBond.Desc,Each bite of your beast gives you {energy} Energy.,Descripción de pasiva (valor del rango actual),,Cada mordida de tu bestia te da {energy} de Energía.
+Ability.Loyalty,Loyalty,Pasiva del Ranger de Bestias,,Lealtad
+Ability.Loyalty.Desc,With your beast within 20 studs you take {percent}% less damage.,Descripción de pasiva (valor del rango actual),,Con tu bestia a menos de 20 studs recibes un {percent}% menos de daño.
+Ability.Coordination,Coordinated attack,Pasiva del Ranger de Bestias,,Ataque coordinado
+Ability.Coordination.Desc,"Power shot makes your beast bite the target at once, with {percent}% more damage.",Descripción de pasiva (valor del rango actual),,"El Disparo potente hace que tu bestia muerda al objetivo al instante, con un {percent}% más de daño."
+Ability.FrostTrap,Frost trap,Habilidad del Ranger Trampero,,Trampa de hielo
+Ability.FrostTrap.Desc,"Throws a trap at the target's feet. When an enemy steps on it, it bursts and freezes everyone around for 3 seconds.",Descripción de habilidad,,"Lanzas una trampa a los pies del objetivo. Cuando un enemigo la pisa, estalla y congela 3 segundos a todos alrededor."
+Ability.FrostTrap.Rank5,Rank 5: freezes for 4 seconds.,Efecto extra en el rango 5,,Rango 5: congela 4 segundos.
+Ability.PoisonBomb,Poison bomb,Habilidad del Ranger Trampero,,Bomba de veneno
+Ability.PoisonBomb.Desc,A toxic cloud on the target's area for 5 seconds that damages and poisons every enemy in it.,Descripción de habilidad,,Una nube tóxica sobre el área del objetivo durante 5 segundos que daña y envenena a todos los enemigos dentro.
+Ability.PoisonBomb.Rank5,Rank 5: a bigger cloud.,Efecto extra en el rango 5,,Rango 5: una nube más grande.
+Ability.Net,Net,Habilidad del Ranger Trampero,,Red
+Ability.Net.Desc,Throws a net that holds the target in place for 4 seconds. Bosses are only slowed.,Descripción de habilidad,,Lanzas una red que deja al objetivo sin moverse 4 segundos. A los jefes solo los frena.
+Ability.Net.Rank5,Rank 5: it also catches nearby enemies.,Efecto extra en el rango 5,,Rango 5: atrapa también a los enemigos cercanos.
+Ability.Minefield,Minefield,Definitiva del Ranger Trampero,,Campo minado
+Ability.Minefield.Desc,"Mines go off all over the target's area, damaging and slowing every enemy in it.",Descripción de habilidad,,"Estallan minas por toda el área del objetivo, que dañan y frenan a todos los enemigos dentro."
+Ability.ToxicArrows,Toxic arrows,Pasiva del Ranger Trampero,,Flechas envenenadas
+Ability.ToxicArrows.Desc,Your quick shot poisons: {damage} damage per second for 3 seconds.,Descripción de pasiva (valor del rango actual),,Tu disparo rápido envenena: {damage} de daño por segundo durante 3 segundos.
+Ability.Toxins,Toxins,Pasiva del Ranger Trampero,,Toxinas
+Ability.Toxins.Desc,Poisoned enemies take {percent}% more damage from you.,Descripción de pasiva (valor del rango actual),,Los enemigos envenenados reciben un {percent}% más de tu daño.
+Ability.SharpTraps,Sharp traps,Pasiva del Ranger Trampero,,Trampas afiladas
+Ability.SharpTraps.Desc,"Frost trap, Poison bomb and Net deal {percent}% more damage.",Descripción de pasiva (valor del rango actual),,"Trampa de hielo, Bomba de veneno y Red hacen un {percent}% más de daño."
+Ability.ToxicHarvest,Toxic harvest,Pasiva del Ranger Trampero,,Cosecha tóxica
+Ability.ToxicHarvest.Desc,Each tick of your poison gives you {energy} Energy.,Descripción de pasiva (valor del rango actual),,Cada pulso de tu veneno te da {energy} de Energía.

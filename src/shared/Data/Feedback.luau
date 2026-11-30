@@ -37,6 +37,8 @@ local SOUND_GROUPS: { SoundGroupName } = { "SFX", "Music", "Ambience", "Voice" }
 -- Field: círculo en el suelo que dura. Rain: flechas que caen en un área.
 -- Wall: fila de llamas que tiemblan, de través delante del personaje.
 -- Wings: alas de luz en la espalda del personaje mientras dura.
+-- Mines: explosiones al azar en un área (Campo minado).
+-- Stampede: bestias que cruzan un área corriendo (Estampida).
 export type EffectKind =
 	"Slash"
 	| "Ring"
@@ -50,6 +52,8 @@ export type EffectKind =
 	| "Rain"
 	| "Wall"
 	| "Wings"
+	| "Mines"
+	| "Stampede"
 
 export type EffectDef = {
 	Kind: EffectKind,
@@ -67,6 +71,7 @@ export type EffectDef = {
 	EndColor: Color3?, -- Beam: color en el extremo del objetivo
 	Length: number?, -- Wall: largo
 	Forward: number?, -- Wall: distancia delante del personaje
+	Count: number?, -- Mines: explosiones · Stampede: bestias
 }
 
 -- Proyectil que sale de la mano y vuela hasta el objetivo (o recto `Distance`
@@ -186,6 +191,18 @@ local SOUND_IDS = {
 	DivineStorm = "rbxassetid://85634876577203",
 	HammerOfWrath = "rbxassetid://105128863740215",
 	AvengingWrath = "rbxassetid://109924713703752",
+	AimedShot = "rbxassetid://73807305403457",
+	RapidFire = "rbxassetid://107406667714567",
+	Trueshot = "rbxassetid://85654612275752",
+	ArrowStorm = "rbxassetid://78686447900252",
+	CallBeast = "rbxassetid://76304890395429",
+	BestialWrath = "rbxassetid://109188339797386",
+	KillCommand = "rbxassetid://133212927575128",
+	Stampede = "rbxassetid://104651652210496",
+	FrostTrap = "rbxassetid://73533792198800",
+	PoisonBomb = "rbxassetid://89485253644234",
+	Net = "rbxassetid://81523607182879",
+	Minefield = "rbxassetid://137232481888576",
 }
 
 -- Sonidos ya generados (assets/audio) que falta subir a Roblox: mientras no
@@ -713,6 +730,244 @@ local Cues: { [string]: Cue } = {
 			{ Kind = "Ring", Color = MUSTARD, Duration = 0.35, Size = 8, Height = -2.8 },
 		},
 		Sound = sound("Disengage", 0.5, 0.05),
+	},
+
+	-- Ranger Tirador: flechas tensadas, críticos y una tormenta de flechas.
+	AimedShotCharge = {
+		Pose = "BowPower",
+		Effects = { { Kind = "Aura", Color = MUSTARD, Duration = Actives.AimedShot.CastTime } },
+	},
+	AimedShot = {
+		Pose = "BowShot",
+		ClearAura = true,
+		Projectile = {
+			Shape = "Arrow",
+			Color = MUSTARD,
+			Size = 2.2,
+			Speed = Actives.AimedShot.Speed :: number,
+			Delay = Actives.AimedShot.Delay,
+			From = "LeftHand",
+			Impact = { Effects = { { Kind = "Spark", Color = MUSTARD, Size = 1.6 } } },
+		},
+		Sound = sound("AimedShot", 0.7, 0.03),
+	},
+	RapidFire = {
+		Pose = "BowShot",
+		Speed = 1.6,
+		Effects = { { Kind = "Aura", Color = MUSTARD, Duration = 1.3 } },
+		Sound = sound("RapidFire", 0.6, 0.03),
+	},
+	RapidFireArrow = {
+		Pose = "BowShot",
+		Speed = 2,
+		Projectile = {
+			Shape = "Arrow",
+			Color = STEEL,
+			Size = 1,
+			Speed = Actives.RapidFire.Speed :: number,
+			From = "LeftHand",
+		},
+	},
+	Trueshot = {
+		Pose = "WarriorShout",
+		Effects = {
+			{ Kind = "Column", Color = MUSTARD, Duration = 0.5, Size = 16, Ground = true },
+			{ Kind = "Ring", Color = MUSTARD, Delay = 0.05, Duration = 0.45, Size = 10, Height = -2.8 },
+			{ Kind = "Aura", Color = MUSTARD, Delay = 0.1, Duration = Actives.Trueshot.Duration },
+		},
+		Sound = sound("Trueshot", 0.7),
+	},
+	ArrowStorm = {
+		Pose = "BowSky",
+		Effects = {
+			{
+				Kind = "Ring",
+				Color = MUSTARD,
+				Duration = 0.8,
+				Size = (Actives.ArrowStorm.Radius :: number) * 2,
+				AtTarget = true,
+				Ground = true,
+			},
+			{
+				Kind = "Rain",
+				Color = MUSTARD,
+				Delay = (Actives.ArrowStorm.Delay :: number) - 0.25,
+				Duration = (Actives.ArrowStorm.Ticks :: number) * (Actives.ArrowStorm.Interval :: number) + 0.2,
+				Size = (Actives.ArrowStorm.Radius :: number) * 2,
+				AtTarget = true,
+				Ground = true,
+			},
+		},
+		Sound = sound("ArrowStorm", 0.85),
+	},
+
+	-- Ranger de Bestias: la bestia compañera y su manada.
+	CallBeastCharge = {
+		Pose = "CastChannel",
+		Effects = { { Kind = "Aura", Color = WOOD_LIGHT, Duration = Actives.CallBeast.CastTime } },
+	},
+	CallBeast = {
+		Pose = "CastRaise",
+		ClearAura = true,
+		Effects = {
+			-- En el jugador: la bestia aparece a su lado (el cliente no la ve hasta que llega).
+			{ Kind = "Burst", Color = WOOD_LIGHT, Duration = 0.45, Size = 8 },
+			{ Kind = "Ring", Color = MUSTARD, Duration = 0.5, Size = 10, Height = -2.8 },
+		},
+		Sound = sound("CallBeast", 0.75),
+	},
+	-- Cada mordida (la manda el servidor): la chispa sale en el enemigo.
+	BeastBite = {
+		Effects = { { Kind = "Spark", Color = WOOD_LIGHT, Size = 1.1, AtTarget = true } },
+		Sound = sound("WolfBite", 0.45, 0.08, { AtTarget = true, Pitch = 1.1 }),
+	},
+	-- Furia salvaje sobre la bestia (el objetivo de la señal es la bestia).
+	BeastEmpower = {
+		Effects = {
+			{ Kind = "Aura", Color = MUSTARD, Duration = Actives.BestialWrath.Duration, AtTarget = true },
+		},
+	},
+	BestialWrath = {
+		Pose = "WarriorShout",
+		Effects = {
+			{ Kind = "Burst", Color = MUSTARD, Delay = 0.1, Duration = 0.4, Size = 9 },
+			{ Kind = "Aura", Color = MUSTARD, Delay = 0.1, Duration = Actives.BestialWrath.Duration },
+		},
+		Sound = sound("BestialWrath", 0.8),
+	},
+	KillCommand = {
+		Pose = "CastPush",
+		Effects = {
+			{ Kind = "Burst", Color = WOOD_LIGHT, Delay = 0.2, Duration = 0.35, Size = 7, AtTarget = true },
+			{ Kind = "Spark", Color = MUSTARD, Delay = 0.25, Size = 1.6, AtTarget = true },
+		},
+		Sound = sound("KillCommand", 0.75, 0.04),
+	},
+	Stampede = {
+		Pose = "WarriorShout",
+		Effects = {
+			{
+				Kind = "Ring",
+				Color = MUSTARD,
+				Duration = 0.6,
+				Size = (Actives.Stampede.Radius :: number) * 2,
+				AtTarget = true,
+				Ground = true,
+			},
+			{
+				Kind = "Stampede",
+				Color = WOOD_LIGHT,
+				Delay = (Actives.Stampede.Delay :: number) - 0.2,
+				Duration = (Actives.Stampede.Ticks :: number) * (Actives.Stampede.Interval :: number),
+				Size = (Actives.Stampede.Radius :: number) * 2,
+				Count = Actives.Stampede.Ticks,
+				AtTarget = true,
+				Ground = true,
+			},
+		},
+		Sound = sound("Stampede", 0.85),
+	},
+
+	-- Ranger Trampero: hielo, veneno y cuerda.
+	FrostTrap = {
+		Pose = "CastRight",
+		Projectile = {
+			Shape = "Orb",
+			Color = ICE,
+			Size = 0.8,
+			Speed = 60,
+			From = "RightHand",
+		},
+	},
+	FrostTrapBurst = {
+		Effects = {
+			{
+				Kind = "Burst",
+				Color = ICE,
+				Duration = 0.4,
+				Size = (Actives.FrostTrap.Radius :: number) * 2,
+				AtTarget = true,
+				Ground = true,
+				Height = 1,
+			},
+			{
+				Kind = "Ring",
+				Color = ICE,
+				Duration = 0.45,
+				Size = (Actives.FrostTrap.Radius :: number) * 2,
+				AtTarget = true,
+				Ground = true,
+			},
+		},
+		Sound = sound("FrostTrap", 0.75, 0.04, { AtTarget = true }),
+	},
+	PoisonBomb = {
+		Pose = "CastRight",
+		Projectile = {
+			Shape = "Orb",
+			Color = VENOM,
+			Size = 1,
+			Speed = 60,
+			Delay = 0.1,
+			From = "RightHand",
+		},
+		Effects = {
+			{
+				Kind = "Field",
+				Color = VENOM,
+				Delay = Actives.PoisonBomb.Delay,
+				Duration = (Actives.PoisonBomb.Ticks :: number) * (Actives.PoisonBomb.Interval :: number),
+				Size = (Actives.PoisonBomb.Radius :: number) * 2,
+				AtTarget = true,
+				Ground = true,
+			},
+			{
+				Kind = "Burst",
+				Color = VENOM,
+				Delay = Actives.PoisonBomb.Delay,
+				Duration = 0.4,
+				Size = 7,
+				AtTarget = true,
+			},
+		},
+		Sound = sound("PoisonBomb", 0.7, 0.04, { Delay = 0.3 }),
+	},
+	Net = {
+		Pose = "CastPush",
+		Projectile = {
+			Shape = "Orb",
+			Color = WOOD_LIGHT,
+			Size = 1.2,
+			Speed = Actives.Net.Speed :: number,
+			Delay = Actives.Net.Delay,
+			From = "RightHand",
+			Impact = { Effects = { { Kind = "Ring", Color = WOOD_LIGHT, Duration = 0.4, Size = 7, Height = 0 } } },
+		},
+		Sound = sound("Net", 0.65, 0.05),
+	},
+	Minefield = {
+		Pose = "CastPush",
+		Effects = {
+			{
+				Kind = "Ring",
+				Color = EMBER,
+				Duration = 0.6,
+				Size = (Actives.Minefield.Radius :: number) * 2,
+				AtTarget = true,
+				Ground = true,
+			},
+			{
+				Kind = "Mines",
+				Color = EMBER,
+				Delay = Actives.Minefield.Delay,
+				Duration = (Actives.Minefield.Ticks :: number) * (Actives.Minefield.Interval :: number),
+				Size = (Actives.Minefield.Radius :: number) * 2,
+				Count = 10,
+				AtTarget = true,
+				Ground = true,
+			},
+		},
+		Sound = sound("Minefield", 0.85, 0, { Delay = 0.4 }),
 	},
 
 	-- Mage: arcano cobalto y fuego.

@@ -1,11 +1,14 @@
 --!strict
--- Estados de control sobre enemigos (Mage de Escarcha): ralentizar y congelar.
+-- Estados de control sobre enemigos (Mage de Escarcha y Ranger Trampero):
+-- ralentizar, congelar y enredar.
 -- Viven en atributos del modelo para que el cliente los dibuje y los mobs los
 -- lean sin depender de este módulo:
 --   SlowUntil / SlowAmount: hora del servidor en que se acaba y cuánto frena
 --     (0,3 = 30% más lento). Un ralentizado más débil no pisa a uno más fuerte.
 --   FrozenUntil: hora del servidor en que se descongela. Congelado no se mueve
 --     ni empieza ataques (el que ya estaba cargando sale igual).
+--   RootedUntil: enredado (la Red del Trampero): no se mueve, pero sí ataca.
+--     A los jefes no los enreda: los ralentiza a la mitad.
 -- Jefes (atributo Boss): se congelan un tercio del tiempo y después quedan
 -- inmunes al congelamiento unos segundos (FreezeImmuneUntil), para que no se
 -- los pueda tener quietos encadenando congelamientos.
@@ -37,9 +40,13 @@ function Status.IsChilled(target: Instance): boolean
 	return Status.IsFrozen(target) or Status.IsSlowed(target)
 end
 
--- Fracción de su velocidad con que se mueve ahora (0 congelado, 1 normal).
+function Status.IsRooted(target: Instance): boolean
+	return untilOf(target, "RootedUntil") > now()
+end
+
+-- Fracción de su velocidad con que se mueve ahora (0 congelado o enredado, 1 normal).
 function Status.SpeedFactor(target: Instance): number
-	if Status.IsFrozen(target) then
+	if Status.IsFrozen(target) or Status.IsRooted(target) then
 		return 0
 	end
 	if Status.IsSlowed(target) then
@@ -81,12 +88,29 @@ function Status.Freeze(target: Instance, seconds: number): boolean
 	return true
 end
 
+-- Ralentizado a la mitad que dejan los enredos en los jefes.
+local BOSS_ROOT_SLOW = 0.5
+
+-- Enreda `seconds` (a los jefes, los ralentiza).
+function Status.Root(target: Instance, seconds: number)
+	if seconds <= 0 then
+		return
+	end
+	if target:GetAttribute("Boss") then
+		Status.Slow(target, BOSS_ROOT_SLOW, seconds)
+		return
+	end
+	target:SetAttribute("RootedUntil", math.max(now() + seconds, untilOf(target, "RootedUntil")))
+end
+
 -- Quita todo (el mob vuelve a su sitio o reaparece).
 function Status.Clear(target: Instance)
 	target:SetAttribute("SlowUntil", nil)
 	target:SetAttribute("SlowAmount", nil)
 	target:SetAttribute("FrozenUntil", nil)
 	target:SetAttribute("FreezeImmuneUntil", nil)
+	target:SetAttribute("RootedUntil", nil)
+	target:SetAttribute("PoisonedUntil", nil)
 end
 
 return Status

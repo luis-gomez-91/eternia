@@ -394,6 +394,76 @@ local function rain(def: Feedback.EffectDef, ctx: Context)
 	end)
 end
 
+-- Minas que estallan al azar dentro del círculo mientras dura (Campo minado):
+-- `Count` explosiones repartidas en `Duration`.
+local function mines(def: Feedback.EffectDef, ctx: Context)
+	local duration = def.Duration or 1.5
+	local radius = (def.Size or 16) / 2
+	local count = def.Count or 6
+	local base = ctx.origin.Position
+	task.spawn(function()
+		for _ = 1, count do
+			local angle = math.random() * 2 * math.pi
+			local r = radius * math.sqrt(math.random())
+			local spot = base + Vector3.new(math.cos(angle) * r, 0, math.sin(angle) * r)
+			burst({ Kind = "Burst", Color = def.Color, Duration = 0.35, Size = 5 } :: Feedback.EffectDef, {
+				character = ctx.character,
+				caster = ctx.caster,
+				target = ctx.target,
+				origin = CFrame.new(spot + Vector3.new(0, 1, 0)),
+				others = ctx.others,
+			})
+			task.wait(duration / count)
+		end
+	end)
+end
+
+-- Bestias que cruzan el círculo corriendo en carriles paralelos (Estampida):
+-- `Count` siluetas de bloques, una tras otra, durante `Duration`.
+local function stampede(def: Feedback.EffectDef, ctx: Context)
+	local duration = def.Duration or 1.5
+	local radius = (def.Size or 20) / 2
+	local count = def.Count or 6
+	local base = ctx.origin.Position
+	-- Cruzan de izquierda a derecha vistas desde el que la lanza.
+	local look = ctx.origin.LookVector * Vector3.new(1, 0, 1)
+	look = if look.Magnitude > 0.01 then look.Unit else Vector3.zAxis
+	local side = look:Cross(Vector3.yAxis)
+	local run = 0.6
+	task.spawn(function()
+		for i = 1, count do
+			local lane = ((i - 0.5) / count * 2 - 1) * radius * 0.8
+			local from = base + look * lane - side * (radius + 6) + Vector3.new(0, 1.6, 0)
+			local to = base + look * lane + side * (radius + 6) + Vector3.new(0, 1.6, 0)
+			local beast = newPart(def.Color)
+			beast.Size = Vector3.new(1.6, 1.6, 3.4)
+			beast.CFrame = CFrame.lookAt(from, to)
+			beast.Transparency = 0.05
+			beast.Parent = folder
+			local head = newPart(def.Color:Lerp(Color3.new(0, 0, 0), 0.25))
+			head.Size = Vector3.new(1.2, 1.1, 1.3)
+			head.CFrame = beast.CFrame * CFrame.new(0, 0.5, -2.1)
+			head.Transparency = 0.05
+			head.Parent = folder
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = beast
+			weld.Part1 = head
+			weld.Parent = head
+			head.Anchored = false
+			TweenService:Create(beast, TweenInfo.new(run, Enum.EasingStyle.Linear), {
+				CFrame = CFrame.lookAt(to, to + (to - from).Unit),
+			}):Play()
+			task.delay(run, function()
+				fade(beast, 0.15, { Transparency = 1 })
+				fade(head, 0.15, { Transparency = 1 })
+			end)
+			Debris:AddItem(beast, run + 0.2)
+			Debris:AddItem(head, run + 0.2)
+			task.wait(duration / count)
+		end
+	end)
+end
+
 -- Rayo de la mano del que lanza al objetivo mientras dura.
 local function beam(def: Feedback.EffectDef, ctx: Context)
 	local caster = ctx.caster
@@ -543,6 +613,8 @@ local builders: { [Feedback.EffectKind]: (Feedback.EffectDef, Context) -> () } =
 	Field = field,
 	Rain = rain,
 	Beam = beam,
+	Mines = mines,
+	Stampede = stampede,
 }
 
 local function build(def: Feedback.EffectDef, ctx: Context)

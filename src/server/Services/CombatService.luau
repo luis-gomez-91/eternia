@@ -35,6 +35,8 @@ local DamageService = require(script.Parent.DamageService)
 local MobService = require(script.Parent.MobService)
 local UltimateService = require(script.Parent.UltimateService)
 local Burns = require(script.Parent.Parent.Combat.Burns)
+local Pets = require(script.Parent.Parent.Combat.Pets)
+local Poisons = require(script.Parent.Parent.Combat.Poisons)
 local Status = require(script.Parent.Parent.Combat.Status)
 
 type ActiveDef = AbilityData.ActiveDef
@@ -60,6 +62,10 @@ local INVULNERABLE_ATTRIBUTE = "InvulnerableUntil"
 local FLAT = Vector3.new(1, 0, 1)
 -- Pulsos que el muro de fuego deja ardiendo a quien lo toca (para Pirómano).
 local WALL_BURN_TICKS = 2
+-- Trampa de hielo: velocidad a la que vuela hasta el suelo (studs/s), cada
+-- cuánto mira si alguien la pisa.
+local TRAP_THROW_SPEED = 60
+local TRAP_CHECK_INTERVAL = 0.2
 
 type Cast = {
 	abilityId: string,
@@ -75,7 +81,14 @@ type Channel = {
 
 -- Bono de una activa SelfBuff mientras dura (uno por habilidad, se suman).
 -- `healShare`: fracción del daño que cura al aliado más herido (Faro de luz).
-type Buff = { untilTime: number, damage: number, crit: number, healShare: number }
+-- `haste`: ataque básico más rápido (Tiro certero). `pet`: daño extra de la
+-- bestia (Furia salvaje).
+type Buff = { untilTime: number, damage: number, crit: number, healShare: number, haste: number, pet: number }
+
+-- Bono que no viene de una activa (Fervor): solo daño.
+local function damageBuff(untilTime: number, damage: number): Buff
+	return { untilTime = untilTime, damage = damage, crit = 0, healShare = 0, haste = 0, pet = 0 }
+end
 
 -- Consagración del jugador (para Suelo bendito): dónde está y hasta cuándo.
 type Ground = { center: Vector3, radius: number, untilTime: number }
@@ -105,6 +118,7 @@ type PlayerState = {
 	freeNext: string?, -- Arte de la guerra: la próxima vez esta activa no cuesta
 	instantNext: string?, -- Infusión de luz: la próxima vez esta activa sale sin carga
 	consecration: Ground?,
+	trap: {}?, -- Trampa de hielo puesta (una por jugador: otra la reemplaza)
 }
 
 local CombatService = {}
@@ -151,6 +165,9 @@ local function setClass(player: Player, classId: string)
 	player:SetAttribute("NoCooldownsUntil", nil)
 	player:SetAttribute("FreeNext", nil)
 	player:SetAttribute("InstantNext", nil)
+	player:SetAttribute("HasteUntil", nil)
+	player:SetAttribute("Haste", nil)
+	Pets.Remove(player)
 	player:SetAttribute("Class", classId)
 	player:SetAttribute("ResourceKind", class.Resource)
 	player:SetAttribute("MaxResource", class.MaxResource)
@@ -298,8 +315,19 @@ local function grantShield(character: Model, fraction: number, duration: number)
 	end
 end
 
--- Multiplicador de daño del jugador contra un objetivo: stats, bonos activos
--- y Pirómano si el objetivo arde por él.
+-- Fracción de vida que le queda a un objetivo (1 si no se sabe).
+local function healthFraction(target: Model): number
+	local health = target:GetAttribute("Health")
+	local max = target:GetAttribute("MaxHealth")
+	if typeof(health) ~= "number" or typeof(max) ~= "number" or max <= 0 then
+		return 1
+	end
+	return health / max
+end
+
+-- Multiplicador de daño del jugador contra un objetivo: stats, bonos activos,
+-- Pirómano si el objetivo arde por él, Toxinas si está envenenado por él y
+-- Francotirador si está lejos.
 local function damageMultiplier(player: Player, state: PlayerState, target: Model): number
 	local now = os.clock()
 	local multiplier = statPower(player)
@@ -319,6 +347,18 @@ local function damageMultiplier(player: Player, state: PlayerState, target: Mode
 	end
 	if Status.IsChilled(target) then
 		multiplier *= 1 + passive(player, "BitingCold", "ChilledBonus")
+	end
+	if Poisons.IsPoisoned(target, player) then
+		multiplier *= 1 + passive(player, "Toxins", "PoisonedBonus")
+	end
+	local sniper = passive(player, "Sniper", "Bonus")
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if sniper > 0 and root and root:IsA("BasePart") then
+		local distance = ((target:GetPivot().Position - root.Position) * FLAT).Magnitude - Targeting.Radius(target)
+		if distance >= (PassiveData.Passives.Sniper.Distance :: number) then
+			multiplier *= 1 + sniper
+		end
 	end
 	return multiplier
 end
@@ -371,6 +411,24 @@ local BEACON_RADIUS = 30
 -- Golpe mortal y Ejecutar: más crítico con Precisión.
 local PRECISION_ABILITIES = { MortalStrike = true, Execute = true }
 
+-- Trampas afiladas: las trampas y la Red pegan más.
+local TRAP_ABILITIES = { FrostTrap = true, PoisonBomb = true, Net = true }
+
+-- Mordida de la bestia (no es una activa: la usan las pasivas que dependen de quién pega).
+local BEAST_BITE = "BeastBite"
+
+-- Multiplicador del daño de la bestia: Líder de la manada y Furia salvaje.
+local function petMultiplier(player: Player, state: PlayerState): number
+	local now = os.clock()
+	local multiplier = 1 + passive(player, "PackLeader", "Bonus")
+	for _, buff in state.buffs do
+		if now < buff.untilTime then
+			multiplier *= 1 + buff.pet
+		end
+	end
+	return multiplier
+end
+
 -- Daño base con bonos activos, stats y tirada de crítico. `abilityId`: la
 -- habilidad que pega (para las pasivas que dependen de cuál es).
 local function hit(
@@ -392,9 +450,22 @@ local function hit(
 	if abilityId and PRECISION_ABILITIES[abilityId] then
 		bonus += passive(player, "Precision", "Crit")
 	end
+	-- Puntería: más crítico contra enemigos casi sanos.
+	if healthFraction(target) > (PassiveData.Passives.CarefulAim.Threshold :: number) then
+		bonus += passive(player, "CarefulAim", "Crit")
+	end
+	if abilityId and TRAP_ABILITIES[abilityId] then
+		base *= 1 + passive(player, "SharpTraps", "Bonus")
+	end
+	-- La bestia ataca a lo último que atacó su dueño.
+	if abilityId ~= BEAST_BITE then
+		Pets.SetTarget(player, target)
+	end
 	local def = abilityId and AbilityData.Actives[abilityId]
 	local crit = math.random() < critChance(player) + bonus
-	local amount = base * damageMultiplier(player, state, target) * (if crit then 2 else 1)
+	-- Letalidad: los críticos pegan más que el doble.
+	local critMultiplier = 2 + passive(player, "Lethality", "CritDamage")
+	local amount = base * damageMultiplier(player, state, target) * (if crit then critMultiplier else 1)
 	local dealt = DamageService.Apply(
 		target,
 		math.floor(amount + 0.5),
@@ -484,9 +555,27 @@ local function burn(player: Player, state: PlayerState, enemy: Model, damage: nu
 	end)
 end
 
--- Frío de la habilidad sobre un enemigo golpeado: congela, ralentiza y, con
--- Congelación, la Lanza de hielo puede congelar a quien ya estaba ralentizado.
-local function frost(player: Player, enemy: Model, def: ActiveDef)
+-- Envenena al enemigo: cada pulso daña con las stats del jugador (y Toxinas);
+-- con Cosecha tóxica, cada pulso le da Energía.
+local function poison(player: Player, state: PlayerState, enemy: Model, damage: number, ticks: number, interval: number)
+	Poisons.Apply(enemy, player, damage, ticks, interval, function(amount: number): boolean
+		if not Targeting.IsAlive(enemy) then
+			return false
+		end
+		local total = math.floor(amount * damageMultiplier(player, state, enemy) + 0.5)
+		DamageService.Apply(enemy, total, false, player, { Impact = "Venom", Tick = true })
+		local energy = passive(player, "ToxicHarvest", "Energy")
+		if energy > 0 then
+			addResource(player, energy)
+		end
+		return true
+	end)
+end
+
+-- Control de la habilidad sobre un enemigo golpeado: congela, ralentiza,
+-- enreda (Red) y, con Congelación, la Lanza de hielo puede congelar a quien ya
+-- estaba ralentizado.
+local function control(player: Player, enemy: Model, def: ActiveDef)
 	if not Targeting.IsAlive(enemy) then
 		return
 	end
@@ -501,6 +590,9 @@ local function frost(player: Player, enemy: Model, def: ActiveDef)
 	local chill = def.Chill
 	if chill then
 		Status.Slow(enemy, chill.Amount, chill.Duration)
+	end
+	if def.Root then
+		Status.Root(enemy, def.Root)
 	end
 end
 
@@ -583,17 +675,11 @@ local function applyDot(player: Player, state: PlayerState, enemy: Model, def: A
 		burn(player, state, enemy, dot.Damage, dot.Ticks, dot.Interval)
 		return
 	end
-	damageOverTime(player, enemy, dot.Damage, dot.Ticks, dot.Interval, def.Impact, def.Drain)
-end
-
--- Fracción de vida que le queda a un objetivo (1 si no se sabe).
-local function healthFraction(target: Model): number
-	local health = target:GetAttribute("Health")
-	local max = target:GetAttribute("MaxHealth")
-	if typeof(health) ~= "number" or typeof(max) ~= "number" or max <= 0 then
-		return 1
+	if dot.Poison then
+		poison(player, state, enemy, dot.Damage, dot.Ticks, dot.Interval)
+		return
 	end
-	return health / max
+	damageOverTime(player, enemy, dot.Damage, dot.Ticks, dot.Interval, def.Impact, def.Drain)
 end
 
 -- Fracción de vida del jugador (1 si no tiene personaje).
@@ -603,8 +689,24 @@ local function ownHealthFraction(player: Player): number
 	return if humanoid and humanoid.MaxHealth > 0 then humanoid.Health / humanoid.MaxHealth else 1
 end
 
--- Pasivas del Paladín que dependen de qué activa acertó.
-local function afterStrike(player: Player, state: PlayerState, def: ActiveDef)
+-- Mordida de la bestia: daño de Llamar bestia en su rango (con `bonus` extra),
+-- y Energía para el dueño con Vínculo salvaje. Devuelve los segundos hasta la
+-- próxima mordida.
+local function beastBite(player: Player, state: PlayerState, enemy: Model, bonus: number?): number
+	local def = Loadout.WithRank(AbilityData.Actives.CallBeast, Loadout.PlayerRank(player, "CallBeast"))
+	CueService.BroadcastAll(player, "BeastBite", enemy)
+	local damage = (def.Damage :: number) * petMultiplier(player, state) * (1 + (bonus or 0))
+	if hit(player, state, enemy, damage, "Melee", BEAST_BITE) > 0 then
+		local energy = passive(player, "WildBond", "Energy")
+		if energy > 0 then
+			addResource(player, energy)
+		end
+	end
+	return def.Interval :: number
+end
+
+-- Pasivas que dependen de qué activa acertó (Paladín y Ranger de Bestias).
+local function afterStrike(player: Player, state: PlayerState, def: ActiveDef, target: Model)
 	local character = player.Character
 	if def.Id == "HolyShield" and character then
 		-- Escudo de fe: el Escudo sagrado deja un escudo.
@@ -620,14 +722,29 @@ local function afterStrike(player: Player, state: PlayerState, def: ActiveDef)
 		local bonus = passive(player, "Zeal", "DamageBonus")
 		if bonus > 0 then
 			local duration = PassiveData.Passives.Zeal.Duration :: number
-			state.buffs.Zeal = { untilTime = os.clock() + duration, damage = bonus, crit = 0, healShare = 0 }
+			state.buffs.Zeal = damageBuff(os.clock() + duration, bonus)
+		end
+	elseif def.Id == "PowerShot" and Pets.Get(player) then
+		-- Ataque coordinado: la bestia muerde al instante, más fuerte.
+		local bonus = passive(player, "Coordination", "Bonus")
+		if bonus > 0 and Targeting.IsAlive(target) then
+			Pets.SetTarget(player, target)
+			beastBite(player, state, target, bonus)
 		end
 	end
 end
 
--- Frenesí: el ataque básico es más rápido (espera más corta entre golpes).
-local function basicRecovery(player: Player, recovery: number): number
-	return recovery * (1 - passive(player, "Frenzy", "Speed"))
+-- Frenesí y Tiro certero: el ataque básico es más rápido (espera más corta
+-- entre golpes). El cliente lee el mismo bono del atributo Haste.
+local function basicRecovery(player: Player, state: PlayerState, recovery: number): number
+	local now = os.clock()
+	local haste = 0
+	for _, buff in state.buffs do
+		if now < buff.untilTime then
+			haste += buff.haste
+		end
+	end
+	return recovery * (1 - passive(player, "Frenzy", "Speed")) * (1 - haste)
 end
 
 -- Pasivas del Paladín que se activan con cada golpe del combo que acierta.
@@ -665,7 +782,7 @@ local function basicAttack(player: Player, target: unknown)
 	local elapsed = now - state.lastSwing
 	if
 		state.comboIndex > 0
-		and elapsed < basicRecovery(player, ability.Hits[state.comboIndex].Recovery) - TIMING_TOLERANCE
+		and elapsed < basicRecovery(player, state, ability.Hits[state.comboIndex].Recovery) - TIMING_TOLERANCE
 	then
 		return -- demasiado pronto: se ignora sin avanzar el combo
 	end
@@ -699,6 +816,12 @@ local function basicAttack(player: Player, target: unknown)
 	task.delay(travelTime(root, hitEnemy, ability.Speed), function()
 		if Targeting.IsAlive(hitEnemy) and hit(player, state, hitEnemy, damage, ability.Impact) > 0 then
 			comboHit(player, state)
+			-- Flechas envenenadas: el disparo deja veneno.
+			local venom = passive(player, "ToxicArrows", "PoisonDamage")
+			if venom > 0 then
+				local arrows = PassiveData.Passives.ToxicArrows
+				poison(player, state, hitEnemy, venom, arrows.Ticks :: number, arrows.Interval :: number)
+			end
 			-- Implacable: enfurecido genera más Energía.
 			local gain = ability.ResourcePerHit
 			if os.clock() < state.enrageUntil then
@@ -734,8 +857,20 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 			damage = def.DamageBonus or 0,
 			crit = def.CritBonus or 0,
 			healShare = def.HealShare or 0,
+			haste = def.BasicHaste or 0,
+			pet = def.PetBonus or 0,
 		}
 		addResource(player, def.EnergyGain or 0)
+		-- Tiro certero: el cliente acelera su ataque básico con el mismo bono.
+		if def.BasicHaste then
+			player:SetAttribute("Haste", def.BasicHaste)
+			player:SetAttribute("HasteUntil", workspace:GetServerTimeNow() + duration)
+		end
+		-- Furia salvaje: la bestia brilla mientras dura.
+		local pet = Pets.Get(player)
+		if def.PetBonus and pet then
+			CueService.BroadcastAll(player, "BeastEmpower", pet)
+		end
 		-- Masacre: las activas no tienen espera mientras dura (el cliente lo lee
 		-- del atributo para dejarlas usar).
 		if def.NoCooldowns then
@@ -796,7 +931,7 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 				end
 				local dealt = hit(player, state, primary, damage, def.Impact, def.Id)
 				if dealt > 0 then
-					afterStrike(player, state, def)
+					afterStrike(player, state, def, primary)
 				end
 				local character = player.Character
 				if def.Drain and dealt > 0 and character then
@@ -809,12 +944,12 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 					DamageService.Heal(character, math.floor(dealt * drain + 0.5), player)
 				end
 			end
-			frost(player, primary, def)
+			control(player, primary, def)
 			if def.SplashDamage and def.Radius then
 				for _, other in Targeting.InRadius(position, def.Radius) do
 					if other ~= primary then
 						hit(player, state, other, def.SplashDamage, def.Impact)
-						frost(player, other, def)
+						control(player, other, def)
 					end
 				end
 			end
@@ -880,7 +1015,8 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 						pull(other, center, def.Pull)
 					end
 					dealt += hit(player, state, other, def.Damage :: number, def.Impact, def.Id)
-					frost(player, other, def)
+					control(player, other, def)
+					applyDot(player, state, other, def)
 				end
 				-- Tormenta divina: cura una parte del daño hecho.
 				local character = player.Character
@@ -1046,12 +1182,16 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 			return false
 		end
 		local primary = enemy
-		local channel = state.channel
+		-- Sin Channel (Ráfaga) las flechas salen aunque se mueva o use otra cosa.
+		local channel = if def.Channel then state.channel else nil
 		local interval = def.Interval :: number
 		local ticks = def.Ticks :: number
 		for i = 0, ticks - 1 do
 			task.delay((def.Delay or 0) + i * interval, function()
-				if not channeling(player, state, channel) or not Targeting.IsAlive(primary) then
+				if def.Channel and not channeling(player, state, channel) then
+					return
+				end
+				if not Targeting.IsAlive(primary) then
 					return
 				end
 				local character = player.Character
@@ -1059,17 +1199,121 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 				if not from or not from:IsA("BasePart") then
 					return
 				end
-				CueService.BroadcastAll(player, "ArcaneMissile", primary)
+				if def.PulseCue then
+					CueService.BroadcastAll(player, def.PulseCue, primary)
+				end
 				task.delay(travelTime(from, primary, def.Speed), function()
 					if Targeting.IsAlive(primary) then
 						hit(player, state, primary, def.Damage :: number, def.Impact, def.Id)
 					end
 				end)
-				if i == ticks - 1 and state.channel == channel then
+				if def.Channel and i == ticks - 1 and state.channel == channel then
 					state.channel = nil
 				end
 			end)
 		end
+		return true, enemy
+	end,
+
+	-- Llamar bestia: la crea al lado del jugador o la trae de vuelta.
+	Summon = function(player, _state, _root)
+		local pet = Pets.Summon(player)
+		return pet ~= nil, pet
+	end,
+
+	-- Orden de ataque: la bestia salta al objetivo y lo golpea (con el bono de
+	-- la bestia); en el rango 5 golpea también a los de alrededor.
+	Command = function(player, state, root, def, target)
+		if not Pets.Get(player) then
+			return false
+		end
+		local enemy = resolveTarget(root, def.Range :: number, def.ArcDot or 0.5, target)
+		if not enemy then
+			return false
+		end
+		local primary = enemy
+		Pets.Leap(player, primary)
+		task.delay(def.Delay or 0, function()
+			if not Targeting.IsAlive(primary) then
+				return
+			end
+			local multiplier = petMultiplier(player, state)
+			local position = primary:GetPivot().Position
+			hit(player, state, primary, (def.Damage :: number) * multiplier, def.Impact, def.Id)
+			if def.SplashDamage and def.Radius then
+				for _, other in Targeting.InRadius(position, def.Radius) do
+					if other ~= primary then
+						hit(player, state, other, def.SplashDamage * multiplier, def.Impact, def.Id)
+					end
+				end
+			end
+		end)
+		return true, primary
+	end,
+
+	-- Trampa de hielo: cae a los pies del objetivo, se arma y estalla cuando un
+	-- enemigo la pisa (contra uno quieto, al armarse). Se ve con una pieza en
+	-- el suelo que pone el servidor; una nueva reemplaza a la anterior.
+	Trap = function(player, state, root, def, target)
+		local enemy = resolveTarget(root, def.Range :: number, def.ArcDot or 0.5, target)
+		if not enemy then
+			return false
+		end
+		local center = enemy:GetPivot().Position
+		local token = {}
+		state.trap = token
+		local marker = Instance.new("Part")
+		marker.Name = `Trap_{player.UserId}`
+		marker.Shape = Enum.PartType.Cylinder
+		marker.Size = Vector3.new(0.25, (def.TriggerRadius :: number) * 2, (def.TriggerRadius :: number) * 2)
+		marker.Anchored = true
+		marker.CanCollide = false
+		marker.CanTouch = false
+		marker.CanQuery = false
+		marker.Material = Enum.Material.Neon
+		marker.Color = Color3.fromRGB(160, 225, 255)
+		marker.Transparency = 0.55
+		task.delay(travelTime(root, enemy, TRAP_THROW_SPEED), function()
+			-- El suelo bajo el objetivo, sin contar personajes, enemigos ni bestias.
+			local params = RaycastParams.new()
+			params.FilterType = Enum.RaycastFilterType.Exclude
+			params.RespectCanCollide = true
+			local skip: { Instance } = { enemy }
+			for _, other in Players:GetPlayers() do
+				if other.Character then
+					table.insert(skip, other.Character)
+				end
+			end
+			local pets = workspace:FindFirstChild("Pets")
+			if pets then
+				table.insert(skip, pets)
+			end
+			params.FilterDescendantsInstances = skip
+			local ground = workspace:Raycast(center + Vector3.new(0, 4, 0), Vector3.new(0, -30, 0), params)
+			local y = if ground then ground.Position.Y else center.Y - 3
+			marker.CFrame = CFrame.new(center.X, y + 0.15, center.Z) * CFrame.Angles(0, 0, math.rad(90))
+			marker.Parent = workspace
+		end)
+		task.spawn(function()
+			task.wait((def.Delay or 0) + travelTime(root, enemy, TRAP_THROW_SPEED))
+			local deadline = os.clock() + (def.Duration :: number)
+			while os.clock() < deadline and state.trap == token do
+				local stepped = Targeting.InRadius(center, def.TriggerRadius :: number)
+				if #stepped > 0 then
+					CueService.BroadcastAll(player, "FrostTrapBurst", stepped[1])
+					for _, other in Targeting.InRadius(center, def.Radius :: number) do
+						hit(player, state, other, def.Damage :: number, def.Impact, def.Id)
+						control(player, other, def)
+					end
+					break
+				end
+				task.wait(TRAP_CHECK_INTERVAL)
+			end
+			if state.trap == token then
+				state.trap = nil
+			end
+			marker:Destroy()
+		end)
 		return true, enemy
 	end,
 
@@ -1085,7 +1329,11 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 		return true
 	end,
 
-	Leap = function()
+	-- Disparo en retirada: la Retirada puede dejar sin carga el próximo Disparo apuntado.
+	Leap = function(player, state)
+		if math.random() < passive(player, "ParthianShot", "Chance") then
+			setInstantNext(player, state, "AimedShot")
+		end
 		return true
 	end,
 }
@@ -1298,6 +1546,15 @@ function CombatService:Start()
 			return amount
 		end
 		amount *= 1 - passive(player, "IronSkin", "Reduction")
+		-- Lealtad: menos daño con la bestia cerca.
+		local loyalty = passive(player, "Loyalty", "Reduction")
+		local root0 = character:FindFirstChild("HumanoidRootPart")
+		if loyalty > 0 and root0 and root0:IsA("BasePart") then
+			local distance = Pets.DistanceTo(player, root0.Position)
+			if distance and distance <= (PassiveData.Passives.Loyalty.Distance :: number) then
+				amount *= 1 - loyalty
+			end
+		end
 		-- Suelo bendito: menos daño dentro de su Consagración.
 		local state = states[player]
 		local ground = state and state.consecration
@@ -1342,6 +1599,17 @@ function CombatService:Start()
 		CueService.BroadcastAll(player, "PhoenixRebirth")
 		return true
 	end)
+
+	-- Bestia del Ranger de Bestias: se queda mientras el jugador vive y tiene
+	-- Llamar bestia en la barra; muerde con las stats y pasivas del dueño.
+	Pets.Start({
+		keep = function(player)
+			return getAliveRoot(player) ~= nil and Loadout.PlayerSlotOf(player, "CallBeast") ~= nil
+		end,
+		bite = function(player, enemy)
+			return beastBite(player, getState(player), enemy)
+		end,
+	})
 
 	Remotes.OnServerEvent("UseAbility", function(player: Player, abilityId: unknown, target: unknown)
 		if typeof(abilityId) ~= "string" then

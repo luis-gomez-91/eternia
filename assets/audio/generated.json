@@ -629,5 +629,89 @@
     "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A heavy holy warhammer smashing down, deep whoosh into a bright metallic crash with a ringing holy chime.",
     "duration": 0.9,
     "assetId": "127107441862777"
+  },
+  "AimedShot": {
+    "variant": "ranger/AimedShot_a",
+    "folder": "ranger",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A loud powerful longbow shot: a heavy bowstring snap and a sharp piercing arrow whoosh flying away fast, ending in a solid thud.",
+    "duration": 1.2,
+    "assetId": "73807305403457"
+  },
+  "RapidFire": {
+    "variant": "ranger/RapidFire_b",
+    "folder": "ranger",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A rapid burst of six quick bow shots in a row, fast string twangs and arrow whooshes.",
+    "duration": 1.4,
+    "assetId": "107406667714567"
+  },
+  "Trueshot": {
+    "variant": "ranger/Trueshot_b",
+    "folder": "ranger",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. An archer focusing, a sharp hawk cry far away and a bright rising metallic shimmer of concentration.",
+    "duration": 1.2,
+    "assetId": "85654612275752"
+  },
+  "ArrowStorm": {
+    "variant": "ranger/ArrowStorm_a",
+    "folder": "ranger",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A huge storm of arrows whistling down from the sky, a dense roaring hail of arrows thudding into the ground all around, lasting the whole clip.",
+    "duration": 2.8,
+    "assetId": "78686447900252"
+  },
+  "CallBeast": {
+    "variant": "ranger/CallBeast_b",
+    "folder": "ranger",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A hunting horn short call answered by a wolf howl, rustling leaves as the wolf arrives.",
+    "duration": 1.8,
+    "assetId": "76304890395429"
+  },
+  "BestialWrath": {
+    "variant": "ranger/BestialWrath_a",
+    "folder": "ranger",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A wolf snarling ferociously with a deep primal roar and a rush of wild energy.",
+    "duration": 1.3,
+    "assetId": "109188339797386"
+  },
+  "KillCommand": {
+    "variant": "ranger/KillCommand_c",
+    "folder": "ranger",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A sharp whistle command followed by a wolf lunging with a fierce growl and a heavy bite snap.",
+    "duration": 1.0,
+    "assetId": "133212927575128"
+  },
+  "Stampede": {
+    "variant": "ranger/Stampede_c",
+    "folder": "ranger",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A thundering stampede of wild beasts galloping past, rumbling hooves and paws, growls and roars.",
+    "duration": 2.4,
+    "assetId": "104651652210496"
+  },
+  "FrostTrap": {
+    "variant": "ranger/FrostTrap_a",
+    "folder": "ranger",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A metal hunter's trap snapping shut and bursting into crackling shattering ice.",
+    "duration": 1.0,
+    "assetId": "73533792198800"
+  },
+  "PoisonBomb": {
+    "variant": "ranger/PoisonBomb_b",
+    "folder": "ranger",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A small clay bomb shattering, releasing a hissing bubbling cloud of toxic gas.",
+    "duration": 1.4,
+    "assetId": "89485253644234"
+  },
+  "Net": {
+    "variant": "ranger/Net_a",
+    "folder": "ranger",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A weighted rope net thrown through the air with a whoosh and landing with a soft rope thump.",
+    "duration": 0.9,
+    "assetId": "81523607182879"
+  },
+  "Minefield": {
+    "variant": "ranger/Minefield_c",
+    "folder": "ranger",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A series of small explosive mines going off one after another across the ground, punchy blasts and debris.",
+    "duration": 2.4,
+    "assetId": "137232481888576"
   }
 }

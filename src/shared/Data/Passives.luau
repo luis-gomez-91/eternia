@@ -17,6 +17,7 @@ export type PassiveDef = {
 	Duration: number?, -- segundos del efecto que deja (Armadura de escarcha, Congelación)
 	Ticks: number?, -- pulsos de la quemadura que deja (Piel de brasas)
 	Interval: number?,
+	Distance: number?, -- studs desde los que cuenta (Francotirador)
 }
 
 local Passives: { [string]: PassiveDef } = {
@@ -205,6 +206,102 @@ local Passives: { [string]: PassiveDef } = {
 		Icon = "rbxassetid://76980639136818",
 		Shows = { Arg = "percent", Key = "Heal", Scale = 100 },
 		PerRank = { Heal = 0.006 },
+	},
+
+	-- Ranger Tirador
+	-- Contra enemigos con más del 70% de vida tienes +40% de crítico (en rango 5).
+	CarefulAim = {
+		Id = "CarefulAim",
+		Icon = "rbxassetid://78999067756149",
+		Shows = { Arg = "percent", Key = "Crit", Scale = 100 },
+		PerRank = { Crit = 0.08 },
+		Threshold = 0.7,
+	},
+	-- A más de 20 studs del objetivo haces 10% más daño (en rango 5).
+	Sniper = {
+		Id = "Sniper",
+		Icon = "rbxassetid://72364717823654",
+		Shows = { Arg = "percent", Key = "Bonus", Scale = 100 },
+		PerRank = { Bonus = 0.02 },
+		Distance = 20,
+	},
+	-- La Retirada tiene 100% (en rango 5) de dejar sin carga el próximo Disparo apuntado.
+	ParthianShot = {
+		Id = "ParthianShot",
+		Icon = "rbxassetid://88336419646075",
+		Shows = { Arg = "percent", Key = "Chance", Scale = 100 },
+		PerRank = { Chance = 0.2 },
+	},
+	-- Tus críticos hacen 50% más de daño (en rango 5): ×2,5 en vez de ×2.
+	Lethality = {
+		Id = "Lethality",
+		Icon = "rbxassetid://81385444050632",
+		Shows = { Arg = "percent", Key = "CritDamage", Scale = 100 },
+		PerRank = { CritDamage = 0.1 },
+	},
+
+	-- Ranger de Bestias
+	-- Tu bestia hace 20% más daño (en rango 5).
+	PackLeader = {
+		Id = "PackLeader",
+		Icon = "rbxassetid://128998289410715",
+		Shows = { Arg = "percent", Key = "Bonus", Scale = 100 },
+		PerRank = { Bonus = 0.04 },
+	},
+	-- Cada mordida de tu bestia te da 4 de Energía (en rango 5).
+	WildBond = {
+		Id = "WildBond",
+		Icon = "rbxassetid://100084794019148",
+		Shows = { Arg = "energy", Key = "Energy", Scale = 1 },
+		PerRank = { Energy = 0.8 },
+	},
+	-- Con tu bestia a menos de 20 studs recibes 10% menos daño (en rango 5).
+	Loyalty = {
+		Id = "Loyalty",
+		Icon = "rbxassetid://108695355317504",
+		Shows = { Arg = "percent", Key = "Reduction", Scale = 100 },
+		PerRank = { Reduction = 0.02 },
+		Distance = 20,
+	},
+	-- Disparo potente hace que tu bestia muerda al objetivo al instante con
+	-- 100% más daño (en rango 5).
+	Coordination = {
+		Id = "Coordination",
+		Icon = "rbxassetid://89490738526262",
+		Shows = { Arg = "percent", Key = "Bonus", Scale = 100 },
+		PerRank = { Bonus = 0.2 },
+	},
+
+	-- Ranger Trampero
+	-- El ataque básico envenena: 4 de daño por segundo durante 3 s (en rango 5).
+	ToxicArrows = {
+		Id = "ToxicArrows",
+		Icon = "rbxassetid://135582255711950",
+		Shows = { Arg = "damage", Key = "PoisonDamage", Scale = 1 },
+		PerRank = { PoisonDamage = 0.8 },
+		Ticks = 3,
+		Interval = 1,
+	},
+	-- Los enemigos envenenados reciben 10% más de tu daño (en rango 5).
+	Toxins = {
+		Id = "Toxins",
+		Icon = "rbxassetid://88345793558590",
+		Shows = { Arg = "percent", Key = "PoisonedBonus", Scale = 100 },
+		PerRank = { PoisonedBonus = 0.02 },
+	},
+	-- Trampa de hielo, Bomba de veneno y Red hacen 25% más daño (en rango 5).
+	SharpTraps = {
+		Id = "SharpTraps",
+		Icon = "rbxassetid://100492912641606",
+		Shows = { Arg = "percent", Key = "Bonus", Scale = 100 },
+		PerRank = { Bonus = 0.05 },
+	},
+	-- Cada pulso de tu veneno te da 2 de Energía (en rango 5).
+	ToxicHarvest = {
+		Id = "ToxicHarvest",
+		Icon = "rbxassetid://71302845464136",
+		Shows = { Arg = "energy", Key = "Energy", Scale = 1 },
+		PerRank = { Energy = 0.4 },
 	},
 
 	-- Mage de Fuego

@@ -74,9 +74,16 @@ function InputController:Start()
 			local now = os.clock()
 			local elapsed = now - lastSwing
 			local previous = ability.Hits[comboIndex]
-			-- Frenesí (Warrior de Furia): el combo va más rápido, igual que en el servidor.
+			-- Frenesí (Warrior de Furia) y Tiro certero (Ranger Tirador): el ataque
+			-- va más rápido, igual que en el servidor.
 			local speed = PassiveData.Value("Frenzy", "Speed", Loadout.PlayerRank(player, "Frenzy"))
-			local wait = if previous then previous.Recovery * (1 - speed) - elapsed else 0
+			local haste = player:GetAttribute("Haste")
+			local hasteUntil = player:GetAttribute("HasteUntil")
+			local hasted = typeof(haste) == "number"
+				and typeof(hasteUntil) == "number"
+				and workspace:GetServerTimeNow() < hasteUntil
+			local factor = (1 - speed) * (if hasted then 1 - (haste :: number) else 1)
+			local wait = if previous then previous.Recovery * factor - elapsed else 0
 			if wait > 0 then
 				task.wait(wait)
 				continue
