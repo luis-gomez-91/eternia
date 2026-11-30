@@ -32,6 +32,7 @@ local Targeting = require(ReplicatedStorage.Shared.Targeting)
 local CueService = require(script.Parent.CueService)
 local DataService = require(script.Parent.DataService)
 local DamageService = require(script.Parent.DamageService)
+local MobService = require(script.Parent.MobService)
 local UltimateService = require(script.Parent.UltimateService)
 local Burns = require(script.Parent.Parent.Combat.Burns)
 local Status = require(script.Parent.Parent.Combat.Status)
@@ -72,13 +73,20 @@ type Channel = {
 	serverStart: number, -- para compararlo con el esquive
 }
 
+-- Bono de una activa SelfBuff mientras dura (uno por habilidad, se suman).
+type Buff = { untilTime: number, damage: number, crit: number }
+
+-- Reducción de daño recibido de una activa Guard (Muro de escudo, Bastión).
+type Guard = { untilTime: number, reduction: number }
+
 type PlayerState = {
 	comboIndex: number,
 	lastSwing: number,
 	readyAt: { [string]: number }, -- tiempo de espera de cada activa
 	globalReadyAt: number,
-	buffUntil: number,
-	buffBonus: number,
+	buffs: { [string]: Buff }, -- por Id de la activa que lo dio
+	noCooldownUntil: number, -- Masacre: activas sin espera hasta este os.clock()
+	enrageUntil: number, -- Enfurecer: fin del bono de daño tras un crítico
 	cast: Cast?, -- hechizo que está cargando
 	channel: Channel?, -- hechizo que está canalizando
 	heatStacks: number, -- Calor creciente: aciertos de Bola de fuego sin crítico
@@ -94,6 +102,8 @@ type PlayerState = {
 local CombatService = {}
 
 local states: { [Player]: PlayerState } = {}
+-- Reducciones de daño activas sobre cada personaje, por Id de la activa.
+local guards: { [Model]: { [string]: Guard } } = {}
 
 local function getState(player: Player): PlayerState
 	local state = states[player]
@@ -103,8 +113,9 @@ local function getState(player: Player): PlayerState
 			lastSwing = -math.huge,
 			readyAt = {},
 			globalReadyAt = 0,
-			buffUntil = 0,
-			buffBonus = 0,
+			buffs = {},
+			noCooldownUntil = 0,
+			enrageUntil = 0,
 			heatStacks = 0,
 			transformUntil = 0,
 			transformBonus = 0,
@@ -128,6 +139,7 @@ local function setClass(player: Player, classId: string)
 	player:SetAttribute("ArcaneCharges", nil)
 	player:SetAttribute("ArcaneChargesUntil", nil)
 	player:SetAttribute("Clearcasting", nil)
+	player:SetAttribute("NoCooldownsUntil", nil)
 	player:SetAttribute("Class", classId)
 	player:SetAttribute("ResourceKind", class.Resource)
 	player:SetAttribute("MaxResource", class.MaxResource)
@@ -208,8 +220,13 @@ end
 local function damageMultiplier(player: Player, state: PlayerState, target: Model): number
 	local now = os.clock()
 	local multiplier = statPower(player)
-	if now < state.buffUntil then
-		multiplier *= 1 + state.buffBonus
+	for _, buff in state.buffs do
+		if now < buff.untilTime then
+			multiplier *= 1 + buff.damage
+		end
+	end
+	if now < state.enrageUntil then
+		multiplier *= 1 + passive(player, "Enrage", "DamageBonus")
 	end
 	if now < state.transformUntil then
 		multiplier *= 1 + state.transformBonus
@@ -222,6 +239,48 @@ local function damageMultiplier(player: Player, state: PlayerState, target: Mode
 	end
 	return multiplier
 end
+
+-- Crítico extra de los bonos activos (Furia ciega).
+local function buffCrit(state: PlayerState): number
+	local now = os.clock()
+	local bonus = 0
+	for _, buff in state.buffs do
+		if now < buff.untilTime then
+			bonus += buff.crit
+		end
+	end
+	return bonus
+end
+
+-- Daño en el tiempo que no es quemadura (sangrado, sombra): `damage` en cada
+-- pulso con la stat Daño. `drain`: fracción de lo hecho que cura al que lo lanza.
+local function damageOverTime(
+	player: Player,
+	enemy: Model,
+	damage: number,
+	ticks: number,
+	interval: number,
+	impact: string?,
+	drain: number?
+)
+	task.spawn(function()
+		for _ = 1, ticks do
+			task.wait(interval)
+			if not Targeting.IsAlive(enemy) then
+				return
+			end
+			local amount = math.floor(damage * statPower(player) + 0.5)
+			local dealt = DamageService.Apply(enemy, amount, false, player, { Impact = impact, Tick = true })
+			local character = player.Character
+			if drain and dealt > 0 and character then
+				DamageService.Heal(character, math.floor(dealt * drain + 0.5), player)
+			end
+		end
+	end)
+end
+
+-- Golpe mortal y Ejecutar: más crítico con Precisión.
+local PRECISION_ABILITIES = { MortalStrike = true, Execute = true }
 
 -- Daño base con bonos activos, stats y tirada de crítico. `abilityId`: la
 -- habilidad que pega (para las pasivas que dependen de cuál es).
@@ -240,13 +299,38 @@ local function hit(
 	end
 	-- Oleada arcana: crítico por cada carga arcana.
 	bonus += arcaneCharges(state) * passive(player, "ArcaneSurge", "CritPerCharge")
+	bonus += buffCrit(state)
+	if abilityId and PRECISION_ABILITIES[abilityId] then
+		bonus += passive(player, "Precision", "Crit")
+	end
+	local def = abilityId and AbilityData.Actives[abilityId]
 	local crit = math.random() < critChance(player) + bonus
 	local amount = base * damageMultiplier(player, state, target) * (if crit then 2 else 1)
-	local dealt = DamageService.Apply(target, math.floor(amount + 0.5), crit, player, { Impact = impact })
+	local dealt = DamageService.Apply(
+		target,
+		math.floor(amount + 0.5),
+		crit,
+		player,
+		{ Impact = impact, Threat = def and def.Threat }
+	)
 	if dealt <= 0 then
 		return dealt
 	end
 	if crit then
+		-- Táctico: Energía por crítico. Heridas profundas: sangrado.
+		-- Enfurecer: más daño unos segundos.
+		local energy = passive(player, "Tactician", "Energy")
+		if energy > 0 then
+			addResource(player, energy)
+		end
+		local bleed = passive(player, "DeepWounds", "BleedDamage")
+		if bleed > 0 then
+			local wounds = PassiveData.Passives.DeepWounds
+			damageOverTime(player, target, bleed, wounds.Ticks :: number, wounds.Interval :: number)
+		end
+		if passive(player, "Enrage", "DamageBonus") > 0 then
+			state.enrageUntil = os.clock() + (PassiveData.Passives.Enrage.Duration :: number)
+		end
 		-- Ignición: los críticos de fuego alargan la quemadura.
 		if impact == "Fire" then
 			Burns.Extend(target, player, passive(player, "Ignition", "BurnSeconds"))
@@ -378,20 +462,29 @@ local function applyDot(player: Player, state: PlayerState, enemy: Model, def: A
 		burn(player, state, enemy, dot.Damage, dot.Ticks, dot.Interval)
 		return
 	end
-	task.spawn(function()
-		for _ = 1, dot.Ticks do
-			task.wait(dot.Interval)
-			if not Targeting.IsAlive(enemy) then
-				return
-			end
-			local amount = math.floor(dot.Damage * statPower(player) + 0.5)
-			local dealt = DamageService.Apply(enemy, amount, false, player, { Impact = def.Impact, Tick = true })
-			local character = player.Character
-			if def.Drain and dealt > 0 and character then
-				DamageService.Heal(character, math.floor(dealt * def.Drain + 0.5), player)
-			end
-		end
-	end)
+	damageOverTime(player, enemy, dot.Damage, dot.Ticks, dot.Interval, def.Impact, def.Drain)
+end
+
+-- Fracción de vida que le queda a un objetivo (1 si no se sabe).
+local function healthFraction(target: Model): number
+	local health = target:GetAttribute("Health")
+	local max = target:GetAttribute("MaxHealth")
+	if typeof(health) ~= "number" or typeof(max) ~= "number" or max <= 0 then
+		return 1
+	end
+	return health / max
+end
+
+-- Fracción de vida del jugador (1 si no tiene personaje).
+local function ownHealthFraction(player: Player): number
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	return if humanoid and humanoid.MaxHealth > 0 then humanoid.Health / humanoid.MaxHealth else 1
+end
+
+-- Frenesí: el ataque básico es más rápido (espera más corta entre golpes).
+local function basicRecovery(player: Player, recovery: number): number
+	return recovery * (1 - passive(player, "Frenzy", "Speed"))
 end
 
 local function basicAttack(player: Player, target: unknown)
@@ -405,7 +498,10 @@ local function basicAttack(player: Player, target: unknown)
 	local state = getState(player)
 	local now = os.clock()
 	local elapsed = now - state.lastSwing
-	if state.comboIndex > 0 and elapsed < ability.Hits[state.comboIndex].Recovery - TIMING_TOLERANCE then
+	if
+		state.comboIndex > 0
+		and elapsed < basicRecovery(player, ability.Hits[state.comboIndex].Recovery) - TIMING_TOLERANCE
+	then
 		return -- demasiado pronto: se ignora sin avanzar el combo
 	end
 	if elapsed > ability.ComboReset then
@@ -428,9 +524,19 @@ local function basicAttack(player: Player, target: unknown)
 		return
 	end
 	local hitEnemy = enemy
+	-- Golpe aplastante: el último golpe del combo pega más.
+	local damage = swing.Damage
+	if state.comboIndex == #ability.Hits and #ability.Hits > 1 then
+		damage *= 1 + passive(player, "CrushingBlow", "Bonus")
+	end
 	task.delay(travelTime(root, hitEnemy, ability.Speed), function()
-		if Targeting.IsAlive(hitEnemy) and hit(player, state, hitEnemy, swing.Damage, ability.Impact) > 0 then
-			addResource(player, ability.ResourcePerHit)
+		if Targeting.IsAlive(hitEnemy) and hit(player, state, hitEnemy, damage, ability.Impact) > 0 then
+			-- Implacable: enfurecido genera más Energía.
+			local gain = ability.ResourcePerHit
+			if os.clock() < state.enrageUntil then
+				gain *= 1 + passive(player, "Relentless", "EnergyBonus")
+			end
+			addResource(player, gain)
 		end
 	end)
 end
@@ -454,9 +560,20 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 	end,
 
 	SelfBuff = function(player, state, _root, def)
-		state.buffUntil = os.clock() + (def.Duration :: number)
-		state.buffBonus = def.DamageBonus or 0
+		local duration = def.Duration :: number
+		state.buffs[def.Id] = {
+			untilTime = os.clock() + duration,
+			damage = def.DamageBonus or 0,
+			crit = def.CritBonus or 0,
+		}
 		addResource(player, def.EnergyGain or 0)
+		-- Masacre: las activas no tienen espera mientras dura (el cliente lo lee
+		-- del atributo para dejarlas usar).
+		if def.NoCooldowns then
+			state.noCooldownUntil = os.clock() + duration
+			state.readyAt = {}
+			player:SetAttribute("NoCooldownsUntil", workspace:GetServerTimeNow() + duration)
+		end
 		return true
 	end,
 
@@ -474,8 +591,16 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 		-- El golpe llega cuando termina el recorrido.
 		local travel = math.max(0, dist - Targeting.Radius(enemy) - CHARGE_STOP_DISTANCE)
 		task.delay(travel / (def.Speed :: number), function()
-			if Targeting.IsAlive(enemy) then
-				hit(player, state, enemy, def.Damage :: number, def.Impact)
+			if not Targeting.IsAlive(enemy) then
+				return
+			end
+			-- Salto heroico: al caer golpea a todos alrededor del objetivo.
+			if def.Radius then
+				for _, other in Targeting.InRadius(enemy:GetPivot().Position, def.Radius) do
+					hit(player, state, other, def.Damage :: number, def.Impact, def.Id)
+				end
+			else
+				hit(player, state, enemy, def.Damage :: number, def.Impact, def.Id)
 			end
 		end)
 		return true, enemy
@@ -495,10 +620,21 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 			-- La quemadura va antes del golpe para que un crítico (Ignición) la alargue.
 			applyDot(player, state, primary, def)
 			if (def.Damage or 0) > 0 then
-				local dealt = hit(player, state, primary, def.Damage :: number, def.Impact, def.Id)
+				-- Ejecutar: pega más a enemigos con poca vida.
+				local damage = def.Damage :: number
+				if def.ExecuteBelow and healthFraction(primary) < def.ExecuteBelow then
+					damage *= 1 + (def.ExecuteBonus or 0)
+				end
+				local dealt = hit(player, state, primary, damage, def.Impact, def.Id)
 				local character = player.Character
 				if def.Drain and dealt > 0 and character then
-					DamageService.Heal(character, math.floor(dealt * def.Drain + 0.5), player)
+					-- Sed insaciable: con poca vida, Sed de sangre cura más.
+					local drain = def.Drain
+					local insatiable = PassiveData.Passives.Insatiable
+					if def.Id == "Bloodthirst" and ownHealthFraction(player) < (insatiable.Threshold :: number) then
+						drain *= 1 + passive(player, "Insatiable", "DrainBonus")
+					end
+					DamageService.Heal(character, math.floor(dealt * drain + 0.5), player)
 				end
 			end
 			frost(player, primary, def)
@@ -622,10 +758,69 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 		return true
 	end,
 
-	Transform = function(_player, state, _root, def)
-		state.transformUntil = os.clock() + (def.Duration :: number)
+	Transform = function(_player, state, root, def)
+		local duration = def.Duration :: number
+		state.transformUntil = os.clock() + duration
 		state.transformBonus = def.DamageBonus or 0
 		state.revive = def.Revive
+		-- Avatar de guerra: el personaje crece mientras dura y después vuelve a su tamaño.
+		local character = root.Parent
+		if def.Scale and character and character:IsA("Model") and not character:GetAttribute("Transformed") then
+			local original = character:GetScale()
+			character:SetAttribute("Transformed", true)
+			character:ScaleTo(original * def.Scale)
+			task.delay(duration, function()
+				if character.Parent then
+					character:ScaleTo(original)
+					character:SetAttribute("Transformed", nil)
+				end
+			end)
+		end
+		return true
+	end,
+
+	-- Provocar: el objetivo (y en el rango 5, los enemigos cerca de él) pasa a
+	-- atacar al jugador. No sirve con lo que no es un mob (muñecos de práctica).
+	Taunt = function(player, _state, root, def, target)
+		local enemy = resolveTarget(root, def.Range :: number, def.ArcDot or 0.5, target)
+		if not enemy then
+			return false
+		end
+		local taunted = MobService.Taunt(enemy, player)
+		if def.Radius then
+			for _, other in Targeting.InRadius(enemy:GetPivot().Position, def.Radius) do
+				if other ~= enemy and MobService.Taunt(other, player) then
+					taunted = true
+				end
+			end
+		end
+		return taunted, enemy
+	end,
+
+	-- Muro de escudo y Bastión: menos daño recibido mientras dura; con Radius
+	-- también para los aliados cercanos.
+	Guard = function(player, _state, root, def)
+		local untilTime = os.clock() + (def.Duration :: number)
+		local reduction = math.clamp(def.Reduction :: number, 0, 0.9)
+		for _, other in Players:GetPlayers() do
+			local character = other.Character
+			local otherRoot = character and character:FindFirstChild("HumanoidRootPart")
+			if not character or not otherRoot or not otherRoot:IsA("BasePart") then
+				continue
+			end
+			if other == player or (def.Radius and (otherRoot.Position - root.Position).Magnitude <= def.Radius) then
+				local list = guards[character] or {}
+				list[def.Id] = { untilTime = untilTime, reduction = reduction }
+				guards[character] = list
+			end
+		end
+		-- Muro inquebrantable: el Muro de escudo además cura.
+		local heal = if def.Id == "ShieldWall" then passive(player, "Unbreakable", "Heal") else 0
+		local character = root.Parent
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if heal > 0 and character and humanoid then
+			DamageService.Heal(character :: Model, math.floor(humanoid.MaxHealth * heal + 0.5), player)
+		end
 		return true
 	end,
 
@@ -709,7 +904,8 @@ local function checkReady(player: Player, abilityId: string): (ActiveDef?, Playe
 	if now < state.globalReadyAt - TIMING_TOLERANCE then
 		return nil, nil, nil, false
 	end
-	if now < (state.readyAt[abilityId] or 0) - TIMING_TOLERANCE then
+	-- Masacre: sin esperas propias mientras dura (la global sigue).
+	if now >= state.noCooldownUntil and now < (state.readyAt[abilityId] or 0) - TIMING_TOLERANCE then
 		return nil, nil, nil, false
 	end
 	if isUltimate then
@@ -807,15 +1003,27 @@ local function useActive(player: Player, abilityId: string, target: unknown)
 		end
 	end
 	local now = os.clock()
-	state.readyAt[abilityId] = now + def.Cooldown
+	state.readyAt[abilityId] = if now < state.noCooldownUntil then now else now + def.Cooldown
 	state.globalReadyAt = now + AbilityData.GlobalCooldown
 	CueService.Broadcast(player, def.Cue, cueTarget)
 end
 
--- El Maná se recupera solo; la Energía no.
+-- El Maná se recupera solo; la Energía no. De paso se olvidan las reducciones
+-- de daño vencidas o de personajes que ya no están.
 local function regenLoop()
 	while true do
 		task.wait(REGEN_INTERVAL)
+		local now = os.clock()
+		for character, list in guards do
+			for id, guard in list do
+				if now >= guard.untilTime then
+					list[id] = nil
+				end
+			end
+			if not character.Parent or next(list) == nil then
+				guards[character] = nil
+			end
+		end
 		for _, player in Players:GetPlayers() do
 			local class = getClass(player)
 			if class and class.ResourceRegen > 0 then
@@ -859,6 +1067,30 @@ function CombatService:Start()
 		if slow > 0 then
 			Status.Slow(attacker, slow, PassiveData.Passives.FrostArmor.Duration :: number)
 		end
+	end)
+
+	-- Daño recibido: Muro de escudo y Bastión, Piel de hierro y Bloqueo (con
+	-- Revancha, que da Energía al bloquear).
+	DamageService.AddIncomingModifier(function(character, amount)
+		local now = os.clock()
+		for _, guard in guards[character] or {} do
+			if now < guard.untilTime then
+				amount *= 1 - guard.reduction
+			end
+		end
+		local player = Players:GetPlayerFromCharacter(character)
+		if not player then
+			return amount
+		end
+		amount *= 1 - passive(player, "IronSkin", "Reduction")
+		if math.random() < passive(player, "Block", "Chance") then
+			amount *= 1 - PassiveData.BlockReduction
+			local energy = passive(player, "Revenge", "Energy")
+			if energy > 0 then
+				addResource(player, energy)
+			end
+		end
+		return amount
 	end)
 
 	-- Fénix: un golpe mortal durante la transformación lo revive, una vez por combate.

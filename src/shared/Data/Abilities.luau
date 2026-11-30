@@ -30,8 +30,10 @@ export type BasicAttack = {
 -- Activas: gastan recurso y tienen tiempo de espera propio, más la espera global.
 -- Kind decide qué hace; cada tipo usa solo algunos de los campos opcionales.
 --   Cleave: daña a todos en el cono frontal.
---   SelfBuff: más daño por un tiempo y recurso al instante.
---   Charge: corre hasta un enemigo y lo golpea.
+--   SelfBuff: más daño o crítico por un tiempo, recurso al instante y, con
+--     NoCooldowns, activas sin tiempo de espera mientras dura.
+--   Charge: corre (o salta, con Jump) hasta un enemigo y lo golpea; con Radius
+--     golpea también a los que están alrededor al llegar.
 --   Strike: daña a un objetivo (cuerpo a cuerpo o con proyectil); puede
 --     salpicar alrededor, dejar daño en el tiempo y curar al que lo lanza.
 --   Line: proyectil que avanza recto y atraviesa a todos los que toca.
@@ -42,8 +44,11 @@ export type BasicAttack = {
 --   Leap: salto hacia atrás.
 --   Shield: escudo que absorbe daño (fracción de la vida máxima) por un tiempo.
 --   Wall: muro delante del personaje que daña y quema a quien esté en él, en pulsos.
---   Transform: definitiva que da más daño por un tiempo y puede revivir una vez.
+--   Transform: definitiva que da más daño por un tiempo, puede revivir una vez
+--     y puede agrandar al personaje (Scale).
 --   Barrage: canalizado que dispara un proyectil al objetivo en cada pulso.
+--   Taunt: el enemigo pasa a atacar al que la usa (amenaza más alta que nadie).
+--   Guard: el que la usa (y con Radius, sus aliados cercanos) recibe menos daño.
 export type ActiveKind =
 	"Cleave"
 	| "SelfBuff"
@@ -58,6 +63,8 @@ export type ActiveKind =
 	| "Wall"
 	| "Transform"
 	| "Barrage"
+	| "Taunt"
+	| "Guard"
 
 -- Daño en el tiempo: `Damage` en cada pulso, `Ticks` pulsos cada `Interval` s.
 -- Burn: es una quemadura (el enemigo queda "ardiendo" para las pasivas de Fuego).
@@ -84,6 +91,9 @@ export type Rank5Def = {
 	Radius: number?, -- Area: más grande · Strike: salpica alrededor
 	SplashDamage: number?, -- Strike: daño de la salpicadura
 	Freeze: number?, -- Area: congela más tiempo
+	Dot: DotDef?, -- Strike: deja daño en el tiempo (Golpe mortal: sangrado)
+	Drain: number?, -- Strike: cura más
+	ExecuteBelow: number?, -- Strike: umbral de vida más alto para el daño extra
 }
 
 export type ActiveDef = {
@@ -134,6 +144,15 @@ export type ActiveDef = {
 	ChargeGain: number?,
 	ChargeConsume: boolean?,
 	Pull: number?, -- Area: studs que acerca al centro a cada enemigo por pulso (no a jefes)
+	-- Warrior (PLAN.md, "Warrior: sus 3 ramas").
+	Threat: number?, -- multiplica la amenaza de su daño (Golpe de escudo)
+	ExecuteBelow: number?, -- Strike: bajo esta fracción de vida del objetivo pega más
+	ExecuteBonus: number?, -- Strike: daño extra bajo ExecuteBelow (1,5 = +150%)
+	CritBonus: number?, -- SelfBuff: crítico extra mientras dura (0,25 = +25%)
+	NoCooldowns: boolean?, -- SelfBuff: las activas no tienen espera mientras dura
+	Jump: boolean?, -- Charge: salta en vez de correr
+	Scale: number?, -- Transform: tamaño del personaje mientras dura
+	Reduction: number?, -- Guard: fracción menos de daño recibido (0,4 = 40% menos)
 	Rank5: Rank5Def?, -- efecto extra en el rango 5
 }
 
@@ -144,11 +163,13 @@ local Abilities: { [string]: BasicAttack } = {
 		Range = 7,
 		ArcDot = 0.5,
 		ComboReset = 1.2,
-		ResourcePerHit = 8,
+		ResourcePerHit = 5,
+		-- Antes 12, 12 y 22 con 8 de Energía: medido en el muñeco, solo el kit de
+		-- clase ya mataba casi tan rápido como un Mage completo (Fase 2).
 		Hits = {
-			{ Damage = 12, Recovery = 0.45, Cue = "WarriorCombo1" },
-			{ Damage = 12, Recovery = 0.45, Cue = "WarriorCombo2" },
-			{ Damage = 22, Recovery = 0.75, Cue = "WarriorCombo3" },
+			{ Damage = 6, Recovery = 0.45, Cue = "WarriorCombo1" },
+			{ Damage = 6, Recovery = 0.45, Cue = "WarriorCombo2" },
+			{ Damage = 12, Recovery = 0.75, Cue = "WarriorCombo3" },
 		},
 	},
 	-- Paladín: dos golpes de maza; el segundo, más lento, carga más Energía (Luz).
@@ -219,7 +240,7 @@ local Actives: { [string]: ActiveDef } = {
 		Kind = "Cleave",
 		Cost = 20,
 		Cooldown = 4,
-		Damage = 30,
+		Damage = 20,
 		Range = 8,
 		ArcDot = 0, -- 180°: todo lo que está al frente
 	},
@@ -245,6 +266,146 @@ local Actives: { [string]: ActiveDef } = {
 		Range = 25,
 		ArcDot = 0.5,
 		Speed = 70,
+	},
+
+	-- Warrior de Armas: golpes lentos y muy fuertes.
+	MortalStrike = {
+		Id = "MortalStrike",
+		Cue = "MortalStrike",
+		Kind = "Strike",
+		Impact = "Heavy",
+		Cost = 30,
+		Cooldown = 6,
+		Damage = 38,
+		Range = 8,
+		ArcDot = 0.5,
+		Delay = 0.35,
+		Rank5 = { Dot = { Damage = 6, Ticks = 6, Interval = 1 } },
+	},
+	Execute = {
+		Id = "Execute",
+		Cue = "Execute",
+		Kind = "Strike",
+		Impact = "Heavy",
+		Cost = 20,
+		Cooldown = 4,
+		Damage = 20,
+		Range = 8,
+		ArcDot = 0.5,
+		Delay = 0.3,
+		ExecuteBelow = 0.2,
+		ExecuteBonus = 1.5,
+		Rank5 = { ExecuteBelow = 0.3 },
+	},
+	-- Avatar de guerra (definitiva de Armas): más grande y con más daño.
+	Avatar = {
+		Id = "Avatar",
+		Cue = "Avatar",
+		Kind = "Transform",
+		Cost = 0,
+		Cooldown = 1,
+		Duration = 10,
+		DamageBonus = 0.3,
+		Scale = 1.25,
+	},
+
+	-- Warrior de Furia: velocidad, críticos y frenesí.
+	Bloodthirst = {
+		Id = "Bloodthirst",
+		Cue = "Bloodthirst",
+		Kind = "Strike",
+		Cost = 20,
+		Cooldown = 4,
+		Damage = 38,
+		Range = 8,
+		ArcDot = 0.5,
+		Delay = 0.2,
+		Drain = 0.2,
+		Rank5 = { Drain = 0.3 },
+	},
+	Recklessness = {
+		Id = "Recklessness",
+		Cue = "Recklessness",
+		Kind = "SelfBuff",
+		Cost = 0,
+		Cooldown = 45,
+		Duration = 10,
+		CritBonus = 0.25,
+		Rank5 = { Duration = 14 },
+	},
+	HeroicLeap = {
+		Id = "HeroicLeap",
+		Cue = "HeroicLeap",
+		Kind = "Charge",
+		Impact = "Heavy",
+		Cost = 15,
+		Cooldown = 18,
+		Damage = 40,
+		Range = 30,
+		ArcDot = 0.5,
+		Speed = 40,
+		Radius = 8,
+		Jump = true,
+		Rank5 = { Radius = 11 },
+	},
+	-- Masacre (definitiva de Furia): sin esperas y con la Energía llena.
+	Massacre = {
+		Id = "Massacre",
+		Cue = "Massacre",
+		Kind = "SelfBuff",
+		Cost = 0,
+		Cooldown = 1,
+		Duration = 6,
+		DamageBonus = 0.1,
+		EnergyGain = 100,
+		NoCooldowns = true,
+	},
+
+	-- Warrior Guardián (tank): escudo, amenaza y bloqueo.
+	ShieldSlam = {
+		Id = "ShieldSlam",
+		Cue = "ShieldSlam",
+		Kind = "Strike",
+		Impact = "Heavy",
+		Cost = 15,
+		Cooldown = 5,
+		Damage = 40,
+		Range = 8,
+		ArcDot = 0.5,
+		Delay = 0.25,
+		Threat = 3,
+		Rank5 = { Radius = 6, SplashDamage = 20 },
+	},
+	Taunt = {
+		Id = "Taunt",
+		Cue = "Taunt",
+		Kind = "Taunt",
+		Cost = 0,
+		Cooldown = 8,
+		Range = 30,
+		ArcDot = 0.5,
+		Rank5 = { Radius = 10 },
+	},
+	ShieldWall = {
+		Id = "ShieldWall",
+		Cue = "ShieldWall",
+		Kind = "Guard",
+		Cost = 0,
+		Cooldown = 40,
+		Duration = 8,
+		Reduction = 0.4,
+		Rank5 = { Duration = 12 },
+	},
+	-- Bastión (definitiva de Guardián): el grupo cercano recibe menos daño.
+	Bastion = {
+		Id = "Bastion",
+		Cue = "Bastion",
+		Kind = "Guard",
+		Cost = 0,
+		Cooldown = 1,
+		Duration = 8,
+		Reduction = 0.3,
+		Radius = 25,
 	},
 
 	-- Paladín
@@ -639,19 +800,22 @@ local Actives: { [string]: ActiveDef } = {
 	-- Definitivas provisorias (Fase 0), una por clase, con la tecla R. Se usan
 	-- con la barra de definitiva llena en vez de recurso (Cost 0). Las finales
 	-- son una por especialización, en el nivel 50 (Fase 2).
+	-- Activa de Armas (nivel 30) y definitiva provisoria de las otras ramas del
+	-- Warrior: como definitiva no gasta Energía.
 	Whirlwind = {
 		Id = "Whirlwind",
 		Cue = "Whirlwind",
 		Icon = "rbxassetid://70485699850451",
 		Kind = "Area",
-		Cost = 0,
-		Cooldown = 1,
+		Cost = 30,
+		Cooldown = 25,
 		Damage = 35,
 		Radius = 11,
 		AtSelf = true,
 		Delay = 0.1,
 		Ticks = 4,
 		Interval = 0.35,
+		Rank5 = { Ticks = 5 },
 	},
 	DawnHammer = {
 		Id = "DawnHammer",
@@ -743,6 +907,7 @@ local NEEDS_TARGET: { [ActiveKind]: boolean } = {
 	Charge = true,
 	Strike = true,
 	Barrage = true,
+	Taunt = true,
 }
 
 -- Cargas arcanas (Mage Arcano): como mucho `Max`; cada una suma `Damage` al
@@ -804,6 +969,9 @@ for _, def in Actives do
 	if def.Rank5 then
 		if def.Rank5.Ground then
 			table.freeze(def.Rank5.Ground)
+		end
+		if def.Rank5.Dot then
+			table.freeze(def.Rank5.Dot)
 		end
 		table.freeze(def.Rank5)
 	end

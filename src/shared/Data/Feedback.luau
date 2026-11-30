@@ -179,6 +179,17 @@ local PENDING_UPLOAD: { [string]: { Use: string, Pitch: number } } = {
 	ArcaneMissile = { Use = "MagicBolt", Pitch = 0.85 },
 	ArcanePower = { Use = "Blink", Pitch = 0.6 },
 	Singularity = { Use = "ArcaneOrb", Pitch = 0.5 },
+	MortalStrike = { Use = "WarriorCombo3", Pitch = 0.8 },
+	Execute = { Use = "WarriorCombo3", Pitch = 0.7 },
+	Avatar = { Use = "BattleShout", Pitch = 0.75 },
+	Bloodthirst = { Use = "WarriorCombo1", Pitch = 0.85 },
+	Recklessness = { Use = "BattleShout", Pitch = 1.15 },
+	HeroicLeap = { Use = "OgreStomp", Pitch = 1.2 },
+	Massacre = { Use = "WhirlwindSpin", Pitch = 0.8 },
+	ShieldSlam = { Use = "PaladinSmash", Pitch = 1.1 },
+	Taunt = { Use = "BattleShout", Pitch = 0.9 },
+	ShieldWall = { Use = "PaladinSmash", Pitch = 0.75 },
+	Bastion = { Use = "Consecration", Pitch = 0.8 },
 }
 
 local function sound(
@@ -282,6 +293,138 @@ local Cues: { [string]: Cue } = {
 			{ Kind = "Trail", Color = CRIMSON, Duration = 0.4 },
 		},
 		Sound = sound("Charge", 0.6),
+	},
+
+	-- Warrior de Armas: golpes pesados de arriba hacia abajo.
+	MortalStrike = {
+		Pose = "WarriorOverhead",
+		Speed = 0.85,
+		Effects = {
+			{
+				Kind = "Slash",
+				Color = CRIMSON,
+				Delay = 0.3,
+				Size = 6.5,
+				Span = 120,
+				Roll = 90,
+				Sweep = 1,
+				Height = 1.2,
+			},
+			{ Kind = "Ring", Color = STEEL, Delay = 0.35, Duration = 0.4, Size = 11, Height = -2.8 },
+		},
+		Sound = sound("MortalStrike", 0.75, 0.04, { Delay = 0.3 }),
+	},
+	Execute = {
+		Pose = "WarriorOverhead",
+		Effects = {
+			{
+				Kind = "Slash",
+				Color = CRIMSON,
+				Delay = 0.25,
+				Size = 7,
+				Span = 140,
+				Roll = 75,
+				Sweep = -1,
+				Height = 1.2,
+			},
+			{ Kind = "Spark", Color = CRIMSON, Delay = 0.3, Size = 1.6, AtTarget = true },
+		},
+		Sound = sound("Execute", 0.75, 0.04, { Delay = 0.25 }),
+	},
+	Avatar = {
+		Pose = "WarriorShout",
+		Effects = {
+			{ Kind = "Column", Color = CRIMSON, Duration = 0.5, Size = 22 },
+			{ Kind = "Ring", Color = STEEL, Delay = 0.15, Duration = 0.6, Size = 26, Height = -2.8 },
+			{ Kind = "Aura", Color = CRIMSON, Delay = 0.15, Duration = Actives.Avatar.Duration },
+		},
+		Sound = sound("Avatar", 0.85),
+	},
+
+	-- Warrior de Furia: tajos rápidos y salto.
+	Bloodthirst = {
+		Pose = "WarriorSlashLeft",
+		Speed = 1.2,
+		Effects = {
+			{ Kind = "Slash", Color = CRIMSON, Delay = 0.1, Size = 6, Span = 150, Roll = 20, Sweep = -1 },
+			{ Kind = "Spark", Color = HEAL, Delay = 0.25, Size = 0.8 },
+		},
+		Sound = sound("Bloodthirst", 0.65, 0.05),
+	},
+	Recklessness = {
+		Pose = "WarriorShout",
+		Effects = {
+			{ Kind = "Burst", Color = CRIMSON, Duration = 0.35, Size = 9 },
+			{ Kind = "Aura", Color = EMBER, Delay = 0.1, Duration = Actives.Recklessness.Duration },
+		},
+		Sound = sound("Recklessness", 0.7),
+	},
+	HeroicLeap = {
+		Pose = "WarriorOverhead",
+		Effects = {
+			{ Kind = "Trail", Color = CRIMSON, Duration = 0.6 },
+			{
+				Kind = "Ring",
+				Color = STEEL,
+				Delay = 0.45,
+				Duration = 0.45,
+				Size = (Actives.HeroicLeap.Radius :: number) * 2,
+				Height = -2.8,
+				AtTarget = true,
+			},
+		},
+		Sound = sound("HeroicLeap", 0.75, 0, { Delay = 0.4, AtTarget = true }),
+	},
+	Massacre = {
+		Pose = "WarriorShout",
+		Effects = {
+			{ Kind = "Burst", Color = CRIMSON, Duration = 0.45, Size = 14 },
+			{ Kind = "Ring", Color = STEEL, Delay = 0.1, Duration = 0.5, Size = 20, Height = -2.8 },
+			{ Kind = "Aura", Color = CRIMSON, Delay = 0.1, Duration = Actives.Massacre.Duration },
+		},
+		Sound = sound("Massacre", 0.85),
+	},
+
+	-- Warrior Guardián: golpe de escudo, grito que provoca y defensa.
+	ShieldSlam = {
+		Pose = "PaladinSlam",
+		Effects = {
+			{ Kind = "Burst", Color = STEEL, Delay = 0.22, Duration = 0.25, Size = 4, AtTarget = true },
+			{ Kind = "Spark", Color = CRIMSON, Delay = 0.25, Size = 1.2, AtTarget = true },
+		},
+		Sound = sound("ShieldSlam", 0.7, 0.05, { Delay = 0.2 }),
+	},
+	Taunt = {
+		Pose = "WarriorShout",
+		Effects = {
+			{ Kind = "Ring", Color = CRIMSON, Delay = 0.1, Duration = 0.45, Size = 10, Height = -2.8 },
+			{ Kind = "Spark", Color = CRIMSON, Delay = 0.2, Size = 1.4, AtTarget = true },
+		},
+		Sound = sound("Taunt", 0.7, 0.04),
+	},
+	ShieldWall = {
+		Pose = "WarriorShout",
+		Effects = {
+			{ Kind = "Burst", Color = STEEL, Duration = 0.35, Size = 8 },
+			{ Kind = "Aura", Color = STEEL, Delay = 0.1, Duration = Actives.ShieldWall.Duration },
+		},
+		Sound = sound("ShieldWall", 0.7),
+	},
+	Bastion = {
+		Pose = "WarriorShout",
+		Effects = {
+			{ Kind = "Column", Color = STEEL, Duration = 0.5, Size = 20 },
+			{
+				Kind = "Ring",
+				Color = STEEL,
+				Delay = 0.2,
+				Duration = 0.7,
+				Size = (Actives.Bastion.Radius :: number) * 2,
+				Height = -2.8,
+			},
+			{ Kind = "Aura", Color = STEEL, Delay = 0.2, Duration = Actives.Bastion.Duration },
+		},
+		Sound = sound("Bastion", 0.8),
 	},
 
 	-- Paladín: maza pesada y luz bronce.

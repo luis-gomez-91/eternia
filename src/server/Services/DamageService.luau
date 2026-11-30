@@ -25,13 +25,15 @@ export type Feedback = {
 export type HitOptions = {
 	Impact: string?,
 	Tick: boolean?,
+	Threat: number?, -- multiplica la amenaza de este golpe (Golpe de escudo)
 }
 
 local DamageService = {}
 
 local pending: { Feedback } = {}
 
-type DamagedListener = (target: Model, dealt: number, source: Player?) -> ()
+-- `threat`: multiplicador de amenaza del golpe (1 si no dice otro).
+type DamagedListener = (target: Model, dealt: number, source: Player?, threat: number) -> ()
 local damagedListeners: { DamagedListener } = {}
 
 -- Avisa cada vez que un enemigo recibe daño (para que los mobs reaccionen).
@@ -70,6 +72,15 @@ function DamageService.AddLethalGuard(guard: LethalGuard)
 	table.insert(lethalGuards, guard)
 end
 
+-- Cambian el daño que recibe un jugador antes del escudo (Muro de escudo,
+-- Bloqueo): devuelven el daño que queda. `attacker`: el mob, si fue cuerpo a cuerpo.
+type IncomingModifier = (character: Model, amount: number, attacker: Model?) -> number
+local incomingModifiers: { IncomingModifier } = {}
+
+function DamageService.AddIncomingModifier(modifier: IncomingModifier)
+	table.insert(incomingModifiers, modifier)
+end
+
 local function notify(listeners: { PlayerListener }, character: Model, amount: number, source: Player?)
 	if amount > 0 then
 		for _, listener in listeners do
@@ -92,8 +103,9 @@ function DamageService.Apply(
 	end
 	local dealt = math.min(health, amount)
 	target:SetAttribute("Health", health - dealt)
+	local threat = options and options.Threat or 1
 	for _, listener in damagedListeners do
-		task.spawn(listener, target, dealt, source)
+		task.spawn(listener, target, dealt, source, threat)
 	end
 	table.insert(pending, {
 		Target = target,
@@ -111,6 +123,8 @@ end
 -- Devuelve el daño que realmente se aplicó.
 -- `attacker`: el mob que pega cuerpo a cuerpo (sin valor en ataques a distancia).
 --
+-- Reducciones (Muro de escudo, Bastión, Bloqueo): las aplican los modificadores
+-- de AddIncomingModifier antes del escudo.
 -- Escudo (Barrera de maná): los atributos Shield (lo que queda por absorber) y
 -- ShieldUntil (hora del servidor en que se acaba) del personaje se gastan antes
 -- que la vida. Si el golpe lo mataría, los guardianes de muerte (Fénix) pueden
@@ -128,6 +142,13 @@ function DamageService.DamagePlayer(character: Model, amount: number, impact: st
 		for _, listener in meleeListeners do
 			task.spawn(listener, character, attacker)
 		end
+	end
+	for _, modifier in incomingModifiers do
+		amount = modifier(character, amount, attacker)
+	end
+	amount = math.floor(amount + 0.5)
+	if amount <= 0 then
+		return 0
 	end
 	local shield = character:GetAttribute("Shield")
 	local shieldUntil = character:GetAttribute("ShieldUntil")

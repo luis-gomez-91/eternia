@@ -13,12 +13,95 @@ export type PassiveDef = {
 	-- el valor de `Key` en el rango actual por `Scale`, en el argumento `Arg`.
 	Shows: { Arg: string, Key: string, Scale: number },
 	MaxStacks: number?, -- acumulaciones como máximo (Calor creciente)
+	Threshold: number?, -- fracción de vida bajo la que se activa (Sed insaciable)
 	Duration: number?, -- segundos del efecto que deja (Armadura de escarcha, Congelación)
 	Ticks: number?, -- pulsos de la quemadura que deja (Piel de brasas)
 	Interval: number?,
 }
 
 local Passives: { [string]: PassiveDef } = {
+	-- Warrior de Armas
+	-- Tus críticos dejan al enemigo sangrando: 3 pulsos de 8 de daño (en rango 5).
+	DeepWounds = {
+		Id = "DeepWounds",
+		Shows = { Arg = "damage", Key = "BleedDamage", Scale = 1 },
+		PerRank = { BleedDamage = 1.6 },
+		Ticks = 3,
+		Interval = 1,
+	},
+	-- El tercer golpe del combo hace 30% más daño (en rango 5).
+	CrushingBlow = {
+		Id = "CrushingBlow",
+		Shows = { Arg = "percent", Key = "Bonus", Scale = 100 },
+		PerRank = { Bonus = 0.06 },
+	},
+	-- Golpe mortal y Ejecutar tienen +20% de crítico (en rango 5).
+	Precision = {
+		Id = "Precision",
+		Shows = { Arg = "percent", Key = "Crit", Scale = 100 },
+		PerRank = { Crit = 0.04 },
+	},
+	-- Cada crítico te da 5 de Energía (en rango 5).
+	Tactician = {
+		Id = "Tactician",
+		Shows = { Arg = "energy", Key = "Energy", Scale = 1 },
+		PerRank = { Energy = 1 },
+	},
+
+	-- Warrior de Furia
+	-- Tus críticos te enfurecen: +10% de daño durante 4 s (en rango 5).
+	Enrage = {
+		Id = "Enrage",
+		Shows = { Arg = "percent", Key = "DamageBonus", Scale = 100 },
+		PerRank = { DamageBonus = 0.02 },
+		Duration = 4,
+	},
+	-- El ataque básico es 20% más rápido (en rango 5).
+	Frenzy = {
+		Id = "Frenzy",
+		Shows = { Arg = "percent", Key = "Speed", Scale = 100 },
+		PerRank = { Speed = 0.04 },
+	},
+	-- Con menos de la mitad de la vida, Sed de sangre te cura el doble (en rango 5).
+	Insatiable = {
+		Id = "Insatiable",
+		Shows = { Arg = "percent", Key = "DrainBonus", Scale = 100 },
+		PerRank = { DrainBonus = 0.2 },
+		Threshold = 0.5,
+	},
+	-- Enfurecido, el ataque básico genera 50% más Energía (en rango 5).
+	Relentless = {
+		Id = "Relentless",
+		Shows = { Arg = "percent", Key = "EnergyBonus", Scale = 100 },
+		PerRank = { EnergyBonus = 0.1 },
+	},
+
+	-- Warrior Guardián
+	-- 20% de bloquear un golpe (en rango 5): ese golpe hace la mitad de daño.
+	Block = {
+		Id = "Block",
+		Shows = { Arg = "percent", Key = "Chance", Scale = 100 },
+		PerRank = { Chance = 0.04 },
+	},
+	-- Recibes 10% menos daño (en rango 5).
+	IronSkin = {
+		Id = "IronSkin",
+		Shows = { Arg = "percent", Key = "Reduction", Scale = 100 },
+		PerRank = { Reduction = 0.02 },
+	},
+	-- Cada golpe bloqueado te da 10 de Energía (en rango 5).
+	Revenge = {
+		Id = "Revenge",
+		Shows = { Arg = "energy", Key = "Energy", Scale = 1 },
+		PerRank = { Energy = 2 },
+	},
+	-- Muro de escudo te cura el 20% de la vida al usarlo (en rango 5).
+	Unbreakable = {
+		Id = "Unbreakable",
+		Shows = { Arg = "percent", Key = "Heal", Scale = 100 },
+		PerRank = { Heal = 0.04 },
+	},
+
 	-- Mage de Fuego
 	-- Los críticos dejan al enemigo ardiendo 4 s más (en rango 5).
 	Ignition = {
@@ -124,6 +207,9 @@ for _, def in Passives do
 end
 
 -- Valor de un efecto de la pasiva en `rank` (0 si está apagada).
+-- Golpe bloqueado (Bloqueo): fracción del daño que se evita.
+local BLOCK_REDUCTION = 0.5
+
 local function value(passiveId: string, key: string, rank: number): number
 	local def = Passives[passiveId]
 	return if def and rank > 0 then (def.PerRank[key] or 0) * rank else 0
@@ -132,4 +218,5 @@ end
 return table.freeze({
 	Passives = table.freeze(Passives),
 	Value = value,
+	BlockReduction = BLOCK_REDUCTION,
 })

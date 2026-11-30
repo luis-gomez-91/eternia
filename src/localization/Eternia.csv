@@ -235,6 +235,65 @@ Ability.ArcanePower.Desc,30% more damage for 10 seconds.,Descripción de habilid
 Ability.ArcanePower.Rank5,Rank 5: lasts 14 seconds.,Efecto extra en el rango 5,,Rango 5: dura 14 segundos.
 Ability.Singularity,Singularity,Definitiva del Mage Arcano,,Singularidad
 Ability.Singularity.Desc,"Opens a rift that pulls enemies to its center and damages them for 2 seconds (bosses are not pulled).",Descripción de habilidad,,"Abre una grieta que atrae a los enemigos a su centro y los daña durante 2 segundos (a los jefes no los mueve)."
+Ability.Cleave.Desc,A wide swing that hits every enemy in front of you.,Descripción de habilidad,,Un golpe amplio que daña a todos los enemigos que tienes al frente.
+Ability.BattleShout.Desc,20% more damage for 8 seconds and 30 Energy at once.,Descripción de habilidad,,Un 20% más de daño durante 8 segundos y 30 de Energía al instante.
+Ability.Charge.Desc,Rush to the enemy and hit it.,Descripción de habilidad,,Corres hasta el enemigo y lo golpeas.
+Ability.Whirlwind.Desc,You spin 4 times and hit every enemy around you.,Descripción de habilidad,,Giras 4 veces y golpeas a todos los enemigos a tu alrededor.
+Ability.Whirlwind.Rank5,Rank 5: 5 spins instead of 4.,Efecto extra en el rango 5,,Rango 5: 5 giros en vez de 4.
+Ability.MortalStrike,Mortal strike,Habilidad del Warrior de Armas,,Golpe mortal
+Ability.MortalStrike.Desc,A very heavy blow to your target.,Descripción de habilidad,,Un golpe muy fuerte a tu objetivo.
+Ability.MortalStrike.Rank5,Rank 5: the enemy bleeds for 6 seconds.,Efecto extra en el rango 5,,Rango 5: el enemigo queda sangrando 6 segundos.
+Ability.Execute,Execute,Habilidad del Warrior de Armas,,Ejecutar
+Ability.Execute.Desc,A blow that deals 2.5 times the damage to enemies below 20% health.,Descripción de habilidad,,"Un golpe que hace 2,5 veces el daño a los enemigos con menos del 20% de vida."
+Ability.Execute.Rank5,Rank 5: below 30% health instead of 20%.,Efecto extra en el rango 5,,Rango 5: con menos del 30% de vida en vez del 20%.
+Ability.Avatar,Avatar,Definitiva del Warrior de Armas,,Avatar de guerra
+Ability.Avatar.Desc,"For 10 seconds you grow bigger and deal 30% more damage.",Descripción de habilidad,,"Durante 10 segundos te haces más grande y haces un 30% más de daño."
+Ability.DeepWounds,Deep wounds,Pasiva del Warrior de Armas,,Heridas profundas
+Ability.DeepWounds.Desc,Your critical hits make the enemy bleed: 3 pulses of {damage} damage.,Descripción de pasiva (valor del rango actual),,Tus críticos dejan al enemigo sangrando: 3 pulsos de {damage} de daño.
+Ability.CrushingBlow,Crushing blow,Pasiva del Warrior de Armas,,Golpe aplastante
+Ability.CrushingBlow.Desc,The third hit of your combo deals {percent}% more damage.,Descripción de pasiva (valor del rango actual),,El tercer golpe de tu combo hace un {percent}% más de daño.
+Ability.Precision,Precision,Pasiva del Warrior de Armas,,Precisión
+Ability.Precision.Desc,Mortal strike and Execute have +{percent}% critical chance.,Descripción de pasiva (valor del rango actual),,Golpe mortal y Ejecutar tienen +{percent}% de crítico.
+Ability.Tactician,Tactician,Pasiva del Warrior de Armas,,Táctico
+Ability.Tactician.Desc,Each critical hit gives you {energy} Energy.,Descripción de pasiva (valor del rango actual),,Cada crítico te da {energy} de Energía.
+Ability.Bloodthirst,Bloodthirst,Habilidad del Warrior de Furia,,Sed de sangre
+Ability.Bloodthirst.Desc,A fast blow that heals you for 20% of the damage it deals.,Descripción de habilidad,,Un golpe rápido que te cura el 20% del daño que hace.
+Ability.Bloodthirst.Rank5,Rank 5: heals 30% of the damage.,Efecto extra en el rango 5,,Rango 5: cura el 30% del daño.
+Ability.Recklessness,Recklessness,Habilidad del Warrior de Furia,,Furia ciega
+Ability.Recklessness.Desc,+25% critical chance for 10 seconds.,Descripción de habilidad,,+25% de crítico durante 10 segundos.
+Ability.Recklessness.Rank5,Rank 5: lasts 14 seconds.,Efecto extra en el rango 5,,Rango 5: dura 14 segundos.
+Ability.HeroicLeap,Heroic leap,Habilidad del Warrior de Furia,,Salto heroico
+Ability.HeroicLeap.Desc,Leap to the enemy and hit everything around it when you land.,Descripción de habilidad,,Saltas hasta el enemigo y golpeas a todo lo que hay a su alrededor al caer.
+Ability.HeroicLeap.Rank5,Rank 5: a bigger area.,Efecto extra en el rango 5,,Rango 5: un área más grande.
+Ability.Massacre,Massacre,Definitiva del Warrior de Furia,,Masacre
+Ability.Massacre.Desc,"For 6 seconds your abilities have no cooldown, and your Energy fills up.",Descripción de habilidad,,"Durante 6 segundos tus habilidades no tienen tiempo de espera, y tu Energía se llena."
+Ability.Enrage,Enrage,Pasiva del Warrior de Furia,,Enfurecer
+Ability.Enrage.Desc,Your critical hits enrage you: {percent}% more damage for 4 seconds.,Descripción de pasiva (valor del rango actual),,Tus críticos te enfurecen: un {percent}% más de daño durante 4 segundos.
+Ability.Frenzy,Frenzy,Pasiva del Warrior de Furia,,Frenesí
+Ability.Frenzy.Desc,Your basic attack is {percent}% faster.,Descripción de pasiva (valor del rango actual),,Tu ataque básico es un {percent}% más rápido.
+Ability.Insatiable,Insatiable,Pasiva del Warrior de Furia,,Sed insaciable
+Ability.Insatiable.Desc,"Below half health, Bloodthirst heals you {percent}% more.",Descripción de pasiva (valor del rango actual),,"Con menos de la mitad de la vida, Sed de sangre te cura un {percent}% más."
+Ability.Relentless,Relentless,Pasiva del Warrior de Furia,,Implacable
+Ability.Relentless.Desc,"While enraged, your basic attack generates {percent}% more Energy.",Descripción de pasiva (valor del rango actual),,"Enfurecido, tu ataque básico genera un {percent}% más de Energía."
+Ability.ShieldSlam,Shield slam,Habilidad del Warrior Guardián,,Golpe de escudo
+Ability.ShieldSlam.Desc,A shield blow that generates a lot of threat.,Descripción de habilidad,,Un golpe con el escudo que genera mucha amenaza.
+Ability.ShieldSlam.Rank5,Rank 5: also hits nearby enemies.,Efecto extra en el rango 5,,Rango 5: golpea también a los enemigos cercanos.
+Ability.Taunt,Taunt,Habilidad del Warrior Guardián,,Provocar
+Ability.Taunt.Desc,The enemy attacks you and you get more threat than anyone else.,Descripción de habilidad,,El enemigo pasa a atacarte y tienes más amenaza que nadie.
+Ability.Taunt.Rank5,Rank 5: also taunts the enemies near it.,Efecto extra en el rango 5,,Rango 5: provoca también a los enemigos cercanos a él.
+Ability.ShieldWall,Shield wall,Habilidad del Warrior Guardián,,Muro de escudo
+Ability.ShieldWall.Desc,You take 40% less damage for 8 seconds.,Descripción de habilidad,,Recibes un 40% menos de daño durante 8 segundos.
+Ability.ShieldWall.Rank5,Rank 5: lasts 12 seconds.,Efecto extra en el rango 5,,Rango 5: dura 12 segundos.
+Ability.Bastion,Bastion,Definitiva del Warrior Guardián,,Bastión
+Ability.Bastion.Desc,"For 8 seconds you and nearby allies take 30% less damage.",Descripción de habilidad,,"Durante 8 segundos tú y tus aliados cercanos reciben un 30% menos de daño."
+Ability.Block,Block,Pasiva del Warrior Guardián,,Bloqueo
+Ability.Block.Desc,{percent}% chance to block a hit: it deals half damage.,Descripción de pasiva (valor del rango actual),,Un {percent}% de probabilidad de bloquear un golpe: hace la mitad de daño.
+Ability.IronSkin,Iron skin,Pasiva del Warrior Guardián,,Piel de hierro
+Ability.IronSkin.Desc,You take {percent}% less damage.,Descripción de pasiva (valor del rango actual),,Recibes un {percent}% menos de daño.
+Ability.Revenge,Revenge,Pasiva del Warrior Guardián,,Revancha
+Ability.Revenge.Desc,Each blocked hit gives you {energy} Energy.,Descripción de pasiva (valor del rango actual),,Cada golpe bloqueado te da {energy} de Energía.
+Ability.Unbreakable,Unbreakable,Pasiva del Warrior Guardián,,Muro inquebrantable
+Ability.Unbreakable.Desc,Shield wall heals you for {percent}% of your health.,Descripción de pasiva (valor del rango actual),,El Muro de escudo te cura el {percent}% de la vida.
 Ability.Clearcasting,Clearcasting,Pasiva del Mage Arcano,,Claridad
 Ability.Clearcasting.Desc,Each Arcane blast has a {percent}% chance to make your next Arcane missiles free.,Descripción de pasiva (valor del rango actual),,Cada Explosión arcana tiene un {percent}% de probabilidad de dejar gratis tus próximos Misiles arcanos.
 Ability.ArcaneSurge,Arcane surge,Pasiva del Mage Arcano,,Oleada arcana

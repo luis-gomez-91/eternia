@@ -262,6 +262,25 @@ local function aggro(mob: Mob, player: Player)
 	end
 end
 
+-- Provocar (Warrior Guardián): el mob pasa a perseguir a `player` con más
+-- amenaza que nadie (lo justo para que otro tenga que superarlo por el margen
+-- de cambio). Devuelve true si es un mob que se puede provocar.
+function MobService.Taunt(model: Model, player: Player): boolean
+	local mob = mobs[model]
+	if not mob or mob.state == "Dead" or mob.state == "Return" then
+		return false
+	end
+	local top = 0
+	for _, value in mob.threat.values do
+		top = math.max(top, value)
+	end
+	local current = Threat.Get(mob.threat, player)
+	Threat.Add(mob.threat, player, math.max(0, top * ThreatData.SwitchMargin - current) + ThreatData.OnDetect)
+	aggro(mob, player)
+	mob.target = player
+	return true
+end
+
 local function despawn(mob: Mob)
 	mob.state = "Dead"
 	mob.token += 1
@@ -763,11 +782,11 @@ function MobService:Start()
 	folder.Name = "Enemies"
 	folder.Parent = workspace
 
-	DamageService.OnDamaged(function(target, dealt, source)
+	DamageService.OnDamaged(function(target, dealt, source, threat)
 		local mob = mobs[target]
 		if mob and source then
 			mob.attackers[source] = true
-			Threat.Add(mob.threat, source, dealt * ThreatData.PerDamage * threatMultiplier(source))
+			Threat.Add(mob.threat, source, dealt * ThreatData.PerDamage * threatMultiplier(source) * threat)
 			if mob.state == "Idle" then
 				aggro(mob, source)
 			end

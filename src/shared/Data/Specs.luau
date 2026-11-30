@@ -38,9 +38,21 @@ local function spec(class: string, branch: string, order: number, role: Classes.
 end
 
 local LIST: { SpecDef } = {
-	spec("Warrior", "Arms", 1, "Damage"),
-	spec("Warrior", "Fury", 2, "Damage"),
-	spec("Warrior", "Guardian", 3, "Tank"),
+	spec("Warrior", "Arms", 1, "Damage", {
+		Actives = { "MortalStrike", "Execute", "Whirlwind" },
+		Passives = { "DeepWounds", "CrushingBlow", "Precision", "Tactician" },
+		Ultimate = "Avatar",
+	}),
+	spec("Warrior", "Fury", 2, "Damage", {
+		Actives = { "Bloodthirst", "Recklessness", "HeroicLeap" },
+		Passives = { "Enrage", "Frenzy", "Insatiable", "Relentless" },
+		Ultimate = "Massacre",
+	}),
+	spec("Warrior", "Guardian", 3, "Tank", {
+		Actives = { "ShieldSlam", "Taunt", "ShieldWall" },
+		Passives = { "Block", "IronSkin", "Revenge", "Unbreakable" },
+		Ultimate = "Bastion",
+	}),
 	spec("Paladin", "Protection", 1, "Tank"),
 	spec("Paladin", "Holy", 2, "Healer"),
 	spec("Paladin", "Retribution", 3, "Damage"),

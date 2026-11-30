@@ -10,6 +10,8 @@ local UserInputService = game:GetService("UserInputService")
 
 local AbilityData = require(ReplicatedStorage.Shared.Data.Abilities)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
+local Loadout = require(ReplicatedStorage.Shared.Loadout)
+local PassiveData = require(ReplicatedStorage.Shared.Data.Passives)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Targeting = require(ReplicatedStorage.Shared.Targeting)
 local AbilityController = require(script.Parent.AbilityController)
@@ -72,7 +74,9 @@ function InputController:Start()
 			local now = os.clock()
 			local elapsed = now - lastSwing
 			local previous = ability.Hits[comboIndex]
-			local wait = if previous then previous.Recovery - elapsed else 0
+			-- Frenesí (Warrior de Furia): el combo va más rápido, igual que en el servidor.
+			local speed = PassiveData.Value("Frenzy", "Speed", Loadout.PlayerRank(player, "Frenzy"))
+			local wait = if previous then previous.Recovery * (1 - speed) - elapsed else 0
 			if wait > 0 then
 				task.wait(wait)
 				continue
