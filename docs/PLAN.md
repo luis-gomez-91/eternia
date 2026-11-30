@@ -181,8 +181,8 @@ La Energía se regenera rápido y se gasta en golpes; el Maná es una reserva m�
 |   |   |   |   |   |   |
 |---|---|---|---|---|---|
 |Clase|Especialización|Rol|Estilo|3 habilidades clave|Definitiva (nivel 50)|
-|Warrior|Armas|Daño|Golpes lentos y muy fuertes|Golpe mortal, Torbellino, Carga|Avatar de guerra: más tamaño y daño 10 s|
-|Warrior|Furia|Daño|Dos armas, velocidad y frenesí|Sed de sangre, Furia ciega, Salto heroico|Masacre: sin cooldowns 6 s|
+|Warrior|Armas|Daño|Golpes lentos y muy fuertes|Golpe mortal, Ejecutar, Torbellino|Avatar de guerra: más tamaño y daño 10 s|
+|Warrior|Furia|Daño|Dos armas, velocidad y frenesí|Sed de sangre, Furia ciega, Salto heroico|Masacre: sin tiempos de espera 6 s y Energía llena|
 |Warrior|Guardián|Tank|Escudo, amenaza y bloqueo|Golpe de escudo, Provocar, Muro de escudo|Bastión: el grupo recibe 30% menos daño|
 |Paladín|Protección|Tank|Auras y algo de curación propia|Escudo sagrado, Consagración, Juicio|Defensor divino: inmune 4 s y provoca a todos|
 |Paladín|Sagrado|Sanador|Sanador cuerpo a cuerpo|Luz sagrada, Imposición de manos, Faro de luz|Amanecer: cura al grupo un 50%|
@@ -405,6 +405,71 @@ Las otras 2 ramas del Mage usan las mismas 3 habilidades de clase y cambian el r
 |Poder arcano|Dura 14 s en vez de 10|
 
 **Control sobre enemigos:** ralentizado se mueve más lento; congelado no se mueve ni empieza ataques (el que ya estaba cargando sale igual). Los jefes se congelan un tercio del tiempo y después quedan 10 s inmunes al congelamiento, para que no se los pueda tener quietos encadenando congelamientos; la Singularidad no los mueve.
+
+#### Warrior: sus 3 ramas
+
+Las 3 usan las mismas habilidades de clase (Tajo, Grito de batalla y Embestida) y la Energía que genera el combo (5 por golpe). Ninguna tiene hechizos con carga.
+
+**Warrior de Armas:** golpes lentos y muy fuertes. La "Carga" de la tabla ya es la Embestida de clase, así que su lugar lo ocupa Ejecutar; el Torbellino deja de ser la definitiva provisoria y pasa a ser su activa del nivel 30 (como la Lluvia de meteoros en Fuego).
+
+|   |   |   |   |   |   |
+|---|---|---|---|---|---|
+|Nivel|Habilidad|Tipo|Qué hace|Energía|Espera|
+|10|Golpe mortal|Activa|Golpe muy fuerte al objetivo.|30|6 s|
+|15|Heridas profundas|Pasiva|Tus críticos dejan al enemigo sangrando: 3 pulsos de 8 de daño.|—|—|
+|20|Ejecutar|Activa|Golpe que hace 2,5 veces el daño a enemigos con menos del 20% de vida.|20|4 s|
+|25|Golpe aplastante|Pasiva|El tercer golpe del combo hace 30% más daño.|—|—|
+|30|Torbellino|Activa|4 giros que dañan a todos alrededor.|30|25 s|
+|35|Precisión|Pasiva|Golpe mortal y Ejecutar tienen +20% de crítico.|—|—|
+|40|Táctico|Pasiva|Cada crítico te da 5 de Energía.|—|—|
+|50|Avatar de guerra|Definitiva|Durante 10 s eres un 25% más grande y haces 30% más daño.|Barra llena|—|
+
+**Warrior de Furia:** velocidad, críticos y frenesí. Los críticos lo enfurecen y casi todo gira alrededor de eso.
+
+|   |   |   |   |   |   |
+|---|---|---|---|---|---|
+|Nivel|Habilidad|Tipo|Qué hace|Energía|Espera|
+|10|Sed de sangre|Activa|Golpe rápido que te cura el 20% del daño que hace.|20|4 s|
+|15|Enfurecer|Pasiva|Tus críticos te enfurecen: +10% de daño durante 4 s.|—|—|
+|20|Furia ciega|Activa|+25% de crítico durante 10 s.|0|45 s|
+|25|Frenesí|Pasiva|El ataque básico es 20% más rápido.|—|—|
+|30|Salto heroico|Activa|Salta hasta el objetivo (hasta 30 studs) y al caer daña a todos a su alrededor.|15|18 s|
+|35|Sed insaciable|Pasiva|Con menos de la mitad de la vida, Sed de sangre te cura el doble.|—|—|
+|40|Implacable|Pasiva|Enfurecido, el ataque básico genera 50% más Energía.|—|—|
+|50|Masacre|Definitiva|Durante 6 s las activas no tienen espera propia (la global sigue) y la Energía se llena.|Barra llena|—|
+
+**Warrior Guardián (tank):** escudo, amenaza y bloqueo. Genera el triple de amenaza como todo tank y Golpe de escudo la triplica otra vez.
+
+|   |   |   |   |   |   |
+|---|---|---|---|---|---|
+|Nivel|Habilidad|Tipo|Qué hace|Energía|Espera|
+|10|Golpe de escudo|Activa|Golpe con el escudo que genera 3 veces más amenaza.|15|5 s|
+|15|Bloqueo|Pasiva|20% de bloquear un golpe: ese golpe hace la mitad de daño.|—|—|
+|20|Provocar|Activa|El enemigo pasa a atacarte: quedas con más amenaza que nadie, lo justo para que otro tenga que superarte por el margen de cambio (10%).|0|8 s|
+|25|Piel de hierro|Pasiva|Recibes 10% menos daño.|—|—|
+|30|Muro de escudo|Activa|Recibes 40% menos daño durante 8 s.|0|40 s|
+|35|Revancha|Pasiva|Cada golpe bloqueado te da 10 de Energía.|—|—|
+|40|Muro inquebrantable|Pasiva|Muro de escudo además te cura el 20% de la vida.|—|—|
+|50|Bastión|Definitiva|Durante 8 s tú y los aliados a menos de 25 studs reciben 30% menos daño.|Barra llena|—|
+
+Las reducciones de daño se multiplican entre sí (Piel de hierro con Muro de escudo: 0,9 × 0,6) y se aplican antes del escudo de la Barrera de maná. El rango sube un 10% el crítico de Furia ciega y la reducción del Muro de escudo y del Bastión, igual que el daño.
+
+**Efecto del rango 5:**
+
+|   |   |
+|---|---|
+|Habilidad|Rango 5|
+|Golpe mortal|Deja al enemigo sangrando 6 s|
+|Ejecutar|Pega más con menos del 30% de vida en vez del 20%|
+|Torbellino|5 giros en vez de 4|
+|Sed de sangre|Cura el 30% del daño|
+|Furia ciega|Dura 14 s|
+|Salto heroico|Área más grande|
+|Golpe de escudo|Golpea también a los enemigos cercanos|
+|Provocar|Provoca también a los enemigos cercanos al objetivo|
+|Muro de escudo|Dura 12 s|
+
+**Ajuste con el muñeco (Fase 2):** con los números de la Fase 0, solo el kit de clase del Warrior (combo, Tajo y Grito) mataba al muñeco de nivel 50 en 65 s, casi como un Mage completo (unos 72 s), y con sus ramas Armas tardaba 33 s y Furia 43 s. Se bajó el Warrior para igualarlo al Mage: el combo pasó de 12, 12 y 22 a 6, 6 y 12, la Energía por golpe de 8 a 5 y el Tajo de 30 a 20.
 
 ### Controles
 

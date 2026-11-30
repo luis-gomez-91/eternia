@@ -132,7 +132,19 @@ local function startCharge(root: BasePart, def: AbilityData.ActiveDef, target: M
 	local travel = math.max(0, offset.Magnitude - Targeting.Radius(target) - CHARGE_STOP_DISTANCE)
 	root.CFrame = CFrame.lookAt(root.Position, flatTarget)
 	local speed = def.Speed :: number
-	Dash.Start(root, offset, speed, travel / speed)
+	-- Salto heroico: el mismo recorrido, por el aire; sube lo justo para caer
+	-- al llegar (la mitad del recorrido subiendo y la otra mitad bajando).
+	local duration = travel / speed
+	if def.Jump then
+		root.AssemblyLinearVelocity = Vector3.new(0, workspace.Gravity * duration / 2, 0)
+	end
+	Dash.Start(root, offset, speed, duration)
+end
+
+-- Masacre (Warrior de Furia): mientras dura, las activas no tienen espera propia.
+local function noCooldowns(): boolean
+	local untilTime = player:GetAttribute("NoCooldownsUntil")
+	return typeof(untilTime) == "number" and workspace:GetServerTimeNow() < untilTime
 end
 
 -- Parpadeo: aparece `distance` studs al frente, antes si hay una pared.
@@ -177,7 +189,10 @@ end
 local function release(root: BasePart, abilityId: string, def: AbilityData.ActiveDef, target: Model?)
 	local now = os.clock()
 	Remotes.Event("UseAbility"):FireServer(abilityId, target)
-	readyAt[abilityId] = now + def.Cooldown
+	if def.NoCooldowns then
+		table.clear(readyAt) -- Masacre reinicia las esperas, como en el servidor
+	end
+	readyAt[abilityId] = if noCooldowns() then now else now + def.Cooldown
 	globalReadyAt = now + AbilityData.GlobalCooldown
 
 	if def.Kind == "Charge" and target then
@@ -293,7 +308,7 @@ local function tryUse(slot: number | "Ultimate")
 	end
 
 	local now = os.clock()
-	if now < globalReadyAt or now < (readyAt[abilityId] or 0) then
+	if now < globalReadyAt or (now < (readyAt[abilityId] or 0) and not noCooldowns()) then
 		return
 	end
 	if slot == "Ultimate" then
@@ -405,7 +420,7 @@ function AbilityController.Info(slot: number | "Ultimate"): SlotInfo?
 		return nil
 	end
 	local now = os.clock()
-	local own = (readyAt[abilityId] or 0) - now
+	local own = if noCooldowns() then 0 else (readyAt[abilityId] or 0) - now
 	local global = globalReadyAt - now
 	local charge = if slot == "Ultimate" then getUltimateCharge() else nil
 	return {
