@@ -329,7 +329,13 @@ local function hit(
 			damageOverTime(player, target, bleed, wounds.Ticks :: number, wounds.Interval :: number)
 		end
 		if passive(player, "Enrage", "DamageBonus") > 0 then
-			state.enrageUntil = os.clock() + (PassiveData.Passives.Enrage.Duration :: number)
+			local duration = PassiveData.Passives.Enrage.Duration :: number
+			state.enrageUntil = os.clock() + duration
+			-- Para que el cliente lo dibuje (StatusController).
+			local character = player.Character
+			if character then
+				character:SetAttribute("EnragedUntil", workspace:GetServerTimeNow() + duration)
+			end
 		end
 		-- Ignición: los críticos de fuego alargan la quemadura.
 		if impact == "Fire" then
@@ -812,6 +818,10 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 				local list = guards[character] or {}
 				list[def.Id] = { untilTime = untilTime, reduction = reduction }
 				guards[character] = list
+				-- Para que el cliente lo dibuje (StatusController).
+				local shown = character:GetAttribute("GuardUntil")
+				local guardEnd = workspace:GetServerTimeNow() + (def.Duration :: number)
+				character:SetAttribute("GuardUntil", math.max(guardEnd, if typeof(shown) == "number" then shown else 0))
 			end
 		end
 		-- Muro inquebrantable: el Muro de escudo además cura.
