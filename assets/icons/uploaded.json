@@ -233,5 +233,120 @@
     "file": "mage/ArcaneMastery.png",
     "assetId": "120128372494222",
     "source": "candidates/ArcaneMastery/gemini-3.1-flash-image_1.jpg"
+  },
+  "MortalStrike": {
+    "file": "warrior/MortalStrike.png",
+    "assetId": "126218039687520",
+    "source": "candidates/MortalStrike/gemini-3.1-flash-image_1.jpg"
+  },
+  "Execute": {
+    "file": "warrior/Execute.png",
+    "assetId": "138499649410533",
+    "source": "candidates/Execute/gemini-3.1-flash-image_2.jpg"
+  },
+  "Avatar": {
+    "file": "warrior/Avatar.png",
+    "assetId": "119162420855816",
+    "source": "candidates/Avatar/gemini-3.1-flash-image_1.jpg"
+  },
+  "Bloodthirst": {
+    "file": "warrior/Bloodthirst.png",
+    "assetId": "108631759963186",
+    "source": "candidates/Bloodthirst/gemini-3.1-flash-image_2.jpg"
+  },
+  "Recklessness": {
+    "file": "warrior/Recklessness.png",
+    "assetId": "76564936368419",
+    "source": "candidates/Recklessness/gemini-3.1-flash-image_1.jpg"
+  },
+  "HeroicLeap": {
+    "file": "warrior/HeroicLeap.png",
+    "assetId": "88385527689562",
+    "source": "candidates/HeroicLeap/gemini-3.1-flash-image_1.jpg"
+  },
+  "Massacre": {
+    "file": "warrior/Massacre.png",
+    "assetId": "87540214171453",
+    "source": "candidates/Massacre/gemini-3.1-flash-image_1.jpg"
+  },
+  "ShieldSlam": {
+    "file": "warrior/ShieldSlam.png",
+    "assetId": "74364707471175",
+    "source": "candidates/ShieldSlam/gemini-3.1-flash-image_1.jpg"
+  },
+  "Taunt": {
+    "file": "warrior/Taunt.png",
+    "assetId": "108093609562019",
+    "source": "candidates/Taunt/gemini-3.1-flash-image_1.jpg"
+  },
+  "ShieldWall": {
+    "file": "warrior/ShieldWall.png",
+    "assetId": "139910025568956",
+    "source": "candidates/ShieldWall/gemini-3.1-flash-image_1.jpg"
+  },
+  "Bastion": {
+    "file": "warrior/Bastion.png",
+    "assetId": "109173547382089",
+    "source": "candidates/Bastion/gemini-3.1-flash-image_1.jpg"
+  },
+  "DeepWounds": {
+    "file": "warrior/DeepWounds.png",
+    "assetId": "99995591766640",
+    "source": "candidates/DeepWounds/gemini-3.1-flash-image_1.jpg"
+  },
+  "CrushingBlow": {
+    "file": "warrior/CrushingBlow.png",
+    "assetId": "100765813404821",
+    "source": "candidates/CrushingBlow/gemini-3.1-flash-image_1.jpg"
+  },
+  "Precision": {
+    "file": "warrior/Precision.png",
+    "assetId": "97803346942530",
+    "source": "candidates/Precision/gemini-3.1-flash-image_1.jpg"
+  },
+  "Tactician": {
+    "file": "warrior/Tactician.png",
+    "assetId": "92644813695406",
+    "source": "candidates/Tactician/gemini-3.1-flash-image_1.jpg"
+  },
+  "Enrage": {
+    "file": "warrior/Enrage.png",
+    "assetId": "75948085422046",
+    "source": "candidates/Enrage/gemini-3.1-flash-image_1.jpg"
+  },
+  "Frenzy": {
+    "file": "warrior/Frenzy.png",
+    "assetId": "83266668293296",
+    "source": "candidates/Frenzy/gemini-3.1-flash-image_1.jpg"
+  },
+  "Insatiable": {
+    "file": "warrior/Insatiable.png",
+    "assetId": "105019012124033",
+    "source": "candidates/Insatiable/gemini-3.1-flash-image_1.jpg"
+  },
+  "Relentless": {
+    "file": "warrior/Relentless.png",
+    "assetId": "135939110672483",
+    "source": "candidates/Relentless/gemini-3.1-flash-image_1.jpg"
+  },
+  "Block": {
+    "file": "warrior/Block.png",
+    "assetId": "91765332613894",
+    "source": "candidates/Block/gemini-3.1-flash-image_1.jpg"
+  },
+  "IronSkin": {
+    "file": "warrior/IronSkin.png",
+    "assetId": "114076812433085",
+    "source": "candidates/IronSkin/gemini-3.1-flash-image_1.jpg"
+  },
+  "Revenge": {
+    "file": "warrior/Revenge.png",
+    "assetId": "120492509925052",
+    "source": "candidates/Revenge/gemini-3.1-flash-image_1.jpg"
+  },
+  "Unbreakable": {
+    "file": "warrior/Unbreakable.png",
+    "assetId": "113307649857901",
+    "source": "candidates/Unbreakable/gemini-3.1-flash-image_1.jpg"
   }
 }

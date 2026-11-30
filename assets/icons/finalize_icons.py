@@ -70,7 +70,7 @@ CHOSEN = {
     "MortalStrike": "gemini-3.1-flash-image_1.jpg",
     "Execute": "gemini-3.1-flash-image_2.jpg",
     "Avatar": "gemini-3.1-flash-image_1.jpg",
-    "Bloodthirst": "gemini-3.1-flash-image_1.jpg",
+    "Bloodthirst": "gemini-3.1-flash-image_2.jpg",
     "Recklessness": "gemini-3.1-flash-image_1.jpg",
     "HeroicLeap": "gemini-3.1-flash-image_1.jpg",
     "Massacre": "gemini-3.1-flash-image_1.jpg",

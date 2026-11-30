@@ -161,6 +161,17 @@ local SOUND_IDS = {
 	UiOpen = "rbxassetid://138848524067122",
 	UiClose = "rbxassetid://82886524793223",
 	UiError = "rbxassetid://75594332226732",
+	MortalStrike = "rbxassetid://83774268946428",
+	Execute = "rbxassetid://78753207418692",
+	Avatar = "rbxassetid://75645943107976",
+	Bloodthirst = "rbxassetid://140730546254491",
+	Recklessness = "rbxassetid://119533192356723",
+	HeroicLeap = "rbxassetid://128021586002071",
+	Massacre = "rbxassetid://132182017800299",
+	ShieldSlam = "rbxassetid://73774953673261",
+	Taunt = "rbxassetid://137758381521984",
+	ShieldWall = "rbxassetid://139690135066482",
+	Bastion = "rbxassetid://116595503193533",
 }
 
 -- Sonidos ya generados (assets/audio) que falta subir a Roblox: mientras no
@@ -179,17 +190,6 @@ local PENDING_UPLOAD: { [string]: { Use: string, Pitch: number } } = {
 	ArcaneMissile = { Use = "MagicBolt", Pitch = 0.85 },
 	ArcanePower = { Use = "Blink", Pitch = 0.6 },
 	Singularity = { Use = "ArcaneOrb", Pitch = 0.5 },
-	MortalStrike = { Use = "WarriorCombo3", Pitch = 0.8 },
-	Execute = { Use = "WarriorCombo3", Pitch = 0.7 },
-	Avatar = { Use = "BattleShout", Pitch = 0.75 },
-	Bloodthirst = { Use = "WarriorCombo1", Pitch = 0.85 },
-	Recklessness = { Use = "BattleShout", Pitch = 1.15 },
-	HeroicLeap = { Use = "OgreStomp", Pitch = 1.2 },
-	Massacre = { Use = "WhirlwindSpin", Pitch = 0.8 },
-	ShieldSlam = { Use = "PaladinSmash", Pitch = 1.1 },
-	Taunt = { Use = "BattleShout", Pitch = 0.9 },
-	ShieldWall = { Use = "PaladinSmash", Pitch = 0.75 },
-	Bastion = { Use = "Consecration", Pitch = 0.8 },
 }
 
 local function sound(

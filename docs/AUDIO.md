@@ -42,17 +42,17 @@ Texto base que se antepone: `Stylized fantasy action game sound effect, punchy a
 | WhirlwindSpin | Torbellino (un giro por cada uno de sus 4 golpes) | ElevenLabs | A warrior spinning in place with a heavy sword, four fast consecutive circular blade whooshes in a rapid rhythm, building wind vortex, ending in a sharp final swish. | 120803005244332 | En juego |
 | WarriorHurt | Recibe un golpe (quejido) | ElevenLabs | A short sharp wordless grunt of pain from a tough armored fighter, gender-neutral voice, with a light metal armor clank. | 86648236834071 | En juego |
 | WarriorDeath | Muere | ElevenLabs | An armored warrior falling defeated: a short wordless strained groan, gender-neutral voice, then heavy plate armor collapsing onto the ground with a metallic clatter. Not gory. | 127984600629630 | En juego |
-| MortalStrike | Golpe mortal (por ahora suena WarriorCombo3 más grave) | ElevenLabs | A crushing two-handed greatsword blow, deep heavy whoosh ending in a brutal armor-cracking impact. | — | Generado |
-| Execute | Ejecutar (por ahora suena WarriorCombo3 más grave) | ElevenLabs | A final executioner's sword strike, a short rising whoosh and a heavy decisive chop with a ringing blade. | — | Generado |
-| Avatar | Avatar de guerra (por ahora suena BattleShout más grave) | ElevenLabs | A warrior growing into a giant war avatar, a deep wordless roar over a rumbling swell of power and metal straining. | — | Generado |
-| Bloodthirst | Sed de sangre (por ahora suena WarriorCombo1 más grave) | ElevenLabs | A fast vicious dual-blade slash, sharp double whoosh with a wet visceral swipe, not gory. | — | Generado |
-| Recklessness | Furia ciega (por ahora suena BattleShout más agudo) | ElevenLabs | A short frenzied wordless battle scream, gender-neutral voice, with a crackling burst of rage energy. | — | Generado |
-| HeroicLeap | Salto heroico al caer (por ahora suena OgreStomp más agudo) | ElevenLabs | An armored warrior landing from a huge leap, heavy ground slam with a stone-cracking boom and dust burst. | — | Generado |
-| Massacre | Masacre (por ahora suena WhirlwindSpin más grave) | ElevenLabs | An unstoppable berserker frenzy starting, a savage wordless roar over a fast rising drumbeat and blade whooshes. | — | Generado |
-| ShieldSlam | Golpe de escudo (por ahora suena PaladinSmash más agudo) | ElevenLabs | A heavy metal shield bashed into an enemy, a loud deep clang with a solid thud. | — | Generado |
-| Taunt | Provocar (por ahora suena BattleShout) | ElevenLabs | A short defiant wordless shout, gender-neutral voice, with a sword banging against a metal shield twice. | — | Generado |
-| ShieldWall | Muro de escudo (por ahora suena PaladinSmash más grave) | ElevenLabs | A heavy shield raised and locked into a defensive stance, deep metallic clank and a low protective hum. | — | Generado |
-| Bastion | Bastión (por ahora suena Consecration más grave) | ElevenLabs | A massive protective barrier rising around a group, a deep resonant metallic boom swelling into a steady warm hum. | — | Generado |
+| MortalStrike | Golpe mortal | ElevenLabs | A crushing two-handed greatsword blow, deep heavy whoosh ending in a brutal armor-cracking impact. | 83774268946428 | En juego |
+| Execute | Ejecutar | ElevenLabs | A final executioner's sword strike, a short rising whoosh and a heavy decisive chop with a ringing blade. | 78753207418692 | En juego |
+| Avatar | Avatar de guerra | ElevenLabs | A warrior growing into a giant war avatar, a deep wordless roar over a rumbling swell of power and metal straining. | 75645943107976 | En juego |
+| Bloodthirst | Sed de sangre | ElevenLabs | A fast vicious dual-blade slash, sharp double whoosh with a wet visceral swipe, not gory. | 140730546254491 | En juego |
+| Recklessness | Furia ciega | ElevenLabs | A short frenzied wordless battle scream, gender-neutral voice, with a crackling burst of rage energy. | 119533192356723 | En juego |
+| HeroicLeap | Salto heroico al caer | ElevenLabs | An armored warrior landing from a huge leap, heavy ground slam with a stone-cracking boom and dust burst. | 128021586002071 | En juego |
+| Massacre | Masacre | ElevenLabs | An unstoppable berserker frenzy starting, a savage wordless roar over a fast rising drumbeat and blade whooshes. | 132182017800299 | En juego |
+| ShieldSlam | Golpe de escudo | ElevenLabs | A heavy metal shield bashed into an enemy, a loud deep clang with a solid thud. | 73774953673261 | En juego |
+| Taunt | Provocar | ElevenLabs | A short defiant wordless shout, gender-neutral voice, with a sword banging against a metal shield twice. | 137758381521984 | En juego |
+| ShieldWall | Muro de escudo | ElevenLabs | A heavy shield raised and locked into a defensive stance, deep metallic clank and a low protective hum. | 139690135066482 | En juego |
+| Bastion | Bastión | ElevenLabs | A massive protective barrier rising around a group, a deep resonant metallic boom swelling into a steady warm hum. | 116595503193533 | En juego |
 
 ### Paladín
 

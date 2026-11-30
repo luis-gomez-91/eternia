@@ -271,6 +271,7 @@ local Actives: { [string]: ActiveDef } = {
 	-- Warrior de Armas: golpes lentos y muy fuertes.
 	MortalStrike = {
 		Id = "MortalStrike",
+		Icon = "rbxassetid://126218039687520",
 		Cue = "MortalStrike",
 		Kind = "Strike",
 		Impact = "Heavy",
@@ -284,6 +285,7 @@ local Actives: { [string]: ActiveDef } = {
 	},
 	Execute = {
 		Id = "Execute",
+		Icon = "rbxassetid://138499649410533",
 		Cue = "Execute",
 		Kind = "Strike",
 		Impact = "Heavy",
@@ -300,6 +302,7 @@ local Actives: { [string]: ActiveDef } = {
 	-- Avatar de guerra (definitiva de Armas): más grande y con más daño.
 	Avatar = {
 		Id = "Avatar",
+		Icon = "rbxassetid://119162420855816",
 		Cue = "Avatar",
 		Kind = "Transform",
 		Cost = 0,
@@ -312,6 +315,7 @@ local Actives: { [string]: ActiveDef } = {
 	-- Warrior de Furia: velocidad, críticos y frenesí.
 	Bloodthirst = {
 		Id = "Bloodthirst",
+		Icon = "rbxassetid://108631759963186",
 		Cue = "Bloodthirst",
 		Kind = "Strike",
 		Cost = 20,
@@ -325,6 +329,7 @@ local Actives: { [string]: ActiveDef } = {
 	},
 	Recklessness = {
 		Id = "Recklessness",
+		Icon = "rbxassetid://76564936368419",
 		Cue = "Recklessness",
 		Kind = "SelfBuff",
 		Cost = 0,
@@ -335,6 +340,7 @@ local Actives: { [string]: ActiveDef } = {
 	},
 	HeroicLeap = {
 		Id = "HeroicLeap",
+		Icon = "rbxassetid://88385527689562",
 		Cue = "HeroicLeap",
 		Kind = "Charge",
 		Impact = "Heavy",
@@ -351,6 +357,7 @@ local Actives: { [string]: ActiveDef } = {
 	-- Masacre (definitiva de Furia): sin esperas y con la Energía llena.
 	Massacre = {
 		Id = "Massacre",
+		Icon = "rbxassetid://87540214171453",
 		Cue = "Massacre",
 		Kind = "SelfBuff",
 		Cost = 0,
@@ -364,6 +371,7 @@ local Actives: { [string]: ActiveDef } = {
 	-- Warrior Guardián (tank): escudo, amenaza y bloqueo.
 	ShieldSlam = {
 		Id = "ShieldSlam",
+		Icon = "rbxassetid://74364707471175",
 		Cue = "ShieldSlam",
 		Kind = "Strike",
 		Impact = "Heavy",
@@ -378,6 +386,7 @@ local Actives: { [string]: ActiveDef } = {
 	},
 	Taunt = {
 		Id = "Taunt",
+		Icon = "rbxassetid://108093609562019",
 		Cue = "Taunt",
 		Kind = "Taunt",
 		Cost = 0,
@@ -388,6 +397,7 @@ local Actives: { [string]: ActiveDef } = {
 	},
 	ShieldWall = {
 		Id = "ShieldWall",
+		Icon = "rbxassetid://139910025568956",
 		Cue = "ShieldWall",
 		Kind = "Guard",
 		Cost = 0,
@@ -399,6 +409,7 @@ local Actives: { [string]: ActiveDef } = {
 	-- Bastión (definitiva de Guardián): el grupo cercano recibe menos daño.
 	Bastion = {
 		Id = "Bastion",
+		Icon = "rbxassetid://109173547382089",
 		Cue = "Bastion",
 		Kind = "Guard",
 		Cost = 0,
