@@ -2,7 +2,9 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 2 — Clases · **Última actualización:** 29 nov 2026
+**Fase actual:** 2 — Clases · **Última actualización:** 30 nov 2026
+
+**Próxima sesión:** "Sigue con la fase 2: el Sacerdote (sus 3 ramas: Luz, Disciplina y Sombra). Hazlo igual que el Ranger: activas, pasivas y definitivas de cada rama, balance contra el muñeco dentro del 10% del promedio de su rol (Sombra contra el daño, Luz y Disciplina contra Sagrado del Paladín), íconos y sonidos propios, pruebas en Studio, documentos con cerrar-cambio, PR y merge."
 
 ## Fases
 
@@ -182,7 +184,7 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 - [x] Íconos (24) y sonidos (12) propios del Paladín, subidos y aprobados por la moderación
 - [x] Ranger Tirador, de Bestias y Trampero: sus 9 activas, 12 pasivas y 3 definitivas ([PLAN.md](PLAN.md#ranger-sus-3-ramas)); motor nuevo: bestia compañera (`Combat/Pets`), Orden de ataque que necesita la bestia, trampas que estallan al pisarlas, veneno (`Combat/Poisons`, sobre un `Combat/Ticking` común con la quemadura), enredo (Red; a los jefes solo los frena), ráfaga sin canalizar y bonos de velocidad del ataque básico
 - [x] Íconos (24) y sonidos (12) propios del Ranger, subidos; íconos aprobados por la moderación
-- [ ] Sonidos del Ranger: confirmar que la moderación los aprueba (al subirlos quedaron en revisión)
+- [ ] Sonidos del Ranger: 11 de 12 aprobados por la moderación; falta la Estampida (en revisión). Al aprobarse, merge del PR #35
 - [ ] Las otras 9 especializaciones con sus habilidades, pasivas y definitivas (una clase por PR; hechos Mage, Warrior, Paladín y Ranger)
 - [x] Pantalla de habilidades (árbol de puntos) en PC y móvil
 - [ ] Descripciones de las habilidades de las otras clases en la pantalla (hoy las tienen el Mage, el Warrior, el Paladín y el Ranger; sin texto, se ve solo el nombre)
@@ -333,3 +335,4 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 | 29 nov 2026 | Íconos, sonidos y efectos de habilidades: desde ahora los decide Claude (genera, revisa, elige, sube y conecta) sin pedir aprobación, y avisa al terminar. Concept art, modelos 3D y música siguen pasando por el dueño. Todo lo que se sube se revisa antes contra la moderación de Roblox. Actualizados [PLAN.md](PLAN.md#íconos-de-habilidades), [AUDIO.md](AUDIO.md) y `CLAUDE.md` |
 | 29 nov 2026 | Merge del PR #34 (Paladín). Los 24 íconos y los 12 sonidos del Paladín, aprobados por la moderación. Con esto el Paladín queda terminado; sigue el Ranger |
 | 29 nov 2026 | Ranger completo en sus 3 ramas ([PLAN.md](PLAN.md#ranger-sus-3-ramas)). Tirador: Disparo apuntado (carga 1 s), Ráfaga, Tiro certero, Tormenta de flechas; Bestias: Llamar bestia (un lobo leonado con collar mostaza, hecho con el cuerpo del lobo gris), Furia salvaje, Orden de ataque, Estampida; Trampero: Trampa de hielo, Bomba de veneno, Red, Campo minado; 12 pasivas. La bestia mordía al muñeco sola para siempre y el Ranger no salía de combate (no podía cambiar de rama): ahora suelta al objetivo si el Ranger deja de atacar 5 s. Kit de clase bajado (disparo de 11 a 7 de daño y de 8 a 6 de Energía, Disparo potente de 45 a 30). Medido en el muñeco nivel 50 a 30 studs (rangos 2, 3 pasivas en 5, 3 corridas): Tirador 71 s (salía en 46 y 59 s: Disparo apuntado de 70 a 55, Ráfaga de 14 a 12), Bestias 68 s (salía en 38 y 58 s: mordida de 18 a 9, Orden de ataque de 60 a 36) y Trampero 74 s. Probados en Play: Retirada deja el Disparo apuntado sin carga y sin ella el servidor lo rechaza; Tiro certero acelera el disparo 30%; la Orden de ataque no se usa sin bestia; la bestia muerde a lo que se ataca y vuelve al dejar de atacar, y desaparece al cambiar de rama; contra goblins, el disparo envenena, la Red enreda 4 s y la Trampa de hielo estalla y congela; las 3 definitivas pegan y Campo minado frena. 24 íconos de Gemini aprobados por la moderación y 12 sonidos de ElevenLabs (3 variantes, elegidas por medidas; Disparo apuntado se rehízo porque las 3 salían casi mudas) subidos y en revisión. Perfil devuelto a Paladín nivel 2. No se probó en el simulador de móvil (no cambia la interfaz) |
+| 30 nov 2026 | Cierre de tareas largas: Claude hace commit, push, PR y merge a `main` sin preguntar si pasan stylua, selene y las pruebas, se probó en Studio sin errores, ningún asset sigue en revisión o rechazado por la moderación y no hay nada que el dueño deba aprobar; si no, deja el PR abierto y dice qué falta. Al cerrar deja el texto para la próxima sesión de Claude Code en la línea "Próxima sesión" de este documento. Reglas en `CLAUDE.md` y en la skill `cerrar-cambio`. Sonidos del Ranger: 11 de 12 aprobados; el PR #35 espera el de la Estampida |
