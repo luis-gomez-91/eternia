@@ -184,7 +184,7 @@ La Energía se regenera rápido y se gasta en golpes; el Maná es una reserva m�
 |Warrior|Armas|Daño|Golpes lentos y muy fuertes|Golpe mortal, Ejecutar, Torbellino|Avatar de guerra: más tamaño y daño 10 s|
 |Warrior|Furia|Daño|Dos armas, velocidad y frenesí|Sed de sangre, Furia ciega, Salto heroico|Masacre: sin tiempos de espera 6 s y Energía llena|
 |Warrior|Guardián|Tank|Escudo, amenaza y bloqueo|Golpe de escudo, Provocar, Muro de escudo|Bastión: el grupo recibe 30% menos daño|
-|Paladín|Protección|Tank|Auras y algo de curación propia|Escudo sagrado, Consagración, Juicio|Defensor divino: inmune 4 s y provoca a todos|
+|Paladín|Protección|Tank|Auras y algo de curación propia|Escudo sagrado, Juicio, Aura de devoción|Defensor divino: inmune 4 s y provoca a todos|
 |Paladín|Sagrado|Sanador|Sanador cuerpo a cuerpo|Luz sagrada, Imposición de manos, Faro de luz|Amanecer: cura al grupo un 50%|
 |Paladín|Castigo|Daño|Melee con daño sagrado|Veredicto, Tormenta divina, Martillo de ira|Ira vengadora: alas, más daño y curación propia|
 |Ranger|Tirador|Daño|A distancia, mucho crítico|Disparo apuntado, Ráfaga, Retirada|Lluvia de flechas masiva|
@@ -470,6 +470,75 @@ Las reducciones de daño se multiplican entre sí (Piel de hierro con Muro de es
 |Muro de escudo|Dura 12 s|
 
 **Ajuste con el muñeco (Fase 2):** con los números de la Fase 0, solo el kit de clase del Warrior (combo, Tajo y Grito) mataba al muñeco de nivel 50 en 65 s, casi como un Mage completo (unos 72 s), y con sus ramas Armas tardaba 33 s y Furia 43 s. Se bajó el Warrior para igualarlo al Mage: el combo pasó de 12, 12 y 22 a 6, 6 y 12, la Energía por golpe de 8 a 5 y el Tajo de 30 a 20.
+
+#### Paladín: sus 3 ramas
+
+Las 3 usan las mismas habilidades de clase (Golpe sagrado, Consagración y Luz sanadora) y la Energía que carga la maza (10 por golpe). Solo Sagrado tiene un hechizo con carga (Luz sagrada). Para curar no hay que elegir aliado: las curaciones de una sola persona van al aliado más herido a menos de 30 studs (o a uno mismo).
+
+**Paladín de Protección (tank):** auras, amenaza y algo de curación propia. La Consagración de la tabla ya es activa de clase, así que la rama la mejora con Suelo bendito y su lugar lo ocupa Aura de devoción.
+
+|   |   |   |   |   |   |
+|---|---|---|---|---|---|
+|Nivel|Habilidad|Tipo|Qué hace|Energía|Espera|
+|10|Escudo sagrado|Activa|Lanza el escudo al objetivo (hasta 30 studs); genera 3 veces más amenaza.|20|8 s|
+|15|Suelo bendito|Pasiva|Dentro de tu Consagración recibes 10% menos daño.|—|—|
+|20|Juicio|Activa|Luz sobre el objetivo a distancia que te cura la mitad del daño.|15|6 s|
+|25|Escudo de fe|Pasiva|Escudo sagrado te da un escudo del 10% de tu vida durante 6 s.|—|—|
+|30|Aura de devoción|Activa|Durante 10 s tú y los aliados a menos de 20 studs reciben 20% menos daño.|0|30 s|
+|35|Fe inquebrantable|Pasiva|Con menos del 35% de vida recibes 20% menos daño.|—|—|
+|40|Mano justa|Pasiva|Cada golpe del combo te cura el 1% de la vida.|—|—|
+|50|Defensor divino|Definitiva|Durante 4 s no recibes daño y todos los enemigos a menos de 20 studs pasan a atacarte.|Barra llena|—|
+
+**Paladín Sagrado (sanador):** sanador cuerpo a cuerpo: pega con la maza para cargar Energía y la gasta en curar.
+
+|   |   |   |   |   |   |
+|---|---|---|---|---|---|
+|Nivel|Habilidad|Tipo|Qué hace|Energía|Espera|
+|10|Luz sagrada|Activa|Carga 1 s y cura al aliado más herido un 35% de su vida.|20|2 s|
+|15|Infusión de luz|Pasiva|Golpe sagrado deja sin carga la próxima Luz sagrada.|—|—|
+|20|Faro de luz|Activa|Durante 15 s haces 35% más daño y el 60% de tu daño cura al aliado más herido.|10|20 s|
+|25|Luz radiante|Pasiva|Tus curaciones son 15% más fuertes.|—|—|
+|30|Imposición de manos|Activa|Cura por completo al aliado más herido.|0|90 s|
+|35|Juicio de luz|Pasiva|Cada golpe del combo cura al aliado más herido el 2% de su vida.|—|—|
+|40|Sabiduría|Pasiva|Cada Luz sagrada te devuelve 10 de Energía.|—|—|
+|50|Amanecer|Definitiva|Te cura a ti y a los aliados a menos de 30 studs un 50% de la vida.|Barra llena|—|
+
+**Paladín de Castigo (daño):** golpes sagrados cuerpo a cuerpo, con algo de curación propia.
+
+|   |   |   |   |   |   |
+|---|---|---|---|---|---|
+|Nivel|Habilidad|Tipo|Qué hace|Energía|Espera|
+|10|Veredicto|Activa|Golpe sagrado muy fuerte al objetivo.|25|4 s|
+|15|Sello de rectitud|Pasiva|El combo hace 20% más daño.|—|—|
+|20|Tormenta divina|Activa|Giro que daña a todos alrededor y te cura el 20% del daño.|25|8 s|
+|25|Arte de la guerra|Pasiva|Cada golpe del combo tiene 20% de dejar gratis el próximo Veredicto.|—|—|
+|30|Martillo de ira|Activa|Martillo de luz a distancia (30 studs) que hace el doble a enemigos con menos del 35% de vida.|15|10 s|
+|35|Fervor|Pasiva|Cada Veredicto te da 10% más de daño durante 5 s.|—|—|
+|40|Luz del cruzado|Pasiva|Tus críticos te curan el 3% de la vida.|—|—|
+|50|Ira vengadora|Definitiva|Durante 12 s te salen alas de luz, haces 30% más de daño y te curas el 20% del daño que haces.|Barra llena|—|
+
+Las reducciones del Aura de devoción, Suelo bendito y Fe inquebrantable se multiplican con las demás, como las del Warrior. Arte de la guerra e Infusión de luz se ven en la barra: el botón de Veredicto queda usable sin Energía y la Luz sagrada sale al apretar.
+
+**Efecto del rango 5:**
+
+|   |   |
+|---|---|
+|Habilidad|Rango 5|
+|Escudo sagrado|Golpea también a los enemigos cercanos|
+|Juicio|Cura el 75% del daño|
+|Aura de devoción|Dura 14 s|
+|Luz sagrada|Carga en 0,75 s|
+|Faro de luz|Dura 20 s|
+|Imposición de manos|Además deja un escudo del 28% de la vida durante 8 s (el 20% de los datos, por el bono de rango)|
+|Veredicto|Golpea también a los enemigos cercanos|
+|Tormenta divina|Área más grande|
+|Martillo de ira|El doble de daño con menos del 50% de vida|
+
+**Ajuste con el muñeco (Fase 2):** el combo del Paladín de la Fase 0 (15 y 24) era mucho más fuerte que el disparo del Mage. Bajó a 8 y 12, y Golpe sagrado de 40 a 25. La Energía por golpe se queda en 10, el doble que el Warrior: el Paladín no tiene un Grito de batalla que dé Energía gratis, y con menos (se probó con 6, 7 y 8) Castigo pasaba la mitad del tiempo sin poder usar Veredicto. Con rangos a medias, 3 pasivas en rango 5 y 3 corridas por rama:
+
+- Castigo tarda 69 s, contra unos 72 s de promedio de las 6 ramas de daño.
+- Protección tarda 111 s; Guardián tarda 101 s y el promedio de los tanks queda en 106 s.
+- Sagrado tarda 134 s. Es el primer sanador y su tiempo queda como referencia para el rol. Para que no fuera tan lento, Faro de luz además da 35% más daño y espera 20 s en vez de 30.
 
 ### Controles
 

@@ -36,6 +36,7 @@ local SOUND_GROUPS: { SoundGroupName } = { "SFX", "Music", "Ambience", "Voice" }
 -- Column: columna de luz que baja. Burst: esfera que se expande (explosión).
 -- Field: círculo en el suelo que dura. Rain: flechas que caen en un área.
 -- Wall: fila de llamas que tiemblan, de través delante del personaje.
+-- Wings: alas de luz en la espalda del personaje mientras dura.
 export type EffectKind =
 	"Slash"
 	| "Ring"
@@ -48,13 +49,14 @@ export type EffectKind =
 	| "Field"
 	| "Rain"
 	| "Wall"
+	| "Wings"
 
 export type EffectDef = {
 	Kind: EffectKind,
 	Color: Color3,
 	Delay: number?, -- segundos desde que empieza la señal
 	Duration: number?,
-	Size: number?, -- Slash: radio · Ring/Burst/Field/Rain: diámetro · Spark: escala · Column: alto
+	Size: number?, -- Slash: radio · Ring/Burst/Field/Rain: diámetro · Spark: escala · Column: alto · Wings: largo de cada ala
 	Span: number?, -- Slash: grados que cubre el arco
 	Roll: number?, -- Slash: inclinación del arco en grados (0 horizontal, 90 vertical)
 	Sweep: number?, -- Slash: 1 de derecha a izquierda, -1 al revés
@@ -172,6 +174,18 @@ local SOUND_IDS = {
 	Taunt = "rbxassetid://137758381521984",
 	ShieldWall = "rbxassetid://139690135066482",
 	Bastion = "rbxassetid://116595503193533",
+	HolyShield = "rbxassetid://92445336854093",
+	Judgment = "rbxassetid://76470469131828",
+	DevotionAura = "rbxassetid://129148522426740",
+	DivineDefender = "rbxassetid://89076595476431",
+	HolyLight = "rbxassetid://109913939745915",
+	BeaconOfLight = "rbxassetid://135675293843439",
+	LayOnHands = "rbxassetid://110478939092245",
+	Dawn = "rbxassetid://88014707790567",
+	Verdict = "rbxassetid://127107441862777",
+	DivineStorm = "rbxassetid://85634876577203",
+	HammerOfWrath = "rbxassetid://105128863740215",
+	AvengingWrath = "rbxassetid://109924713703752",
 }
 
 -- Sonidos ya generados (assets/audio) que falta subir a Roblox: mientras no
@@ -485,6 +499,161 @@ local Cues: { [string]: Cue } = {
 			{ Kind = "Ring", Color = HEAL, Delay = 0.4, Duration = 0.6, Size = 14, Height = -2.8 },
 		},
 		Sound = sound("HealingLight", 0.6),
+	},
+
+	-- Paladín de Protección: escudo que vuela, juicio desde arriba y auras.
+	HolyShield = {
+		Pose = "CastPush",
+		Projectile = {
+			Shape = "Orb",
+			Color = BRONZE,
+			Size = 1.6,
+			Speed = Actives.HolyShield.Speed :: number,
+			Delay = Actives.HolyShield.Delay,
+			From = "LeftHand",
+			Impact = { Effects = { { Kind = "Burst", Color = HOLY, Duration = 0.3, Size = 5 } } },
+		},
+		Sound = sound("HolyShield", 0.65, 0.05),
+	},
+	Judgment = {
+		Pose = "CastRight",
+		Effects = {
+			{ Kind = "Column", Color = HOLY, Delay = 0.22, Duration = 0.45, Size = 14, AtTarget = true, Ground = true },
+			{ Kind = "Spark", Color = BRONZE, Delay = 0.25, Size = 1.3, AtTarget = true },
+		},
+		Sound = sound("Judgment", 0.65, 0.04),
+	},
+	DevotionAura = {
+		Pose = "WarriorShout",
+		Effects = {
+			{
+				Kind = "Ring",
+				Color = BRONZE,
+				Delay = 0.15,
+				Duration = 0.6,
+				Size = (Actives.DevotionAura.Radius :: number) * 2,
+				Height = -2.8,
+			},
+			{ Kind = "Aura", Color = BRONZE, Delay = 0.15, Duration = Actives.DevotionAura.Duration },
+		},
+		Sound = sound("DevotionAura", 0.65),
+	},
+	DivineDefender = {
+		Pose = "WarriorShout",
+		Effects = {
+			{ Kind = "Column", Color = HOLY, Duration = 0.5, Size = 22 },
+			{
+				Kind = "Ring",
+				Color = BRONZE,
+				Delay = 0.1,
+				Duration = 0.6,
+				Size = (Actives.DivineDefender.TauntRadius :: number) * 2,
+				Height = -2.8,
+			},
+			{ Kind = "Burst", Color = HOLY, Delay = 0.1, Duration = 0.4, Size = 8 },
+			{ Kind = "Aura", Color = HOLY, Delay = 0.1, Duration = Actives.DivineDefender.Duration },
+		},
+		Sound = sound("DivineDefender", 0.85),
+	},
+
+	-- Paladín Sagrado: luz verde menta de curación con detalles bronce.
+	HolyLightCharge = {
+		Pose = "CastChannel",
+		Effects = { { Kind = "Aura", Color = HEAL, Duration = Actives.HolyLight.CastTime } },
+	},
+	HolyLight = {
+		Pose = "CastRaise",
+		ClearAura = true,
+		Effects = {
+			{ Kind = "Column", Color = HEAL, Duration = 0.5, Size = 12, Ground = true },
+			{ Kind = "Ring", Color = BRONZE, Delay = 0.05, Duration = 0.45, Size = 10, Height = -2.8 },
+		},
+		Sound = sound("HolyLight", 0.6, 0.04),
+	},
+	BeaconOfLight = {
+		Pose = "CastRaise",
+		Effects = {
+			{ Kind = "Column", Color = HOLY, Duration = 0.6, Size = 18, Ground = true },
+			{ Kind = "Aura", Color = HOLY, Delay = 0.1, Duration = Actives.BeaconOfLight.Duration },
+		},
+		Sound = sound("BeaconOfLight", 0.6),
+	},
+	LayOnHands = {
+		Pose = "CastPush",
+		Effects = {
+			{ Kind = "Burst", Color = HEAL, Delay = 0.15, Duration = 0.5, Size = 9 },
+			{ Kind = "Column", Color = HEAL, Delay = 0.15, Duration = 0.7, Size = 18, Ground = true },
+		},
+		Sound = sound("LayOnHands", 0.7),
+	},
+	Dawn = {
+		Pose = "CastRaise",
+		Effects = {
+			{ Kind = "Column", Color = HOLY, Delay = 0.2, Duration = 0.8, Size = 26, Ground = true },
+			{
+				Kind = "Ring",
+				Color = HEAL,
+				Delay = 0.3,
+				Duration = 0.8,
+				Size = (Actives.Dawn.Radius :: number) * 2,
+				Height = -2.8,
+			},
+			{ Kind = "Aura", Color = HEAL, Delay = 0.3, Duration = 1.5 },
+		},
+		Sound = sound("Dawn", 0.85),
+	},
+
+	-- Paladín de Castigo: golpes sagrados, giro y martillo que vuela.
+	Verdict = {
+		Pose = "WarriorOverhead",
+		Speed = 0.9,
+		Effects = {
+			{ Kind = "Slash", Color = BRONZE, Delay = 0.26, Size = 6, Span = 120, Roll = 90, Sweep = 1, Height = 1.2 },
+			{ Kind = "Column", Color = HOLY, Delay = 0.3, Duration = 0.35, Size = 10, AtTarget = true, Ground = true },
+		},
+		Sound = sound("Verdict", 0.7, 0.04, { Delay = 0.25 }),
+	},
+	DivineStorm = {
+		Pose = "WarriorCleave",
+		Effects = {
+			{ Kind = "Slash", Color = BRONZE, Delay = 0.1, Size = 8, Span = 360, Roll = 0, Sweep = 1 },
+			{
+				Kind = "Ring",
+				Color = HOLY,
+				Delay = 0.2,
+				Duration = 0.45,
+				Size = (Actives.DivineStorm.Radius :: number) * 2,
+				Height = -2.8,
+			},
+		},
+		Sound = sound("DivineStorm", 0.7, 0.04),
+	},
+	HammerOfWrath = {
+		Pose = "CastOverhead",
+		Projectile = {
+			Shape = "Orb",
+			Color = HOLY,
+			Size = 1.4,
+			Speed = Actives.HammerOfWrath.Speed :: number,
+			Delay = Actives.HammerOfWrath.Delay,
+			Impact = {
+				Effects = {
+					{ Kind = "Burst", Color = BRONZE, Duration = 0.35, Size = 6 },
+					{ Kind = "Spark", Color = HOLY, Size = 1.4 },
+				},
+			},
+		},
+		Sound = sound("HammerOfWrath", 0.7, 0.04),
+	},
+	AvengingWrath = {
+		Pose = "WarriorShout",
+		Effects = {
+			{ Kind = "Column", Color = HOLY, Duration = 0.5, Size = 22 },
+			{ Kind = "Burst", Color = BRONZE, Delay = 0.1, Duration = 0.45, Size = 12 },
+			{ Kind = "Wings", Color = HOLY, Delay = 0.1, Duration = Actives.AvengingWrath.Duration, Size = 4.5 },
+			{ Kind = "Aura", Color = BRONZE, Delay = 0.1, Duration = Actives.AvengingWrath.Duration },
+		},
+		Sound = sound("AvengingWrath", 0.85),
 	},
 
 	-- Ranger: arco, flechas mostaza.
@@ -1617,7 +1786,9 @@ local Graphics = table.freeze({
 		Trails = false, -- estelas del personaje al esquivar o embestir
 		-- De los otros jugadores no se dibujan estos efectos (los propios y los de
 		-- enemigos sí): son adorno, no dicen nada del combate.
-		OthersSkip = table.freeze({ Trail = true, Aura = true, Spark = true, Slash = true } :: GraphicsKinds),
+		OthersSkip = table.freeze(
+			{ Trail = true, Aura = true, Spark = true, Slash = true, Wings = true } :: GraphicsKinds
+		),
 		-- Los impactos de golpes de otros jugadores contra enemigos tampoco se dibujan.
 		OthersImpacts = false,
 	}),

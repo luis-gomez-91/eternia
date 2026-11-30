@@ -309,3 +309,64 @@ Volume.SFX,Effects,Grupo de volumen,,Efectos
 Volume.Music,Music,Grupo de volumen,,Música
 Volume.Ambience,Ambience,Grupo de volumen,,Ambiente
 Volume.Voice,Voices,Grupo de volumen,,Voces
+Ability.HolyStrike.Desc,A heavy blow wreathed in light on your target.,Descripción de habilidad,,Un golpe fuerte envuelto en luz sobre tu objetivo.
+Ability.Consecration.Desc,"Hallows the ground around you, damaging enemies on it for 6 seconds.",Descripción de habilidad,,Consagra el suelo a tu alrededor y daña a los enemigos que lo pisan durante 6 segundos.
+Ability.HealingLight.Desc,Heals you and nearby allies for 25% of their health.,Descripción de habilidad,,Te cura a ti y a tus aliados cercanos un 25% de su vida.
+Ability.DawnHammer.Desc,Slams the ground with light: damages everyone around you and heals nearby allies.,Descripción de habilidad,,Golpea el suelo con luz: daña a todos a tu alrededor y cura a tus aliados cercanos.
+Ability.HolyShield,Holy shield,Habilidad del Paladín de Protección,,Escudo sagrado
+Ability.HolyShield.Desc,Throws your shield at the target. Generates 3 times more threat.,Descripción de habilidad,,Lanzas tu escudo al objetivo. Genera 3 veces más amenaza.
+Ability.HolyShield.Rank5,Rank 5: it also hits nearby enemies.,Efecto extra en el rango 5,,Rango 5: golpea también a los enemigos cercanos.
+Ability.Judgment,Judgment,Habilidad del Paladín de Protección,,Juicio
+Ability.Judgment.Desc,Calls down light on the target and heals you for half the damage dealt.,Descripción de habilidad,,Haces caer luz sobre el objetivo y te curas la mitad del daño que hace.
+Ability.Judgment.Rank5,Rank 5: heals you for 75% of the damage.,Efecto extra en el rango 5,,Rango 5: te cura el 75% del daño.
+Ability.DevotionAura,Devotion aura,Habilidad del Paladín de Protección,,Aura de devoción
+Ability.DevotionAura.Desc,For 10 seconds you and allies within 20 studs take 20% less damage.,Descripción de habilidad,,Durante 10 segundos tú y tus aliados a menos de 20 studs reciben un 20% menos de daño.
+Ability.DevotionAura.Rank5,Rank 5: lasts 14 seconds.,Efecto extra en el rango 5,,Rango 5: dura 14 segundos.
+Ability.DivineDefender,Divine defender,Definitiva del Paladín de Protección,,Defensor divino
+Ability.DivineDefender.Desc,"For 4 seconds you take no damage, and every enemy around you turns to attack you.",Descripción de habilidad,,Durante 4 segundos no recibes daño y todos los enemigos a tu alrededor pasan a atacarte.
+Ability.HallowedGround,Hallowed ground,Pasiva del Paladín de Protección,,Suelo bendito
+Ability.HallowedGround.Desc,Inside your Consecration you take {percent}% less damage.,Descripción de pasiva (valor del rango actual),,Dentro de tu Consagración recibes un {percent}% menos de daño.
+Ability.FaithShield,Shield of faith,Pasiva del Paladín de Protección,,Escudo de fe
+Ability.FaithShield.Desc,Holy shield gives you a shield of {percent}% of your health for 6 seconds.,Descripción de pasiva (valor del rango actual),,Escudo sagrado te da un escudo del {percent}% de tu vida durante 6 segundos.
+Ability.UnwaveringFaith,Unwavering faith,Pasiva del Paladín de Protección,,Fe inquebrantable
+Ability.UnwaveringFaith.Desc,Below 35% health you take {percent}% less damage.,Descripción de pasiva (valor del rango actual),,Con menos del 35% de vida recibes un {percent}% menos de daño.
+Ability.RighteousHand,Righteous hand,Pasiva del Paladín de Protección,,Mano justa
+Ability.RighteousHand.Desc,Each hit of your combo heals you for {percent}% of your health.,Descripción de pasiva (valor del rango actual),,Cada golpe del combo te cura el {percent}% de tu vida.
+Ability.HolyLight,Holy light,Habilidad del Paladín Sagrado,,Luz sagrada
+Ability.HolyLight.Desc,Channels light for 1 second and heals your most wounded nearby ally for 35% of their health.,Descripción de habilidad,,Cargas luz 1 segundo y curas al aliado cercano más herido un 35% de su vida.
+Ability.HolyLight.Rank5,Rank 5: takes 0.75 seconds to cast.,Efecto extra en el rango 5,,"Rango 5: carga en 0,75 segundos."
+Ability.BeaconOfLight,Beacon of light,Habilidad del Paladín Sagrado,,Faro de luz
+Ability.BeaconOfLight.Desc,"For 15 seconds you deal 35% more damage and 60% of your damage heals your most wounded nearby ally.",Descripción de habilidad,,"Durante 15 segundos haces un 35% más de daño y el 60% de tu daño cura al aliado cercano más herido."
+Ability.BeaconOfLight.Rank5,Rank 5: lasts 20 seconds.,Efecto extra en el rango 5,,Rango 5: dura 20 segundos.
+Ability.LayOnHands,Lay on hands,Habilidad del Paladín Sagrado,,Imposición de manos
+Ability.LayOnHands.Desc,Fully heals your most wounded nearby ally.,Descripción de habilidad,,Cura por completo al aliado cercano más herido.
+Ability.LayOnHands.Rank5,Rank 5: also gives them a shield of 28% of their health.,Efecto extra en el rango 5,,Rango 5: además le da un escudo del 28% de su vida.
+Ability.Dawn,Dawn,Definitiva del Paladín Sagrado,,Amanecer
+Ability.Dawn.Desc,Heals you and every ally within 30 studs for 50% of their health.,Descripción de habilidad,,Te cura a ti y a todos tus aliados a menos de 30 studs un 50% de su vida.
+Ability.InfusionOfLight,Infusion of light,Pasiva del Paladín Sagrado,,Infusión de luz
+Ability.InfusionOfLight.Desc,Holy strike has a {percent}% chance to make your next Holy light instant.,Descripción de pasiva (valor del rango actual),,Golpe sagrado tiene un {percent}% de dejar sin carga tu próxima Luz sagrada.
+Ability.RadiantLight,Radiant light,Pasiva del Paladín Sagrado,,Luz radiante
+Ability.RadiantLight.Desc,Your heals are {percent}% stronger.,Descripción de pasiva (valor del rango actual),,Tus curaciones son un {percent}% más fuertes.
+Ability.JudgmentOfLight,Judgment of light,Pasiva del Paladín Sagrado,,Juicio de luz
+Ability.JudgmentOfLight.Desc,Each hit of your combo heals your most wounded nearby ally for {percent}% of their health.,Descripción de pasiva (valor del rango actual),,Cada golpe del combo cura al aliado cercano más herido el {percent}% de su vida.
+Ability.Wisdom,Wisdom,Pasiva del Paladín Sagrado,,Sabiduría
+Ability.Wisdom.Desc,Each Holy light gives you back {energy} Energy.,Descripción de pasiva (valor del rango actual),,Cada Luz sagrada te devuelve {energy} de Energía.
+Ability.Verdict,Verdict,Habilidad del Paladín de Castigo,,Veredicto
+Ability.Verdict.Desc,A powerful holy blow to your target.,Descripción de habilidad,,Un golpe sagrado muy fuerte a tu objetivo.
+Ability.Verdict.Rank5,Rank 5: it also hits nearby enemies.,Efecto extra en el rango 5,,Rango 5: golpea también a los enemigos cercanos.
+Ability.DivineStorm,Divine storm,Habilidad del Paladín de Castigo,,Tormenta divina
+Ability.DivineStorm.Desc,"You spin with your hammer, hitting everyone around you and healing for 20% of the damage.",Descripción de habilidad,,"Giras con tu martillo, golpeas a todos a tu alrededor y te curas el 20% del daño."
+Ability.DivineStorm.Rank5,Rank 5: larger area.,Efecto extra en el rango 5,,Rango 5: área más grande.
+Ability.HammerOfWrath,Hammer of wrath,Habilidad del Paladín de Castigo,,Martillo de ira
+Ability.HammerOfWrath.Desc,Throws a hammer of light that deals double damage to enemies below 35% health.,Descripción de habilidad,,Lanzas un martillo de luz que hace el doble de daño a enemigos con menos del 35% de vida.
+Ability.HammerOfWrath.Rank5,Rank 5: double damage below 50% health instead.,Efecto extra en el rango 5,,Rango 5: el doble de daño con menos del 50% de vida.
+Ability.AvengingWrath,Avenging wrath,Definitiva del Paladín de Castigo,,Ira vengadora
+Ability.AvengingWrath.Desc,"For 12 seconds you grow wings of light, deal 30% more damage and heal for 20% of the damage you deal.",Descripción de habilidad,,"Durante 12 segundos te salen alas de luz, haces un 30% más de daño y te curas el 20% del daño que haces."
+Ability.SealOfRighteousness,Seal of righteousness,Pasiva del Paladín de Castigo,,Sello de rectitud
+Ability.SealOfRighteousness.Desc,Your combo deals {percent}% more damage.,Descripción de pasiva (valor del rango actual),,Tu combo hace un {percent}% más de daño.
+Ability.ArtOfWar,Art of war,Pasiva del Paladín de Castigo,,Arte de la guerra
+Ability.ArtOfWar.Desc,Each hit of your combo has a {percent}% chance to make your next Verdict free.,Descripción de pasiva (valor del rango actual),,Cada golpe del combo tiene un {percent}% de dejar gratis tu próximo Veredicto.
+Ability.Zeal,Zeal,Pasiva del Paladín de Castigo,,Fervor
+Ability.Zeal.Desc,Each Verdict gives you {percent}% more damage for 5 seconds.,Descripción de pasiva (valor del rango actual),,Cada Veredicto te da un {percent}% más de daño durante 5 segundos.
+Ability.CrusaderLight,Crusader's light,Pasiva del Paladín de Castigo,,Luz del cruzado
+Ability.CrusaderLight.Desc,Your critical hits heal you for {percent}% of your health.,Descripción de pasiva (valor del rango actual),,Tus críticos te curan el {percent}% de tu vida.

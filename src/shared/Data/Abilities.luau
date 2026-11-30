@@ -48,7 +48,9 @@ export type BasicAttack = {
 --     y puede agrandar al personaje (Scale).
 --   Barrage: canalizado que dispara un proyectil al objetivo en cada pulso.
 --   Taunt: el enemigo pasa a atacar al que la usa (amenaza más alta que nadie).
---   Guard: el que la usa (y con Radius, sus aliados cercanos) recibe menos daño.
+--   Guard: el que la usa (y con Radius, sus aliados cercanos) recibe menos daño;
+--     con Immune no recibe daño y con TauntRadius provoca a los enemigos cercanos.
+--   Heal con Single: cura solo al aliado más herido a menos de Radius (o a uno mismo).
 export type ActiveKind =
 	"Cleave"
 	| "SelfBuff"
@@ -121,7 +123,7 @@ export type ActiveDef = {
 	Interval: number?, -- Area: segundos entre pulsos
 	AtSelf: boolean?, -- Area: centrada en uno mismo en vez del objetivo
 	Dot: DotDef?, -- Strike: daño en el tiempo tras el golpe
-	Drain: number?, -- Strike: fracción del daño que cura al que la lanza
+	Drain: number?, -- Strike/Area/Transform: fracción del daño que cura al que la lanza
 	Heal: number?, -- Heal/Area: fracción de la vida máxima que cura
 	Distance: number?, -- Blink/Leap: studs que recorre
 	-- Hechizos con carga (PLAN.md, "Hechizos con carga"): sale al terminar la carga.
@@ -153,6 +155,11 @@ export type ActiveDef = {
 	Jump: boolean?, -- Charge: salta en vez de correr
 	Scale: number?, -- Transform: tamaño del personaje mientras dura
 	Reduction: number?, -- Guard: fracción menos de daño recibido (0,4 = 40% menos)
+	-- Paladín (PLAN.md, "Paladín: sus 3 ramas").
+	Single: boolean?, -- Heal: cura al aliado más herido a menos de Radius en vez de a todos
+	HealShare: number?, -- SelfBuff: fracción del daño hecho que cura al aliado más herido (Faro de luz)
+	Immune: boolean?, -- Guard: no recibe daño mientras dura (Defensor divino)
+	TauntRadius: number?, -- Guard: provoca a los enemigos a menos de este radio
 	Rank5: Rank5Def?, -- efecto extra en el rango 5
 }
 
@@ -172,7 +179,7 @@ local Abilities: { [string]: BasicAttack } = {
 			{ Damage = 12, Recovery = 0.75, Cue = "WarriorCombo3" },
 		},
 	},
-	-- Paladín: dos golpes de maza; el segundo, más lento, carga más Energía (Luz).
+	-- Paladín: dos golpes de maza; el segundo, más lento, pega más.
 	PaladinCombo = {
 		Id = "PaladinCombo",
 		Kind = "MeleeCombo",
@@ -181,9 +188,11 @@ local Abilities: { [string]: BasicAttack } = {
 		ComboReset = 1.3,
 		ResourcePerHit = 10,
 		Impact = "Holy",
+		-- Antes 15 y 24 con 10 de Energía: medido en el muñeco, el kit de clase
+		-- mataba el doble de rápido que el del Warrior (Fase 2).
 		Hits = {
-			{ Damage = 15, Recovery = 0.55, Cue = "PaladinCombo1" },
-			{ Damage = 24, Recovery = 0.8, Cue = "PaladinCombo2" },
+			{ Damage = 8, Recovery = 0.55, Cue = "PaladinCombo1" },
+			{ Damage = 12, Recovery = 0.8, Cue = "PaladinCombo2" },
 		},
 	},
 	RangerShot = {
@@ -428,7 +437,7 @@ local Actives: { [string]: ActiveDef } = {
 		Impact = "Holy",
 		Cost = 20,
 		Cooldown = 5,
-		Damage = 40,
+		Damage = 25, -- antes 40 (ver PaladinCombo)
 		Range = 8,
 		ArcDot = 0.5,
 		Delay = 0.3,
@@ -458,6 +467,178 @@ local Actives: { [string]: ActiveDef } = {
 		Heal = 0.25,
 		Radius = 20,
 		Delay = 0.4,
+	},
+
+	-- Paladín de Protección (tank): auras, amenaza y algo de curación propia.
+	HolyShield = {
+		Id = "HolyShield",
+		Icon = "rbxassetid://87156055032850",
+		Cue = "HolyShield",
+		Kind = "Strike",
+		Impact = "Holy",
+		Cost = 20,
+		Cooldown = 8,
+		Damage = 55,
+		Range = 30,
+		ArcDot = 0.8,
+		Speed = 80,
+		Delay = 0.2,
+		Threat = 3,
+		Rank5 = { Radius = 8, SplashDamage = 20 },
+	},
+	Judgment = {
+		Id = "Judgment",
+		Icon = "rbxassetid://100986705248774",
+		Cue = "Judgment",
+		Kind = "Strike",
+		Impact = "Holy",
+		Cost = 15,
+		Cooldown = 6,
+		Damage = 45,
+		Range = 30,
+		ArcDot = 0.8,
+		Delay = 0.25,
+		Drain = 0.5,
+		Rank5 = { Drain = 0.75 },
+	},
+	DevotionAura = {
+		Id = "DevotionAura",
+		Icon = "rbxassetid://127004080338301",
+		Cue = "DevotionAura",
+		Kind = "Guard",
+		Cost = 0,
+		Cooldown = 30,
+		Duration = 10,
+		Reduction = 0.2,
+		Radius = 20,
+		Rank5 = { Duration = 14 },
+	},
+	-- Defensor divino (definitiva de Protección): inmune y provoca a todos alrededor.
+	DivineDefender = {
+		Id = "DivineDefender",
+		Icon = "rbxassetid://112497249805290",
+		Cue = "DivineDefender",
+		Kind = "Guard",
+		Cost = 0,
+		Cooldown = 1,
+		Duration = 4,
+		Reduction = 1,
+		Immune = true,
+		TauntRadius = 20,
+	},
+
+	-- Paladín Sagrado (sanador): cura cuerpo a cuerpo.
+	HolyLight = {
+		Id = "HolyLight",
+		Icon = "rbxassetid://106055294530413",
+		Cue = "HolyLight",
+		CastCue = "HolyLightCharge",
+		Kind = "Heal",
+		Cost = 20,
+		Cooldown = 2,
+		Heal = 0.35,
+		Radius = 30,
+		Single = true,
+		CastTime = 1,
+		Rank5 = { CastTime = 0.75 },
+	},
+	BeaconOfLight = {
+		Id = "BeaconOfLight",
+		Icon = "rbxassetid://122220695442746",
+		Cue = "BeaconOfLight",
+		Kind = "SelfBuff",
+		Cost = 10,
+		Cooldown = 20,
+		Duration = 15,
+		-- El sanador pega para curar: con el Faro pega más fuerte (Fase 2, muñeco).
+		DamageBonus = 0.35,
+		HealShare = 0.6,
+		Rank5 = { Duration = 20 },
+	},
+	LayOnHands = {
+		Id = "LayOnHands",
+		Icon = "rbxassetid://129940368538829",
+		Cue = "LayOnHands",
+		Kind = "Heal",
+		Cost = 0,
+		Cooldown = 90,
+		Heal = 1,
+		Radius = 30,
+		Single = true,
+		Delay = 0.2,
+		Rank5 = { Absorb = 0.2 },
+	},
+	-- Amanecer (definitiva de Sagrado): cura mucho al grupo.
+	Dawn = {
+		Id = "Dawn",
+		Icon = "rbxassetid://130649789466647",
+		Cue = "Dawn",
+		Kind = "Heal",
+		Cost = 0,
+		Cooldown = 1,
+		Heal = 0.5,
+		Radius = 30,
+		Delay = 0.3,
+	},
+
+	-- Paladín de Castigo (daño): golpes sagrados cuerpo a cuerpo.
+	Verdict = {
+		Id = "Verdict",
+		Icon = "rbxassetid://88309116220967",
+		Cue = "Verdict",
+		Kind = "Strike",
+		Impact = "Holy",
+		Cost = 25,
+		Cooldown = 4,
+		Damage = 75,
+		Range = 8,
+		ArcDot = 0.5,
+		Delay = 0.3,
+		Rank5 = { Radius = 6, SplashDamage = 20 },
+	},
+	DivineStorm = {
+		Id = "DivineStorm",
+		Icon = "rbxassetid://118523498822574",
+		Cue = "DivineStorm",
+		Kind = "Area",
+		Impact = "Holy",
+		Cost = 25,
+		Cooldown = 8,
+		Damage = 45,
+		Radius = 10,
+		AtSelf = true,
+		Delay = 0.2,
+		Drain = 0.2,
+		Rank5 = { Radius = 13 },
+	},
+	HammerOfWrath = {
+		Id = "HammerOfWrath",
+		Icon = "rbxassetid://76459778158122",
+		Cue = "HammerOfWrath",
+		Kind = "Strike",
+		Impact = "Holy",
+		Cost = 15,
+		Cooldown = 10,
+		Damage = 65,
+		Range = 30,
+		ArcDot = 0.8,
+		Speed = 90,
+		Delay = 0.25,
+		ExecuteBelow = 0.35,
+		ExecuteBonus = 1,
+		Rank5 = { ExecuteBelow = 0.5 },
+	},
+	-- Ira vengadora (definitiva de Castigo): alas, más daño y curación propia.
+	AvengingWrath = {
+		Id = "AvengingWrath",
+		Icon = "rbxassetid://110195363132967",
+		Cue = "AvengingWrath",
+		Kind = "Transform",
+		Cost = 0,
+		Cooldown = 1,
+		Duration = 12,
+		DamageBonus = 0.3,
+		Drain = 0.2,
 	},
 
 	-- Ranger

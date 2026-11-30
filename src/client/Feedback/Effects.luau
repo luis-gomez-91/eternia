@@ -479,7 +479,59 @@ local function wall(def: Feedback.EffectDef, ctx: Context)
 	end)
 end
 
+-- Alas de luz pegadas a la espalda (Ira vengadora): 3 plumas por lado en
+-- abanico, que aparecen, laten suave y se apagan al terminar.
+local WING_FEATHERS = 3
+local function wings(def: Feedback.EffectDef, ctx: Context)
+	local character = ctx.character
+	local torso = character and (character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso"))
+	if not torso or not torso:IsA("BasePart") then
+		return
+	end
+	local duration = def.Duration or 1
+	local length = def.Size or 5
+	local feathers = math.max(2, Quality.Pieces(WING_FEATHERS))
+	local parts: { BasePart } = {}
+	for _, side in { 1, -1 } do
+		for i = 1, feathers do
+			local feather = newPart(def.Color)
+			feather.Anchored = false
+			feather.Massless = true
+			local size = length * (1 - (i - 1) * 0.2)
+			-- Plana de frente: la cara ancha se ve desde atrás (la cámara de juego).
+			feather.Size = Vector3.new(size * 0.3, size, 0.15)
+			-- Abanico hacia arriba y afuera, un poco hacia atrás.
+			local spread = math.rad(35 + (i - 1) * 22)
+			local offset = CFrame.new(side * 0.4, torso.Size.Y * 0.25, torso.Size.Z / 2 + 0.25)
+				* CFrame.Angles(math.rad(-12), 0, -side * spread)
+				* CFrame.new(0, size / 2, 0)
+			feather.CFrame = torso.CFrame * offset
+			feather.Transparency = 1
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = torso
+			weld.Part1 = feather
+			weld.Parent = feather
+			feather.Parent = folder
+			table.insert(parts, feather)
+		end
+	end
+	for _, feather in parts do
+		fade(feather, 0.3, { Transparency = 0.35 })
+	end
+	task.delay(math.max(duration - 0.4, 0), function()
+		for _, feather in parts do
+			if feather.Parent then
+				fade(feather, 0.4, { Transparency = 1 })
+			end
+		end
+	end)
+	for _, feather in parts do
+		Debris:AddItem(feather, duration + 0.05)
+	end
+end
+
 local builders: { [Feedback.EffectKind]: (Feedback.EffectDef, Context) -> () } = {
+	Wings = wings,
 	Wall = wall,
 	Slash = slash,
 	Ring = ring,

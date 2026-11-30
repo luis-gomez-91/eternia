@@ -545,5 +545,89 @@
     "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A massive protective barrier rising around a group, a deep resonant metallic boom swelling into a steady warm hum.",
     "duration": 1.6,
     "assetId": "116595503193533"
+  },
+  "AvengingWrath": {
+    "variant": "paladin/AvengingWrath_a",
+    "folder": "paladin",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. Huge wings of light unfolding with a powerful holy surge, deep rising swell, bright choir-like shimmer and a final radiant burst.",
+    "duration": 1.8,
+    "assetId": "109924713703752"
+  },
+  "BeaconOfLight": {
+    "variant": "paladin/BeaconOfLight_c",
+    "folder": "paladin",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A beacon of holy light igniting, a clear rising tone with sparkling chimes that settles into a steady glow.",
+    "duration": 1.3,
+    "assetId": "135675293843439"
+  },
+  "Dawn": {
+    "variant": "paladin/Dawn_c",
+    "folder": "paladin",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A sunrise of holy light bursting over a group, huge warm swell of shimmering chimes and a bright triumphant glow.",
+    "duration": 2.0,
+    "assetId": "88014707790567"
+  },
+  "DevotionAura": {
+    "variant": "paladin/DevotionAura_f",
+    "folder": "paladin",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A protective holy aura switching on around a knight, a clear bright bell strike followed by a warm shimmering hum that slowly fades.",
+    "duration": 1.4,
+    "assetId": "129148522426740"
+  },
+  "DivineDefender": {
+    "variant": "paladin/DivineDefender_c",
+    "folder": "paladin",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A radiant divine dome slamming into place around a knight, bright bell-like boom and a sustained shimmering hum.",
+    "duration": 1.6,
+    "assetId": "89076595476431"
+  },
+  "DivineStorm": {
+    "variant": "paladin/DivineStorm_c",
+    "folder": "paladin",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A warhammer spun in a full circle wrapped in holy light, swirling whoosh with bright shimmering sparks.",
+    "duration": 1.0,
+    "assetId": "85634876577203"
+  },
+  "HammerOfWrath": {
+    "variant": "paladin/HammerOfWrath_a",
+    "folder": "paladin",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A glowing hammer of light hurled through the air, rushing whoosh ending in a bright explosive holy impact.",
+    "duration": 1.0,
+    "assetId": "105128863740215"
+  },
+  "HolyLight": {
+    "variant": "paladin/HolyLight_a",
+    "folder": "paladin",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A soft bright healing light released, gentle chimes and a warm rising shimmer.",
+    "duration": 0.9,
+    "assetId": "109913939745915"
+  },
+  "HolyShield": {
+    "variant": "paladin/HolyShield_b",
+    "folder": "paladin",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A heavy metal shield thrown spinning through the air with a bright holy shimmer, ending in a clanging impact.",
+    "duration": 0.9,
+    "assetId": "92445336854093"
+  },
+  "Judgment": {
+    "variant": "paladin/Judgment_b",
+    "folder": "paladin",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A beam of holy light slamming down from above, bright crystalline chime and a solid thump.",
+    "duration": 0.8,
+    "assetId": "76470469131828"
+  },
+  "LayOnHands": {
+    "variant": "paladin/LayOnHands_b",
+    "folder": "paladin",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A powerful healing touch, deep warm swell of light with radiant chimes and a soft sigh of relief from the magic, no voice.",
+    "duration": 1.4,
+    "assetId": "110478939092245"
+  },
+  "Verdict": {
+    "variant": "paladin/Verdict_b",
+    "folder": "paladin",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A heavy holy warhammer smashing down, deep whoosh into a bright metallic crash with a ringing holy chime.",
+    "duration": 0.9,
+    "assetId": "127107441862777"
   }
 }

@@ -1,6 +1,6 @@
 {
   "_comment": "Instrucciones para generar los íconos de habilidades con IA (GUIA-VISUAL.md, Íconos). style va al principio de cada una; class agrega el color de la clase como guía; cada habilidad describe su motivo. Escrito en inglés porque los modelos de imágenes lo siguen mejor.",
-  "style": "Hand-painted fantasy RPG ability icon. Square, full bleed: the painting fills the whole square edge to edge, no border, no frame, no text, no letters, no UI. One single large central motif that fills most of the square and stays readable when shrunk to 44 pixels. Painterly digital illustration with strong dramatic lighting: a bright glowing focal point and edges falling off into deep shadow, soft vignette. High contrast between the motif and the background, rich saturated colors, visible brush strokes. Original design.",
+  "style": "Hand-painted fantasy RPG ability icon. Square, full bleed: the painting fills the whole square edge to edge, no border, no frame, no text, no letters, no UI. One single large central motif that fills most of the square and stays readable when shrunk to 44 pixels. Painterly digital illustration with strong dramatic lighting: a bright glowing focal point and edges falling off into deep shadow, soft vignette. High contrast between the motif and the background, rich saturated colors, visible brush strokes. Original design. Family-friendly for Roblox moderation: no blood, no red liquid, no drips or splatter, no wounds, no gore, no skulls, no corpses; red or crimson only as light, fire or glow.",
   "class": {
     "warrior": "Color accent: deep crimson red and polished steel, warm ember glow.",
     "paladin": "Color accent: warm bronze gold and radiant holy white light.",
@@ -79,6 +79,30 @@
     "Block": { "class": "warrior", "prompt": "A steel shield deflecting a falling sword, a bright flash of sparks at the point of contact, crimson rim on the shield." },
     "IronSkin": { "class": "warrior", "prompt": "An armored forearm with steel plates hardening like glowing metal scales, bright steel shine and crimson glow." },
     "Revenge": { "class": "warrior", "prompt": "A steel shield with a glowing crimson counterattack arrow bursting out of its center, sparks flying back." },
-    "Unbreakable": { "class": "warrior", "prompt": "A cracked steel shield fusing itself back together with glowing crimson and golden light filling the cracks." }
+    "Unbreakable": { "class": "warrior", "prompt": "A cracked steel shield fusing itself back together with glowing crimson and golden light filling the cracks." },
+    "HolyShield": { "class": "paladin", "prompt": "A round golden paladin shield flying through the air, spinning, leaving a trail of radiant holy light, sunburst emblem in its center." },
+    "Judgment": { "class": "paladin", "prompt": "A beam of radiant golden light striking down from the sky onto the ground, a glowing golden scale of justice symbol formed by the light." },
+    "DevotionAura": { "class": "paladin", "prompt": "A large golden heraldic shield emblem at the center, surrounded by three concentric glowing rings of warm golden protective light radiating outward, calm radiant aura, no letters, no runes, no symbols." },
+    "DivineDefender": { "class": "paladin", "prompt": "A tall golden tower shield with a sunburst emblem standing inside a perfect glowing dome of white-gold light, light rays bursting outward, no cross." },
+    "HolyLight": { "class": "paladin", "prompt": "A pair of armored gauntlet hands cupping a bright orb of soft white-gold healing light, gentle mint-green sparkles rising." },
+    "BeaconOfLight": { "class": "paladin", "prompt": "A tall golden lighthouse-like pillar of radiant light shining upward into a dark sky, a sunburst at its top." },
+    "LayOnHands": { "class": "paladin", "prompt": "An armored open palm glowing with intense white and mint-green healing light, gentle rays spreading from the hand." },
+    "Dawn": { "class": "paladin", "prompt": "A golden sun rising over a dark horizon, enormous radiant rays sweeping across the whole square, warm healing glow." },
+    "Verdict": { "class": "paladin", "prompt": "A heavy golden warhammer crashing down with a blinding burst of holy light at the impact, golden shockwave." },
+    "DivineStorm": { "class": "paladin", "prompt": "A golden warhammer spinning in a circle, leaving a swirling vortex of holy light and golden sparks around it." },
+    "HammerOfWrath": { "class": "paladin", "prompt": "A glowing hammer made of pure golden light hurled through the air, motion streaks and radiant sparks behind it." },
+    "AvengingWrath": { "class": "paladin", "prompt": "A paladin seen from behind with huge spread wings made of radiant golden light, rays of light bursting around him." },
+    "HallowedGround": { "class": "paladin", "prompt": "Dark stone floor tiles with warm golden light shining up through the seams between them in a round area, soft golden mist rising, a paladin boot standing firmly on the glowing tiles. No symbols, no stars, no letters, no runes." },
+    "FaithShield": { "class": "paladin", "prompt": "A golden kite shield with a translucent bubble of shimmering white-gold light wrapped around it." },
+    "UnwaveringFaith": { "class": "paladin", "prompt": "A cracked golden shield still standing firm, warm holy light shining through the cracks, a small flame of faith above it." },
+    "RighteousHand": { "class": "paladin", "prompt": "An armored gauntlet gripping a mace handle, the gauntlet glowing with gentle mint-green and gold restoring light." },
+    "InfusionOfLight": { "class": "paladin", "prompt": "A golden mace head charged with crackling white-gold light, a bright spark of light leaping from it." },
+    "RadiantLight": { "class": "paladin", "prompt": "A brilliant eight-pointed golden star radiating soft white light and mint-green healing sparkles." },
+    "JudgmentOfLight": { "class": "paladin", "prompt": "A golden mace striking, small orbs of mint-green healing light flying off the impact like sparks." },
+    "Wisdom": { "class": "paladin", "prompt": "An open glowing golden tome with a radiant sunburst emblem, pages giving off soft warm light." },
+    "SealOfRighteousness": { "class": "paladin", "prompt": "A circular golden seal of holy runes glowing on the head of a warhammer, radiant light." },
+    "ArtOfWar": { "class": "paladin", "prompt": "A golden warhammer and a scroll crossed together, a bright golden spark of inspiration above them." },
+    "Zeal": { "class": "paladin", "prompt": "A golden flame of holy fervor rising from an armored fist, bright and intense." },
+    "CrusaderLight": { "class": "paladin", "prompt": "A golden sunburst emblem on a steel shield, glowing with warm white light and gentle mint-green sparkles." }
   }
 }
