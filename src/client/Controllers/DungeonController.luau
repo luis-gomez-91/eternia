@@ -1,0 +1,254 @@
+--!strict
+-- Mazmorras en el cliente (el servidor, DungeonService, valida todo):
+--   * Puerta de la mazmorra (etiqueta "DungeonDoor"): su prompt abre el
+--     diálogo con normal y difícil (nivel de cada uno; difícil pide grupo de 4)
+--     y entra con el remoto DungeonAction. Si no se puede, el diálogo dice por qué.
+--   * Panel de la partida (DungeonSync): el nombre y, debajo, modo, jefes
+--     derrotados y tiempo. En PC a la derecha, a media altura (donde va el del evento de
+--     zona, que en una mazmorra no hay); en táctil arriba a la izquierda,
+--     angosto para no tapar los marcos del grupo.
+--   * Cofre personal (etiqueta "DungeonChest"): el texto del prompt en su
+--     idioma y apagado cuando ya lo abrió.
+-- Los avisos (punto de control, reja, final, cofre) llegan por ZoneNotice
+-- (ZoneController).
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+local Dungeons = require(ReplicatedStorage.Shared.Data.Dungeons)
+local Locale = require(ReplicatedStorage.Shared.Locale)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local FeedbackController = require(script.Parent.FeedbackController)
+local Dialogue = require(script.Parent.Parent.Util.Dialogue)
+
+local TOUCH = UserInputService.TouchEnabled
+local DARK = Color3.fromRGB(25, 25, 30)
+local TEXT = Color3.fromRGB(240, 235, 225)
+local ACCENT = Color3.fromRGB(200, 150, 255) -- morado de la zona, aclarado para leerse
+local PANEL_WIDTH = if TOUCH then 140 else 240
+
+local player = Players.LocalPlayer
+
+type State = {
+	Dungeon: string,
+	Mode: string,
+	Bosses: number,
+	BossTotal: number,
+	StartedAt: number,
+	FinishedAt: number?,
+	ChestOpened: boolean,
+}
+
+local DungeonController = {}
+
+local state: State? = nil
+local panel: Frame
+local title: TextLabel
+local info: TextLabel
+
+local function clock(seconds: number): string
+	seconds = math.max(0, math.floor(seconds))
+	return string.format("%d:%02d", seconds // 60, seconds % 60)
+end
+
+-- Puerta ------------------------------------------------------------------------
+
+local showDoor: (def: Dungeons.DungeonDef, text: string?) -> ()
+
+local function enter(def: Dungeons.DungeonDef, mode: Dungeons.Mode)
+	FeedbackController.PlayUi("Click")
+	local ok, reason, name = Remotes.Function("DungeonAction"):InvokeServer("Start", mode)
+	if ok == true then
+		Dialogue.Close()
+		return
+	end
+	local key = if typeof(reason) == "string" then `Dungeon.Error.{reason}` else "Dungeon.Error.Invalid"
+	local args: { [string]: any } = {
+		name = if typeof(name) == "string" then name else "",
+		level = def.MinLevel[mode],
+		players = Dungeons.HardPlayers,
+	}
+	showDoor(def, Locale.T(key, args))
+end
+
+showDoor = function(def: Dungeons.DungeonDef, text: string?)
+	local name = Locale.T(`Dungeon.{def.Id}`)
+	local body = text
+		or Locale.T("Dungeon.Door", {
+			normal = def.MinLevel.Normal,
+			hard = def.MinLevel.Hard,
+			players = Dungeons.HardPlayers,
+		})
+	Dialogue.Show(name, body, {
+		{
+			Text = Locale.T(
+				"Dungeon.EnterMode",
+				{ mode = Locale.T("Dungeon.Mode.Normal"), level = def.MinLevel.Normal }
+			),
+			OnClick = function()
+				enter(def, "Normal")
+			end,
+		},
+		{
+			Text = Locale.T("Dungeon.EnterMode", { mode = Locale.T("Dungeon.Mode.Hard"), level = def.MinLevel.Hard }),
+			OnClick = function()
+				enter(def, "Hard")
+			end,
+		},
+		{
+			Text = Locale.T("Dungeon.Leave"),
+			OnClick = function()
+				Dialogue.Close()
+			end,
+		},
+	})
+end
+
+local function addDoor(door: Instance)
+	local id = door:GetAttribute("Dungeon")
+	local def = if typeof(id) == "string" then Dungeons.ById[id] else nil
+	if not def or not door:IsA("BasePart") then
+		return
+	end
+	local function setup(prompt: ProximityPrompt)
+		prompt.ActionText = Locale.T("Dungeon.Prompt")
+		prompt.ObjectText = Locale.T(`Dungeon.{def.Id}`)
+		prompt.Triggered:Connect(function()
+			Dialogue.Open(door)
+			showDoor(def)
+		end)
+	end
+	local prompt = door:FindFirstChildOfClass("ProximityPrompt")
+	if prompt then
+		setup(prompt)
+	else
+		door.ChildAdded:Connect(function(child)
+			if child:IsA("ProximityPrompt") then
+				setup(child)
+			end
+		end)
+	end
+end
+
+-- Cofre personal ----------------------------------------------------------------
+
+local function paintChest(lid: Instance)
+	local prompt = lid:FindFirstChildOfClass("ProximityPrompt")
+	if not prompt then
+		return
+	end
+	prompt.ActionText = Locale.T("Chest.Prompt")
+	prompt.ObjectText = Locale.T("Dungeon.ChestObject")
+	prompt.Enabled = state ~= nil and state.FinishedAt ~= nil and not state.ChestOpened
+end
+
+local function paintChests()
+	for _, lid in CollectionService:GetTagged("DungeonChest") do
+		paintChest(lid)
+	end
+end
+
+local function addChest(lid: Instance)
+	paintChest(lid)
+	-- El prompt puede llegar después que la tapa.
+	lid.ChildAdded:Connect(function()
+		paintChest(lid)
+	end)
+end
+
+-- Panel -------------------------------------------------------------------------
+
+local function refresh()
+	local current = state
+	panel.Visible = current ~= nil
+	if not current then
+		return
+	end
+	title.Text = Locale.T(`Dungeon.{current.Dungeon}`)
+	info.TextColor3 = if current.FinishedAt then ACCENT else TEXT
+	paintChests()
+end
+
+local function onSync(value: unknown)
+	if typeof(value) == "table" and typeof((value :: any).Dungeon) == "string" then
+		state = value :: any
+	else
+		state = nil
+	end
+	refresh()
+end
+
+local function buildUi()
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "Dungeon"
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 4
+	gui.Parent = player:WaitForChild("PlayerGui")
+
+	panel = Instance.new("Frame")
+	panel.Name = "RunPanel"
+	panel.AnchorPoint = if TOUCH then Vector2.new(0, 0) else Vector2.new(1, 0.5)
+	panel.Position = if TOUCH then UDim2.fromOffset(12, 4) else UDim2.new(1, -12, 0.42, 0)
+	panel.Size = UDim2.fromOffset(PANEL_WIDTH, 0)
+	panel.AutomaticSize = Enum.AutomaticSize.Y
+	panel.BackgroundColor3 = DARK
+	panel.BackgroundTransparency = 0.35
+	panel.Visible = false
+	panel.Parent = gui
+	Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 8)
+	local padding = Instance.new("UIPadding")
+	for _, side in { "PaddingTop", "PaddingBottom", "PaddingLeft", "PaddingRight" } do
+		(padding :: any)[side] = UDim.new(0, if TOUCH then 5 else 8)
+	end
+	padding.Parent = panel
+	local layout = Instance.new("UIListLayout")
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Padding = UDim.new(0, 2)
+	layout.Parent = panel
+
+	local function label(order: number, size: number, color: Color3, font: Enum.Font): TextLabel
+		local l = Instance.new("TextLabel")
+		l.LayoutOrder = order
+		l.BackgroundTransparency = 1
+		l.Size = UDim2.fromScale(1, 0)
+		l.AutomaticSize = Enum.AutomaticSize.Y
+		l.Font = font
+		l.TextSize = size
+		l.TextColor3 = color
+		l.TextWrapped = true
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.Parent = panel
+		return l
+	end
+	title = label(1, if TOUCH then 13 else 16, ACCENT, Enum.Font.GothamBold)
+	info = label(2, if TOUCH then 12 else 14, TEXT, Enum.Font.Gotham)
+end
+
+function DungeonController:Start()
+	buildUi()
+	Remotes.Event("DungeonSync").OnClientEvent:Connect(onSync)
+
+	for _, door in CollectionService:GetTagged("DungeonDoor") do
+		addDoor(door)
+	end
+	CollectionService:GetInstanceAddedSignal("DungeonDoor"):Connect(addDoor)
+	-- El cofre aparece al final (y con streaming puede llegar después).
+	CollectionService:GetInstanceAddedSignal("DungeonChest"):Connect(addChest)
+
+	RunService.Heartbeat:Connect(function()
+		local current = state
+		if current then
+			local ends = current.FinishedAt or workspace:GetServerTimeNow()
+			-- Modo, jefes y tiempo en una línea (en táctil el panel va sobre otros botones).
+			info.Text = `{Locale.T(`Dungeon.Mode.{current.Mode}`)} · {Locale.T(
+				"Dungeon.Bosses",
+				{ done = current.Bosses, total = current.BossTotal }
+			)} · {clock(ends - current.StartedAt)}`
+		end
+	end)
+end
+
+return DungeonController

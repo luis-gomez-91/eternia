@@ -1,7 +1,7 @@
 # Mazmorra: Guarida de Raíz Negra
 
 **Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Zona:** [Bosque Sombrío](../zonas/bosque-sombrio.md) (puerta al fondo de las Ruinas del Templo Verde) · **Nivel mínimo:** 7 en normal, 10 en difícil
-**Concepto visual:** pendiente · **Caja gris:** pendiente (tarea 11 del plan de la Fase 3 en [ESTADO.md](../../ESTADO.md))
+**Concepto visual:** pendiente · **Caja gris:** pendiente (tarea 11 del plan de la Fase 3 en [ESTADO.md](../../ESTADO.md)); el sistema de mazmorras (tarea 10) ya corre con un trazado provisorio de 4 salas en `Data/Dungeons`
 
 ## Idea
 Bajo el templo, el Rey Goblin Krag alimenta la raíz madre que pudre el bosque, y su corte de goblins, arañas y estatuas vive entre sus raíces. Es la primera mazmorra: enseña la mecánica principal de la zona, **esquivar zonas marcadas en el suelo**. Cada jefe le suma algo: zonas que se quedan (Gruñón), zonas que se juntan con adds (Madre Araña) y zonas que cubren casi toda la sala (Krag).
@@ -49,7 +49,7 @@ Mobs de nivel 8 en normal (10 en difícil), con la vida y la XP de su ficha; los
 **Suelo de la galería (sala 6):** charcos morados de radio 4 que aparecen con 1 s de aviso, duran 5 s y hacen 6 de daño por segundo. Los guardianes se pueden rodear (detectan a 14 studs), pero la puerta del trono se abre al matarlos.
 
 ## Escala por grupo (normal)
-El daño no cambia; la vida de jefes, mobs y sacos sube con el grupo: **×1 con 1 jugador, ×1,8 con 2, ×2,5 con 3 y ×3,2 con 4**. Propuesta: se fija con la prueba en caja gris (tarea 10 del plan).
+El daño no cambia; la vida de jefes, mobs y sacos sube con el grupo: **×1 con 1 jugador, ×1,8 con 2, ×2,5 con 3 y ×3,2 con 4**. Puesta así en `Data/Dungeons` (tarea 10); se ajusta con la prueba de los 3 jefes en caja gris (tarea 11).
 
 ## Jefes
 | Jefe | Nivel | Vida (1 jugador) | Ficha |

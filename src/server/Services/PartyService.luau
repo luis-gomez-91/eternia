@@ -12,6 +12,7 @@
 --   * Si el líder cruza un portal, los miembros que no están en esa zona pueden
 --     seguirlo (Follow) durante Party.FollowTime segundos.
 --   * MobService pide a PartyService quiénes ganan cada muerte (KillRecipients).
+--   * En un servidor de mazmorra el grupo se rearma al llegar (Regroup).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -191,6 +192,37 @@ local ACTIONS: { [string]: (Player, unknown) -> (boolean, string?) } = {
 	Promote = promote,
 	Follow = follow,
 }
+
+-- Rearma en un servidor de mazmorra el grupo con que se entró: `player` acaba
+-- de llegar y `memberIds` es el grupo entero (UserId, con `leaderId`). Se suma
+-- al grupo de los compañeros que ya llegaron, o lo empieza con el primero que
+-- encuentre; el líder vuelve a serlo al llegar.
+function PartyService.Regroup(player: Player, leaderId: number, memberIds: { number })
+	if parties[player] then
+		return
+	end
+	local party: Party.Party? = nil
+	for _, id in memberIds do
+		local member = playerOf(id)
+		if member and member ~= player then
+			party = parties[member]
+			if not party then
+				party = Party.New(member.UserId)
+				parties[member] = party
+			end
+			break
+		end
+	end
+	if not party then
+		return -- todavía no llegó nadie más
+	end
+	Party.Add(party, player.UserId)
+	parties[player] = party
+	if Party.Has(party, leaderId) then
+		Party.Promote(party, leaderId)
+	end
+	sync(party)
+end
 
 -- Grupo de `player` (nil si no tiene).
 function PartyService.Get(player: Player): Party.Party?

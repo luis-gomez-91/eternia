@@ -48,12 +48,14 @@ local EVENTS: { [string]: Limit | false } = {
 	Knockback = false, -- servidor -> cliente: empuje de un ataque de mob (velocidad que aplica el cliente)
 	ZoneNotice = false, -- servidor -> clientes de la zona: élite, evento (aviso, comienzo, final y recompensa) y cofres
 	ChestSync = false, -- servidor -> cliente: cofres escondidos ya abiertos ({ [Id]: true })
+	DungeonSync = false, -- servidor -> cliente: su partida de mazmorra (jefes, tiempo, cofre) o nil al salir
 }
 
 local FUNCTIONS: { [string]: Limit | false } = {
 	QuestAction = { rate = 3, burst = 5 }, -- cliente -> servidor: acepta o entrega un encargo; devuelve si se pudo
 	PartyAction = { rate = 3, burst = 6 }, -- cliente -> servidor: invita, acepta, sale, expulsa, sigue al líder...; devuelve si se pudo y el motivo
 	SellItems = { rate = 3, burst = 6 }, -- cliente -> servidor: vende o desmonta ítems junto al NPC; devuelve el oro
+	DungeonAction = { rate = 1, burst = 3 }, -- cliente -> servidor: entra a la mazmorra de la puerta ("Start", modo); devuelve si salió y el motivo
 }
 
 -- Avisos de abuso: como mucho uno por jugador y remoto cada este número de segundos.

@@ -755,7 +755,7 @@ Elite.Spawned,A howl echoes through the {subarea}: {name} is hunting!,Aviso de �
 Chest.Object,Hidden chest,Texto del ProximityPrompt del cofre,,Cofre escondido
 Chest.Prompt,Open,Acción del ProximityPrompt del cofre,,Abrir
 Chest.Opened,Hidden chest: +{gold} gold ({found}/{total} found),Aviso al abrir un cofre,,Cofre escondido: +{gold} de oro ({found}/{total} encontrados)
-Place.BlackrootGate,Blackroot Den,Cartel de la puerta de la mazmorra (cerrada hasta las mazmorras),,Guarida de Raíz Negra
+Place.BlackrootGate,Blackroot Den,Cartel de la puerta de la mazmorra,,Guarida de Raíz Negra
 Party.Toggle,Party,Botón para abrir el panel del grupo (móvil),,Grupo
 Party.ToggleKey,Party ({key}),"Botón para abrir el panel del grupo (PC, con su tecla)",,Grupo ({key})
 Party.Title,Party,Título del panel del grupo,,Grupo
@@ -796,3 +796,28 @@ Party.Error.InCombat,You can't travel while in combat.,Error al seguir al líder
 Party.Error.Level,You don't have the level for that portal.,Error al seguir al líder,,No tienes el nivel para ese portal.
 Party.Error.NoParty,You're not in a party.,Error del grupo,,No estás en un grupo.
 Party.Error.Invalid,That didn't work.,Error del grupo,,No se pudo.
+Dungeon.Mode.Normal,Normal,Modo de mazmorra,,Normal
+Dungeon.Mode.Hard,Hard,Modo de mazmorra,,Difícil
+Dungeon.Prompt,Enter,Acción del ProximityPrompt de la puerta de la mazmorra,,Entrar
+Dungeon.Door,"Normal: from Lv {normal}, 1 to 4 players. Hard: from Lv {hard}, party of {players}. The whole party must be at the door and have finished the story that opens it.",Texto del diálogo de la puerta de la mazmorra,,"Normal: desde Nv {normal}, de 1 a 4 jugadores. Difícil: desde Nv {hard}, grupo de {players}. Todo el grupo tiene que estar en la puerta y haber terminado la historia que la abre."
+Dungeon.EnterMode,{mode} (Lv {level}+),Botón del diálogo de la puerta,,{mode} (Nv {level}+)
+Dungeon.Leave,Not now,Botón para cerrar el diálogo de la puerta,,Ahora no
+Dungeon.Bosses,Bosses {done}/{total},Panel de la partida: jefes derrotados,,Jefes {done}/{total}
+Dungeon.ChestObject,Your chest,Texto del ProximityPrompt del cofre personal de la mazmorra,,Tu cofre
+Dungeon.Checkpoint,Checkpoint lit: you'll respawn here,Aviso al prender un punto de control,,Punto de control encendido: reaparecerás aquí
+Dungeon.GateOpen,The way is open,Aviso al abrirse la reja de una sala,,El paso está abierto
+Dungeon.Complete,Dungeon cleared in {time}! Open your chest.,Aviso al matar al jefe final,,¡Mazmorra completada en {time}! Abre tu cofre.
+Dungeon.Chest,Dungeon chest: +{gold} gold,Aviso al abrir el cofre personal,,Cofre de la mazmorra: +{gold} de oro
+Dungeon.ChestFirst,First win of the day: +{gold} gold and +{xp} XP,Aviso al abrir el cofre personal la primera vez del día,,Primera victoria del día: +{gold} de oro y +{xp} de XP
+Dungeon.Error.Far,You need to be at the door.,Error al entrar a la mazmorra,,Tienes que estar en la puerta.
+Dungeon.Error.Busy,Already on the way to a dungeon.,Error al entrar a la mazmorra,,Ya está en camino a una mazmorra.
+Dungeon.Error.NotLeader,Only the party leader can enter.,Error al entrar a la mazmorra,,Solo el líder del grupo puede entrar.
+Dungeon.Error.Gather,The whole party must be at the door.,Error al entrar a la mazmorra,,Todo el grupo tiene que estar en la puerta.
+Dungeon.Error.InCombat,{name} is in combat.,Error al entrar a la mazmorra,,{name} está en combate.
+Dungeon.Error.Level,{name} needs level {level}.,Error al entrar a la mazmorra,,{name} necesita nivel {level}.
+Dungeon.Error.Locked,{name} hasn't finished the story that opens this door.,Error al entrar a la mazmorra,,{name} no terminó la historia que abre esta puerta.
+Dungeon.Error.NeedFull,Hard needs a party of {players}.,Error al entrar a la mazmorra,,Difícil pide un grupo de {players}.
+Dungeon.Error.TooMany,Up to 4 players can enter.,Error al entrar a la mazmorra,,Pueden entrar hasta 4 jugadores.
+Dungeon.Error.Mode,That didn't work.,Error al entrar a la mazmorra,,No se pudo.
+Dungeon.Error.Invalid,That didn't work.,Error al entrar a la mazmorra,,No se pudo.
+Dungeon.Error.Teleport,Couldn't travel. Try again.,Aviso si falla el viaje a la mazmorra o de vuelta,,No se pudo viajar. Prueba otra vez.

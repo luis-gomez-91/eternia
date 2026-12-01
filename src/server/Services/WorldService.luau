@@ -10,7 +10,8 @@
 --   * Morir no quita nada: se reaparece en la última fogata a los 10 s
 --     (Players.RespawnTime).
 --   * Volver a la ciudad: 5 s de canalización (remoto ReturnToCity) que se cortan
---     al recibir daño o al moverse. El cliente muestra la barra con el atributo
+--     al recibir daño o al moverse. En un servidor de mazmorra la vuelta la hace
+--     DungeonService (WorldService.OnReturn), con TeleportService. El cliente muestra la barra con el atributo
 --     "ReturnEndsAt" (hora del servidor en que termina).
 -- Atributos del jugador: "Zone" (World.City o el Id de la zona) y "Subarea"
 -- (la de la última fogata, nil en la ciudad).
@@ -40,6 +41,9 @@ local channels: { [Player]: Channel } = {}
 -- Portal de cada zona (para saber el nivel que pide) y quienes escuchan los cruces.
 local portalOfZone: { [string]: World.PortalDef } = {}
 local portalListeners: { (Player, string) -> () } = {}
+-- Quien se hace cargo de la vuelta a la ciudad en vez de viajar en este
+-- servidor (DungeonService, en un servidor de mazmorra). Devuelve si lo hizo.
+local returnHandler: ((Player) -> boolean)? = nil
 
 local function aliveRoot(player: Player): (BasePart?, Humanoid?)
 	local character = player.Character
@@ -109,7 +113,10 @@ local function updateChannel(player: Player, channel: Channel, now: number)
 	if not root or ((root.Position - channel.start) * FLAT).Magnitude > World.ReturnMoveTolerance then
 		cancelChannel(player)
 	elseif now >= channel.endsAt then
-		travelToCity(player)
+		cancelChannel(player)
+		if not (returnHandler and returnHandler(player)) then
+			travelToCity(player)
+		end
 	end
 end
 
@@ -186,6 +193,18 @@ end
 -- muelle y a la plaza al saltarlo.
 function WorldService.Travel(player: Player, spawn: SpawnLocation, lookAt: Vector3?, at: Vector3?)
 	travel(player, spawn, lookAt, at)
+end
+
+-- Lleva a `player` a la plaza central de la ciudad (salir de una mazmorra
+-- jugada en este mismo servidor, en Studio).
+function WorldService.ToCity(player: Player)
+	travelToCity(player)
+end
+
+-- `handler` decide qué hacer al terminar la vuelta a la ciudad; si devuelve
+-- false, se viaja como siempre. Uno solo (DungeonService).
+function WorldService.OnReturn(handler: (Player) -> boolean)
+	returnHandler = handler
 end
 
 -- Avisa cada vez que un jugador cruza un portal de la ciudad, con la zona.

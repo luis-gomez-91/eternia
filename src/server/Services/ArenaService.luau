@@ -87,6 +87,8 @@ ArenaService.Portals = {} :: { [BasePart]: World.PortalDef }
 ArenaService.ShipSpawn = (nil :: any) :: SpawnLocation
 -- Cofres escondidos por Id (World.Chests): la tapa, donde va el prompt.
 ArenaService.Chests = {} :: { [string]: BasePart }
+-- Puerta de cada mazmorra (Data/Dungeons), por Id: DungeonService le pone el prompt.
+ArenaService.DungeonDoors = {} :: { [string]: BasePart }
 
 local folder: Folder
 
@@ -774,7 +776,7 @@ end
 
 -- Ruinas del Templo Verde: columnas, 3 campamentos goblin, la plataforma del
 -- templo con la escalinata y los altares, la sala de raíces y la puerta de la
--- Guarida de Raíz Negra (cerrada hasta las mazmorras).
+-- Guarida de Raíz Negra (DungeonService).
 local function buildRuins()
 	enclosure("Ruins", SW.RuinsStart, SW.RuinsEnd, RUINS_FLOOR)
 	-- Escalinata rota junto a la fogata de la entrada.
@@ -840,7 +842,10 @@ local function buildRuins()
 		block("DoorPost", Vector3.new(3, 16, 3), CFrame.new(x, FLOOR_TOP + top + 8, doorZ), TEMPLE)
 	end
 	block("DoorLintel", Vector3.new(19, 3, 3), CFrame.new(0, FLOOR_TOP + top + 17.5, doorZ), TEMPLE)
-	block("DungeonDoor", Vector3.new(13, 15, 1), CFrame.new(0, FLOOR_TOP + top + 7.5, doorZ), ROOT_DARK)
+	local door = block("DungeonDoor", Vector3.new(13, 15, 1), CFrame.new(0, FLOOR_TOP + top + 7.5, doorZ), ROOT_DARK)
+	door:SetAttribute("Dungeon", "BlackrootDen")
+	CollectionService:AddTag(door, "DungeonDoor")
+	ArenaService.DungeonDoors.BlackrootDen = door
 	for i = 0, 2 do
 		local vein = block(
 			"DoorRoot",
@@ -851,10 +856,10 @@ local function buildRuins()
 		vein.Material = Enum.Material.Neon
 		vein.CanCollide = false
 	end
-	-- Cartel de la puerta (CityController: nombre y "Cerrado").
+	-- Cartel de la puerta (CityController: el nombre).
 	local marker = block("PlaceMarker", Vector3.new(1, 6, 1), CFrame.new(-12, FLOOR_TOP + top + 3, doorZ + 6), TEMPLE)
 	marker:SetAttribute("Place", "BlackrootGate")
-	marker:SetAttribute("Open", false)
+	marker:SetAttribute("Open", true)
 	CollectionService:AddTag(marker, "CityPlace")
 	-- Sala de raíces: tres muros y una cortina de raíces que el cliente abre
 	-- a quien ya purificó las raíces (etiqueta "RootCurtain", encargo PurifyRoots).
