@@ -1,6 +1,6 @@
 # Zona: Bosque Sombrío
 
-**Estado:** Borrador · **Fase:** 3 · **Niveles:** 1–10
+**Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Niveles:** 1–10
 **Concepto visual:** rincón del Claro del Molino aprobado (`Workspace.ClaroConcepto`, [assets/concepts/](../../../assets/concepts/)); falta el del Bosque Profundo y las Ruinas · **Caja gris:** pendiente (hoy la subárea de prueba de `ArenaService` hace de Claro del Molino)
 
 ## Idea
@@ -109,7 +109,7 @@ Llega al nivel 4 al salir del Claro, al 7 en el Bosque Profundo y al 10 con la m
 Ver [AUDIO.md](../../AUDIO.md).
 - **Fondo continuo (Roblox):** bosque de día con pájaros (Claro), bosque cerrado con viento entre ramas (Bosque Profundo), eco y gotas en piedra (Ruinas).
 - **Detalles propios de la zona (ElevenLabs):** aspas del molino, zumbido de luciérnagas, latido grave de las raíces negras, cuerno goblin del evento.
-- **Música:** flautas y cuerdas misteriosas (APM Music para la beta; la final con ElevenLabs Music, aprobación del dueño); capa de combate al pelear y tema propio del evento.
+- **Música:** flautas y cuerdas misteriosas (APM Music para la beta; la final con ElevenLabs Music, elegida por Claude); capa de combate al pelear y tema propio del evento.
 
 ## Notas de prueba
 - Pendiente de la caja gris (tarea 8 del plan de la Fase 3 en [ESTADO.md](../../ESTADO.md)).

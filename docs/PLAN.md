@@ -1112,10 +1112,10 @@ El fondo continuo de las zonas queda en Roblox genérico porque un ambiente larg
 
 ### Flujo de arte
 
-1. Concept art y moodboard por zona y jefe, generado con IA de imágenes por API (Gemini, con el script y las instrucciones de [assets/concepts/](../assets/concepts/prompts.json)) y aprobado antes de modelar; un artista lo retoca si hace falta.
+1. Concept art y moodboard por zona y jefe, generado con IA de imágenes por API (Gemini, con el script y las instrucciones de [assets/concepts/](../assets/concepts/prompts.json)) y elegido por Claude contra la guía visual antes de modelar; un artista lo retoca si hace falta.
 2. Guía visual aprobada: los 3 conceptos de prueba pasan juntos la checklist de [GUIA-VISUAL-TECNICA.md](GUIA-VISUAL-TECNICA.md#checklist-de-aprobación).
 3. Bloqueo de la zona en Roblox Studio con piezas grises.
-4. Modelado con Meshy desde el concepto aprobado (vista de frente, pose T para personajes), con el registro en `assets/models/generated.json`; los personajes y mobs pasan a R15 con el auto setup de Roblox Studio para usar las animaciones R15 y las poses del juego. Blender o un artista solo para retoques. Las IA de mallas y de modelos de Roblox Studio no respetan las fichas. Cada set de apariencia son 3 cuerpos (tela, cuero y placa) hechos así; las 6 piezas de silueta de clase se ajustan a mano para que calcen en avatares distintos.
+4. Modelado con Meshy desde el concepto elegido (vista de frente, pose T para personajes), con el registro en `assets/models/generated.json`; los personajes y mobs pasan a R15 con el auto setup de Roblox Studio para usar las animaciones R15 y las poses del juego. Blender o un artista solo para retoques. Las IA de mallas y de modelos de Roblox Studio no respetan las fichas. Cada set de apariencia son 3 cuerpos (tela, cuero y placa) hechos así; las 6 piezas de silueta de clase se ajustan a mano para que calcen en avatares distintos.
 5. Texturas y materiales con paletas compartidas, importación a Studio y prueba en móvil dentro de los presupuestos del anexo técnico.
 6. Iluminación, efectos, sonido y pulido.
 
@@ -1184,9 +1184,9 @@ Eternia lo hace un equipo chico que encarga afuera lo que no se puede generar ni
 |Área|Quién|
 |---|---|
 |Diseño y código|El dueño del proyecto, con Claude Code|
-|Íconos, sonidos y efectos de habilidades|Generados con IA (Gemini y ElevenLabs); Claude los elige, los sube y los conecta sin pedir aprobación|
-|Concept art, modelos 3D y música|Generados con IA (Gemini, Meshy y ElevenLabs) y aprobados por el dueño|
-|Modelado 3D y animación|Generados con IA (Meshy) desde los conceptos aprobados y pasados a R15 en Studio; animaciones R15 de Roblox y poses en código. Talent Hub solo si la IA no llega al nivel de la guía|
+|Fichas de diseño (zonas, mazmorras, jefes, NPCs, mobs)|Claude las escribe y las aprueba|
+|Íconos, sonidos, efectos, concept art, modelos 3D y música|Generados con IA (Gemini, Meshy y ElevenLabs); Claude los elige, los aprueba, los sube y los conecta sin pedir aprobación|
+|Modelado 3D y animación|Generados con IA (Meshy) desde los conceptos elegidos y pasados a R15 en Studio; animaciones R15 de Roblox y poses en código. Talent Hub solo si la IA no llega al nivel de la guía|
 |Traducción al inglés|A mano por el equipo; portugués, con un freelancer (ver [Idiomas](#idiomas-y-localización))|
 
 ## Herramientas por área
@@ -1221,6 +1221,7 @@ El juego se construye en Roblox Studio, con el código en Git y el arte 3D en Bl
 
 ### Reglas de trabajo
 
+- **Decisiones:** las toma y las aprueba Claude, sin preguntar ni mostrar antes: fichas de diseño (pasan de Borrador a Aprobada cuando Claude las revisa), íconos, sonidos, efectos, concept art, modelos 3D y música. El dueño no quiere decidir ni aprobar nada; Claude elige con la guía visual, el plan y las pruebas en Studio, y cuenta lo que decidió al terminar. El dueño puede pedir que se rehaga cualquier cosa. Lo único que no se salta es la moderación de Roblox.
 - Todo el código vive en Git; nada se edita solo dentro de Studio sin pasar por Rojo.
 - Una rama por función y revisión antes de unirla a la principal.
 - 3 experiencias separadas (Desarrollo, Pruebas y Producción), cada una con sus propios datos guardados: lo que pasa en desarrollo o pruebas no toca los perfiles de los jugadores. Se trabaja en Desarrollo y la misma copia del place se publica primero en Pruebas y después en Producción.
@@ -1370,7 +1371,7 @@ Cada pieza del juego (zona, mazmorra, jefe, NPC, mob) pasa por los mismos 5 paso
 |6 — Social y tienda|Cosméticos de la tienda y del pase de Temporada 1; primer evento|Evento 1|Cosméticos, tienda e interfaz final; emotes y efectos cosméticos|
 |7 — Pulido y lanzamiento|Temporada 2 y siguiente evento|Evento 2|Pulido general (incluye timing de animaciones y efectos, y versión de gráficos bajos), trailer, thumbnails e icono|
 
-Regla: una pieza no entra a construcción sin su ficha aprobada, y no entra a arte final sin pasar la prueba en caja gris.
+Regla: una pieza no entra a construcción sin su ficha aprobada (la aprueba Claude), y no entra a arte final sin pasar la prueba en caja gris.
 
 **Qué lleva cada ficha**
 
@@ -1378,7 +1379,7 @@ Regla: una pieza no entra a construcción sin su ficha aprobada, y no entra a ar
 |---|---|
 |Ficha|Contenido|
 |Zona|Niveles, ambiente y paleta, mapa con las 3 subáreas y el camino a la mazmorra, mobs, élite, evento, encargos, NPCs, historia y música|
-|Mazmorra|Mapa con salas y pasillos, duración (15 a 20 min), grupos de mobs entre jefes, atajos, recompensas y qué cambia en difícil|
+|Mazmorra|Mapa con salas y pasillos, duración (10 a 15 min en normal, 15 a 20 en difícil), grupos de mobs entre jefes, atajos, recompensas y qué cambia en difícil|
 |Jefe|Aspecto, fases, ataques con su aviso visual, qué rol pone a prueba (tank, sanador o daño), duración (2 a 4 min), qué cambia en difícil y recompensas|
 |NPC|Dónde está, qué hace (vende, da encargos, mejora, cuenta historia), diálogos y aspecto|
 |Mob|Aspecto, comportamiento, 1 o 2 ataques con su aviso, vida y daño por nivel, y qué suelta|

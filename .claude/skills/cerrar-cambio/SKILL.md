@@ -57,7 +57,8 @@ En una tarea larga: commit, push y PR (cuerpo en inglés). Hacer el merge a `mai
 - `stylua --check src`, `selene src` y las pruebas unitarias pasan.
 - Se probó en Studio sin errores en la consola.
 - Ningún asset subido sigue en revisión ni fue rechazado por la moderación de Roblox (consultar sus operaciones de Open Cloud).
-- No hay nada que el dueño deba aprobar (concept art, modelos 3D, música).
+
+No se espera aprobación del dueño: las fichas, el concept art, los modelos 3D y la música los aprueba Claude.
 
 Si algo falta, dejar el PR abierto y decir qué falta. Después del merge, volver a `main` actualizado y sumar la fila "Merge del PR #N" al registro de `ESTADO.md`.
 

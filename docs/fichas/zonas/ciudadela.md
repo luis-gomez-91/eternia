@@ -1,6 +1,6 @@
 # Zona: Ciudadela de Eternia (la ciudad central)
 
-**Estado:** Borrador · **Fase:** 3 · **Niveles:** todos (sin combate)
+**Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Niveles:** todos (sin combate)
 **Concepto visual:** pendiente · **Caja gris:** pendiente
 
 ## Idea
@@ -63,7 +63,7 @@ Una terraza circular de unos 250 studs de ancho (16 studs/s: unos 15 s de punta 
 Ver [AUDIO.md](../../AUDIO.md).
 - **Fondo continuo (Roblox):** ciudad de día con gente lejana, gaviotas, agua de la fuente y mar abajo.
 - **Detalles propios (ElevenLabs):** zumbido de los portales encendidos, martillo del herrero, campana de la plaza.
-- **Música:** tema épico tranquilo (APM Music en la beta; el final con ElevenLabs Music, aprobación del dueño).
+- **Música:** tema épico tranquilo (APM Music en la beta; el final con ElevenLabs Music, elegido por Claude).
 
 ## Notas de prueba
 - Pendiente de la caja gris (tarea 4 del plan de la Fase 3 en [ESTADO.md](../../ESTADO.md)).

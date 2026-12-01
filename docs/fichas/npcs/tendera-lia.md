@@ -1,6 +1,6 @@
 # NPC: Tendera Lía
 
-**Estado:** Borrador · **Fase:** 3
+**Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3
 **Concepto visual:** pendiente
 
 ## Dónde está

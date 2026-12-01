@@ -1,0 +1,53 @@
+# Jefe: Gruñón el Cazador
+
+**Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Mazmorra:** [Guarida de Raíz Negra](../mazmorras/guarida-de-raiz-negra.md) · **Posición:** 1
+**Concepto visual:** pendiente · **Caja gris:** pendiente
+
+## Idea
+El cazador de Krag, que caza lobos para el rey y ahora caza aventureros. Enseña la mecánica básica de la mazmorra: **las zonas marcadas pueden quedarse en el suelo**. Sus cepos se quedan armados y hay que moverse entre ellos; en la fase 2 suelta lobos, que también caen en los cepos si el jugador los lleva hasta ahí.
+
+## Aspecto
+Goblin el doble de grande que un Saqueador, de la misma familia (verde oliva, orejas largas, ojos ámbar), con una capa de piel de lobo gris con la cabeza de capucha, cinturón con cepos de hierro colgando y un arpón de madera con cuerda en la mano. Una raíz negra le envuelve el brazo del arpón. Silueta: la capucha de lobo y el arpón largo.
+
+## Qué pone a prueba
+Rol principal: **Daño** (moverse sin dejar de pegar). En normal se puede jugar solo y no exige roles; en difícil, el sanador aprende a cubrir a quien queda atrapado.
+
+**Duración objetivo:** 2 a 3 min. Con 4.000 de vida para un jugador y unos 35 a 40 de daño por segundo en nivel 8, son unos 110 s pegando más los movimientos.
+
+**XP:** 150.
+
+## Fases
+| Fase | Empieza con vida | Qué cambia |
+|---|---|---|
+| 1 | 100% | Arpón, Cepos y Cuchillada. Velocidad 14 |
+| 2 | 50% | Silba (1,5 s sin recibir daño, banner "¡Gruñón suelta a la jauría!"), llama 2 Lobos Grises de nivel 8 y suma Anillo de cepos |
+
+## Ataques
+| Ataque | Fase | Aviso visual | Qué hace | Cómo se evita o se responde |
+|---|---|---|---|---|
+| Arpón | 1 y 2 | Línea roja de 3 de ancho hasta 30 studs, 1 s, con sonido de cuerda | 20 de daño y arrastra al jugador hasta él | Salir de la línea o esquivar con Q; si te arrastra, alejarte antes de la Cuchillada |
+| Cepos | 1 y 2 | 3 círculos rojos de radio 3 bajo y cerca de su objetivo, 1,2 s | 15 de daño e inmoviliza 2 s a quien queda dentro. El cepo queda en el suelo 20 s, marcado en rojo apagado, y atrapa a quien lo pisa | Salir del círculo y no pisar los cepos armados |
+| Cuchillada | 1 y 2 | Rectángulo rojo de 7 × 5 al frente, 0,7 s | 14 de daño | Ponerse a un costado o detrás |
+| Anillo de cepos | 2 | 6 círculos de radio 3 en anillo a 8 studs de él, 1,4 s | Los mismos cepos de arriba, todos a la vez | Quedarse cerca de él (dentro del anillo) o lejos (fuera) |
+| Jauría | 2 (al entrar) | Silbido | 2 Lobos Grises que embisten (su ficha: [mob-de-carga.md](../mobs/mob-de-carga.md)). Un lobo que pisa un cepo queda atrapado 4 s | Matarlos o hacerlos embestir a través de un cepo; mueren si muere Gruñón |
+
+## Qué cambia en difícil
+- Mecánica extra: **Presa marcada.** Cada 20 s marca a un jugador con un ícono de diana; 4 s después cae un cepo grande de radio 6 donde esté. El marcado debe alejarse del grupo, y si deja el cepo grande sobre un lobo, el lobo queda atrapado 8 s.
+
+## Recompensas
+- Normal: 1 pieza personal (Común o Rara, a veces Épica); armas y capas con más probabilidad.
+- Difícil: Rara o Épica.
+
+## Sonidos
+Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
+| Sonido | Cuándo | Estado |
+|---|---|---|
+| Rugido | Al empezar la pelea (risa y grito goblin grave) | Por generar |
+| Aviso | Antes del Arpón (cuerda que se tensa) y del Anillo de cepos | Por generar (el segundo puede reusar BossWarn) |
+| Ataques | Arpón / cepo que se cierra / Cuchillada | Por generar |
+| Cambio de fase | Silbido de cazador | Por generar |
+| Recibe golpe | | Usa los impactos de la clase que pega |
+| Muere | | Por generar (o GoblinDeath más grave) |
+
+## Notas de prueba
+-

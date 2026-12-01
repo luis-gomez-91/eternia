@@ -1,0 +1,53 @@
+# Jefe: Madre Araña
+
+**Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Mazmorra:** [Guarida de Raíz Negra](../mazmorras/guarida-de-raiz-negra.md) · **Posición:** 2
+**Concepto visual:** pendiente · **Caja gris:** pendiente
+
+## Idea
+La reina de las Arañas Escupidoras, engordada por la raíz negra, en un nido redondo con huevos en las paredes. **Combina dos mecánicas:** zonas marcadas que se quedan (charcos de veneno que van llenando la sala) y adds (crías que corren y explotan). Lo memorable es la fase 2: sube al techo, llueven huevos y cae al centro.
+
+## Aspecto
+Araña enorme (unas 3 veces el largo de un jugador) de la misma familia que la Araña Escupidora, más oscura, con raíces negras que le salen del abdomen como un manto y lo hacen brillar en morado. Ojos ámbar, colmillos verde ácido (color del veneno, [GUIA-VISUAL.md](../../GUIA-VISUAL.md#código-de-color-de-combate-reservado)). Silueta: el abdomen grande con raíces.
+
+## Qué pone a prueba
+Rol principal: **Sanador** (el veneno y las crías le hacen daño a todo el grupo de a poco). El daño también se prueba: matar las crías antes de que lleguen. En normal no exige roles.
+
+**Duración objetivo:** 2,5 a 3 min. Con 5.000 de vida para un jugador y 8 s en el techo.
+
+**XP:** 200.
+
+## Fases
+| Fase | Empieza con vida | Qué cambia |
+|---|---|---|
+| 1 | 100% | Escupitajo, Crías y Capullo. Se mueve por el borde del nido (velocidad 12) |
+| 2 | 40% | Sube al techo (8 s sin poder ser atacada) con Lluvia de huevos y cae con Caída. Después: esperas un 20% más cortas y crías cada 15 s |
+
+## Ataques
+| Ataque | Fase | Aviso visual | Qué hace | Cómo se evita o se responde |
+|---|---|---|---|---|
+| Escupitajo | 1 y 2 | Círculo rojo de radio 5 bajo cada jugador, 1,2 s | 16 de daño. Deja un charco verde ácido de radio 5 que dura 10 s y hace 5 de daño por segundo | Salir del círculo hacia el borde de la sala, para no dejar charcos en el centro |
+| Crías | 1 y 2 | Los huevos de la pared se sacuden 1 s | 4 [Crías de Araña](../mobs/cria-de-arana.md) que corren hacia el jugador más cercano y explotan | Matarlas en el camino (tienen poca vida) o alejarse de su explosión |
+| Capullo | 1 y 2 | Línea blanca fina de ella al jugador, 1 s | Envuelve al jugador en un capullo 6 s (no se mueve ni ataca, pero no recibe daño de otros ataques) | Esquivar con Q durante el aviso; si te atrapa, el capullo (120 de vida) se rompe con el ataque básico del atrapado o de los compañeros |
+| Lluvia de huevos | 2 (en el techo) | 8 círculos rojos de radio 4 al azar, 1,2 s; 3 tandas | 18 de daño; cada huevo que cae suelta una cría si nadie estaba en su círculo | Salir de los círculos; matar las crías que salen |
+| Caída | 2 (al bajar) | Círculo rojo de radio 10 en el centro, 1,5 s, con sonido de aviso | 30 de daño y derriba 1 s | Alejarse del centro |
+
+## Qué cambia en difícil
+- Mecánica extra: **Charcos que se juntan.** Dos charcos que se tocan forman uno más grande que dura 30 s. Si el grupo suelta los escupitajos en el centro, se queda sin lugar; hay que dejarlos en el borde, uno al lado del otro.
+
+## Recompensas
+- Normal: 1 pieza personal (Común o Rara, a veces Épica); guantes, botas y amuletos con más probabilidad.
+- Difícil: Rara o Épica.
+
+## Sonidos
+Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
+| Sonido | Cuándo | Estado |
+|---|---|---|
+| Rugido | Al empezar la pelea (chillido grave y patas) | Por generar |
+| Aviso | Antes del Capullo y de la Caída | Por generar (la Caída puede reusar BossWarn) |
+| Ataques | Escupitajo / Capullo / huevos que caen | Por generar (el Escupitajo puede reusar el de la Araña Escupidora más grave) |
+| Cambio de fase | Sube al techo | Por generar |
+| Recibe golpe | | Usa los impactos de la clase que pega |
+| Muere | | Por generar (o la muerte de la Araña Escupidora más grave) |
+
+## Notas de prueba
+-

@@ -1,6 +1,6 @@
 # Mob: Lobo Gris (de carga)
 
-**Estado:** En caja gris · **Fase:** 0 · **Zona o mazmorra:** Subárea de prueba; en la Fase 3, [Bosque Sombrío](../zonas/bosque-sombrio.md): Claro del Molino (nivel 1–2) y Bosque Profundo (5–6)
+**Estado:** En caja gris · **Fase:** 0 · **Zona o mazmorra:** Subárea de prueba; en la Fase 3, [Bosque Sombrío](../zonas/bosque-sombrio.md): Claro del Molino (nivel 1–2) y Bosque Profundo (5–6); en la [Guarida de Raíz Negra](../mazmorras/guarida-de-raiz-negra.md), la jauría de Gruñón el Cazador (8)
 **Concepto visual:** pendiente · **Caja gris:** manada de lobos en campo abierto (`ArenaService`); datos en `Data/Mobs` (`GreyWolf`)
 
 ## Idea

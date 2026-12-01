@@ -1,6 +1,6 @@
 # Mob: Colmillo Gris (élite raro)
 
-**Estado:** Borrador · **Fase:** 3 · **Zona o mazmorra:** Bosque Sombrío, Bosque Profundo (su guarida)
+**Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Zona o mazmorra:** Bosque Sombrío, Bosque Profundo (su guarida)
 **Concepto visual:** pendiente · **Caja gris:** pendiente
 
 ## Idea

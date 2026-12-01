@@ -1,6 +1,6 @@
 # Mob: Guardián de Musgo (de piedra)
 
-**Estado:** Borrador · **Fase:** 3 · **Zona o mazmorra:** Bosque Sombrío, Ruinas del Templo Verde
+**Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Zona o mazmorra:** Bosque Sombrío, Ruinas del Templo Verde (y la galería de la [Guarida de Raíz Negra](../mazmorras/guarida-de-raiz-negra.md), nivel 9)
 **Concepto visual:** pendiente · **Caja gris:** pendiente
 
 ## Idea

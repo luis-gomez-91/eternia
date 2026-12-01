@@ -1,6 +1,6 @@
 # Mob: Chamán Goblin (sanador)
 
-**Estado:** Borrador · **Fase:** 3 · **Zona o mazmorra:** Bosque Sombrío, Ruinas del Templo Verde (y la Guarida de Raíz Negra)
+**Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Zona o mazmorra:** Bosque Sombrío, Ruinas del Templo Verde (y la [Guarida de Raíz Negra](../mazmorras/guarida-de-raiz-negra.md))
 **Concepto visual:** pendiente · **Caja gris:** pendiente
 
 ## Idea

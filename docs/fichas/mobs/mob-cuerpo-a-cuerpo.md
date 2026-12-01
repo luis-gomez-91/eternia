@@ -1,6 +1,6 @@
 # Mob: Goblin Saqueador (cuerpo a cuerpo)
 
-**Estado:** En caja gris · **Fase:** 0 · **Zona o mazmorra:** Subárea de prueba; en la Fase 3, [Bosque Sombrío](../zonas/bosque-sombrio.md): Claro del Molino (nivel 2–3) y Ruinas del Templo Verde (8–9)
+**Estado:** En caja gris · **Fase:** 0 · **Zona o mazmorra:** Subárea de prueba; en la Fase 3, [Bosque Sombrío](../zonas/bosque-sombrio.md): Claro del Molino (nivel 2–3) y Ruinas del Templo Verde (8–9); en la [Guarida de Raíz Negra](../mazmorras/guarida-de-raiz-negra.md), la empalizada y la Corte de Krag (8)
 **Concepto visual:** [assets/concepts/goblin.jpg](../../../assets/concepts/goblin.jpg) aprobado; modelo 3D en prueba (`ServerStorage.MobModels.Goblin`, ver `assets/models/generated.json`) · **Caja gris:** campamento de goblins de la subárea de prueba (`ArenaService`); datos en `Data/Mobs` (`GoblinRaider`)
 
 ## Idea
