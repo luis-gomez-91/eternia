@@ -573,3 +573,30 @@ City.Closed,Closed,Debajo del nombre de un lugar de la ciudad que todavía no ab
 City.Soon,Coming soon,Sobre un portal de una zona que todavía no existe,,Próximamente
 City.PortalLevel,Opens at Lv {level},Sobre un portal apagado por nivel,,Se abre en Nv {level}
 Hud.PortalOpen,Portal open: {zone},Debajo del aviso de nivel cuando se enciende un portal,,Portal abierto: {zone}
+City.NoCombat,You can't fight in the city. Use the practice yard.,Aviso al intentar atacar en la ciudad fuera de la zona de práctica,,No se puede pelear en la ciudad. Usa la zona de práctica.
+Npc.Talk,Talk,Acción del ProximityPrompt de un NPC,,Hablar
+Npc.Bye,Goodbye,Botón para cerrar el diálogo con un NPC,,Adiós
+Npc.Topic.Blacksmith,The blacksmith?,Tema para preguntarle a un NPC,,¿El herrero?
+Npc.Topic.DungeonBoard,The dungeon board?,Tema para preguntarle a un NPC,,¿El tablón de mazmorras?
+Npc.Topic.Shadowwood,The Shadowwood?,Tema para preguntarle a un NPC,,¿El Bosque Sombrío?
+Npc.Topic.HardMode,Hard mode?,Tema para preguntarle a un NPC,,¿El modo difícil?
+Npc.CaptainMara,Captain Mara,"Nombre de NPC (guía, en el muelle)",,Capitana Mara
+Npc.CaptainMara.Greeting,"Lost? The smith is east, the shop is west and the portals are north.",Saludo de la Capitana Mara después del tutorial,,"¿Perdido? El herrero está al este, la tienda al oeste y los portales al norte."
+Npc.CaptainMara.Blacksmith,Bruno fixes up and breaks down whatever you bring him.,Capitana Mara sobre el herrero,,Aquí Bruno arregla y desarma lo que traigas.
+Npc.CaptainMara.DungeonBoard,"Once you're stronger, this is where groups form for dungeons.",Capitana Mara sobre el tablón de mazmorras,,"Cuando seas más fuerte, aquí se arman los grupos para las mazmorras."
+Npc.CaptainMara.Shadowwood,The Shadowwood awaits. Find Hilda at the mill. Fair winds!,Capitana Mara sobre el portal del Bosque Sombrío,,El Bosque Sombrío te espera. Busca a Hilda en el molino. ¡Buen viento!
+Npc.SmithBruno,Bruno the Smith,Nombre de NPC (herrero),,Herrero Bruno
+Npc.SmithBruno.Greeting,"Something to forge? If you don't need it, I'll break it down and pay you fair.",Saludo del herrero,,"¿Algo que forjar? Si no te sirve, lo desarmo y te pago bien."
+Npc.ShopkeeperLia,Lia the Shopkeeper,Nombre de NPC (tienda general),,Tendera Lía
+Npc.ShopkeeperLia.Greeting,"Welcome! I buy everything, especially what you're not using.",Saludo de la tendera,,"¡Bienvenido! Compro de todo, sobre todo lo que no usas."
+Npc.ShopkeeperLia.Farewell,Come back soon!,Despedida de la tendera,,¡Vuelve pronto!
+Npc.MasterOren,Master Oren,Nombre de NPC (maestro de clases),,Maestro Oren
+Npc.MasterOren.Greeting,All strength begins with choosing a path.,Saludo del maestro de clases,,Toda fuerza empieza por elegir un camino.
+Npc.MasterOren.ChooseSpec,You're ready. Choose your specialization: you can change it here whenever you like.,Maestro Oren en el nivel 10 sin especialización,,Ya estás listo. Elige tu especialización: podrás cambiarla aquí cuando quieras.
+Npc.MasterOren.BeforeTen,Return when you reach level 10.,Maestro Oren antes del nivel 10,,Vuelve cuando llegues al nivel 10.
+Npc.LookoutSela,Sela the Lookout,Nombre de NPC (junto al tablón de mazmorras),,Vigía Sela
+Npc.LookoutSela.Greeting,Dungeons don't clear themselves. Looking for a group?,Saludo de la vigía,,Las mazmorras no se limpian solas. ¿Buscas grupo?
+Npc.LookoutSela.BeforeTen,Earn some experience in the forest first. I'll see you at level 10.,Vigía Sela antes del nivel 10,,Primero gana experiencia en el bosque. Te espero en el nivel 10.
+Npc.LookoutSela.HardMode,"Hard mode takes four, with a tank and a healer. The bosses have one more trick.",Vigía Sela sobre el modo difícil,,"En difícil van 4, con tank y sanador. Los jefes guardan un truco más."
+Npc.MillerHilda,Hilda the Miller,Nombre de NPC (Claro del Molino),,Molinera Hilda
+Npc.MillerHilda.Greeting,"Finally, someone with a blade! Those goblins steal my grain every night.",Saludo de la molinera,,¡Por fin alguien con espada! Esos goblins me roban el grano cada noche.

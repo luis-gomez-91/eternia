@@ -62,6 +62,8 @@ export type CityDef = {
 	Portals: { PortalDef },
 	Places: { PlaceDef },
 	Dummies: { Vector3 }, -- muñecos de la zona de práctica
+	-- Zona de práctica: el único lugar de la ciudad donde se puede pelear.
+	Practice: { Center: Vector3, Radius: number },
 	Dock: Vector3, -- centro del muelle, al pie de la escalinata
 }
 local World = {}
@@ -172,6 +174,9 @@ World.CityDef = {
 		CITY + Vector3.new(88, 0, 10),
 		CITY + Vector3.new(88, 0, 22),
 	},
+	-- Cubre los muñecos y el cartel de la zona, sin llegar al herrero ni a la
+	-- tienda de Robux (a 30 studs de su centro).
+	Practice = { Center = CITY + Vector3.new(80, 0, 10), Radius = 22 },
 	Dock = DOCK,
 } :: CityDef
 
@@ -211,6 +216,17 @@ function World.PortalsOpenedBetween(from: number, to: number): { string }
 		end
 	end
 	return zones
+end
+
+-- Reglas de la ciudad (fichas/zonas/ciudadela.md, "Reglas"): en la ciudad no se
+-- pelea, salvo en la zona de práctica. `zone` es el atributo "Zone" del jugador.
+-- Fuera de esto no hay compañeros (la bestia y los demonios se guardan).
+function World.CombatAllowed(zone: unknown, position: Vector3): boolean
+	if zone ~= World.City then
+		return true
+	end
+	local practice = World.CityDef.Practice
+	return ((position - practice.Center) * Vector3.new(1, 0, 1)).Magnitude <= practice.Radius
 end
 
 return World

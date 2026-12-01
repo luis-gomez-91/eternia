@@ -6,10 +6,15 @@
 --     acento de su zona desde su nivel; apagados, con "Se abre en Nv X" o
 --     "Próximamente" si la zona todavía no existe. El servidor valida el nivel
 --     al cruzarlos (WorldService).
+--   * Sin combate fuera de la zona de práctica (World.CombatAllowed):
+--     CityController.CanFight lo consultan el ataque básico y las habilidades
+--     antes de avisar al servidor, que también lo valida; si no se puede,
+--     muestra un aviso arriba al centro.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
 local Locale = require(ReplicatedStorage.Shared.Locale)
 local World = require(ReplicatedStorage.Shared.Data.World)
@@ -20,6 +25,9 @@ local TEXT = Color3.fromRGB(240, 235, 225)
 local PORTAL_OFF = Color3.fromRGB(120, 120, 128)
 local PORTAL_SIGN_DISTANCE = 70
 local PLACE_SIGN_DISTANCE = 120
+-- Aviso de no pelear: segundos a la vista y mínimo entre dos avisos.
+local NOTICE_HOLD = 1.6
+local NOTICE_COOLDOWN = 2
 
 local player = Players.LocalPlayer
 
@@ -139,7 +147,65 @@ local function track(tag: string, add: (Instance) -> (), signs: { [BasePart]: Si
 	end
 end
 
+local notice: TextLabel? = nil
+local noticeAt = -math.huge
+
+local function showNotice()
+	local now = os.clock()
+	if not notice or now - noticeAt < NOTICE_COOLDOWN then
+		return
+	end
+	noticeAt = now
+	notice.Text = Locale.T("City.NoCombat")
+	notice.TextTransparency = 0
+	notice.TextStrokeTransparency = 0.3
+	notice.Visible = true
+	TweenService
+		:Create(notice, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, NOTICE_HOLD), {
+			TextTransparency = 1,
+			TextStrokeTransparency = 1,
+		})
+		:Play()
+end
+
+-- Si el jugador puede pelear donde está; si no, muestra el aviso.
+function CityController.CanFight(): boolean
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") then
+		return true -- sin personaje decide el servidor
+	end
+	if World.CombatAllowed(player:GetAttribute("Zone"), root.Position) then
+		return true
+	end
+	showNotice()
+	return false
+end
+
+local function buildNotice()
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "CityNotice"
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 4
+	gui.Parent = player:WaitForChild("PlayerGui")
+	local label = Instance.new("TextLabel")
+	label.AnchorPoint = Vector2.new(0.5, 0.5)
+	label.Position = UDim2.fromScale(0.5, 0.24)
+	label.Size = UDim2.new(0.9, 0, 0, 30)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.GothamBold
+	label.TextScaled = true
+	label.TextColor3 = TEXT
+	label.Visible = false
+	label.Parent = gui
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = 24
+	limit.Parent = label
+	notice = label
+end
+
 function CityController:Start()
+	buildNotice()
 	track("CityPortal", addPortal, portals)
 	track("CityPlace", addPlace, places)
 	player:GetAttributeChangedSignal("Level"):Connect(function()

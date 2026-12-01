@@ -24,3 +24,4 @@ Claves en `Eternia.csv` con el prefijo `Npc.<Id>.` al hacer la caja gris.
 
 ## Notas
 - Su texto del evento sale como aviso en toda la zona.
+- En la caja gris (30 nov 2026) está junto a la fogata del Claro del Molino y solo dice el saludo; las historias y el evento llegan con las tareas 6 y 8.

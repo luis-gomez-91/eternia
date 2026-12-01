@@ -23,3 +23,4 @@ Claves en `Eternia.csv` con el prefijo `Npc.<Id>.` al hacer la caja gris.
 
 ## Notas
 - En la Fase 4 suma la venta de pociones y comida.
+- En la caja gris (30 nov 2026): saludo y "¡Vuelve pronto!" al despedirse; vender llega con el oro (tarea 6).

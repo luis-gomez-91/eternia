@@ -1,7 +1,8 @@
 --!strict
 -- Mundo en caja gris armado en código (para que viva en Git) a partir de
 -- Data/World: la geometría de cada subárea, su fogata (SpawnLocation, punto de
--- reaparición) y la Ciudadela (terraza, plaza de portales, lugares y muelle).
+-- reaparición), la Ciudadela (terraza, plaza de portales, lugares, zona de
+-- práctica y muelle) y los cuerpos de los NPCs (Data/Npcs).
 -- Los jugadores
 -- (fogatas, portal, volver a la ciudad) los maneja WorldService; los mobs, MobService.
 --
@@ -18,8 +19,10 @@
 -- su cartel, CityController).
 
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local World = require(ReplicatedStorage.Shared.Data.World)
 
 local ArenaService = {}
@@ -39,6 +42,8 @@ local CITY_GOLD = Color3.fromRGB(230, 185, 70)
 local CITY_ROOF = Color3.fromRGB(70, 110, 190)
 local CITY_WATER = Color3.fromRGB(80, 150, 220)
 local SEA = Color3.fromRGB(45, 95, 150)
+-- Arena de la zona de práctica: se ve dónde se puede pelear en la ciudad.
+local CITY_SAND = Color3.fromRGB(205, 180, 135)
 -- Portal apagado (el cliente lo pinta con el acento de la zona al encenderse).
 local PORTAL_OFF = Color3.fromRGB(120, 120, 128)
 
@@ -382,7 +387,39 @@ local function buildCity()
 	local city = World.CityDef
 	buildTerrace(city)
 	buildPortals(city)
+	-- Más bajo que los discos de los lugares, para que el del cartel quede encima.
+	disc("PracticeYard", city.Practice.Center, city.Practice.Radius, CITY_SAND, 0.12)
 	buildPlaces(city)
+end
+
+-- NPC en caja gris: un R15 de Roblox con los colores de su ficha, anclado y
+-- sin el nombre de Roblox (el cartel, el marcador y el diálogo son del
+-- cliente, NpcController). Etiqueta "Npc" y atributo "Npc" con su Id.
+local function buildNpc(def: Npcs.NpcDef)
+	local description = Instance.new("HumanoidDescription")
+	description.HeadColor = def.Colors.Skin
+	description.LeftArmColor = def.Colors.Skin
+	description.RightArmColor = def.Colors.Skin
+	description.TorsoColor = def.Colors.Torso
+	description.LeftLegColor = def.Colors.Legs
+	description.RightLegColor = def.Colors.Legs
+	local ok, result = pcall(Players.CreateHumanoidModelFromDescription, Players, description, Enum.HumanoidRigType.R15)
+	if not ok then
+		warn(`[ArenaService] No se pudo armar el NPC {def.Id}: {result}`)
+		return
+	end
+	local model = result :: Model
+	model.Name = def.Id
+	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
+	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	root.Anchored = true
+	local position = def.Position + Vector3.new(0, FLOOR_TOP + humanoid.HipHeight + root.Size.Y / 2, 0)
+	model:PivotTo(CFrame.lookAt(position, Vector3.new(def.LookAt.X, position.Y, def.LookAt.Z)))
+	model:SetAttribute("Npc", def.Id)
+	CollectionService:AddTag(model, "Npc")
+	model.Parent = folder
 end
 
 -- Geometría de cada subárea por Id (sin la fogata, que sale de los datos).
@@ -417,6 +454,10 @@ function ArenaService:Init()
 		end
 	end
 	folder.Parent = workspace
+	-- Armar un R15 espera a Roblox: van aparte para no frenar el arranque.
+	for _, def in Npcs.List do
+		task.spawn(buildNpc, def)
+	end
 end
 
 return ArenaService
