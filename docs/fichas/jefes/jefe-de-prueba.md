@@ -51,3 +51,4 @@ Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 ## Notas de prueba
 - 26 nov 2026: la fase 2 entra al terminar el ataque en curso. Los ayudantes aparecen y pegan, y las rocas caen bien. Si todos salen de la arena, el ogro vuelve al centro con la vida llena, en fase 1 y sin ayudantes.
 - Reaparece a los 45 s de morir.
+- 30 nov 2026: variante **Ogro de la Prueba** (`TrialOgre`) para la prueba de jefe de la Fase 2: nivel 50, 20.000 de vida, daño ×1,5, sin XP, botín ni reaparición. La pone y la quita la herramienta de Studio `ServerStorage.BossTrial` (`Spawn`, `Report`, `Restore`); mientras está, el Ogro del Claro no reaparece. Con tank (Guardián), sanador (Luz) y DPS (Fuego) en nivel 50 muere en 129 a 150 s, el tank recibe todos los ataques y nadie muere. Los goblins de la fase 2 no persiguen a nadie si nadie les pega.
