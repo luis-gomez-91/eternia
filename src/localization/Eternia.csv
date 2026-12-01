@@ -83,6 +83,7 @@ Mob.VenomSpider,Spitting Spider,Glosario,,Araña Escupidora
 Mob.GreyWolf,Grey Wolf,Glosario,,Lobo Gris
 Mob.ClearingOgre,Clearing Ogre,Glosario: jefe de prueba,,Ogro del Claro
 Mob.TrainingDummy,Training dummy,,,Muñeco de práctica
+Mob.TrialOgre,Trial Ogre,Jefe de la prueba de tank y sanador (solo en Studio),,Ogro de la Prueba
 Practice.Dps,{dps} damage/s,Medidor de la zona de práctica: daño por segundo,,{dps} de daño/s
 Practice.Detail,{damage} damage in {seconds} s,"Medidor de la zona de práctica: daño total y tiempo",,{damage} de daño en {seconds} s
 Practice.Kill,Dummy down in {seconds} s,Medidor de la zona de práctica: tiempo en bajar al muñeco,,Muñeco abatido en {seconds} s
