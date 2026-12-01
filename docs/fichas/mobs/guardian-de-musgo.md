@@ -1,0 +1,46 @@
+# Mob: Guardián de Musgo (de piedra)
+
+**Estado:** Borrador · **Fase:** 3 · **Zona o mazmorra:** Bosque Sombrío, Ruinas del Templo Verde
+**Concepto visual:** pendiente · **Caja gris:** pendiente
+
+## Idea
+Una estatua del templo despertada por las raíces negras: lento, con mucha vida y golpes fuertes y muy avisados. Enseña a pegar en la ventana después de su golpe y a no quedarse delante. Es el primer mob de piedra: sus golpes suenan con ImpactStone (`Surface = "Stone"`).
+
+## Aspecto
+Gólem de piedra gris verdosa, el doble de alto que un jugador, cubierto de musgo con raíces negras metidas entre las piedras y una grieta en el pecho que brilla en morado. Ojos ámbar. Hombros enormes y brazos largos que llegan al suelo. Se lee más pesado que cualquier otro mob de la zona.
+
+## Comportamiento
+- **Patrulla:** ninguna. De pie como estatua (no se distingue mucho del decorado) hasta que alguien se acerca; al despertar se sacude y suelta polvo.
+- **Distancia a la que detecta:** 14 studs (corta: se puede pasar al lado con cuidado). Despierta a los guardianes a menos de 12 studs.
+- **Persigue:** lento (10). Los jugadores se le escapan caminando.
+- **Vuelve a su sitio cuando:** se aleja más de 40 studs o no queda nadie cerca; vuelve a quedarse quieto como estatua.
+
+## Ataques (1 o 2)
+| Ataque | Aviso visual | Qué hace | Daño | Espera |
+|---|---|---|---|---|
+| Puñetazo de roca | Rectángulo rojo de 8 × 6 al frente, 1,1 s; levanta los dos brazos | Golpe frontal. Después queda 1,5 s quieto, con el brazo en el suelo: la ventana para pegarle | 22 (nivel 9) | 3 s |
+| Temblor | Círculo rojo de radio 10 a su alrededor, 1,4 s; se agacha | Daño en área y empuja hacia afuera | 17 (nivel 9) | 9 s |
+
+## Vida y daño por nivel
++12% por nivel. XP: 15 + 4 × nivel, más 50% por su vida (≈ 77 en nivel 9).
+| Nivel | Vida | Daño (puñetazo / temblor) |
+|---|---|---|
+| 1 | 290 | 9 / 7 |
+| 9 | 720 | 22 / 17 |
+| 10 | 805 | 25 / 19 |
+
+## Qué suelta
+- Botín de mob suelto (`MOB_LOOT`).
+- Propuesta para la Fase 4: "Piedra rúnica" (material del herrero).
+
+## Sonidos
+Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
+| Sonido | Cuándo | Estado |
+|---|---|---|
+| Despertar | Se sacude al detectar | Por generar |
+| Ataque | Puñetazo / Temblor | Por generar |
+| Recibe golpe | | En juego (ImpactStone por `Surface`) |
+| Muere | Se desmorona en piedras | Por generar |
+
+## Notas de prueba
+- Cubre la tarea "Primer mob de piedra que use ImpactStone" de [ESTADO.md](../../ESTADO.md).

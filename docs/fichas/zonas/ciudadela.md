@@ -1,0 +1,69 @@
+# Zona: Ciudadela de Eternia (la ciudad central)
+
+**Estado:** Borrador · **Fase:** 3 · **Niveles:** todos (sin combate)
+**Concepto visual:** pendiente · **Caja gris:** pendiente
+
+## Idea
+La ciudad desde la que sale todo: portales a las zonas, herrero, tienda, maestro de clases y tablón de mazmorras. Es segura (no se pelea) y compacta, para que en 30 segundos se llegue de cualquier lugar a la plaza de portales. Se llega por primera vez en barco al terminar el tutorial, y desde cualquier zona con el botón de volver a la ciudad.
+
+## Ambiente y paleta
+- **Ambiente:** ciudadela de piedra blanca sobre un acantilado junto al mar, con torres de techos azules, banderas y fuentes. Se ve grande desde el muelle, pero lo que se recorre es una sola terraza alrededor de la plaza.
+- **Colores principales:** blanco y piedra clara, dorado en los adornos, azul en techos y banderas. Cada lugar con NPC lleva el dorado como acento (el color de los puntos de interés de la ciudad).
+- **Iluminación y clima:** día soleado fijo (la ciudad no tiene ciclo de noche), poco bloom; gaviotas y brisa.
+
+## Mapa
+Una terraza circular de unos 250 studs de ancho (16 studs/s: unos 15 s de punta a punta). El muelle queda al sur, más abajo, con una escalinata hasta la plaza.
+
+```
+                 [Portal de los Sellos (50)]
+      [Arena (20)]  Plaza de portales  [Salón de la fama]
+                   ( 5 portales en círculo )
+                     [Tablón de mazmorras (10)]
+  [Maestro de clases]                       [Herrero]
+  [Vestidor y establo]   Plaza central       [Zona de práctica]
+  [Tienda general]      (fuente, fogata)     [Tienda de Robux]
+                          escalinata
+                       [Muelle (tutorial)]
+```
+
+## Lugares
+| Lugar | Qué hay | Desde nivel | En la beta |
+|---|---|---|---|
+| Muelle | Llega el barco del tutorial; la Capitana Mara espera en el muelle | 1 | Sí |
+| Plaza central | Fuente, fogata (punto de reaparición de la ciudad) y adonde lleva el botón de volver a la ciudad | 1 | Sí |
+| Plaza de portales | 5 portales en círculo; cada uno apagado (gris, con el nivel escrito encima) hasta llegar a su nivel: 1, 10, 20, 30, 40. Al encenderse, sonido de portal desbloqueado y aviso | 1 | Sí; los portales 3 a 5 siguen apagados con el cartel "Próximamente" |
+| Herrero | Mejorar, transferir mejoras y desmontar (Fase 4) | 1 | Sí, solo desmontar (da oro; los materiales llegan en la Fase 4) |
+| Tienda general | Pociones y comida (Fase 4) | 1 | Sí, solo vender lo que sobra de la mochila |
+| Maestro de clases | Elegir especialización (nivel 10), reiniciar puntos gratis y ver builds; reemplaza al selector provisorio | 1 | Sí |
+| Tablón de mazmorras | Buscador de grupo por rol, normal o difícil | 10 | Sí |
+| Zona de práctica | Los muñecos y el medidor de daño que ya existen (`PracticeService`) | 1 | Sí |
+| Vestidor y establo | Mi avatar o set (hoy por el atributo `AppearanceSet`), monturas y mascotas (Fase 4) | 1 | Cerrado, de adorno |
+| Arena del Estandarte | Colas de PvP (Fase 5) | 20 | Cerrada, de adorno |
+| Portal de los Sellos | Sellos de Eternia (Fase 5) | 50 | Cerrado, de adorno |
+| Salón de la fama | Rankings (Fase 5) | 1 | Cerrado, de adorno |
+| Tienda de Robux | Solo cosméticos (Fase 6) | 1 | Cerrada, de adorno |
+| Plaza de eventos | Portales temporales (Fase 6); en el plano, la misma plaza central | Variable | No |
+
+## Reglas
+- **Sin combate:** las habilidades y el ataque básico no se usan en la ciudad (se ve un aviso al intentarlo). Las mascotas y bestias del Ranger y del Brujo se guardan al entrar.
+- **Volver a la ciudad:** desde cualquier zona, 5 s de canalización que se cortan al recibir daño; se aparece en la plaza central.
+- **Mismo servidor:** la ciudad y las zonas comparten servidor (las mazmorras, el PvP y los Sellos van aparte, ver [PLAN.md](../../PLAN.md#reglas-de-los-portales)).
+- **Grupo:** si el líder cruza un portal, los demás reciben la opción de seguirlo.
+
+## NPCs
+| NPC | Dónde | Función | Ficha |
+|---|---|---|---|
+| Capitana Mara | Muelle y luego guía por la ciudad | Guía del tutorial: lleva al jugador al herrero, al tablón y al portal del Bosque Sombrío | [capitana-mara.md](../npcs/capitana-mara.md) |
+| Herrero Bruno | Herrería, al este | Herrero | [herrero-bruno.md](../npcs/herrero-bruno.md) |
+| Tendera Lía | Tienda general, al oeste | Compra y venta | [tendera-lia.md](../npcs/tendera-lia.md) |
+| Maestro Oren | Salón de clases, al oeste | Especialización, reiniciar puntos | [maestro-oren.md](../npcs/maestro-oren.md) |
+| Vigía Sela | Junto al tablón de mazmorras | Buscador de grupo; explica el modo difícil | [vigia-sela.md](../npcs/vigia-sela.md) |
+
+## Música y sonido
+Ver [AUDIO.md](../../AUDIO.md).
+- **Fondo continuo (Roblox):** ciudad de día con gente lejana, gaviotas, agua de la fuente y mar abajo.
+- **Detalles propios (ElevenLabs):** zumbido de los portales encendidos, martillo del herrero, campana de la plaza.
+- **Música:** tema épico tranquilo (APM Music en la beta; el final con ElevenLabs Music, aprobación del dueño).
+
+## Notas de prueba
+- Pendiente de la caja gris (tarea 4 del plan de la Fase 3 en [ESTADO.md](../../ESTADO.md)).
