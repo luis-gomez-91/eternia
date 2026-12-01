@@ -2,7 +2,7 @@
 
 25 nov 2026 · @Luis
 
-> **Fase actual: 2 — Clases.** Lo hecho y lo pendiente, con la tabla de fases, está en [ESTADO.md](ESTADO.md).
+> **Fase actual: 3 — Mundo y mazmorras.** Lo hecho y lo pendiente, con la tabla de fases, está en [ESTADO.md](ESTADO.md).
 
 ## Resumen
 
@@ -1413,6 +1413,7 @@ Las fichas viven en [fichas/](fichas/), y cada una enlaza a su concepto visual y
 - Árbol de puntos, cambio de especialización y zona de práctica.
 - Íconos de las 18 especializaciones: activas, pasivas y definitivas.
 - **Terminado cuando:** cada especialización mata al muñeco de práctica en un tiempo dentro del 10% del promedio de su rol, y el tank y el sanador cumplen su rol en una prueba de jefe.
+- **Tiempos objetivo contra el muñeco** (5.000 de vida en nivel 50, rangos a medias y 3 pasivas en rango 5): daño 72 s, tank 105 s y sanador 130 s. Sirven de referencia al ajustar una habilidad o sumar una especialización.
 
 ### Fase 3 — Mundo y mazmorras (mes 4,5 a 7)
 

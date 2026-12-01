@@ -2,9 +2,9 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 2 — Clases · **Última actualización:** 30 nov 2026
+**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 30 nov 2026
 
-**Próxima sesión:** "Sigue con la fase 2: revisa en Open Cloud si la moderación aprobó el sonido del Demonio colosal del Brujo (90140946142514) y la Estampida del Ranger (104651652210496). Si el del Demonio colosal está aprobado, haz merge del PR #37 (Brujo) y después del PR #38 (prueba de jefe, ya medida); si alguno fue rechazado, rehazlo con ElevenLabs y súbelo de nuevo. Después cierra la otra mitad del criterio de la fase: fija el tiempo objetivo contra el muñeco (decisión pendiente en ESTADO.md), comprueba que cada especialización queda dentro del 10% del promedio de su rol y, si se cumple, pasa a la Fase 3 con cerrar-cambio."
+**Próxima sesión:** "Empieza la fase 3: revisa en Open Cloud si la moderación aprobó el sonido del Demonio colosal del Brujo (90140946142514) y la Estampida del Ranger (104651652210496); si el del Demonio colosal está aprobado, haz merge del PR #37 (Brujo) y después del PR #38 (cierre de la fase 2), y si alguno fue rechazado, rehazlo con ElevenLabs y súbelo de nuevo. Después arma el plan de trabajo de la fase 3 en ESTADO.md (orden de zonas, mazmorras y jefes para llegar a la beta temprana con la ciudad y las zonas 1 y 2) y empieza por la primera tarea, cerrando con cerrar-cambio."
 
 ## Fases
 
@@ -12,8 +12,8 @@ Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.
 |---|---|---|---|
 | 0 — Prototipo de combate | 0 a 1,5 | 🟢 Terminada | Al probarlo en PC y móvil, el combate se entiende sin explicación y dan ganas de seguir |
 | 1 — Núcleo técnico | 1,5 a 3 | 🟢 Terminada | 1 hora en Studio con varios clientes y bots que simulan 30 jugadores, sin errores de datos ni lag notable |
-| 2 — Clases | 3 a 4,5 | 🟡 En curso | Cada especialización mata al muñeco dentro del 10% del promedio de su rol; tank y sanador cumplen en prueba de jefe |
-| 3 — Mundo y mazmorras | 4,5 a 7 | ⚪ Pendiente | Se llega del nivel 1 al 50 y se matan los 15 jefes (hito: beta temprana, zonas 1 y 2) |
+| 2 — Clases | 3 a 4,5 | 🟢 Terminada | Cada especialización mata al muñeco dentro del 10% del promedio de su rol; tank y sanador cumplen en prueba de jefe |
+| 3 — Mundo y mazmorras | 4,5 a 7 | 🟡 En curso | Se llega del nivel 1 al 50 y se matan los 15 jefes (hito: beta temprana, zonas 1 y 2) |
 | 4 — Progresión y economía | 7 a 8 | ⚪ Pendiente | El oro ganado y gastado se equilibran en la analítica de la beta |
 | 5 — Endgame y PvP | 8 a 9,5 | ⚪ Pendiente | Un grupo hace un sello +10 y las colas de PvP se llenan en menos de 90 s con 200 jugadores |
 | 6 — Social, tienda y operación | 9,5 a 10,5 | ⚪ Pendiente | 100 compras de prueba entregadas bien y todos los eventos de analítica en el tablero |
@@ -165,18 +165,13 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 ## Fase 2 — Tareas
 
 ### Pasan de la Fase 1
-- [ ] Voces de las demás clases (Paladín, Ranger, Sacerdote y Brujo), como las de Warrior y Mage ([AUDIO.md](AUDIO.md))
-- [ ] Primer mob de piedra que use ImpactStone (ya subido)
+- Voces de las demás clases y primer mob de piedra: pasan a la Fase 3
 
 ### Del plan
 - [x] Base de las especializaciones: las 18 en `Data/Specs`, elegirlas desde el nivel 10 con el selector provisorio, cambiarlas gratis fuera de combate, puntos (1 por nivel desde el 10) y rangos guardados por especialización, +10% de daño o curación por rango, espacios 4 a 6 y definitiva propia en la barra (`Shared/Loadout`), y amenaza ×3 solo para Guardián y Protección
 - [x] Pasivas que cambian cómo funcionan las activas, y efecto extra de las activas en rango 5 (con el Mage de Fuego)
 - [x] Mage de Fuego completo como primera especialización: Barrera de maná como activa de clase 3, Bola de fuego, Muro de llamas, Lluvia de meteoros, sus 4 pasivas y Fénix
-- [ ] Vuelo corto de Fénix (hoy da el bono de daño y revive, sin volar): con las animaciones
-- [ ] Sonidos propios de Barrera de maná, Muro de llamas y Fénix ([AUDIO.md](AUDIO.md)); hoy usan sonidos del Mage cambiados de tono
-- [ ] Mostrar en pantalla el escudo de la Barrera y que el enemigo está ardiendo
 - [x] Mage de Escarcha y Arcano: ralentizar y congelar enemigos (`Combat/Status`, con regla para jefes), hechizos canalizados (Ventisca, Misiles arcanos), cargas arcanas con costo creciente y sus puntos sobre el personaje, Singularidad que atrae, y las 8 pasivas
-- [ ] Sonidos propios de Escarcha y Arcano ([AUDIO.md](AUDIO.md)); hoy usan sonidos del Mage cambiados de tono
 - [x] Warrior de Armas, Furia y Guardián: sus 9 activas, 12 pasivas y 3 definitivas ([PLAN.md](PLAN.md#warrior-sus-3-ramas)); motor nuevo: Provocar (amenaza en `MobService.Taunt`), reducciones de daño recibido (Muro de escudo, Bastión, Bloqueo, Piel de hierro), multiplicador de amenaza por habilidad, activas sin espera (Masacre), bonos de crítico, salto hasta el objetivo y agrandar al personaje
 - [x] Sonidos propios del Warrior de Armas, Furia y Guardián ([AUDIO.md](AUDIO.md)): 11 de ElevenLabs, subidos y en `SOUND_IDS`
 - [x] Mostrar en pantalla que el Warrior está enfurecido (contorno carmesí) y la reducción de daño del Muro de escudo y del Bastión (contorno de acero), en `StatusController` por atributos del personaje
@@ -184,29 +179,49 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 - [x] Íconos (24) y sonidos (12) propios del Paladín, subidos y aprobados por la moderación
 - [x] Ranger Tirador, de Bestias y Trampero: sus 9 activas, 12 pasivas y 3 definitivas ([PLAN.md](PLAN.md#ranger-sus-3-ramas)); motor nuevo: bestia compañera (`Combat/Pets`), Orden de ataque que necesita la bestia, trampas que estallan al pisarlas, veneno (`Combat/Poisons`, sobre un `Combat/Ticking` común con la quemadura), enredo (Red; a los jefes solo los frena), ráfaga sin canalizar y bonos de velocidad del ataque básico
 - [x] Íconos (24) y sonidos (12) propios del Ranger, subidos; íconos aprobados por la moderación
-- [ ] Sonido de la Estampida (Ranger): confirmar que la moderación lo aprueba (los otros 11 ya están aprobados); si lo rechaza, rehacerlo y subirlo de nuevo. Al 30 nov 2026 sigue en revisión
 - [x] Sacerdote de Luz, de Disciplina y de Sombra: sus 9 activas, 12 pasivas y 3 definitivas ([PLAN.md](PLAN.md#sacerdote-sus-3-ramas)); motor nuevo: curación en el tiempo (Renovar, uno por aliado), curaciones y escudos al aliado más herido, curación por daño en Castigo, rayo de luz y ráfagas (`shareHeal`), Dolor sombrío (`Combat/Pains`, sobre `Combat/Ticking`) con su tinte índigo, robo de vida de sombra para el grupo y contorno azul cielo mientras se tiene un escudo
 - [x] Íconos (23) y sonidos (12) propios del Sacerdote, subidos y aprobados por la moderación
 - [x] Brujo de Maldiciones, de Invocación y de Caos: sus 9 activas, 12 pasivas y 3 definitivas ([PLAN.md](PLAN.md#brujo-sus-3-ramas)); motor nuevo: maldiciones por enemigo y por jugador (`Combat/Curses`, sobre `Combat/Ticking`), debilidad que baja el daño de los mobs (`Status.Weaken`, con tinte morado), varios demonios a la vez en `Combat/Pets` (diablillo a distancia, guardián y demonio colosal con duración, con cuerpos de bloques en `Mobs/Bodies`), críticos de una sola habilidad, quemadura que deja sin carga la Descarga del caos e impacto de fuego vil
 - [x] Íconos (24) y sonidos (16) propios del Brujo, subidos; íconos aprobados por la moderación
-- [ ] Sonido del Demonio colosal (Brujo): confirmar que la moderación lo aprueba (los otros 15 ya están aprobados). Al 30 nov 2026 sigue en revisión
-- [ ] Modelos de los demonios del Brujo (diablillo y guardián vil): hoy son cuerpos de bloques; concepto y 3D con aprobación del dueño
 - [x] Las 18 especializaciones con sus habilidades, pasivas y definitivas (una clase por PR: Mage, Warrior, Paladín, Ranger, Sacerdote y Brujo)
 - [x] Pantalla de habilidades (árbol de puntos) en PC y móvil
 - [x] Descripciones de las habilidades de las otras clases en la pantalla (hoy las tienen las 6 clases, también el kit de clase del Brujo)
 - [x] Zona de práctica con medidor de daño por segundo
 - [x] Íconos de las 18 especializaciones: activas, pasivas y definitivas (los del Mage, los 23 del Warrior, los 24 del Paladín, los 24 del Ranger, los 23 del Sacerdote y los 24 del Brujo)
-- [ ] Prueba para cerrar la fase: cada especialización mata al muñeco de práctica dentro del 10% del promedio de su rol, y el tank y el sanador cumplen en una prueba de jefe
+- [x] Prueba para cerrar la fase: cada especialización mata al muñeco de práctica dentro del 10% del promedio de su rol, y el tank y el sanador cumplen en una prueba de jefe
   - [x] Prueba de jefe: el Ogro de la Prueba (nivel 50, 20.000 de vida, daño ×1,5) contra tank, sanador y DPS en nivel 50; registro de la pelea (`Mobs/FightLog`) y herramienta de Studio `ServerStorage.BossTrial`. El tank recibe el 100% de los ataques y el sanador mantiene vivo al grupo (ver registro del 30 nov)
-  - [ ] Muñeco: cada especialización dentro del 10% del promedio de su rol (falta fijar el tiempo objetivo, ver decisiones pendientes)
-  - [ ] Prueba de jefe con las otras ramas de tank y sanador (Protección, Sagrado, Disciplina): se midieron solo Guardián y Luz
+  - [x] Muñeco: tiempos objetivo con 5.000 de vida en nivel 50: daño 72 s, tank 105 s y sanador 130 s. Las 18 especializaciones quedan dentro del 10% del promedio de su rol (daño 71,1 s, de −6,3% a +7,9%; tank 106 s, ±4,7%; sanador 131 s, de −4,8% a +2,6%)
+  - [x] Prueba de jefe con Protección, Sagrado y Disciplina: cumplen (ver registro del 30 nov)
+- Lo que quedó sin hacer pasa a la Fase 3
+
+## Fase 3 — Tareas
+
+### Pasan de la Fase 2
+- [ ] Sonido del Demonio colosal (Brujo, 90140946142514) y de la Estampida (Ranger, 104651652210496): confirmar que la moderación los aprueba; si los rechaza, rehacerlos y subirlos de nuevo. Al 30 nov 2026 siguen en revisión, y por eso los PR #37 (Brujo) y #38 (cierre de la Fase 2) siguen sin merge
+- [ ] Voces de las demás clases (Paladín, Ranger, Sacerdote y Brujo), como las de Warrior y Mage ([AUDIO.md](AUDIO.md))
+- [ ] Primer mob de piedra que use ImpactStone (ya subido)
+- [ ] Vuelo corto de Fénix (hoy da el bono de daño y revive, sin volar): con las animaciones
+- [ ] Sonidos propios de Barrera de maná, Muro de llamas y Fénix, y de Escarcha y Arcano ([AUDIO.md](AUDIO.md)); hoy usan sonidos del Mage cambiados de tono
+- [ ] Mostrar en pantalla el escudo de la Barrera y que el enemigo está ardiendo
+- [ ] Modelos de los demonios del Brujo (diablillo y guardián vil): hoy son cuerpos de bloques; concepto y 3D con aprobación del dueño
+- [ ] Maná del Mage: pasa más de la mitad del tiempo contra el muñeco con el ataque básico por falta de maná; revisarlo sin mover su tiempo en el muñeco
+- [ ] Daño de los jefes: el Ogro de la Prueba en nivel 50 casi no exige al tank (no baja del 56% sin usar su definitiva) y el Paladín Sagrado no necesitó la Luz sagrada; ajustarlo con los 15 jefes de las mazmorras
+
+### Del plan
+- [ ] Ciudadela y tutorial
+- [ ] 5 zonas con encargos, historia, élites, eventos y cofres
+- [ ] 5 mazmorras con 15 jefes, modo normal y difícil
+- [ ] Buscador de grupo
+- [ ] Hito: beta temprana con la ciudad y las 2 primeras zonas (niveles 1 a 20), solo por invitación desde el Discord
+- [ ] Prueba para cerrar la fase: se llega del nivel 1 al 50 y se matan los 15 jefes
 
 ## Decisiones pendientes
 
-- [ ] Tiempo objetivo contra el muñeco: con 5.000 de vida, las 3 ramas del Mage en nivel 50 tardan unos 72 s (rangos a medias, maná real, rotación por script que guarda maná para lo prioritario). Antes de cerrar la fase hay que fijar cuánto debería tardar (y con eso la vida del muñeco en nivel 50 o un muñeco por nivel). Además el Mage pasa más de la mitad del tiempo con el ataque básico por falta de maná: revisar el maná del Mage al medir otra clase de maná. El Warrior, el Paladín, el Ranger, el Sacerdote de Sombra y el Brujo (Maldiciones 71,5, Caos 71,1 e Invocación 66,6 s) se igualaron a ese tiempo (ver decisiones del 29 y 30 nov). Los sanadores promedian 131 s (Sagrado 134, Luz 125 y Disciplina 134). Al medir, el cambio de rama se ignora mientras dura el combate (un daño en el tiempo lo alarga): esperar a que termine antes de cambiar
+Ninguna por ahora.
 
 ### Tomadas (30 nov 2026)
 
+- [x] Tiempo objetivo contra el muñeco de práctica (5.000 de vida, nivel 50, rangos a medias y 3 pasivas en rango 5): daño 72 s, tank 105 s y sanador 130 s; cada especialización debe quedar dentro del 10% del promedio de su rol. Se fijó con lo medido, sin cambiar la vida del muñeco ni hacer uno por nivel. Al medir, el cambio de rama se ignora mientras dura el combate: esperar a que termine antes de cambiar
 - [x] Habilidades clave repetidas: cada rama mejora con sus pasivas la activa de clase que la tabla ponía como clave y suma otra activa en su lugar. Fuego (Lluvia de meteoros pasa a activa), Armas (Ejecutar en lugar de la Carga y el Torbellino a activa del nivel 30), Protección (Suelo bendito mejora la Consagración; Aura de devoción), Tirador (Disparo en retirada mejora la Retirada; Tiro certero), Luz (Plegaria mejora la Curación; Palabra sagrada), Disciplina (Contrición mejora el Castigo; Penitencia) y Maldiciones (Corrupción y Drenar vida siguen de clase; Malignidad, Sifón de almas y Tormento las mejoran, y entran Maldición de debilidad, Semilla de corrupción y Cosecha de almas)
 
 ### Tomadas (29 nov 2026)
@@ -353,3 +368,4 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 | 30 nov 2026 | Merge del PR #36 (Sacerdote) a `main`. Con esto el Sacerdote queda terminado; sigue el Brujo |
 | 30 nov 2026 | Brujo completo en sus 3 ramas ([PLAN.md](PLAN.md#brujo-sus-3-ramas)). Corrupción y Drenar vida siguen de clase: Maldiciones las mejora con pasivas y suma Maldición de debilidad, Semilla de corrupción, Cosecha de almas y Plaga; Invocación: Invocar diablillo, Invocar guardián, Ofrenda y Demonio colosal; Caos: Descarga del caos, Inmolar, Lluvia de fuego y Cataclismo; 12 pasivas. Kit de clase sin cambios. Medido en el muñeco nivel 50 a 20 studs (rangos 2, 3 pasivas en 5, 3 corridas): Maldiciones 71,5 s, Caos 71,1 s (salía en 90,7: Descarga del caos de 55 a 70, Inmolar de 8 a 10, Lluvia de fuego de 14 a 17) e Invocación 66,6 s (salía en 59,8: diablillo de 8 a 7, guardián de 16 a 11). Probados en Play: el goblin debilitado pega 6 en vez de 8 y se tiñe de morado; la Plaga daña y debilita el área; diablillo y guardián pelean y desaparecen al cambiar de rama; el Demonio colosal se va a los 15 s; Piroclasmo deja instantánea la Descarga del caos (144); el Cataclismo pega 224 y quema; la bestia del Ranger sigue mordiendo. 24 íconos de Gemini (6 rehechos antes de subir por pentagramas, gotas o runas parecidas a letras) y 16 sonidos de ElevenLabs (la Semilla se rehízo porque salía casi muda; Maldición de debilidad se subió dos veces porque la primera dio "Invalid file type") elegidos por Claude y subidos: íconos y 15 sonidos aprobados; el Demonio colosal sigue en revisión, igual que la Estampida del Ranger. PR #37 abierto sin merge hasta que la moderación lo apruebe. Perfil devuelto a Paladín nivel 2. No se probó en el simulador de móvil (no cambia la interfaz) |
 | 30 nov 2026 | Prueba de jefe de la Fase 2 (PR #38): registro de la pelea por jefe (`Mobs/FightLog`, 5 pruebas; con Threat y el registro del inventario, 25 en verde) y herramienta de Studio `ServerStorage.BossTrial` con el Ogro de la Prueba (nivel 50, 20.000 de vida, daño ×1,5). Medido en Studio con servidor y 3 clientes en nivel 50 y todos los puntos gastados (Warrior Guardián, Sacerdote de Luz y Mage de Fuego), manejados por un script en cada cliente con prioridades de rol. Grupo junto al tank: muere en 129,3 s; el tank recibe 48 de 48 ataques sin cambios de objetivo, recibe 10,6 de daño por segundo y hace 47; el sanador cura 19,2 por segundo; nadie muere. Grupo separado (sanador a 17 studs, DPS a 22 al costado): 150,3 s; 56 de 56 ataques al tank, 11 por segundo recibidos, 13,8 curados por segundo, nadie muere. **El tank y el sanador cumplen.** Además se vio que el jefe pega poco: el tank nunca bajó del 80% ni necesitó Muro de escudo ni Bastión, y el límite del sanador es el maná (termina las dos peleas con menos de 5); los goblins de la fase 2 se quedan quietos si nadie les pega. Se ajusta con los jefes de la Fase 3. No se midieron Protección, Sagrado ni Disciplina. Perfiles de prueba devueltos a Paladín nivel 2. La moderación sigue revisando el Demonio colosal y la Estampida: sin merge del PR #37 y el #38 (que lleva los commits del Brujo) queda abierto |
+| 30 nov 2026 | **Fase 2 terminada.** La moderación sigue revisando el Demonio colosal y la Estampida (consultado en Open Cloud): sin merge de los PR #37 y #38. Tiempo objetivo contra el muñeco fijado con lo medido: daño 72 s, tank 105 s y sanador 130 s, con 5.000 de vida en nivel 50; las 18 especializaciones quedan dentro del 10% del promedio de su rol (daño 71,1 s, de −6,3% a +7,9%; tank 106 s; sanador 131 s). Prueba de jefe con Protección, Sagrado y Disciplina, en Studio con servidor y 3 clientes en nivel 50 y todos los puntos gastados (Paladín de Protección, el sanador y Mage de Fuego), manejados por un script en cada cliente: Protección y Sagrado, grupo junto al tank: el ogro muere en 108,3 s, el tank recibe 40 de 40 ataques sin cambios de objetivo, 8,4 de daño por segundo, y baja como mucho al 56%; Sagrado cura 9,6 por segundo, casi todo con el Faro de luz (la Luz sagrada no hizo falta); nadie muere. Protección y Disciplina, grupo junto: 104,6 s, 10,1 curados por segundo, nadie muere. Grupo separado (sanador a 12 studs detrás del tank, DPS a 25 al costado): 101,2 s, 38 de 38 ataques al tank, 6,5 recibidos por segundo, 4,9 curados por segundo, el tank no baja del 89% y el sanador termina con 87 de maná. **El tank y los sanadores cumplen.** No funcionó al principio: el Sagrado quedó a 13 studs del ogro, fuera del alcance del combo, y sin pegar no juntó Energía ni curó (se repitió más cerca); el Disciplina, a 26 studs del ogro y del otro lado, quedó fuera de sus radios de curación y curó 21 en total (se repitió detrás del tank); y si un jugador está a menos de 20 studs cuando aparece el ogro, este lo toma antes que al tank (3 ataques al sanador y 1 cambio de objetivo): hay que alejar al grupo antes de `BossTrial:Invoke("Spawn")`. Pasan a la Fase 3 los sonidos en revisión, las voces, el mob de piedra, el vuelo de Fénix, los sonidos del Mage, el escudo de la Barrera en pantalla, los demonios del Brujo, el maná del Mage y el daño de los jefes. Perfiles de prueba devueltos a Paladín nivel 2 |
