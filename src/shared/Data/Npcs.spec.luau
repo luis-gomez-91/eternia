@@ -4,6 +4,7 @@
 -- jugador.
 
 local Npcs = require(script.Parent.Npcs)
+local Quests = require(script.Parent.Quests)
 local World = require(script.Parent.World)
 
 return function(t: any)
@@ -87,6 +88,42 @@ return function(t: any)
 			if def.Farewell then
 				has(Npcs.LineKey(def, def.Farewell))
 			end
+			local action = def.Action
+			if action and (action.Kind == "Sell" or action.Kind == "Salvage") then
+				has(`Npc.Action.{action.Kind}`)
+				has(`Npc.{action.Kind}Prompt`)
+				has(Npcs.LineKey(def, `Nothing{action.Kind}`))
+				has(Npcs.LineKey(def, if action.Kind == "Sell" then "Sold" else "Salvaged"))
+			end
 		end
+		has("Npc.SellItem")
+		has("Inventory.Gold")
+	end)
+
+	t.test("el herrero desmonta y la tendera compra", function()
+		expect.equal(Npcs.ActionFor(Npcs.ById.SmithBruno, { Level = 1 }), "Salvage")
+		expect.equal(Npcs.ActionFor(Npcs.ById.ShopkeeperLia, { Level = 1 }), "Sell")
+	end)
+
+	t.test("la Molinera Hilda marca sus historias: ! para dar y ? para entregar", function()
+		local hilda = Npcs.ById.MillerHilda
+		local state = Quests.NewState()
+		-- Nivel 1: la historia 1 pide nivel 2.
+		expect.equal(Npcs.Marker(hilda, { Level = 1, Quests = state }), nil)
+		expect.equal(Npcs.Marker(hilda, { Level = 2, Quests = state }), "Available")
+		expect.equal((Npcs.Quest(hilda, { Level = 2, Quests = state })).Id, "SmokeAtTheMill")
+		-- Aceptada y sin terminar: sin marcador, pero sigue siendo su historia.
+		Quests.Accept(state, "SmokeAtTheMill", 2)
+		expect.equal(Npcs.Marker(hilda, { Level = 2, Quests = state }), nil)
+		local _, status = Npcs.Quest(hilda, { Level = 2, Quests = state })
+		expect.equal(status, "Active")
+		state.Active.SmokeAtTheMill.Step = 3
+		expect.equal(Npcs.Marker(hilda, { Level = 2, Quests = state }), "Ready")
+		-- Entregada: la historia 2 recién en el nivel 4.
+		Quests.TurnIn(state, "SmokeAtTheMill")
+		expect.equal(Npcs.Marker(hilda, { Level = 3, Quests = state }), nil)
+		expect.equal(Npcs.Marker(hilda, { Level = 4, Quests = state }), "Available")
+		-- Sin estado de encargos (todavía no llegó) se toma como nada aceptado.
+		expect.equal(Npcs.Marker(hilda, { Level = 4 }), "Available")
 	end)
 end

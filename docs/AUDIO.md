@@ -217,6 +217,10 @@ La maza y las flechas reusan Impact e ImpactCrit con otro tono (más grave o má
 | UiOpen | Abrir panel | ElevenLabs | A fantasy game menu panel opening, soft quick leather and parchment swish with a light rising tone. | 138848524067122 | En juego |
 | UiClose | Cerrar panel | ElevenLabs | A fantasy game menu panel closing, soft quick parchment swish with a light falling tone. | 82886524793223 | En juego |
 | UiError | Acción no permitida (tecla reservada, equipar algo bloqueado, mochila llena) | ElevenLabs | A fantasy game interface error, short soft low dull buzz thud indicating an action is not allowed, not harsh. | 75594332226732 | En juego |
+| QuestProgress | Avanza un objetivo de encargo (hoy: UiClick con tono más alto) | ElevenLabs | | | Por generar |
+| QuestReady | Encargo listo para entregar (hoy: LootCommon con tono más alto) | ElevenLabs | | | Por generar |
+| QuestComplete | Entregar un encargo (hoy: LootEpic) | ElevenLabs | | | Por generar |
+| Gold | Vender o desmontar en la ciudad (hoy: LootCommon con tono más alto) | ElevenLabs | | | Por generar |
 
 ## Movimiento
 

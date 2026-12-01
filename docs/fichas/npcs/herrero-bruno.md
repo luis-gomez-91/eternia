@@ -23,4 +23,4 @@ Claves en `Eternia.csv` con el prefijo `Npc.<Id>.` al hacer la caja gris.
 
 ## Notas
 - Las opciones de mejorar y transferir aparecen bloqueadas hasta la Fase 4 (no se muestran, como pide la guía visual: lo bloqueado no se muestra).
-- En la caja gris (30 nov 2026) solo dice el saludo; desmontar llega con el oro (tarea 6).
+- En la caja gris (30 nov 2026): saludo y botón "Desmontar" (tarea 6), con la lista de la mochila y lo que paga cada ítem (`Items.SellValue`: nivel × 2, 6, 15 o 40 según la rareza, lo mismo que paga la tienda). Los materiales del desmontaje llegan con la Fase 4.

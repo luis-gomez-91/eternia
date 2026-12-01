@@ -104,6 +104,8 @@ type Mob = {
 local MobService = {}
 
 local mobs: { [Model]: Mob } = {}
+type KillListener = (player: Player, mobId: string, subarea: string?) -> ()
+local killListeners: { KillListener } = {}
 -- Resumen de la última pelea contra un jefe (herramienta BossTrial).
 local lastSummary = ""
 -- La prueba de jefe está puesta: el jefe de la arena no reaparece.
@@ -372,7 +374,7 @@ local function inCircle(center: Vector3, radius: number): { Model }
 	return hits
 end
 
-local spawnMob: (def: MobDef, position: Vector3, spawn: World.SpawnDef?) -> Mob
+local spawnMob: (def: MobDef, position: Vector3, spawn: World.SpawnDef?, level: number?) -> Mob
 
 -- Daño del ataque del mob: según su nivel y su DamageScale, y menos si está
 -- debilitado (Maldición de debilidad).
@@ -718,17 +720,23 @@ local function updateReturn(mob: Mob, now: number)
 end
 
 -- XP y botín personales: cada jugador que le hizo daño y sigue en el juego
--- recibe la XP completa según su nivel y sortea su propio botín. Los ayudantes
--- de un jefe (sin sitio propio) no dan nada.
+-- recibe la XP completa según su nivel, sortea su propio botín y la muerte le
+-- cuenta para sus encargos (MobService.OnKilled). Los mobs sin sitio propio
+-- (ayudantes de un jefe, emboscadas de una escolta) no dan nada.
 local function awardRewards(mob: Mob)
-	if not mob.spawn then
+	local spawn = mob.spawn
+	if not spawn then
 		return
 	end
+	local subarea = World.SubareaOfSpawn[spawn]
 	for player in mob.attackers do
 		local data = player.Parent and DataService.Get(player)
 		if data then
 			DataService.AddXP(player, Progression.KillXp(mob.xp, mob.level, data.Level))
 			InventoryService.RollLoot(player, mob.def, mob.level)
+			for _, listener in killListeners do
+				task.spawn(listener, player, mob.def.Id, subarea)
+			end
 		end
 	end
 end
@@ -774,8 +782,8 @@ local function onDeath(mob: Mob)
 	end
 end
 
-spawnMob = function(def: MobDef, position: Vector3, spawn: World.SpawnDef?): Mob
-	local level = if spawn then spawn.Level else def.Level
+spawnMob = function(def: MobDef, position: Vector3, spawn: World.SpawnDef?, levelOverride: number?): Mob
+	local level = if spawn then spawn.Level else levelOverride or def.Level
 	local scale = Progression.MobScale(def.Level, level)
 	local maxHealth = math.round(def.MaxHealth * scale)
 	local ground = Vector3.new(position.X, 0.1, position.Z)
@@ -884,6 +892,37 @@ local function createTrialTool()
 		return "ClearingOgre"
 	end
 	bindable.Parent = ServerStorage
+end
+
+-- Avisa por cada jugador que gana la muerte de un mob con sitio (los mismos
+-- que se llevan la XP), con la subárea del sitio.
+function MobService.OnKilled(listener: KillListener)
+	table.insert(killListeners, listener)
+end
+
+-- Pone un mob suelto (sin sitio: no reaparece ni da XP, botín ni encargos) de
+-- `level`, que sale a perseguir a `target` si lo hay. Lo usan las emboscadas
+-- de las escoltas (QuestService).
+function MobService.SpawnLoose(mobId: string, level: number, position: Vector3, target: Player?): Model
+	local mob = spawnMob(MobData.Mobs[mobId], position, nil, level)
+	if target then
+		aggro(mob, target)
+	end
+	return mob.model
+end
+
+-- Si el mob sigue vivo (false si murió o ya no está).
+function MobService.IsAlive(model: Model): boolean
+	local mob = mobs[model]
+	return mob ~= nil and mob.state ~= "Dead"
+end
+
+-- Quita un mob sin que muera (sin XP ni reaparición).
+function MobService.Remove(model: Model)
+	local mob = mobs[model]
+	if mob then
+		despawn(mob)
+	end
 end
 
 local updaters: { [State]: (Mob, number) -> () } = {

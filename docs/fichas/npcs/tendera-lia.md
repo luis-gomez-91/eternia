@@ -23,4 +23,4 @@ Claves en `Eternia.csv` con el prefijo `Npc.<Id>.` al hacer la caja gris.
 
 ## Notas
 - En la Fase 4 suma la venta de pociones y comida.
-- En la caja gris (30 nov 2026): saludo y "¡Vuelve pronto!" al despedirse; vender llega con el oro (tarea 6).
+- En la caja gris (30 nov 2026): saludo, botón "Vender" (tarea 6) con la lista de la mochila y su precio (`Items.SellValue`), "¡Trato hecho!" al vender, "¡Tu mochila está vacía! Vuelve con algo para vender." sin nada, y "¡Vuelve pronto!" al despedirse.

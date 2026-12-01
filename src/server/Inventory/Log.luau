@@ -54,8 +54,8 @@ end
 
 -- Ítems que el registro dice que el jugador ganó y que ya no tiene en la mochila
 -- ni puestos, sin contar los que salieron por una razón válida (Removed).
--- Hoy ningún ítem se pierde a propósito, así que todo lo que sale acá es un
--- ítem perdido que se puede devolver.
+-- Vender y desmontar anotan Removed, así que todo lo que sale acá es un ítem
+-- perdido que se puede devolver.
 function Log.Missing(list: { Entry }, owned: { [string]: boolean }): { Items.Item }
 	local state: { [string]: Items.Item | false } = {}
 	local order: { string } = {}

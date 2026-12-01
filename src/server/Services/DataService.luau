@@ -4,8 +4,8 @@
 -- ítems duplicados), guardado automático y al salir, y un campo de versión para
 -- migrar los datos cuando cambie su forma.
 --
--- Nivel y XP se publican como atributos del jugador (Level, XP, XPToNext) para
--- que el cliente los muestre. Si el perfil no carga, el jugador sale del juego:
+-- Nivel, XP y oro se publican como atributos del jugador (Level, XP, XPToNext,
+-- Gold) para que el cliente los muestre. Si el perfil no carga, el jugador sale del juego:
 -- jugar sin datos haría perder lo que gane.
 --
 -- En Studio, sin acceso a las API de Roblox, ProfileStore usa un almacén de
@@ -21,6 +21,7 @@ local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Locale = require(ReplicatedStorage.Shared.Locale)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
+local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local Settings = require(ReplicatedStorage.Shared.Data.Settings)
 local ProfileStore = require(ServerScriptService:WaitForChild("ServerPackages"):WaitForChild("ProfileStore")) :: any
 
@@ -37,6 +38,8 @@ export type PlayerData = {
 	Settings: Settings.PlayerSettings, -- menú de opciones (Data/Settings)
 	Specs: { [string]: string }, -- especialización elegida en cada clase (Data/Specs)
 	Ranks: { [string]: { [string]: number } }, -- rangos subidos por especialización (Loadout)
+	Gold: number, -- moneda (encargos, cofres, eventos, vender y desmontar)
+	Quests: Quests.State, -- encargos e historia aceptados y entregados (QuestService)
 }
 
 local TEMPLATE: PlayerData = {
@@ -49,6 +52,8 @@ local TEMPLATE: PlayerData = {
 	Settings = Settings.Default(),
 	Specs = {},
 	Ranks = {},
+	Gold = 0,
+	Quests = Quests.NewState(),
 }
 
 -- Pasos para llevar datos viejos a la versión actual: MIGRATIONS[n] pasa de n a n + 1.
@@ -76,6 +81,7 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute("Level", data.Level)
 	player:SetAttribute("XP", data.XP)
 	player:SetAttribute("XPToNext", Progression.XpToNext(data.Level))
+	player:SetAttribute("Gold", data.Gold)
 end
 
 local function onPlayerAdded(player: Player)
@@ -109,6 +115,7 @@ local function onPlayerAdded(player: Player)
 	if not Classes[data.Class] then
 		data.Class = TEMPLATE.Class
 	end
+	Quests.Clean(data.Quests)
 	profiles[player] = profile
 	publish(player, data)
 	for _, listener in loadedListeners do
@@ -150,6 +157,19 @@ function DataService.AddXP(player: Player, amount: number): number
 	return gained
 end
 
+-- Suma (o resta, con `amount` negativo) oro. No deja el oro en negativo:
+-- devuelve false sin cambiar nada si no alcanza.
+function DataService.AddGold(player: Player, amount: number): boolean
+	local data = DataService.Get(player)
+	amount = math.floor(amount)
+	if not data or data.Gold + amount < 0 then
+		return false
+	end
+	data.Gold += amount
+	publish(player, data)
+	return true
+end
+
 -- Guarda la clase elegida para la próxima vez que entre.
 function DataService.SetClass(player: Player, classId: string)
 	local data = DataService.Get(player)
@@ -180,6 +200,12 @@ local function createDevTools()
 			data.XP = 0
 			publish(player, data)
 			return data.Level
+		elseif action == "ResetQuests" then
+			-- Encargos y oro a cero (el cliente lo ve al volver a entrar).
+			data.Quests = Quests.NewState()
+			data.Gold = 0
+			publish(player, data)
+			return true
 		end
 		return nil
 	end

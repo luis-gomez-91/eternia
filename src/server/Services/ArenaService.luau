@@ -1,7 +1,7 @@
 --!strict
 -- Mundo en caja gris armado en código (para que viva en Git) a partir de
 -- Data/World: la geometría de cada subárea, su fogata (SpawnLocation, punto de
--- reaparición), la Ciudadela (terraza, plaza de portales, lugares, zona de
+-- reaparición) y su tablón de encargos (etiqueta "QuestBoard"), la Ciudadela (terraza, plaza de portales, lugares, zona de
 -- práctica y muelle) y los cuerpos de los NPCs (Data/Npcs).
 -- Los jugadores
 -- (fogatas, portal, volver a la ciudad) los maneja WorldService; los mobs, MobService.
@@ -137,6 +137,24 @@ local function buildCampfire(subarea: World.SubareaDef)
 	spawn:SetAttribute("Subarea", subarea.Id)
 	ArenaService.Campfires[subarea.Id] = spawn
 	campfireLogs(subarea.Campfire + Vector3.new(3, 0, -3))
+end
+
+-- Tablón de encargos: dos postes y una tabla mirando a la fogata. El cartel,
+-- el marcador y el panel son del cliente (QuestController).
+local function buildBoard(subarea: World.SubareaDef)
+	local look = CFrame.lookAt(subarea.Board, Vector3.new(subarea.Campfire.X, subarea.Board.Y, subarea.Campfire.Z))
+	local wood = Color3.fromRGB(120, 85, 50)
+	for _, x in { -2.2, 2.2 } do
+		block("BoardPost", Vector3.new(0.5, 6, 0.5), look * CFrame.new(x, FLOOR_TOP + 3, 0), wood)
+	end
+	local plank = block("QuestBoard", Vector3.new(5.4, 3.2, 0.4), look * CFrame.new(0, FLOOR_TOP + 4.2, 0), wood)
+	plank.Material = Enum.Material.Wood
+	for i, offset in { Vector3.new(-1.2, 0.5, -0.25), Vector3.new(1, 0.3, -0.25), Vector3.new(0, -0.7, -0.25) } do
+		local paper = block(`Notice{i}`, Vector3.new(1.4, 1.2, 0.05), plank.CFrame * CFrame.new(offset), LIGHT)
+		paper.CanCollide = false
+	end
+	plank:SetAttribute("Subarea", subarea.Id)
+	CollectionService:AddTag(plank, "QuestBoard")
 end
 
 local function buildBounds()
@@ -448,6 +466,7 @@ function ArenaService:Init()
 	buildCity()
 	for _, subarea in World.Subareas do
 		buildCampfire(subarea)
+		buildBoard(subarea)
 		local build = BUILDERS[subarea.Id]
 		if build then
 			build()
