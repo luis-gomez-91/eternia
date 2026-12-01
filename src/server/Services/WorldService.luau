@@ -36,6 +36,9 @@ type Channel = { start: Vector3, endsAt: number }
 local WorldService = {}
 
 local channels: { [Player]: Channel } = {}
+-- Portal de cada zona (para saber el nivel que pide) y quienes escuchan los cruces.
+local portalOfZone: { [string]: World.PortalDef } = {}
+local portalListeners: { (Player, string) -> () } = {}
 
 local function aliveRoot(player: Player): (BasePart?, Humanoid?)
 	local character = player.Character
@@ -155,6 +158,31 @@ local function onPlayerAdded(player: Player)
 	end
 end
 
+-- Lleva a `player` a la primera fogata de `zoneId` como si cruzara su portal:
+-- vivo y con el nivel que pide. Devuelve si viajó.
+function WorldService.EnterZone(player: Player, zoneId: string): boolean
+	local portalDef = portalOfZone[zoneId]
+	local entry = World.Entry(zoneId)
+	local campfire = entry and ArenaService.Campfires[entry.Id]
+	local level = player:GetAttribute("Level")
+	if
+		not portalDef
+		or not campfire
+		or typeof(level) ~= "number"
+		or not World.PortalOpen(portalDef, level)
+		or not aliveRoot(player)
+	then
+		return false
+	end
+	travel(player, campfire, campfire.Position - Vector3.zAxis)
+	return true
+end
+
+-- Avisa cada vez que un jugador cruza un portal de la ciudad, con la zona.
+function WorldService.OnPortal(listener: (Player, string) -> ())
+	table.insert(portalListeners, listener)
+end
+
 function WorldService:Init()
 	Players.RespawnTime = World.RespawnTime
 end
@@ -171,23 +199,16 @@ function WorldService:Start()
 	-- Portales de la ciudad: tocarlos lleva a la primera fogata de su zona si el
 	-- jugador tiene el nivel (el nivel lo publica DataService).
 	for gate, portalDef in ArenaService.Portals do
-		local entry = World.Entry(portalDef.Zone)
-		local campfire = entry and ArenaService.Campfires[entry.Id]
-		if campfire then
-			gate.Touched:Connect(function(hit)
-				local character = hit.Parent
-				local player = character and Players:GetPlayerFromCharacter(character)
-				local level = player and player:GetAttribute("Level")
-				if
-					player
-					and typeof(level) == "number"
-					and World.PortalOpen(portalDef, level)
-					and aliveRoot(player)
-				then
-					travel(player, campfire, campfire.Position - Vector3.zAxis)
+		portalOfZone[portalDef.Zone] = portalDef
+		gate.Touched:Connect(function(hit)
+			local character = hit.Parent
+			local player = character and Players:GetPlayerFromCharacter(character)
+			if player and WorldService.EnterZone(player, portalDef.Zone) then
+				for _, listener in portalListeners do
+					task.spawn(listener, player, portalDef.Zone)
 				end
-			end)
-		end
+			end
+		end)
 	end
 
 	Players.PlayerAdded:Connect(onPlayerAdded)

@@ -37,6 +37,7 @@ local ArenaService = require(script.Parent.ArenaService)
 local DamageService = require(script.Parent.DamageService)
 local DataService = require(script.Parent.DataService)
 local InventoryService = require(script.Parent.InventoryService)
+local PartyService = require(script.Parent.PartyService)
 
 type MobDef = MobData.MobDef
 type AttackDef = MobData.AttackDef
@@ -719,9 +720,10 @@ local function updateReturn(mob: Mob, now: number)
 	setSpeed(mob, mob.def.PatrolSpeed)
 end
 
--- XP y botín personales: cada jugador que le hizo daño y sigue en el juego
--- recibe la XP completa según su nivel, sortea su propio botín y la muerte le
--- cuenta para sus encargos (MobService.OnKilled). Los mobs sin sitio propio
+-- XP y botín personales: cada jugador que le hizo daño y sigue en el juego, y
+-- sus compañeros de grupo cerca (PartyService.KillRecipients), recibe la XP
+-- completa según su nivel, sortea su propio botín y la muerte le cuenta para
+-- sus encargos (MobService.OnKilled). Los mobs sin sitio propio
 -- (ayudantes de un jefe, emboscadas de una escolta) no dan nada.
 local function awardRewards(mob: Mob)
 	local spawn = mob.spawn
@@ -729,7 +731,7 @@ local function awardRewards(mob: Mob)
 		return
 	end
 	local subarea = World.SubareaOfSpawn[spawn]
-	for player in mob.attackers do
+	for player in PartyService.KillRecipients(mob.attackers, mob.root.Position) do
 		local data = player.Parent and DataService.Get(player)
 		if data then
 			DataService.AddXP(player, Progression.KillXp(mob.xp, mob.level, data.Level))
@@ -895,7 +897,7 @@ local function createTrialTool()
 end
 
 -- Avisa por cada jugador que gana la muerte de un mob con sitio (los mismos
--- que se llevan la XP), con la subárea del sitio.
+-- que se llevan la XP, con sus compañeros de grupo cerca), con la subárea del sitio.
 function MobService.OnKilled(listener: KillListener)
 	table.insert(killListeners, listener)
 end

@@ -32,6 +32,7 @@ local ACTIONS: { ActionDef } = {
 	{ Id = "Skills", Default = Enum.KeyCode.K },
 	{ Id = "Options", Default = Enum.KeyCode.O },
 	{ Id = "ReturnToCity", Default = Enum.KeyCode.H },
+	{ Id = "Party", Default = Enum.KeyCode.P },
 }
 
 -- Teclas que no se pueden asignar: movimiento, salto, cámara y las de Roblox
