@@ -19,6 +19,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Tutorial = require(ReplicatedStorage.Shared.Data.Tutorial)
 local World = require(ReplicatedStorage.Shared.Data.World)
 local ArenaService = require(script.Parent.ArenaService)
 local DamageService = require(script.Parent.DamageService)
@@ -64,15 +65,15 @@ local function cancelChannel(player: Player)
 	end
 end
 
--- Lleva al personaje junto a `spawn` (mirando hacia `lookAt`) y lo deja como
--- punto de reaparición.
-local function travel(player: Player, spawn: SpawnLocation, lookAt: Vector3?)
+-- Lleva al personaje junto a `spawn` (o a `at`, si se da; mirando hacia
+-- `lookAt`) y deja `spawn` como punto de reaparición.
+local function travel(player: Player, spawn: SpawnLocation, lookAt: Vector3?, at: Vector3?)
 	-- Primero la zona: el cliente distingue así una vuelta terminada de una cortada.
 	setRestPoint(player, spawn)
 	cancelChannel(player)
 	local character = player.Character
 	if character then
-		local position = spawn.Position + Vector3.new(0, ARRIVE_HEIGHT, 0)
+		local position = (at or spawn.Position) + Vector3.new(0, ARRIVE_HEIGHT, 0)
 		local facing = if lookAt then Vector3.new(lookAt.X, position.Y, lookAt.Z) else position - Vector3.zAxis
 		character:PivotTo(CFrame.lookAt(position, facing))
 	end
@@ -88,7 +89,9 @@ local function onReturnToCity(player: Player, start: unknown)
 		cancelChannel(player)
 		return
 	end
-	if start ~= true or channels[player] or player:GetAttribute("Zone") == World.City then
+	-- Del barco del tutorial se sale terminándolo o saltándolo.
+	local zone = player:GetAttribute("Zone")
+	if start ~= true or channels[player] or zone == World.City or zone == Tutorial.Zone then
 		return
 	end
 	local root = aliveRoot(player)
@@ -176,6 +179,13 @@ function WorldService.EnterZone(player: Player, zoneId: string): boolean
 	end
 	travel(player, campfire, campfire.Position - Vector3.zAxis)
 	return true
+end
+
+-- Lleva a `player` a `spawn` (su nuevo punto de reaparición, con su zona), o a
+-- `at` si se da, mirando hacia `lookAt`. Lo usa el tutorial: al barco, al
+-- muelle y a la plaza al saltarlo.
+function WorldService.Travel(player: Player, spawn: SpawnLocation, lookAt: Vector3?, at: Vector3?)
+	travel(player, spawn, lookAt, at)
 end
 
 -- Avisa cada vez que un jugador cruza un portal de la ciudad, con la zona.

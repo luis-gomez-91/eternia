@@ -29,6 +29,11 @@ function UltimateService.IsFull(player: Player): boolean
 	return getCharge(player) >= 1
 end
 
+-- Llena la barra (el tutorial, para probar la definitiva).
+function UltimateService.Fill(player: Player)
+	player:SetAttribute(ATTRIBUTE, 1)
+end
+
 function UltimateService.Consume(player: Player)
 	player:SetAttribute(ATTRIBUTE, 0)
 end

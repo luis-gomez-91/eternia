@@ -26,7 +26,7 @@ local Settings = require(ReplicatedStorage.Shared.Data.Settings)
 local ProfileStore = require(ServerScriptService:WaitForChild("ServerPackages"):WaitForChild("ProfileStore")) :: any
 
 local STORE_NAME = "PlayerData"
-local DATA_VERSION = 1
+local DATA_VERSION = 2
 
 export type PlayerData = {
 	Version: number,
@@ -42,6 +42,7 @@ export type PlayerData = {
 	Quests: Quests.State, -- encargos e historia aceptados y entregados (QuestService)
 	Chests: { [string]: boolean }, -- cofres escondidos ya abiertos, por Id (World.Chests)
 	Daily: { [string]: number }, -- último día (os.time() / 86400) del botín diario de cada élite
+	Tutorial: boolean, -- ya lo terminó o lo saltó (TutorialService)
 }
 
 local TEMPLATE: PlayerData = {
@@ -58,10 +59,16 @@ local TEMPLATE: PlayerData = {
 	Quests = Quests.NewState(),
 	Chests = {},
 	Daily = {},
+	Tutorial = false,
 }
 
 -- Pasos para llevar datos viejos a la versión actual: MIGRATIONS[n] pasa de n a n + 1.
-local MIGRATIONS: { [number]: (data: any) -> () } = {}
+local MIGRATIONS: { [number]: (data: any) -> () } = {
+	-- 1 -> 2: el tutorial es para los nuevos; los que ya jugaban no lo ven.
+	[1] = function(data)
+		data.Tutorial = true
+	end,
+}
 
 local DataService = {}
 
@@ -113,8 +120,10 @@ local function onPlayerAdded(player: Player)
 	-- En Studio con el almacén de prueba nada se guarda: se empieza más alto
 	-- para poder probar todas las activas sin subir de nivel cada vez.
 	local mock = RunService:IsStudio() and ProfileStore.DataStoreState ~= "Access"
+	-- Tampoco se ve el tutorial (ServerStorage.Tutorial:Invoke("Start", player) lo empieza).
 	if mock and data.Level < Progression.StudioStartLevel and data.XP == 0 then
 		data.Level = Progression.StudioStartLevel
+		data.Tutorial = true
 	end
 	if not Classes[data.Class] then
 		data.Class = TEMPLATE.Class

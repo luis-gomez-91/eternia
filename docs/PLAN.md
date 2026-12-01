@@ -58,6 +58,10 @@ Cada portal lleva a una zona y cada zona termina en su mazmorra; PvP, Sellos y e
 
 El jugador aparece en un barco que llega a la Ciudadela. Elige clase, aprende a moverse, atacar, esquivar y usar 2 habilidades contra 3 mobs. Un guía lo lleva por la ciudad (herrero, tablero, portal) y lo deja en el portal del Bosque Sombrío. Duración máxima: 3 minutos, y se puede saltar.
 
+- En el barco de la Capitana Mara, paso a paso: elegir clase (6 tarjetas con sus roles), moverse, matar un goblin de abordaje con el ataque básico, esquivar el golpe del segundo (con aviso más lento que el normal) y usar una activa y la definitiva (el tutorial llena la barra) contra el segundo y el tercero. Los goblins de abordaje tienen poca vida y no dan XP ni botín.
+- Con los 3 goblins el barco llega al muelle y Mara camina delante del jugador hasta el herrero, el tablón de mazmorras y el portal del Bosque Sombrío; cada parada se marca con un aro dorado y cuenta al llegar el jugador.
+- Terminarlo da 300 XP (del 1 al 2); saltarlo (botón siempre visible) lleva a la plaza central sin XP. Un jugador que sale a la mitad lo empieza de nuevo al volver. Los que ya jugaban antes del tutorial no lo ven.
+
 ## Las 5 zonas
 
 Cada zona cubre 10 niveles, tiene 3 subáreas de dificultad creciente y termina en la puerta de su mazmorra. Cada una tiene su color, música y enemigos propios.

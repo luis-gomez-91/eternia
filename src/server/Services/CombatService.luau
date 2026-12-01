@@ -128,6 +128,8 @@ type PlayerState = {
 local CombatService = {}
 
 local states: { [Player]: PlayerState } = {}
+-- Quienes escuchan cada activa usada (también la definitiva), CombatService.OnActiveUsed.
+local activeListeners: { (Player, string, boolean) -> () } = {}
 -- Reducciones de daño activas sobre cada personaje, por Id de la activa.
 local guards: { [Model]: { [string]: Guard } } = {}
 -- Curaciones en el tiempo (Renovar): una por aliado y por jugador, otra la renueva.
@@ -1720,6 +1722,9 @@ local function useActive(player: Player, abilityId: string, target: unknown)
 	else
 		addResource(player, -cost)
 	end
+	for _, listener in activeListeners do
+		task.spawn(listener, player, abilityId, isUltimate)
+	end
 	if state.freeNext == abilityId then
 		setFreeNext(player, state, nil)
 	end
@@ -1772,6 +1777,12 @@ local function regenLoop()
 			end
 		end
 	end
+end
+
+-- Avisa cada activa que el jugador usó de verdad (pasó la validación), con
+-- su Id y si fue la definitiva.
+function CombatService.OnActiveUsed(listener: (player: Player, abilityId: string, isUltimate: boolean) -> ())
+	table.insert(activeListeners, listener)
 end
 
 function CombatService:Start()

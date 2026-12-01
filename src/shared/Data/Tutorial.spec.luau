@@ -1,0 +1,159 @@
+--!strict
+-- Pruebas de Data/Tutorial: el orden de los pasos, que nada salte un paso, los
+-- goblins que tiene que haber vivos y el plano del barco y del recorrido.
+
+local Mobs = require(script.Parent.Mobs)
+local Tutorial = require(script.Parent.Tutorial)
+local World = require(script.Parent.World)
+
+return function(t: any)
+	local expect = t.expect
+
+	local function flat(v: Vector3): Vector3
+		return v * Vector3.new(1, 0, 1)
+	end
+
+	t.test("el camino completo pasa por todos los pasos en orden", function()
+		local progress = Tutorial.New()
+		local seen = { progress.Step }
+		local function apply(event: Tutorial.Event)
+			if Tutorial.Apply(progress, event) then
+				table.insert(seen, progress.Step)
+			end
+		end
+		apply({ Kind = "ChooseClass" })
+		apply({ Kind = "Moved", Distance = 15 })
+		apply({ Kind = "Kill" })
+		apply({ Kind = "Dodge" })
+		apply({ Kind = "Active" })
+		apply({ Kind = "Kill" })
+		apply({ Kind = "Ultimate" })
+		apply({ Kind = "Kill" })
+		apply({ Kind = "Arrive", Stop = "Smith" })
+		apply({ Kind = "Arrive", Stop = "Board" })
+		apply({ Kind = "Arrive", Stop = "Portal" })
+		expect.equal(table.concat(seen, ","), table.concat(Tutorial.Steps, ","))
+		expect.equal(progress.Kills, 3)
+	end)
+
+	t.test("lo que no toca no hace avanzar", function()
+		local progress = Tutorial.New()
+		expect.falsy(Tutorial.Apply(progress, { Kind = "Dodge" }))
+		expect.falsy(Tutorial.Apply(progress, { Kind = "Arrive", Stop = "Portal" }))
+		expect.equal(progress.Step, "Class")
+		Tutorial.Apply(progress, { Kind = "ChooseClass" })
+		expect.falsy(Tutorial.Apply(progress, { Kind = "Moved", Distance = Tutorial.MoveDistance - 1 }))
+		expect.truthy(Tutorial.Apply(progress, { Kind = "Moved", Distance = Tutorial.MoveDistance }))
+		-- Esquivar antes de tiempo no cuenta para el paso de esquivar.
+		expect.falsy(Tutorial.Apply(progress, { Kind = "Dodge" }))
+		expect.equal(progress.Step, "Attack")
+		-- En el recorrido, solo la parada que sigue.
+		progress.Step = "Board"
+		expect.falsy(Tutorial.Apply(progress, { Kind = "Arrive", Stop = "Portal" }))
+		expect.falsy(Tutorial.Apply(progress, { Kind = "Arrive", Stop = "Smith" }))
+		expect.truthy(Tutorial.Apply(progress, { Kind = "Arrive", Stop = "Board" }))
+	end)
+
+	t.test("las habilidades piden la activa, la definitiva y los 3 goblins", function()
+		local progress = Tutorial.New()
+		progress.Step = "Abilities"
+		progress.Kills = 1
+		expect.equal(Tutorial.MobsWanted(progress), 2)
+		-- Mata a los dos que faltan sin usar habilidades: sigue uno vivo para probarlas.
+		Tutorial.Apply(progress, { Kind = "Kill" })
+		expect.falsy(Tutorial.Apply(progress, { Kind = "Kill" }))
+		expect.equal(Tutorial.MobsWanted(progress), 1)
+		expect.falsy(Tutorial.Apply(progress, { Kind = "Ultimate" }))
+		expect.equal(Tutorial.MobsWanted(progress), 1)
+		expect.truthy(Tutorial.Apply(progress, { Kind = "Active" }))
+		expect.equal(progress.Step, "Smith")
+		expect.equal(Tutorial.MobsWanted(progress), 0)
+	end)
+
+	t.test("goblins vivos por paso: 1 para atacar, 1 para esquivar y ninguno fuera del barco", function()
+		local progress = Tutorial.New()
+		expect.equal(Tutorial.MobsWanted(progress), 0)
+		progress.Step = "Attack"
+		expect.equal(Tutorial.MobsWanted(progress), 1)
+		progress.Step = "Dodge"
+		expect.equal(Tutorial.MobsWanted(progress), 1)
+		for _, step in { "Smith", "Board", "Portal", "Done" } :: { Tutorial.Step } do
+			progress.Step = step
+			expect.equal(Tutorial.MobsWanted(progress), 0)
+		end
+	end)
+
+	t.test("el barco queda en el mar, fuera de la terraza y cerca del muelle", function()
+		local city = World.CityDef
+		local ship = Tutorial.Ship
+		expect.truthy(Mobs.Mobs[Tutorial.Mob] ~= nil)
+		expect.truthy(ship.Center.Z - ship.Length / 2 > city.Dock.Z)
+		expect.truthy(ship.Center.Z - ship.Length / 2 - city.Dock.Z < 80)
+		for _, point in { ship.Spawn, ship.Mara, table.unpack(ship.MobSpawns) } do
+			local offset = point - ship.Center
+			expect.truthy(math.abs(offset.X) < ship.Width / 2 - 2)
+			expect.truthy(math.abs(offset.Z) < ship.Length / 2 - 2)
+		end
+		expect.equal(#ship.MobSpawns, Tutorial.Goblins)
+		-- En el barco se pelea (no es la ciudad).
+		expect.truthy(World.CombatAllowed(Tutorial.Zone, ship.Center))
+	end)
+
+	t.test("las paradas del recorrido están en la terraza y la última frente al portal del Bosque", function()
+		local city = World.CityDef
+		expect.equal(#Tutorial.Stops, 3)
+		for _, stop in Tutorial.Stops do
+			expect.truthy(flat(stop.Position - city.Center).Magnitude < city.Radius - 5)
+			expect.truthy(#stop.Path > 0)
+			-- Mara se queda a un costado, sin tapar la parada.
+			local last = stop.Path[#stop.Path]
+			expect.truthy(flat(last - stop.Position).Magnitude > 3)
+			expect.truthy(flat(last - stop.Position).Magnitude < Tutorial.ArriveRadius)
+		end
+		local portal = city.Portals[1]
+		expect.equal(portal.Zone, "Shadowwood")
+		expect.truthy(flat(Tutorial.StopOf.Portal.Position - portal.Position).Magnitude < Tutorial.ArriveRadius)
+		expect.falsy(World.CombatAllowed(World.City, Tutorial.StopOf.Smith.Position))
+	end)
+
+	t.test("cada texto del tutorial está en Eternia.csv, en inglés y en español", function()
+		local LocalizationService = game:GetService("LocalizationService")
+		local entries = {}
+		for _, entry in (LocalizationService:FindFirstChild("Eternia") :: LocalizationTable):GetEntries() do
+			entries[entry.Key] = entry
+		end
+		local function has(key: string)
+			local entry = entries[key]
+			if not entry or entry.Source == "" or (entry.Values.es or "") == "" then
+				error(`Falta en Eternia.csv: {key}`)
+			end
+		end
+		for step, key in Tutorial.Objective do
+			has(key)
+			if Tutorial.TouchObjective[step] then
+				has(`{key}.Touch`)
+			end
+		end
+		for _, key in Tutorial.MaraLine do
+			has(`Npc.CaptainMara.{key}`)
+		end
+		for _, stop in Tutorial.Stops do
+			has(`Npc.CaptainMara.{stop.Line}`)
+		end
+		for _, key in
+			{
+				"Tutorial.Skip",
+				"Tutorial.Goblins",
+				"Tutorial.Done",
+				"Tutorial.Docking",
+				"Tutorial.ClassHint",
+				`Mob.{Tutorial.Mob}`,
+			}
+		do
+			has(key)
+		end
+		for _, role in { "Tank", "Healer", "Damage", "Support" } do
+			has(`Role.{role}`)
+		end
+	end)
+end

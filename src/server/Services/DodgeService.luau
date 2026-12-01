@@ -23,6 +23,7 @@ local DodgeService = {}
 local INVULNERABLE_ATTRIBUTE = "InvulnerableUntil"
 
 local charges: { [Player]: Charges.Charges } = {}
+local dodgeListeners: { (Player) -> () } = {}
 
 -- Para el daño a jugadores: true durante la ventana de invulnerabilidad del esquive.
 function DodgeService.IsInvulnerable(character: Model): boolean
@@ -48,6 +49,14 @@ local function onDodge(player: Player)
 	end
 	character:SetAttribute(INVULNERABLE_ATTRIBUTE, workspace:GetServerTimeNow() + DODGE.Invulnerable)
 	CueService.Broadcast(player, DODGE.Cue)
+	for _, listener in dodgeListeners do
+		task.spawn(listener, player)
+	end
+end
+
+-- Avisa cada esquive con carga (el tutorial lo pide una vez).
+function DodgeService.OnDodge(listener: (Player) -> ())
+	table.insert(dodgeListeners, listener)
 end
 
 function DodgeService:Start()

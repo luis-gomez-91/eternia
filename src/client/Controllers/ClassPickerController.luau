@@ -177,6 +177,14 @@ function ClassPickerController:Start()
 	end
 	refresh()
 
+	-- Mientras se ve el panel del tutorial no aparece: la clase se elige en su
+	-- propio selector (TutorialController, atributo local "TutorialPanel").
+	local function showOutsideTutorial()
+		gui.Enabled = player:GetAttribute("TutorialPanel") ~= true
+	end
+	player:GetAttributeChangedSignal("TutorialPanel"):Connect(showOutsideTutorial)
+	showOutsideTutorial()
+
 	gui.Parent = player:WaitForChild("PlayerGui")
 end
 
