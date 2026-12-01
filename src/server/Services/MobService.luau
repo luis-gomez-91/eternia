@@ -8,6 +8,8 @@
 --   Vuelve: si se aleja demasiado de su sitio o pierde a todos, vuelve corriendo,
 --     inmune (atributo Evading), y recupera la vida al llegar.
 --   Muere: desaparece y reaparece en su sitio a los `RespawnTime` segundos.
+-- Los sitios salen de Data/World, cada uno con el nivel del mob: la vida, el
+-- daño y la XP se escalan desde su nivel base (Progression.MobScale y MobXp).
 -- Los jefes además cambian de fase según su vida (Data/Mobs, Phases).
 -- Amenaza: cada enemigo tiene su tabla (Mobs/Threat, reglas en Data/Threat). El
 -- daño y las curaciones a quienes pelean con él suman amenaza, y persigue al
@@ -24,6 +26,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Loadout = require(ReplicatedStorage.Shared.Loadout)
 local MobData = require(ReplicatedStorage.Shared.Data.Mobs)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
+local World = require(ReplicatedStorage.Shared.Data.World)
 local ThreatData = require(ReplicatedStorage.Shared.Data.Threat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Bodies = require(script.Parent.Parent.Mobs.Bodies)
@@ -73,7 +76,11 @@ type Mob = {
 	root: BasePart,
 	humanoid: Humanoid,
 	home: Vector3,
-	spawn: ArenaService.Spawn?, -- nil en los ayudantes que llama un jefe (no reaparecen)
+	spawn: World.SpawnDef?, -- nil en los ayudantes que llama un jefe (no reaparecen)
+	level: number, -- el del sitio (o el base si no tiene); de él salen los tres de abajo
+	maxHealth: number,
+	damageScale: number, -- escala por nivel × DamageScale del mob
+	xp: number,
 	state: State,
 	target: Player?,
 	readyAt: { [string]: number },
@@ -365,12 +372,12 @@ local function inCircle(center: Vector3, radius: number): { Model }
 	return hits
 end
 
-local spawnMob: (def: MobDef, position: Vector3, spawn: ArenaService.Spawn?) -> Mob
+local spawnMob: (def: MobDef, position: Vector3, spawn: World.SpawnDef?) -> Mob
 
--- Daño del ataque del mob: según su escala (DamageScale) y menos si está
+-- Daño del ataque del mob: según su nivel y su DamageScale, y menos si está
 -- debilitado (Maldición de debilidad).
 local function damageOf(mob: Mob, attack: AttackDef): number
-	return attack.Damage * (mob.def.DamageScale or 1) * Status.DamageFactor(mob.model)
+	return attack.Damage * mob.damageScale * Status.DamageFactor(mob.model)
 end
 
 -- Proyectil recto: daña al primer jugador que cruza y se detiene. `damage` se
@@ -561,7 +568,7 @@ local function checkPhase(mob: Mob): boolean
 		return false
 	end
 	local health = mob.model:GetAttribute("Health") :: number
-	if health / mob.def.MaxHealth >= nextPhase.Below then
+	if health / mob.maxHealth >= nextPhase.Below then
 		return false
 	end
 	mob.phase += 1
@@ -702,7 +709,7 @@ local function updateReturn(mob: Mob, now: number)
 	if not arrived then
 		mob.root.CFrame = CFrame.new(mob.home + Vector3.new(0, mob.root.Position.Y - mob.home.Y, 0))
 	end
-	mob.model:SetAttribute("Health", mob.def.MaxHealth)
+	mob.model:SetAttribute("Health", mob.maxHealth)
 	mob.model:SetAttribute("Evading", false)
 	mob.attackers = {} -- volvió con la vida llena: la pelea empieza de cero
 	mob.state = "Idle"
@@ -720,15 +727,15 @@ local function awardRewards(mob: Mob)
 	for player in mob.attackers do
 		local data = player.Parent and DataService.Get(player)
 		if data then
-			DataService.AddXP(player, Progression.KillXp(mob.def.XP, mob.def.Level, data.Level))
-			InventoryService.RollLoot(player, mob.def)
+			DataService.AddXP(player, Progression.KillXp(mob.xp, mob.level, data.Level))
+			InventoryService.RollLoot(player, mob.def, mob.level)
 		end
 	end
 end
 
 -- Hay un mob vivo de ese sitio (la herramienta BossTrial pudo ponerlo antes
 -- de que venciera la reaparición).
-local function spawnOccupied(spawn: ArenaService.Spawn): boolean
+local function spawnOccupied(spawn: World.SpawnDef): boolean
 	for _, other in mobs do
 		if other.spawn == spawn and other.state ~= "Dead" then
 			return true
@@ -767,7 +774,10 @@ local function onDeath(mob: Mob)
 	end
 end
 
-spawnMob = function(def: MobDef, position: Vector3, spawn: ArenaService.Spawn?): Mob
+spawnMob = function(def: MobDef, position: Vector3, spawn: World.SpawnDef?): Mob
+	local level = if spawn then spawn.Level else def.Level
+	local scale = Progression.MobScale(def.Level, level)
+	local maxHealth = math.round(def.MaxHealth * scale)
 	local ground = Vector3.new(position.X, 0.1, position.Z)
 	local body = Bodies.Build(def.Body, CFrame.lookAt(ground, ground + Vector3.new(0, 0, 1)))
 	local model = body.model
@@ -776,9 +786,9 @@ spawnMob = function(def: MobDef, position: Vector3, spawn: ArenaService.Spawn?):
 	-- El cliente arma el nombre en su idioma: Mob.<Id> y el nivel.
 	model:SetAttribute("NameKey", `Mob.{def.Id}`)
 	model:SetAttribute("Surface", def.Surface or "Flesh")
-	model:SetAttribute("Level", def.Level)
-	model:SetAttribute("MaxHealth", def.MaxHealth)
-	model:SetAttribute("Health", def.MaxHealth)
+	model:SetAttribute("Level", level)
+	model:SetAttribute("MaxHealth", maxHealth)
+	model:SetAttribute("Health", maxHealth)
 	model:SetAttribute("HitRadius", def.HitRadius)
 	model:SetAttribute("Boss", def.Boss == true)
 	model:SetAttribute("InCombat", false)
@@ -791,6 +801,10 @@ spawnMob = function(def: MobDef, position: Vector3, spawn: ArenaService.Spawn?):
 		humanoid = body.humanoid,
 		home = ground + Vector3.new(0, body.root.Position.Y - ground.Y, 0),
 		spawn = spawn,
+		level = level,
+		maxHealth = maxHealth,
+		damageScale = scale * (def.DamageScale or 1),
+		xp = Progression.MobXp(def.XP, def.Level, level),
 		state = "Idle",
 		target = nil,
 		readyAt = {},
@@ -827,6 +841,15 @@ end
 --   "Spawn": quita al jefe de la arena y pone al Ogro de la Prueba (nivel 50).
 --   "Report": resumen de la última pelea contra un jefe (también va a la consola).
 --   "Restore": quita al de la prueba y vuelve a poner al jefe de la arena.
+-- Todos los sitios de mobs del mundo (Data/World).
+local function allSpawns(): { World.SpawnDef }
+	local list = {}
+	for _, subarea in World.Subareas do
+		table.move(subarea.Spawns, 1, #subarea.Spawns, #list + 1, list)
+	end
+	return list
+end
+
 local function createTrialTool()
 	local bindable = Instance.new("BindableFunction")
 	bindable.Name = "BossTrial"
@@ -853,7 +876,7 @@ local function createTrialTool()
 			spawnMob(MobData.Mobs.TrialOgre, ArenaService.BossCenter, nil)
 			return "TrialOgre"
 		end
-		for _, spawn in ArenaService.Spawns do
+		for _, spawn in allSpawns() do
 			if MobData.Mobs[spawn.Mob].Boss and not spawnOccupied(spawn) then
 				spawnMob(MobData.Mobs[spawn.Mob], spawn.Position, spawn)
 			end
@@ -928,7 +951,7 @@ function MobService:Start()
 		createTrialTool()
 	end
 
-	for _, spawn in ArenaService.Spawns do
+	for _, spawn in allSpawns() do
 		spawnMob(MobData.Mobs[spawn.Mob], spawn.Position, spawn)
 	end
 

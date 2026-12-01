@@ -14,6 +14,7 @@ local TweenService = game:GetService("TweenService")
 
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Locale = require(ReplicatedStorage.Shared.Locale)
+local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local TargetController = require(script.Parent.TargetController)
 
 local BAR_WIDTH = 120
@@ -21,7 +22,18 @@ local COMPACT_WIDTH = 70
 local COMPACT_HEIGHT = 6
 local NUMBER_LIFETIME = 0.8
 
-local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+-- Color del nombre según el nivel del enemigo y el del jugador
+-- (Progression.Difficulty, GUIA-VISUAL.md "Niveles de enemigos").
+local DIFFICULTY_COLORS: { [Progression.Difficulty]: Color3 } = {
+	Gray = Color3.fromRGB(180, 180, 180),
+	Green = Color3.fromRGB(140, 210, 75),
+	Yellow = Color3.fromRGB(255, 220, 60),
+	Orange = Color3.fromRGB(255, 150, 40),
+	Red = Color3.fromRGB(255, 70, 60),
+}
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
 
 -- ScreenGui que no se borra al reaparecer: un Folder en PlayerGui se pierde
 -- cuando el personaje muere, y con él todas las barras.
@@ -83,7 +95,7 @@ local function attachHealthBar(model: Model)
 	nameLabel.Size = UDim2.new(1, 0, 0, 16)
 	nameLabel.Font = Enum.Font.GothamBold
 	nameLabel.TextSize = 14
-	nameLabel.TextColor3 = Color3.new(1, 1, 1)
+	nameLabel.TextColor3 = Color3.new(1, 1, 1) -- lo cambia el color de dificultad
 	nameLabel.TextStrokeTransparency = 0.5
 	nameLabel.Text = Locale.EnemyName(model)
 	nameLabel.Parent = gui
@@ -220,6 +232,11 @@ function EnemyUIController:Start()
 			local maxHealth = model:GetAttribute("MaxHealth")
 			local hurt = typeof(health) == "number" and typeof(maxHealth) == "number" and health < maxHealth
 			plate.gui.Enabled = isTarget or hurt or model:GetAttribute("InCombat") == true
+			local level = model:GetAttribute("Level")
+			if plate.gui.Enabled and typeof(level) == "number" then
+				plate.nameLabel.TextColor3 =
+					DIFFICULTY_COLORS[Progression.Difficulty(level, Progression.LevelOf(player))]
+			end
 		end
 	end)
 

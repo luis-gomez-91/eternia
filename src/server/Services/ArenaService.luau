@@ -1,19 +1,24 @@
 --!strict
--- Subárea de prueba en caja gris (Fase 0): suelo, paredes, coberturas, los 3
--- campamentos de mobs y la arena del jefe. Se arma en código para que viva en
--- Git; se reemplaza por la zona real (Claro del Molino) en la Fase 3.
+-- Mundo en caja gris armado en código (para que viva en Git) a partir de
+-- Data/World: la geometría de cada subárea, su fogata (SpawnLocation, punto de
+-- reaparición) y la ciudad provisoria con un portal por zona. Los jugadores
+-- (fogatas, portal, volver a la ciudad) los maneja WorldService; los mobs, MobService.
 --
--- Plano (vista de arriba, -Z es hacia el fondo):
---   z = -8      fogata (punto de aparición) y muñecos de práctica
+-- Claro del Molino (la subárea de prueba de la Fase 0). Plano (vista de
+-- arriba, -Z es hacia el fondo):
+--   z = -8      fogata y muñecos de práctica
 --   z = -50     entrada a la subárea
 --   z = -90     campamento de goblins (izquierda, cajas)
 --   z = -125    campamento de arañas (derecha, pilares para cubrirse)
 --   z = -170    manada de lobos (izquierda, campo abierto)
 --   z = -235    arena del jefe (círculo con entrada al frente)
+-- La ciudad provisoria queda detrás de la fogata, en z = 100.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local World = require(ReplicatedStorage.Shared.Data.World)
 
 local ArenaService = {}
-
-export type Spawn = { Mob: string, Position: Vector3 }
 
 local FLOOR_TOP = 0.1
 local WALL_HEIGHT = 10
@@ -22,6 +27,9 @@ local GREY = Color3.fromRGB(150, 150, 155)
 local DARK = Color3.fromRGB(105, 105, 112)
 local LIGHT = Color3.fromRGB(185, 185, 190)
 local ARENA = Color3.fromRGB(120, 100, 95)
+local CITY = Color3.fromRGB(200, 190, 170)
+-- Acento del Bosque Sombrío en los puntos de interés (GUIA-VISUAL.md, "Luz").
+local SHADOWWOOD_ACCENT = Color3.fromRGB(140, 70, 200)
 
 local BOSS_CENTER = Vector3.new(0, 0, -235)
 local BOSS_RADIUS = 28
@@ -29,21 +37,12 @@ local BOSS_RADIUS = 28
 ArenaService.BossCenter = BOSS_CENTER
 ArenaService.BossRadius = BOSS_RADIUS
 
-ArenaService.Spawns = {
-	-- Goblins
-	{ Mob = "GoblinRaider", Position = Vector3.new(-32, 0, -86) },
-	{ Mob = "GoblinRaider", Position = Vector3.new(-25, 0, -93) },
-	{ Mob = "GoblinRaider", Position = Vector3.new(-35, 0, -96) },
-	-- Arañas con un goblin de guardia
-	{ Mob = "VenomSpider", Position = Vector3.new(38, 0, -123) },
-	{ Mob = "VenomSpider", Position = Vector3.new(31, 0, -131) },
-	{ Mob = "GoblinRaider", Position = Vector3.new(34, 0, -116) },
-	-- Lobos
-	{ Mob = "GreyWolf", Position = Vector3.new(-33, 0, -168) },
-	{ Mob = "GreyWolf", Position = Vector3.new(-25, 0, -175) },
-	-- Jefe
-	{ Mob = "ClearingOgre", Position = BOSS_CENTER },
-} :: { Spawn }
+-- Fogata de cada subárea, por Id (atributos "Zone" y "Subarea").
+ArenaService.Campfires = {} :: { [string]: SpawnLocation }
+-- Punto de aparición de la ciudad (atributo "Zone" = World.City).
+ArenaService.CitySpawn = (nil :: any) :: SpawnLocation
+-- Portales de la ciudad: la parte que se toca y la zona a la que lleva.
+ArenaService.Portals = {} :: { [BasePart]: string }
 
 local folder: Folder
 
@@ -68,23 +67,37 @@ local function onFloor(name: string, size: Vector3, x: number, z: number, color:
 	return block(name, size, cframe, color)
 end
 
-local function buildCampfire()
+local function spawnPoint(name: string, position: Vector3, color: Color3, zone: string): SpawnLocation
 	local spawn = Instance.new("SpawnLocation")
-	spawn.Name = "Campfire"
+	spawn.Name = name
 	spawn.Size = Vector3.new(8, 1, 8)
-	spawn.CFrame = CFrame.new(0, 0.5, -8)
+	spawn.CFrame = CFrame.new(position + Vector3.new(0, 0.5, 0))
 	spawn.Anchored = true
 	spawn.Neutral = true
 	spawn.Duration = 0 -- sin campo de fuerza
-	spawn.Color = Color3.fromRGB(90, 70, 55)
+	spawn.Color = color
 	spawn.Material = Enum.Material.SmoothPlastic
 	spawn.TopSurface = Enum.SurfaceType.Smooth
+	spawn:SetAttribute("Zone", zone)
 	spawn.Parent = folder
 	for _, decal in spawn:GetChildren() do
 		decal:Destroy() -- sin el logo de aparición
 	end
+	return spawn
+end
 
-	local flame = block("Flame", Vector3.new(1.2, 1.6, 1.2), CFrame.new(3, 1.8, -11), Color3.fromRGB(255, 140, 50))
+local function buildCampfire(subarea: World.SubareaDef)
+	local spawn = spawnPoint("Campfire", subarea.Campfire, Color3.fromRGB(90, 70, 55), subarea.Zone)
+	spawn:SetAttribute("Subarea", subarea.Id)
+	ArenaService.Campfires[subarea.Id] = spawn
+
+	local center = subarea.Campfire + Vector3.new(3, 0, -3)
+	local flame = block(
+		"Flame",
+		Vector3.new(1.2, 1.6, 1.2),
+		CFrame.new(center + Vector3.new(0, 1.8, 0)),
+		Color3.fromRGB(255, 140, 50)
+	)
 	flame.Material = Enum.Material.Neon
 	flame.CanCollide = false
 	local light = Instance.new("PointLight")
@@ -96,7 +109,7 @@ local function buildCampfire()
 		block(
 			"Log",
 			Vector3.new(0.6, 0.6, 2.2),
-			CFrame.new(3, 1.3, -11)
+			CFrame.new(center + Vector3.new(0, 1.3, 0))
 				* CFrame.Angles(0, angle, 0)
 				* CFrame.new(0, 0, 0.9)
 				* CFrame.Angles(math.rad(25), 0, 0),
@@ -197,17 +210,58 @@ function ArenaService.FreeDistance(from: Vector3, direction: Vector3, maxDistanc
 	return if hit then math.max(0, hit.Distance - 1) else maxDistance
 end
 
+-- Ciudad provisoria (hasta la Ciudadela en caja gris, tarea 4): plaza, punto
+-- de aparición y un portal por zona, un marco con el acento de la zona.
+local function buildCity()
+	local city = World.CityDef
+	block("CityFloor", city.Size, CFrame.new(city.Center + Vector3.new(0, FLOOR_TOP - city.Size.Y / 2, 0)), CITY)
+	ArenaService.CitySpawn = spawnPoint("CitySpawn", city.Spawn, LIGHT, World.City)
+	for _, portal in city.Portals do
+		local x, z = portal.Position.X, portal.Position.Z
+		onFloor("PortalPost", Vector3.new(1.5, 12, 1.5), x - 5, z, DARK)
+		onFloor("PortalPost", Vector3.new(1.5, 12, 1.5), x + 5, z, DARK)
+		local top = block("PortalTop", Vector3.new(11.5, 1.5, 1.5), CFrame.new(x, FLOOR_TOP + 12.75, z), DARK)
+		top.CanCollide = false
+		local gate = block("Portal", Vector3.new(8.5, 11, 1), CFrame.new(x, FLOOR_TOP + 6, z), SHADOWWOOD_ACCENT)
+		gate.Material = Enum.Material.Glass
+		gate.Transparency = 0.4
+		gate.CanCollide = false
+		gate:SetAttribute("Zone", portal.Zone)
+		ArenaService.Portals[gate] = portal.Zone
+	end
+end
+
+-- Geometría de cada subárea por Id (sin la fogata, que sale de los datos).
+local BUILDERS: { [string]: () -> () } = {
+	MillClearing = function()
+		buildBounds()
+		buildCamps()
+		buildBossArena()
+	end,
+}
+
 function ArenaService:Init()
 	local old = workspace:FindFirstChild("TestArea")
 	if old then
 		old:Destroy()
 	end
+	-- El SpawnLocation que pueda traer el place no se usa: se aparece en la
+	-- ciudad o en la última fogata (WorldService).
+	for _, child in workspace:GetChildren() do
+		if child:IsA("SpawnLocation") then
+			child.Enabled = false
+		end
+	end
 	folder = Instance.new("Folder")
 	folder.Name = "TestArea"
-	buildCampfire()
-	buildBounds()
-	buildCamps()
-	buildBossArena()
+	buildCity()
+	for _, subarea in World.Subareas do
+		buildCampfire(subarea)
+		local build = BUILDERS[subarea.Id]
+		if build then
+			build()
+		end
+	end
 	folder.Parent = workspace
 end
 

@@ -112,14 +112,14 @@ function InventoryService.Give(player: Player, item: Items.Item, source: string?
 	return true
 end
 
--- Sortea el botín personal de un mob para un jugador.
-function InventoryService.RollLoot(player: Player, mob: MobData.MobDef)
+-- Sortea el botín personal de un mob de `mobLevel` para un jugador.
+function InventoryService.RollLoot(player: Player, mob: MobData.MobDef, mobLevel: number)
 	local loot = mob.Loot
 	local data = DataService.Get(player)
 	if not loot or not data or rng:NextNumber() >= loot.Chance then
 		return
 	end
-	local level = math.max(1, math.min(mob.Level, data.Level))
+	local level = math.max(1, math.min(mobLevel, data.Level))
 	local item = Items.Roll(loot, level, data.Class, rng)
 	local given = InventoryService.Give(player, item, mob.Id)
 	if not given then

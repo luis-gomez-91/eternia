@@ -52,13 +52,48 @@ function Progression.LevelOf(player: Player): number
 	return if typeof(level) == "number" then level else 1
 end
 
--- XP que da matar un mob de `mobLevel` con `baseXp` (campo `XP` de Data/Mobs)
--- a un jugador de `playerLevel`.
-function Progression.KillXp(baseXp: number, mobLevel: number, playerLevel: number): number
+-- XP que da matar un mob de `mobLevel` que vale `xp` en ese nivel
+-- (Progression.MobXp) a un jugador de `playerLevel`.
+function Progression.KillXp(xp: number, mobLevel: number, playerLevel: number): number
 	if playerLevel - mobLevel >= Progression.GrayLevelGap then
 		return 0
 	end
-	return baseXp
+	return xp
+end
+
+-- Escala de los mobs por nivel (ficha del Bosque Sombrío, "Mobs"): la vida y el
+-- daño suben 12% por nivel, compuesto. Los valores de Data/Mobs son los de su
+-- campo `Level`; un mob que aparece en otro nivel (Data/World) se multiplica por esto.
+Progression.MobGrowth = 1.12
+
+function Progression.MobScale(baseLevel: number, level: number): number
+	return Progression.MobGrowth ^ (level - baseLevel)
+end
+
+-- XP de un mob en `level`: sigue la regla de la ficha (15 + 4 × nivel) en la
+-- misma proporción que su `XP` de base, así un mob común con la XP de la ficha
+-- en su nivel base da exactamente 15 + 4 × nivel en cualquier otro.
+function Progression.MobXp(baseXp: number, baseLevel: number, level: number): number
+	return math.round(baseXp * (15 + 4 * level) / (15 + 4 * baseLevel))
+end
+
+-- Color de dificultad de un mob para un jugador (PLAN.md, "Reglas de
+-- dificultad"): gris a 5 o más niveles por debajo (sin XP), verde a 3 o 4 por
+-- debajo, amarillo hasta 2 de diferencia, naranja a 3 o 4 por encima y rojo a 5 o más.
+export type Difficulty = "Gray" | "Green" | "Yellow" | "Orange" | "Red"
+
+function Progression.Difficulty(mobLevel: number, playerLevel: number): Difficulty
+	local gap = mobLevel - playerLevel
+	if gap <= -Progression.GrayLevelGap then
+		return "Gray"
+	elseif gap <= -3 then
+		return "Green"
+	elseif gap <= 2 then
+		return "Yellow"
+	elseif gap < Progression.GrayLevelGap then
+		return "Orange"
+	end
+	return "Red"
 end
 
 return Progression

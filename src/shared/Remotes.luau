@@ -32,6 +32,7 @@ local EVENTS: { [string]: Limit | false } = {
 	RequestInventory = { rate = 1, burst = 3 }, -- cliente -> servidor: pide el inventario (al arrancar)
 	RequestSettings = { rate = 1, burst = 3 }, -- cliente -> servidor: pide sus opciones (al arrancar)
 	SaveSettings = { rate = 1, burst = 3 }, -- cliente -> servidor: guarda sus opciones (el cliente espera 1 s entre cambios)
+	ReturnToCity = { rate = 2, burst = 4 }, -- cliente -> servidor: empieza (true) o corta (false) la vuelta a la ciudad
 	CombatFeedback = false, -- servidor -> clientes: daño aplicado, para números y efectos
 	CombatCue = false, -- servidor -> clientes: un jugador hizo un ataque (animación, efectos, sonido)
 	InventorySync = false, -- servidor -> cliente: inventario y equipo completos tras cada cambio

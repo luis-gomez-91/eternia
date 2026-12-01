@@ -1,7 +1,7 @@
 # Zona: Bosque Sombrío
 
 **Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Niveles:** 1–10
-**Concepto visual:** rincón del Claro del Molino aprobado (`Workspace.ClaroConcepto`, [assets/concepts/](../../../assets/concepts/)); falta el del Bosque Profundo y las Ruinas · **Caja gris:** pendiente (hoy la subárea de prueba de `ArenaService` hace de Claro del Molino)
+**Concepto visual:** rincón del Claro del Molino aprobado (`Workspace.ClaroConcepto`, [assets/concepts/](../../../assets/concepts/)); falta el del Bosque Profundo y las Ruinas · **Caja gris:** pendiente (hoy la subárea de prueba hace de Claro del Molino: `MillClearing` en `Data/World`, con su fogata y los mobs en niveles 1 a 3 y el Ogro en 5)
 
 ## Idea
 La primera zona: un bosque viejo donde unas raíces negras salen del templo en ruinas y los goblins del Rey Krag las usan para crecer. El jugador entra por un claro tranquilo con un molino y baja hacia la niebla y las ruinas. Enseña lo básico en orden: leer avisos (lobos), cubrirse de lo que dispara (arañas), matar primero al que cura (chamanes) y pegarle a un enemigo duro en sus ventanas (guardianes de musgo).
@@ -33,7 +33,7 @@ Recorrido en línea con algo de ancho para explorar: la entrada desde el portal 
 | Ruinas del Templo Verde | 8–10 | Columnas caídas, escalinata, 4 altares y raíces negras que brillan en morado; campamento de los chamanes y la puerta de la mazmorra | 60 min con la mazmorra |
 
 ## Mobs
-Vida y daño suben 12% por nivel, compuesto, desde los valores de nivel 1 de cada ficha (propuesta del Lobo Gris; las tablas viejas de los 3 mobs de prueba no la siguen exacta, y la fórmula se fija en el código con la tarea 3 del plan). XP por mob: 15 + 4 × nivel, redondeado (23 en nivel 2, 51 en nivel 9).
+Vida y daño suben 12% por nivel, compuesto, desde el nivel base de cada mob en `Data/Mobs` (`Progression.MobScale`; hecho en la tarea 3 del plan). XP por mob: 15 + 4 × nivel, redondeado (23 en nivel 2, 51 en nivel 9; `Progression.MobXp`). Los sitios y sus niveles están en `Data/World`.
 
 | Mob | Subárea | Nivel | Ficha |
 |---|---|---|---|

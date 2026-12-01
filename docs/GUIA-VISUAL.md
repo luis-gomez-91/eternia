@@ -88,6 +88,7 @@ Personajes R15 compatibles con las animaciones del rig, en dos modos que elige e
 - Más saturados que el fondo de su zona, con **ojos en Neon** para leer hacia dónde miran (ámbar u otro color de la familia, no el rojo de peligro).
 - Nunca usan verde menta ni azul cielo: esos colores son de los jugadores.
 - Una familia (por ejemplo, los goblins: verde oliva, orejas largas, cuero) comparte paleta y forma base, pero cada tipo cambia la silueta, no solo el color.
+- **Color de dificultad** del nombre sobre la barra (`EnemyUIController`, reglas en `Data/Progression.Difficulty`), según el nivel del enemigo menos el del jugador: gris `#B4B4B4` (5 o más por debajo, sin XP), verde `#8CD24B` (3 o 4 por debajo; más amarillento que la vida propia y que el menta), amarillo `#FFDC3C` (hasta 2 de diferencia), naranja `#FF9628` (3 o 4 por encima) y rojo claro `#FF463C` (5 o más por encima).
 
 ## Animación
 
