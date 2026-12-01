@@ -2,15 +2,15 @@
 -- Muñecos de práctica: reciben daño, nunca mueren y vuelven a vida completa
 -- tras unos segundos sin recibir golpes. El medidor de daño es PracticeService.
 
+-- Están en la zona de práctica de la Ciudadela (World.CityDef.Dummies).
+
 local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local World = require(ReplicatedStorage.Shared.Data.World)
 
 local MAX_HEALTH = 5000
 local REGEN_DELAY = 5
-local POSITIONS = {
-	Vector3.new(-12, 0, -25),
-	Vector3.new(0, 0, -25),
-	Vector3.new(12, 0, -25),
-}
 
 local DummyService = {}
 
@@ -64,7 +64,7 @@ function DummyService:Start()
 
 	local lastHit: { [Model]: number } = {}
 
-	for _, position in POSITIONS do
+	for _, position in World.CityDef.Dummies do
 		local dummy = buildDummy(position)
 		lastHit[dummy] = 0
 		dummy:GetAttributeChangedSignal("Health"):Connect(function()

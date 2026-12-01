@@ -207,7 +207,7 @@ La maza y las flechas reusan Impact e ImpactCrit con otro tono (más grave o má
 | LootEpic | Loot morado | ElevenLabs | Receiving a rare epic treasure, a bright magical shimmering chime with a rising sparkle and a soft mystical swell, exciting. | 85557355269286 | En juego |
 | LootLegendary | Loot naranja | ElevenLabs | Receiving a legendary treasure, a triumphant golden fanfare-like chime burst: radiant bells, rising magical sparkle and a warm glowing shimmer tail, very rewarding. | 97241677914705 | En juego |
 | ForgeUpgrade | Mejora en el herrero | ElevenLabs | | | Por generar |
-| PortalUnlock | Se enciende un portal de zona | ElevenLabs | | | Por generar |
+| PortalUnlock | Se enciende un portal de zona (mientras tanto suena el de subir de nivel, que llega junto) | ElevenLabs | | | Por generar |
 
 ## Interfaz
 

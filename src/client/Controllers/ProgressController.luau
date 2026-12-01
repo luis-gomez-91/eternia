@@ -1,7 +1,8 @@
 --!strict
 -- Nivel y XP en el HUD: una barra muy fina de XP debajo de la de recurso y el
 -- nivel a la derecha de las barras ("Nv 3"). Al subir de nivel, un aviso grande
--- en el centro que se desvanece, con el nombre de la habilidad que se desbloquea. Lee los atributos Level, XP y XPToNext que
+-- en el centro que se desvanece, con el nombre de la habilidad que se desbloquea
+-- y el portal de la ciudad que se enciende. Lee los atributos Level, XP y XPToNext que
 -- publica el servidor (DataService).
 
 local Players = game:GetService("Players")
@@ -9,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
+local World = require(ReplicatedStorage.Shared.Data.World)
 local Loadout = require(ReplicatedStorage.Shared.Loadout)
 local Locale = require(ReplicatedStorage.Shared.Locale)
 local AbilityController = require(script.Parent.AbilityController)
@@ -90,7 +92,7 @@ local function buildBanner(): Banner
 	local group = Instance.new("CanvasGroup")
 	group.AnchorPoint = Vector2.new(0.5, 0.5)
 	group.Position = UDim2.fromScale(0.5, 0.18)
-	group.Size = UDim2.fromOffset(520, 96)
+	group.Size = UDim2.fromOffset(520, 116)
 	group.BackgroundTransparency = 1
 	group.GroupTransparency = 1
 	group.Visible = false -- un CanvasGroup transparente igual se dejaba ver un poco
@@ -98,7 +100,9 @@ local function buildBanner(): Banner
 	local scale = Instance.new("UIScale")
 	scale.Parent = group
 	local title = newLabel(group, 0, 60, 44, LEVEL_UP_COLOR)
-	local subtitle = newLabel(group, 60, 28, 20, Color3.new(1, 1, 1))
+	-- Una línea por habilidad nueva y otra por portal encendido.
+	local subtitle = newLabel(group, 60, 52, 20, Color3.new(1, 1, 1))
+	subtitle.TextYAlignment = Enum.TextYAlignment.Top
 	gui.Parent = player:WaitForChild("PlayerGui")
 	return { group = group, scale = scale, title = title, subtitle = subtitle }
 end
@@ -132,11 +136,16 @@ end
 
 local shownAt = 0
 
-local function showLevelUp(banner: Banner, level: number, unlocked: { string })
+local function showLevelUp(banner: Banner, level: number, unlocked: { string }, portals: { string })
 	banner.title.Text = Locale.T("Hud.LevelUp", { level = level })
-	banner.subtitle.Text = if #unlocked > 0
-		then Locale.T("Hud.NewAbility", { names = table.concat(unlocked, ", ") })
-		else ""
+	local lines = {}
+	if #unlocked > 0 then
+		table.insert(lines, Locale.T("Hud.NewAbility", { names = table.concat(unlocked, ", ") }))
+	end
+	for _, zone in portals do
+		table.insert(lines, Locale.T("Hud.PortalOpen", { zone = Locale.T(`Zone.{zone}`) }))
+	end
+	banner.subtitle.Text = table.concat(lines, "\n")
 	banner.group.GroupTransparency = 0
 	banner.group.Visible = true
 	banner.scale.Scale = 0.7
@@ -144,7 +153,7 @@ local function showLevelUp(banner: Banner, level: number, unlocked: { string })
 	local stamp = os.clock()
 	shownAt = stamp
 	-- Con habilidad nueva queda un poco más para alcanzar a leerla.
-	local hold = if #unlocked > 0 then LEVEL_UP_HOLD + 1 else LEVEL_UP_HOLD
+	local hold = if banner.subtitle.Text ~= "" then LEVEL_UP_HOLD + 1 else LEVEL_UP_HOLD
 	task.delay(hold, function()
 		if shownAt ~= stamp then
 			return -- llegó otro aviso
@@ -166,7 +175,7 @@ function ProgressController:Start()
 		local level = player:GetAttribute("Level")
 		-- La primera vez es la carga de los datos, no una subida.
 		if typeof(level) == "number" and typeof(lastLevel) == "number" and level > lastLevel then
-			showLevelUp(banner, level, unlockedBetween(lastLevel, level))
+			showLevelUp(banner, level, unlockedBetween(lastLevel, level), World.PortalsOpenedBetween(lastLevel, level))
 			FeedbackController.PlayLocal("LevelUp")
 		end
 		lastLevel = level

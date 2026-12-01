@@ -558,3 +558,18 @@ Ability.Pyroclasm,Pyroclasm,Pasiva del Brujo de Caos,,Piroclasmo
 Ability.Pyroclasm.Desc,Each tick of your burn has a {percent}% chance to make your next Chaos bolt instant.,Descripción de pasiva (valor del rango actual),,Cada pulso de tu quemadura tiene un {percent}% de dejar sin carga tu próxima Descarga del caos.
 Ability.Ruin,Ruin,Pasiva del Brujo de Caos,,Ruina
 Ability.Ruin.Desc,Your critical hits deal {percent}% more damage.,Descripción de pasiva (valor del rango actual),,Tus críticos hacen un {percent}% más de daño.
+Place.Dock,Dock,Lugar de la Ciudadela,,Muelle
+Place.DungeonBoard,Dungeon board,Lugar de la Ciudadela,,Tablón de mazmorras
+Place.Arena,Banner Arena,Lugar de la Ciudadela (PvP),,Arena del Estandarte
+Place.HallOfFame,Hall of fame,Lugar de la Ciudadela,,Salón de la fama
+Place.SealPortal,Portal of Seals,Lugar de la Ciudadela,,Portal de los Sellos
+Place.ClassMaster,Class master,Lugar de la Ciudadela,,Maestro de clases
+Place.Wardrobe,Wardrobe and stable,Lugar de la Ciudadela,,Vestidor y establo
+Place.Shop,General store,Lugar de la Ciudadela,,Tienda general
+Place.Blacksmith,Blacksmith,Lugar de la Ciudadela,,Herrero
+Place.Practice,Practice yard,Lugar de la Ciudadela (muñecos),,Zona de práctica
+Place.RobuxShop,Robux shop,Lugar de la Ciudadela (cosméticos),,Tienda de Robux
+City.Closed,Closed,Debajo del nombre de un lugar de la ciudad que todavía no abre,,Cerrado
+City.Soon,Coming soon,Sobre un portal de una zona que todavía no existe,,Próximamente
+City.PortalLevel,Opens at Lv {level},Sobre un portal apagado por nivel,,Se abre en Nv {level}
+Hud.PortalOpen,Portal open: {zone},Debajo del aviso de nivel cuando se enciende un portal,,Portal abierto: {zone}

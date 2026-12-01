@@ -1,7 +1,7 @@
 # Zona: Ciudadela de Eternia (la ciudad central)
 
 **Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Niveles:** todos (sin combate)
-**Concepto visual:** pendiente · **Caja gris:** pendiente
+**Concepto visual:** pendiente · **Caja gris:** hecha (30 nov 2026)
 
 ## Idea
 La ciudad desde la que sale todo: portales a las zonas, herrero, tienda, maestro de clases y tablón de mazmorras. Es segura (no se pelea) y compacta, para que en 30 segundos se llegue de cualquier lugar a la plaza de portales. Se llega por primera vez en barco al terminar el tutorial, y desde cualquier zona con el botón de volver a la ciudad.
@@ -66,4 +66,6 @@ Ver [AUDIO.md](../../AUDIO.md).
 - **Música:** tema épico tranquilo (APM Music en la beta; el final con ElevenLabs Music, elegido por Claude).
 
 ## Notas de prueba
-- Pendiente de la caja gris (tarea 4 del plan de la Fase 3 en [ESTADO.md](../../ESTADO.md)).
+- **Caja gris (30 nov 2026):** datos en `World.CityDef` (`src/shared/Data/World.luau`), geometría en `ArenaService` y carteles y portales por jugador en `CityController`. Terraza de 250 studs de ancho con centro en z = 300, baranda y el mar abajo (quien cae vuelve a subir por el muelle); plaza central con fuente y fogata (aparición, reaparición y cura); plaza de portales 75 studs al norte con los 5 portales en arco, de izquierda a derecha por nivel; cada lugar es un disco, un puesto de techo azul y un poste con remate dorado (gris si está cerrado) con su cartel. Los muñecos pasaron del Claro del Molino a la zona de práctica.
+- Decidido por Claude: el portal apagado se ve gris con "Se abre en Nv X" (o "Próximamente" si la zona no existe), y encendido en el acento de su zona (morado, rojo, azul hielo, verde y naranja); el aviso de portal encendido va en el aviso de subida de nivel, con el sonido de subir de nivel hasta que exista `PortalUnlock`; los carteles tienen una parte fija en píxeles para leerse en el teléfono y los de los portales se ven hasta 70 studs para no pisarse.
+- Falta: la regla de no pelear en la ciudad (salvo en la zona de práctica) y guardar las mascotas al entrar; los NPCs (tarea 5) y la función de cada lugar.
