@@ -12,7 +12,9 @@
 --   Collect: cada mob `Mob` que muere suelta la cosa pedida con `Chance`
 --            (botín personal: cada jugador que le pegó sortea lo suyo).
 --   Altar:   activar los puntos de `Points` (mantener `Channel` segundos; se
---            corta al recibir daño). Cada punto cuenta una vez.
+--            corta al recibir daño). Cada punto cuenta una vez. Con `Wake`,
+--            al activar cada punto salen esos mobs (las raíces negras
+--            despiertan a 2 Guardianes de Musgo).
 --   Escort:  acompañar una carreta por `Route`; en los puntos de `Ambushes`
 --            salen mobs y la carreta espera a que mueran.
 -- La XP y el oro se dan al entregar. Lo hecho queda en el perfil (State).
@@ -36,6 +38,8 @@ export type ObjectiveDef = {
 	Chance: number?, -- Collect: probabilidad por mob
 	Points: { Vector3 }?, -- Altar: puntos para activar (pies, sobre el suelo)
 	Channel: number?, -- Altar: segundos de canalizar
+	Wake: { Mob: string, Level: number, Count: number }?, -- Altar: mobs que salen al activar un punto
+	Prop: ("Lantern" | "Altar" | "Root")?, -- Altar: cómo se ve el punto (farol por defecto)
 	Route: { Vector3 }?, -- Escort: de dónde sale la carreta y por dónde pasa
 	Ambushes: { [number]: { Mob: string, Level: number, Count: number } }?, -- Escort: al llegar al punto n
 }
@@ -101,9 +105,8 @@ Quests.List = {
 		Kind = "Story",
 		Subarea = "MillClearing",
 		Giver = "MillerHilda",
-		-- En la ficha el collar va a la Exploradora Nara, que llega con el
-		-- Bosque Profundo (tarea 8); hasta entonces se entrega a Hilda.
-		TurnIn = "MillerHilda",
+		-- El collar se lleva a la Exploradora Nara, en el Bosque Profundo.
+		TurnIn = "ScoutNara",
 		MinLevel = 4,
 		Requires = "SmokeAtTheMill",
 		Objectives = {
@@ -111,6 +114,49 @@ Quests.List = {
 		},
 		Xp = 800,
 		Gold = 60,
+	}),
+
+	-- Historia del Bosque Profundo y las Ruinas (Nara y Tobías) -------------
+	quest({
+		Id = "BlackRoots",
+		Kind = "Story",
+		Subarea = "TempleRuins",
+		Giver = "ScoutNara",
+		TurnIn = "HermitTobias",
+		MinLevel = 7,
+		Requires = "TheRoadWarden",
+		Objectives = {
+			{
+				Kind = "Altar",
+				Count = 4,
+				Channel = 3,
+				Prop = "Altar",
+				-- Los 4 altares de la plataforma del templo.
+				Points = {
+					Vector3.new(-28, 4, -778),
+					Vector3.new(28, 4, -778),
+					Vector3.new(-28, 4, -815),
+					Vector3.new(28, 4, -815),
+				},
+			},
+		},
+		Xp = 1500,
+		Gold = 100,
+	}),
+	quest({
+		Id = "BlackrootGate",
+		Kind = "Story",
+		Subarea = "TempleRuins",
+		Giver = "HermitTobias",
+		TurnIn = "HermitTobias",
+		MinLevel = 8,
+		Requires = "BlackRoots",
+		Objectives = {
+			{ Kind = "Collect", Mob = "GreyFang", Subarea = "DeepForest", Chance = 1, Count = 1 },
+			{ Kind = "Collect", Mob = "GoblinForeman", Subarea = "TempleRuins", Chance = 1, Count = 3 },
+		},
+		Xp = 2000,
+		Gold = 150,
 	}),
 
 	-- Encargos del tablón del Claro del Molino ------------------------------
@@ -181,6 +227,132 @@ Quests.List = {
 		},
 		Xp = 150,
 		Gold = 15,
+	}),
+
+	-- Encargos del tablón del Bosque Profundo -------------------------------
+	quest({
+		Id = "Antidote",
+		Kind = "Task",
+		Subarea = "DeepForest",
+		MinLevel = 4,
+		Objectives = {
+			{ Kind = "Collect", Mob = "VenomSpider", Subarea = "DeepForest", Chance = 0.6, Count = 6 },
+		},
+		Xp = 650,
+		Gold = 25,
+	}),
+	quest({
+		Id = "WebbedPath",
+		Kind = "Task",
+		Subarea = "DeepForest",
+		MinLevel = 4,
+		Objectives = { { Kind = "Kill", Mob = "VenomSpider", Subarea = "DeepForest", Count = 10 } },
+		Xp = 650,
+		Gold = 25,
+	}),
+	quest({
+		Id = "PathOfLight",
+		Kind = "Task",
+		Subarea = "DeepForest",
+		MinLevel = 5,
+		Objectives = {
+			{
+				Kind = "Altar",
+				Count = 4,
+				Channel = 3,
+				-- Faroles de luciérnagas a lo largo del bosque, lejos de los nidos.
+				Points = {
+					Vector3.new(60, 0, -290),
+					Vector3.new(-62, 0, -350),
+					Vector3.new(62, 0, -470),
+					Vector3.new(0, 0, -522),
+				},
+			},
+		},
+		Xp = 650,
+		Gold = 25,
+	}),
+	quest({
+		Id = "LostScout",
+		Kind = "Task",
+		Subarea = "DeepForest",
+		MinLevel = 5,
+		Objectives = {
+			{
+				Kind = "Escort",
+				Count = 1,
+				-- El explorador herido va en una carretilla desde detrás de las
+				-- telarañas hasta la fogata del claro de las luciérnagas.
+				Route = {
+					Vector3.new(52, 0, -368),
+					Vector3.new(20, 0, -372),
+					Vector3.new(-6, 0, -350),
+					Vector3.new(-24, 0, -322),
+					Vector3.new(-34, 0, -308),
+				},
+				Ambushes = {
+					[2] = { Mob = "VenomSpider", Level = 5, Count = 2 },
+					[3] = { Mob = "GreyWolf", Level = 6, Count = 2 },
+				},
+			},
+		},
+		Xp = 650,
+		Gold = 25,
+	}),
+
+	-- Encargos del tablón de las Ruinas del Templo Verde --------------------
+	quest({
+		Id = "WalkingStone",
+		Kind = "Task",
+		Subarea = "TempleRuins",
+		MinLevel = 8,
+		Objectives = { { Kind = "Kill", Mob = "MossGuardian", Subarea = "TempleRuins", Count = 6 } },
+		Xp = 1000,
+		Gold = 40,
+	}),
+	quest({
+		Id = "GoblinTotems",
+		Kind = "Task",
+		Subarea = "TempleRuins",
+		MinLevel = 8,
+		Objectives = {
+			{ Kind = "Collect", Mob = "GoblinShaman", Subarea = "TempleRuins", Chance = 0.6, Count = 5 },
+		},
+		Xp = 1000,
+		Gold = 40,
+	}),
+	quest({
+		Id = "PurifyRoots",
+		Kind = "Task",
+		Subarea = "TempleRuins",
+		MinLevel = 8,
+		Objectives = {
+			{
+				Kind = "Altar",
+				Count = 4,
+				Channel = 5,
+				Prop = "Root",
+				Wake = { Mob = "MossGuardian", Level = 9, Count = 2 },
+				-- Raíces negras entre los campamentos, contra los muros.
+				Points = {
+					Vector3.new(-62, 0, -652),
+					Vector3.new(62, 0, -612),
+					Vector3.new(62, 0, -722),
+					Vector3.new(-62, 0, -690),
+				},
+			},
+		},
+		Xp = 1000,
+		Gold = 40,
+	}),
+	quest({
+		Id = "Foremen",
+		Kind = "Task",
+		Subarea = "TempleRuins",
+		MinLevel = 8,
+		Objectives = { { Kind = "Kill", Mob = "GoblinForeman", Subarea = "TempleRuins", Count = 3 } },
+		Xp = 1000,
+		Gold = 40,
 	}),
 } :: { QuestDef }
 

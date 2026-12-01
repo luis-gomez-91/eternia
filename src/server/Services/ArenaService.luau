@@ -11,9 +11,15 @@
 --   z = -8      fogata
 --   z = -50     entrada a la subárea
 --   z = -90     campamento de goblins (izquierda, cajas)
---   z = -125    campamento de arañas (derecha, pilares para cubrirse)
+--   z = -125    puesto goblin (derecha, entre pilares)
 --   z = -170    manada de lobos (izquierda, campo abierto)
 --   z = -235    arena del jefe (círculo con entrada al frente)
+--   z = -271    muro del fondo, con el paso al Bosque Profundo en x = -50
+-- Al lado de la fogata, el molino (objetivo del evento de zona). Bosque
+-- Profundo (z = -271 a -531) y Ruinas del Templo Verde (z = -531 a -831): ver
+-- World.Shadowwood y los constructores de cada una abajo. Los árboles, rocas y
+-- el molino usan los modelos de ServerStorage.ClaroProps si están en el place
+-- (si no, bloques).
 -- La Ciudadela queda detrás de la fogata, con su centro en z = 300 (ver el
 -- plano en la ficha de la Ciudadela; los lugares los dibuja el cliente con
 -- su cartel, CityController).
@@ -21,6 +27,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local World = require(ReplicatedStorage.Shared.Data.World)
@@ -46,6 +53,21 @@ local SEA = Color3.fromRGB(45, 95, 150)
 local CITY_SAND = Color3.fromRGB(205, 180, 135)
 -- Portal apagado (el cliente lo pinta con el acento de la zona al encenderse).
 local PORTAL_OFF = Color3.fromRGB(120, 120, 128)
+-- Bosque Sombrío en caja gris: verdes oscuros, musgo, piedra del templo y el
+-- morado de las raíces negras (PLAN.md, "Ambiente por zona").
+local FOREST_FLOOR = Color3.fromRGB(70, 95, 60)
+local RUINS_FLOOR = Color3.fromRGB(95, 105, 85)
+local TRUNK = Color3.fromRGB(85, 60, 40)
+local CANOPY = Color3.fromRGB(50, 85, 45)
+local TEMPLE = Color3.fromRGB(140, 145, 130)
+local MOSS = Color3.fromRGB(85, 125, 60)
+local ROOT = Color3.fromRGB(140, 70, 200)
+local ROOT_DARK = Color3.fromRGB(45, 30, 55)
+local WEB = Color3.fromRGB(235, 235, 240)
+local WATER = Color3.fromRGB(70, 130, 170)
+local BONE = Color3.fromRGB(225, 220, 200)
+local FIREFLY = Color3.fromRGB(240, 230, 120)
+local SW = World.Shadowwood
 
 local BOSS_CENTER = Vector3.new(0, 0, -235)
 local BOSS_RADIUS = 28
@@ -60,6 +82,8 @@ ArenaService.Campfires = {} :: { [string]: SpawnLocation }
 ArenaService.CitySpawn = (nil :: any) :: SpawnLocation
 -- Portales de la ciudad: la parte que se toca y su portal en los datos.
 ArenaService.Portals = {} :: { [BasePart]: World.PortalDef }
+-- Cofres escondidos por Id (World.Chests): la tapa, donde va el prompt.
+ArenaService.Chests = {} :: { [string]: BasePart }
 
 local folder: Folder
 
@@ -163,7 +187,12 @@ local function buildBounds()
 	local w = 2
 	onFloor("WallWest", Vector3.new(w, WALL_HEIGHT, 222), -71, -160, DARK)
 	onFloor("WallEast", Vector3.new(w, WALL_HEIGHT, 222), 71, -160, DARK)
-	onFloor("WallBack", Vector3.new(144, WALL_HEIGHT, w), 0, -271, DARK)
+	-- Fondo con el paso al Bosque Profundo.
+	local gate = SW.GateToDeepForest
+	onFloor("WallBackLeft", Vector3.new(gate - 7 + 72, WALL_HEIGHT, w), (-72 + gate - 7) / 2, -271, DARK)
+	onFloor("WallBackRight", Vector3.new(72 - (gate + 7), WALL_HEIGHT, w), (gate + 7 + 72) / 2, -271, DARK)
+	onFloor("GatePostLeft", Vector3.new(3, WALL_HEIGHT + 3, 3), gate - 8, -271, LIGHT)
+	onFloor("GatePostRight", Vector3.new(3, WALL_HEIGHT + 3, 3), gate + 8, -271, LIGHT)
 	-- Frente con entrada de 16 studs al medio.
 	onFloor("WallFrontLeft", Vector3.new(63, WALL_HEIGHT, w), -39.5, -49, DARK)
 	onFloor("WallFrontRight", Vector3.new(63, WALL_HEIGHT, w), 39.5, -49, DARK)
@@ -185,7 +214,7 @@ local function buildCamps()
 	tent.Anchored = true
 	tent.Parent = folder
 
-	-- Arañas: pilares para cortar la línea de los escupitajos.
+	-- Puesto goblin entre pilares (eran las arañas de la Fase 0).
 	onFloor("Pillar", Vector3.new(3, 12, 3), 27, -117, LIGHT)
 	onFloor("Pillar", Vector3.new(3, 12, 3), 42, -134, LIGHT)
 	onFloor("Pillar", Vector3.new(3, 12, 3), 22, -136, LIGHT)
@@ -440,13 +469,335 @@ local function buildNpc(def: Npcs.NpcDef)
 	model.Parent = folder
 end
 
+-- Modelo de ServerStorage.ClaroProps apoyado en el suelo en (x, z), o nil si
+-- el place no lo tiene (entonces va la versión en bloques).
+local function prop(name: string, x: number, z: number, yaw: number?, base: number?): Model?
+	local props = ServerStorage:FindFirstChild("ClaroProps")
+	local template = props and props:FindFirstChild(name)
+	if not template or not template:IsA("Model") then
+		return nil
+	end
+	local model = template:Clone()
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.Anchored = true
+		end
+	end
+	local box, size = model:GetBoundingBox()
+	local lift = model:GetPivot().Position.Y - (box.Position.Y - size.Y / 2)
+	model:PivotTo(CFrame.new(x, (base or FLOOR_TOP) + lift, z) * CFrame.Angles(0, math.rad(yaw or 0), 0))
+	model.Parent = folder
+	return model
+end
+
+-- Árbol: el pino o el árbol redondo de los props, o tronco y copa en bloques.
+local function tree(x: number, z: number, kind: string?)
+	local name = kind or (if math.floor(x + z) % 3 == 0 then "TreeRound" else "Pine")
+	if prop(name, x, z, (x * 37 + z * 11) % 360) then
+		return
+	end
+	onFloor("Trunk", Vector3.new(2.5, 16, 2.5), x, z, TRUNK)
+	local crown = block("Canopy", Vector3.new(10, 10, 10), CFrame.new(x, FLOOR_TOP + 18, z), CANOPY, Enum.PartType.Ball)
+	crown.CanCollide = false
+end
+
+local function boulder(x: number, z: number, yaw: number?)
+	if not prop("Boulder", x, z, yaw) then
+		onFloor("Boulder", Vector3.new(6, 4, 5), x, z, DARK, yaw)
+	end
+end
+
+-- Muros laterales y de fondo de una subárea de z = `front` a `back`, con un
+-- paso de 14 studs en el fondo en la x `gate` (sin paso si es nil).
+local function enclosure(prefix: string, front: number, back: number, color: Color3, gate: number?)
+	local half = SW.HalfWidth
+	local length = front - back
+	local center = (front + back) / 2
+	block(`{prefix}Floor`, Vector3.new(half * 2 - 2, 1, length), CFrame.new(0, FLOOR_TOP - 0.5, center), color)
+	onFloor(`{prefix}WallWest`, Vector3.new(2, WALL_HEIGHT, length), -half, center, DARK)
+	onFloor(`{prefix}WallEast`, Vector3.new(2, WALL_HEIGHT, length), half, center, DARK)
+	if gate then
+		onFloor(
+			`{prefix}WallBackLeft`,
+			Vector3.new(gate - 7 + half + 1, WALL_HEIGHT, 2),
+			(-half - 1 + gate - 7) / 2,
+			back,
+			DARK
+		)
+		onFloor(
+			`{prefix}WallBackRight`,
+			Vector3.new(half + 1 - (gate + 7), WALL_HEIGHT, 2),
+			(gate + 7 + half + 1) / 2,
+			back,
+			DARK
+		)
+		onFloor(`{prefix}GatePostLeft`, Vector3.new(3, WALL_HEIGHT + 3, 3), gate - 8, back, LIGHT)
+		onFloor(`{prefix}GatePostRight`, Vector3.new(3, WALL_HEIGHT + 3, 3), gate + 8, back, LIGHT)
+	else
+		onFloor(`{prefix}WallBack`, Vector3.new(half * 2 + 2, WALL_HEIGHT, 2), 0, back, DARK)
+	end
+end
+
+-- Cofre escondido (World.Chests): caja con tapa; el prompt, el estado y el
+-- botín son de ZoneService.
+local function buildChest(chestDef: World.ChestDef)
+	local position = chestDef.Position
+	local base = position.Y + FLOOR_TOP
+	local look = CFrame.new(position.X, base, position.Z) * CFrame.Angles(0, math.rad((position.X * 13) % 360), 0)
+	block("ChestBox", Vector3.new(3, 1.6, 2), look * CFrame.new(0, 0.8, 0), Color3.fromRGB(120, 80, 45))
+	local lid = block("ChestLid", Vector3.new(3.1, 0.6, 2.1), look * CFrame.new(0, 1.9, 0), CITY_GOLD)
+	lid:SetAttribute("Chest", chestDef.Id)
+	CollectionService:AddTag(lid, "HiddenChest")
+	ArenaService.Chests[chestDef.Id] = lid
+end
+
+-- Molino del Claro (molino de los props o una torre con aspas): lo que
+-- atacan los goblins del evento de zona (la vida la lleva ZoneService).
+local function buildMill()
+	local mill = SW.Mill
+	if not prop("Windmill", mill.X, mill.Z, 90) then
+		onFloor("MillTower", Vector3.new(10, 16, 10), mill.X, mill.Z, Color3.fromRGB(200, 190, 170))
+		block(
+			"MillRoof",
+			Vector3.new(11, 3, 11),
+			CFrame.new(mill.X, FLOOR_TOP + 17.5, mill.Z),
+			Color3.fromRGB(150, 70, 50)
+		)
+		for i = 0, 3 do
+			block(
+				"MillBlade",
+				Vector3.new(1.2, 14, 0.4),
+				CFrame.new(mill.X - 5.4, FLOOR_TOP + 14, mill.Z) * CFrame.Angles(math.rad(i * 90 + 20), 0, 0),
+				Color3.fromRGB(230, 225, 210)
+			).CanCollide =
+				false
+		end
+	end
+end
+
+-- Claro del Molino: lo que se suma a la subárea de prueba (molino, arroyo
+-- con puente, borde del bosque del evento).
+local function buildClearingExtras()
+	buildMill()
+	-- Arroyo con un puente de tablones (el cofre queda debajo).
+	local stream = block("Stream", Vector3.new(22, 0.2, 6), CFrame.new(59, FLOOR_TOP + 0.1, -140), WATER)
+	stream.Material = Enum.Material.Glass
+	stream.CanCollide = false
+	block("Bridge", Vector3.new(6, 0.6, 12), CFrame.new(58, FLOOR_TOP + 3, -140), Color3.fromRGB(130, 95, 60))
+	for _, z in { -134.5, -145.5 } do
+		onFloor("BridgePost", Vector3.new(1, 3, 1), 55.5, z, TRUNK)
+		onFloor("BridgePost", Vector3.new(1, 3, 1), 60.5, z, TRUNK)
+	end
+	-- Borde del bosque al oeste del molino: de ahí salen los goblins del evento.
+	for _, at in { { -78, 18 }, { -84, -8 }, { -74, -32 }, { -90, 38 }, { -96, 10 }, { -80, 52 } } do
+		tree(at[1], at[2])
+	end
+end
+
+-- Bosque Profundo: telarañas (cubren de los escupitajos), claro de las
+-- luciérnagas con la fogata, la guarida de Colmillo Gris, un tronco caído y un
+-- arroyo escondido.
+local function buildDeepForest()
+	enclosure("DeepForest", SW.DeepForestStart, SW.RuinsStart, FOREST_FLOOR, SW.GateToRuins)
+	for _, at in
+		{
+			{ 10, -290 },
+			{ 25, -300 },
+			{ 55, -315 },
+			{ -62, -325 },
+			{ -15, -330 },
+			{ 5, -388 },
+			{ -55, -370 },
+			{ 15, -405 },
+			{ 60, -400 },
+			{ -10, -420 },
+			{ -62, -422 },
+			{ 10, -455 },
+			{ 55, -452 },
+			{ -25, -462 },
+			{ -5, -500 },
+			{ 45, -522 },
+			{ -65, -518 },
+			{ 65, -378 },
+			{ -30, -350 },
+			{ 22, -478 },
+		}
+	do
+		tree(at[1], at[2])
+	end
+	-- Telarañas entre los troncos: paredes finas que cortan la línea del escupitajo.
+	for _, web in
+		{
+			{ 24, -338, 30 },
+			{ 47, -326, -20 },
+			{ 42, -362, 70 },
+			{ 25, -436, -30 },
+			{ 50, -420, 15 },
+			{ 40, -454, 60 },
+		}
+	do
+		local part = onFloor("Web", Vector3.new(9, 8, 0.3), web[1], web[2], WEB, web[3])
+		part.Transparency = 0.45
+		part.Material = Enum.Material.Fabric
+	end
+	-- Cortina de telarañas con el cofre detrás.
+	local curtain = onFloor("WebCurtain", Vector3.new(0.3, 9, 16), 57, -352, WEB)
+	curtain.Transparency = 0.35
+	curtain.CanCollide = false
+	-- Luciérnagas sobre el claro de la fogata.
+	local fire = World.Subareas.DeepForest.Campfire
+	for i = 1, 10 do
+		local angle = i * 2.4
+		local bug = block(
+			"Firefly",
+			Vector3.new(0.4, 0.4, 0.4),
+			CFrame.new(fire + Vector3.new(math.sin(angle) * (6 + i), 4 + (i % 4), math.cos(angle) * (6 + i))),
+			FIREFLY,
+			Enum.PartType.Ball
+		)
+		bug.Material = Enum.Material.Neon
+		bug.CanCollide = false
+	end
+	-- Guarida de Colmillo Gris: anillo de rocas con la entrada hacia el camino,
+	-- huesos y raíces negras.
+	local den = SW.Den
+	for i = 0, 9 do
+		local angle = i / 10 * 2 * math.pi
+		if math.abs(math.atan2(math.sin(angle - math.rad(60)), math.cos(angle - math.rad(60)))) > math.rad(30) then
+			boulder(den.X + math.sin(angle) * 19, den.Z + math.cos(angle) * 19, i * 40)
+		end
+	end
+	for i = 1, 6 do
+		onFloor("Bone", Vector3.new(0.5, 0.5, 2.2), den.X + (i * 7 % 13) - 6, den.Z + (i * 5 % 11) - 5, BONE, i * 50)
+	end
+	for _, at in { { -8, 4 }, { 6, -7 }, { 2, 10 } } do
+		local root = onFloor("DenRoot", Vector3.new(1, 1, 9), den.X + at[1], den.Z + at[2], ROOT_DARK, at[1] * 20)
+		root.CanCollide = false
+	end
+	-- Tronco caído con rampa (cofre arriba).
+	block(
+		"FallenTrunk",
+		Vector3.new(26, 4, 4),
+		CFrame.new(58, FLOOR_TOP + 2, -500) * CFrame.Angles(0, math.rad(90), 0) * CFrame.Angles(math.rad(90), 0, 0),
+		TRUNK,
+		Enum.PartType.Cylinder
+	)
+	local ramp = Instance.new("WedgePart")
+	ramp.Name = "TrunkRamp"
+	ramp.Size = Vector3.new(4, 4, 8)
+	ramp.CFrame = CFrame.new(58, FLOOR_TOP + 2, -483)
+	ramp.Color = TRUNK
+	ramp.Anchored = true
+	ramp.Parent = folder
+	-- Arroyo escondido junto al muro oeste.
+	local stream = block("HiddenStream", Vector3.new(6, 0.2, 44), CFrame.new(-64, FLOOR_TOP + 0.1, -448), WATER)
+	stream.Material = Enum.Material.Glass
+	stream.CanCollide = false
+end
+
+-- Ruinas del Templo Verde: columnas, 3 campamentos goblin, la plataforma del
+-- templo con la escalinata y los altares, la sala de raíces y la puerta de la
+-- Guarida de Raíz Negra (cerrada hasta las mazmorras).
+local function buildRuins()
+	enclosure("Ruins", SW.RuinsStart, SW.RuinsEnd, RUINS_FLOOR)
+	-- Escalinata rota junto a la fogata de la entrada.
+	for i = 0, 2 do
+		onFloor("BrokenStep", Vector3.new(10 - i * 2, 1 + i, 3), 58, -548 - i * 3, TEMPLE)
+	end
+	-- Columnas en pie y caídas (cubren un poco del chamán).
+	for _, at in { { -20, -580 }, { 22, -590 }, { -12, -650 }, { 25, -640 }, { -25, -700 }, { 28, -700 } } do
+		local column = onFloor("Column", Vector3.new(3, 14, 3), at[1], at[2], TEMPLE)
+		onFloor("ColumnMoss", Vector3.new(3.2, 1, 3.2), at[1], at[2], MOSS).CFrame = column.CFrame
+			* CFrame.new(0, 7.5, 0)
+	end
+	block(
+		"FallenColumn",
+		Vector3.new(16, 3, 3),
+		CFrame.new(-58, FLOOR_TOP + 1.5, -772) * CFrame.Angles(0, math.rad(15), 0) * CFrame.Angles(math.rad(90), 0, 0),
+		TEMPLE,
+		Enum.PartType.Cylinder
+	)
+	-- Campamentos goblin: carpa, cajas y barriles.
+	for _, camp in { { -40, -605 }, { 42, -670 }, { -40, -730 } } do
+		local x, z = camp[1], camp[2]
+		if not prop("Tent", x - 9 * math.sign(x), z - 2, 90) then
+			onFloor("Tent", Vector3.new(6, 5, 6), x - 9 * math.sign(x), z - 2, Color3.fromRGB(140, 110, 80))
+		end
+		if not prop("Crate", x + 5, z + 6) then
+			onFloor("Crate", Vector3.new(3, 3, 3), x + 5, z + 6, LIGHT)
+		end
+		if not prop("Barrel", x - 3, z + 8) then
+			onFloor("Barrel", Vector3.new(3, 3.6, 3), x - 3, z + 8, TRUNK)
+		end
+	end
+	for _, at in { { -64, -585 }, { 66, -640 }, { -66, -745 }, { 64, -760 } } do
+		tree(at[1], at[2], "TreePurple")
+	end
+	-- Plataforma del templo con escalinata al frente.
+	local half = SW.TempleHalfWidth
+	local front = SW.TempleFront
+	local depth = 60
+	local top = SW.TempleTop
+	block(
+		"TemplePlatform",
+		Vector3.new(half * 2, top, depth),
+		CFrame.new(0, FLOOR_TOP + top / 2, front - depth / 2),
+		TEMPLE
+	)
+	local stairs = Instance.new("WedgePart")
+	stairs.Name = "TempleStairs"
+	stairs.Size = Vector3.new(20, top, 10)
+	stairs.CFrame = CFrame.new(0, FLOOR_TOP + top / 2, front + 5) * CFrame.Angles(0, math.rad(180), 0)
+	stairs.Color = TEMPLE
+	stairs.Anchored = true
+	stairs.Parent = folder
+	for _, x in { -half + 2, half - 2 } do
+		for _, z in { front - 4, front - 30, front - 56 } do
+			local column = block("TempleColumn", Vector3.new(3, 12, 3), CFrame.new(x, FLOOR_TOP + top + 6, z), TEMPLE)
+			column.Name = "TempleColumn"
+		end
+	end
+	-- Puerta de la Guarida de Raíz Negra, al fondo de la plataforma.
+	local doorZ = SW.RuinsEnd + 2
+	for _, x in { -8, 8 } do
+		block("DoorPost", Vector3.new(3, 16, 3), CFrame.new(x, FLOOR_TOP + top + 8, doorZ), TEMPLE)
+	end
+	block("DoorLintel", Vector3.new(19, 3, 3), CFrame.new(0, FLOOR_TOP + top + 17.5, doorZ), TEMPLE)
+	block("DungeonDoor", Vector3.new(13, 15, 1), CFrame.new(0, FLOOR_TOP + top + 7.5, doorZ), ROOT_DARK)
+	for i = 0, 2 do
+		local vein = block(
+			"DoorRoot",
+			Vector3.new(0.6, 13, 0.3),
+			CFrame.new(-4 + i * 4, FLOOR_TOP + top + 7.5, doorZ + 0.7) * CFrame.Angles(0, 0, math.rad(-15 + i * 15)),
+			ROOT
+		)
+		vein.Material = Enum.Material.Neon
+		vein.CanCollide = false
+	end
+	-- Cartel de la puerta (CityController: nombre y "Cerrado").
+	local marker = block("PlaceMarker", Vector3.new(1, 6, 1), CFrame.new(-12, FLOOR_TOP + top + 3, doorZ + 6), TEMPLE)
+	marker:SetAttribute("Place", "BlackrootGate")
+	marker:SetAttribute("Open", false)
+	CollectionService:AddTag(marker, "CityPlace")
+	-- Sala de raíces: tres muros y una cortina de raíces que el cliente abre
+	-- a quien ya purificó las raíces (etiqueta "RootCurtain", encargo PurifyRoots).
+	onFloor("ChamberWall", Vector3.new(2, WALL_HEIGHT, 22), 50, -805, DARK)
+	onFloor("ChamberWall", Vector3.new(21, WALL_HEIGHT, 2), 60, -817, DARK)
+	local curtain = onFloor("RootCurtain", Vector3.new(19, WALL_HEIGHT, 1.5), 60.5, -794, ROOT_DARK)
+	curtain:SetAttribute("Quest", "PurifyRoots")
+	CollectionService:AddTag(curtain, "RootCurtain")
+end
+
 -- Geometría de cada subárea por Id (sin la fogata, que sale de los datos).
 local BUILDERS: { [string]: () -> () } = {
 	MillClearing = function()
 		buildBounds()
 		buildCamps()
 		buildBossArena()
+		buildClearingExtras()
 	end,
+	DeepForest = buildDeepForest,
+	TempleRuins = buildRuins,
 }
 
 function ArenaService:Init()
@@ -470,6 +821,9 @@ function ArenaService:Init()
 		local build = BUILDERS[subarea.Id]
 		if build then
 			build()
+		end
+		for _, chestDef in subarea.Chests do
+			buildChest(chestDef)
 		end
 	end
 	folder.Parent = workspace

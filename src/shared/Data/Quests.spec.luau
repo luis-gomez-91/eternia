@@ -57,6 +57,84 @@ return function(t: any)
 		end
 	end)
 
+	t.test("el Bosque Sombrío tiene los 12 encargos y las 4 historias de su ficha", function()
+		local xp = { MillClearing = 150, DeepForest = 650, TempleRuins = 1000 }
+		local tasks = 0
+		for subarea, reward in xp do
+			local board = Quests.ForBoard(subarea)
+			expect.equal(#board, 4)
+			for _, def in board do
+				tasks += 1
+				expect.equal(def.Xp, reward)
+				expect.truthy(def.MinLevel >= World.Subareas[subarea].MinLevel - 1)
+			end
+		end
+		expect.equal(tasks, 12)
+		-- La historia en cadena: Hilda, Nara y Tobías.
+		local chain = { "SmokeAtTheMill", "TheRoadWarden", "BlackRoots", "BlackrootGate" }
+		local storyXp = { 200, 800, 1500, 2000 }
+		for i, id in chain do
+			local def = Quests.ById[id]
+			expect.equal(def.Kind, "Story")
+			expect.equal(def.Xp, storyXp[i])
+			expect.equal(def.Requires, chain[i - 1])
+		end
+		expect.equal(Quests.ById.TheRoadWarden.TurnIn, "ScoutNara")
+		expect.equal(Quests.ById.BlackRoots.Giver, "ScoutNara")
+		expect.equal(Quests.ById.BlackRoots.TurnIn, "HermitTobias")
+		expect.equal(Quests.ById.BlackrootGate.Giver, "HermitTobias")
+	end)
+
+	t.test("los mobs que piden los encargos viven en su subárea", function()
+		for _, def in Quests.List do
+			for _, objective in def.Objectives do
+				if objective.Mob and objective.Subarea then
+					local found = false
+					for _, spawn in World.Subareas[objective.Subarea].Spawns do
+						if spawn.Mob == objective.Mob then
+							found = true
+						end
+					end
+					expect.truthy(found)
+				end
+				if objective.Wake then
+					expect.truthy(Mobs.Mobs[objective.Wake.Mob] ~= nil)
+				end
+			end
+		end
+	end)
+
+	t.test("faroles, altares, raíces y escoltas quedan dentro de los muros", function()
+		local half = World.Shadowwood.HalfWidth
+		local function inside(point: Vector3)
+			expect.truthy(math.abs(point.X) < half - 2)
+			expect.truthy(point.Z < 0 and point.Z > World.Shadowwood.RuinsEnd)
+		end
+		for _, def in Quests.List do
+			for _, objective in def.Objectives do
+				for _, point in objective.Points or {} do
+					inside(point)
+				end
+				for _, point in objective.Route or {} do
+					inside(point)
+				end
+			end
+		end
+	end)
+
+	t.test("la historia 4 pide el colmillo del élite y los tótems de los 3 capataces", function()
+		local state = Quests.NewState()
+		state.Done.BlackRoots = true
+		expect.truthy(Quests.Accept(state, "BlackrootGate", 8))
+		-- Primero el colmillo: los capataces no cuentan todavía.
+		expect.equal(#Quests.OnKill(state, "GoblinForeman", "TempleRuins", always), 0)
+		expect.equal(#Quests.OnKill(state, "GreyFang", "DeepForest", always), 1)
+		for _ = 1, 3 do
+			Quests.OnKill(state, "GoblinForeman", "TempleRuins", always)
+		end
+		expect.truthy(Quests.TurnIn(state, "BlackrootGate") ~= nil)
+	end)
+
 	t.test("se acepta solo con el nivel y la historia anterior", function()
 		local state = Quests.NewState()
 		expect.falsy(Quests.Accept(state, "SmokeAtTheMill", 1))

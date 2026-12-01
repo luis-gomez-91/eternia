@@ -40,6 +40,8 @@ export type PlayerData = {
 	Ranks: { [string]: { [string]: number } }, -- rangos subidos por especialización (Loadout)
 	Gold: number, -- moneda (encargos, cofres, eventos, vender y desmontar)
 	Quests: Quests.State, -- encargos e historia aceptados y entregados (QuestService)
+	Chests: { [string]: boolean }, -- cofres escondidos ya abiertos, por Id (World.Chests)
+	Daily: { [string]: number }, -- último día (os.time() / 86400) del botín diario de cada élite
 }
 
 local TEMPLATE: PlayerData = {
@@ -54,6 +56,8 @@ local TEMPLATE: PlayerData = {
 	Ranks = {},
 	Gold = 0,
 	Quests = Quests.NewState(),
+	Chests = {},
+	Daily = {},
 }
 
 -- Pasos para llevar datos viejos a la versión actual: MIGRATIONS[n] pasa de n a n + 1.
@@ -185,12 +189,13 @@ end
 -- Solo en Studio: herramienta de desarrollo para probar cualquier nivel.
 -- ServerStorage.DevData:Invoke("SetLevel", player, nivel) (como el registro del
 -- inventario, va por una BindableFunction: un `require` desde la barra de
--- comandos tendría otra copia del módulo sin los perfiles cargados). Con
--- acceso a las API se guarda en el perfil real.
+-- comandos tendría otra copia del módulo sin los perfiles cargados). También
+-- "ResetQuests" (encargos, cofres, botín diario y oro a cero) y
+-- "CompleteQuest", player, id. Con acceso a las API se guarda en el perfil real.
 local function createDevTools()
 	local bindable = Instance.new("BindableFunction")
 	bindable.Name = "DevData"
-	bindable.OnInvoke = function(action: string, player: Player, value: number?): any
+	bindable.OnInvoke = function(action: string, player: Player, value: any): any
 		local data = DataService.Get(player)
 		if not data then
 			return nil
@@ -201,10 +206,19 @@ local function createDevTools()
 			publish(player, data)
 			return data.Level
 		elseif action == "ResetQuests" then
-			-- Encargos y oro a cero (el cliente lo ve al volver a entrar).
+			-- Encargos, cofres, botín diario y oro a cero (el cliente lo ve al
+			-- volver a entrar).
 			data.Quests = Quests.NewState()
+			data.Chests = {}
+			data.Daily = {}
 			data.Gold = 0
 			publish(player, data)
+			return true
+		elseif action == "CompleteQuest" and typeof(value) == "string" and Quests.ById[value] then
+			-- Da por entregado un encargo o historia, sin recompensa (para probar
+			-- los que piden uno anterior). El cliente lo ve al pedir sus encargos.
+			data.Quests.Active[value] = nil
+			data.Quests.Done[value] = true
 			return true
 		end
 		return nil

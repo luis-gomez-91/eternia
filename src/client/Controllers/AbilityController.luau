@@ -20,6 +20,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
+local StarterPlayer = game:GetService("StarterPlayer")
 local UserInputService = game:GetService("UserInputService")
 
 local AbilityData = require(ReplicatedStorage.Shared.Data.Abilities)
@@ -89,7 +90,6 @@ type Cast = {
 	target: Model?,
 	startedAt: number,
 	humanoid: Humanoid,
-	baseSpeed: number, -- velocidad antes de la carga, para devolverla
 	channel: boolean, -- canalizado: ya salió, solo falta que termine
 }
 local cast: Cast? = nil
@@ -223,9 +223,6 @@ local function endCast(): Cast?
 		return nil
 	end
 	cast = nil
-	if current.humanoid.Parent then
-		current.humanoid.WalkSpeed = current.baseSpeed
-	end
 	return current
 end
 
@@ -257,11 +254,37 @@ local function startCast(abilityId: string, def: AbilityData.ActiveDef, target: 
 		target = target,
 		startedAt = os.clock(),
 		humanoid = humanoid,
-		baseSpeed = humanoid.WalkSpeed,
 		channel = channel == true,
 	}
-	humanoid.WalkSpeed *= def.CastMove or AbilityData.CastMove
 	FeedbackController.PlayLocal(def.CastCue, target)
+end
+
+-- Velocidad del personaje: la normal, más lenta mientras carga un hechizo y
+-- ralentizada por un mob (atributos SlowUntil y SlowAmount del personaje, que
+-- pone el servidor: la Espina negra del Chamán Goblin).
+local function updateSpeed()
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not character or not humanoid then
+		return
+	end
+	local speed = StarterPlayer.CharacterWalkSpeed
+	local current = cast
+	if current then
+		speed *= current.def.CastMove or AbilityData.CastMove
+	end
+	local slowUntil = character:GetAttribute("SlowUntil")
+	local slowAmount = character:GetAttribute("SlowAmount")
+	if
+		typeof(slowUntil) == "number"
+		and typeof(slowAmount) == "number"
+		and workspace:GetServerTimeNow() < slowUntil
+	then
+		speed *= 1 - math.clamp(slowAmount, 0, 1)
+	end
+	if humanoid.WalkSpeed ~= speed then
+		humanoid.WalkSpeed = speed
+	end
 end
 
 -- Cada fotograma: cancela si se perdió el objetivo (o se movió y la habilidad
@@ -799,6 +822,7 @@ function AbilityController:Start()
 
 	local castBack, castFill, castLabel = buildCastBar()
 	RunService.Heartbeat:Connect(updateCast)
+	RunService.Heartbeat:Connect(updateSpeed)
 	player.CharacterAdded:Connect(function()
 		endCast()
 	end)

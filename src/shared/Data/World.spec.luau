@@ -128,4 +128,86 @@ return function(t: any)
 		expect.truthy(World.CombatAllowed("Shadowwood", city.Spawn))
 		expect.truthy(World.CombatAllowed(nil, city.Spawn))
 	end)
+
+	t.test("el Bosque Sombrío tiene sus 3 subáreas en orden, con bandas seguidas", function()
+		local zone = World.Zones.Shadowwood
+		local ids = {}
+		for i, subarea in zone.Subareas do
+			table.insert(ids, subarea.Id)
+			if i > 1 then
+				expect.equal(subarea.MinLevel, zone.Subareas[i - 1].MaxLevel + 1)
+			end
+		end
+		expect.equal(table.concat(ids, ","), "MillClearing,DeepForest,TempleRuins")
+		expect.equal(zone.Subareas[#zone.Subareas].MaxLevel, zone.MaxLevel)
+	end)
+
+	t.test("fogatas, tablones, sitios y cofres quedan dentro de su subárea", function()
+		local sw = World.Shadowwood
+		local bounds = {
+			MillClearing = { -49, sw.DeepForestStart },
+			DeepForest = { sw.DeepForestStart, sw.RuinsStart },
+			TempleRuins = { sw.RuinsStart, sw.RuinsEnd },
+		}
+		local function inside(id: string, point: Vector3)
+			local range = bounds[id]
+			expect.truthy(math.abs(point.X) < sw.HalfWidth - 2)
+			expect.truthy(point.Z < range[1] and point.Z > range[2])
+		end
+		for id, subarea in World.Subareas do
+			-- La fogata del Claro queda fuera de los muros, donde llega el portal.
+			if id ~= "MillClearing" then
+				inside(id, subarea.Campfire)
+				inside(id, subarea.Board)
+			end
+			for _, spawn in subarea.Spawns do
+				inside(id, spawn.Position)
+			end
+			for _, chest in subarea.Chests do
+				if chest.Id ~= "MillBack" then
+					inside(id, chest.Position)
+				end
+			end
+		end
+	end)
+
+	t.test("hay 10 cofres escondidos con su oro y su encargo, si piden uno", function()
+		local count = 0
+		for id, chest in World.Chests do
+			count += 1
+			expect.equal(chest.Id, id)
+			expect.truthy(chest.Gold >= 50 and chest.Gold <= 150)
+			expect.truthy(World.SubareaOfChest[id] ~= nil)
+		end
+		expect.equal(count, 10)
+		expect.equal(World.Chests.RootChamber.Requires, "PurifyRoots")
+	end)
+
+	t.test("el élite aparece una vez, en su guarida, cada 10 minutos", function()
+		local found = 0
+		for _, subarea in World.Subareas do
+			for _, spawn in subarea.Spawns do
+				local def = Mobs.Mobs[spawn.Mob]
+				if def.Elite then
+					found += 1
+					expect.equal(subarea.Id, "DeepForest")
+					expect.equal(spawn.Position, World.Shadowwood.Den)
+					expect.equal(def.RespawnTime, 600)
+					expect.truthy(def.DailyLoot ~= nil)
+				end
+			end
+		end
+		expect.equal(found, 1)
+	end)
+
+	t.test("las fases del élite bajan en orden y sus llamados existen", function()
+		local phases = Mobs.Mobs.GreyFang.Phases :: { any }
+		for i = 2, #phases do
+			expect.truthy(phases[i].Below < phases[i - 1].Below)
+			if phases[i].OnEnter then
+				expect.truthy(Mobs.Attacks[phases[i].OnEnter] ~= nil)
+			end
+		end
+		expect.equal(Mobs.Attacks.FangTripleCharge.Repeat, 3)
+	end)
 end

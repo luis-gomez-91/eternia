@@ -137,28 +137,95 @@ local function prompt(parent: Instance, actionKey: string, hold: number): Proxim
 	return p
 end
 
-local function buildAltar(def: Quests.QuestDef, objective: Quests.ObjectiveDef, index: number, point: Vector3)
-	local post = Instance.new("Part")
-	post.Name = "Lantern"
-	post.Size = Vector3.new(0.6, 6, 0.6)
-	post.CFrame = CFrame.new(point + Vector3.new(0, FLOOR_TOP + 3, 0))
-	post.Color = Color3.fromRGB(100, 70, 40)
+-- Base de cada tipo de punto (farol, altar de piedra o raíz negra) y la
+-- acción del prompt. La pieza "Lamp" la enciende el cliente para quien ya lo
+-- activó (Marks del encargo).
+local ALTAR_PROMPTS = { Lantern = "Quest.Prompt.Altar", Altar = "Quest.Prompt.Activate", Root = "Quest.Prompt.Purify" }
+
+local function part(name: string, size: Vector3, cframe: CFrame, color: Color3, parent: Instance): Part
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Size = size
+	p.CFrame = cframe
+	p.Color = color
+	p.Material = Enum.Material.SmoothPlastic
+	p.Anchored = true
+	p.Parent = parent
+	return p
+end
+
+local function buildAltarBase(kind: string, point: Vector3): (BasePart, BasePart)
+	local ground = point + Vector3.new(0, FLOOR_TOP, 0)
+	if kind == "Altar" then
+		local stone = Color3.fromRGB(125, 130, 118)
+		local base = part("Altar", Vector3.new(3, 2.6, 3), CFrame.new(ground + Vector3.new(0, 1.3, 0)), stone, folder)
+		local lamp =
+			part("Lamp", Vector3.new(1.3, 1.3, 1.3), CFrame.new(ground + Vector3.new(0, 3.3, 0)), LANTERN_OFF, base)
+		lamp.Shape = Enum.PartType.Ball
+		lamp.CanCollide = false
+		return base, lamp
+	elseif kind == "Root" then
+		local root = Color3.fromRGB(45, 30, 55)
+		local base =
+			part("BlackRoot", Vector3.new(2.4, 5, 2.4), CFrame.new(ground + Vector3.new(0, 2.5, 0)), root, folder)
+		for i = 0, 2 do
+			local angle = i * 2 * math.pi / 3
+			part(
+				"Tendril",
+				Vector3.new(0.8, 5, 0.8),
+				CFrame.new(ground + Vector3.new(math.sin(angle) * 1.8, 1.5, math.cos(angle) * 1.8))
+					* CFrame.Angles(math.cos(angle) * 0.7, 0, -math.sin(angle) * 0.7),
+				root,
+				base
+			).CanCollide =
+				false
+		end
+		-- Late en morado hasta que se purifica.
+		local lamp = part(
+			"Lamp",
+			Vector3.new(1, 1.6, 1),
+			CFrame.new(ground + Vector3.new(0, 4.2, -1.25)),
+			Color3.fromRGB(140, 70, 200),
+			base
+		)
+		lamp.Material = Enum.Material.Neon
+		lamp.CanCollide = false
+		return base, lamp
+	end
+	local post = part(
+		"Lantern",
+		Vector3.new(0.6, 6, 0.6),
+		CFrame.new(ground + Vector3.new(0, 3, 0)),
+		Color3.fromRGB(100, 70, 40),
+		folder
+	)
 	post.Material = Enum.Material.Wood
-	post.Anchored = true
-	post.Parent = folder
-	local lamp = Instance.new("Part")
-	lamp.Name = "Lamp"
-	lamp.Size = Vector3.new(1.4, 1.6, 1.4)
-	lamp.CFrame = CFrame.new(point + Vector3.new(0, FLOOR_TOP + 6.6, 0))
-	lamp.Color = LANTERN_OFF
-	lamp.Material = Enum.Material.SmoothPlastic
-	lamp.Anchored = true
+	local lamp =
+		part("Lamp", Vector3.new(1.4, 1.6, 1.4), CFrame.new(ground + Vector3.new(0, 6.6, 0)), LANTERN_OFF, post)
 	lamp.CanCollide = false
-	-- El cliente la enciende para quien ya la activó (Marks del encargo).
+	return post, lamp
+end
+
+-- Mobs que despierta un punto al activarlo (raíces negras), alrededor del punto.
+local function wake(player: Player, objective: Quests.ObjectiveDef, point: Vector3)
+	local spec = objective.Wake
+	if not spec then
+		return
+	end
+	for i = 1, spec.Count do
+		local angle = (i / spec.Count) * 2 * math.pi
+		local position = point + Vector3.new(math.sin(angle), 0, math.cos(angle)) * 7
+		MobService.SpawnLoose(spec.Mob, spec.Level, position, player)
+	end
+	noticeRemote:FireClient(player, "Quest.RootsAwaken")
+end
+
+local function buildAltar(def: Quests.QuestDef, objective: Quests.ObjectiveDef, index: number, point: Vector3)
+	local kind = objective.Prop or "Lantern"
+	local post, lamp = buildAltarBase(kind, point)
 	lamp:SetAttribute("Quest", def.Id)
 	lamp:SetAttribute("Point", index)
-	lamp.Parent = post
-	local p = prompt(post, "Quest.Prompt.Altar", objective.Channel or 0)
+	local p = prompt(post, ALTAR_PROMPTS[kind], objective.Channel or 0)
 	p:SetAttribute("Quest", def.Id)
 	p:SetAttribute("Point", index)
 
@@ -178,6 +245,7 @@ local function buildAltar(def: Quests.QuestDef, objective: Quests.ObjectiveDef, 
 		end
 		if Quests.MarkAltar(data.Quests, def.Id, index) then
 			sync(player)
+			wake(player, objective, point)
 		end
 	end)
 end

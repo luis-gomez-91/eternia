@@ -11,7 +11,9 @@
 -- Swing: golpe frontal en un rectángulo. Bolt: proyectil recto que choca con el
 -- primero que cruza o con una pared. Charge: el mob embiste en línea recta y daña
 -- a todos los que atraviesa. Slam: círculo alrededor del mob. Barrage: círculos
--- bajo cada jugador cercano y unos al azar. Summon: llama ayudantes (sin aviso).
+-- bajo cada jugador cercano y unos al azar. Summon: llama ayudantes o pone un
+-- objeto (tótem, estandarte) junto al mob, sin zona roja; si está en la lista
+-- de ataques lo usa en pelea como los demás, si no solo al entrar a una fase.
 local Items = require(script.Parent.Items)
 
 export type AttackKind = "Swing" | "Bolt" | "Charge" | "Slam" | "Barrage" | "Summon"
@@ -31,7 +33,15 @@ export type AttackDef = {
 	Speed: number?, -- Bolt: velocidad del proyectil · Charge: velocidad de la embestida
 	Extra: number?, -- Barrage: círculos extra al azar
 	Spread: number?, -- Barrage: radio alrededor del jefe donde caen los extra
-	Summon: { Mob: string, Count: number }?,
+	-- Summon: `Level` fija el nivel de lo que llama; `MatchLevel`, el del que
+	-- llama; sin ninguno, el nivel base del mob llamado.
+	Summon: { Mob: string, Count: number, Level: number?, MatchLevel: boolean? }?,
+	Slow: { Amount: number, Duration: number }?, -- Bolt: ralentiza al jugador que toca
+	Knockback: number?, -- Slam: empuja hacia afuera a los que golpea (studs/s)
+	-- Charge: embestidas seguidas (contando la primera); cada una apunta a donde
+	-- está el objetivo al empezarla y se avisa `RepeatWindUp` segundos.
+	Repeat: number?,
+	RepeatWindUp: number?,
 	Impact: string?, -- tipo de impacto que se ve en el jugador (Data/Feedback.Impacts)
 	Cue: string?, -- señal de Data/Feedback al soltar el ataque
 	WarnCue: string?, -- señal al empezar el aviso (sonido de aviso)
@@ -45,6 +55,20 @@ export type PhaseDef = {
 	CooldownMultiplier: number?, -- 0,8 = esperas un 20% más cortas
 	OnEnter: string?, -- ataque que hace al entrar a la fase (p. ej. llamar ayudantes)
 	Pause: number?, -- segundos inmune mientras ruge al cambiar de fase
+	-- Durante la pausa se esconde y reaparece a estos studs de su objetivo, del
+	-- otro lado (Colmillo Gris en la niebla).
+	Relocate: number?,
+	Cue: string?, -- señal al cambiar de fase (por defecto el rugido del jefe)
+}
+
+-- Aura de curación (tótem del chamán, estandarte goblin): mientras vive, cura
+-- `Heal` de la vida máxima por segundo a los mobs de la familia `Family` a
+-- `Radius` studs o menos. Con `Duration`, desaparece a los tantos segundos.
+export type AuraDef = {
+	Radius: number,
+	Heal: number,
+	Family: string,
+	Duration: number?,
 }
 
 export type MobDef = {
@@ -80,6 +104,13 @@ export type MobDef = {
 	-- Multiplica el daño de sus ataques (sirve para hacer la versión de otro
 	-- nivel de un jefe con los mismos ataques).
 	DamageScale: number?,
+	Family: string?, -- grupo para las auras de curación ("Goblin")
+	Aura: AuraDef?,
+	-- Élite raro (Colmillo Gris): barra de vida como un jefe, aviso en la zona
+	-- al aparecer y, la primera vez del día de cada jugador, `DailyLoot` en vez
+	-- de `Loot`.
+	Elite: boolean?,
+	DailyLoot: Items.LootTable?,
 }
 
 local Attacks: { [string]: AttackDef } = {
@@ -211,6 +242,133 @@ local Attacks: { [string]: AttackDef } = {
 		Range = math.huge,
 		Summon = { Mob = "GoblinRaider", Count = 2 },
 	},
+
+	-- Chamán Goblin: pone un tótem que cura a los goblins y lanza espinas.
+	ShamanTotem = {
+		Id = "ShamanTotem",
+		Kind = "Summon",
+		Damage = 0,
+		WindUp = 1,
+		Recovery = 0.5,
+		Cooldown = 12,
+		Range = 30,
+		Summon = { Mob = "RootTotem", Count = 1, MatchLevel = true },
+		Cue = "ShamanTotem",
+	},
+	ShamanThorn = {
+		Id = "ShamanThorn",
+		Kind = "Bolt",
+		Damage = 9,
+		WindUp = 0.8,
+		Recovery = 0.6,
+		Cooldown = 3.5,
+		Range = 24,
+		Length = 30,
+		Width = 2,
+		Speed = 50,
+		Slow = { Amount = 0.3, Duration = 2 },
+		Impact = "Venom",
+		Cue = "ShamanThorn",
+	},
+
+	-- Guardián de Musgo: golpes lentos, fuertes y muy avisados.
+	GuardianPunch = {
+		Id = "GuardianPunch",
+		Kind = "Swing",
+		Damage = 22,
+		WindUp = 1.1,
+		Recovery = 1.5,
+		Cooldown = 3,
+		Range = 5,
+		Length = 8,
+		Width = 6,
+		Impact = "Heavy",
+		Cue = "GuardianPunch",
+	},
+	GuardianQuake = {
+		Id = "GuardianQuake",
+		Kind = "Slam",
+		Damage = 17,
+		WindUp = 1.4,
+		Recovery = 1,
+		Cooldown = 9,
+		Range = 6,
+		Radius = 10,
+		Knockback = 35,
+		Impact = "Heavy",
+		Cue = "GuardianQuake",
+	},
+
+	-- Colmillo Gris (élite): embestida triple, mordida y aullido que llama lobos.
+	FangTripleCharge = {
+		Id = "FangTripleCharge",
+		Kind = "Charge",
+		Damage = 26,
+		WindUp = 1.1,
+		Recovery = 1.4,
+		Cooldown = 10,
+		Range = 26,
+		MinRange = 6,
+		Length = 30,
+		Width = 5,
+		Speed = 60,
+		Repeat = 3,
+		RepeatWindUp = 0.7,
+		Impact = "Melee",
+		Cue = "FangCharge",
+		WarnCue = "BossWarn",
+	},
+	FangBite = {
+		Id = "FangBite",
+		Kind = "Swing",
+		Damage = 16,
+		WindUp = 0.55,
+		Recovery = 0.8,
+		Cooldown = 2,
+		Range = 4,
+		Length = 7,
+		Width = 5,
+		Impact = "Melee",
+		Cue = "FangBite",
+	},
+	FangHowl = {
+		Id = "FangHowl",
+		Kind = "Summon",
+		Damage = 0,
+		WindUp = 0,
+		Recovery = 1.5,
+		Cooldown = 0,
+		Range = math.huge,
+		Summon = { Mob = "GreyWolf", Count = 2, Level = 6 },
+	},
+
+	-- Capataz goblin: garrotazo más grande que el del Saqueador.
+	ForemanClub = {
+		Id = "ForemanClub",
+		Kind = "Swing",
+		Damage = 20,
+		WindUp = 0.9,
+		Recovery = 1,
+		Cooldown = 3,
+		Range = 5,
+		Length = 8,
+		Width = 6.5,
+		Impact = "Heavy",
+		Cue = "ForemanClub",
+		Pose = "GoblinClub",
+	},
+	-- Portaestandarte (evento de zona): clava un estandarte que cura a los goblins.
+	PlantBanner = {
+		Id = "PlantBanner",
+		Kind = "Summon",
+		Damage = 0,
+		WindUp = 1.2,
+		Recovery = 0.6,
+		Cooldown = 25,
+		Range = 40,
+		Summon = { Mob = "WarBanner", Count = 1, MatchLevel = true },
+		Cue = "PlantBanner",
+	},
 }
 
 -- Mobs sueltos: poco botín, más guantes y botas (PLAN.md, "Piezas de equipo").
@@ -227,6 +385,7 @@ local Mobs: { [string]: MobDef } = {
 		XP = 23,
 		Loot = MOB_LOOT,
 		Body = "Goblin",
+		Family = "Goblin",
 		MaxHealth = 180,
 		HitRadius = 1.5,
 		WalkSpeed = 14,
@@ -278,6 +437,171 @@ local Mobs: { [string]: MobDef } = {
 		AggroCue = "WolfGrowl",
 		DeathCue = "WolfDeath",
 		Attacks = { "WolfCharge", "WolfBite" },
+	},
+
+	-- Chamán Goblin (fichas/mobs/chaman-goblin.md): se queda atrás curando.
+	GoblinShaman = {
+		Id = "GoblinShaman",
+		Level = 8,
+		XP = 47,
+		Loot = MOB_LOOT,
+		Body = "GoblinShaman",
+		Family = "Goblin",
+		MaxHealth = 165,
+		HitRadius = 1.5,
+		WalkSpeed = 13,
+		PatrolSpeed = 0,
+		PatrolRadius = 0,
+		AggroRange = 22,
+		LinkRange = 14,
+		LeashRange = 45,
+		KeepDistance = 14,
+		RespawnTime = 30,
+		AggroCue = "ShamanAggro",
+		DeathCue = "GoblinDeath",
+		Attacks = { "ShamanTotem", "ShamanThorn" },
+	},
+	-- Tótem de raíz del chamán: no ataca; se rompe de 2 o 3 golpes.
+	RootTotem = {
+		Id = "RootTotem",
+		Level = 8,
+		XP = 0,
+		Body = "Totem",
+		Surface = "Wood",
+		MaxHealth = 60,
+		HitRadius = 1,
+		WalkSpeed = 0,
+		PatrolSpeed = 0,
+		PatrolRadius = 0,
+		AggroRange = 0,
+		LinkRange = 0,
+		LeashRange = 1000,
+		RespawnTime = 0,
+		Aura = { Radius = 10, Heal = 0.04, Family = "Goblin", Duration = 8 },
+		AggroCue = "TotemHum",
+		DeathCue = "TotemBreak",
+		Attacks = {},
+	},
+	-- Guardián de Musgo (fichas/mobs/guardian-de-musgo.md): estatua que despierta.
+	MossGuardian = {
+		Id = "MossGuardian",
+		Level = 9,
+		XP = 77,
+		Loot = MOB_LOOT,
+		Body = "Golem",
+		Surface = "Stone",
+		MaxHealth = 720,
+		HitRadius = 2.5,
+		WalkSpeed = 10,
+		PatrolSpeed = 0,
+		PatrolRadius = 0,
+		AggroRange = 14,
+		LinkRange = 12,
+		LeashRange = 40,
+		RespawnTime = 45,
+		AggroCue = "GuardianWake",
+		DeathCue = "GuardianDeath",
+		Attacks = { "GuardianQuake", "GuardianPunch" },
+	},
+	-- Colmillo Gris (fichas/mobs/colmillo-gris.md): élite del Bosque Profundo,
+	-- cada 10 min en su guarida.
+	GreyFang = {
+		Id = "GreyFang",
+		Level = 7,
+		XP = 300,
+		Loot = { Chance = 0.5, Rarities = { Common = 40, Rare = 60 } },
+		DailyLoot = { Chance = 1, Rarities = { Rare = 100 } },
+		Elite = true,
+		Body = "GreyFang",
+		MaxHealth = 1460,
+		HitRadius = 3,
+		WalkSpeed = 17,
+		PatrolSpeed = 6,
+		PatrolRadius = 8,
+		AggroRange = 26,
+		LinkRange = 0,
+		LeashRange = 50,
+		RespawnTime = 600,
+		AggroCue = "FangHowl",
+		DeathCue = "FangDeath",
+		Attacks = { "FangTripleCharge", "FangBite" },
+		Phases = {
+			{ Below = 1, Attacks = { "FangTripleCharge", "FangBite" } },
+			{ Below = 0.7, Attacks = { "FangTripleCharge", "FangBite" }, OnEnter = "FangHowl", Cue = "FangHowl" },
+			{ Below = 0.4, Attacks = { "FangTripleCharge", "FangBite" }, OnEnter = "FangHowl", Cue = "FangHowl" },
+			{
+				Below = 0.3,
+				Attacks = { "FangTripleCharge", "FangBite" },
+				OnEnter = "FangTripleCharge",
+				Pause = 2,
+				Relocate = 22,
+				Cue = "FangHowl",
+			},
+		},
+	},
+	-- Capataz goblin (encargo 12): un Saqueador con nombre y más vida, uno por
+	-- campamento de las Ruinas.
+	GoblinForeman = {
+		Id = "GoblinForeman",
+		Level = 10,
+		XP = 110,
+		Loot = { Chance = 0.6, Rarities = { Common = 60, Rare = 40 } },
+		Body = "GoblinForeman",
+		Family = "Goblin",
+		MaxHealth = 1100,
+		HitRadius = 2,
+		WalkSpeed = 14,
+		PatrolSpeed = 5,
+		PatrolRadius = 5,
+		AggroRange = 18,
+		LinkRange = 16,
+		LeashRange = 45,
+		RespawnTime = 90,
+		AggroCue = "ForemanAggro",
+		DeathCue = "GoblinDeath",
+		Attacks = { "ForemanClub" },
+	},
+	-- Portaestandarte (evento de zona): Saqueador de élite con el estandarte.
+	GoblinStandardBearer = {
+		Id = "GoblinStandardBearer",
+		Level = 3,
+		XP = 0,
+		Body = "GoblinBearer",
+		Family = "Goblin",
+		MaxHealth = 600,
+		HitRadius = 2,
+		WalkSpeed = 13,
+		PatrolSpeed = 6,
+		PatrolRadius = 6,
+		AggroRange = 20,
+		LinkRange = 16,
+		LeashRange = 60,
+		RespawnTime = 0,
+		AggroCue = "ForemanAggro",
+		DeathCue = "GoblinDeath",
+		Attacks = { "PlantBanner", "ForemanClub" },
+		DamageScale = 0.5,
+	},
+	-- Estandarte goblin: cura a los goblins cerca hasta que alguien lo rompe.
+	WarBanner = {
+		Id = "WarBanner",
+		Level = 3,
+		XP = 0,
+		Body = "Banner",
+		Surface = "Wood",
+		MaxHealth = 150,
+		HitRadius = 1,
+		WalkSpeed = 0,
+		PatrolSpeed = 0,
+		PatrolRadius = 0,
+		AggroRange = 0,
+		LinkRange = 0,
+		LeashRange = 1000,
+		RespawnTime = 0,
+		Aura = { Radius = 14, Heal = 0.03, Family = "Goblin" },
+		AggroCue = "TotemHum",
+		DeathCue = "TotemBreak",
+		Attacks = {},
 	},
 	ClearingOgre = {
 		Id = "ClearingOgre",
@@ -354,6 +678,7 @@ local Mobs: { [string]: MobDef } = {
 
 for id, attack in Attacks do
 	assert(attack.Id == id, `Ataque {id} con Id distinto`)
+	assert(attack.Summon == nil or Mobs[attack.Summon.Mob], `{id}: llama a un mob desconocido`)
 	table.freeze(attack)
 end
 for id, mob in Mobs do
@@ -368,6 +693,7 @@ for id, mob in Mobs do
 		for _, attackId in phase.Attacks do
 			assert(Attacks[attackId], `{id}: ataque desconocido {attackId}`)
 		end
+		assert(phase.OnEnter == nil or Attacks[phase.OnEnter], `{id}: ataque de fase desconocido`)
 	end
 	table.freeze(mob)
 end

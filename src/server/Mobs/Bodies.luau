@@ -3,6 +3,9 @@
 -- o un modelo R15 de ServerStorage.MobModels si el cuerpo lo nombra en `Model`.
 -- Así caminan con MoveTo y chocan con el escenario. Si el modelo falta en el
 -- place, se usa la caja gris.
+-- Un cuerpo puede partir de otro (`Base`: el Chamán y el Capataz son el
+-- goblin con piezas de más), sumar piezas (`Extras`, pegadas a la raíz también
+-- sobre un modelo R15) y cambiar de tamaño (`Scale`).
 
 export type Body = {
 	model: Model,
@@ -20,9 +23,12 @@ type PartDef = {
 }
 
 type BodyDef = {
-	RootSize: Vector3,
-	HipHeight: number, -- distancia del suelo a la base de la raíz
-	Parts: { PartDef },
+	Base: string?, -- toma raíz, piezas, modelo y animaciones de este cuerpo
+	Scale: number?,
+	Extras: { PartDef }?,
+	RootSize: Vector3?,
+	HipHeight: number?, -- distancia del suelo a la base de la raíz
+	Parts: { PartDef }?,
 	-- Modelo R15 en ServerStorage.MobModels (con HumanoidRootPart y Humanoid)
 	-- y sus animaciones. Reemplaza a `Parts`.
 	Model: string?,
@@ -68,6 +74,16 @@ local DEMON = Color3.fromRGB(105, 55, 140)
 local DEMON_DARK = Color3.fromRGB(55, 35, 75)
 local HORN = Color3.fromRGB(215, 205, 185)
 local FEL = Color3.fromRGB(175, 255, 50)
+-- Bosque Sombrío: raíces negras con brillo morado (acento de la zona), piedra
+-- musgosa del templo y madera de los tótems.
+local ROOT = Color3.fromRGB(140, 70, 200)
+local ROOT_DARK = Color3.fromRGB(45, 30, 55)
+local STONE = Color3.fromRGB(125, 130, 118)
+local STONE_DARK = Color3.fromRGB(95, 100, 90)
+local MOSS = Color3.fromRGB(85, 125, 60)
+local LEAVES = Color3.fromRGB(60, 90, 45)
+local IRON = Color3.fromRGB(110, 110, 118)
+local CLOTH = Color3.fromRGB(150, 60, 45)
 
 local function spiderLegs(): { PartDef }
 	local legs = {}
@@ -240,6 +256,88 @@ local Defs: { [string]: BodyDef } = {
 			),
 		},
 	},
+	-- Chamán Goblin: el goblin con bastón alto, cristal morado y manto de hojas.
+	GoblinShaman = {
+		Base = "Goblin",
+		Scale = 0.95,
+		Extras = {
+			p("Staff", Vector3.new(0.3, 5.2, 0.3), CFrame.new(1.35, 2.6, -0.5), WOOD),
+			p("Crystal", Vector3.new(0.8, 0.8, 0.8), CFrame.new(1.35, 5.4, -0.5), ROOT, BALL, NEON),
+			p("Mantle", Vector3.new(2, 1.8, 0.3), CFrame.new(0, 2.4, 0.7), LEAVES),
+			p("Mask", Vector3.new(1.2, 0.8, 0.2), CFrame.new(0, 3.55, -0.75), ROOT_DARK),
+		},
+	},
+	-- Capataz goblin: más grande, con casco y hombrera de hierro.
+	GoblinForeman = {
+		Base = "Goblin",
+		Scale = 1.3,
+		Extras = {
+			p("Helmet", Vector3.new(1.6, 0.6, 1.5), CFrame.new(0, 4.25, -0.05), IRON),
+			p("Pauldron", Vector3.new(1, 0.5, 1.1), CFrame.new(-1.15, 2.95, 0), IRON),
+		},
+	},
+	-- Portaestandarte del evento: grande y con el asta a la espalda.
+	GoblinBearer = {
+		Base = "Goblin",
+		Scale = 1.25,
+		Extras = {
+			p("Pole", Vector3.new(0.3, 6.5, 0.3), CFrame.new(0, 3.6, 0.8), WOOD),
+			p("Flag", Vector3.new(2, 1.5, 0.1), CFrame.new(1, 6, 0.8), CLOTH),
+		},
+	},
+	-- Colmillo Gris: el doble que un Lobo Gris, con melena erizada, colmillo
+	-- partido y raíces negras en una pata.
+	GreyFang = {
+		Base = "Wolf",
+		Scale = 2,
+		Extras = {
+			p("Mane", Vector3.new(2.3, 1.1, 2.4), CFrame.new(0, 3.5, -1.1), WOLF_DARK),
+			p("Scar", Vector3.new(0.15, 0.6, 0.9), CFrame.new(0.3, 3.1, -3.5), Color3.fromRGB(220, 215, 205)),
+			p("Fang", Vector3.new(0.2, 0.45, 0.2), CFrame.new(-0.3, 2.35, -4.05), Color3.fromRGB(240, 235, 210)),
+			p("Roots", Vector3.new(0.7, 0.7, 1.4), CFrame.new(0.6, 1.1, 1.6), ROOT, nil, NEON),
+		},
+	},
+	-- Guardián de Musgo: gólem de piedra el doble de alto que un jugador.
+	Golem = {
+		RootSize = Vector3.new(3.4, 4, 2.4),
+		HipHeight = 2.6,
+		Parts = {
+			p("LeftLeg", Vector3.new(1.6, 2.7, 1.6), CFrame.new(-1, 1.35, 0), STONE_DARK),
+			p("RightLeg", Vector3.new(1.6, 2.7, 1.6), CFrame.new(1, 1.35, 0), STONE_DARK),
+			p("Torso", Vector3.new(4.4, 3.8, 2.6), CFrame.new(0, 4.5, 0), STONE),
+			p("Crack", Vector3.new(0.45, 1.8, 0.1), CFrame.new(0.2, 4.6, -1.32), ROOT, nil, NEON),
+			p("Head", Vector3.new(1.8, 1.6, 1.7), CFrame.new(0, 7.2, -0.2), STONE),
+			p("LeftEye", Vector3.new(0.35, 0.22, 0.1), CFrame.new(-0.4, 7.3, -1.07), EYE, nil, NEON),
+			p("RightEye", Vector3.new(0.35, 0.22, 0.1), CFrame.new(0.4, 7.3, -1.07), EYE, nil, NEON),
+			p("LeftShoulder", Vector3.new(1.9, 1.6, 1.9), CFrame.new(-2.9, 5.9, 0), STONE_DARK),
+			p("RightShoulder", Vector3.new(1.9, 1.6, 1.9), CFrame.new(2.9, 5.9, 0), STONE_DARK),
+			p("LeftMoss", Vector3.new(2, 0.4, 2), CFrame.new(-2.9, 6.8, 0), MOSS),
+			p("RightMoss", Vector3.new(2, 0.4, 2), CFrame.new(2.9, 6.8, 0), MOSS),
+			p("LeftArm", Vector3.new(1.5, 4.8, 1.5), CFrame.new(-3.1, 3.3, -0.2), STONE),
+			p("RightArm", Vector3.new(1.5, 4.8, 1.5), CFrame.new(3.1, 3.3, -0.2), STONE),
+			p("Vines", Vector3.new(0.5, 3, 0.5), CFrame.new(-1.4, 4.2, -1.3), ROOT_DARK),
+		},
+	},
+	-- Tótem de raíz del chamán: poste de madera con raíces y un cristal morado.
+	Totem = {
+		RootSize = Vector3.new(1, 3, 1),
+		HipHeight = 0.5,
+		Parts = {
+			p("Pole", Vector3.new(0.9, 3.6, 0.9), CFrame.new(0, 1.8, 0), WOOD),
+			p("Crystal", Vector3.new(1, 1, 1), CFrame.new(0, 4, 0), ROOT, BALL, NEON),
+			p("Roots", Vector3.new(2, 0.5, 2), CFrame.new(0, 0.25, 0), ROOT_DARK),
+		},
+	},
+	-- Estandarte goblin: asta con bandera clavada entre piedras.
+	Banner = {
+		RootSize = Vector3.new(1, 4, 1),
+		HipHeight = 0.5,
+		Parts = {
+			p("Pole", Vector3.new(0.4, 8, 0.4), CFrame.new(0, 4, 0), WOOD),
+			p("Flag", Vector3.new(2.6, 2, 0.15), CFrame.new(1.4, 6.8, 0), CLOTH),
+			p("Stones", Vector3.new(2.2, 0.8, 2.2), CFrame.new(0, 0.4, 0), STONE_DARK),
+		},
+	},
 	Ogre = {
 		RootSize = Vector3.new(4, 4, 3),
 		HipHeight = 2.6,
@@ -344,11 +442,57 @@ local function buildFromModel(def: BodyDef, template: Model, ground: CFrame): Bo
 	return { model = model, root = root, humanoid = humanoid }
 end
 
--- Arma el cuerpo parado en `ground` (punto del suelo, mirando a su -Z).
-function Bodies.Build(bodyId: string, ground: CFrame): Body
-	local def = Defs[bodyId]
-	assert(def, `Cuerpo desconocido: {bodyId}`)
+-- Pega una pieza a la raíz, parada respecto a `ground`.
+local function attach(model: Model, root: BasePart, ground: CFrame, partDef: PartDef)
+	local part = Instance.new("Part")
+	part.Name = partDef.Name
+	part.Size = partDef.Size
+	part.Shape = partDef.Shape or Enum.PartType.Block
+	part.Material = partDef.Material or Enum.Material.SmoothPlastic
+	part.Color = partDef.Color
+	part.CFrame = ground * partDef.At
+	part.CanCollide = false
+	part.CanTouch = false
+	part.Massless = true
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = root
+	weld.Part1 = part
+	weld.Parent = part
+	part.Parent = model
+end
 
+local function buildFromParts(def: BodyDef, ground: CFrame): Body
+	local model = Instance.new("Model")
+	local rootSize = def.RootSize :: Vector3
+	local hipHeight = def.HipHeight :: number
+
+	local root = Instance.new("Part")
+	root.Name = "HumanoidRootPart"
+	root.Size = rootSize
+	root.CFrame = ground * CFrame.new(0, hipHeight + rootSize.Y / 2, 0)
+	root.Transparency = 1
+	root.CanCollide = true
+	root.TopSurface = Enum.SurfaceType.Smooth
+	root.BottomSurface = Enum.SurfaceType.Smooth
+	root.Parent = model
+
+	for _, partDef in def.Parts or {} do
+		attach(model, root, ground, partDef)
+	end
+
+	local humanoid = Instance.new("Humanoid")
+	humanoid.HipHeight = hipHeight
+	setupHumanoid(humanoid)
+	humanoid.Parent = model
+
+	model.PrimaryPart = root
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	return { model = model, root = root, humanoid = humanoid }
+end
+
+local function buildBase(def: BodyDef, ground: CFrame): Body
 	if def.Model then
 		local folder = ServerStorage:FindFirstChild("MobModels")
 		local template = folder and folder:FindFirstChild(def.Model)
@@ -361,48 +505,31 @@ function Bodies.Build(bodyId: string, ground: CFrame): Body
 			warn(`[Bodies] Falta ServerStorage.MobModels.{def.Model}; se usa la caja gris`)
 		end
 	end
+	return buildFromParts(def, ground)
+end
 
-	local model = Instance.new("Model")
-	local rootHeight = def.HipHeight + def.RootSize.Y / 2
-
-	local root = Instance.new("Part")
-	root.Name = "HumanoidRootPart"
-	root.Size = def.RootSize
-	root.CFrame = ground * CFrame.new(0, rootHeight, 0)
-	root.Transparency = 1
-	root.CanCollide = true
-	root.TopSurface = Enum.SurfaceType.Smooth
-	root.BottomSurface = Enum.SurfaceType.Smooth
-	root.Parent = model
-
-	for _, partDef in def.Parts do
-		local part = Instance.new("Part")
-		part.Name = partDef.Name
-		part.Size = partDef.Size
-		part.Shape = partDef.Shape or Enum.PartType.Block
-		part.Material = partDef.Material or Enum.Material.SmoothPlastic
-		part.Color = partDef.Color
-		part.CFrame = ground * partDef.At
-		part.CanCollide = false
-		part.CanTouch = false
-		part.Massless = true
-		part.TopSurface = Enum.SurfaceType.Smooth
-		part.BottomSurface = Enum.SurfaceType.Smooth
-		local weld = Instance.new("WeldConstraint")
-		weld.Part0 = root
-		weld.Part1 = part
-		weld.Parent = part
-		part.Parent = model
+-- Arma el cuerpo parado en `ground` (punto del suelo, mirando a su -Z).
+function Bodies.Build(bodyId: string, ground: CFrame): Body
+	local own = Defs[bodyId]
+	assert(own, `Cuerpo desconocido: {bodyId}`)
+	local def = own
+	if own.Base then
+		def = Defs[own.Base]
+		assert(def and not def.Base, `{bodyId}: cuerpo base inválido`)
 	end
-
-	local humanoid = Instance.new("Humanoid")
-	humanoid.HipHeight = def.HipHeight
-	setupHumanoid(humanoid)
-	humanoid.Parent = model
-
-	model.PrimaryPart = root
-	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
-	return { model = model, root = root, humanoid = humanoid }
+	local body = buildBase(def, ground)
+	for _, partDef in own.Extras or {} do
+		attach(body.model, body.root, ground, partDef)
+	end
+	local scale = own.Scale
+	if scale and scale ~= 1 then
+		-- Escala desde la raíz y la vuelve a apoyar en el suelo.
+		local lift = body.humanoid.HipHeight + body.root.Size.Y / 2
+		body.model:ScaleTo(scale)
+		body.humanoid.HipHeight = lift * scale - body.root.Size.Y / 2
+		body.model:PivotTo(ground * CFrame.new(0, lift * scale, 0))
+	end
+	return body
 end
 
 return Bodies

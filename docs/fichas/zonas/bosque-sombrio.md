@@ -1,7 +1,7 @@
 # Zona: Bosque Sombrío
 
 **Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Niveles:** 1–10
-**Concepto visual:** rincón del Claro del Molino aprobado (`Workspace.ClaroConcepto`, [assets/concepts/](../../../assets/concepts/)); falta el del Bosque Profundo y las Ruinas · **Caja gris:** pendiente (hoy la subárea de prueba hace de Claro del Molino: `MillClearing` en `Data/World`, con su fogata y los mobs en niveles 1 a 3 y el Ogro en 5)
+**Concepto visual:** rincón del Claro del Molino aprobado (`Workspace.ClaroConcepto`, [assets/concepts/](../../../assets/concepts/)); falta el del Bosque Profundo y las Ruinas · **Caja gris:** hecha (1 dic 2026): las 3 subáreas en `Data/World` (`MillClearing`, `DeepForest`, `TempleRuins`, plano en `World.Shadowwood`) y su geometría en `ArenaService`; evento en `Data/ZoneEvents`
 
 ## Idea
 La primera zona: un bosque viejo donde unas raíces negras salen del templo en ruinas y los goblins del Rey Krag las usan para crecer. El jugador entra por un claro tranquilo con un molino y baja hacia la niebla y las ruinas. Enseña lo básico en orden: leer avisos (lobos), cubrirse de lo que dispara (arañas), matar primero al que cura (chamanes) y pegarle a un enemigo duro en sus ventanas (guardianes de musgo).
@@ -112,5 +112,11 @@ Ver [AUDIO.md](../../AUDIO.md).
 - **Música:** flautas y cuerdas misteriosas (APM Music para la beta; la final con ElevenLabs Music, elegida por Claude); capa de combate al pelear y tema propio del evento.
 
 ## Notas de prueba
-- Pendiente de la caja gris (tarea 8 del plan de la Fase 3 en [ESTADO.md](../../ESTADO.md)).
+- Caja gris (tarea 8, 1 dic 2026). Diferencias y números decididos al armarla:
+  - Fogatas: la del Bosque Profundo está junto a la entrada desde el Claro (es el claro de las luciérnagas) y la de las Ruinas junto a la entrada, al pie de una escalinata rota; la plataforma del templo (4 studs de alto) queda al fondo con los 4 altares y la puerta de la mazmorra, cerrada con su cartel hasta las mazmorras.
+  - El Claro ya no tiene arañas (eran de la Fase 0): 5 goblins (campamento y un puesto entre pilares) y 4 lobos. El molino está junto a la fogata, con Hilda en su puerta; el puente del cofre cruza un arroyo en los campos.
+  - Oro: encargos 15 (Claro), 25 (Bosque Profundo) y 40 (Ruinas); historias 25, 60, 100 y 150; cofres de 50 a 150 (Claro 50, 60 y 70; Bosque Profundo 80 a 110; Ruinas 120, 130 y 150).
+  - Evento: los goblins salen del borde del bosque al oeste del molino y caminan hasta él; el molino tiene 2.000 de vida y cada goblin a 12 studs le quita 4 por segundo; oleadas a los 0, 70 y 140 s (4 saqueadores; 3 y 2 chamanes; 3, un chamán y el Portaestandarte). Cofre: 150 / 300 / 500 XP, 20 / 40 / 70 de oro y 0 / 25 / 50% de pieza. El estandarte vale 40 puntos por golpe.
+  - La historia 2 se entrega a Nara; la historia 4 pide primero el colmillo y después los 3 tótems de capataz. El encargo 11 se llama "Purificar las raíces" (la historia 3 ya es "Raíces negras") y al entregarlo se abre la sala de raíces con su cofre. El explorador perdido va en una carretilla.
+  - Pendiente: el recorrido del 1 al 10 con un personaje nuevo para medir las 2 horas; los cosméticos y puntos de colección de los cofres (vestidor, Fase 4); la puerta que se abre con la historia 4 y el élite (mazmorras).
 - Tarea 6 (30 nov 2026): en la subárea de prueba ya están las historias 1 y 2 y los encargos 1 a 4 (`Data/Quests`), con el tablón junto a la fogata. Oro provisorio: 15 por encargo del Claro, 25 la historia 1 y 60 la historia 2. Diferencias con la ficha mientras no está la caja gris: el mapa de la historia 1 lo suelta el primer goblin que se mata después de los 4 pedidos (no hay jefe del campamento); el collar de la historia 2 se entrega a Hilda; la carreta del encargo 3 va de los campos a la puerta del Claro (no hay portal en el Claro); el farol 1 quedó a 43 studs del campamento goblin para que los goblins no corten la canalización al patrullar. Revisar todo al armar la subárea de verdad.

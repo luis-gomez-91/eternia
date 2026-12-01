@@ -1,7 +1,7 @@
 # Mob: Guardián de Musgo (de piedra)
 
 **Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Zona o mazmorra:** Bosque Sombrío, Ruinas del Templo Verde (y la galería de la [Guarida de Raíz Negra](../mazmorras/guarida-de-raiz-negra.md), nivel 9)
-**Concepto visual:** pendiente · **Caja gris:** pendiente
+**Concepto visual:** pendiente · **Caja gris:** hecha (`MossGuardian` en `Data/Mobs`, cuerpo `Golem` en bloques)
 
 ## Idea
 Una estatua del templo despertada por las raíces negras: lento, con mucha vida y golpes fuertes y muy avisados. Enseña a pegar en la ventana después de su golpe y a no quedarse delante. Es el primer mob de piedra: sus golpes suenan con ImpactStone (`Surface = "Stone"`).
@@ -44,3 +44,4 @@ Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 
 ## Notas de prueba
 - Cubre la tarea "Primer mob de piedra que use ImpactStone" de [ESTADO.md](../../ESTADO.md).
+- Caja gris (1 dic 2026): el Temblor empuja a 35 studs/s hacia afuera (el cliente aplica un `LinearVelocity` de 0,25 s; con solo la velocidad el personaje casi no se movía).

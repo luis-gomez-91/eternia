@@ -1,7 +1,7 @@
 # Mob: Chamán Goblin (sanador)
 
 **Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Zona o mazmorra:** Bosque Sombrío, Ruinas del Templo Verde (y la [Guarida de Raíz Negra](../mazmorras/guarida-de-raiz-negra.md))
-**Concepto visual:** pendiente · **Caja gris:** pendiente
+**Concepto visual:** pendiente · **Caja gris:** hecha (`GoblinShaman` y `RootTotem` en `Data/Mobs`; el goblin con bastón, cristal y manto)
 
 ## Idea
 Se queda atrás y cura a los goblins con un tótem. Enseña a elegir el objetivo: si no se le mata primero (o se rompe el tótem), la pelea se alarga mucho. Siempre va con 2 o 3 Goblins Saqueadores.
@@ -46,4 +46,4 @@ Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Muere | | Por generar (puede reusar GoblinDeath más agudo) |
 
 ## Notas de prueba
--
+- Caja gris (1 dic 2026): el tótem se pone entre el chamán y su objetivo, a 6 studs del objetivo (pegado al chamán no alcanzaba a los saqueadores que pelean cuerpo a cuerpo); en nivel 10 tiene 75 de vida. La espina ralentiza 30% durante 2 s (atributos `SlowUntil`/`SlowAmount` del personaje). En el evento, el chamán se queda junto al molino si nadie se le acerca a 22 studs.

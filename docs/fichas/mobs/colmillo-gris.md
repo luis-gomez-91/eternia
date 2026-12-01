@@ -1,7 +1,7 @@
 # Mob: Colmillo Gris (élite raro)
 
 **Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Zona o mazmorra:** Bosque Sombrío, Bosque Profundo (su guarida)
-**Concepto visual:** pendiente · **Caja gris:** pendiente
+**Concepto visual:** pendiente · **Caja gris:** hecha (`GreyFang` en `Data/Mobs`, cuerpo del Lobo Gris al doble con melena, colmillo y raíces; en su guarida del Bosque Profundo)
 
 ## Idea
 El lobo alfa del bosque: un Lobo Gris llevado al extremo. Pide lo que enseñó el Lobo Gris (leer la línea de la embestida y esquivar a tiempo), pero tres veces seguidas y con una manada. Pensado para 1 jugador de nivel 7 que juega bien o 2 o 3 juntos. Derrotarlo una vez es requisito para la mazmorra.
@@ -45,4 +45,4 @@ Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Muere | | Por generar (o WolfDeath más grave) |
 
 ## Notas de prueba
--
+- Caja gris (1 dic 2026): el aullido de llamada es una fase con `OnEnter` a 70% y 40%; a 30% queda inmune 2 s (`Pause`) y aparece a hasta 22 studs del otro lado de su objetivo (`Relocate`) antes de la embestida triple. Botín: 50% de pieza (60% Rara) y la primera muerte del día de cada jugador una Rara asegurada (`DailyLoot`, perfil `Daily`). Probado en Play: las 3 fases salen a su vida y un Mage de nivel 7 que no esquiva muere con la embestida triple.

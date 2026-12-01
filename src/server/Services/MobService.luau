@@ -11,6 +11,11 @@
 -- Los sitios salen de Data/World, cada uno con el nivel del mob: la vida, el
 -- daño y la XP se escalan desde su nivel base (Progression.MobScale y MobXp).
 -- Los jefes además cambian de fase según su vida (Data/Mobs, Phases).
+-- Auras (tótem del chamán, estandarte): curan a los mobs de su familia cerca
+-- y, si tienen duración, desaparecen solas. Los élites (Colmillo Gris) llevan
+-- el atributo Elite (barra de vida en el cliente) y avisan al aparecer
+-- (MobService.OnSpawned); la primera muerte del día de cada jugador sortea su
+-- DailyLoot (perfil, Daily).
 -- Amenaza: cada enemigo tiene su tabla (Mobs/Threat, reglas en Data/Threat). El
 -- daño y las curaciones a quienes pelean con él suman amenaza, y persigue al
 -- que más tiene; cambia de objetivo solo si otro lo supera por un margen.
@@ -59,6 +64,8 @@ local TARGET_LEASH_MARGIN = 10
 -- Lo que queda el cuerpo antes de desaparecer.
 local DEATH_LINGER = 1.2
 local SUMMON_DISTANCE = 8
+-- Un tótem o estandarte queda a esta distancia del objetivo del que lo pone.
+local SUMMON_NEAR_TARGET = 6
 -- Retraso medio del primer ataque al entrar en pelea (entre 0,5 y 1,5 veces esto).
 local FIRST_ATTACK_DELAY = 0.8
 -- Trabado: si quiere avanzar y en este tiempo se movió menos que esto, busca
@@ -68,7 +75,12 @@ local STUCK_DISTANCE = 1
 local PATH_DURATION = 4
 local WAYPOINT_REACHED = 2.5
 local AGENT_HEIGHT = 5
-
+-- Al ir hacia su sitio sin pelear (los del evento caminan hacia el molino):
+-- más lejos que esto de su sitio, camina hacia él.
+local HOME_DRIFT = 4
+-- Empuje del Temblor: algo hacia arriba para que se note.
+local KNOCKBACK_LIFT = 0.35
+local DAY = 24 * 60 * 60
 type State = "Idle" | "Chase" | "Attack" | "Return" | "Dead"
 
 type Mob = {
@@ -91,6 +103,7 @@ type Mob = {
 	phase: number,
 	adds: { Mob },
 	attackers: { [Player]: true }, -- los que le hicieron daño: se llevan la XP al matarlo
+	expiresAt: number?, -- auras con duración: desaparece a esta hora (os.clock)
 	threat: Threat.Table,
 	log: FightLog.Log?, -- jefes: registro de la pelea en curso
 	-- Ruta para rodear obstáculos (nil si va derecho).
@@ -107,12 +120,15 @@ local MobService = {}
 local mobs: { [Model]: Mob } = {}
 type KillListener = (player: Player, mobId: string, subarea: string?) -> ()
 local killListeners: { KillListener } = {}
+type SpawnListener = (model: Model, def: MobDef, spawn: World.SpawnDef?) -> ()
+local spawnListeners: { SpawnListener } = {}
 -- Resumen de la última pelea contra un jefe (herramienta BossTrial).
 local lastSummary = ""
 -- La prueba de jefe está puesta: el jefe de la arena no reaparece.
 local trialActive = false
 local folder: Folder
 local cueRemote: RemoteEvent
+local knockbackRemote: RemoteEvent
 
 local function flatDistance(a: Vector3, b: Vector3): number
 	return ((a - b) * FLAT).Magnitude
@@ -377,6 +393,11 @@ end
 
 local spawnMob: (def: MobDef, position: Vector3, spawn: World.SpawnDef?, level: number?) -> Mob
 
+-- El jugador dueño de un personaje (para los avisos que van solo a él).
+local function playerOf(character: Model): Player?
+	return Players:GetPlayerFromCharacter(character)
+end
+
 -- Daño del ataque del mob: según su nivel y su DamageScale, y menos si está
 -- debilitado (Maldición de debilidad).
 local function damageOf(mob: Mob, attack: AttackDef): number
@@ -400,7 +421,12 @@ local function flyBolt(attack: AttackDef, data: { [string]: any }, damage: numbe
 			local along = offset:Dot(direction)
 			local side = (offset - direction * along).Magnitude
 			if along >= previous - PLAYER_RADIUS and along <= travelled + PLAYER_RADIUS and side <= halfWidth then
-				DamageService.DamagePlayer(entry.character, damage, attack.Impact)
+				local dealt = DamageService.DamagePlayer(entry.character, damage, attack.Impact)
+				-- Ralentiza (Espina negra): el cliente lee SlowUntil del personaje.
+				local slow = attack.Slow
+				if slow and dealt > 0 then
+					Status.Slow(entry.character, slow.Amount, slow.Duration)
+				end
 				return
 			end
 		end
@@ -439,13 +465,29 @@ local function summon(mob: Mob, attack: AttackDef)
 		return
 	end
 	local def = MobData.Mobs[summonDef.Mob]
+	local level = summonDef.Level or (if summonDef.MatchLevel then mob.level else nil)
+	local forward = mob.root.CFrame.LookVector * FLAT
 	for i = 1, summonDef.Count do
-		local angle = (i / summonDef.Count) * 2 * math.pi + math.random() * 0.5
-		local position = mob.root.Position + Vector3.new(math.sin(angle), 0, math.cos(angle)) * SUMMON_DISTANCE
-		local add = spawnMob(def, position, nil)
+		local position
+		if summonDef.Count == 1 then
+			-- Uno solo (tótem, estandarte): entre el mob y su objetivo, cerca de
+			-- la pelea, para que su aro cubra a los que pegan cuerpo a cuerpo.
+			local target = mob.target
+			local targetRoot = target and aliveRoot(target)
+			local reach = if targetRoot
+				then math.clamp(flatDistance(mob.root.Position, targetRoot.Position) - SUMMON_NEAR_TARGET, 3, 12)
+				else mob.def.HitRadius + 3
+			position = mob.root.Position + forward.Unit * reach
+		else
+			local angle = (i / summonDef.Count) * 2 * math.pi + math.random() * 0.5
+			position = mob.root.Position + Vector3.new(math.sin(angle), 0, math.cos(angle)) * SUMMON_DISTANCE
+		end
+		local add = spawnMob(def, position, nil, level)
+		-- Lo que llama un mob del evento también es del evento (puntos).
+		add.model:SetAttribute("Event", mob.model:GetAttribute("Event"))
 		table.insert(mob.adds, add)
 		local target = mob.target
-		if target then
+		if target and def.AggroRange > 0 then
 			aggro(add, target)
 		end
 	end
@@ -460,7 +502,16 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 		end
 	elseif kind == "Slam" then
 		for _, character in inCircle(data.Origin, attack.Radius :: number) do
-			DamageService.DamagePlayer(character, damageOf(mob, attack), attack.Impact)
+			local dealt = DamageService.DamagePlayer(character, damageOf(mob, attack), attack.Impact)
+			local push = attack.Knockback
+			local player = playerOf(character)
+			local root = character:FindFirstChild("HumanoidRootPart")
+			if push and dealt > 0 and player and root and root:IsA("BasePart") then
+				-- El personaje es del cliente: el empuje lo aplica él.
+				local away = (root.Position - data.Origin) * FLAT
+				local direction = if away.Magnitude > 1e-3 then away.Unit else mob.root.CFrame.LookVector * FLAT
+				knockbackRemote:FireClient(player, direction * push + Vector3.new(0, push * KNOCKBACK_LIFT, 0))
+			end
 		end
 	elseif kind == "Barrage" then
 		local hit: { [Model]: boolean } = {}
@@ -541,6 +592,13 @@ local function startAttack(mob: Mob, attack: AttackDef, targetRoot: BasePart?)
 		data = geometry(mob, attack, targetRoot)
 		face(mob, data.Origin + data.Direction)
 		cue(mob, "Warn", data)
+	elseif attack.Kind == "Summon" then
+		-- Sin zona roja; el cliente igual oye y ve la señal al soltarlo.
+		if targetRoot then
+			face(mob, targetRoot.Position)
+		end
+		data.Origin = mob.root.Position
+		data.Direction = mob.root.CFrame.LookVector * FLAT
 	end
 
 	task.spawn(function()
@@ -552,6 +610,24 @@ local function startAttack(mob: Mob, attack: AttackDef, targetRoot: BasePart?)
 		end
 		cue(mob, "Release", data)
 		resolve(mob, attack, data, token)
+		-- Embestidas seguidas: cada una apunta de nuevo al objetivo.
+		for _ = 2, attack.Repeat or 1 do
+			local target = mob.target
+			local root = target and aliveRoot(target)
+			if mob.token ~= token or not root then
+				break
+			end
+			local again = geometry(mob, attack, root)
+			again.WindUp = attack.RepeatWindUp or attack.WindUp
+			face(mob, again.Origin + again.Direction)
+			cue(mob, "Warn", again)
+			task.wait(again.WindUp)
+			if mob.token ~= token then
+				return
+			end
+			cue(mob, "Release", again)
+			resolve(mob, attack, again, token)
+		end
 		task.wait(attack.Recovery)
 		if mob.token ~= token then
 			return
@@ -580,16 +656,29 @@ local function checkPhase(mob: Mob): boolean
 	stop(mob)
 	setSpeed(mob, mob.def.WalkSpeed)
 	mob.model:SetAttribute("Evading", true)
-	cue(mob, "Phase", { Phase = mob.phase })
+	cue(mob, "Phase", { Phase = mob.phase, Cue = nextPhase.Cue })
 	task.spawn(function()
 		task.wait(nextPhase.Pause or 0)
 		if mob.token ~= token then
 			return
 		end
+		local target = mob.target
+		local targetRoot = target and aliveRoot(target)
+		-- Se esconde y vuelve del otro lado de su objetivo.
+		if nextPhase.Relocate and targetRoot then
+			local from = (mob.root.Position - targetRoot.Position) * FLAT
+			local back = if from.Magnitude > 1e-3 then -from.Unit else -mob.root.CFrame.LookVector * FLAT
+			local free = ArenaService.FreeDistance(targetRoot.Position, back, nextPhase.Relocate)
+			local spot = targetRoot.Position * FLAT + back * math.max(free, 4)
+			mob.root.CFrame = CFrame.lookAt(
+				Vector3.new(spot.X, mob.root.Position.Y, spot.Z),
+				Vector3.new(targetRoot.Position.X, mob.root.Position.Y, targetRoot.Position.Z)
+			)
+		end
 		mob.model:SetAttribute("Evading", false)
 		mob.state = "Chase"
 		if nextPhase.OnEnter then
-			startAttack(mob, MobData.Attacks[nextPhase.OnEnter], nil)
+			startAttack(mob, MobData.Attacks[nextPhase.OnEnter], targetRoot)
 		end
 	end)
 	return true
@@ -617,6 +706,12 @@ local function updateIdle(mob: Mob, now: number)
 	local target = findTarget(mob)
 	if target then
 		aggro(mob, target)
+		return
+	end
+	-- Lejos de su sitio sin pelear (los del evento, al salir): camina hacia él.
+	if mob.def.WalkSpeed > 0 and flatDistance(mob.root.Position, mob.home) > mob.def.PatrolRadius + HOME_DRIFT then
+		setSpeed(mob, mob.def.WalkSpeed)
+		moveToward(mob, mob.home, now)
 		return
 	end
 	if mob.def.PatrolRadius > 0 and now >= mob.nextPatrol then
@@ -676,14 +771,14 @@ local function updateChase(mob: Mob, now: number)
 	local goal = (targetRoot :: BasePart).Position
 	local edge = flatDistance(position, goal) - mob.def.HitRadius
 
+	-- Los que no se mueven (tótems, estandartes) solo reciben golpes.
+	if mob.def.WalkSpeed <= 0 then
+		return
+	end
+
 	for _, id in currentAttacks(mob) do
 		local attack = MobData.Attacks[id]
-		if
-			attack.Kind ~= "Summon"
-			and now >= (mob.readyAt[id] or 0)
-			and edge <= attack.Range
-			and edge >= (attack.MinRange or -math.huge)
-		then
+		if now >= (mob.readyAt[id] or 0) and edge <= attack.Range and edge >= (attack.MinRange or -math.huge) then
 			startAttack(mob, attack, targetRoot)
 			return
 		end
@@ -735,7 +830,15 @@ local function awardRewards(mob: Mob)
 		local data = player.Parent and DataService.Get(player)
 		if data then
 			DataService.AddXP(player, Progression.KillXp(mob.xp, mob.level, data.Level))
-			InventoryService.RollLoot(player, mob.def, mob.level)
+			-- Élite: la primera muerte del día de cada jugador sortea su botín asegurado.
+			local today = math.floor(os.time() / DAY)
+			local daily = mob.def.DailyLoot
+			if daily and data.Daily[mob.def.Id] ~= today then
+				data.Daily[mob.def.Id] = today
+				InventoryService.RollLoot(player, mob.def, mob.level, daily)
+			else
+				InventoryService.RollLoot(player, mob.def, mob.level)
+			end
 			for _, listener in killListeners do
 				task.spawn(listener, player, mob.def.Id, subarea)
 			end
@@ -801,6 +904,7 @@ spawnMob = function(def: MobDef, position: Vector3, spawn: World.SpawnDef?, leve
 	model:SetAttribute("Health", maxHealth)
 	model:SetAttribute("HitRadius", def.HitRadius)
 	model:SetAttribute("Boss", def.Boss == true)
+	model:SetAttribute("Elite", def.Elite == true)
 	model:SetAttribute("InCombat", false)
 	CollectionService:AddTag(model, "Enemy")
 
@@ -833,9 +937,37 @@ spawnMob = function(def: MobDef, position: Vector3, spawn: World.SpawnDef?, leve
 		lastCheckAt = os.clock(),
 	}
 	mob.humanoid.WalkSpeed = def.PatrolSpeed
+	local aura = def.Aura
+	if aura then
+		-- Aro morado de la zona en el suelo: hasta dónde cura (no verde menta,
+		-- que es la curación de los jugadores).
+		local ring = Instance.new("Part")
+		ring.Name = "AuraRing"
+		ring.Shape = Enum.PartType.Cylinder
+		ring.Size = Vector3.new(0.15, aura.Radius * 2, aura.Radius * 2)
+		ring.CFrame = CFrame.new(ground + Vector3.new(0, 0.1, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		ring.Color = Color3.fromRGB(140, 70, 200)
+		ring.Material = Enum.Material.Neon
+		ring.Transparency = 0.75
+		ring.CanCollide = false
+		ring.CanTouch = false
+		ring.CanQuery = false
+		ring.Massless = true
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = body.root
+		weld.Part1 = ring
+		weld.Parent = ring
+		ring.Parent = model
+		if aura.Duration then
+			mob.expiresAt = os.clock() + aura.Duration
+		end
+	end
 	model.Parent = folder
 	body.root:SetNetworkOwner(nil)
 	mobs[model] = mob
+	for _, listener in spawnListeners do
+		task.spawn(listener, model, def, spawn)
+	end
 
 	model:GetAttributeChangedSignal("Health"):Connect(function()
 		local health = model:GetAttribute("Health")
@@ -903,14 +1035,23 @@ function MobService.OnKilled(listener: KillListener)
 end
 
 -- Pone un mob suelto (sin sitio: no reaparece ni da XP, botín ni encargos) de
--- `level`, que sale a perseguir a `target` si lo hay. Lo usan las emboscadas
--- de las escoltas (QuestService).
-function MobService.SpawnLoose(mobId: string, level: number, position: Vector3, target: Player?): Model
+-- `level`, que sale a perseguir a `target` si lo hay. Con `home`, ese pasa a
+-- ser su sitio y camina hacia él (los del evento van al molino). Lo usan las
+-- emboscadas de las escoltas y las raíces (QuestService) y el evento (ZoneService).
+function MobService.SpawnLoose(mobId: string, level: number, position: Vector3, target: Player?, home: Vector3?): Model
 	local mob = spawnMob(MobData.Mobs[mobId], position, nil, level)
+	if home then
+		mob.home = Vector3.new(home.X, mob.home.Y, home.Z)
+	end
 	if target then
 		aggro(mob, target)
 	end
 	return mob.model
+end
+
+-- Avisa cada vez que aparece un mob (con su sitio, o nil si es suelto).
+function MobService.OnSpawned(listener: SpawnListener)
+	table.insert(spawnListeners, listener)
 end
 
 -- Si el mob sigue vivo (false si murió o ya no está).
@@ -927,6 +1068,32 @@ function MobService.Remove(model: Model)
 	end
 end
 
+-- Aura: cura a los de su familia cerca; con duración, se va sola (sin botín).
+local function updateAura(mob: Mob, now: number)
+	local aura = mob.def.Aura :: MobData.AuraDef
+	if mob.expiresAt and now >= mob.expiresAt then
+		despawn(mob)
+		return
+	end
+	local center = mob.root.Position
+	for _, other in mobs do
+		if
+			other ~= mob
+			and other.state ~= "Dead"
+			and other.def.Family == aura.Family
+			and flatDistance(other.root.Position, center) <= aura.Radius
+		then
+			local health = other.model:GetAttribute("Health")
+			if typeof(health) == "number" and health > 0 and health < other.maxHealth then
+				other.model:SetAttribute(
+					"Health",
+					math.min(other.maxHealth, health + other.maxHealth * aura.Heal * TICK)
+				)
+			end
+		end
+	end
+end
+
 local updaters: { [State]: (Mob, number) -> () } = {
 	Idle = updateIdle,
 	Chase = updateChase,
@@ -935,6 +1102,7 @@ local updaters: { [State]: (Mob, number) -> () } = {
 
 function MobService:Start()
 	cueRemote = Remotes.Event("MobCue")
+	knockbackRemote = Remotes.Event("Knockback")
 	local existing = workspace:FindFirstChild("Enemies")
 	folder = if existing and existing:IsA("Folder") then existing else Instance.new("Folder")
 	folder.Name = "Enemies"
@@ -1004,6 +1172,9 @@ function MobService:Start()
 			table.insert(list, mob)
 		end
 		for _, mob in list do
+			if mob.def.Aura and mob.state ~= "Dead" then
+				pcall(updateAura, mob, now)
+			end
 			local update = updaters[mob.state]
 			if update and mob.model.Parent then
 				local ok, err = pcall(update, mob, now)

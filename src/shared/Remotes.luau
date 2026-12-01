@@ -44,6 +44,9 @@ local EVENTS: { [string]: Limit | false } = {
 	QuestNotice = false, -- servidor -> cliente: aviso de encargo que no sale del estado (escolta cortada)
 	PartySync = false, -- servidor -> cliente: su grupo ({ Leader, Members } por UserId, o nil) tras cada cambio
 	PartyNotice = false, -- servidor -> cliente: invitación, rechazo, expulsión o el líder cruzó un portal
+	Knockback = false, -- servidor -> cliente: empuje de un ataque de mob (velocidad que aplica el cliente)
+	ZoneNotice = false, -- servidor -> clientes de la zona: élite, evento (aviso, comienzo, final y recompensa) y cofres
+	ChestSync = false, -- servidor -> cliente: cofres escondidos ya abiertos ({ [Id]: true })
 }
 
 local FUNCTIONS: { [string]: Limit | false } = {
