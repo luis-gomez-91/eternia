@@ -31,6 +31,27 @@ PROMPTS = {
     "thick moss on the shoulders, huge broad shoulders and very long heavy arms reaching almost to the ground, "
     "blocky fists, a glowing purple crack on the chest, black roots pushed between the stones, two small amber eyes in a flat stone face, "
     "arms slightly away from the body.",
+    "krag": "A huge fat goblin king, olive-green skin, very long pointed ears, amber glowing eyes, hunched heavy shoulders, a crown of twisted black roots with a purple gem, "
+    "a mantle of brown furs, gold chains and coins hanging on his belly, holding a big root-wood scepter-mace with a large glowing purple crystal at the tip in one hand, "
+    "other arm slightly away from the body, standing upright facing the camera, feet apart.",
+    "grunon": "A big goblin hunter, olive-green skin, long pointed ears, amber glowing eyes, wearing a grey wolf-fur hood and a wolf-fur cloak, leather straps, iron-tipped boots, "
+    "holding a long wooden harpoon with an iron tip in one hand, a rope coil on the belt, a few glowing purple root veins on the harpoon arm, other arm slightly away from the body, "
+    "standing upright facing the camera, feet apart.",
+    "shaman": "A goblin shaman, olive-green skin, long pointed ears, amber glowing eyes, a carved wooden mask pushed up on the forehead, a mantle of green leaves over the shoulders, "
+    "holding a tall wooden staff topped with a glowing purple crystal in one hand, bone-free charms made of wood and feathers, other arm slightly away from the body, "
+    "standing upright facing the camera, feet apart.",
+    "scorpion": "A big desert scorpion seen from a three-quarter front view, ochre-orange segmented shell with dark red-brown pointed plates, two large pincers held forward, "
+    "eight jointed legs, a long curved tail raised over its back ending in a glowing acid-green stinger, two small amber eyes.",
+    "mummy": "A tall shambling mummy wrapped in dirty beige linen bandages, loose bandage ends hanging, a gold belt and gold bracers, glowing turquoise eyes in a dark gap of the wrapped face, "
+    "arms hanging forward slightly away from the body, standing upright facing the camera, feet apart.",
+    "bandit": "A desert bandit warrior, dark tan leather vest, a dark red cape, a blue turban with a cloth face wrap showing only the eyes, a curved scimitar in one hand, "
+    "wrapped boots, other arm slightly away from the body, standing upright facing the camera, feet apart.",
+    "sandguard": "A towering sandstone statue guard with a jackal head and tall ears, ochre sandstone body, a gold collar, turquoise glowing eyes, thick blocky arms, "
+    "holding a long stone spear with a gold tip in one hand, standing upright facing the camera, feet apart.",
+    "priest": "A thin hunched bandaged priest of the desert, beige linen bandages, a turquoise sash across the chest, a short wooden staff topped with a golden ankh symbol held in one hand, "
+    "glowing turquoise eyes, standing upright facing the camera, feet apart.",
+    "pharaoh": "A towering undead pharaoh king wrapped in bandages with a striped blue and gold royal headdress (nemes), a solid gold funerary face mask with calm closed features and a gold false beard, glowing turquoise eye slits, no skull, no bones, "
+    "a gold crook in one hand and a gold flail in the other, a golden sun disk on the chest, broad shoulders, standing upright facing the camera, feet apart.",
 }
 
 

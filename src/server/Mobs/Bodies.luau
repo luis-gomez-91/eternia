@@ -84,7 +84,6 @@ local ROOT_DARK = Color3.fromRGB(45, 30, 55)
 local STONE = Color3.fromRGB(125, 130, 118)
 local STONE_DARK = Color3.fromRGB(95, 100, 90)
 local MOSS = Color3.fromRGB(85, 125, 60)
-local LEAVES = Color3.fromRGB(60, 90, 45)
 local IRON = Color3.fromRGB(110, 110, 118)
 local CLOTH = Color3.fromRGB(150, 60, 45)
 
@@ -294,16 +293,13 @@ local Defs: { [string]: BodyDef } = {
 			),
 		},
 	},
-	-- Chamán Goblin: el goblin con bastón alto, cristal morado y manto de hojas.
+	-- Chamán Goblin: malla propia (máscara de madera, manto de hojas y bastón con
+	-- cristal morado); sin el modelo cae al goblin de cajas.
 	GoblinShaman = {
-		Base = "Goblin",
-		Scale = 0.95,
-		Extras = {
-			p("Staff", Vector3.new(0.3, 5.2, 0.3), CFrame.new(1.35, 2.6, -0.5), WOOD),
-			p("Crystal", Vector3.new(0.8, 0.8, 0.8), CFrame.new(1.35, 5.4, -0.5), ROOT, BALL, NEON),
-			p("Mantle", Vector3.new(2, 1.8, 0.3), CFrame.new(0, 2.4, 0.7), LEAVES),
-			p("Mask", Vector3.new(1.2, 0.8, 0.2), CFrame.new(0, 3.55, -0.75), ROOT_DARK),
-		},
+		RootSize = Vector3.new(2, 2, 1.2),
+		HipHeight = 1.4,
+		Model = "GoblinShaman", -- assets/models/mobs/shaman
+		Gait = "Biped",
 	},
 	-- Capataz goblin: más grande, con casco y hombrera de hierro.
 	GoblinForeman = {
@@ -340,17 +336,12 @@ local Defs: { [string]: BodyDef } = {
 			),
 		},
 	},
-	-- Guarida de Raíz Negra. Gruñón: goblin doble, con capucha de lobo y arpón.
+	-- Guarida de Raíz Negra. Gruñón: goblin cazador con capucha de lobo y arpón.
 	Grunon = {
-		Base = "Goblin",
-		Scale = 2,
-		Extras = {
-			p("Hood", Vector3.new(1.5, 0.9, 1.5), CFrame.new(0, 3.9, -0.05), WOLF),
-			p("Cloak", Vector3.new(2, 1.8, 0.3), CFrame.new(0, 2.4, 0.7), WOLF_DARK),
-			p("Harpoon", Vector3.new(0.25, 0.25, 6), CFrame.new(1.4, 2.4, -1.5), WOOD),
-			p("Tip", Vector3.new(0.4, 0.4, 0.9), CFrame.new(1.4, 2.4, -4.8), IRON),
-			p("Roots", Vector3.new(0.5, 1.4, 0.5), CFrame.new(1.4, 2.6, 0), ROOT, nil, NEON),
-		},
+		RootSize = Vector3.new(3.4, 4, 2),
+		HipHeight = 3.2,
+		Model = "GoblinHunter", -- assets/models/mobs/grunon
+		Gait = "Biped",
 	},
 	-- Madre Araña: tres veces la Araña Escupidora, con raíces moradas en el abdomen.
 	BroodMother = {
@@ -371,6 +362,7 @@ local Defs: { [string]: BodyDef } = {
 	EggSac = {
 		RootSize = Vector3.new(3, 3, 3),
 		HipHeight = 0.5,
+		Model = "EggSac", -- la malla de los sacos de la Guarida (ZoneProps.EggSacs)
 		Parts = {
 			p("Sac", Vector3.new(4, 4.4, 4), CFrame.new(0, 2.2, 0), CLOTH, BALL),
 			p("Glow", Vector3.new(2, 2.4, 2), CFrame.new(0, 2.4, 0), VENOM, BALL, NEON),
@@ -381,29 +373,27 @@ local Defs: { [string]: BodyDef } = {
 	RootPillar = {
 		RootSize = Vector3.new(3, 3, 3),
 		HipHeight = 0.5,
+		Model = "RootPillar", -- la raíz de ZoneProps.RootPillar a 9 studs
 		Parts = {
 			p("Trunk", Vector3.new(2.6, 6, 2.6), CFrame.new(0, 3, 0), ROOT_DARK),
 			p("Knot", Vector3.new(3.6, 2, 3.6), CFrame.new(0, 1, 0), ROOT_DARK, BALL),
 			p("Gem", Vector3.new(1.2, 1.6, 1.2), CFrame.new(0, 6.3, 0), ROOT, BALL, NEON),
 		},
 	},
-	-- Rey Goblin Krag: goblin de dos veces y media, con corona de raíces y cetro.
+	-- Rey Goblin Krag: goblin enorme con corona de raíces, manto de pieles y cetro.
 	Krag = {
-		Base = "Goblin",
-		Scale = 2.5,
-		Extras = {
-			p("Crown", Vector3.new(1.4, 0.7, 1.4), CFrame.new(0, 4.1, -0.05), ROOT_DARK),
-			p("CrownGem", Vector3.new(0.5, 0.5, 0.5), CFrame.new(0, 4.6, -0.3), ROOT, BALL, NEON),
-			p("Mantle", Vector3.new(2.4, 2, 0.4), CFrame.new(0, 2.4, 0.75), LEATHER),
-			p("Scepter", Vector3.new(0.35, 5.6, 0.35), CFrame.new(1.5, 2.8, -0.6), ROOT_DARK),
-			p("ScepterGem", Vector3.new(1, 1, 1), CFrame.new(1.5, 5.9, -0.6), ROOT, BALL, NEON),
-		},
+		RootSize = Vector3.new(5, 5, 3),
+		HipHeight = 3.6,
+		Model = "GoblinKing", -- assets/models/mobs/krag
+		Gait = "Heavy",
 	},
 
 	-- Escorpión de Arena: caparazón ocre con puntas oscuras, tenazas y cola con aguijón.
 	Scorpion = {
 		RootSize = Vector3.new(2.4, 1.4, 3),
 		HipHeight = 0.5,
+		Model = "Scorpion", -- assets/models/mobs/scorpion
+		Gait = "Spider",
 		Parts = concat({
 			p("Body", Vector3.new(2.2, 1.1, 3), CFrame.new(0, 1.1, 0), OCHRE),
 			p("Head", Vector3.new(1.4, 0.9, 1), CFrame.new(0, 1.1, -1.8), SAND_RED),
@@ -420,14 +410,13 @@ local Defs: { [string]: BodyDef } = {
 	ScorpionKing = {
 		Base = "Scorpion",
 		Scale = 3,
-		Extras = {
-			p("Vein", Vector3.new(0.3, 0.15, 2.4), CFrame.new(0, 1.7, 0), GOLD),
-		},
 	},
 	-- Bandido del Desierto: turbante, capa rojo oscuro y cimitarra.
 	Bandit = {
 		RootSize = Vector3.new(2, 2, 1),
 		HipHeight = 1.4,
+		Model = "Bandit", -- assets/models/mobs/bandit
+		Gait = "Biped",
 		Parts = {
 			p("LeftLeg", Vector3.new(0.7, 1.5, 0.7), CFrame.new(-0.5, 0.75, 0), LEATHER),
 			p("RightLeg", Vector3.new(0.7, 1.5, 0.7), CFrame.new(0.5, 0.75, 0), LEATHER),
@@ -445,7 +434,6 @@ local Defs: { [string]: BodyDef } = {
 		Base = "Bandit",
 		Scale = 1.35,
 		Extras = {
-			p("RedTurban", Vector3.new(1.6, 0.8, 1.6), CFrame.new(0, 4.55, 0), TURBAN_RED),
 			p("Whip", Vector3.new(0.12, 0.12, 5), CFrame.new(-1.4, 2.2, -3), WOOD),
 		},
 	},
@@ -461,7 +449,6 @@ local Defs: { [string]: BodyDef } = {
 	BanditArcher = {
 		Base = "Bandit",
 		Extras = {
-			p("SandCape", Vector3.new(2.2, 2.6, 0.2), CFrame.new(0, 2.2, 0.75), OCHRE),
 			p("Bow", Vector3.new(0.2, 0.2, 2.6), CFrame.new(1.3, 2.5, -1.6), WOOD),
 			p("BowArm", Vector3.new(2.6, 0.2, 0.2), CFrame.new(1.3, 2.5, -1.6), WOOD),
 		},
@@ -513,6 +500,8 @@ local Defs: { [string]: BodyDef } = {
 	Mummy = {
 		RootSize = Vector3.new(2.2, 3, 1.4),
 		HipHeight = 2.2,
+		Model = "Mummy", -- assets/models/mobs/mummy
+		Gait = "Biped",
 		Parts = {
 			p("LeftLeg", Vector3.new(0.9, 2.4, 0.9), CFrame.new(-0.6, 1.2, 0), BANDAGE),
 			p("RightLeg", Vector3.new(0.9, 2.4, 0.9), CFrame.new(0.6, 1.2, 0), BANDAGE),
@@ -541,15 +530,13 @@ local Defs: { [string]: BodyDef } = {
 	Centurion = {
 		Base = "Mummy",
 		Scale = 1.3,
-		Extras = {
-			p("Breastplate", Vector3.new(2.4, 1.6, 1.5), CFrame.new(0, 4, 0), GOLD),
-			p("Crest", Vector3.new(0.4, 0.9, 1.6), CFrame.new(0, 6.7, 0), TURQUOISE),
-		},
 	},
 	-- Sacerdote Vendado: flaco y encorvado, báculo corto con un ankh dorado y aro turquesa.
 	Priest = {
 		RootSize = Vector3.new(2, 3, 1.2),
 		HipHeight = 2,
+		Model = "Priest", -- assets/models/mobs/priest
+		Gait = "Biped",
 		Parts = {
 			p("LeftLeg", Vector3.new(0.7, 2.2, 0.7), CFrame.new(-0.45, 1.1, 0), BANDAGE),
 			p("RightLeg", Vector3.new(0.7, 2.2, 0.7), CFrame.new(0.45, 1.1, 0), BANDAGE),
@@ -579,6 +566,8 @@ local Defs: { [string]: BodyDef } = {
 	SandGuard = {
 		RootSize = Vector3.new(3.4, 4, 2.4),
 		HipHeight = 2.6,
+		Model = "SandGuard", -- assets/models/mobs/sandguard
+		Gait = "Heavy",
 		Parts = {
 			p("LeftLeg", Vector3.new(1.6, 2.7, 1.6), CFrame.new(-1, 1.35, 0), SANDSTONE),
 			p("RightLeg", Vector3.new(1.6, 2.7, 1.6), CFrame.new(1, 1.35, 0), SANDSTONE),
@@ -599,33 +588,19 @@ local Defs: { [string]: BodyDef } = {
 	SandGuardian = {
 		Base = "SandGuard",
 		Scale = 1.7,
-		Extras = {
-			p("Collar2", Vector3.new(5.2, 0.5, 3), CFrame.new(0, 5.6, 0), GOLD),
-			p("Jaw", Vector3.new(1, 0.5, 1.6), CFrame.new(0, 6.7, -1.3), SANDSTONE),
-		},
 	},
 	-- Sacerdotisa Momia (jefa): alta y delgada, máscara dorada, velo turquesa y báculo con ankh.
 	MummyPriestess = {
 		Base = "Priest",
 		Scale = 1.5,
-		Extras = {
-			p("Mask", Vector3.new(1.3, 1.4, 0.3), CFrame.new(0, 5.2, -1.2), GOLD),
-			p("Veil", Vector3.new(2.2, 3, 0.15), CFrame.new(0, 4, 0.7), TURQUOISE),
-			p("Cobra", Vector3.new(0.4, 0.8, 0.4), CFrame.new(0, 6.1, -0.6), GOLD),
-		},
 	},
-	-- Faraón Ankhamon (jefe final): 2,5 veces un jugador, tocado de rayas, cetro y mayal.
+	-- Faraón Ankhamon (jefe final): malla propia con tocado de rayas, máscara
+	-- dorada, cetro y mayal; unas 2,5 veces un jugador.
 	Pharaoh = {
-		Base = "Mummy",
-		Scale = 1.9,
-		Extras = {
-			p("Nemes", Vector3.new(1.9, 2.4, 1.8), CFrame.new(0, 6.4, 0.1), TURQUOISE),
-			p("NemesGold", Vector3.new(2, 0.4, 1.9), CFrame.new(0, 7.5, 0.1), GOLD),
-			p("Beard", Vector3.new(0.4, 1.2, 0.4), CFrame.new(0, 5.2, -1), GOLD),
-			p("Crook", Vector3.new(0.3, 4.5, 0.3), CFrame.new(-1.9, 3.5, -0.8), GOLD),
-			p("Flail", Vector3.new(0.3, 3.8, 0.3), CFrame.new(1.9, 3.5, -0.8), GOLD),
-			p("Sun", Vector3.new(1.4, 1.4, 0.2), CFrame.new(0, 4.3, -1.3), Color3.fromRGB(255, 245, 200), BALL, NEON),
-		},
+		RootSize = Vector3.new(4.2, 5.7, 2.7),
+		HipHeight = 4.2,
+		Model = "Pharaoh", -- assets/models/mobs/pharaoh
+		Gait = "Heavy",
 	},
 	-- Ankh de piedra: estatua baja con un ankh de oro encima.
 	StoneAnkh = {
@@ -710,6 +685,11 @@ local Defs: { [string]: BodyDef } = {
 		},
 	},
 }
+
+-- Sin su modelo en el place, los goblins con malla propia caen a la caja del goblin.
+for _, id in { "GoblinShaman", "Grunon", "Krag" } do
+	Defs[id].Parts = Defs.Goblin.Parts
+end
 
 local Bodies = {}
 
