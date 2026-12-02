@@ -27,6 +27,7 @@ local DamageService = require(script.Parent.DamageService)
 local DataService = require(script.Parent.DataService)
 local InventoryService = require(script.Parent.InventoryService)
 local MobService = require(script.Parent.MobService)
+local ServerRole = require(script.Parent.Parent.ServerRole)
 
 local FLAT = Vector3.new(1, 0, 1)
 local TICK = 0.5
@@ -371,7 +372,8 @@ function ZoneService:Start()
 	local statusFolder = Instance.new("Folder")
 	statusFolder.Name = "ZoneEvents"
 	statusFolder.Parent = ReplicatedStorage
-	for _, def in ZoneEvents.List do
+	-- En un servidor de mazmorra no hay eventos de zona.
+	for _, def in if ServerRole.Dungeon then {} else ZoneEvents.List do
 		local status = Instance.new("Configuration")
 		status.Name = def.Id
 		status.Parent = statusFolder

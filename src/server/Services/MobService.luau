@@ -28,6 +28,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
+local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Loadout = require(ReplicatedStorage.Shared.Loadout)
 local MobData = require(ReplicatedStorage.Shared.Data.Mobs)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
@@ -43,6 +44,7 @@ local DamageService = require(script.Parent.DamageService)
 local DataService = require(script.Parent.DataService)
 local InventoryService = require(script.Parent.InventoryService)
 local PartyService = require(script.Parent.PartyService)
+local ServerRole = require(script.Parent.Parent.ServerRole)
 
 type MobDef = MobData.MobDef
 type AttackDef = MobData.AttackDef
@@ -83,6 +85,18 @@ local KNOCKBACK_LIFT = 0.35
 local DAY = 24 * 60 * 60
 type State = "Idle" | "Chase" | "Attack" | "Return" | "Dead"
 
+-- Mobs de una mazmorra (DungeonService): vida y daño escalados por el grupo y
+-- el modo. Con `Recipients`, su muerte da XP (× `Xp`), botín (`Loot` en vez
+-- del suyo) y cuenta para los encargos a quienes devuelva; sin eso (los que
+-- llama un jefe), nada.
+export type Scaling = {
+	Health: number,
+	Damage: number,
+	Xp: number?,
+	Loot: Items.LootTable?,
+	Recipients: (() -> { [Player]: true })?,
+}
+
 type Mob = {
 	def: MobDef,
 	model: Model,
@@ -90,6 +104,7 @@ type Mob = {
 	humanoid: Humanoid,
 	home: Vector3,
 	spawn: World.SpawnDef?, -- nil en los ayudantes que llama un jefe (no reaparecen)
+	scaling: Scaling?, -- mobs de mazmorra (y los que llaman)
 	level: number, -- el del sitio (o el base si no tiene); de él salen los tres de abajo
 	maxHealth: number,
 	damageScale: number, -- escala por nivel × DamageScale del mob
@@ -118,7 +133,7 @@ type Mob = {
 local MobService = {}
 
 local mobs: { [Model]: Mob } = {}
-type KillListener = (player: Player, mobId: string, subarea: string?) -> ()
+type KillListener = (player: Player, mobId: string, subarea: string?, xp: number) -> ()
 local killListeners: { KillListener } = {}
 type SpawnListener = (model: Model, def: MobDef, spawn: World.SpawnDef?) -> ()
 local spawnListeners: { SpawnListener } = {}
@@ -391,7 +406,7 @@ local function inCircle(center: Vector3, radius: number): { Model }
 	return hits
 end
 
-local spawnMob: (def: MobDef, position: Vector3, spawn: World.SpawnDef?, level: number?) -> Mob
+local spawnMob: (def: MobDef, position: Vector3, spawn: World.SpawnDef?, level: number?, scaling: Scaling?) -> Mob
 
 -- El jugador dueño de un personaje (para los avisos que van solo a él).
 local function playerOf(character: Model): Player?
@@ -482,7 +497,15 @@ local function summon(mob: Mob, attack: AttackDef)
 			local angle = (i / summonDef.Count) * 2 * math.pi + math.random() * 0.5
 			position = mob.root.Position + Vector3.new(math.sin(angle), 0, math.cos(angle)) * SUMMON_DISTANCE
 		end
-		local add = spawnMob(def, position, nil, level)
+		-- Los ayudantes de un jefe de mazmorra tienen su escala, sin recompensa.
+		local scaling = mob.scaling
+		local add = spawnMob(
+			def,
+			position,
+			nil,
+			level,
+			if scaling then { Health = scaling.Health, Damage = scaling.Damage } else nil
+		)
 		-- Lo que llama un mob del evento también es del evento (puntos).
 		add.model:SetAttribute("Event", mob.model:GetAttribute("Event"))
 		table.insert(mob.adds, add)
@@ -818,29 +841,38 @@ end
 -- XP y botín personales: cada jugador que le hizo daño y sigue en el juego, y
 -- sus compañeros de grupo cerca (PartyService.KillRecipients), recibe la XP
 -- completa según su nivel, sortea su propio botín y la muerte le cuenta para
--- sus encargos (MobService.OnKilled). Los mobs sin sitio propio
--- (ayudantes de un jefe, emboscadas de una escolta) no dan nada.
+-- sus encargos (MobService.OnKilled). En una mazmorra los elige la partida
+-- (Scaling.Recipients). Los mobs sin sitio ni partida (ayudantes de un jefe,
+-- emboscadas de una escolta) no dan nada.
 local function awardRewards(mob: Mob)
 	local spawn = mob.spawn
-	if not spawn then
+	local scaling = mob.scaling
+	local recipients: { [Player]: true }
+	if spawn then
+		recipients = PartyService.KillRecipients(mob.attackers, mob.root.Position)
+	elseif scaling and scaling.Recipients then
+		recipients = scaling.Recipients()
+	else
 		return
 	end
-	local subarea = World.SubareaOfSpawn[spawn]
-	for player in PartyService.KillRecipients(mob.attackers, mob.root.Position) do
+	local subarea = spawn and World.SubareaOfSpawn[spawn]
+	local lootOverride = scaling and scaling.Loot
+	for player in recipients do
 		local data = player.Parent and DataService.Get(player)
 		if data then
-			DataService.AddXP(player, Progression.KillXp(mob.xp, mob.level, data.Level))
+			local xp = Progression.KillXp(mob.xp, mob.level, data.Level)
+			DataService.AddXP(player, xp)
 			-- Élite: la primera muerte del día de cada jugador sortea su botín asegurado.
 			local today = math.floor(os.time() / DAY)
-			local daily = mob.def.DailyLoot
+			local daily = not lootOverride and mob.def.DailyLoot
 			if daily and data.Daily[mob.def.Id] ~= today then
 				data.Daily[mob.def.Id] = today
 				InventoryService.RollLoot(player, mob.def, mob.level, daily)
 			else
-				InventoryService.RollLoot(player, mob.def, mob.level)
+				InventoryService.RollLoot(player, mob.def, mob.level, lootOverride)
 			end
 			for _, listener in killListeners do
-				task.spawn(listener, player, mob.def.Id, subarea)
+				task.spawn(listener, player, mob.def.Id, subarea, xp)
 			end
 		end
 	end
@@ -887,10 +919,16 @@ local function onDeath(mob: Mob)
 	end
 end
 
-spawnMob = function(def: MobDef, position: Vector3, spawn: World.SpawnDef?, levelOverride: number?): Mob
+spawnMob = function(
+	def: MobDef,
+	position: Vector3,
+	spawn: World.SpawnDef?,
+	levelOverride: number?,
+	scaling: Scaling?
+): Mob
 	local level = if spawn then spawn.Level else levelOverride or def.Level
 	local scale = Progression.MobScale(def.Level, level)
-	local maxHealth = math.round(def.MaxHealth * scale)
+	local maxHealth = math.round(def.MaxHealth * scale * (if scaling then scaling.Health else 1))
 	local ground = Vector3.new(position.X, 0.1, position.Z)
 	local body = Bodies.Build(def.Body, CFrame.lookAt(ground, ground + Vector3.new(0, 0, 1)))
 	local model = body.model
@@ -915,10 +953,11 @@ spawnMob = function(def: MobDef, position: Vector3, spawn: World.SpawnDef?, leve
 		humanoid = body.humanoid,
 		home = ground + Vector3.new(0, body.root.Position.Y - ground.Y, 0),
 		spawn = spawn,
+		scaling = scaling,
 		level = level,
 		maxHealth = maxHealth,
-		damageScale = scale * (def.DamageScale or 1),
-		xp = Progression.MobXp(def.XP, def.Level, level),
+		damageScale = scale * (def.DamageScale or 1) * (if scaling then scaling.Damage else 1),
+		xp = math.round(Progression.MobXp(def.XP, def.Level, level) * (if scaling then scaling.Xp or 1 else 1)),
 		state = "Idle",
 		target = nil,
 		readyAt = {},
@@ -1029,7 +1068,8 @@ local function createTrialTool()
 end
 
 -- Avisa por cada jugador que gana la muerte de un mob con sitio (los mismos
--- que se llevan la XP, con sus compañeros de grupo cerca), con la subárea del sitio.
+-- que se llevan la XP, con sus compañeros de grupo cerca) o de mazmorra, con
+-- la subárea del sitio (nil en una mazmorra) y la XP que le dio.
 function MobService.OnKilled(listener: KillListener)
 	table.insert(killListeners, listener)
 end
@@ -1047,6 +1087,12 @@ function MobService.SpawnLoose(mobId: string, level: number, position: Vector3, 
 		aggro(mob, target)
 	end
 	return mob.model
+end
+
+-- Pone un mob de mazmorra de `level` con su escala (DungeonService): no
+-- reaparece; su muerte la ganan los de `scaling.Recipients`.
+function MobService.SpawnDungeon(mobId: string, level: number, position: Vector3, scaling: Scaling): Model
+	return spawnMob(MobData.Mobs[mobId], position, nil, level, scaling).model
 end
 
 -- Avisa cada vez que aparece un mob (con su sitio, o nil si es suelto).
@@ -1160,8 +1206,11 @@ function MobService:Start()
 		createTrialTool()
 	end
 
-	for _, spawn in allSpawns() do
-		spawnMob(MobData.Mobs[spawn.Mob], spawn.Position, spawn)
+	-- En un servidor de mazmorra solo están los mobs de la partida.
+	if not ServerRole.Dungeon then
+		for _, spawn in allSpawns() do
+			spawnMob(MobData.Mobs[spawn.Mob], spawn.Position, spawn)
+		end
 	end
 
 	while true do

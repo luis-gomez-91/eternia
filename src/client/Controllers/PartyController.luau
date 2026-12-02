@@ -24,6 +24,7 @@ local Locale = require(ReplicatedStorage.Shared.Locale)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local FeedbackController = require(script.Parent.FeedbackController)
 local SettingsController = require(script.Parent.SettingsController)
+local MenuIcon = require(script.Parent.Parent.Util.MenuIcon)
 
 local TOUCH = UserInputService.TouchEnabled
 local DARK = Color3.fromRGB(25, 25, 30)
@@ -285,7 +286,15 @@ local function buildPanel(): (Frame, ScrollingFrame, TextButton)
 	scale.Parent = panel
 	local function fit()
 		local view = gui.AbsoluteSize
-		if view.X > 0 and view.Y > 0 then
+		if view.X <= 0 or view.Y <= 0 then
+			return
+		end
+		if UserInputService.TouchEnabled then
+			-- En táctil el panel toma todo el alto y la lista se desliza: los
+			-- botones siguen de 44 px o más.
+			scale.Scale = 1
+			panel.Size = UDim2.fromOffset(math.min(PANEL_SIZE.X, view.X - 24), view.Y - 16)
+		else
 			scale.Scale = math.min(1, (view.Y - 16) / PANEL_SIZE.Y, (view.X - 24) / PANEL_SIZE.X)
 		end
 	end
@@ -528,15 +537,9 @@ function PartyController:Start()
 	-- llega al arco de los botones de combate).
 	local toggle = button(gui, "", 15)
 	toggle.Name = "Toggle"
-	toggle.AnchorPoint = Vector2.new(1, 0)
-	toggle.Position = if TOUCH then UDim2.new(0.5, -61, 0, 12) else UDim2.new(1, -484, 0, 12)
-	toggle.Size = UDim2.fromOffset(110, 36)
-	toggle.BackgroundTransparency = 0.2
-	corner(toggle, 8)
+	local setHint = MenuIcon.Apply(toggle, "Party", TOUCH)
 	local function toggleText()
-		toggle.Text = if TOUCH
-			then Locale.T("Party.Toggle")
-			else Locale.T("Party.ToggleKey", { key = SettingsController.ActionLabel("Party") })
+		setHint(SettingsController.ActionLabel("Party"))
 	end
 	toggleText()
 	SettingsController.OnChanged(toggleText)
@@ -598,11 +601,13 @@ function PartyController:Start()
 			setOpen(not panel.Visible)
 		end
 	end)
-	-- Un panel a la vez.
+	-- Un panel a la vez; con cualquiera abierto (también este) el botón se esconde,
+	-- como los demás: a la derecha quedaba flotando encima de los paneles.
 	player:GetAttributeChangedSignal("OpenPanel"):Connect(function()
 		if panel.Visible and player:GetAttribute("OpenPanel") ~= PANEL_NAME then
 			panel.Visible = false
 		end
+		toggle.Visible = player:GetAttribute("OpenPanel") == nil
 	end)
 
 	-- Aviso con botones.

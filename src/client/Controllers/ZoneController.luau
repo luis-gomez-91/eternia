@@ -1,7 +1,8 @@
 --!strict
 -- Lo de cada zona en el cliente (el servidor, ZoneService, valida todo):
 --   * Avisos de la zona (ZoneNotice): el élite apareció, el evento se acerca,
---     empieza o termina, la medalla y lo que dio, y los cofres abiertos.
+--     empieza o termina, la medalla y lo que dio, los cofres abiertos y los de
+--     la mazmorra (punto de control, reja, final y cofre personal).
 --   * Panel del evento de zona mientras el jugador está en esa zona: nombre,
 --     vida del objetivo, oleada y tiempo (ReplicatedStorage.ZoneEvents). En
 --     PC a la derecha, a media altura; en táctil en la esquina de arriba a la
@@ -88,11 +89,18 @@ local function onNotice(key: unknown, args: unknown, keys: unknown)
 	end
 	local color = TEXT
 	local sound = "Click"
-	if key == "Chest.Opened" or key == "Event.Reward" then
+	if key == "Chest.Opened" or key == "Event.Reward" or string.find(key, "^Dungeon%.C[oh]") then
+		-- También el final de la mazmorra y su cofre (DungeonService).
 		color, sound = GOLD, "QuestComplete"
-	elseif key == "Elite.Spawned" or string.find(key, "%.Warning$") or string.find(key, "%.Start$") then
+	elseif
+		key == "Elite.Spawned"
+		or key == "Dungeon.Checkpoint"
+		or key == "Dungeon.GateOpen"
+		or string.find(key, "%.Warning$")
+		or string.find(key, "%.Start$")
+	then
 		color, sound = ACCENT, "QuestReady"
-	elseif string.find(key, "%.Lost$") or key == "Event.NoReward" then
+	elseif string.find(key, "%.Lost$") or key == "Event.NoReward" or string.find(key, "^Dungeon%.Error") then
 		color = MUTED
 	end
 	showNotice(Locale.T(key, values), color)

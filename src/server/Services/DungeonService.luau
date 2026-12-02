@@ -1,0 +1,639 @@
+--!strict
+-- Mazmorras (PLAN.md, "Mazmorras y jefes"; datos en Data/Dungeons):
+--   * Entrar: el líder del grupo (o alguien solo) junto a la puerta de la
+--     mazmorra elige normal o difícil (remoto DungeonAction "Start"). Todo el
+--     grupo tiene que estar cerca de la puerta, fuera de combate, con el nivel
+--     y la historia que abre la puerta; difícil pide grupo de 4.
+--   * Servidor aparte: se reserva un servidor del mismo place
+--     (TeleportService:ReserveServer), la partida (mazmorra, modo, líder y
+--     miembros) se guarda en MemoryStore con el Id de ese servidor y el grupo
+--     viaja junto. El servidor de mazmorra (ServerRole.Dungeon) la lee al
+--     arrancar: arma la mazmorra, deja entrar solo a los miembros y rearma el
+--     grupo. Los datos no viajan con el jugador (TeleportData pasa por el
+--     cliente y se podría cambiar).
+--   * En Studio no hay TeleportService: la partida se arma en este mismo
+--     servidor, lejos del mundo (Dungeons.Origin), y difícil se puede probar
+--     con menos de 4.
+--   * La partida: los mobs de cada sala con la vida del grupo y el daño del
+--     modo (MobService.SpawnDungeon); su muerte la ganan todos los de la
+--     partida. Al limpiar una sala se abre su reja y se prende su punto de
+--     control (se reaparece ahí). Si muere todo el grupo, el jefe vuelve con la
+--     vida llena (MobService) y los ya derrotados siguen muertos.
+--   * Final: al morir el jefe final aparecen el cofre personal (una vez por
+--     jugador; la primera victoria del día duplica su oro y la XP de la
+--     partida) y el portal de salida. Salir (portal o volver a la ciudad) lleva
+--     a la ciudad: a un servidor del mundo o, en Studio, a la plaza.
+-- El cliente recibe su partida por DungeonSync y los avisos por ZoneNotice.
+
+local CollectionService = game:GetService("CollectionService")
+local MemoryStoreService = game:GetService("MemoryStoreService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TeleportService = game:GetService("TeleportService")
+
+local Dungeons = require(ReplicatedStorage.Shared.Data.Dungeons)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local World = require(ReplicatedStorage.Shared.Data.World)
+local Build = require(script.Parent.Parent.Dungeon.Build)
+local ServerRole = require(script.Parent.Parent.ServerRole)
+local ArenaService = require(script.Parent.ArenaService)
+local DataService = require(script.Parent.DataService)
+local InventoryService = require(script.Parent.InventoryService)
+local MobService = require(script.Parent.MobService)
+local PartyService = require(script.Parent.PartyService)
+local SpecService = require(script.Parent.SpecService)
+local WorldService = require(script.Parent.WorldService)
+
+local TICK = 0.25
+local FLAT = Vector3.new(1, 0, 1)
+local DAY = 24 * 60 * 60
+local STUDIO = RunService:IsStudio()
+local HARD_PLAYERS = if STUDIO then 1 else Dungeons.HardPlayers
+-- La partida guardada para el servidor reservado vive esto (s).
+local CONFIG_TTL = 60 * 60
+local CONFIG_TRIES = 10
+local CONFIG_RETRY = 2
+
+type Config = { Dungeon: string, Mode: Dungeons.Mode, Leader: number, Members: { number } }
+
+type Room = { models: { Model }, cleared: boolean }
+
+type Run = {
+	key: string,
+	slot: number,
+	def: Dungeons.DungeonDef,
+	mode: Dungeons.Mode,
+	origin: Vector3,
+	built: Build.Built,
+	leaderId: number,
+	memberIds: { number }, -- los que pueden entrar (el grupo al empezar)
+	members: { [Player]: true }, -- los que están ahora
+	rooms: { Room },
+	cleared: { [number]: boolean },
+	bosses: number, -- jefes derrotados
+	startedAt: number, -- hora del servidor (GetServerTimeNow)
+	finishedAt: number?,
+	chestOpened: { [number]: boolean }, -- por UserId
+	xp: { [number]: number }, -- XP ganada en la partida, por UserId
+	lit: { SpawnLocation }, -- puntos de control prendidos (y la entrada)
+}
+
+local DungeonService = {}
+
+local runs: { [Run]: true } = {}
+local runOf: { [Player]: Run } = {}
+-- Grupos que están viajando a un servidor de mazmorra.
+local pending: { [Player]: true } = {}
+local doors: { [string]: BasePart } = {}
+local noticeRemote: RemoteEvent
+local syncRemote: RemoteEvent
+local rng = Random.new()
+local hosted: Run? = nil -- la partida de este servidor de mazmorra
+
+local function notify(player: Player, key: string, args: { [string]: any }?, keys: { [string]: string }?)
+	noticeRemote:FireClient(player, key, args, keys)
+end
+
+local function aliveRoot(player: Player): BasePart?
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if humanoid and humanoid.Health > 0 and root and root:IsA("BasePart") then
+		return root
+	end
+	return nil
+end
+
+local function near(player: Player, point: Vector3, distance: number): boolean
+	local root = aliveRoot(player)
+	return root ~= nil and ((root.Position - point) * FLAT).Magnitude <= distance
+end
+
+local function sync(run: Run, player: Player)
+	syncRemote:FireClient(player, {
+		Dungeon = run.def.Id,
+		Mode = run.mode,
+		Bosses = run.bosses,
+		BossTotal = Dungeons.BossCount(run.def),
+		StartedAt = run.startedAt,
+		FinishedAt = run.finishedAt,
+		ChestOpened = run.chestOpened[player.UserId] == true,
+	})
+end
+
+local function syncAll(run: Run)
+	for member in run.members do
+		sync(run, member)
+	end
+end
+
+-- Punto de reaparición actual: el último punto de control prendido.
+local function currentSpawn(run: Run): SpawnLocation
+	local index = Dungeons.Checkpoint(run.def, run.cleared)
+	return run.built.checkpoints[index] or run.built.entrance
+end
+
+local function recipients(run: Run): () -> { [Player]: true }
+	return function()
+		return table.clone(run.members)
+	end
+end
+
+-- Mobs de la partida -----------------------------------------------------------
+
+local function spawnRooms(run: Run, groupSize: number)
+	local health = Dungeons.HealthScale(run.mode, groupSize)
+	local damage = Dungeons.DamageScale(run.mode)
+	local xp = Dungeons.XpScale(run.mode)
+	for _, placed in Dungeons.Layout(run.def) do
+		local room = placed.Room
+		local models = {}
+		for _, spawnDef in Dungeons.SpawnsOf(room, run.mode) do
+			local position = run.origin + Vector3.new(spawnDef.Offset.X, 0, placed.Center + spawnDef.Offset.Z)
+			local model = MobService.SpawnDungeon(spawnDef.Mob, Dungeons.MobLevel(spawnDef, run.mode), position, {
+				Health = health,
+				Damage = damage,
+				Xp = xp,
+				Loot = if room.Boss then run.def.BossLoot[run.mode] else nil,
+				Recipients = recipients(run),
+			})
+			table.insert(models, model)
+		end
+		table.insert(run.rooms, { models = models, cleared = false })
+	end
+end
+
+-- Quita los mobs que queden en la partida (también los que llamó un jefe).
+local function removeMobs(run: Run)
+	local enemies = workspace:FindFirstChild("Enemies")
+	if not enemies then
+		return
+	end
+	for _, model in enemies:GetChildren() do
+		if model:IsA("Model") and math.abs(model:GetPivot().Position.X - run.origin.X) < Dungeons.SlotSpacing / 2 then
+			MobService.Remove(model)
+		end
+	end
+end
+
+-- Final: cofre personal y portal de salida ------------------------------------
+
+local leave: (Player) -> ()
+
+local function finalLevel(run: Run): number
+	local level = 1
+	for _, spawnDef in run.def.Rooms[#run.def.Rooms].Spawns do
+		level = math.max(level, Dungeons.MobLevel(spawnDef, run.mode))
+	end
+	return level
+end
+
+local function openChest(run: Run, player: Player, lid: BasePart)
+	local data = DataService.Get(player)
+	local id = player.UserId
+	if
+		not data
+		or runOf[player] ~= run
+		or not run.finishedAt
+		or run.chestOpened[id]
+		or not near(player, lid.Position, Dungeons.ChestDistance + 2)
+	then
+		return
+	end
+	run.chestOpened[id] = true
+	local today = math.floor(os.time() / DAY)
+	local dailyKey = Dungeons.DailyKey(run.def)
+	local first = data.Daily[dailyKey] ~= today
+	if first then
+		data.Daily[dailyKey] = today
+	end
+	local reward = Dungeons.ChestReward(run.def, run.mode, first, function()
+		return rng:NextNumber()
+	end)
+	DataService.AddGold(player, reward.Gold)
+	local level = finalLevel(run)
+	for _ = 1, reward.Items do
+		InventoryService.RollLootFrom(player, run.def.Chest.Loot[run.mode], level, `Dungeon.{run.def.Id}`)
+	end
+	local bonusXp = if reward.XpBonus then (run.xp[id] or 0) * (Dungeons.FirstWinBonus - 1) else 0
+	if bonusXp > 0 then
+		DataService.AddXP(player, bonusXp)
+	end
+	if reward.XpBonus then
+		notify(player, "Dungeon.ChestFirst", { gold = reward.Gold, xp = bonusXp })
+	else
+		notify(player, "Dungeon.Chest", { gold = reward.Gold })
+	end
+	sync(run, player)
+end
+
+local function finish(run: Run)
+	run.finishedAt = workspace:GetServerTimeNow()
+	local lid, portal = Build.Finale(run.built)
+	CollectionService:AddTag(lid, "DungeonChest")
+	local prompt = Instance.new("ProximityPrompt")
+	-- El cliente pone el texto en su idioma y lo apaga si ya lo abrió.
+	prompt.ActionText = ""
+	prompt.HoldDuration = 0.5
+	prompt.MaxActivationDistance = Dungeons.ChestDistance
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = lid
+	prompt.Triggered:Connect(function(player)
+		openChest(run, player, lid)
+	end)
+	portal.Touched:Connect(function(hit)
+		local character = hit.Parent
+		local player = character and Players:GetPlayerFromCharacter(character)
+		if player and runOf[player] == run then
+			leave(player)
+		end
+	end)
+	local seconds = math.floor(run.finishedAt - run.startedAt)
+	for member in run.members do
+		notify(member, "Dungeon.Complete", { time = string.format("%d:%02d", seconds // 60, seconds % 60) })
+	end
+	syncAll(run)
+end
+
+-- Salas limpias, rejas y puntos de control ------------------------------------
+
+local function clearRoom(run: Run, index: number)
+	local room = run.def.Rooms[index]
+	run.rooms[index].cleared = true
+	run.cleared[index] = true
+	local gate = run.built.gates[index]
+	if gate then
+		Build.Open(gate)
+	end
+	if room.Boss then
+		run.bosses += 1
+	end
+	local checkpoint = run.built.checkpoints[index]
+	if checkpoint then
+		Build.Light(checkpoint)
+		table.insert(run.lit, checkpoint)
+		local spawn = currentSpawn(run)
+		for member in run.members do
+			member.RespawnLocation = spawn
+			notify(member, "Dungeon.Checkpoint")
+		end
+	elseif gate then
+		for member in run.members do
+			notify(member, "Dungeon.GateOpen")
+		end
+	end
+	if index == #run.def.Rooms then
+		finish(run)
+	else
+		syncAll(run)
+	end
+end
+
+-- Junto a un punto de control prendido (o la entrada) se recupera vida fuera
+-- de combate, como en las fogatas. No cambia el punto de reaparición: ese
+-- lo mueve solo limpiar una sala.
+local function healAtCheckpoints(run: Run)
+	for member in run.members do
+		local root = aliveRoot(member)
+		local humanoid = member.Character and member.Character:FindFirstChildOfClass("Humanoid")
+		if root and humanoid and humanoid.Health < humanoid.MaxHealth and not SpecService.InCombat(member) then
+			for _, spawn in run.lit do
+				if ((root.Position - spawn.Position) * FLAT).Magnitude <= World.CampfireRadius then
+					humanoid.Health =
+						math.min(humanoid.MaxHealth, humanoid.Health + humanoid.MaxHealth * World.CampfireHeal * TICK)
+					break
+				end
+			end
+		end
+	end
+end
+
+local function step(run: Run)
+	healAtCheckpoints(run)
+	for index, room in run.rooms do
+		if not room.cleared then
+			local alive = false
+			for _, model in room.models do
+				if MobService.IsAlive(model) then
+					alive = true
+					break
+				end
+			end
+			if not alive then
+				clearRoom(run, index)
+			end
+		end
+	end
+end
+
+-- Partidas ----------------------------------------------------------------------
+
+local function freeSlot(): number
+	local used: { [number]: boolean } = {}
+	for run in runs do
+		used[run.slot] = true
+	end
+	local slot = 0
+	while used[slot] do
+		slot += 1
+	end
+	return slot
+end
+
+local function createRun(def: Dungeons.DungeonDef, mode: Dungeons.Mode, config: Config): Run
+	local slot = freeSlot()
+	local origin = Dungeons.Origin(slot)
+	local run: Run = {
+		key = `{def.Id}.{slot}`,
+		slot = slot,
+		def = def,
+		mode = mode,
+		origin = origin,
+		built = Build.Run(def, origin, workspace),
+		leaderId = config.Leader,
+		memberIds = config.Members,
+		members = {},
+		rooms = {},
+		cleared = {},
+		bosses = 0,
+		startedAt = workspace:GetServerTimeNow(),
+		chestOpened = {},
+		xp = {},
+		lit = {},
+	}
+	table.insert(run.lit, run.built.entrance)
+	runs[run] = true
+	spawnRooms(run, #config.Members)
+	return run
+end
+
+local function destroyRun(run: Run)
+	runs[run] = nil
+	removeMobs(run)
+	run.built.folder:Destroy()
+end
+
+local function addMember(run: Run, player: Player)
+	run.members[player] = true
+	runOf[player] = run
+	local spawn = currentSpawn(run)
+	WorldService.Travel(player, spawn, spawn.Position - Vector3.zAxis)
+	sync(run, player)
+end
+
+-- Saca a `player` de su partida (salió, se desconectó o viaja a la ciudad).
+local function removeMember(player: Player)
+	local run = runOf[player]
+	if not run then
+		return
+	end
+	runOf[player] = nil
+	run.members[player] = nil
+	if player.Parent then
+		syncRemote:FireClient(player, nil)
+	end
+	if next(run.members) == nil and not ServerRole.Dungeon then
+		destroyRun(run)
+	end
+end
+
+-- Lleva jugadores de este servidor de mazmorra a un servidor del mundo.
+local function sendToWorld(players: { Player })
+	local ok, err = pcall(function()
+		TeleportService:TeleportAsync(game.PlaceId, players)
+	end)
+	if not ok then
+		warn(`[DungeonService] No se pudo volver al mundo: {err}`)
+		for _, player in players do
+			notify(player, "Dungeon.Error.Teleport")
+		end
+	end
+end
+
+leave = function(player: Player)
+	if not runOf[player] then
+		return
+	end
+	if ServerRole.Dungeon then
+		-- Sigue en la partida hasta que salga del servidor (si el viaje falla, puede reintentar).
+		task.spawn(sendToWorld, { player })
+	else
+		removeMember(player)
+		WorldService.ToCity(player)
+	end
+end
+
+-- Entrar desde la puerta ----------------------------------------------------------
+
+local function doorNear(player: Player): (Dungeons.DungeonDef?, BasePart?)
+	for id, door in doors do
+		if near(player, door.Position, Dungeons.DoorDistance) then
+			return Dungeons.ById[id], door
+		end
+	end
+	return nil, nil
+end
+
+-- Lleva al grupo a un servidor reservado con su partida.
+local function teleportGroup(def: Dungeons.DungeonDef, mode: Dungeons.Mode, leader: Player, group: { Player })
+	for _, member in group do
+		pending[member] = true
+	end
+	local ids = {}
+	for _, member in group do
+		table.insert(ids, member.UserId)
+	end
+	local ok, err = pcall(function()
+		local code, privateId = TeleportService:ReserveServer(game.PlaceId)
+		local config: Config = { Dungeon = def.Id, Mode = mode, Leader = leader.UserId, Members = ids }
+		MemoryStoreService:GetHashMap("DungeonRuns"):SetAsync(privateId, config, CONFIG_TTL)
+		local options = Instance.new("TeleportOptions")
+		options.ReservedServerAccessCode = code
+		TeleportService:TeleportAsync(game.PlaceId, group, options)
+	end)
+	if not ok then
+		warn(`[DungeonService] No se pudo ir a la mazmorra: {err}`)
+		for _, member in group do
+			pending[member] = nil
+			if member.Parent then
+				notify(member, "Dungeon.Error.Teleport")
+			end
+		end
+	end
+end
+
+-- El líder pide entrar en `mode`. Devuelve si salió, o false con el motivo
+-- (clave Dungeon.Error.<motivo>) y el nombre del que no cumple.
+local function start(player: Player, mode: unknown): (boolean, string?, string?)
+	local def, door = doorNear(player)
+	if not def or not door then
+		return false, "Far", nil
+	end
+	if runOf[player] or pending[player] then
+		return false, "Busy", nil
+	end
+	local party = PartyService.Get(player)
+	if party and party.Leader ~= player.UserId then
+		return false, "NotLeader", nil
+	end
+	local group: { Player } = { player }
+	if party then
+		for _, id in party.Members do
+			local member = Players:GetPlayerByUserId(id)
+			if member ~= player then
+				if not member or not near(member, door.Position, Dungeons.GatherDistance) then
+					local name = if member then member.DisplayName else nil
+					return false, "Gather", name
+				end
+				table.insert(group, member)
+			end
+		end
+	end
+	local infos: { Dungeons.Member } = {}
+	for _, member in group do
+		local data = DataService.Get(member)
+		if not data or runOf[member] or pending[member] then
+			return false, "Busy", member.DisplayName
+		end
+		if SpecService.InCombat(member) then
+			return false, "InCombat", member.DisplayName
+		end
+		table.insert(infos, { Level = data.Level, Done = data.Quests.Done })
+	end
+	local reason, index = Dungeons.EntryError(def, mode, infos, HARD_PLAYERS)
+	if reason then
+		return false, reason, if index then group[index].DisplayName else nil
+	end
+	local chosen = mode :: Dungeons.Mode
+	if STUDIO then
+		local ids = {}
+		for _, member in group do
+			table.insert(ids, member.UserId)
+		end
+		local run = createRun(def, chosen, { Dungeon = def.Id, Mode = chosen, Leader = player.UserId, Members = ids })
+		for _, member in group do
+			addMember(run, member)
+		end
+	else
+		task.spawn(teleportGroup, def, chosen, player, group)
+	end
+	return true, nil, nil
+end
+
+local function buildDoorPrompts()
+	for id, door in ArenaService.DungeonDoors do
+		doors[id] = door
+		local prompt = Instance.new("ProximityPrompt")
+		-- El cliente pone el texto y abre el diálogo de la puerta (DungeonController).
+		prompt.ActionText = ""
+		prompt.HoldDuration = 0
+		prompt.MaxActivationDistance = Dungeons.DoorDistance - 4
+		prompt.RequiresLineOfSight = false
+		prompt.Parent = door
+	end
+end
+
+-- Servidor de mazmorra ----------------------------------------------------------
+
+local function readConfig(): Config?
+	local map = MemoryStoreService:GetHashMap("DungeonRuns")
+	for _ = 1, CONFIG_TRIES do
+		local ok, value = pcall(map.GetAsync, map, game.PrivateServerId)
+		if ok and typeof(value) == "table" then
+			return value :: Config
+		end
+		task.wait(CONFIG_RETRY)
+	end
+	return nil
+end
+
+local function admit(player: Player)
+	local run = hosted
+	if not run or runOf[player] then
+		return
+	end
+	if not table.find(run.memberIds, player.UserId) then
+		task.spawn(sendToWorld, { player })
+		return
+	end
+	-- WorldService deja a cada uno en la ciudad al entrar: esperar a eso.
+	while player.Parent and player:GetAttribute("Zone") == nil do
+		task.wait(0.1)
+	end
+	if player.Parent then
+		addMember(run, player)
+		PartyService.Regroup(player, run.leaderId, run.memberIds)
+	end
+end
+
+local function host()
+	local config = readConfig()
+	local def = config and Dungeons.ById[config.Dungeon]
+	if not config or not def or not Dungeons.IsMode(config.Mode) then
+		warn("[DungeonService] Servidor reservado sin partida: todos vuelven al mundo")
+		Players.PlayerAdded:Connect(function(player)
+			sendToWorld({ player })
+		end)
+		sendToWorld(Players:GetPlayers())
+		return
+	end
+	hosted = createRun(def, config.Mode, config)
+	Players.PlayerAdded:Connect(admit)
+	for _, player in Players:GetPlayers() do
+		task.spawn(admit, player)
+	end
+end
+
+function DungeonService:Start()
+	noticeRemote = Remotes.Event("ZoneNotice")
+	syncRemote = Remotes.Event("DungeonSync")
+
+	Remotes.OnServerInvoke("DungeonAction", function(player, action, mode)
+		if action == "Start" then
+			return start(player, mode)
+		end
+		return false, "Invalid", nil
+	end)
+	WorldService.OnReturn(function(player)
+		if runOf[player] then
+			leave(player)
+			return true
+		end
+		return false
+	end)
+	MobService.OnKilled(function(player, _mobId, subarea, xp)
+		local run = runOf[player]
+		if run and subarea == nil then
+			run.xp[player.UserId] = (run.xp[player.UserId] or 0) + xp
+		end
+	end)
+	TeleportService.TeleportInitFailed:Connect(function(player)
+		if pending[player] or runOf[player] then
+			pending[player] = nil
+			notify(player, "Dungeon.Error.Teleport")
+		end
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		pending[player] = nil
+		removeMember(player)
+	end)
+
+	if ServerRole.Dungeon then
+		task.spawn(host)
+	else
+		buildDoorPrompts()
+	end
+
+	while true do
+		task.wait(TICK)
+		for run in runs do
+			local ok, err = pcall(step, run)
+			if not ok then
+				warn(`[DungeonService] {run.key}: {err}`)
+			end
+		end
+	end
+end
+
+return DungeonService
