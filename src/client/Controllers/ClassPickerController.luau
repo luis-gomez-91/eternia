@@ -9,6 +9,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
@@ -177,10 +178,11 @@ function ClassPickerController:Start()
 	end
 	refresh()
 
-	-- Mientras se ve el panel del tutorial no aparece: la clase se elige en su
-	-- propio selector (TutorialController, atributo local "TutorialPanel").
+	-- Solo se ve en Studio: en el juego la clase se elige en el tutorial y se
+	-- cambia con el Maestro Oren. Mientras se ve el panel del tutorial tampoco
+	-- aparece (TutorialController, atributo local "TutorialPanel").
 	local function showOutsideTutorial()
-		gui.Enabled = player:GetAttribute("TutorialPanel") ~= true
+		gui.Enabled = RunService:IsStudio() and player:GetAttribute("TutorialPanel") ~= true
 	end
 	player:GetAttributeChangedSignal("TutorialPanel"):Connect(showOutsideTutorial)
 	showOutsideTutorial()

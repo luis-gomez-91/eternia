@@ -21,6 +21,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Locale = require(ReplicatedStorage.Shared.Locale)
 local FeedbackController = require(script.Parent.FeedbackController)
 local SettingsController = require(script.Parent.SettingsController)
+local MenuIcon = require(script.Parent.Parent.Util.MenuIcon)
 
 local COLUMNS = 8
 local BAG_ROWS = 5 -- 8 x 5 = Items.InventorySize
@@ -317,23 +318,14 @@ local function buildUi(): Ui
 	-- Botón para abrir: arriba a la derecha, en PC y en móvil.
 	local toggle = Instance.new("TextButton")
 	toggle.Name = "Toggle"
-	toggle.AnchorPoint = Vector2.new(1, 0)
-	toggle.Position = UDim2.new(1, -12, 0, 12)
-	toggle.Size = UDim2.fromOffset(110, 36)
-	toggle.BackgroundColor3 = DARK
-	toggle.BackgroundTransparency = 0.2
-	toggle.Font = Enum.Font.GothamBold
-	toggle.TextSize = 15
-	toggle.TextColor3 = TEXT
+	-- Solo ícono (la mochila); en PC lleva la tecla como pista.
+	local setHint = MenuIcon.Apply(toggle, "Backpack", TOUCH)
 	local function toggleText()
-		toggle.Text = if UserInputService.TouchEnabled
-			then Locale.T("Inventory.Toggle")
-			else Locale.T("Inventory.ToggleKey", { key = SettingsController.ActionLabel("Inventory") })
+		setHint(SettingsController.ActionLabel("Inventory"))
 	end
 	toggleText()
 	SettingsController.OnChanged(toggleText)
 	toggle.Parent = gui
-	corner(toggle, 8)
 
 	local panel = Instance.new("Frame")
 	panel.Name = "Panel"

@@ -30,6 +30,7 @@ trace.json
 # Claves locales (ElevenLabs, etc.): nunca a Git
 .env
 assets/icons/candidates/
+assets/ui/candidates/
 .DS_Store
 __pycache__/
 assets/concepts/candidates/

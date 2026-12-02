@@ -24,6 +24,7 @@ local Locale = require(ReplicatedStorage.Shared.Locale)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local FeedbackController = require(script.Parent.FeedbackController)
 local SettingsController = require(script.Parent.SettingsController)
+local MenuIcon = require(script.Parent.Parent.Util.MenuIcon)
 
 local TOUCH = UserInputService.TouchEnabled
 local DARK = Color3.fromRGB(25, 25, 30)
@@ -528,15 +529,9 @@ function PartyController:Start()
 	-- llega al arco de los botones de combate).
 	local toggle = button(gui, "", 15)
 	toggle.Name = "Toggle"
-	toggle.AnchorPoint = Vector2.new(1, 0)
-	toggle.Position = if TOUCH then UDim2.new(0.5, -61, 0, 12) else UDim2.new(1, -484, 0, 12)
-	toggle.Size = UDim2.fromOffset(110, 36)
-	toggle.BackgroundTransparency = 0.2
-	corner(toggle, 8)
+	local setHint = MenuIcon.Apply(toggle, "Party", TOUCH)
 	local function toggleText()
-		toggle.Text = if TOUCH
-			then Locale.T("Party.Toggle")
-			else Locale.T("Party.ToggleKey", { key = SettingsController.ActionLabel("Party") })
+		setHint(SettingsController.ActionLabel("Party"))
 	end
 	toggleText()
 	SettingsController.OnChanged(toggleText)

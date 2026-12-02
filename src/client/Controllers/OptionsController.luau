@@ -15,6 +15,7 @@ local Locale = require(ReplicatedStorage.Shared.Locale)
 local Settings = require(ReplicatedStorage.Shared.Data.Settings)
 local FeedbackController = require(script.Parent.FeedbackController)
 local SettingsController = require(script.Parent.SettingsController)
+local MenuIcon = require(script.Parent.Parent.Util.MenuIcon)
 
 local PANEL_SIZE = Vector2.new(440, 440)
 local ROW_HEIGHT = 30
@@ -79,15 +80,9 @@ function OptionsController:Start()
 	-- táctiles debajo, porque a la izquierda está el botón de cambiar objetivo.
 	local toggle = button(gui, "", 15)
 	toggle.Name = "Toggle"
-	toggle.AnchorPoint = Vector2.new(1, 0)
-	toggle.Position = if UserInputService.TouchEnabled then UDim2.new(1, -12, 0, 56) else UDim2.new(1, -130, 0, 12)
-	toggle.Size = UDim2.fromOffset(110, 36)
-	toggle.BackgroundTransparency = 0.2
-	corner(toggle, 8)
+	local setHint = MenuIcon.Apply(toggle, "Options", UserInputService.TouchEnabled)
 	local function toggleText()
-		toggle.Text = if UserInputService.TouchEnabled
-			then Locale.T("Options.Toggle")
-			else Locale.T("Options.ToggleKey", { key = SettingsController.ActionLabel("Options") })
+		setHint(SettingsController.ActionLabel("Options"))
 	end
 	toggleText()
 

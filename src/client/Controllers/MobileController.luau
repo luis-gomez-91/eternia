@@ -13,6 +13,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Locale = require(ReplicatedStorage.Shared.Locale)
+local UiIcons = require(ReplicatedStorage.Shared.Data.UiIcons)
 
 local AbilityController = require(script.Parent.AbilityController)
 local DodgeController = require(script.Parent.DodgeController)
@@ -105,7 +106,9 @@ local function makeButton(parent: Instance, name: string, center: Vector2, size:
 	icon.Size = UDim2.fromScale(1, 1)
 	icon.ScaleType = Enum.ScaleType.Crop
 	icon.Visible = false
-	icon.ZIndex = 0 -- debajo del % de la definitiva y del tiempo de espera
+	-- Encima del fondo del botón (ZIndexBehavior.Global: con 0 quedaba debajo y se veía
+	-- apagado) y debajo de la copia encendida de la definitiva y del tiempo de espera.
+	icon.ZIndex = 2
 	icon.Parent = button
 	Instance.new("UICorner", icon).CornerRadius = UDim.new(0.5, 0)
 
@@ -118,7 +121,7 @@ local function makeButton(parent: Instance, name: string, center: Vector2, size:
 	timer.TextColor3 = Color3.new(1, 1, 1)
 	timer.TextStrokeTransparency = 0.3
 	timer.Text = ""
-	timer.ZIndex = 2
+	timer.ZIndex = 4
 	timer.Parent = button
 
 	return { button = button, label = label, timer = timer, stroke = stroke, icon = icon }
@@ -290,11 +293,11 @@ local function build()
 	end
 
 	local attack = makeButton(holder, "Attack", CENTER, ATTACK_SIZE, COLORS.Attack)
-	attack.label.Text = Locale.T("Mobile.Attack")
+	setIcon(attack, UiIcons.Attack, Locale.T("Mobile.Attack"))
 	onHold(attack.button, InputController.SetAttacking)
 
 	local jumpButton = makeButton(holder, "Jump", arc(0, INNER_RADIUS), INNER_SIZE, COLORS.Utility)
-	jumpButton.label.Text = Locale.T("Mobile.Jump")
+	setIcon(jumpButton, UiIcons.Jump, Locale.T("Mobile.Jump"))
 	-- Al tocar, no al soltar: el salto tiene que sentirse inmediato.
 	onHold(jumpButton.button, setJumpHeld)
 
@@ -311,8 +314,7 @@ local function build()
 
 	local dodge = makeButton(holder, "Dodge", arc(8, OUTER_RADIUS), OUTER_SIZE, COLORS.Dodge)
 	dodge.button.Activated:Connect(DodgeController.Dodge)
-	dodge.label.Text = Locale.T("Mobile.Dodge")
-	dodge.label.Size = UDim2.fromScale(0.86, 0.4)
+	setIcon(dodge, UiIcons.Dodge, Locale.T("Mobile.Dodge"))
 	-- Cargas: puntos abajo dentro del botón, sin número.
 	local dodgePips: { Frame } = {}
 	local pipRow = Instance.new("Frame")
@@ -320,6 +322,7 @@ local function build()
 	pipRow.Position = UDim2.new(0.5, 0, 1, -6)
 	pipRow.Size = UDim2.fromOffset(24, 8)
 	pipRow.BackgroundTransparency = 1
+	pipRow.ZIndex = 3
 	pipRow.Parent = dodge.button
 	local pipLayout = Instance.new("UIListLayout")
 	pipLayout.FillDirection = Enum.FillDirection.Horizontal
@@ -331,6 +334,7 @@ local function build()
 		pip.LayoutOrder = i
 		pip.Size = UDim2.fromOffset(8, 8)
 		pip.BackgroundColor3 = DODGE_PIP_COLOR
+		pip.ZIndex = 3
 		pip.Parent = pipRow
 		Instance.new("UICorner", pip).CornerRadius = UDim.new(0.5, 0)
 		dodgePips[i] = pip
@@ -346,7 +350,7 @@ local function build()
 	litClip.Size = UDim2.fromScale(1, 0)
 	litClip.BackgroundTransparency = 1
 	litClip.ClipsDescendants = true
-	litClip.ZIndex = 1
+	litClip.ZIndex = 3
 	litClip.Parent = ultimate.button
 	local litIcon = Instance.new("ImageLabel")
 	litIcon.AnchorPoint = Vector2.new(0, 1)
@@ -354,7 +358,7 @@ local function build()
 	litIcon.Size = UDim2.fromOffset(ultimateSize, ultimateSize)
 	litIcon.BackgroundTransparency = 1
 	litIcon.ScaleType = Enum.ScaleType.Crop
-	litIcon.ZIndex = 1
+	litIcon.ZIndex = 3
 	litIcon.Parent = litClip
 	Instance.new("UICorner", litIcon).CornerRadius = UDim.new(0.5, 0)
 	onTapOrHold(ultimate, bubble, nameOf("Ultimate"), function()
@@ -362,7 +366,7 @@ local function build()
 	end)
 
 	local target = makeButton(holder, "Target", arc(76, OUTER_RADIUS), OUTER_SIZE - 6, COLORS.Utility)
-	target.label.Text = Locale.T("Mobile.SwitchTarget")
+	setIcon(target, UiIcons.SwapTarget, Locale.T("Mobile.SwitchTarget"))
 	target.button.Activated:Connect(TargetController.Switch)
 
 	-- Con la mochila o las opciones abiertas (atributo OpenPanel) los botones de

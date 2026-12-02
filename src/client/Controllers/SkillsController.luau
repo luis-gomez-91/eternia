@@ -19,6 +19,7 @@ local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local FeedbackController = require(script.Parent.FeedbackController)
 local SettingsController = require(script.Parent.SettingsController)
+local MenuIcon = require(script.Parent.Parent.Util.MenuIcon)
 
 local PANEL_SIZE = Vector2.new(480, 480)
 local DARK = Color3.fromRGB(25, 25, 30)
@@ -126,15 +127,9 @@ function SkillsController:Start()
 	-- táctiles debajo de él.
 	local toggle = button(gui, "", 15)
 	toggle.Name = "Toggle"
-	toggle.AnchorPoint = Vector2.new(1, 0)
-	toggle.Position = if TOUCH then UDim2.new(1, -12, 0, 100) else UDim2.new(1, -248, 0, 12)
-	toggle.Size = UDim2.fromOffset(110, 36)
-	toggle.BackgroundTransparency = 0.2
-	corner(toggle, 8)
+	local setHint = MenuIcon.Apply(toggle, "Skills", TOUCH)
 	local function toggleText()
-		toggle.Text = if TOUCH
-			then Locale.T("Skills.Toggle")
-			else Locale.T("Skills.ToggleKey", { key = SettingsController.ActionLabel("Skills") })
+		setHint(SettingsController.ActionLabel("Skills"))
 	end
 	toggleText()
 	SettingsController.OnChanged(toggleText)
