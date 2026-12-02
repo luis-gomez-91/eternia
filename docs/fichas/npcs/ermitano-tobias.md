@@ -24,3 +24,4 @@ Claves en `Eternia.csv` con el prefijo `Npc.<Id>.` al hacer la caja gris.
 
 ## Notas
 - El cristal de su bastón usa el morado de la zona, no el rojo de peligro.
+- Caja gris (1 dic 2026): `HermitTobias` en `Data/Npcs`, junto a la fogata de las Ruinas; recibe la historia 3 y da y recibe la 4. Después de la 4 saluda con la línea de la puerta abierta (condición `QuestDone`); tema "¿Las raíces negras?".

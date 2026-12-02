@@ -299,6 +299,8 @@ local FEL = Color3.fromRGB(175, 255, 50) -- verde ácido, distinto de la curaci�
 local VENOM = Color3.fromRGB(200, 240, 40)
 local BRUTE = Color3.fromRGB(255, 130, 90)
 local ROCK = Color3.fromRGB(165, 140, 115)
+-- Morado de las raíces negras del Bosque Sombrío (tótems, espinas, estandarte).
+local ROOT_GLOW = Color3.fromRGB(170, 100, 230)
 local MobAttacks = MobData.Attacks
 -- Nube que deja un mob al desaparecer.
 local DEATH_PUFF: EffectDef =
@@ -2045,6 +2047,70 @@ local Cues: { [string]: Cue } = {
 			{ Kind = "Burst", Color = ROCK, Delay = 0.1, Size = 12, Duration = 0.35, Ground = true, Height = 0.5 },
 		},
 		Sound = sound("OgreRock", 0.55, 0.1),
+	},
+	-- Mobs del Bosque Profundo y las Ruinas (tarea 8 de la Fase 3): por ahora
+	-- reusan sonidos subidos con otro tono (sus propios están Por generar en
+	-- docs/AUDIO.md).
+	ShamanAggro = { Sound = sound("GoblinAggro", 0.5, 0.08, { Pitch = 1.25 }) },
+	ShamanThorn = {
+		Projectile = {
+			Shape = "Orb",
+			Color = ROOT_GLOW,
+			Size = 0.6,
+			Speed = MobAttacks.ShamanThorn.Speed :: number,
+			Impact = { Effects = { { Kind = "Burst", Color = ROOT_GLOW, Size = 2.5, Duration = 0.25 } } },
+		},
+		Sound = sound("SpiderSpit", 0.5, 0.06, { Pitch = 0.8 }),
+	},
+	ShamanTotem = {
+		Effects = { { Kind = "Ring", Color = ROOT_GLOW, Duration = 0.5, Size = 20, Ground = true } },
+		Sound = sound("OgreStomp", 0.45, 0.05, { Pitch = 1.6 }),
+	},
+	TotemHum = { Sound = sound("OgreStomp", 0.25, 0.05, { Pitch = 2 }) },
+	TotemBreak = { Effects = { DEATH_PUFF }, Sound = sound("ImpactWood", 0.7, 0.05, { Pitch = 0.8 }) },
+	GuardianWake = {
+		Effects = { { Kind = "Burst", Color = ROCK, Size = 6, Duration = 0.4, Ground = true, Height = 1 } },
+		Sound = sound("OgreRoar", 0.6, 0.05, { Pitch = 0.6 }),
+	},
+	GuardianPunch = {
+		Effects = {
+			{ Kind = "Slash", Color = ROCK, Size = 8, Span = 70, Roll = 90, Sweep = 1, Height = 2 },
+			{ Kind = "Ring", Color = ROCK, Delay = 0.08, Duration = 0.4, Size = 10, Ground = true },
+		},
+		Sound = sound("OgreSmash", 0.7, 0.04, { Pitch = 0.85 }),
+	},
+	GuardianQuake = {
+		Effects = {
+			{ Kind = "Ring", Color = ROCK, Duration = 0.5, Size = 22, Ground = true },
+			{ Kind = "Burst", Color = ROCK, Size = 8, Duration = 0.35, Ground = true, Height = 1 },
+		},
+		Sound = sound("OgreStomp", 0.75, 0.04, { Pitch = 0.8 }),
+	},
+	GuardianDeath = { Effects = { DEATH_PUFF }, Sound = sound("OgreDeath", 0.7, 0.04, { Pitch = 0.7 }) },
+	FangHowl = { Sound = sound("WolfGrowl", 0.8, 0.03, { Pitch = 0.7 }) },
+	FangCharge = {
+		Effects = {
+			{ Kind = "Trail", Color = Color3.fromRGB(220, 220, 230), Duration = 0.6 },
+		},
+		Sound = sound("WolfCharge", 0.7, 0.05, { Pitch = 0.8 }),
+	},
+	FangBite = {
+		Effects = {
+			{ Kind = "Slash", Color = Color3.new(1, 1, 1), Size = 5, Span = 90, Roll = 90, Sweep = 1 },
+		},
+		Sound = sound("WolfBite", 0.6, 0.06, { Pitch = 0.8 }),
+	},
+	FangDeath = { Effects = { DEATH_PUFF }, Sound = sound("WolfDeath", 0.6, 0.05, { Pitch = 0.75 }) },
+	ForemanAggro = { Sound = sound("GoblinAggro", 0.55, 0.08, { Pitch = 0.8 }) },
+	ForemanClub = {
+		Effects = {
+			{ Kind = "Slash", Color = BRUTE, Size = 7, Span = 120, Roll = -10, Sweep = 1 },
+		},
+		Sound = sound("GoblinAttack", 0.6, 0.06, { Pitch = 0.8 }),
+	},
+	PlantBanner = {
+		Effects = { { Kind = "Ring", Color = ROOT_GLOW, Duration = 0.5, Size = 28, Ground = true } },
+		Sound = sound("OgreStomp", 0.5, 0.05, { Pitch = 1.3 }),
 	},
 	OgreRoar = {
 		Effects = {

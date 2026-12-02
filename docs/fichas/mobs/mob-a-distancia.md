@@ -1,7 +1,7 @@
 # Mob: Araña Escupidora (a distancia)
 
 **Estado:** En caja gris · **Fase:** 0 · **Zona o mazmorra:** Subárea de prueba; en la Fase 3, [Bosque Sombrío](../zonas/bosque-sombrio.md): Bosque Profundo (nivel 4–6) y la [Guarida de Raíz Negra](../mazmorras/guarida-de-raiz-negra.md) (túnel de las raíces, nivel 8)
-**Concepto visual:** pendiente · **Caja gris:** campamento de arañas de la subárea de prueba, entre pilares (`ArenaService`); datos en `Data/Mobs` (`VenomSpider`)
+**Concepto visual:** pendiente · **Caja gris:** dos nidos con telarañas en el Bosque Profundo (`ArenaService`; en el Claro ya no hay arañas); datos en `Data/Mobs` (`VenomSpider`)
 
 ## Idea
 Dispara desde lejos. Obliga a moverse y a acercarse o usar habilidades de distancia. Los pilares de su campamento cortan los escupitajos: enseñan a cubrirse.

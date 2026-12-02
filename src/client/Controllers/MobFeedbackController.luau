@@ -236,15 +236,20 @@ local function onRelease(mob: Model, data: { [string]: any })
 	FeedbackController.PlayFrom(mob, attack.Cue, origin, if attack.Kind == "Bolt" then data.Length else nil)
 end
 
-local function onPhase(mob: Model)
+-- Cambio de fase: la señal de la fase (por defecto el rugido) y, si es un
+-- jefe, el aviso de que se enfurece (el élite solo aúlla).
+local function onPhase(mob: Model, data: { [string]: any })
 	local root = mob.PrimaryPart
 	if root then
-		FeedbackController.PlayFrom(mob, "OgreRoar", CFrame.new(root.Position))
+		local cueId = if typeof(data.Cue) == "string" then data.Cue else "OgreRoar"
+		FeedbackController.PlayFrom(mob, cueId, CFrame.new(root.Position))
 	end
-	showBanner(Locale.T("Boss.Enraged", { name = Locale.EnemyName(mob, false) }))
+	if mob:GetAttribute("Boss") == true then
+		showBanner(Locale.T("Boss.Enraged", { name = Locale.EnemyName(mob, false) }))
+	end
 end
 
--- Barra del jefe: aparece mientras un jefe cercano está en pelea.
+-- Barra del jefe: aparece mientras un jefe (o un élite) cercano está en pelea.
 local function bossBar(gui: ScreenGui)
 	local frame = Instance.new("Frame")
 	frame.AnchorPoint = Vector2.new(0.5, 0)
@@ -295,7 +300,7 @@ local function bossBar(gui: ScreenGui)
 				for _, enemy in CollectionService:GetTagged("Enemy") do
 					if
 						enemy:IsA("Model")
-						and enemy:GetAttribute("Boss") == true
+						and (enemy:GetAttribute("Boss") == true or enemy:GetAttribute("Elite") == true)
 						and enemy:GetAttribute("InCombat") == true
 						and enemy.PrimaryPart
 						and (enemy.PrimaryPart.Position - root.Position).Magnitude <= BOSS_BAR_DISTANCE
@@ -353,7 +358,7 @@ function MobFeedbackController:Start()
 		elseif event == "Release" then
 			onRelease(mob, payload)
 		elseif event == "Phase" then
-			onPhase(mob)
+			onPhase(mob, payload)
 		elseif event == "Death" then
 			fadeOut(mob)
 		end

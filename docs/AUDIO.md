@@ -247,7 +247,7 @@ El fondo continuo sale de Roblox; los detalles propios de cada zona se generan. 
 
 Cada mob y jefe tiene sus sonidos en la sección "Sonidos" de su ficha ([fichas/](fichas/)): detectar al jugador, atacar, recibir golpe y morir; los jefes además el aviso de cada ataque fuerte, el cambio de fase y el rugido.
 
-Fase 3: los mobs nuevos del Bosque Sombrío y la Guarida de Raíz Negra (Chamán Goblin, Guardián de Musgo, Colmillo Gris, Cría de Araña) y sus 3 jefes (Gruñón el Cazador, Madre Araña, Rey Goblin Krag) tienen sus sonidos en `Por generar`; se hacen con su caja gris.
+Fase 3: los mobs nuevos del Bosque Sombrío y la Guarida de Raíz Negra (Chamán Goblin, Guardián de Musgo, Colmillo Gris, Cría de Araña) y sus 3 jefes (Gruñón el Cazador, Madre Araña, Rey Goblin Krag) tienen sus sonidos en `Por generar`; se hacen con el arte final (tarea 16). Desde la caja gris del Bosque (1 dic 2026) el Chamán, el Guardián, Colmillo Gris, el Capataz y el Portaestandarte, el tótem y el estandarte ya suenan con sonidos subidos con otro tono (`ShamanAggro`, `GuardianWake`, `FangHowl`, `ForemanClub`, `TotemBreak`... en `Data/Feedback`): goblins, ogro y lobos más graves o más agudos, y la madera de los impactos al romper un tótem.
 
 Fase 0: los 3 mobs y el jefe de prueba tienen sus propios sonidos de ElevenLabs, subidos a Roblox (16, IDs en `Data/Feedback` y `assets/audio/generated.json`). Lo que usa cada uno está en su ficha.
 

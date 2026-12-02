@@ -23,3 +23,4 @@ Claves en `Eternia.csv` con el prefijo `Npc.<Id>.` al hacer la caja gris.
 
 ## Notas
 - Da el encargo de escolta del explorador perdido desde el tablón de su fogata.
+- Caja gris (1 dic 2026): `ScoutNara` en `Data/Npcs`, junto a la fogata del Bosque Profundo; recibe la historia 2 y da la 3. Tema "¿El lobo alfa?" con la línea del élite.

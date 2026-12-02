@@ -82,10 +82,17 @@ Mob.GoblinRaider,Goblin Raider,Glosario,,Goblin Saqueador
 Mob.VenomSpider,Spitting Spider,Glosario,,Araña Escupidora
 Mob.GreyWolf,Grey Wolf,Glosario,,Lobo Gris
 Mob.ClearingOgre,Clearing Ogre,Glosario: jefe de prueba,,Ogro del Claro
+Mob.GoblinShaman,Goblin Shaman,Glosario,,Chamán Goblin
+Mob.RootTotem,Root Totem,Tótem que pone el Chamán Goblin,,Tótem de raíz
+Mob.MossGuardian,Moss Guardian,Glosario,,Guardián de Musgo
+Mob.GreyFang,Greyfang,Glosario: élite raro del Bosque Sombrío,,Colmillo Gris
+Mob.GoblinForeman,Goblin Foreman,Capataz de un campamento de las Ruinas,,Capataz Goblin
+Mob.GoblinStandardBearer,Goblin Standard-Bearer,Élite del evento de invasión goblin,,Goblin Portaestandarte
+Mob.WarBanner,War Banner,Estandarte que cura a los goblins,,Estandarte de guerra
 Mob.TrainingDummy,Training dummy,,,Muñeco de práctica
 Mob.TrialOgre,Trial Ogre,Jefe de la prueba de tank y sanador (solo en Studio),,Ogro de la Prueba
 Practice.Dps,{dps} damage/s,Medidor de la zona de práctica: daño por segundo,,{dps} de daño/s
-Practice.Detail,{damage} damage in {seconds} s,"Medidor de la zona de práctica: daño total y tiempo",,{damage} de daño en {seconds} s
+Practice.Detail,{damage} damage in {seconds} s,Medidor de la zona de práctica: daño total y tiempo,,{damage} de daño en {seconds} s
 Practice.Kill,Dummy down in {seconds} s,Medidor de la zona de práctica: tiempo en bajar al muñeco,,Muñeco abatido en {seconds} s
 Set.RootGuardian,Blackroot Guardian,Glosario,,Guardián de Raíz Negra
 Item.Slot.Weapon,Weapon,,,Arma
@@ -113,6 +120,8 @@ Zone.FrozenPeaks,Frozen Peaks,Glosario: zona 3,,Picos Helados
 Zone.CursedMarsh,Cursed Marsh,Glosario: zona 4,,Pantano Maldito
 Zone.InfernalVolcano,Infernal Volcano,Glosario: zona 5,,Volcán Infernal
 Subarea.MillClearing,Mill Clearing,Glosario: subárea 1 del Bosque Sombrío,,Claro del Molino
+Subarea.DeepForest,Deep Forest,Glosario: subárea 2 del Bosque Sombrío,,Bosque Profundo
+Subarea.TempleRuins,Ruins of the Green Temple,Glosario: subárea 3 del Bosque Sombrío,,Ruinas del Templo Verde
 Elite.Greyfang,Greyfang,"Glosario: élite raro, lobo alfa",,Colmillo Gris
 Elite.KingScorpion,King Scorpion,Glosario: élite raro,,Escorpión Rey
 Elite.AncientYeti,Ancient Yeti,Glosario: élite raro,,Yeti Ancestral
@@ -220,7 +229,7 @@ Ability.FrostNova,Frost nova,Habilidad del Mage de Escarcha,,Nova helada
 Ability.FrostNova.Desc,Damages the enemies around you and freezes them for 3 seconds.,Descripción de habilidad,,Daña a los enemigos a tu alrededor y los congela durante 3 segundos.
 Ability.FrostNova.Rank5,Rank 5: freezes for 4 seconds.,Efecto extra en el rango 5,,Rango 5: congela durante 4 segundos.
 Ability.Blizzard,Blizzard,Habilidad del Mage de Escarcha,,Ventisca
-Ability.Blizzard.Desc,"Channel for 3 seconds: ice falls on an area, damaging and slowing enemies. Dodging stops it.",Descripción de habilidad,,"Canalizas 3 segundos: cae hielo en un área que daña y ralentiza a los enemigos. Esquivar la corta."
+Ability.Blizzard.Desc,"Channel for 3 seconds: ice falls on an area, damaging and slowing enemies. Dodging stops it.",Descripción de habilidad,,Canalizas 3 segundos: cae hielo en un área que daña y ralentiza a los enemigos. Esquivar la corta.
 Ability.Blizzard.Rank5,Rank 5: a bigger area.,Efecto extra en el rango 5,,Rango 5: un área más grande.
 Ability.IceAge,Ice age,Definitiva del Mage de Escarcha,,Era glacial
 Ability.IceAge.Desc,Freezes every enemy around you for 3 seconds (bosses for less).,Descripción de habilidad,,Congela a todos los enemigos a tu alrededor durante 3 segundos (a los jefes menos).
@@ -233,16 +242,16 @@ Ability.FrostArmor.Desc,Enemies that hit you in melee are {percent}% slower for 
 Ability.Frostbite,Frostbite,Pasiva del Mage de Escarcha,,Congelación
 Ability.Frostbite.Desc,Each Ice lance on a slowed enemy has a {percent}% chance to freeze it for 1.5 seconds.,Descripción de pasiva (valor del rango actual),,"Cada Lanza de hielo a un enemigo ralentizado tiene un {percent}% de probabilidad de congelarlo 1,5 segundos."
 Ability.ArcaneBlast,Arcane blast,Habilidad del Mage Arcano,,Explosión arcana
-Ability.ArcaneBlast.Desc,"Charges for 0.75 seconds. Each blast adds an arcane charge (up to 4): +25% damage and +50% mana cost per charge. Charges fade after 10 seconds.",Descripción de habilidad,,"Carga 0,75 segundos. Cada explosión suma una carga arcana (hasta 4): +25% de daño y +50% de maná por carga. Las cargas se pierden a los 10 segundos."
+Ability.ArcaneBlast.Desc,Charges for 0.75 seconds. Each blast adds an arcane charge (up to 4): +25% damage and +50% mana cost per charge. Charges fade after 10 seconds.,Descripción de habilidad,,"Carga 0,75 segundos. Cada explosión suma una carga arcana (hasta 4): +25% de daño y +50% de maná por carga. Las cargas se pierden a los 10 segundos."
 Ability.ArcaneBlast.Rank5,Rank 5: charges in 0.5 seconds.,Efecto extra en el rango 5,,"Rango 5: carga en 0,5 segundos."
 Ability.ArcaneMissiles,Arcane missiles,Habilidad del Mage Arcano,,Misiles arcanos
-Ability.ArcaneMissiles.Desc,"Channel for 1.5 seconds: 5 missiles at your target. They spend your arcane charges and deal 25% more per charge.",Descripción de habilidad,,"Canalizas 1,5 segundos: 5 misiles a tu objetivo. Gastan tus cargas arcanas y pegan un 25% más por cada una."
+Ability.ArcaneMissiles.Desc,Channel for 1.5 seconds: 5 missiles at your target. They spend your arcane charges and deal 25% more per charge.,Descripción de habilidad,,"Canalizas 1,5 segundos: 5 misiles a tu objetivo. Gastan tus cargas arcanas y pegan un 25% más por cada una."
 Ability.ArcaneMissiles.Rank5,Rank 5: 6 missiles.,Efecto extra en el rango 5,,Rango 5: 6 misiles.
 Ability.ArcanePower,Arcane power,Habilidad del Mage Arcano,,Poder arcano
 Ability.ArcanePower.Desc,30% more damage for 10 seconds.,Descripción de habilidad,,Un 30% más de daño durante 10 segundos.
 Ability.ArcanePower.Rank5,Rank 5: lasts 14 seconds.,Efecto extra en el rango 5,,Rango 5: dura 14 segundos.
 Ability.Singularity,Singularity,Definitiva del Mage Arcano,,Singularidad
-Ability.Singularity.Desc,"Opens a rift that pulls enemies to its center and damages them for 2 seconds (bosses are not pulled).",Descripción de habilidad,,"Abre una grieta que atrae a los enemigos a su centro y los daña durante 2 segundos (a los jefes no los mueve)."
+Ability.Singularity.Desc,Opens a rift that pulls enemies to its center and damages them for 2 seconds (bosses are not pulled).,Descripción de habilidad,,Abre una grieta que atrae a los enemigos a su centro y los daña durante 2 segundos (a los jefes no los mueve).
 Ability.Cleave.Desc,A wide swing that hits every enemy in front of you.,Descripción de habilidad,,Un golpe amplio que daña a todos los enemigos que tienes al frente.
 Ability.BattleShout.Desc,20% more damage for 8 seconds and 30 Energy at once.,Descripción de habilidad,,Un 20% más de daño durante 8 segundos y 30 de Energía al instante.
 Ability.Charge.Desc,Rush to the enemy and hit it.,Descripción de habilidad,,Corres hasta el enemigo y lo golpeas.
@@ -255,7 +264,7 @@ Ability.Execute,Execute,Habilidad del Warrior de Armas,,Ejecutar
 Ability.Execute.Desc,A blow that deals 2.5 times the damage to enemies below 20% health.,Descripción de habilidad,,"Un golpe que hace 2,5 veces el daño a los enemigos con menos del 20% de vida."
 Ability.Execute.Rank5,Rank 5: below 30% health instead of 20%.,Efecto extra en el rango 5,,Rango 5: con menos del 30% de vida en vez del 20%.
 Ability.Avatar,Avatar,Definitiva del Warrior de Armas,,Avatar de guerra
-Ability.Avatar.Desc,"For 10 seconds you grow bigger and deal 30% more damage.",Descripción de habilidad,,"Durante 10 segundos te haces más grande y haces un 30% más de daño."
+Ability.Avatar.Desc,For 10 seconds you grow bigger and deal 30% more damage.,Descripción de habilidad,,Durante 10 segundos te haces más grande y haces un 30% más de daño.
 Ability.DeepWounds,Deep wounds,Pasiva del Warrior de Armas,,Heridas profundas
 Ability.DeepWounds.Desc,Your critical hits make the enemy bleed: 3 pulses of {damage} damage.,Descripción de pasiva (valor del rango actual),,Tus críticos dejan al enemigo sangrando: 3 pulsos de {damage} de daño.
 Ability.CrushingBlow,Crushing blow,Pasiva del Warrior de Armas,,Golpe aplastante
@@ -293,7 +302,7 @@ Ability.ShieldWall,Shield wall,Habilidad del Warrior Guardián,,Muro de escudo
 Ability.ShieldWall.Desc,You take 40% less damage for 8 seconds.,Descripción de habilidad,,Recibes un 40% menos de daño durante 8 segundos.
 Ability.ShieldWall.Rank5,Rank 5: lasts 12 seconds.,Efecto extra en el rango 5,,Rango 5: dura 12 segundos.
 Ability.Bastion,Bastion,Definitiva del Warrior Guardián,,Bastión
-Ability.Bastion.Desc,"For 8 seconds you and nearby allies take 30% less damage.",Descripción de habilidad,,"Durante 8 segundos tú y tus aliados cercanos reciben un 30% menos de daño."
+Ability.Bastion.Desc,For 8 seconds you and nearby allies take 30% less damage.,Descripción de habilidad,,Durante 8 segundos tú y tus aliados cercanos reciben un 30% menos de daño.
 Ability.Block,Block,Pasiva del Warrior Guardián,,Bloqueo
 Ability.Block.Desc,{percent}% chance to block a hit: it deals half damage.,Descripción de pasiva (valor del rango actual),,Un {percent}% de probabilidad de bloquear un golpe: hace la mitad de daño.
 Ability.IronSkin,Iron skin,Pasiva del Warrior Guardián,,Piel de hierro
@@ -344,7 +353,7 @@ Ability.HolyLight,Holy light,Habilidad del Paladín Sagrado,,Luz sagrada
 Ability.HolyLight.Desc,Channels light for 1 second and heals your most wounded nearby ally for 35% of their health.,Descripción de habilidad,,Cargas luz 1 segundo y curas al aliado cercano más herido un 35% de su vida.
 Ability.HolyLight.Rank5,Rank 5: takes 0.75 seconds to cast.,Efecto extra en el rango 5,,"Rango 5: carga en 0,75 segundos."
 Ability.BeaconOfLight,Beacon of light,Habilidad del Paladín Sagrado,,Faro de luz
-Ability.BeaconOfLight.Desc,"For 15 seconds you deal 35% more damage and 60% of your damage heals your most wounded nearby ally.",Descripción de habilidad,,"Durante 15 segundos haces un 35% más de daño y el 60% de tu daño cura al aliado cercano más herido."
+Ability.BeaconOfLight.Desc,For 15 seconds you deal 35% more damage and 60% of your damage heals your most wounded nearby ally.,Descripción de habilidad,,Durante 15 segundos haces un 35% más de daño y el 60% de tu daño cura al aliado cercano más herido.
 Ability.BeaconOfLight.Rank5,Rank 5: lasts 20 seconds.,Efecto extra en el rango 5,,Rango 5: dura 20 segundos.
 Ability.LayOnHands,Lay on hands,Habilidad del Paladín Sagrado,,Imposición de manos
 Ability.LayOnHands.Desc,Fully heals your most wounded nearby ally.,Descripción de habilidad,,Cura por completo al aliado cercano más herido.
@@ -581,6 +590,9 @@ Npc.Topic.Blacksmith,The blacksmith?,Tema para preguntarle a un NPC,,¿El herrer
 Npc.Topic.DungeonBoard,The dungeon board?,Tema para preguntarle a un NPC,,¿El tablón de mazmorras?
 Npc.Topic.Shadowwood,The Shadowwood?,Tema para preguntarle a un NPC,,¿El Bosque Sombrío?
 Npc.Topic.HardMode,Hard mode?,Tema para preguntarle a un NPC,,¿El modo difícil?
+Npc.Topic.GreyFang,The alpha wolf?,Tema para preguntarle a un NPC,,¿El lobo alfa?
+Npc.Topic.Roots,The black roots?,Tema para preguntarle a un NPC,,¿Las raíces negras?
+Npc.Topic.Invasion,The goblin raids?,Tema para preguntarle a un NPC,,¿Los ataques goblin?
 Npc.CaptainMara,Captain Mara,"Nombre de NPC (guía, en el muelle)",,Capitana Mara
 Npc.CaptainMara.Greeting,"Lost? The smith is east, the shop is west and the portals are north.",Saludo de la Capitana Mara después del tutorial,,"¿Perdido? El herrero está al este, la tienda al oeste y los portales al norte."
 Npc.CaptainMara.Blacksmith,Bruno fixes up and breaks down whatever you bring him.,Capitana Mara sobre el herrero,,Aquí Bruno arregla y desarma lo que traigas.
@@ -601,6 +613,14 @@ Npc.LookoutSela.BeforeTen,Earn some experience in the forest first. I'll see you
 Npc.LookoutSela.HardMode,"Hard mode takes four, with a tank and a healer. The bosses have one more trick.",Vigía Sela sobre el modo difícil,,"En difícil van 4, con tank y sanador. Los jefes guardan un truco más."
 Npc.MillerHilda,Hilda the Miller,Nombre de NPC (Claro del Molino),,Molinera Hilda
 Npc.MillerHilda.Greeting,"Finally, someone with a blade! Those goblins steal my grain every night.",Saludo de la molinera,,¡Por fin alguien con espada! Esos goblins me roban el grano cada noche.
+Npc.MillerHilda.Invasion,Every half hour they come out of the woods for the mill. Help me hold them off and I'll pay you well.,Hilda presenta el evento de zona,,Cada media hora salen del bosque a por el molino. Ayúdame a frenarlos y te pagaré bien.
+Npc.ScoutNara,Nara the Scout,Nombre de NPC (Bosque Profundo),,Exploradora Nara
+Npc.ScoutNara.Greeting,Quiet. The spiders hear more than you think.,Saludo de la exploradora,,Silencio. Las arañas oyen más de lo que crees.
+Npc.ScoutNara.GreyFang,"There's an alpha wolf, Greyfang. If you hear his howl, get ready.",La exploradora habla del élite,,"Hay un lobo alfa, Colmillo Gris. Si oyes su aullido, prepárate."
+Npc.HermitTobias,Tobias the Hermit,Nombre de NPC (Ruinas del Templo Verde),,Ermitaño Tobías
+Npc.HermitTobias.Greeting,The roots sing beneath the temple. And something is feeding them.,Saludo del ermitaño,,Las raíces cantan bajo el templo. Y algo las está alimentando.
+Npc.HermitTobias.DenOpen,The den is open. May the light guide you down there.,El ermitaño después de la historia 4,,La guarida está abierta. Que la luz te guíe allá abajo.
+Npc.HermitTobias.Roots,"They come from the den under the temple. King Krag drinks from the mother root, and the forest withers.",El ermitaño habla de las raíces,,Salen de la guarida bajo el templo. El Rey Krag bebe de la raíz madre y el bosque se marchita.
 Inventory.Gold,{gold} gold,Oro del jugador (inventario y tiendas),1.250 de oro,{gold} de oro
 Npc.Action.Sell,Sell,Botón de la tendera para vender ítems,,Vender
 Npc.Action.Salvage,Salvage,Botón del herrero para desmontar ítems,,Desmontar
@@ -617,6 +637,9 @@ Quest.BoardIntro,Folk around here need a hand. Pick a job.,Texto del tablón,,La
 Quest.Prompt.Board,Read,Acción del ProximityPrompt del tablón,,Leer
 Quest.Prompt.Altar,Light,Acción del ProximityPrompt de un farol (mantener),,Encender
 Quest.Prompt.Escort,Start escort,Acción del ProximityPrompt de la carreta,,Empezar escolta
+Quest.Prompt.Activate,Activate,Acción del ProximityPrompt de un altar (mantener),,Activar
+Quest.Prompt.Purify,Purify,Acción del ProximityPrompt de una raíz negra (mantener),,Purificar
+Quest.RootsAwaken,The roots wake the guardians!,Aviso al purificar una raíz negra,,¡Las raíces despiertan a los guardianes!
 Quest.Accept,Accept,Botón para aceptar un encargo,,Aceptar
 Quest.AcceptNamed,Accept: {quest},Botón para aceptar una historia,,Aceptar: {quest}
 Quest.TurnIn,Turn in: {quest},Botón para entregar una historia,,Entregar: {quest}
@@ -630,7 +653,7 @@ Quest.Completed,Completed: {quest}. {reward},Aviso al entregar,,Completado: {que
 Quest.DoneMark,✓ {quest},Encargo ya entregado en el tablón,,✓ {quest}
 Quest.LockedLevel,{quest} (Lv {level}),Encargo que pide más nivel,,{quest} (Nv {level})
 Quest.EscortStarted,The cart is moving. Stay close!,Aviso al empezar la escolta,,La carreta arranca. ¡No te alejes!
-Quest.EscortFailed,The cart turned back. Start again from the fields.,Aviso al cortarse la escolta,,La carreta se volvió. Empieza de nuevo desde los campos.
+Quest.EscortFailed,The escort turned back. Start again from where it set out.,Aviso al cortarse la escolta,,La escolta se volvió. Empieza de nuevo desde donde salió.
 Quest.Ambush,Ambush!,Aviso de emboscada en una escolta,,¡Emboscada!
 Quest.SmokeAtTheMill,Smoke at the Mill,Historia 1 del Bosque Sombrío,,Humo en el molino
 Quest.SmokeAtTheMill.Offer,"The goblins from the camp raid my fields every night. Drive them off, and see what their leader carries.",Hilda ofrece la historia 1,,Los goblins del campamento saquean mis campos cada noche. Échalos y mira qué lleva encima su jefe.
@@ -639,9 +662,9 @@ Quest.SmokeAtTheMill.Done,A map of the old temple? I don't like this one bit.,Hi
 Quest.SmokeAtTheMill.Goal1,Goblin Raiders: {done}/{total},Objetivo,,Goblins Saqueadores: {done}/{total}
 Quest.SmokeAtTheMill.Goal2,Goblin map: {done}/{total},Objetivo,,Mapa de los goblins: {done}/{total}
 Quest.TheRoadWarden,The Road Warden,Historia 2 del Bosque Sombrío,,El que guarda el camino
-Quest.TheRoadWarden.Offer,"An ogre blocks the road to the forest. Works for King Krag, they say. Bring me its collar.",Hilda ofrece la historia 2,,"Un ogro cierra el camino al bosque. Trabaja para el Rey Krag, dicen. Tráeme su collar."
+Quest.TheRoadWarden.Offer,"An ogre blocks the road to the forest. Works for King Krag, they say. Take its collar to Nara the scout, in the Deep Forest.",Hilda ofrece la historia 2,,"Un ogro cierra el camino al bosque. Trabaja para el Rey Krag, dicen. Lleva su collar a la exploradora Nara, en el Bosque Profundo."
 Quest.TheRoadWarden.Active,The ogre waits at the edge of the clearing. Be careful.,Hilda mientras se hace la historia 2,,El ogro espera al borde del claro. Ten cuidado.
-Quest.TheRoadWarden.Done,Krag's mark on the collar... The scout must see this.,Hilda al entregar la historia 2,,La marca de Krag en el collar... La exploradora tiene que ver esto.
+Quest.TheRoadWarden.Done,"Krag's mark on the collar... So the ogre was his. The roots lead somewhere, and I mean to find out where.",Nara al entregar la historia 2,,La marca de Krag en el collar... Así que el ogro era suyo. Las raíces llevan a algún lado y voy a averiguar adónde.
 Quest.TheRoadWarden.Goal1,Ogre's collar: {done}/{total},Objetivo,,Collar del ogro: {done}/{total}
 Quest.WolvesInTheFields,Wolves in the Fields,Encargo del Claro del Molino,,Lobos en los campos
 Quest.WolvesInTheFields.Offer,Wolves keep the farmhands out of the fields. Hunt 6 Grey Wolves.,Descripción del encargo,,Los lobos no dejan trabajar en los campos. Caza 6 Lobos Grises.
@@ -655,6 +678,59 @@ Quest.TheFlourCart.Goal1,Escort the cart to the gate,Objetivo,,Acompaña la carr
 Quest.Scarecrows,Scarecrows,Encargo del Claro del Molino,,Espantapájaros
 Quest.Scarecrows.Offer,"Light the 3 lanterns in the fields to scare off the crows (and the goblins). If you get hit while lighting one, start over.",Descripción del encargo,,"Enciende los 3 faroles de los campos para espantar a los cuervos (y a los goblins). Si te golpean mientras enciendes uno, hay que empezar de nuevo."
 Quest.Scarecrows.Goal1,Lanterns lit: {done}/{total},Objetivo,,Faroles encendidos: {done}/{total}
+Quest.BlackRoots,Black Roots,Historia 3 del Bosque Sombrío,,Raíces negras
+Quest.BlackRoots.Offer,"The black roots lead to the ruins. Talk to Tobias, the hermit, and light the 4 temple altars to see where they come from.",Nara ofrece la historia 3,,"Las raíces negras llevan a las ruinas. Habla con Tobías, el ermitaño, y enciende los 4 altares del templo para ver de dónde salen."
+Quest.BlackRoots.Active,The altars are on top of the temple. The guardians wake if you get close.,Nara mientras se hace la historia 3,,Los altares están en lo alto del templo. Los guardianes despiertan si te acercas.
+Quest.BlackRoots.Done,King Krag drinks from the mother root. Now you have seen it too.,Tobías al entregar la historia 3,,El Rey Krag bebe de la raíz madre. Ahora tú también lo has visto.
+Quest.BlackRoots.Goal1,Temple altars: {done}/{total},Objetivo,,Altares del templo: {done}/{total}
+Quest.BlackrootGate,The Blackroot Gate,Historia 4 del Bosque Sombrío,,La puerta de Raíz Negra
+Quest.BlackrootGate.Offer,Bring me the alpha's fang and the foremen's totems. We'll make a key.,Tobías ofrece la historia 4,,Tráeme el colmillo del alfa y los tótems de los capataces. Haremos una llave.
+Quest.BlackrootGate.Active,Greyfang roams his den in the Deep Forest. The foremen guard the 3 camps.,Tobías mientras se hace la historia 4,,Colmillo Gris ronda su guarida en el Bosque Profundo. Los capataces cuidan los 3 campamentos.
+Quest.BlackrootGate.Done,"The key fits. Beneath the temple, on a throne of roots, King Krag waits.",Tobías al entregar la historia 4,,"La llave encaja. Bajo el templo, en un trono de raíces, espera el Rey Krag."
+Quest.BlackrootGate.Goal1,Greyfang's fang: {done}/{total},Objetivo,,Colmillo de Colmillo Gris: {done}/{total}
+Quest.BlackrootGate.Goal2,Foremen totems: {done}/{total},Objetivo,,Tótems de los capataces: {done}/{total}
+Quest.Antidote,Antidote,Encargo del Bosque Profundo,,Antídoto
+Quest.Antidote.Offer,The scout needs an antidote. Bring 6 venom glands from Spitting Spiders.,Descripción del encargo,,La exploradora necesita un antídoto. Trae 6 glándulas de veneno de Arañas Escupidoras.
+Quest.Antidote.Goal1,Venom glands: {done}/{total},Objetivo,,Glándulas de veneno: {done}/{total}
+Quest.WebbedPath,Webbed Path,Encargo del Bosque Profundo,,Telarañas en el camino
+Quest.WebbedPath.Offer,The spiders have closed the path with webs. Kill 10 Spitting Spiders.,Descripción del encargo,,Las arañas cerraron el camino con telarañas. Mata 10 Arañas Escupidoras.
+Quest.WebbedPath.Goal1,Spitting Spiders: {done}/{total},Objetivo,,Arañas Escupidoras: {done}/{total}
+Quest.PathOfLight,Path of Light,Encargo del Bosque Profundo,,Camino de luz
+Quest.PathOfLight.Offer,"Light the 4 firefly lanterns along the Deep Forest. If you get hit while lighting one, start over.",Descripción del encargo,,"Enciende los 4 faroles de luciérnagas del Bosque Profundo. Si te golpean mientras enciendes uno, hay que empezar de nuevo."
+Quest.PathOfLight.Goal1,Lanterns lit: {done}/{total},Objetivo,,Faroles encendidos: {done}/{total}
+Quest.LostScout,Lost Scout,Encargo del Bosque Profundo,,Explorador perdido
+Quest.LostScout.Offer,A wounded scout is stuck behind the webs. Take his barrow to the campfire and keep the beasts away.,Descripción del encargo,,Un explorador herido quedó atrapado tras las telarañas. Lleva su carretilla hasta la fogata y mantén lejos a las bestias.
+Quest.LostScout.Goal1,Bring the scout to the campfire,Objetivo,,Lleva al explorador a la fogata
+Quest.WalkingStone,Walking Stone,Encargo de las Ruinas,,Piedra que camina
+Quest.WalkingStone.Offer,The temple statues have woken up. Destroy 6 Moss Guardians. Hit them after they strike.,Descripción del encargo,,Las estatuas del templo despertaron. Destruye 6 Guardianes de Musgo. Pégales después de su golpe.
+Quest.WalkingStone.Goal1,Moss Guardians: {done}/{total},Objetivo,,Guardianes de Musgo: {done}/{total}
+Quest.GoblinTotems,Goblin Totems,Encargo de las Ruinas,,Tótems goblin
+Quest.GoblinTotems.Offer,Take 5 totems from the Goblin Shamans. Kill the shaman first or the fight drags on.,Descripción del encargo,,Quítales 5 tótems a los Chamanes Goblin. Mata primero al chamán o la pelea se alarga.
+Quest.GoblinTotems.Goal1,Goblin totems: {done}/{total},Objetivo,,Tótems goblin: {done}/{total}
+Quest.PurifyRoots,Purify the Roots,Encargo de las Ruinas,,Purificar las raíces
+Quest.PurifyRoots.Offer,Purify 4 black roots in the ruins. Each one you purify wakes 2 Moss Guardians.,Descripción del encargo,,Purifica 4 raíces negras de las ruinas. Cada una que purificas despierta a 2 Guardianes de Musgo.
+Quest.PurifyRoots.Goal1,Roots purified: {done}/{total},Objetivo,,Raíces purificadas: {done}/{total}
+Quest.Foremen,Foremen,Encargo de las Ruinas,,Capataces
+Quest.Foremen.Offer,Each goblin camp in the ruins has a foreman. Take down all 3.,Descripción del encargo,,Cada campamento goblin de las ruinas tiene un capataz. Derriba a los 3.
+Quest.Foremen.Goal1,Goblin Foremen: {done}/{total},Objetivo,,Capataces Goblin: {done}/{total}
+Event.GoblinInvasion,Goblin Invasion,Evento de zona del Bosque Sombrío,,Invasión goblin
+Event.GoblinInvasion.Warning,The goblins are coming for the mill! ({seconds} s),Aviso 30 s antes del evento,,¡Los goblins atacan el molino! ({seconds} s)
+Event.GoblinInvasion.Start,Goblin Invasion! Defend the mill.,Aviso al empezar el evento,,¡Invasión goblin! Defiende el molino.
+Event.GoblinInvasion.Saved,The mill holds! The goblins retreat.,Aviso al ganar el evento,,¡El molino resiste! Los goblins se retiran.
+Event.GoblinInvasion.Lost,The goblins sacked the mill.,Aviso al perder el evento,,Los goblins saquearon el molino.
+Event.Target,Mill,Barra de vida del objetivo del evento,,Molino
+Event.Wave,Wave {wave}/{total},Oleada del evento,,Oleada {wave}/{total}
+Event.StartsIn,Starts in {time},Panel del evento antes de empezar,,Empieza en {time}
+Event.Tier.Bronze,Bronze,Medalla del evento,,Bronce
+Event.Tier.Silver,Silver,Medalla del evento,,Plata
+Event.Tier.Gold,Gold,Medalla del evento,,Oro
+Event.Reward,"{tier} chest: +{xp} XP, +{gold} gold",Recompensa del evento,,"Cofre de {tier}: +{xp} XP, +{gold} de oro"
+Event.NoReward,Not enough to earn a chest. Join in sooner!,Sin medalla en el evento,,No alcanzó para un cofre. ¡Súmate antes!
+Elite.Spawned,A howl echoes through the {subarea}: {name} is hunting!,Aviso de élite en la zona,,Un aullido resuena en el {subarea}: ¡{name} está de caza!
+Chest.Object,Hidden chest,Texto del ProximityPrompt del cofre,,Cofre escondido
+Chest.Prompt,Open,Acción del ProximityPrompt del cofre,,Abrir
+Chest.Opened,Hidden chest: +{gold} gold ({found}/{total} found),Aviso al abrir un cofre,,Cofre escondido: +{gold} de oro ({found}/{total} encontrados)
+Place.BlackrootGate,Blackroot Den,Cartel de la puerta de la mazmorra (cerrada hasta las mazmorras),,Guarida de Raíz Negra
 Party.Toggle,Party,Botón para abrir el panel del grupo (móvil),,Grupo
 Party.ToggleKey,Party ({key}),"Botón para abrir el panel del grupo (PC, con su tecla)",,Grupo ({key})
 Party.Title,Party,Título del panel del grupo,,Grupo

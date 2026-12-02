@@ -37,6 +37,8 @@ local DONE = Color3.fromRGB(120, 220, 120)
 local GOLD = Color3.fromRGB(255, 205, 60)
 local LIT = Color3.fromRGB(255, 190, 90)
 local UNLIT = Color3.fromRGB(90, 80, 70)
+local ROOT_PULSE = Color3.fromRGB(140, 70, 200)
+local PURIFIED = Color3.fromRGB(170, 235, 150)
 local MARKER_TEXT = { Available = "!", Ready = "?" }
 local TRACKER_WIDTH = if TOUCH then 170 else 240
 -- Debajo del botón de la mochila (PC) o del de volver a la ciudad (táctil),
@@ -414,8 +416,14 @@ local function paintObjects()
 			d.Enabled = promptWanted(d)
 		elseif d:IsA("BasePart") and d.Name == "Lamp" then
 			local lit = lampLit(d)
-			d.Color = if lit then LIT else UNLIT
-			d.Material = if lit then Enum.Material.Neon else Enum.Material.SmoothPlastic
+			if d.Parent and d.Parent.Name == "BlackRoot" then
+				-- Raíz negra: late en morado hasta que se purifica.
+				d.Color = if lit then PURIFIED else ROOT_PULSE
+				d.Material = Enum.Material.Neon
+			else
+				d.Color = if lit then LIT else UNLIT
+				d.Material = if lit then Enum.Material.Neon else Enum.Material.SmoothPlastic
+			end
 		end
 	end
 end

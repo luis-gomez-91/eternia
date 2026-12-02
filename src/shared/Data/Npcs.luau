@@ -30,6 +30,7 @@ export type Condition = {
 	MinLevel: number?,
 	MaxLevel: number?,
 	NoSpec: boolean?, -- todavía sin especialización
+	QuestDone: string?, -- ya entregó ese encargo o historia
 }
 
 export type LineDef = { Key: string, When: Condition?, Marker: Marker? }
@@ -88,7 +89,9 @@ local brunoAt, brunoLook = atPlace("Blacksmith")
 local liaAt, liaLook = atPlace("Shop")
 local orenAt, orenLook = atPlace("ClassMaster")
 local selaAt, selaLook = atPlace("DungeonBoard")
-local mill = World.Subareas.MillClearing.Campfire
+local mill = World.Shadowwood.Mill
+local deepForest = World.Subareas.DeepForest.Campfire
+local ruins = World.Subareas.TempleRuins.Campfire
 
 Npcs.List = {
 	npc({
@@ -140,11 +143,33 @@ Npcs.List = {
 		Topics = { { Key = "HardMode" } },
 	}),
 	npc({
+		-- En la puerta del molino (que mira a la fogata del Claro).
 		Id = "MillerHilda",
-		Position = mill + Vector3.new(8, 0, -6),
-		LookAt = mill,
+		Position = mill + Vector3.new(-9, 0, 0),
+		LookAt = World.Subareas.MillClearing.Campfire,
 		Colors = colors(Color3.fromRGB(240, 190, 165), Color3.fromRGB(235, 230, 220), Color3.fromRGB(150, 90, 70)),
 		Greetings = { { Key = "Greeting" } },
+		Topics = { { Key = "Invasion" } },
+	}),
+	npc({
+		Id = "ScoutNara",
+		Position = deepForest + Vector3.new(8, 0, -6),
+		LookAt = deepForest,
+		Colors = colors(Color3.fromRGB(95, 65, 45), Color3.fromRGB(70, 100, 55), Color3.fromRGB(60, 50, 40)),
+		Greetings = { { Key = "Greeting" } },
+		Topics = { { Key = "GreyFang" } },
+	}),
+	npc({
+		-- Al pie de la escalinata, junto a la fogata de las Ruinas.
+		Id = "HermitTobias",
+		Position = ruins + Vector3.new(-8, 0, -6),
+		LookAt = ruins,
+		Colors = colors(Color3.fromRGB(150, 175, 120), Color3.fromRGB(110, 80, 55), Color3.fromRGB(90, 70, 50)),
+		Greetings = {
+			{ Key = "DenOpen", When = { QuestDone = "BlackrootGate" } },
+			{ Key = "Greeting" },
+		},
+		Topics = { { Key = "Roots" } },
 	}),
 } :: { NpcDef }
 
@@ -165,6 +190,9 @@ function Npcs.Matches(condition: Condition?, context: Context): boolean
 		return false
 	end
 	if condition.NoSpec and context.Spec ~= nil then
+		return false
+	end
+	if condition.QuestDone and not (context.Quests and context.Quests.Done[condition.QuestDone]) then
 		return false
 	end
 	return true
