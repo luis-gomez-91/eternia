@@ -327,7 +327,7 @@ local function build()
 
 	local dodge = makeButton(holder, "Dodge", arc(8, OUTER_RADIUS), OUTER_SIZE, COLORS.Dodge)
 	dodge.button.Activated:Connect(DodgeController.Dodge)
-	setGlyph(dodge, UiIcons.Dodge, 0.52, 0.07)
+	setGlyph(dodge, UiIcons.Dodge, 0.58, 0.09)
 	-- Cargas: puntos abajo dentro del botón, sin número.
 	local dodgePips: { Frame } = {}
 	local pipRow = Instance.new("Frame")
@@ -380,7 +380,7 @@ local function build()
 
 	-- Abajo, junto a Atacar y Saltar: es de lo que más se toca en combate y arriba
 	-- quedaba lejos del pulgar.
-	local target = makeButton(holder, "Target", arc(-28, INNER_RADIUS), OUTER_SIZE, COLORS.Utility)
+	local target = makeButton(holder, "Target", arc(-26, INNER_RADIUS + 6), OUTER_SIZE - 4, COLORS.Utility)
 	setGlyph(target, UiIcons.SwapTarget)
 	target.button.Activated:Connect(TargetController.Switch)
 

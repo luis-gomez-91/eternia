@@ -593,11 +593,13 @@ function PartyController:Start()
 			setOpen(not panel.Visible)
 		end
 	end)
-	-- Un panel a la vez.
+	-- Un panel a la vez; con cualquiera abierto (también este) el botón se esconde,
+	-- como los demás: a la derecha quedaba flotando encima de los paneles.
 	player:GetAttributeChangedSignal("OpenPanel"):Connect(function()
 		if panel.Visible and player:GetAttribute("OpenPanel") ~= PANEL_NAME then
 			panel.Visible = false
 		end
+		toggle.Visible = player:GetAttribute("OpenPanel") == nil
 	end)
 
 	-- Aviso con botones.

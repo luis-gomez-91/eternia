@@ -117,7 +117,10 @@ function OptionsController:Start()
 	close.Font = Enum.Font.GothamBlack
 	close.AnchorPoint = Vector2.new(1, 0)
 	close.Position = UDim2.new(1, -10, 0, 8)
-	close.Size = UDim2.fromOffset(32, 32)
+	close.Size = UDim2.fromOffset(
+		if UserInputService.TouchEnabled then 44 else 32,
+		if UserInputService.TouchEnabled then 44 else 32
+	)
 
 	local list = Instance.new("ScrollingFrame")
 	list.Name = "List"
