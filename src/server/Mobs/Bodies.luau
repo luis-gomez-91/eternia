@@ -33,6 +33,9 @@ type BodyDef = {
 	-- y sus animaciones. Reemplaza a `Parts`.
 	Model: string?,
 	Animations: { Idle: string, Walk: string }?,
+	-- Cuerpo de una sola malla sin rig (lobo, araña, gólem): el modelo trae un
+	-- Motor6D "BodyMotor" y el cliente lo mueve para el paso (MobGaitController).
+	Gait: string?,
 }
 
 local function p(
@@ -165,6 +168,8 @@ local Defs: { [string]: BodyDef } = {
 	Spider = {
 		RootSize = Vector3.new(3, 1.4, 3),
 		HipHeight = 0.6,
+		Model = "Spider", -- malla de Meshy (assets/models/mobs/spider)
+		Gait = "Spider",
 		Parts = concat({
 			p("Body", Vector3.new(2.6, 1.8, 2.6), CFrame.new(0, 1.5, -0.2), SPIDER, BALL),
 			p("Abdomen", Vector3.new(3, 2.4, 3.2), CFrame.new(0, 1.9, 2), SPIDER, BALL),
@@ -178,6 +183,8 @@ local Defs: { [string]: BodyDef } = {
 	Wolf = {
 		RootSize = Vector3.new(2, 2, 3),
 		HipHeight = 1.2,
+		Model = "Wolf", -- malla de Meshy (assets/models/mobs/wolf); las cajas son el respaldo
+		Gait = "Quad",
 		Parts = {
 			p("Body", Vector3.new(2, 1.8, 4), CFrame.new(0, 2.4, 0.2), WOLF),
 			p("Head", Vector3.new(1.5, 1.4, 1.6), CFrame.new(0, 3.1, -2.4), WOLF),
@@ -316,16 +323,21 @@ local Defs: { [string]: BodyDef } = {
 			p("Flag", Vector3.new(2, 1.5, 0.1), CFrame.new(1, 6, 0.8), CLOTH),
 		},
 	},
-	-- Colmillo Gris: el doble que un Lobo Gris, con melena erizada, colmillo
-	-- partido y raíces negras en una pata.
+	-- Colmillo Gris: el doble que un Lobo Gris, con raíces negras brillantes
+	-- enredadas en una pata trasera (la melena y el colmillo van en la malla).
 	GreyFang = {
 		Base = "Wolf",
 		Scale = 2,
 		Extras = {
-			p("Mane", Vector3.new(2.3, 1.1, 2.4), CFrame.new(0, 3.5, -1.1), WOLF_DARK),
-			p("Scar", Vector3.new(0.15, 0.6, 0.9), CFrame.new(0.3, 3.1, -3.5), Color3.fromRGB(220, 215, 205)),
-			p("Fang", Vector3.new(0.2, 0.45, 0.2), CFrame.new(-0.3, 2.35, -4.05), Color3.fromRGB(240, 235, 210)),
-			p("Roots", Vector3.new(0.7, 0.7, 1.4), CFrame.new(0.6, 1.1, 1.6), ROOT, nil, NEON),
+			p("RootsA", Vector3.new(0.3, 1.2, 0.3), CFrame.new(0.45, 0.9, 1.15), ROOT, nil, NEON),
+			p(
+				"RootsB",
+				Vector3.new(0.3, 0.9, 0.3),
+				CFrame.new(0.2, 1.7, 1.0) * CFrame.Angles(0, 0, 0.5),
+				ROOT,
+				nil,
+				NEON
+			),
 		},
 	},
 	-- Guarida de Raíz Negra. Gruñón: goblin doble, con capucha de lobo y arpón.
@@ -345,9 +357,9 @@ local Defs: { [string]: BodyDef } = {
 		Base = "Spider",
 		Scale = 3,
 		Extras = {
-			p("RootsA", Vector3.new(0.5, 1.6, 0.5), CFrame.new(-0.8, 3.4, 2), ROOT, nil, NEON),
-			p("RootsB", Vector3.new(0.5, 1.6, 0.5), CFrame.new(0.8, 3.4, 2.4), ROOT, nil, NEON),
-			p("RootsC", Vector3.new(0.5, 1.2, 0.5), CFrame.new(0, 3.6, 1.2), ROOT, nil, NEON),
+			p("RootsA", Vector3.new(0.35, 1.1, 0.35), CFrame.new(-0.55, 2.3, 0.9), ROOT, nil, NEON),
+			p("RootsB", Vector3.new(0.35, 1.1, 0.35), CFrame.new(0.55, 2.3, 1.1), ROOT, nil, NEON),
+			p("RootsC", Vector3.new(0.35, 0.8, 0.35), CFrame.new(0, 2.4, 0.4), ROOT, nil, NEON),
 		},
 	},
 	-- Cría de Araña: la Escupidora en chico.
@@ -637,8 +649,10 @@ local Defs: { [string]: BodyDef } = {
 	},
 	-- Guardián de Musgo: gólem de piedra el doble de alto que un jugador.
 	Golem = {
-		RootSize = Vector3.new(3.4, 4, 2.4),
-		HipHeight = 2.6,
+		RootSize = Vector3.new(3, 3, 2),
+		HipHeight = 2.5,
+		Model = "Golem", -- malla de Meshy (assets/models/mobs/golem)
+		Gait = "Heavy",
 		Parts = {
 			p("LeftLeg", Vector3.new(1.6, 2.7, 1.6), CFrame.new(-1, 1.35, 0), STONE_DARK),
 			p("RightLeg", Vector3.new(1.6, 2.7, 1.6), CFrame.new(1, 1.35, 0), STONE_DARK),
@@ -780,6 +794,9 @@ local function buildFromModel(def: BodyDef, template: Model, ground: CFrame): Bo
 	setupHumanoid(humanoid)
 	if def.Animations then
 		animate(humanoid, def.Animations)
+	end
+	if def.Gait then
+		model:SetAttribute("Gait", def.Gait)
 	end
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	return { model = model, root = root, humanoid = humanoid }

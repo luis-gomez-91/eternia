@@ -1,7 +1,7 @@
 # Mob: Colmillo Gris (élite raro)
 
 **Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Zona o mazmorra:** Bosque Sombrío, Bosque Profundo (su guarida)
-**Concepto visual:** pendiente · **Caja gris:** hecha (`GreyFang` en `Data/Mobs`, cuerpo del Lobo Gris al doble con melena, colmillo y raíces; en su guarida del Bosque Profundo)
+**Concepto visual:** [assets/models/mobs/wolf/concept.png](../../../assets/models/mobs/wolf/concept.png) aprobado (2 dic 2026); malla 3D en juego (el Lobo Gris al doble más raíces brillantes en la pata trasera; la melena y el colmillo partido no se ven en la malla) · **Caja gris:** respaldo si falta el modelo
 
 ## Idea
 El lobo alfa del bosque: un Lobo Gris llevado al extremo. Pide lo que enseñó el Lobo Gris (leer la línea de la embestida y esquivar a tiempo), pero tres veces seguidas y con una manada. Pensado para 1 jugador de nivel 7 que juega bien o 2 o 3 juntos. Derrotarlo una vez es requisito para la mazmorra.
