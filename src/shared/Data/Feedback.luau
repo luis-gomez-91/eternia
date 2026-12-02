@@ -2185,6 +2185,12 @@ local Ui: { [string]: SoundDef } = {
 	Open = sound("UiOpen", 0.4),
 	Close = sound("UiClose", 0.4),
 	Error = sound("UiError", 0.45),
+	-- Encargos y oro: provisorios con sonidos ya subidos, cambiados de tono,
+	-- hasta tener los propios (AUDIO.md, "Interfaz").
+	QuestProgress = sound("UiClick", 0.5, 0, { Pitch = 1.25 }),
+	QuestReady = sound("LootCommon", 0.55, 0, { Pitch = 1.3 }),
+	QuestComplete = sound("LootEpic", 0.6),
+	Gold = sound("LootCommon", 0.5, 0, { Pitch = 1.5 }),
 }
 
 -- Botín recibido, según la rareza del ítem.

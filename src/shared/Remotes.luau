@@ -33,15 +33,21 @@ local EVENTS: { [string]: Limit | false } = {
 	RequestSettings = { rate = 1, burst = 3 }, -- cliente -> servidor: pide sus opciones (al arrancar)
 	SaveSettings = { rate = 1, burst = 3 }, -- cliente -> servidor: guarda sus opciones (el cliente espera 1 s entre cambios)
 	ReturnToCity = { rate = 2, burst = 4 }, -- cliente -> servidor: empieza (true) o corta (false) la vuelta a la ciudad
+	RequestQuests = { rate = 1, burst = 3 }, -- cliente -> servidor: pide sus encargos (al arrancar)
 	CombatFeedback = false, -- servidor -> clientes: daño aplicado, para números y efectos
 	CombatCue = false, -- servidor -> clientes: un jugador hizo un ataque (animación, efectos, sonido)
 	InventorySync = false, -- servidor -> cliente: inventario y equipo completos tras cada cambio
 	LootReceived = false, -- servidor -> cliente: ítem nuevo (o que no entró por inventario lleno)
 	SettingsSync = false, -- servidor -> cliente: opciones guardadas del jugador
 	MobCue = false, -- servidor -> clientes: un mob detecta, avisa un ataque, lo suelta, cambia de fase o muere
+	QuestSync = false, -- servidor -> cliente: estado completo de sus encargos tras cada cambio
+	QuestNotice = false, -- servidor -> cliente: aviso de encargo que no sale del estado (escolta cortada)
 }
 
-local FUNCTIONS: { [string]: Limit | false } = {}
+local FUNCTIONS: { [string]: Limit | false } = {
+	QuestAction = { rate = 3, burst = 5 }, -- cliente -> servidor: acepta o entrega un encargo; devuelve si se pudo
+	SellItems = { rate = 3, burst = 6 }, -- cliente -> servidor: vende o desmonta ítems junto al NPC; devuelve el oro
+}
 
 -- Avisos de abuso: como mucho uno por jugador y remoto cada este número de segundos.
 local WARN_INTERVAL = 10

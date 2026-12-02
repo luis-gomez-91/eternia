@@ -23,6 +23,7 @@ export type SubareaDef = {
 	MinLevel: number,
 	MaxLevel: number,
 	Campfire: Vector3, -- centro de la fogata, sobre el suelo
+	Board: Vector3, -- tablón de encargos (Data/Quests), junto a la fogata
 	Spawns: { SpawnDef },
 }
 
@@ -93,6 +94,7 @@ local Shadowwood: ZoneDef = {
 			MinLevel = 1,
 			MaxLevel = 3,
 			Campfire = Vector3.new(0, 0, -8),
+			Board = Vector3.new(-10, 0, -12),
 			Spawns = {
 				-- Goblins
 				{ Mob = "GoblinRaider", Level = 2, Position = Vector3.new(-32, 0, -86) },
@@ -180,14 +182,19 @@ World.CityDef = {
 	Dock = DOCK,
 } :: CityDef
 
--- Todas las subáreas de todas las zonas, por Id.
+-- Todas las subáreas de todas las zonas, por Id, y la subárea de cada sitio
+-- de mob (para los encargos que piden mobs de un lugar).
 World.Subareas = {} :: { [string]: SubareaDef }
+World.SubareaOfSpawn = {} :: { [SpawnDef]: string }
 for zoneId, zone in World.Zones do
 	assert(zone.Id == zoneId, `Zona {zoneId} con Id distinto`)
 	for _, subarea in zone.Subareas do
 		assert(subarea.Zone == zoneId, `{subarea.Id}: no es de la zona {zoneId}`)
 		assert(World.Subareas[subarea.Id] == nil, `Subárea repetida: {subarea.Id}`)
 		World.Subareas[subarea.Id] = subarea
+		for _, spawn in subarea.Spawns do
+			World.SubareaOfSpawn[spawn] = subarea.Id
+		end
 	end
 end
 

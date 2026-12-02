@@ -10,12 +10,17 @@
 -- Textos en Eternia.csv: el nombre en Npc.<Id>, cada línea en Npc.<Id>.<Key>,
 -- y el botón de un tema en Npc.Topic.<Key>.
 --
--- Marcador sobre la cabeza: lo da el saludo elegido ("Available" = "!", algo
--- nuevo para hacer; "Ready" = "?", algo para entregar). Hoy solo lo usa Oren al
--- llegar al nivel 10 sin especialización; los encargos (tarea 6 de la Fase 3)
--- suman sus saludos con marcador.
+-- Marcador sobre la cabeza ("Available" = "!", algo nuevo para hacer; "Ready"
+-- = "?", algo para entregar): primero el de sus historias (Data/Quests, por
+-- `Giver` y `TurnIn`) y si no, el del saludo elegido (Oren al llegar al nivel
+-- 10 sin especialización).
+--
+-- Funciones (`Action`): "Specs" (Oren), "Salvage" (Bruno desmonta) y "Sell"
+-- (Lía compra). Las dos últimas pagan Items.SellValue en oro; el servidor
+-- (InventoryService) valida que el jugador esté junto al NPC.
 
 local Progression = require(script.Parent.Progression)
+local Quests = require(script.Parent.Quests)
 local World = require(script.Parent.World)
 
 export type Marker = "Available" | "Ready"
@@ -29,7 +34,7 @@ export type Condition = {
 
 export type LineDef = { Key: string, When: Condition?, Marker: Marker? }
 export type TopicDef = { Key: string, When: Condition? }
-export type Action = "Specs"
+export type Action = "Specs" | "Salvage" | "Sell"
 
 export type NpcDef = {
 	Id: string,
@@ -42,8 +47,9 @@ export type NpcDef = {
 	Farewell: string?, -- línea al despedirse (si no, se cierra sin más)
 }
 
--- Lo que el diálogo sabe del jugador.
-export type Context = { Level: number, Spec: string? }
+-- Lo que el diálogo sabe del jugador (sin `Quests`, como si no hubiera
+-- aceptado nada).
+export type Context = { Level: number, Spec: string?, Quests: Quests.State? }
 
 local Npcs = {}
 
@@ -99,6 +105,7 @@ Npcs.List = {
 		LookAt = brunoLook,
 		Colors = colors(Color3.fromRGB(225, 180, 150), Color3.fromRGB(120, 80, 50), Color3.fromRGB(70, 60, 55)),
 		Greetings = { { Key = "Greeting" } },
+		Action = { Kind = "Salvage" },
 	}),
 	npc({
 		Id = "ShopkeeperLia",
@@ -106,6 +113,7 @@ Npcs.List = {
 		LookAt = liaLook,
 		Colors = colors(Color3.fromRGB(235, 195, 165), Color3.fromRGB(80, 140, 70), Color3.fromRGB(110, 85, 60)),
 		Greetings = { { Key = "Greeting" } },
+		Action = { Kind = "Sell" },
 		Farewell = "Farewell",
 	}),
 	npc({
@@ -172,8 +180,17 @@ function Npcs.Greeting(def: NpcDef, context: Context): LineDef
 	error(`{def.Id}: ningún saludo se cumple (el último debe ir sin condición)`)
 end
 
+local EMPTY_QUESTS = Quests.NewState()
+
+-- Historia que el NPC tiene para el jugador: la que se entrega, si no la nueva
+-- y si no la que se está haciendo (Quests.PendingForNpc).
+function Npcs.Quest(def: NpcDef, context: Context): (Quests.QuestDef?, Quests.Status?)
+	return Quests.PendingForNpc(def.Id, context.Quests or EMPTY_QUESTS, context.Level)
+end
+
 function Npcs.Marker(def: NpcDef, context: Context): Marker?
-	return Npcs.Greeting(def, context).Marker
+	local _, status = Npcs.Quest(def, context)
+	return Quests.MarkerOf(status) or Npcs.Greeting(def, context).Marker
 end
 
 -- Temas que el jugador puede preguntar ahora.

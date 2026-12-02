@@ -600,3 +600,57 @@ Npc.LookoutSela.BeforeTen,Earn some experience in the forest first. I'll see you
 Npc.LookoutSela.HardMode,"Hard mode takes four, with a tank and a healer. The bosses have one more trick.",Vigía Sela sobre el modo difícil,,"En difícil van 4, con tank y sanador. Los jefes guardan un truco más."
 Npc.MillerHilda,Hilda the Miller,Nombre de NPC (Claro del Molino),,Molinera Hilda
 Npc.MillerHilda.Greeting,"Finally, someone with a blade! Those goblins steal my grain every night.",Saludo de la molinera,,¡Por fin alguien con espada! Esos goblins me roban el grano cada noche.
+Inventory.Gold,{gold} gold,Oro del jugador (inventario y tiendas),1.250 de oro,{gold} de oro
+Npc.Action.Sell,Sell,Botón de la tendera para vender ítems,,Vender
+Npc.Action.Salvage,Salvage,Botón del herrero para desmontar ítems,,Desmontar
+Npc.SellItem,{item} · Lv {level} — {gold} gold,Botón de un ítem en la lista para vender o desmontar,,{item} · Nv {level} — {gold} de oro
+Npc.SellPrompt,Pick what to sell:,Lista para vender,,Elige qué vender:
+Npc.SalvagePrompt,Pick what to salvage:,Lista para desmontar,,Elige qué desmontar:
+Npc.SmithBruno.Salvaged,Good metal. Here's your gold.,El herrero al desmontar,,Buen metal. Toma tu oro.
+Npc.SmithBruno.NothingSalvage,Come back when your pack is heavy.,El herrero sin nada para desmontar,,Vuelve cuando la mochila pese.
+Npc.ShopkeeperLia.Sold,Deal!,La tendera al comprar,,¡Trato hecho!
+Npc.ShopkeeperLia.NothingSell,Your pack is empty! Come back with something to sell.,La tendera sin nada para comprar,,¡Tu mochila está vacía! Vuelve con algo para vender.
+Quest.BoardSign,Quests,Cartel sobre el tablón de encargos,,Encargos
+Quest.Board,Quest board: {subarea},Título del panel del tablón,,Tablón de encargos: {subarea}
+Quest.BoardIntro,Folk around here need a hand. Pick a job.,Texto del tablón,,La gente de aquí necesita ayuda. Elige un encargo.
+Quest.Prompt.Board,Read,Acción del ProximityPrompt del tablón,,Leer
+Quest.Prompt.Altar,Light,Acción del ProximityPrompt de un farol (mantener),,Encender
+Quest.Prompt.Escort,Start escort,Acción del ProximityPrompt de la carreta,,Empezar escolta
+Quest.Accept,Accept,Botón para aceptar un encargo,,Aceptar
+Quest.AcceptNamed,Accept: {quest},Botón para aceptar una historia,,Aceptar: {quest}
+Quest.TurnIn,Turn in: {quest},Botón para entregar una historia,,Entregar: {quest}
+Quest.Back,Back,Botón para volver a la lista,,Volver
+Quest.Reward,Reward: {xp} XP and {gold} gold,Recompensa de un encargo,,Recompensa: {xp} XP y {gold} de oro
+Quest.ReturnToBoard,Turn it in at the board,Seguimiento: encargo listo,,Entrégalo en el tablón
+Quest.ReturnTo,Return to {npc},Seguimiento: historia lista,,Vuelve con {npc}
+Quest.Ready,{quest}: done!,Aviso al terminar los objetivos,,{quest}: ¡listo!
+Quest.Accepted,New quest: {quest},Aviso al aceptar,,Nuevo encargo: {quest}
+Quest.Completed,Completed: {quest}. {reward},Aviso al entregar,,Completado: {quest}. {reward}
+Quest.DoneMark,✓ {quest},Encargo ya entregado en el tablón,,✓ {quest}
+Quest.LockedLevel,{quest} (Lv {level}),Encargo que pide más nivel,,{quest} (Nv {level})
+Quest.EscortStarted,The cart is moving. Stay close!,Aviso al empezar la escolta,,La carreta arranca. ¡No te alejes!
+Quest.EscortFailed,The cart turned back. Start again from the fields.,Aviso al cortarse la escolta,,La carreta se volvió. Empieza de nuevo desde los campos.
+Quest.Ambush,Ambush!,Aviso de emboscada en una escolta,,¡Emboscada!
+Quest.SmokeAtTheMill,Smoke at the Mill,Historia 1 del Bosque Sombrío,,Humo en el molino
+Quest.SmokeAtTheMill.Offer,"The goblins from the camp raid my fields every night. Drive them off, and see what their leader carries.",Hilda ofrece la historia 1,,Los goblins del campamento saquean mis campos cada noche. Échalos y mira qué lleva encima su jefe.
+Quest.SmokeAtTheMill.Active,Those goblins won't leave on their own.,Hilda mientras se hace la historia 1,,Esos goblins no se van a ir solos.
+Quest.SmokeAtTheMill.Done,A map of the old temple? I don't like this one bit.,Hilda al entregar la historia 1,,¿Un mapa del templo viejo? Esto no me gusta nada.
+Quest.SmokeAtTheMill.Goal1,Goblin Raiders: {done}/{total},Objetivo,,Goblins Saqueadores: {done}/{total}
+Quest.SmokeAtTheMill.Goal2,Goblin map: {done}/{total},Objetivo,,Mapa de los goblins: {done}/{total}
+Quest.TheRoadWarden,The Road Warden,Historia 2 del Bosque Sombrío,,El que guarda el camino
+Quest.TheRoadWarden.Offer,"An ogre blocks the road to the forest. Works for King Krag, they say. Bring me its collar.",Hilda ofrece la historia 2,,"Un ogro cierra el camino al bosque. Trabaja para el Rey Krag, dicen. Tráeme su collar."
+Quest.TheRoadWarden.Active,The ogre waits at the edge of the clearing. Be careful.,Hilda mientras se hace la historia 2,,El ogro espera al borde del claro. Ten cuidado.
+Quest.TheRoadWarden.Done,Krag's mark on the collar... The scout must see this.,Hilda al entregar la historia 2,,La marca de Krag en el collar... La exploradora tiene que ver esto.
+Quest.TheRoadWarden.Goal1,Ogre's collar: {done}/{total},Objetivo,,Collar del ogro: {done}/{total}
+Quest.WolvesInTheFields,Wolves in the Fields,Encargo del Claro del Molino,,Lobos en los campos
+Quest.WolvesInTheFields.Offer,Wolves keep the farmhands out of the fields. Hunt 6 Grey Wolves.,Descripción del encargo,,Los lobos no dejan trabajar en los campos. Caza 6 Lobos Grises.
+Quest.WolvesInTheFields.Goal1,Grey Wolves: {done}/{total},Objetivo,,Lobos Grises: {done}/{total}
+Quest.StolenGrain,Stolen Grain,Encargo del Claro del Molino,,Grano robado
+Quest.StolenGrain.Offer,The goblins carried off the mill's grain. Recover 5 sacks from the Goblin Raiders.,Descripción del encargo,,Los goblins se llevaron el grano del molino. Recupera 5 sacos de los Goblins Saqueadores.
+Quest.StolenGrain.Goal1,Grain sacks: {done}/{total},Objetivo,,Sacos de grano: {done}/{total}
+Quest.TheFlourCart,The Flour Cart,Encargo del Claro del Molino,,La carreta de harina
+Quest.TheFlourCart.Offer,A flour cart is stuck in the fields. Walk it to the mill gate: goblins lie in wait on the road.,Descripción del encargo,,Una carreta de harina quedó en los campos. Acompáñala hasta la puerta del molino: los goblins esperan en el camino.
+Quest.TheFlourCart.Goal1,Escort the cart to the gate,Objetivo,,Acompaña la carreta hasta la puerta
+Quest.Scarecrows,Scarecrows,Encargo del Claro del Molino,,Espantapájaros
+Quest.Scarecrows.Offer,"Light the 3 lanterns in the fields to scare off the crows (and the goblins). If you get hit while lighting one, start over.",Descripción del encargo,,"Enciende los 3 faroles de los campos para espantar a los cuervos (y a los goblins). Si te golpean mientras enciendes uno, hay que empezar de nuevo."
+Quest.Scarecrows.Goal1,Lanterns lit: {done}/{total},Objetivo,,Faroles encendidos: {done}/{total}

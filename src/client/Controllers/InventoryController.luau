@@ -6,7 +6,9 @@
 -- solo pide (EquipItem, UnequipItem) y se redibuja con lo que llega por
 -- InventorySync.
 --
--- También muestra el aviso de botín (LootReceived) arriba de la barra.
+-- También muestra el aviso de botín (LootReceived) arriba de la barra, y el oro
+-- del jugador (atributo Gold) junto a los espacios de la mochila. La mochila
+-- también la usa el diálogo de vender y desmontar (InventoryController.Bag).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -194,7 +196,10 @@ local function render()
 		local isSelected = selected ~= nil and selected.kind == "Bag" and item ~= nil and item.Id == selected.id
 		cell.stroke.Thickness = if isSelected then 3 else 1.5
 	end
+	local gold = player:GetAttribute("Gold")
 	ui.count.Text = Locale.T("Inventory.Count", { count = #inventory, max = Items.InventorySize })
+		.. "   "
+		.. Locale.T("Inventory.Gold", { gold = Locale.Number(if typeof(gold) == "number" then gold else 0) })
 	-- Stats del personaje
 	local function attr(name: string): number
 		local v = player:GetAttribute(name)
@@ -430,7 +435,7 @@ local function buildUi(): Ui
 	-- Mochila, a la derecha.
 	local count = label(panel, "", 14, MUTED)
 	count.Position = UDim2.fromOffset(BAG_LEFT, 16)
-	count.Size = UDim2.fromOffset(200, 20)
+	count.Size = UDim2.fromOffset(BAG_WIDTH - CLOSE_SIZE - 8, 20)
 	local grid = Instance.new("ScrollingFrame")
 	grid.Name = "Bag"
 	grid.BackgroundTransparency = 1
@@ -633,6 +638,18 @@ local function showLoot(item: Items.Item, given: boolean)
 	end)
 end
 
+local changedListeners: { () -> () } = {}
+
+-- Ítems de la mochila (lo último que mandó el servidor).
+function InventoryController.Bag(): { Items.Item }
+	return inventory
+end
+
+-- Avisa cada vez que llega la mochila nueva.
+function InventoryController.OnChanged(listener: () -> ())
+	table.insert(changedListeners, listener)
+end
+
 function InventoryController.IsOpen(): boolean
 	return ui ~= nil and ui.panel.Visible
 end
@@ -645,9 +662,12 @@ function InventoryController:Start()
 		inventory = newInventory
 		equipped = newEquipped
 		render()
+		for _, listener in changedListeners do
+			task.spawn(listener)
+		end
 	end)
 	Remotes.Event("LootReceived").OnClientEvent:Connect(showLoot)
-	for _, name in { "StatDamage", "StatHealth", "StatCrit", "GearPower", "Level", "Class" } do
+	for _, name in { "StatDamage", "StatHealth", "StatCrit", "GearPower", "Level", "Class", "Gold" } do
 		player:GetAttributeChangedSignal(name):Connect(render)
 	end
 

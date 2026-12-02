@@ -1,0 +1,220 @@
+--!strict
+-- Pruebas de Data/Quests: que los datos estén bien armados (NPCs, mobs,
+-- textos) y las reglas de aceptar, avanzar y entregar.
+
+local Mobs = require(script.Parent.Mobs)
+local Npcs = require(script.Parent.Npcs)
+local Quests = require(script.Parent.Quests)
+local World = require(script.Parent.World)
+
+local function always(): number
+	return 0
+end
+
+local function never(): number
+	return 1
+end
+
+return function(t: any)
+	local expect = t.expect
+
+	t.test("cada encargo apunta a NPCs, mobs y subáreas que existen", function()
+		for _, def in Quests.List do
+			expect.truthy(World.Subareas[def.Subarea] ~= nil)
+			if def.Giver then
+				expect.truthy(Npcs.ById[def.Giver] ~= nil)
+			end
+			if def.TurnIn then
+				expect.truthy(Npcs.ById[def.TurnIn] ~= nil)
+			end
+			if def.Requires then
+				expect.truthy(Quests.ById[def.Requires] ~= nil)
+			end
+			expect.truthy(#def.Objectives > 0)
+			for _, objective in def.Objectives do
+				expect.truthy(objective.Count > 0)
+				if objective.Mob then
+					expect.truthy(Mobs.Mobs[objective.Mob] ~= nil)
+				end
+				if objective.Kind == "Escort" then
+					expect.truthy(#(objective.Route :: { Vector3 }) >= 2)
+				end
+			end
+		end
+	end)
+
+	t.test("el tablón del Claro tiene 4 encargos y Hilda las historias 1 y 2", function()
+		expect.equal(#Quests.ForBoard("MillClearing"), 4)
+		local hilda = Quests.ForNpc("MillerHilda")
+		expect.equal(#hilda, 2)
+		expect.equal(hilda[1].Id, "SmokeAtTheMill")
+		expect.equal(hilda[2].Id, "TheRoadWarden")
+		-- La recompensa de XP de la ficha del Bosque Sombrío.
+		expect.equal(Quests.ById.SmokeAtTheMill.Xp, 200)
+		expect.equal(Quests.ById.TheRoadWarden.Xp, 800)
+		for _, def in Quests.ForBoard("MillClearing") do
+			expect.equal(def.Xp, 150)
+		end
+	end)
+
+	t.test("se acepta solo con el nivel y la historia anterior", function()
+		local state = Quests.NewState()
+		expect.falsy(Quests.Accept(state, "SmokeAtTheMill", 1))
+		expect.equal(Quests.StatusOf(Quests.ById.SmokeAtTheMill, state, 1), "Locked")
+		expect.truthy(Quests.Accept(state, "SmokeAtTheMill", 2))
+		-- Dos veces no.
+		expect.falsy(Quests.Accept(state, "SmokeAtTheMill", 2))
+		-- La 2 pide la 1 entregada, aunque haya nivel.
+		expect.falsy(Quests.Accept(state, "TheRoadWarden", 10))
+		expect.falsy(Quests.Accept(state, "NoExiste", 10))
+	end)
+
+	t.test("los objetivos avanzan en orden y solo con los mobs pedidos", function()
+		local state = Quests.NewState()
+		Quests.Accept(state, "SmokeAtTheMill", 2)
+		-- Otro mob u otra subárea no cuentan.
+		expect.equal(#Quests.OnKill(state, "GreyWolf", "MillClearing", always), 0)
+		expect.equal(#Quests.OnKill(state, "GoblinRaider", "OtraSubarea", always), 0)
+		for _ = 1, 3 do
+			Quests.OnKill(state, "GoblinRaider", "MillClearing", always)
+		end
+		expect.equal(state.Active.SmokeAtTheMill.Step, 1)
+		expect.equal(state.Active.SmokeAtTheMill.Count, 3)
+		Quests.OnKill(state, "GoblinRaider", "MillClearing", always)
+		-- Cuarto goblin: pasa a buscar el mapa, que todavía no se sorteó.
+		expect.equal(state.Active.SmokeAtTheMill.Step, 2)
+		expect.equal(state.Active.SmokeAtTheMill.Count, 0)
+		expect.falsy(Quests.TurnIn(state, "SmokeAtTheMill"))
+		Quests.OnKill(state, "GoblinRaider", "MillClearing", always)
+		expect.equal(Quests.StatusOf(Quests.ById.SmokeAtTheMill, state, 2), "Ready")
+		-- Ya listo: más muertes no cambian nada.
+		expect.equal(#Quests.OnKill(state, "GoblinRaider", "MillClearing", always), 0)
+		local def = Quests.TurnIn(state, "SmokeAtTheMill")
+		expect.truthy(def ~= nil)
+		expect.equal(Quests.StatusOf(Quests.ById.SmokeAtTheMill, state, 2), "Done")
+		expect.equal(Quests.StatusOf(Quests.ById.TheRoadWarden, state, 4), "Available")
+	end)
+
+	t.test("recolectar depende del sorteo", function()
+		local state = Quests.NewState()
+		Quests.Accept(state, "StolenGrain", 1)
+		expect.equal(#Quests.OnKill(state, "GoblinRaider", "MillClearing", never), 0)
+		expect.equal(state.Active.StolenGrain.Count, 0)
+		local changed = Quests.OnKill(state, "GoblinRaider", "MillClearing", always)
+		expect.equal(#changed, 1)
+		expect.equal(changed[1], "StolenGrain")
+		expect.equal(state.Active.StolenGrain.Count, 1)
+	end)
+
+	t.test("una muerte avanza todos los encargos que la piden", function()
+		local state = Quests.NewState()
+		Quests.Accept(state, "StolenGrain", 2)
+		Quests.Accept(state, "SmokeAtTheMill", 2)
+		local changed = Quests.OnKill(state, "GoblinRaider", "MillClearing", always)
+		expect.equal(#changed, 2)
+	end)
+
+	t.test("cada farol cuenta una vez", function()
+		local state = Quests.NewState()
+		expect.falsy(Quests.MarkAltar(state, "Scarecrows", 1)) -- sin aceptar
+		Quests.Accept(state, "Scarecrows", 1)
+		expect.truthy(Quests.MarkAltar(state, "Scarecrows", 1))
+		expect.falsy(Quests.MarkAltar(state, "Scarecrows", 1))
+		expect.falsy(Quests.MarkAltar(state, "Scarecrows", 9))
+		expect.truthy(Quests.MarkAltar(state, "Scarecrows", 3))
+		expect.equal(state.Active.Scarecrows.Count, 2)
+		expect.truthy(Quests.MarkAltar(state, "Scarecrows", 2))
+		expect.equal(Quests.StatusOf(Quests.ById.Scarecrows, state, 1), "Ready")
+		-- Un farol no sirve para la escolta ni al revés.
+		expect.falsy(Quests.CompleteEscort(state, "Scarecrows"))
+	end)
+
+	t.test("la escolta se completa al llegar", function()
+		local state = Quests.NewState()
+		expect.falsy(Quests.CompleteEscort(state, "TheFlourCart"))
+		expect.falsy(Quests.Accept(state, "TheFlourCart", 1)) -- pide nivel 2
+		Quests.Accept(state, "TheFlourCart", 2)
+		expect.truthy(Quests.CompleteEscort(state, "TheFlourCart"))
+		expect.equal(Quests.StatusOf(Quests.ById.TheFlourCart, state, 2), "Ready")
+	end)
+
+	t.test("el tablón muestra primero lo que se entrega", function()
+		local state = Quests.NewState()
+		local def, status = Quests.PendingForBoard("MillClearing", state, 1)
+		expect.equal(status, "Available")
+		expect.equal(Quests.MarkerOf(status), "Available")
+		for _, task in Quests.ForBoard("MillClearing") do
+			Quests.Accept(state, task.Id, 2)
+		end
+		def, status = Quests.PendingForBoard("MillClearing", state, 2)
+		expect.equal(status, "Active")
+		expect.equal(Quests.MarkerOf(status), nil)
+		Quests.CompleteEscort(state, "TheFlourCart")
+		def, status = Quests.PendingForBoard("MillClearing", state, 2)
+		expect.equal(status, "Ready")
+		expect.equal((def :: Quests.QuestDef).Id, "TheFlourCart")
+	end)
+
+	t.test("limpiar el estado quita encargos que ya no existen y pasos fuera de rango", function()
+		local state: Quests.State = {
+			Active = { Viejo = { Step = 1, Count = 2 }, Scarecrows = { Step = 7, Count = 1 } },
+			Done = {},
+		}
+		Quests.Clean(state)
+		expect.equal(state.Active.Viejo, nil)
+		expect.equal(state.Active.Scarecrows.Step, 2)
+		expect.equal(state.Active.Scarecrows.Count, 0)
+	end)
+
+	t.test("cada texto de los encargos está en Eternia.csv, en inglés y en español", function()
+		local LocalizationService = game:GetService("LocalizationService")
+		local entries = {}
+		for _, entry in (LocalizationService:FindFirstChild("Eternia") :: LocalizationTable):GetEntries() do
+			entries[entry.Key] = entry
+		end
+		local function has(key: string)
+			local entry = entries[key]
+			if not entry or entry.Source == "" or (entry.Values.es or "") == "" then
+				error(`Falta en Eternia.csv: {key}`)
+			end
+		end
+		for _, key in
+			{
+				"Quest.BoardSign",
+				"Quest.Board",
+				"Quest.BoardIntro",
+				"Quest.Prompt.Board",
+				"Quest.Prompt.Altar",
+				"Quest.Prompt.Escort",
+				"Quest.Accept",
+				"Quest.AcceptNamed",
+				"Quest.TurnIn",
+				"Quest.Back",
+				"Quest.Reward",
+				"Quest.ReturnToBoard",
+				"Quest.ReturnTo",
+				"Quest.Ready",
+				"Quest.Accepted",
+				"Quest.Completed",
+				"Quest.DoneMark",
+				"Quest.LockedLevel",
+				"Quest.EscortStarted",
+				"Quest.EscortFailed",
+				"Quest.Ambush",
+			}
+		do
+			has(key)
+		end
+		for _, def in Quests.List do
+			has(`Quest.{def.Id}`)
+			has(`Quest.{def.Id}.Offer`)
+			if def.Kind == "Story" then
+				has(`Quest.{def.Id}.Active`)
+				has(`Quest.{def.Id}.Done`)
+			end
+			for i in def.Objectives do
+				has(`Quest.{def.Id}.Goal{i}`)
+			end
+		end
+	end)
+end

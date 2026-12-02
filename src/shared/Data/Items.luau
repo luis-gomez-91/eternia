@@ -132,6 +132,15 @@ function Items.TotalStats(level: number, equipped: { Item }): Stats
 	return total
 end
 
+-- Oro que pagan la tienda (vender) y el herrero (desmontar) por un ítem: el
+-- nivel por lo que vale su rareza. Provisorio hasta que la Fase 4 lo equilibre
+-- con la analítica de la beta; desmontar sumará materiales.
+Items.SellGold = { Common = 2, Rare = 6, Epic = 15, Legendary = 40 } :: { [Rarity]: number }
+
+function Items.SellValue(item: Item): number
+	return math.max(1, math.round(item.Level * Items.SellGold[item.Rarity]))
+end
+
 function Items.TotalPower(equipped: { Item }): number
 	local power = 0
 	for _, item in equipped do

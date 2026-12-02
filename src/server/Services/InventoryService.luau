@@ -14,6 +14,9 @@
 -- Loot personal: al morir un mob, cada jugador que le pegó sortea su propio
 -- botín (Data/Mobs.Loot) y le llega directo a la mochila, con un aviso.
 --
+-- Vender (Tendera Lía) y desmontar (Herrero Bruno): junto al NPC, ítems de la
+-- mochila (no lo puesto) a cambio de Items.SellValue en oro (remoto SellItems).
+--
 -- Cada cambio queda en el registro del inventario (InventoryLogService), y con
 -- él se devuelven los ítems perdidos. Desde la barra de comandos del servidor
 -- (un require desde ahí crea otra copia del módulo, sin los datos del juego):
@@ -28,6 +31,8 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local MobData = require(ReplicatedStorage.Shared.Data.Mobs)
+local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
+local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Log = require(script.Parent.Parent.Inventory.Log)
@@ -174,6 +179,49 @@ local function unequip(player: Player, slot: unknown)
 	changed(player)
 end
 
+-- Vende o desmonta ítems de la mochila junto a `npcId` (su función tiene que
+-- ser Sell o Salvage). Devuelve el oro que dio (0 si no pasó nada).
+local function sell(player: Player, npcId: unknown, itemIds: unknown): number
+	local data = DataService.Get(player)
+	local npc = if typeof(npcId) == "string" then Npcs.ById[npcId] else nil
+	local action = npc and npc.Action
+	if not data or not npc or not action or (action.Kind ~= "Sell" and action.Kind ~= "Salvage") then
+		return 0
+	end
+	if typeof(itemIds) ~= "table" or #itemIds > Items.InventorySize then
+		return 0
+	end
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if
+		not root
+		or not root:IsA("BasePart")
+		or ((root.Position - npc.Position) * Vector3.new(1, 0, 1)).Magnitude > Quests.TalkDistance
+	then
+		return 0
+	end
+	local wanted: { [string]: boolean } = {}
+	for _, id in itemIds do
+		if typeof(id) == "string" then
+			wanted[id] = true
+		end
+	end
+	local gold = 0
+	for i = #data.Inventory, 1, -1 do
+		local item = data.Inventory[i]
+		if wanted[item.Id] then
+			table.remove(data.Inventory, i)
+			gold += Items.SellValue(item)
+			InventoryLogService.Record(player, "Removed", item, action.Kind)
+		end
+	end
+	if gold > 0 then
+		DataService.AddGold(player, gold)
+		sync(player)
+	end
+	return gold
+end
+
 -- Ítems que el registro dice que el jugador ganó y ya no tiene.
 function InventoryService.Lost(player: Player): { Items.Item }
 	local data = DataService.Get(player)
@@ -242,6 +290,7 @@ function InventoryService:Start()
 	end
 	admin.Parent = ServerStorage
 
+	Remotes.OnServerInvoke("SellItems", sell)
 	Remotes.OnServerEvent("EquipItem", equip)
 	Remotes.OnServerEvent("UnequipItem", unequip)
 end

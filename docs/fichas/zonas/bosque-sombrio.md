@@ -113,3 +113,4 @@ Ver [AUDIO.md](../../AUDIO.md).
 
 ## Notas de prueba
 - Pendiente de la caja gris (tarea 8 del plan de la Fase 3 en [ESTADO.md](../../ESTADO.md)).
+- Tarea 6 (30 nov 2026): en la subárea de prueba ya están las historias 1 y 2 y los encargos 1 a 4 (`Data/Quests`), con el tablón junto a la fogata. Oro provisorio: 15 por encargo del Claro, 25 la historia 1 y 60 la historia 2. Diferencias con la ficha mientras no está la caja gris: el mapa de la historia 1 lo suelta el primer goblin que se mata después de los 4 pedidos (no hay jefe del campamento); el collar de la historia 2 se entrega a Hilda; la carreta del encargo 3 va de los campos a la puerta del Claro (no hay portal en el Claro); el farol 1 quedó a 43 studs del campamento goblin para que los goblins no corten la canalización al patrullar. Revisar todo al armar la subárea de verdad.
