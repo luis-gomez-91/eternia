@@ -1,400 +1,439 @@
 {
-  "goblin": {
-    "ficha": "docs/fichas/mobs (Goblin Saqueador)",
-    "concepto": "assets/concepts/goblin.jpg (vista de frente recortada en front.png)",
-    "malla": {
-      "archivo": "goblin-v1.glb",
-      "meshyTaskId": "01a22048-96cc-714e-80f6-fa3ec92f3812",
-      "modelo": "meshy-t2.5 smart-topology, 3000 objetivo (3119 reales), textura meshy-n1 2K, pose T",
-      "assetId": 89924637498717
-    },
-    "rigMeshy": {
-      "archivo": "goblin-rigged.glb",
-      "meshyTaskId": "01a2204a-3e9c-7103-9ed2-6b2f18b1efcc",
-      "nota": "Respaldo: el juego usa el rig R15 de auto setup de Studio"
-    },
-    "garrote": {
-      "archivo": "club.glb",
-      "meshyTaskId": "01a2204a-772f-745e-b912-07ecfe426e04",
-      "modelo": "meshy-t2.5 text-to-3d, 602 triangulos, sin textura (Wood #6E4B28 en Roblox)",
-      "assetId": 74074902065222
-    },
-    "enJuego": "ServerStorage.MobModels.Goblin (place, no Rojo): R15 de auto setup + garrote soldado a RightHand",
-    "creditosMeshy": 25,
-    "estado": "Aprobado por el dueño (27 nov 2026), con 3.721 triángulos, textura 2K y ojos en la textura"
+ "goblin": {
+  "ficha": "docs/fichas/mobs (Goblin Saqueador)",
+  "concepto": "assets/concepts/goblin.jpg (vista de frente recortada en front.png)",
+  "malla": {
+   "archivo": "goblin-v1.glb",
+   "meshyTaskId": "01a22048-96cc-714e-80f6-fa3ec92f3812",
+   "modelo": "meshy-t2.5 smart-topology, 3000 objetivo (3119 reales), textura meshy-n1 2K, pose T",
+   "assetId": 89924637498717
   },
-  "warrior": {
-    "ficha": "docs/GUIA-VISUAL-TECNICA.md (1. Warrior con armadura)",
-    "concepto": "assets/concepts/warrior.jpg (vista de frente recortada en warrior/front.png)",
-    "cuerpo": {
-      "archivo": "warrior/warrior-v1.glb",
-      "meshyTaskId": "01a2205c-0647-766b-bbcf-12f5f9bbe296",
-      "modelo": "meshy-t2.5 smart-topology, 4053 triangulos, textura meshy-n1 2K, pose T",
-      "assetId": 123825950970512
-    },
-    "espada": {
-      "archivo": "warrior/sword.glb",
-      "meshyTaskId": "01a22059-5de4-70f6-be84-9e3d5453f165",
-      "modelo": "meshy-t2.5 text-to-3d, 517 triangulos, sin textura (Metal #8C96A5), ensanchada en Roblox a 1,15 x 4,2 x 0,3",
-      "assetId": 105004618623044
-    },
-    "descartadas": {
-      "nota": "Piezas sueltas por texto (hombrera, peto, bota, cinturon): no calzan en el cuerpo R15",
-      "archivos": [
-        "warrior/pauldron.glb",
-        "warrior/breastplate.glb",
-        "warrior/boot.glb",
-        "warrior/belt.glb"
-      ],
-      "assetIds": [
-        117515402863259,
-        134730153452141,
-        80160017578731,
-        81798142964844
-      ]
-    },
-    "enJuego": "ServerStorage.ClassBodies.Warrior (cuerpo R15, Body en Data/Classes) y ServerStorage.Gear.WarriorSword (Model en Data/Feedback.Weapons)",
-    "creditosMeshy": 40,
-    "hombrera": {
-      "concepto": "warrior/pauldron-concept.png (meshy text-to-image nano-banana-2, tarea 01a222a7-80d5-7182-8108-3228a74d30b4)",
-      "archivo": "warrior/pauldron-v2.glb",
-      "archivoPlano": "warrior/pauldron-v2-flat.glb (flat_shade.py, textura reducida a 256 px)",
-      "meshyTaskId": "01a222a9-6468-71f9-8d6a-f9b2e1964e32",
-      "modelo": "meshy-t2 smart-topology 700, textura meshy-n1, 778 triangulos",
-      "assetId": 98148797810311,
-      "enJuego": "ServerStorage.Gear.WarriorPauldron (MeshPart), pegada al UpperTorso en la unión del hombro por Data/Feedback.Silhouettes; la malla tal cual es la izquierda y la derecha es la misma girada 180°",
-      "creditosMeshy": 21
-    }
+  "rigMeshy": {
+   "archivo": "goblin-rigged.glb",
+   "meshyTaskId": "01a2204a-3e9c-7103-9ed2-6b2f18b1efcc",
+   "nota": "Respaldo: el juego usa el rig R15 de auto setup de Studio"
   },
-  "claro": {
-    "ficha": "docs/GUIA-VISUAL-TECNICA.md (3. Rincón del Claro del Molino)",
-    "concepto": "assets/concepts/claro-del-molino.jpg; los 10 objetos salen de una sola imagen de Meshy (props-sheet.png, nano-banana-2, tarea 01a22286-ae0d-74db-8963-c2edab041e3a) recortada en una imagen por objeto",
-    "piezas": {
-      "windmill": {
-        "archivo": "claro/windmill.glb",
-        "meshyTaskId": "01a22287-14e2-77fa-95fd-a4d1bf422194",
-        "triangulos": 1834,
-        "assetId": 127492703254708,
-        "archivoPlano": "claro/windmill-flat.glb",
-        "assetIdPlano": 98944603140881
-      },
-      "pine": {
-        "archivo": "claro/pine.glb",
-        "meshyTaskId": "01a22287-198f-7358-b6b2-94737b2a569c",
-        "triangulos": 862,
-        "assetId": 137546645631289,
-        "archivoPlano": "claro/pine-flat.glb",
-        "assetIdPlano": 80194966293668
-      },
-      "tree-round": {
-        "archivo": "claro/tree-round.glb",
-        "meshyTaskId": "01a22287-1ec0-75e7-b781-693d606d7560",
-        "triangulos": 882,
-        "assetId": 133197789695956,
-        "archivoPlano": "claro/tree-round-flat.glb",
-        "assetIdPlano": 106229168106365
-      },
-      "tree-purple": {
-        "archivo": "claro/tree-purple.glb",
-        "meshyTaskId": "01a22287-2464-70a6-92f5-d6462dd47c62",
-        "triangulos": 856,
-        "assetId": 114075159798518,
-        "archivoPlano": "claro/tree-purple-flat.glb",
-        "assetIdPlano": 140140952490624
-      },
-      "boulder": {
-        "archivo": "claro/boulder.glb",
-        "meshyTaskId": "01a22287-29e2-73ff-980a-01c4c8836b34",
-        "triangulos": 428,
-        "assetId": 118740527113916,
-        "archivoPlano": "claro/boulder-flat.glb",
-        "assetIdPlano": 82097404304338
-      },
-      "waystone": {
-        "archivo": "claro/waystone.glb",
-        "meshyTaskId": "01a22287-2f88-7708-a8ed-8186ad8b49f4",
-        "triangulos": 629,
-        "assetId": 89263035064052,
-        "archivoPlano": "claro/waystone-flat.glb",
-        "assetIdPlano": 122460412045683
-      },
-      "tent": {
-        "archivo": "claro/tent.glb",
-        "meshyTaskId": "01a22287-3507-769f-a347-d78f20d25aaa",
-        "triangulos": 481,
-        "assetId": 111520024785992,
-        "archivoPlano": "claro/tent-flat.glb",
-        "assetIdPlano": 108367804935665
-      },
-      "crate": {
-        "archivo": "claro/crate.glb",
-        "meshyTaskId": "01a22287-3d75-705a-b8b3-b6b679529734",
-        "triangulos": 204,
-        "assetId": 122998726524004,
-        "archivoPlano": "claro/crate-flat.glb",
-        "assetIdPlano": 82030509821422
-      },
-      "barrel": {
-        "archivo": "claro/barrel.glb",
-        "meshyTaskId": "01a22287-4095-7752-96e2-16ae973dfbf7",
-        "triangulos": 366,
-        "assetId": 90255263996357,
-        "archivoPlano": "claro/barrel-flat.glb",
-        "assetIdPlano": 135506627277504
-      },
-      "campfire": {
-        "archivo": "claro/campfire.glb",
-        "meshyTaskId": "01a22287-44d6-76a2-8a5c-dba4f58e3814",
-        "triangulos": 614,
-        "assetId": 126957169797601,
-        "archivoPlano": "claro/campfire-flat.glb",
-        "assetIdPlano": 77300365126823
-      }
-    },
-    "modelo": "meshy-t2 smart-topology, textura meshy-n1 2K",
-    "enJuego": "ServerStorage.ClaroProps (plantillas) y Workspace.ClaroConcepto en x = 400 con terreno propio (pasto, camino de Ground, loma del molino); place, no Rojo",
-    "creditosMeshy": 156,
-    "estado": "En el place con caras planas; aprobado por el dueño el 28 nov 2026",
-    "nota": "Las mallas de Meshy traen normales suaves: con assets/models/flat_shade.py se pasan a caras planas (estilo low-poly) antes de subirlas Normales planas orientadas como las originales (molino y pino tenían caras al revés; resubidos). En el place los árboles usan Fabric: con SmoothPlastic las caras al sol se ven blancas. Probado bajar la saturación del árbol morado (asset 94811791450894) pero su textura no cargaba en Studio; se dejó la original."
+  "garrote": {
+   "archivo": "club.glb",
+   "meshyTaskId": "01a2204a-772f-745e-b912-07ecfe426e04",
+   "modelo": "meshy-t2.5 text-to-3d, 602 triangulos, sin textura (Wood #6E4B28 en Roblox)",
+   "assetId": 74074902065222
   },
-  "setRaizNegraPlaca": {
-    "ficha": "docs/fichas/apariencias/sets.md (Guardián de Raíz Negra, placa)",
-    "concepto": "sets/root-guardian-plate/front.png (meshy text-to-image nano-banana-2, tarea 01a22291-0b27-72b4-9403-311e02c18dae)",
-    "cuerpo": {
-      "archivo": "sets/root-guardian-plate/body.glb",
-      "meshyTaskId": "01a22291-6d84-750e-9cfd-4a97af585b61",
-      "modelo": "meshy-t2.5 smart-topology 4000, textura meshy-n1, pose T",
-      "assetId": 115875809929741
-    },
-    "creditosMeshy": 21,
-    "estado": "En el place: R15 (auto setup Development, sin AnimateScript) en ServerStorage.ClassBodies.RootGuardianPlate; se usa con el set RootGuardian de Data/Sets; aprobado por el dueño el 28 nov 2026",
-    "texturaAclarada": {
-      "archivo": "sets/root-guardian-plate/body_base_color_lift.png (curva gamma 0,6: la textura de Meshy salía 1,4 veces más oscura que el concepto)",
-      "assetId": 87811277130111,
-      "nota": "ColorMap del SurfaceAppearance de cada parte en ServerStorage.ClassBodies.RootGuardianPlate; 97065361742046 fue un primer intento más suave, sin usar"
-    }
+  "enJuego": "ServerStorage.MobModels.Goblin (place, no Rojo): R15 de auto setup + garrote soldado a RightHand",
+  "creditosMeshy": 25,
+  "estado": "Aprobado por el dueño (27 nov 2026), con 3.721 triángulos, textura 2K y ojos en la textura"
+ },
+ "warrior": {
+  "ficha": "docs/GUIA-VISUAL-TECNICA.md (1. Warrior con armadura)",
+  "concepto": "assets/concepts/warrior.jpg (vista de frente recortada en warrior/front.png)",
+  "cuerpo": {
+   "archivo": "warrior/warrior-v1.glb",
+   "meshyTaskId": "01a2205c-0647-766b-bbcf-12f5f9bbe296",
+   "modelo": "meshy-t2.5 smart-topology, 4053 triangulos, textura meshy-n1 2K, pose T",
+   "assetId": 123825950970512
   },
-  "paladin": {
-    "ficha": "docs/GUIA-VISUAL.md (Personajes: pieza de silueta del Paladín, escudo grande)",
-    "escudo": {
-      "concepto": "paladin/shield-concept.png (meshy text-to-image nano-banana-2, tarea 01a222b6-75c1-75e8-b347-140f4f78b707)",
-      "archivo": "paladin/shield.glb",
-      "archivoPlano": "paladin/shield-flat.glb (flat_shade.py, textura reducida a 256 px)",
-      "meshyTaskId": "01a222b8-168b-7531-85e8-37907030dfab",
-      "modelo": "meshy-t2 smart-topology 600, textura meshy-n1, 656 triangulos",
-      "assetId": 109328169848443,
-      "enJuego": "ServerStorage.Gear.PaladinShield (MeshPart), en la mano izquierda por Data/Feedback.Weapons.Paladin; en Roblox el emblema queda hacia -Z"
-    },
-    "creditosMeshy": 21
+  "espada": {
+   "archivo": "warrior/sword.glb",
+   "meshyTaskId": "01a22059-5de4-70f6-be84-9e3d5453f165",
+   "modelo": "meshy-t2.5 text-to-3d, 517 triangulos, sin textura (Metal #8C96A5), ensanchada en Roblox a 1,15 x 4,2 x 0,3",
+   "assetId": 105004618623044
   },
-  "ranger": {
-    "ficha": "docs/GUIA-VISUAL.md (Personajes: pieza de silueta del Ranger, capucha y carcaj)",
-    "capucha": {
-      "concepto": "ranger/hood-concept.png (meshy text-to-image nano-banana-2, tarea 01a222c0-3dea-77c1-b205-bc792c2d5728)",
-      "archivo": "ranger/hood.glb",
-      "archivoPlano": "ranger/hood-flat.glb (flat_shade.py --texture 256)",
-      "meshyTaskId": "01a222c1-34ef-7607-950f-c4940d0ea323",
-      "modelo": "meshy-t2 smart-topology 700, textura meshy-n1, 736 triangulos",
-      "assetId": 134395395048817,
-      "enJuego": "ServerStorage.Gear.RangerHood (MeshPart) en la cabeza por Data/Feedback.Silhouettes.Ranger; tal como sale mira a -Z; atrás tiene un hueco que tapa Gear.RangerHoodLining (esfera marrón); oculta el pelo y los sombreros del avatar"
-    },
-    "carcaj": {
-      "concepto": "ranger/quiver-concept.png (meshy text-to-image nano-banana-2, tarea 01a222c0-48f9-77f2-9c8e-4cab7e619dc8)",
-      "archivo": "ranger/quiver.glb",
-      "archivoPlano": "ranger/quiver-flat.glb (flat_shade.py --texture 256)",
-      "meshyTaskId": "01a222c1-397b-71ac-9a2d-26d4a86097f6",
-      "modelo": "meshy-t2 smart-topology 700, textura meshy-n1, 712 triangulos",
-      "assetId": 130909736450643,
-      "enJuego": "ServerStorage.Gear.RangerQuiver (MeshPart) en la espalda, cruzado hacia el hombro derecho"
-    },
-    "creditosMeshy": 42
+  "descartadas": {
+   "nota": "Piezas sueltas por texto (hombrera, peto, bota, cinturon): no calzan en el cuerpo R15",
+   "archivos": [
+    "warrior/pauldron.glb",
+    "warrior/breastplate.glb",
+    "warrior/boot.glb",
+    "warrior/belt.glb"
+   ],
+   "assetIds": [
+    117515402863259,
+    134730153452141,
+    80160017578731,
+    81798142964844
+   ]
   },
-  "mage": {
-    "ficha": "docs/GUIA-VISUAL.md (Personajes: pieza de silueta del Mage, sombrero puntiagudo)",
-    "sombrero": {
-      "concepto": "mage/hat-concept.png (meshy text-to-image nano-banana-2, tarea 01a222c8-f0cf-7665-9d5e-6f35bd1278e0)",
-      "archivo": "mage/hat.glb",
-      "archivoPlano": "mage/hat-flat.glb (flat_shade.py --texture 256)",
-      "meshyTaskId": "01a222c9-f9de-757a-8f9d-cbc314df7445",
-      "modelo": "meshy-t2 smart-topology 700, textura meshy-n1, 696 triangulos",
-      "assetId": 132277957275016,
-      "enJuego": "ServerStorage.Gear.MageHat (MeshPart, Fabric) en la cabeza por Data/Feedback.Silhouettes.Mage; tal como sale la punta se dobla hacia -X, se gira 90° para que caiga hacia atrás; oculta el pelo y los sombreros del avatar"
-    },
-    "creditosMeshy": 21
-  },
-  "priest": {
-    "ficha": "docs/GUIA-VISUAL.md (Personajes: pieza de silueta del Sacerdote, aro de luz)",
-    "aro": {
-      "archivo": "priest/halo.glb (generado por priest/make_halo.py: toro low-poly de 20x6 lados, caras planas, sin Meshy ni textura)",
-      "modelo": "240 triangulos",
-      "assetId": 79330848862464,
-      "enJuego": "ServerStorage.Gear.PriestHalo (MeshPart, Neon #F0C878, transparencia 0,15, sin sombra, Size 1 x 0,16 x 1 para engrosar el tubo) sobre la cabeza por Data/Feedback.Silhouettes.Priest, inclinado 20° hacia atrás"
-    },
-    "creditosMeshy": 0
-  },
-  "warlock": {
-    "ficha": "docs/GUIA-VISUAL.md (Personajes: pieza de silueta del Brujo, capucha con cuernos)",
-    "capucha": {
-      "concepto": "warlock/hood-concept.png (meshy text-to-image nano-banana-2, tarea 01a222d1-3902-70bd-98d9-4286f35f96d8)",
-      "archivo": "warlock/hood.glb",
-      "archivoPlano": "warlock/hood-flat.glb (flat_shade.py --texture 256)",
-      "meshyTaskId": "01a222d4-d920-7186-8558-fb0f9f94812e",
-      "modelo": "meshy-t2 smart-topology 700, textura meshy-n1, 755 triangulos",
-      "assetId": 119256670614889,
-      "enJuego": "ServerStorage.Gear.WarlockHood (MeshPart, Fabric) en la cabeza por Data/Feedback.Silhouettes.Warlock; tal como sale mira a -Z y está cerrada por detrás (sin forro); oculta el pelo y los sombreros del avatar"
-    },
-    "creditosMeshy": 21
-  },
-  "setRaizNegraCuero": {
-    "ficha": "docs/fichas/apariencias/sets.md (Guardián de Raíz Negra, cuero)",
-    "concepto": "sets/root-guardian-leather/front.png (meshy image-to-image nano-banana-2 desde el recorte del concepto, tarea 01a222e3-11f3-7783-963e-fb6b2def2635)",
-    "cuerpo": {
-      "archivo": "sets/root-guardian-leather/body.glb",
-      "meshyTaskId": "01a222e5-859d-7420-bdeb-cca3c94073a4",
-      "modelo": "meshy-t2.5 smart-topology 4000, textura meshy-n1, pose T",
-      "assetId": 94865241893530
-    },
-    "texturaAclarada": {
-      "archivo": "sets/root-guardian-leather/body_base_color_lift.png (gamma 0,6)",
-      "assetId": 100923924563000
-    },
-    "creditosMeshy": 21,
-    "estado": "En el place: R15 (auto setup Development, sin AnimateScript) en ServerStorage.ClassBodies.RootGuardianLeather"
-  },
-  "setRaizNegraTela": {
-    "ficha": "docs/fichas/apariencias/sets.md (Guardián de Raíz Negra, tela)",
-    "concepto": "sets/root-guardian-cloth/front.png (meshy image-to-image nano-banana-2 desde el recorte del concepto, túnica hasta media pierna, tarea 01a222e3-1eb9-713d-af2d-fac1f13bbb07)",
-    "cuerpo": {
-      "archivo": "sets/root-guardian-cloth/body.glb",
-      "meshyTaskId": "01a222e5-8cbe-7621-ac46-ce4feb6338dc",
-      "modelo": "meshy-t2.5 smart-topology 4000, textura meshy-n1, pose T",
-      "assetId": 89941683602684
-    },
-    "creditosMeshy": 21,
-    "estado": "En el place: R15 (auto setup Development, sin AnimateScript) en ServerStorage.ClassBodies.RootGuardianCloth; textura sin aclarar (salió bien)"
-  },
-  "zone1": {
-    "ficha": "docs/ESTADO.md (tarea 15)",
-    "concepto": "assets/concepts/zone1/*.jpg; una hoja de 8 objetos por espacio, recortada",
-    "modelo": "meshy-t2 smart-topology, textura meshy-n1, caras planas (flat_shade.py)",
-    "creditosMeshy": 345,
-    "enJuego": "ServerStorage.ZoneProps (plantillas a su tamaño de juego, colisión Box); src/server/ZoneProps.luau",
-    "piezas": {
-      "city/fountain": {
-        "assetId": 107744652367657,
-        "meshyTaskId": "01a2354e-c541-748e-9088-3d953e12c1d6",
-        "archivo": "city/fountain-flat.glb"
-      },
-      "city/lamp-post": {
-        "assetId": 140320883415271,
-        "meshyTaskId": "01a2354e-cb11-75f5-91e9-5274119aee83",
-        "archivo": "city/lamp-post-flat.glb"
-      },
-      "city/market-stall": {
-        "assetId": 71078905305676,
-        "meshyTaskId": "01a2354e-cfa1-7415-bae5-f637b3a44096",
-        "archivo": "city/market-stall-flat.glb"
-      },
-      "city/portal-arch": {
-        "assetId": 127788031665352,
-        "meshyTaskId": "01a2354e-d5b0-734c-8477-fd8858332d2e",
-        "archivo": "city/portal-arch-flat.glb"
-      },
-      "city/banner": {
-        "assetId": 126798416909695,
-        "meshyTaskId": "01a2354e-db58-7150-9911-27a85f74fb94",
-        "archivo": "city/banner-flat.glb"
-      },
-      "city/bench": {
-        "assetId": 105129011176169,
-        "meshyTaskId": "01a2354e-df6e-74aa-be75-442772546b82",
-        "archivo": "city/bench-flat.glb"
-      },
-      "city/forge": {
-        "assetId": 118295333275113,
-        "meshyTaskId": "01a2354e-e472-753a-90c5-e9ff1297bfd8",
-        "archivo": "city/forge-flat.glb"
-      },
-      "city/signpost": {
-        "assetId": 107108257960153,
-        "meshyTaskId": "01a2354e-ea3b-76a1-8e98-1dcea44143bf",
-        "archivo": "city/signpost-flat.glb"
-      },
-      "shadowwood/dead-tree": {
-        "assetId": 131644303846414,
-        "meshyTaskId": "01a2354e-eed5-7068-9c38-049b8e016ece",
-        "archivo": "shadowwood/dead-tree-flat.glb"
-      },
-      "shadowwood/moss-column": {
-        "assetId": 95985925969566,
-        "meshyTaskId": "01a2354e-f402-727e-ac18-1a0839a1f66b",
-        "archivo": "shadowwood/moss-column-flat.glb"
-      },
-      "den/crystals": {
-        "assetId": 82608833882220,
-        "meshyTaskId": "01a2354f-2aa7-72a5-8897-9d238a6aa4c1",
-        "archivo": "den/crystals-flat.glb"
-      },
-      "den/goblin-totem": {
-        "assetId": 139645539769581,
-        "meshyTaskId": "01a2354f-2507-71df-9faa-eedfbfaada94",
-        "archivo": "den/goblin-totem-flat.glb"
-      },
-      "den/loot-crates": {
-        "assetId": 138820957398117,
-        "meshyTaskId": "01a2354e-3335-7780-92a9-6fe54294800a",
-        "archivo": "den/loot-crates-flat.glb"
-      },
-      "shadowwood/glow-mushrooms": {
-        "assetId": 96071810119535,
-        "meshyTaskId": "01a23550-fe78-76e6-aef8-7f6cb90dbfbc",
-        "archivo": "shadowwood/glow-mushrooms-flat.glb"
-      },
-      "shadowwood/ruin-arch": {
-        "assetId": 94688006551013,
-        "meshyTaskId": "01a23551-0276-77f1-8d5b-ce8eb6f32092",
-        "archivo": "shadowwood/ruin-arch-flat.glb"
-      },
-      "shadowwood/root-knot": {
-        "assetId": 138953846020236,
-        "meshyTaskId": "01a23551-0768-7211-9d79-0ca21445f5f6",
-        "archivo": "shadowwood/root-knot-flat.glb"
-      },
-      "shadowwood/rune-stone": {
-        "assetId": 124241779136920,
-        "meshyTaskId": "01a23551-0b2c-752f-b9ab-4fae661efe91",
-        "archivo": "shadowwood/rune-stone-flat.glb"
-      },
-      "shadowwood/mossy-log": {
-        "assetId": 74307584546684,
-        "meshyTaskId": "01a23551-0f29-71ed-a48c-83b43b673cdc",
-        "archivo": "shadowwood/mossy-log-flat.glb"
-      },
-      "den/root-pillar": {
-        "assetId": 72193879875346,
-        "meshyTaskId": "01a23551-142b-7469-93a2-26bd916712b9",
-        "archivo": "den/root-pillar-flat.glb"
-      },
-      "den/egg-sacs": {
-        "assetId": 96729939035203,
-        "meshyTaskId": "01a23551-18b1-76f8-95df-95ffd118a14c",
-        "archivo": "den/egg-sacs-flat.glb"
-      },
-      "den/brazier": {
-        "assetId": 129998618638354,
-        "meshyTaskId": "01a23551-1e7e-7409-af48-15307263a6b1",
-        "archivo": "den/brazier-flat.glb"
-      },
-      "den/palisade": {
-        "assetId": 99631933835487,
-        "meshyTaskId": "01a23551-22c1-7176-ac42-8e36c9dfa2d6",
-        "archivo": "den/palisade-flat.glb"
-      },
-      "den/root-gate": {
-        "assetId": 72294548192890,
-        "meshyTaskId": "01a23551-271e-76f9-a863-1dfbf3cb4200",
-        "archivo": "den/root-gate-flat.glb"
-      }
-    }
+  "enJuego": "ServerStorage.ClassBodies.Warrior (cuerpo R15, Body en Data/Classes) y ServerStorage.Gear.WarriorSword (Model en Data/Feedback.Weapons)",
+  "creditosMeshy": 40,
+  "hombrera": {
+   "concepto": "warrior/pauldron-concept.png (meshy text-to-image nano-banana-2, tarea 01a222a7-80d5-7182-8108-3228a74d30b4)",
+   "archivo": "warrior/pauldron-v2.glb",
+   "archivoPlano": "warrior/pauldron-v2-flat.glb (flat_shade.py, textura reducida a 256 px)",
+   "meshyTaskId": "01a222a9-6468-71f9-8d6a-f9b2e1964e32",
+   "modelo": "meshy-t2 smart-topology 700, textura meshy-n1, 778 triangulos",
+   "assetId": 98148797810311,
+   "enJuego": "ServerStorage.Gear.WarriorPauldron (MeshPart), pegada al UpperTorso en la unión del hombro por Data/Feedback.Silhouettes; la malla tal cual es la izquierda y la derecha es la misma girada 180°",
+   "creditosMeshy": 21
   }
+ },
+ "claro": {
+  "ficha": "docs/GUIA-VISUAL-TECNICA.md (3. Rincón del Claro del Molino)",
+  "concepto": "assets/concepts/claro-del-molino.jpg; los 10 objetos salen de una sola imagen de Meshy (props-sheet.png, nano-banana-2, tarea 01a22286-ae0d-74db-8963-c2edab041e3a) recortada en una imagen por objeto",
+  "piezas": {
+   "windmill": {
+    "archivo": "claro/windmill.glb",
+    "meshyTaskId": "01a22287-14e2-77fa-95fd-a4d1bf422194",
+    "triangulos": 1834,
+    "assetId": 127492703254708,
+    "archivoPlano": "claro/windmill-flat.glb",
+    "assetIdPlano": 98944603140881
+   },
+   "pine": {
+    "archivo": "claro/pine.glb",
+    "meshyTaskId": "01a22287-198f-7358-b6b2-94737b2a569c",
+    "triangulos": 862,
+    "assetId": 137546645631289,
+    "archivoPlano": "claro/pine-flat.glb",
+    "assetIdPlano": 80194966293668
+   },
+   "tree-round": {
+    "archivo": "claro/tree-round.glb",
+    "meshyTaskId": "01a22287-1ec0-75e7-b781-693d606d7560",
+    "triangulos": 882,
+    "assetId": 133197789695956,
+    "archivoPlano": "claro/tree-round-flat.glb",
+    "assetIdPlano": 106229168106365
+   },
+   "tree-purple": {
+    "archivo": "claro/tree-purple.glb",
+    "meshyTaskId": "01a22287-2464-70a6-92f5-d6462dd47c62",
+    "triangulos": 856,
+    "assetId": 114075159798518,
+    "archivoPlano": "claro/tree-purple-flat.glb",
+    "assetIdPlano": 140140952490624
+   },
+   "boulder": {
+    "archivo": "claro/boulder.glb",
+    "meshyTaskId": "01a22287-29e2-73ff-980a-01c4c8836b34",
+    "triangulos": 428,
+    "assetId": 118740527113916,
+    "archivoPlano": "claro/boulder-flat.glb",
+    "assetIdPlano": 82097404304338
+   },
+   "waystone": {
+    "archivo": "claro/waystone.glb",
+    "meshyTaskId": "01a22287-2f88-7708-a8ed-8186ad8b49f4",
+    "triangulos": 629,
+    "assetId": 89263035064052,
+    "archivoPlano": "claro/waystone-flat.glb",
+    "assetIdPlano": 122460412045683
+   },
+   "tent": {
+    "archivo": "claro/tent.glb",
+    "meshyTaskId": "01a22287-3507-769f-a347-d78f20d25aaa",
+    "triangulos": 481,
+    "assetId": 111520024785992,
+    "archivoPlano": "claro/tent-flat.glb",
+    "assetIdPlano": 108367804935665
+   },
+   "crate": {
+    "archivo": "claro/crate.glb",
+    "meshyTaskId": "01a22287-3d75-705a-b8b3-b6b679529734",
+    "triangulos": 204,
+    "assetId": 122998726524004,
+    "archivoPlano": "claro/crate-flat.glb",
+    "assetIdPlano": 82030509821422
+   },
+   "barrel": {
+    "archivo": "claro/barrel.glb",
+    "meshyTaskId": "01a22287-4095-7752-96e2-16ae973dfbf7",
+    "triangulos": 366,
+    "assetId": 90255263996357,
+    "archivoPlano": "claro/barrel-flat.glb",
+    "assetIdPlano": 135506627277504
+   },
+   "campfire": {
+    "archivo": "claro/campfire.glb",
+    "meshyTaskId": "01a22287-44d6-76a2-8a5c-dba4f58e3814",
+    "triangulos": 614,
+    "assetId": 126957169797601,
+    "archivoPlano": "claro/campfire-flat.glb",
+    "assetIdPlano": 77300365126823
+   }
+  },
+  "modelo": "meshy-t2 smart-topology, textura meshy-n1 2K",
+  "enJuego": "ServerStorage.ClaroProps (plantillas) y Workspace.ClaroConcepto en x = 400 con terreno propio (pasto, camino de Ground, loma del molino); place, no Rojo",
+  "creditosMeshy": 156,
+  "estado": "En el place con caras planas; aprobado por el dueño el 28 nov 2026",
+  "nota": "Las mallas de Meshy traen normales suaves: con assets/models/flat_shade.py se pasan a caras planas (estilo low-poly) antes de subirlas Normales planas orientadas como las originales (molino y pino tenían caras al revés; resubidos). En el place los árboles usan Fabric: con SmoothPlastic las caras al sol se ven blancas. Probado bajar la saturación del árbol morado (asset 94811791450894) pero su textura no cargaba en Studio; se dejó la original."
+ },
+ "setRaizNegraPlaca": {
+  "ficha": "docs/fichas/apariencias/sets.md (Guardián de Raíz Negra, placa)",
+  "concepto": "sets/root-guardian-plate/front.png (meshy text-to-image nano-banana-2, tarea 01a22291-0b27-72b4-9403-311e02c18dae)",
+  "cuerpo": {
+   "archivo": "sets/root-guardian-plate/body.glb",
+   "meshyTaskId": "01a22291-6d84-750e-9cfd-4a97af585b61",
+   "modelo": "meshy-t2.5 smart-topology 4000, textura meshy-n1, pose T",
+   "assetId": 115875809929741
+  },
+  "creditosMeshy": 21,
+  "estado": "En el place: R15 (auto setup Development, sin AnimateScript) en ServerStorage.ClassBodies.RootGuardianPlate; se usa con el set RootGuardian de Data/Sets; aprobado por el dueño el 28 nov 2026",
+  "texturaAclarada": {
+   "archivo": "sets/root-guardian-plate/body_base_color_lift.png (curva gamma 0,6: la textura de Meshy salía 1,4 veces más oscura que el concepto)",
+   "assetId": 87811277130111,
+   "nota": "ColorMap del SurfaceAppearance de cada parte en ServerStorage.ClassBodies.RootGuardianPlate; 97065361742046 fue un primer intento más suave, sin usar"
+  }
+ },
+ "paladin": {
+  "ficha": "docs/GUIA-VISUAL.md (Personajes: pieza de silueta del Paladín, escudo grande)",
+  "escudo": {
+   "concepto": "paladin/shield-concept.png (meshy text-to-image nano-banana-2, tarea 01a222b6-75c1-75e8-b347-140f4f78b707)",
+   "archivo": "paladin/shield.glb",
+   "archivoPlano": "paladin/shield-flat.glb (flat_shade.py, textura reducida a 256 px)",
+   "meshyTaskId": "01a222b8-168b-7531-85e8-37907030dfab",
+   "modelo": "meshy-t2 smart-topology 600, textura meshy-n1, 656 triangulos",
+   "assetId": 109328169848443,
+   "enJuego": "ServerStorage.Gear.PaladinShield (MeshPart), en la mano izquierda por Data/Feedback.Weapons.Paladin; en Roblox el emblema queda hacia -Z"
+  },
+  "creditosMeshy": 21
+ },
+ "ranger": {
+  "ficha": "docs/GUIA-VISUAL.md (Personajes: pieza de silueta del Ranger, capucha y carcaj)",
+  "capucha": {
+   "concepto": "ranger/hood-concept.png (meshy text-to-image nano-banana-2, tarea 01a222c0-3dea-77c1-b205-bc792c2d5728)",
+   "archivo": "ranger/hood.glb",
+   "archivoPlano": "ranger/hood-flat.glb (flat_shade.py --texture 256)",
+   "meshyTaskId": "01a222c1-34ef-7607-950f-c4940d0ea323",
+   "modelo": "meshy-t2 smart-topology 700, textura meshy-n1, 736 triangulos",
+   "assetId": 134395395048817,
+   "enJuego": "ServerStorage.Gear.RangerHood (MeshPart) en la cabeza por Data/Feedback.Silhouettes.Ranger; tal como sale mira a -Z; atrás tiene un hueco que tapa Gear.RangerHoodLining (esfera marrón); oculta el pelo y los sombreros del avatar"
+  },
+  "carcaj": {
+   "concepto": "ranger/quiver-concept.png (meshy text-to-image nano-banana-2, tarea 01a222c0-48f9-77f2-9c8e-4cab7e619dc8)",
+   "archivo": "ranger/quiver.glb",
+   "archivoPlano": "ranger/quiver-flat.glb (flat_shade.py --texture 256)",
+   "meshyTaskId": "01a222c1-397b-71ac-9a2d-26d4a86097f6",
+   "modelo": "meshy-t2 smart-topology 700, textura meshy-n1, 712 triangulos",
+   "assetId": 130909736450643,
+   "enJuego": "ServerStorage.Gear.RangerQuiver (MeshPart) en la espalda, cruzado hacia el hombro derecho"
+  },
+  "creditosMeshy": 42
+ },
+ "mage": {
+  "ficha": "docs/GUIA-VISUAL.md (Personajes: pieza de silueta del Mage, sombrero puntiagudo)",
+  "sombrero": {
+   "concepto": "mage/hat-concept.png (meshy text-to-image nano-banana-2, tarea 01a222c8-f0cf-7665-9d5e-6f35bd1278e0)",
+   "archivo": "mage/hat.glb",
+   "archivoPlano": "mage/hat-flat.glb (flat_shade.py --texture 256)",
+   "meshyTaskId": "01a222c9-f9de-757a-8f9d-cbc314df7445",
+   "modelo": "meshy-t2 smart-topology 700, textura meshy-n1, 696 triangulos",
+   "assetId": 132277957275016,
+   "enJuego": "ServerStorage.Gear.MageHat (MeshPart, Fabric) en la cabeza por Data/Feedback.Silhouettes.Mage; tal como sale la punta se dobla hacia -X, se gira 90° para que caiga hacia atrás; oculta el pelo y los sombreros del avatar"
+  },
+  "creditosMeshy": 21
+ },
+ "priest": {
+  "ficha": "docs/GUIA-VISUAL.md (Personajes: pieza de silueta del Sacerdote, aro de luz)",
+  "aro": {
+   "archivo": "priest/halo.glb (generado por priest/make_halo.py: toro low-poly de 20x6 lados, caras planas, sin Meshy ni textura)",
+   "modelo": "240 triangulos",
+   "assetId": 79330848862464,
+   "enJuego": "ServerStorage.Gear.PriestHalo (MeshPart, Neon #F0C878, transparencia 0,15, sin sombra, Size 1 x 0,16 x 1 para engrosar el tubo) sobre la cabeza por Data/Feedback.Silhouettes.Priest, inclinado 20° hacia atrás"
+  },
+  "creditosMeshy": 0
+ },
+ "warlock": {
+  "ficha": "docs/GUIA-VISUAL.md (Personajes: pieza de silueta del Brujo, capucha con cuernos)",
+  "capucha": {
+   "concepto": "warlock/hood-concept.png (meshy text-to-image nano-banana-2, tarea 01a222d1-3902-70bd-98d9-4286f35f96d8)",
+   "archivo": "warlock/hood.glb",
+   "archivoPlano": "warlock/hood-flat.glb (flat_shade.py --texture 256)",
+   "meshyTaskId": "01a222d4-d920-7186-8558-fb0f9f94812e",
+   "modelo": "meshy-t2 smart-topology 700, textura meshy-n1, 755 triangulos",
+   "assetId": 119256670614889,
+   "enJuego": "ServerStorage.Gear.WarlockHood (MeshPart, Fabric) en la cabeza por Data/Feedback.Silhouettes.Warlock; tal como sale mira a -Z y está cerrada por detrás (sin forro); oculta el pelo y los sombreros del avatar"
+  },
+  "creditosMeshy": 21
+ },
+ "setRaizNegraCuero": {
+  "ficha": "docs/fichas/apariencias/sets.md (Guardián de Raíz Negra, cuero)",
+  "concepto": "sets/root-guardian-leather/front.png (meshy image-to-image nano-banana-2 desde el recorte del concepto, tarea 01a222e3-11f3-7783-963e-fb6b2def2635)",
+  "cuerpo": {
+   "archivo": "sets/root-guardian-leather/body.glb",
+   "meshyTaskId": "01a222e5-859d-7420-bdeb-cca3c94073a4",
+   "modelo": "meshy-t2.5 smart-topology 4000, textura meshy-n1, pose T",
+   "assetId": 94865241893530
+  },
+  "texturaAclarada": {
+   "archivo": "sets/root-guardian-leather/body_base_color_lift.png (gamma 0,6)",
+   "assetId": 100923924563000
+  },
+  "creditosMeshy": 21,
+  "estado": "En el place: R15 (auto setup Development, sin AnimateScript) en ServerStorage.ClassBodies.RootGuardianLeather"
+ },
+ "setRaizNegraTela": {
+  "ficha": "docs/fichas/apariencias/sets.md (Guardián de Raíz Negra, tela)",
+  "concepto": "sets/root-guardian-cloth/front.png (meshy image-to-image nano-banana-2 desde el recorte del concepto, túnica hasta media pierna, tarea 01a222e3-1eb9-713d-af2d-fac1f13bbb07)",
+  "cuerpo": {
+   "archivo": "sets/root-guardian-cloth/body.glb",
+   "meshyTaskId": "01a222e5-8cbe-7621-ac46-ce4feb6338dc",
+   "modelo": "meshy-t2.5 smart-topology 4000, textura meshy-n1, pose T",
+   "assetId": 89941683602684
+  },
+  "creditosMeshy": 21,
+  "estado": "En el place: R15 (auto setup Development, sin AnimateScript) en ServerStorage.ClassBodies.RootGuardianCloth; textura sin aclarar (salió bien)"
+ },
+ "zone1": {
+  "ficha": "docs/ESTADO.md (tarea 15)",
+  "concepto": "assets/concepts/zone1/*.jpg; una hoja de 8 objetos por espacio, recortada",
+  "modelo": "meshy-t2 smart-topology, textura meshy-n1, caras planas (flat_shade.py)",
+  "creditosMeshy": 345,
+  "enJuego": "ServerStorage.ZoneProps (plantillas a su tamaño de juego, colisión Box); src/server/ZoneProps.luau",
+  "piezas": {
+   "city/fountain": {
+    "assetId": 107744652367657,
+    "meshyTaskId": "01a2354e-c541-748e-9088-3d953e12c1d6",
+    "archivo": "city/fountain-flat.glb"
+   },
+   "city/lamp-post": {
+    "assetId": 140320883415271,
+    "meshyTaskId": "01a2354e-cb11-75f5-91e9-5274119aee83",
+    "archivo": "city/lamp-post-flat.glb"
+   },
+   "city/market-stall": {
+    "assetId": 71078905305676,
+    "meshyTaskId": "01a2354e-cfa1-7415-bae5-f637b3a44096",
+    "archivo": "city/market-stall-flat.glb"
+   },
+   "city/portal-arch": {
+    "assetId": 127788031665352,
+    "meshyTaskId": "01a2354e-d5b0-734c-8477-fd8858332d2e",
+    "archivo": "city/portal-arch-flat.glb"
+   },
+   "city/banner": {
+    "assetId": 126798416909695,
+    "meshyTaskId": "01a2354e-db58-7150-9911-27a85f74fb94",
+    "archivo": "city/banner-flat.glb"
+   },
+   "city/bench": {
+    "assetId": 105129011176169,
+    "meshyTaskId": "01a2354e-df6e-74aa-be75-442772546b82",
+    "archivo": "city/bench-flat.glb"
+   },
+   "city/forge": {
+    "assetId": 118295333275113,
+    "meshyTaskId": "01a2354e-e472-753a-90c5-e9ff1297bfd8",
+    "archivo": "city/forge-flat.glb"
+   },
+   "city/signpost": {
+    "assetId": 107108257960153,
+    "meshyTaskId": "01a2354e-ea3b-76a1-8e98-1dcea44143bf",
+    "archivo": "city/signpost-flat.glb"
+   },
+   "shadowwood/dead-tree": {
+    "assetId": 131644303846414,
+    "meshyTaskId": "01a2354e-eed5-7068-9c38-049b8e016ece",
+    "archivo": "shadowwood/dead-tree-flat.glb"
+   },
+   "shadowwood/moss-column": {
+    "assetId": 95985925969566,
+    "meshyTaskId": "01a2354e-f402-727e-ac18-1a0839a1f66b",
+    "archivo": "shadowwood/moss-column-flat.glb"
+   },
+   "den/crystals": {
+    "assetId": 82608833882220,
+    "meshyTaskId": "01a2354f-2aa7-72a5-8897-9d238a6aa4c1",
+    "archivo": "den/crystals-flat.glb"
+   },
+   "den/goblin-totem": {
+    "assetId": 139645539769581,
+    "meshyTaskId": "01a2354f-2507-71df-9faa-eedfbfaada94",
+    "archivo": "den/goblin-totem-flat.glb"
+   },
+   "den/loot-crates": {
+    "assetId": 138820957398117,
+    "meshyTaskId": "01a2354e-3335-7780-92a9-6fe54294800a",
+    "archivo": "den/loot-crates-flat.glb"
+   },
+   "shadowwood/glow-mushrooms": {
+    "assetId": 96071810119535,
+    "meshyTaskId": "01a23550-fe78-76e6-aef8-7f6cb90dbfbc",
+    "archivo": "shadowwood/glow-mushrooms-flat.glb"
+   },
+   "shadowwood/ruin-arch": {
+    "assetId": 94688006551013,
+    "meshyTaskId": "01a23551-0276-77f1-8d5b-ce8eb6f32092",
+    "archivo": "shadowwood/ruin-arch-flat.glb"
+   },
+   "shadowwood/root-knot": {
+    "assetId": 138953846020236,
+    "meshyTaskId": "01a23551-0768-7211-9d79-0ca21445f5f6",
+    "archivo": "shadowwood/root-knot-flat.glb"
+   },
+   "shadowwood/rune-stone": {
+    "assetId": 124241779136920,
+    "meshyTaskId": "01a23551-0b2c-752f-b9ab-4fae661efe91",
+    "archivo": "shadowwood/rune-stone-flat.glb"
+   },
+   "shadowwood/mossy-log": {
+    "assetId": 74307584546684,
+    "meshyTaskId": "01a23551-0f29-71ed-a48c-83b43b673cdc",
+    "archivo": "shadowwood/mossy-log-flat.glb"
+   },
+   "den/root-pillar": {
+    "assetId": 72193879875346,
+    "meshyTaskId": "01a23551-142b-7469-93a2-26bd916712b9",
+    "archivo": "den/root-pillar-flat.glb"
+   },
+   "den/egg-sacs": {
+    "assetId": 96729939035203,
+    "meshyTaskId": "01a23551-18b1-76f8-95df-95ffd118a14c",
+    "archivo": "den/egg-sacs-flat.glb"
+   },
+   "den/brazier": {
+    "assetId": 129998618638354,
+    "meshyTaskId": "01a23551-1e7e-7409-af48-15307263a6b1",
+    "archivo": "den/brazier-flat.glb"
+   },
+   "den/palisade": {
+    "assetId": 99631933835487,
+    "meshyTaskId": "01a23551-22c1-7176-ac42-8e36c9dfa2d6",
+    "archivo": "den/palisade-flat.glb"
+   },
+   "den/root-gate": {
+    "assetId": 72294548192890,
+    "meshyTaskId": "01a23551-271e-76f9-a863-1dfbf3cb4200",
+    "archivo": "den/root-gate-flat.glb"
+   }
+  }
+ },
+ "mob-wolf": {
+  "ficha": "docs/fichas/mobs (Lobo Gris y Colmillo Gris)",
+  "concepto": "assets/models/mobs/wolf/concept.png (Meshy nano-banana-2)",
+  "malla": {
+   "archivo": "mobs/wolf/wolf-flat.glb",
+   "meshyTaskId": "01a23664-931d-753d-abbe-d464f6326348",
+   "modelo": "meshy-t2 smart-topology, 2706 triangulos con caras planas, textura meshy-n1",
+   "assetId": 81575870344778
+  },
+  "enJuego": "ServerStorage.MobModels.Wolf (place, no Rojo): una malla soldada por Motor6D BodyMotor a una raíz con Humanoid; el paso lo mueve MobGaitController",
+  "creditosMeshy": 21,
+  "estado": "Aprobado por Claude (2 dic 2026), Approved por la moderación"
+ },
+ "mob-spider": {
+  "ficha": "docs/fichas/mobs (Araña Escupidora, Cría de Araña y Madre Araña)",
+  "concepto": "assets/models/mobs/spider/concept.png (Meshy nano-banana-2)",
+  "malla": {
+   "archivo": "mobs/spider/spider-flat.glb",
+   "meshyTaskId": "01a23664-9349-7022-86f1-6fe7083d5d25",
+   "modelo": "meshy-t2 smart-topology, 2600 triangulos con caras planas, textura meshy-n1",
+   "assetId": 102287438262429
+  },
+  "enJuego": "ServerStorage.MobModels.Spider (place, no Rojo): una malla soldada por Motor6D BodyMotor a una raíz con Humanoid; el paso lo mueve MobGaitController",
+  "creditosMeshy": 21,
+  "estado": "Aprobado por Claude (2 dic 2026), Approved por la moderación"
+ },
+ "mob-golem": {
+  "ficha": "docs/fichas/mobs (Guardián de Musgo)",
+  "concepto": "assets/models/mobs/golem/concept.png (Meshy nano-banana-2)",
+  "malla": {
+   "archivo": "mobs/golem/golem-flat.glb",
+   "meshyTaskId": "01a2366d-feca-75ed-ae38-581a05284fa0",
+   "modelo": "meshy-t2 smart-topology, 3617 triangulos con caras planas, textura meshy-n1",
+   "assetId": 134993864450900
+  },
+  "enJuego": "ServerStorage.MobModels.Golem (place, no Rojo): una malla soldada por Motor6D BodyMotor a una raíz con Humanoid; el paso lo mueve MobGaitController",
+  "creditosMeshy": 21,
+  "estado": "Aprobado por Claude (2 dic 2026), Approved por la moderación"
+ }
 }

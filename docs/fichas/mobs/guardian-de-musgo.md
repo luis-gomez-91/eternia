@@ -1,7 +1,7 @@
 # Mob: Guardián de Musgo (de piedra)
 
 **Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Zona o mazmorra:** Bosque Sombrío, Ruinas del Templo Verde (y la galería de la [Guarida de Raíz Negra](../mazmorras/guarida-de-raiz-negra.md), nivel 9)
-**Concepto visual:** pendiente · **Caja gris:** hecha (`MossGuardian` en `Data/Mobs`, cuerpo `Golem` en bloques)
+**Concepto visual:** [assets/models/mobs/golem/concept.png](../../../assets/models/mobs/golem/concept.png) aprobado (2 dic 2026); malla 3D en juego · **Caja gris:** hecha (`MossGuardian` en `Data/Mobs`, cuerpo `Golem` en bloques)
 
 ## Idea
 Una estatua del templo despertada por las raíces negras: lento, con mucha vida y golpes fuertes y muy avisados. Enseña a pegar en la ventana después de su golpe y a no quedarse delante. Es el primer mob de piedra: sus golpes suenan con ImpactStone (`Surface = "Stone"`).

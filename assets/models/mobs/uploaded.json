@@ -1,0 +1,5 @@
+{
+  "wolf": { "assetId": 81575870344778, "archivo": "wolf/wolf-flat.glb", "meshyTaskId": "01a23664-931d-753d-abbe-d464f6326348", "triangulos": 2706, "moderacion": "Approved (2 dic 2026)" },
+  "spider": { "assetId": 102287438262429, "archivo": "spider/spider-flat.glb", "meshyTaskId": "01a23664-9349-7022-86f1-6fe7083d5d25", "triangulos": 2600, "moderacion": "Approved (2 dic 2026)" },
+  "golem": { "assetId": 134993864450900, "archivo": "golem/golem-flat.glb", "meshyTaskId": "01a2366d-feca-75ed-ae38-581a05284fa0", "triangulos": 3617, "moderacion": "Approved (2 dic 2026)" }
+}

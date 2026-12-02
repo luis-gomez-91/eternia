@@ -1,7 +1,7 @@
 # Jefe: Madre Araña
 
 **Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Mazmorra:** [Guarida de Raíz Negra](../mazmorras/guarida-de-raiz-negra.md) · **Posición:** 2
-**Concepto visual:** pendiente · **Caja gris:** hecha (1 dic 2026, `Data/Dungeons` y `Data/Mobs`); aproximada con los ataques que el motor ya tiene (ver «Notas de prueba»)
+**Concepto visual:** [assets/models/mobs/spider/concept.png](../../../assets/models/mobs/spider/concept.png) aprobado (2 dic 2026); malla 3D en juego (la Araña Escupidora al triple con raíces moradas en el abdomen) · **Caja gris:** hecha (1 dic 2026, `Data/Dungeons` y `Data/Mobs`); aproximada con los ataques que el motor ya tiene (ver «Notas de prueba»)
 
 ## Idea
 La reina de las Arañas Escupidoras, engordada por la raíz negra, en un nido redondo con huevos en las paredes. **Combina dos mecánicas:** zonas marcadas que se quedan (charcos de veneno que van llenando la sala) y adds (crías que corren y explotan). Lo memorable es la fase 2: sube al techo, llueven huevos y cae al centro.
