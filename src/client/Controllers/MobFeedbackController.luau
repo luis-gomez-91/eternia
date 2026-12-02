@@ -28,6 +28,8 @@ local player = Players.LocalPlayer
 local folder = Instance.new("Folder")
 folder.Name = "MobTelegraphs"
 
+local SAFE_COLOR = Color3.fromRGB(90, 220, 200)
+
 local MobFeedbackController = {}
 
 local function flatPart(shape: Enum.PartType?): Part
@@ -88,20 +90,26 @@ local function rectTelegraph(origin: Vector3, direction: Vector3, length: number
 end
 
 -- Círculo en el suelo; el relleno crece desde el centro durante el aviso.
-local function circleTelegraph(center: Vector3, radius: number, duration: number)
+local function circleTelegraph(center: Vector3, radius: number, duration: number, color: Color3?)
 	local ground = Effects.Ground(center)
 	local flat = CFrame.new(ground) * CFrame.Angles(0, 0, math.rad(90))
 
 	local outline = flatPart(Enum.PartType.Cylinder)
 	outline.Size = Vector3.new(0.06, radius * 2, radius * 2)
-	outline.CFrame = flat + Vector3.new(0, 0.12, 0)
+	outline.CFrame = flat + Vector3.new(0, if color then 0.17 else 0.12, 0)
 	outline.Transparency = 0.7
+	if color then
+		outline.Color = color
+	end
 	outline.Parent = folder
 
 	local fill = flatPart(Enum.PartType.Cylinder)
 	fill.Size = Vector3.new(0.08, 0.2, 0.2)
-	fill.CFrame = flat + Vector3.new(0, 0.14, 0)
+	fill.CFrame = flat + Vector3.new(0, if color then 0.19 else 0.14, 0)
 	fill.Transparency = 0.45
+	if color then
+		fill.Color = color
+	end
 	fill.Parent = folder
 	linear(fill, duration, { Size = Vector3.new(0.08, radius * 2, radius * 2) })
 
@@ -205,6 +213,13 @@ local function onWarn(mob: Model, data: { [string]: any })
 		rectTelegraph(data.Origin, data.Direction, data.Length, attack.Width :: number, windUp)
 	elseif kind == "Slam" then
 		circleTelegraph(data.Origin, data.Radius, windUp)
+		-- Círculos seguros encima del rojo, en turquesa.
+		local safe = data.Safe :: { Vector3 }?
+		if safe and attack.Safe then
+			for _, position in safe do
+				circleTelegraph(position, attack.Safe.Radius, windUp, SAFE_COLOR)
+			end
+		end
 	elseif kind == "Barrage" then
 		for _, position in data.Positions :: { Vector3 } do
 			circleTelegraph(position, data.Radius, windUp)

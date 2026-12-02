@@ -1,0 +1,55 @@
+# Jefe: Guardián de Arena
+
+**Estado:** Aprobada (por Claude, 2 dic 2026) · **Fase:** 3 · **Mazmorra:** [Tumba del Faraón Olvidado](../mazmorras/tumba-del-faraon-olvidado.md) · **Posición:** 1
+**Concepto visual:** pendiente · **Caja gris:** pendiente (tarea 14)
+
+## Idea
+La estatua viva que cierra la sala de entrada de la tumba. Enseña la mecánica básica de la mazmorra: **los escudos se rompen**. Se cubre con una capa de arena que absorbe daño y, si el grupo no la rompe a tiempo, la capa lo cura; si la rompe, queda aturdido y se le puede pegar de más. En la fase 2 se mueve más y suma zonas que ralentizan.
+
+## Aspecto
+Estatua de arenisca tres veces más alta que un jugador, con cuerpo de guerrero y cabeza de chacal, ojos turquesa, collar ancho de oro y un lanzón de piedra del tamaño de un poste. La arena le cae de las articulaciones al moverse. Cuando se pone el escudo, la arena gira a su alrededor como una cáscara dorada. Silueta: la cabeza de chacal con orejas altas y el lanzón.
+
+## Qué pone a prueba
+Rol principal: **Daño** (concentrar para romper el escudo) con el **Tank** sosteniendo al jefe lejos del grupo (el Pisotón empuja). En normal se puede jugar solo y no exige roles; en difícil, el sanador cubre al que recibe la explosión del escudo.
+
+**Duración objetivo:** 2 a 3 min. Con 11.000 de vida para un jugador y unos 85 a 95 de daño por segundo en nivel 19, son unos 125 s pegando más el escudo.
+
+**XP:** 1.600.
+
+## Fases
+| Fase | Empieza con vida | Qué cambia |
+|---|---|---|
+| 1 | 100% | Lanzazo, Pisotón y Escudo de arena (cada 25 s). Velocidad 12 |
+| 2 | 50% | Se desmorona (1,5 s sin recibir daño, banner "¡El Guardián se despierta!"): Escudo cada 18 s, suma Remolinos y Lluvia de lanzas, y la velocidad sube a 13 |
+
+## Ataques
+| Ataque | Fase | Aviso visual | Qué hace | Cómo se evita o se responde |
+|---|---|---|---|---|
+| Lanzazo | 1 y 2 | Rectángulo rojo de 14 de largo y 7 de ancho al frente, 1,3 s | 70 de daño | Salir de la línea hacia un costado |
+| Pisotón | 1 y 2 | Círculo rojo de radio 8 alrededor, 1,5 s | 55 de daño y empuja 12 studs | Alejarse del jefe o esquivar con Q |
+| Escudo de arena | 1 y 2 | Arena que gira y brilla dorada 1,5 s, con sonido de aviso | Se cubre con un escudo que absorbe **12% de su vida máxima** (1.320 para 1 jugador, con la escala del grupo) durante 10 s. Si se rompe en ese tiempo, queda aturdido 3 s y recibe +30% de daño esos 3 s. Si dura los 10 s, se disuelve y lo cura 5% (550) | Todos al jefe (el que tenga más daño empieza); la barra del escudo se ve sobre su barra de vida |
+| Remolinos | 2 | 3 círculos rojos de radio 4, uno bajo cada jugador (hasta 3) y el resto al azar, 1,2 s | 25 de daño; dejan un charco de arena de 8 s que ralentiza 40% | Salir del círculo y no pelear dentro de los charcos |
+| Lluvia de lanzas | 2 | 6 círculos rojos de radio 3 al azar, 1 s; 2 tandas | 35 de daño | Salir de los círculos |
+
+## Qué cambia en difícil
+- Mecánica extra: **Escudo con explosión.** El Escudo de arena absorbe **20%** de su vida máxima (no 12%) y, si no se rompe en los 10 s, además de curarlo explota: 60 de daño a todo el grupo y empuja. Hay que concentrar todo el daño, no repartirlo.
+- Vida y daño de los jefes y mobs de la mazmorra: ver la [ficha de la mazmorra](../mazmorras/tumba-del-faraon-olvidado.md#qué-cambia-en-difícil).
+
+## Recompensas
+- Normal: 1 pieza personal (Común o Rara, a veces Épica); armas y escudos con más probabilidad.
+- Difícil: Rara o Épica.
+
+## Sonidos
+Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
+| Sonido | Cuándo | Estado |
+|---|---|---|
+| Rugido | Al empezar la pelea (piedra que se arrastra y rugido grave) | Por generar |
+| Aviso | Antes del Pisotón y del Escudo de arena | Por generar (uno puede reusar BossWarn) |
+| Ataques | Lanzazo / Pisotón / lanzas que caen | Por generar (el Pisotón puede reusar OgreStomp más grave) |
+| Escudo | Se forma (arena que gira) / se rompe (cristal de arena) | Por generar |
+| Cambio de fase | Se desmorona y despierta | Por generar |
+| Recibe golpe | | Usa los impactos de la clase que pega (superficie de piedra: ImpactStone) |
+| Muere | Se deshace en arena | Por generar |
+
+## Notas de prueba
+- Sin caja gris. Para hacerla hace falta el escudo que absorbe (hoy el motor solo tiene inmunidad total con `Evading`): un atributo `Shield` en el mob que `DamageService.Apply` gasta antes de la vida, con su barra en el cliente y la ventana de aturdimiento con `DamageTakenMult` (ya existe desde el escudo de Krag).

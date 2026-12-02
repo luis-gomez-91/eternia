@@ -238,7 +238,8 @@ El fondo continuo sale de Roblox; los detalles propios de cada zona se generan. 
 | Ciudadela de Eternia | Ciudad de día, gente lejana, gaviotas, fuente y mar | Zumbido de portales, martillo del herrero, campana de la plaza | Por generar ([ficha](fichas/zonas/ciudadela.md#música-y-sonido)) |
 | Bosque Sombrío | Pájaros (Claro), viento entre ramas (Bosque Profundo), eco y gotas (Ruinas) | Aspas del molino, luciérnagas, latido de las raíces negras, cuerno goblin del evento | Por generar ([ficha](fichas/zonas/bosque-sombrio.md#música-y-sonido)) |
 | Guarida de Raíz Negra (mazmorra) | Cueva con gotas y eco, raíces que crujen, patas en el nido | Latido de la raíz madre, azote de raíz, saco de huevos que se rompe | Por generar ([ficha](fichas/mazmorras/guarida-de-raiz-negra.md#música-y-sonido)) |
-| Arenas Rojas | | | Por definir |
+| Arenas Rojas | Viento seco y arena (Oasis, con agua), viento fuerte (Mar de Dunas), eco y piedra con arena que cae (Ciudad Enterrada) | Agua del pozo, ráfaga de la tormenta del evento, tambor de guerra bandido, latido seco de la ciudad enterrada, cascabeles de escorpión | Por generar ([ficha](fichas/zonas/arenas-rojas.md#música-y-sonido)) |
+| Tumba del Faraón Olvidado (mazmorra) | Cueva de piedra con eco, arena que cae, cánticos graves en el santuario | Latido del Sol eterno, escudo de arena que se forma y se rompe, canope que se quiebra, rayo de sol | Por generar ([ficha](fichas/mazmorras/tumba-del-faraon-olvidado.md#música-y-sonido)) |
 | Picos Helados | | | Por definir |
 | Pantano Maldito | | | Por definir |
 | Volcán Infernal | | | Por definir |
@@ -248,6 +249,8 @@ El fondo continuo sale de Roblox; los detalles propios de cada zona se generan. 
 Cada mob y jefe tiene sus sonidos en la sección "Sonidos" de su ficha ([fichas/](fichas/)): detectar al jugador, atacar, recibir golpe y morir; los jefes además el aviso de cada ataque fuerte, el cambio de fase y el rugido.
 
 Fase 3: los mobs nuevos del Bosque Sombrío y la Guarida de Raíz Negra (Chamán Goblin, Guardián de Musgo, Colmillo Gris, Cría de Araña) y sus 3 jefes (Gruñón el Cazador, Madre Araña, Rey Goblin Krag) tienen sus sonidos en `Por generar`; se hacen con el arte final (tarea 16). Desde la caja gris del Bosque (1 dic 2026) el Chamán, el Guardián, Colmillo Gris, el Capataz y el Portaestandarte, el tótem y el estandarte ya suenan con sonidos subidos con otro tono (`ShamanAggro`, `GuardianWake`, `FangHowl`, `ForemanClub`, `TotemBreak`... en `Data/Feedback`): goblins, ogro y lobos más graves o más agudos, y la madera de los impactos al romper un tótem.
+
+Fase 3 (fichas del 2 dic 2026): los mobs de las Arenas Rojas y la Tumba (Escorpión de Arena, Bandido del Desierto, Ballestero Bandido, Escarabajo Cavador, Momia Vendada, Sacerdote Vendado, Guardia de Arena, Escorpión Rey) y sus 3 jefes (Guardián de Arena, Sacerdotisa Momia, Faraón Ankhamon) tienen sus sonidos en `Por generar` en cada ficha; se hacen con el arte final de la zona 2 (tarea 16).
 
 Fase 0: los 3 mobs y el jefe de prueba tienen sus propios sonidos de ElevenLabs, subidos a Roblox (16, IDs en `Data/Feedback` y `assets/audio/generated.json`). Lo que usa cada uno está en su ficha.
 
