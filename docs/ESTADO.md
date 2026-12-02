@@ -499,3 +499,4 @@ Ninguna por ahora.
 | 2 dic 2026 | Merge del PR #55 (modelos 3D de lobo, araña y gólem) |
 
 | 2 dic 2026 | Tareas 15 y 16 (parte): modelos 3D de Krag, Gruñón, Chamán, Escorpión, Bandido, Momia, Sacerdote, Guardia de Arena y Faraón (9 mallas de Meshy, 189 créditos con conceptos, todas **Approved**), saco de huevos y Raíz viva con las mallas de `ZoneProps`. Pruebas: 162 pasan, stylua y selene limpios, Play en la Guarida (Krag) y la Tumba en difícil (faraón) sin errores nuevos. No se hizo nada de lo que pedía una persona a mano (2 clientes, buscador en Pruebas, móvil, mecánicas de difícil): sigue pendiente. Sin sonidos ni música nuevos, ni arco, edificios o arte de escenario de las Arenas Rojas: falta de créditos de Meshy y de tiempo |
+| 2 dic 2026 | Merge del PR #56 (modelos 3D de goblins grandes y de los mobs de las Arenas Rojas) |
