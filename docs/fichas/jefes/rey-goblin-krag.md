@@ -1,0 +1,57 @@
+# Jefe: Rey Goblin Krag
+
+**Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Mazmorra:** [Guarida de Raíz Negra](../mazmorras/guarida-de-raiz-negra.md) · **Posición:** final
+**Concepto visual:** pendiente · **Caja gris:** pendiente
+
+## Idea
+El villano del Bosque Sombrío: el rey de los goblins, que alimenta la raíz madre para que lo haga más fuerte. Se lo ve en la escena de la misión de historia 4. Pelea en 3 fases y cada una cambia el combate: primero un duelo, después la raíz madre lo protege y hay que romperla, y al final se funde con ella y casi toda la sala se marca. Con él se ajusta el daño de los jefes (tarea que pasa de la Fase 2).
+
+## Aspecto
+Goblin enorme (unas 2,5 veces la altura de un jugador), gordo y de hombros caídos, de la familia del Saqueador (verde oliva, orejas largas, ojos ámbar), con una corona de raíces negras, un manto de pieles y botín (cadenas de oro, monedas) y un cetro-maza de raíz con un cristal morado grande en la punta. Su trono es un nudo de raíces unido a la raíz madre, que llena la pared del fondo. En la fase 3 las raíces le suben por los brazos y brilla en morado.
+
+## Qué pone a prueba
+Rol principal: **Tank** en difícil (el Golpe aplastante tiene que recibirlo alguien) y **todos** en normal (las zonas de la fase 3 piden moverse bien). En normal se puede jugar solo.
+
+**Duración objetivo:** 3 a 4 min. Con 7.500 de vida para un jugador y 6 s de ventana con daño extra en la fase 2.
+
+**XP:** 450.
+
+## Fases
+| Fase | Empieza con vida | Qué cambia |
+|---|---|---|
+| 1 | 100% | Cetrazo y Raíces del trono. Velocidad 13 |
+| 2 | 70% | Vuelve al trono: la raíz madre lo protege (no recibe daño) mientras sigan vivas 3 Raíces vivas en los bordes de la sala. Ondas de raíz y la Corte. Al romper la tercera, queda aturdido 6 s y recibe un 50% más de daño |
+| 3 | 35% | Se funde con la raíz madre (banner "¡Krag despierta la raíz madre!"): esperas un 25% más cortas, el Cetrazo deja una grieta y suma Corona de espinas |
+
+## Ataques
+| Ataque | Fase | Aviso visual | Qué hace | Cómo se evita o se responde |
+|---|---|---|---|---|
+| Cetrazo | 1, 2 y 3 | Cono rojo de 90° y radio 12 al frente, 1,2 s; levanta el cetro | 28 de daño. En la fase 3 deja una grieta morada en el cono que hace 8 de daño por segundo durante 4 s | Salir del cono por un costado o por detrás |
+| Raíces del trono | 1 y 3 | 3 líneas rojas de 4 de ancho desde el trono hacia los jugadores, 1,2 s | 20 de daño. La raíz queda 6 s como muro y corta el paso | Salir de la línea; no quedar encerrado entre muros |
+| Raíces vivas | 2 | Brillan las 3 raíces de los bordes | Cada una tiene 600 de vida (con la escala del grupo) y hace 10 de daño a quien está pegado a ella cada 3 s | Romperlas; con grupo, conviene repartirse |
+| Ondas de raíz | 2 | Anillos rojos que salen del trono hacia afuera, uno cada 2 s, con un hueco de 60° que cambia de lugar | 15 de daño por anillo | Pasar por el hueco de cada anillo, o esquivar con Q |
+| La Corte | 2 | Cuerno goblin | 2 Goblins Saqueadores y 1 Chamán Goblin cada 25 s (no dan XP) | Matar primero al Chamán; mueren si muere Krag |
+| Corona de espinas | 3 | Toda la sala en rojo salvo 3 círculos seguros de radio 5 que se mueven despacio, 1,8 s, con sonido de aviso; cada 15 s | 40 de daño a quien no está en un círculo seguro | Entrar en un círculo seguro, o esquivar con Q justo antes del golpe |
+
+## Qué cambia en difícil
+- Mecánica extra: **Golpe aplastante** (fases 1 y 3, cada 20 s). Cono angosto rojo oscuro de 30° y radio 10, 1,5 s. Si alguien está en el cono, recibe 60 de daño (el tank, con su defensa). Si no hay nadie, el golpe sacude toda la sala con 30 de daño para todos.
+- En la fase 2, una Raíz viva que queda sola se cura entera si las otras se rompen con más de 10 s de diferencia: el grupo tiene que repartirse.
+
+## Recompensas
+- Normal: cofre personal con 1 o 2 piezas (Rara, a veces Épica), oro, 10 insignias y a veces una pieza de la apariencia **Guardián de Raíz Negra** en su color base.
+- Difícil: piezas Raras y Épicas, a veces Legendaria; 20 insignias; la apariencia en otro color; 1% de la montura **Lobo de Raíz Negra**; título "Vencedor de la Guarida de Raíz Negra".
+- Primera vez: cierra la historia del Bosque Sombrío (la raíz madre se seca y la sala se ilumina).
+
+## Sonidos
+Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
+| Sonido | Cuándo | Estado |
+|---|---|---|
+| Rugido | Al empezar la pelea (grito de rey goblin, grave) | Por generar |
+| Aviso | Antes del Cetrazo, la Corona de espinas y el Golpe aplastante | Por generar (uno puede reusar BossWarn) |
+| Ataques | Cetrazo / raíces que salen / ondas / cuerno de la Corte | Por generar (el cuerno puede ser el del evento Invasión goblin) |
+| Cambio de fase | Raíz madre que lo cubre (fase 2) / latido y grito (fase 3) | Por generar |
+| Recibe golpe | | Usa los impactos de la clase que pega |
+| Muere | Grito y la raíz madre que se seca | Por generar |
+
+## Notas de prueba
+-

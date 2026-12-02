@@ -1,6 +1,6 @@
 # Jefe: Ogro del Claro (jefe de prueba)
 
-**Estado:** En caja gris · **Fase:** 0 · **Mazmorra:** Subárea de prueba · **Posición:** Prueba
+**Estado:** En caja gris · **Fase:** 0 · **Mazmorra:** Subárea de prueba; en la Fase 3, jefe de la misión de historia 2 del [Bosque Sombrío](../zonas/bosque-sombrio.md) (al borde del Claro del Molino, nivel 5) · **Posición:** Prueba
 **Concepto visual:** pendiente · **Caja gris:** arena circular al fondo de la subárea de prueba (`ArenaService`); datos en `Data/Mobs` (`ClearingOgre`)
 
 ## Idea

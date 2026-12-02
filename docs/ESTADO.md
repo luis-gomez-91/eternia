@@ -2,9 +2,9 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 30 nov 2026
+**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 30 nov 2026 (fichas de la Guarida de Raíz Negra)
 
-**Próxima sesión:** "Empieza la fase 3: revisa en Open Cloud si la moderación aprobó el sonido del Demonio colosal del Brujo (90140946142514) y la Estampida del Ranger (104651652210496); si el del Demonio colosal está aprobado, haz merge del PR #37 (Brujo) y después del PR #38 (cierre de la fase 2), y si alguno fue rechazado, rehazlo con ElevenLabs y súbelo de nuevo. Después arma el plan de trabajo de la fase 3 en ESTADO.md (orden de zonas, mazmorras y jefes para llegar a la beta temprana con la ciudad y las zonas 1 y 2) y empieza por la primera tarea, cerrando con cerrar-cambio."
+**Próxima sesión:** "Sigue la fase 3: revisa en Open Cloud si la moderación aprobó el sonido del Demonio colosal (90140946142514) y la Estampida (104651652210496); si el del Demonio colosal está aprobado, haz merge en orden de los PR #37 (Brujo), #38 (cierre de la fase 2) y #39 (plan de la fase 3 y fichas de la zona 1), y si alguno fue rechazado, rehazlo con ElevenLabs y súbelo de nuevo. Después haz la tarea 3 del plan de la fase 3 en ESTADO.md (mundo por zonas: ArenaService a datos por zona y subárea, nivel de mobs por subárea con escala de vida, daño y XP y color de dificultad, fogatas como reaparición y botón de volver a la ciudad), con pruebas unitarias y prueba en Studio, cerrando con cerrar-cambio. Las decisiones de diseño y arte las tomas y apruebas tú, sin preguntar."
 
 ## Fases
 
@@ -197,23 +197,53 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 ## Fase 3 — Tareas
 
 ### Pasan de la Fase 2
-- [ ] Sonido del Demonio colosal (Brujo, 90140946142514) y de la Estampida (Ranger, 104651652210496): confirmar que la moderación los aprueba; si los rechaza, rehacerlos y subirlos de nuevo. Al 30 nov 2026 siguen en revisión, y por eso los PR #37 (Brujo) y #38 (cierre de la Fase 2) siguen sin merge
+- [ ] Sonido del Demonio colosal (Brujo, 90140946142514) y de la Estampida (Ranger, 104651652210496): confirmar que la moderación los aprueba; si los rechaza, rehacerlos y subirlos de nuevo. Al 30 nov 2026 siguen en revisión (consultado tres veces ese día), y por eso los PR #37 (Brujo) y #38 (cierre de la Fase 2) siguen sin merge
 - [ ] Voces de las demás clases (Paladín, Ranger, Sacerdote y Brujo), como las de Warrior y Mage ([AUDIO.md](AUDIO.md))
-- [ ] Primer mob de piedra que use ImpactStone (ya subido)
+- [ ] Primer mob de piedra que use ImpactStone (ya subido): será el Guardián de Musgo de las Ruinas del Templo Verde ([ficha](fichas/mobs/guardian-de-musgo.md)), con el Bosque Sombrío en caja gris
 - [ ] Vuelo corto de Fénix (hoy da el bono de daño y revive, sin volar): con las animaciones
 - [ ] Sonidos propios de Barrera de maná, Muro de llamas y Fénix, y de Escarcha y Arcano ([AUDIO.md](AUDIO.md)); hoy usan sonidos del Mage cambiados de tono
 - [ ] Mostrar en pantalla el escudo de la Barrera y que el enemigo está ardiendo
-- [ ] Modelos de los demonios del Brujo (diablillo y guardián vil): hoy son cuerpos de bloques; concepto y 3D con aprobación del dueño
+- [ ] Modelos de los demonios del Brujo (diablillo y guardián vil): hoy son cuerpos de bloques; concepto y 3D (los elige Claude)
 - [ ] Maná del Mage: pasa más de la mitad del tiempo contra el muñeco con el ataque básico por falta de maná; revisarlo sin mover su tiempo en el muñeco
 - [ ] Daño de los jefes: el Ogro de la Prueba en nivel 50 casi no exige al tank (no baja del 56% sin usar su definitiva) y el Paladín Sagrado no necesitó la Luz sagrada; ajustarlo con los 15 jefes de las mazmorras
 
-### Del plan
-- [ ] Ciudadela y tutorial
-- [ ] 5 zonas con encargos, historia, élites, eventos y cofres
-- [ ] 5 mazmorras con 15 jefes, modo normal y difícil
-- [ ] Buscador de grupo
+### Plan de trabajo
+
+Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 20) y después a las zonas 3 a 5. Las fichas de la Ciudadela, el Bosque Sombrío, las Arenas Rojas y sus mazmorras tocaban en las Fases 1 y 2 ([PLAN.md](PLAN.md#cómo-se-diseña-cada-cosa)) y no se hicieron: van primero. Cada pieza sigue el flujo ficha → concepto → caja gris → prueba → arte final, y una ficha no entra a construcción sin la aprobación del dueño. Mientras se construye una zona se escribe la ficha de la siguiente.
+
+**A. Diseño de la zona 1** (fichas que escribe y aprueba Claude)
+- [x] 1. Fichas de la Ciudadela y del Bosque Sombrío: la ciudad y sus NPCs, la zona con sus 3 subáreas, mobs, élite, evento, 12 encargos, historia, cofres y NPCs, y la XP de los niveles 1 a 10 — [ciudadela.md](fichas/zonas/ciudadela.md), [bosque-sombrio.md](fichas/zonas/bosque-sombrio.md), 8 NPCs ([fichas/npcs/](fichas/npcs/)) y 3 mobs nuevos (Chamán Goblin, Guardián de Musgo, Colmillo Gris)
+  - [x] Las 13 fichas, revisadas y aprobadas por Claude (30 nov 2026)
+- [x] 2. Fichas de la Guarida de Raíz Negra y sus 3 jefes (Gruñón el Cazador, Madre Araña, Rey Goblin Krag), con sus mobs; la mazmorra normal da 1.500 XP de base (presupuesto de la ficha del Bosque). El Ogro del Claro ya quedó como jefe de la misión de historia 2 — [guarida-de-raiz-negra.md](fichas/mazmorras/guarida-de-raiz-negra.md), los 3 jefes en [fichas/jefes/](fichas/jefes/) y un mob nuevo, la [Cría de Araña](fichas/mobs/cria-de-arana.md); los demás mobs se reusan
+
+**B. Sistemas del mundo** (código, en caja gris)
+- [ ] 3. Mundo por zonas: la subárea de prueba (`ArenaService`) pasa a datos por zona y subárea; nivel de los mobs por subárea con su escala de vida, daño y XP y el color de dificultad; fogatas como punto de reaparición (10 s de espera al morir) y botón de volver a la ciudad (5 s de canalización)
+- [ ] 4. Ciudadela en caja gris: plaza de portales que se encienden por nivel, herrero, tienda, maestro de clases, tablón de mazmorras, zona de práctica y vestidor como puntos; viaje entre la ciudad y las zonas en el mismo servidor
+- [ ] 5. NPCs: hablar con ProximityPrompt (tocar en móvil), diálogos por claves de `Eternia.csv` y marcadores de encargo sobre la cabeza
+- [ ] 6. Encargos e historia por datos (matar, recolectar lo que sueltan los mobs, escoltar, activar altares), guardados en el perfil, con tablón por zona y seguimiento en pantalla; el oro como moneda del perfil (lo dan encargos, cofres, eventos y desmontar en el herrero), que la Fase 4 equilibra con la analítica de la beta
+- [ ] 7. Grupos: invitar, líder, ver vida de los compañeros y seguir al líder por un portal (base del buscador)
+- [ ] 8. Bosque Sombrío en caja gris: 3 subáreas, mobs, élite cada 10 min, evento cada 30 min, 10 cofres, encargos e historia; recorrido del 1 al 10 en unas 2 horas
+- [ ] 9. Tutorial: llegada en barco, elegir clase, moverse, atacar, esquivar y 2 habilidades contra 3 mobs, guía por la ciudad hasta el portal del Bosque; 3 min como máximo y se puede saltar
+
+**C. Mazmorras**
+- [ ] 10. Mazmorras en servidores aparte (servidor reservado con TeleportService): escalado de 1 a 4 jugadores, puntos de control, cofre personal, normal y difícil, y vuelta a la ciudad
+- [ ] 11. Guarida de Raíz Negra en caja gris con sus 3 jefes; con ellos se ajusta el daño de los jefes (tarea que pasa de la Fase 2)
+- [ ] 12. Buscador de grupo en el tablón: cola por rol, bono para tanks y sanadores que faltan y 15 min de espera al abandonar
+
+**D. Zona 2**
+- [ ] 13. Fichas de las Arenas Rojas, la Tumba del Faraón Olvidado y sus 3 jefes (Guardián de Arena, Sacerdotisa Momia, Faraón Ankhamon), con sus mobs y NPCs
+- [ ] 14. Arenas Rojas en caja gris (niveles 10 a 20, unas 4 horas) y la Tumba del Faraón con sus 3 jefes
+
+**E. Arte final y beta temprana**
+- [ ] 15. Arte final de la Ciudadela, el Bosque Sombrío y la Guarida de Raíz Negra: conceptos 2D y modelos de Meshy (los elige Claude)
+- [ ] 16. Arte final de las Arenas Rojas y la Tumba; mobs y jefes de las zonas 1 y 2 con animaciones, avisos y sonidos; música de la ciudad y de las zonas 1 y 2 (la elige Claude)
+- [ ] 17. Beta temprana: prueba del nivel 1 al 20 en PC y móvil, analítica básica, publicación en Pruebas y Producción e invitación desde el Discord
 - [ ] Hito: beta temprana con la ciudad y las 2 primeras zonas (niveles 1 a 20), solo por invitación desde el Discord
-- [ ] Prueba para cerrar la fase: se llega del nivel 1 al 50 y se matan los 15 jefes
+
+**F. Zonas 3 a 5** (en paralelo con la beta)
+- [ ] 18. Fichas de los Picos Helados, el Pantano Maldito y el Volcán Infernal, sus mazmorras, sus 9 jefes y sus NPCs
+- [ ] 19. Las 3 zonas y sus 3 mazmorras en caja gris (el arte final es de las Fases 4 y 5); si se atrasa más de un mes, recorte de reserva al nivel 40
+- [ ] 20. Prueba para cerrar la fase: se llega del nivel 1 al 50 y se matan los 15 jefes
 
 ## Decisiones pendientes
 
@@ -221,6 +251,7 @@ Ninguna por ahora.
 
 ### Tomadas (30 nov 2026)
 
+- [x] Quién decide: Claude toma y aprueba todas las decisiones de diseño y arte (fichas, íconos, sonidos, efectos, concept art, modelos 3D y música) sin preguntar; el dueño no quiere decidir ni aprobar nada ([PLAN.md](PLAN.md#reglas-de-trabajo))
 - [x] Tiempo objetivo contra el muñeco de práctica (5.000 de vida, nivel 50, rangos a medias y 3 pasivas en rango 5): daño 72 s, tank 105 s y sanador 130 s; cada especialización debe quedar dentro del 10% del promedio de su rol. Se fijó con lo medido, sin cambiar la vida del muñeco ni hacer uno por nivel. Al medir, el cambio de rama se ignora mientras dura el combate: esperar a que termine antes de cambiar
 - [x] Habilidades clave repetidas: cada rama mejora con sus pasivas la activa de clase que la tabla ponía como clave y suma otra activa en su lugar. Fuego (Lluvia de meteoros pasa a activa), Armas (Ejecutar en lugar de la Carga y el Torbellino a activa del nivel 30), Protección (Suelo bendito mejora la Consagración; Aura de devoción), Tirador (Disparo en retirada mejora la Retirada; Tiro certero), Luz (Plegaria mejora la Curación; Palabra sagrada), Disciplina (Contrición mejora el Castigo; Penitencia) y Maldiciones (Corrupción y Drenar vida siguen de clase; Malignidad, Sifón de almas y Tormento las mejoran, y entran Maldición de debilidad, Semilla de corrupción y Cosecha de almas)
 
@@ -369,3 +400,6 @@ Ninguna por ahora.
 | 30 nov 2026 | Brujo completo en sus 3 ramas ([PLAN.md](PLAN.md#brujo-sus-3-ramas)). Corrupción y Drenar vida siguen de clase: Maldiciones las mejora con pasivas y suma Maldición de debilidad, Semilla de corrupción, Cosecha de almas y Plaga; Invocación: Invocar diablillo, Invocar guardián, Ofrenda y Demonio colosal; Caos: Descarga del caos, Inmolar, Lluvia de fuego y Cataclismo; 12 pasivas. Kit de clase sin cambios. Medido en el muñeco nivel 50 a 20 studs (rangos 2, 3 pasivas en 5, 3 corridas): Maldiciones 71,5 s, Caos 71,1 s (salía en 90,7: Descarga del caos de 55 a 70, Inmolar de 8 a 10, Lluvia de fuego de 14 a 17) e Invocación 66,6 s (salía en 59,8: diablillo de 8 a 7, guardián de 16 a 11). Probados en Play: el goblin debilitado pega 6 en vez de 8 y se tiñe de morado; la Plaga daña y debilita el área; diablillo y guardián pelean y desaparecen al cambiar de rama; el Demonio colosal se va a los 15 s; Piroclasmo deja instantánea la Descarga del caos (144); el Cataclismo pega 224 y quema; la bestia del Ranger sigue mordiendo. 24 íconos de Gemini (6 rehechos antes de subir por pentagramas, gotas o runas parecidas a letras) y 16 sonidos de ElevenLabs (la Semilla se rehízo porque salía casi muda; Maldición de debilidad se subió dos veces porque la primera dio "Invalid file type") elegidos por Claude y subidos: íconos y 15 sonidos aprobados; el Demonio colosal sigue en revisión, igual que la Estampida del Ranger. PR #37 abierto sin merge hasta que la moderación lo apruebe. Perfil devuelto a Paladín nivel 2. No se probó en el simulador de móvil (no cambia la interfaz) |
 | 30 nov 2026 | Prueba de jefe de la Fase 2 (PR #38): registro de la pelea por jefe (`Mobs/FightLog`, 5 pruebas; con Threat y el registro del inventario, 25 en verde) y herramienta de Studio `ServerStorage.BossTrial` con el Ogro de la Prueba (nivel 50, 20.000 de vida, daño ×1,5). Medido en Studio con servidor y 3 clientes en nivel 50 y todos los puntos gastados (Warrior Guardián, Sacerdote de Luz y Mage de Fuego), manejados por un script en cada cliente con prioridades de rol. Grupo junto al tank: muere en 129,3 s; el tank recibe 48 de 48 ataques sin cambios de objetivo, recibe 10,6 de daño por segundo y hace 47; el sanador cura 19,2 por segundo; nadie muere. Grupo separado (sanador a 17 studs, DPS a 22 al costado): 150,3 s; 56 de 56 ataques al tank, 11 por segundo recibidos, 13,8 curados por segundo, nadie muere. **El tank y el sanador cumplen.** Además se vio que el jefe pega poco: el tank nunca bajó del 80% ni necesitó Muro de escudo ni Bastión, y el límite del sanador es el maná (termina las dos peleas con menos de 5); los goblins de la fase 2 se quedan quietos si nadie les pega. Se ajusta con los jefes de la Fase 3. No se midieron Protección, Sagrado ni Disciplina. Perfiles de prueba devueltos a Paladín nivel 2. La moderación sigue revisando el Demonio colosal y la Estampida: sin merge del PR #37 y el #38 (que lleva los commits del Brujo) queda abierto |
 | 30 nov 2026 | **Fase 2 terminada.** La moderación sigue revisando el Demonio colosal y la Estampida (consultado en Open Cloud): sin merge de los PR #37 y #38. Tiempo objetivo contra el muñeco fijado con lo medido: daño 72 s, tank 105 s y sanador 130 s, con 5.000 de vida en nivel 50; las 18 especializaciones quedan dentro del 10% del promedio de su rol (daño 71,1 s, de −6,3% a +7,9%; tank 106 s; sanador 131 s). Prueba de jefe con Protección, Sagrado y Disciplina, en Studio con servidor y 3 clientes en nivel 50 y todos los puntos gastados (Paladín de Protección, el sanador y Mage de Fuego), manejados por un script en cada cliente: Protección y Sagrado, grupo junto al tank: el ogro muere en 108,3 s, el tank recibe 40 de 40 ataques sin cambios de objetivo, 8,4 de daño por segundo, y baja como mucho al 56%; Sagrado cura 9,6 por segundo, casi todo con el Faro de luz (la Luz sagrada no hizo falta); nadie muere. Protección y Disciplina, grupo junto: 104,6 s, 10,1 curados por segundo, nadie muere. Grupo separado (sanador a 12 studs detrás del tank, DPS a 25 al costado): 101,2 s, 38 de 38 ataques al tank, 6,5 recibidos por segundo, 4,9 curados por segundo, el tank no baja del 89% y el sanador termina con 87 de maná. **El tank y los sanadores cumplen.** No funcionó al principio: el Sagrado quedó a 13 studs del ogro, fuera del alcance del combo, y sin pegar no juntó Energía ni curó (se repitió más cerca); el Disciplina, a 26 studs del ogro y del otro lado, quedó fuera de sus radios de curación y curó 21 en total (se repitió detrás del tank); y si un jugador está a menos de 20 studs cuando aparece el ogro, este lo toma antes que al tank (3 ataques al sanador y 1 cambio de objetivo): hay que alejar al grupo antes de `BossTrial:Invoke("Spawn")`. Pasan a la Fase 3 los sonidos en revisión, las voces, el mob de piedra, el vuelo de Fénix, los sonidos del Mage, el escudo de la Barrera en pantalla, los demonios del Brujo, el maná del Mage y el daño de los jefes. Perfiles de prueba devueltos a Paladín nivel 2 |
+| 30 nov 2026 | Inicio de la Fase 3. Open Cloud: el Demonio colosal y la Estampida siguen en revisión, así que los PR #37 y #38 quedan sin merge. Plan de trabajo de la Fase 3 escrito en este archivo (20 tareas en 6 bloques: diseño de la zona 1, sistemas del mundo, mazmorras, zona 2, arte y beta, zonas 3 a 5); las fichas de la Ciudadela, el Bosque Sombrío y sus mazmorras, que tocaban en las Fases 1 y 2, van primero. Se suma el oro como moneda del perfil a la tarea de encargos, porque hoy no existe y la Fase 4 lo mide en la beta. Tarea 1 hecha en borrador: fichas de la Ciudadela (lugares, cuáles abren en la beta, reglas) y del Bosque Sombrío (3 subáreas, mobs por nivel, élite Colmillo Gris, evento Invasión goblin, 12 encargos, 4 misiones de historia con el Ogro del Claro como jefe de la segunda, 10 cofres, fogatas y reparto de los 19.473 XP del 1 al 10), 8 NPCs y 3 mobs nuevos (Chamán Goblin, Guardián de Musgo de piedra con ImpactStone, Colmillo Gris). Esperan la aprobación del dueño |
+| 30 nov 2026 | Open Cloud (tercera consulta del día): el Demonio colosal y la Estampida siguen en revisión, así que los PR #37, #38 y #39 siguen sin merge. **Nueva regla:** el dueño no quiere decidir ni aprobar nada; desde ahora Claude toma y aprueba todas las decisiones de diseño y arte (fichas, íconos, sonidos, efectos, concept art, modelos 3D y música), sin preguntar, y cuenta al final lo que eligió ([PLAN.md](PLAN.md#reglas-de-trabajo), CLAUDE.md, skill `cerrar-cambio`). Lo único que sigue frenando un merge es la moderación de Roblox. Claude revisó y aprobó las 13 fichas de la zona 1 (Ciudadela, Bosque Sombrío, 8 NPCs y 3 mobs) |
+| 30 nov 2026 | Tarea 2 de la Fase 3: fichas de la Guarida de Raíz Negra (7 salas, 12 a 15 min en normal, unos 1.500 XP, escala de vida ×1 / 1,8 / 2,5 / 3,2 según el grupo, 3 puntos de control y atajo), Gruñón el Cazador (cepos que quedan armados y jauría), Madre Araña (charcos de veneno, crías que explotan, capullos y fase en el techo) y Rey Goblin Krag (3 fases: duelo, raíces vivas que lo protegen y Corona de espinas). Mob nuevo: Cría de Araña; los demás se reusan. Se corrigió la duración de mazmorra de la plantilla y de PLAN.md (10 a 15 min en normal, 15 a 20 en difícil, como en la sección de mazmorras) |

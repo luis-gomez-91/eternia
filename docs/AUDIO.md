@@ -231,8 +231,9 @@ El fondo continuo sale de Roblox; los detalles propios de cada zona se generan. 
 
 | Zona | Fondo continuo (Roblox) | Detalles (ElevenLabs) | Estado |
 |---|---|---|---|
-| Ciudadela de Eternia | | | Por definir |
-| Bosque Sombrío | | | Por definir |
+| Ciudadela de Eternia | Ciudad de día, gente lejana, gaviotas, fuente y mar | Zumbido de portales, martillo del herrero, campana de la plaza | Por generar ([ficha](fichas/zonas/ciudadela.md#música-y-sonido)) |
+| Bosque Sombrío | Pájaros (Claro), viento entre ramas (Bosque Profundo), eco y gotas (Ruinas) | Aspas del molino, luciérnagas, latido de las raíces negras, cuerno goblin del evento | Por generar ([ficha](fichas/zonas/bosque-sombrio.md#música-y-sonido)) |
+| Guarida de Raíz Negra (mazmorra) | Cueva con gotas y eco, raíces que crujen, patas en el nido | Latido de la raíz madre, azote de raíz, saco de huevos que se rompe | Por generar ([ficha](fichas/mazmorras/guarida-de-raiz-negra.md#música-y-sonido)) |
 | Arenas Rojas | | | Por definir |
 | Picos Helados | | | Por definir |
 | Pantano Maldito | | | Por definir |
@@ -241,6 +242,8 @@ El fondo continuo sale de Roblox; los detalles propios de cada zona se generan. 
 ## Mobs y jefes
 
 Cada mob y jefe tiene sus sonidos en la sección "Sonidos" de su ficha ([fichas/](fichas/)): detectar al jugador, atacar, recibir golpe y morir; los jefes además el aviso de cada ataque fuerte, el cambio de fase y el rugido.
+
+Fase 3: los mobs nuevos del Bosque Sombrío y la Guarida de Raíz Negra (Chamán Goblin, Guardián de Musgo, Colmillo Gris, Cría de Araña) y sus 3 jefes (Gruñón el Cazador, Madre Araña, Rey Goblin Krag) tienen sus sonidos en `Por generar`; se hacen con su caja gris.
 
 Fase 0: los 3 mobs y el jefe de prueba tienen sus propios sonidos de ElevenLabs, subidos a Roblox (16, IDs en `Data/Feedback` y `assets/audio/generated.json`). Lo que usa cada uno está en su ficha.
 

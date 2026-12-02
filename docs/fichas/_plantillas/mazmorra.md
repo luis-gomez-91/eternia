@@ -7,7 +7,7 @@
 De qué trata la mazmorra y cuál es su mecánica central (2 o 3 líneas).
 
 ## Mapa
-Salas y pasillos (imagen o boceto). Duración objetivo: 15 a 20 min.
+Salas y pasillos (imagen o boceto). Duración objetivo: 10 a 15 min en normal y 15 a 20 en difícil.
 
 | # | Sala | Qué pasa | Duración |
 |---|---|---|---|
