@@ -986,5 +986,167 @@
     "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A magical portal igniting, a rising shimmering whoosh with a resonant deep hum and sparkles.",
     "duration": 1.8,
     "assetId": "133683171688691"
+  },
+  "ScorpionHiss": {
+    "variant": "zone2/ScorpionHiss",
+    "folder": "zone2",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A giant desert scorpion hissing and clicking its pincers in warning, dry chitin rattle.",
+    "duration": 1.2,
+    "assetId": "137632355872319"
+  },
+  "ScorpionClaw": {
+    "variant": "zone2/ScorpionClaw",
+    "folder": "zone2",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A scorpion pincer snapping shut with a sharp dry chitin crack.",
+    "duration": 0.8,
+    "assetId": "139148665850199"
+  },
+  "ScorpionDeath": {
+    "variant": "zone2/ScorpionDeath",
+    "folder": "zone2",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A giant scorpion dying, a dry rasping screech and chitin shell collapsing into sand.",
+    "duration": 1.3,
+    "assetId": "87835385203385"
+  },
+  "BanditShout": {
+    "variant": "zone2/BanditShout",
+    "folder": "zone2",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A rough desert bandit war cry, short gruff shout, fierce, no words.",
+    "duration": 1.3,
+    "assetId": "134514946355190"
+  },
+  "BanditSlash": {
+    "variant": "zone2/BanditSlash",
+    "folder": "zone2",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A curved scimitar slash through the air with a cloth flutter and a metal ring.",
+    "duration": 0.7,
+    "assetId": "106094083953266"
+  },
+  "BanditDeath": {
+    "variant": "zone2/BanditDeath",
+    "folder": "zone2",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A desert bandit grunting and falling with a heavy thud in sand.",
+    "duration": 1.3,
+    "assetId": "128724277493959"
+  },
+  "BanditDrum": {
+    "variant": "zone2/BanditDrum",
+    "folder": "zone2",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A deep tribal war drum beat, three heavy hits on a hide drum, desert camp.",
+    "duration": 1.5,
+    "assetId": "115078053496342"
+  },
+  "MummyGroan": {
+    "variant": "zone2/MummyGroan",
+    "folder": "zone2",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A dry rasping groan of an ancient undead mummy waking, low, dusty and hollow.",
+    "duration": 1.8,
+    "assetId": "109010433303333"
+  },
+  "MummyStrike": {
+    "variant": "zone2/MummyStrike",
+    "folder": "zone2",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A heavy muffled punch of linen wrapped fist with dust puff.",
+    "duration": 0.7,
+    "assetId": "112628125718013"
+  },
+  "MummyDeath": {
+    "variant": "zone2/MummyDeath",
+    "folder": "zone2",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A mummy crumbling into dust with a long dry exhale and sand pouring.",
+    "duration": 1.8,
+    "assetId": "100391776948712"
+  },
+  "ScarabSkitter": {
+    "variant": "zone2/ScarabSkitter",
+    "folder": "zone2",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A swarm of large beetles skittering fast over sand with a dry clicking buzz.",
+    "duration": 1.2,
+    "assetId": "105448623503207"
+  },
+  "PharaohRoar": {
+    "variant": "zone2/PharaohRoar",
+    "folder": "zone2",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A deep metallic resonant voice of an ancient pharaoh roaring, reverberating tomb hall, powerful, no words.",
+    "duration": 2.6,
+    "assetId": "74987251961374"
+  },
+  "PharaohScepter": {
+    "variant": "zone2/PharaohScepter",
+    "folder": "zone2",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A heavy golden scepter slam, bright metallic ring with stone crack and sand burst.",
+    "duration": 0.9,
+    "assetId": "110370623756327"
+  },
+  "PharaohDeath": {
+    "variant": "zone2/PharaohDeath",
+    "folder": "zone2",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A colossal ancient king dying, a low groan fading as a golden sun-like chime dims and sand pours down.",
+    "duration": 2.8,
+    "assetId": "126634155664491"
+  },
+  "SunShield": {
+    "variant": "zone2/SunShield",
+    "folder": "zone2",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A glowing golden energy shield forming with a rising warm hum then a soft chime, ancient magic.",
+    "duration": 1.8,
+    "assetId": "75114268778134"
+  },
+  "SandPour": {
+    "variant": "zone2/SandPour",
+    "folder": "zone2",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. Fine sand pouring and trickling over stone in an empty tomb, soft and dry.",
+    "duration": 2.0,
+    "assetId": "98679924673648"
+  },
+  "MusicCity": {
+    "variant": "music/City",
+    "folder": "music",
+    "assetId": "101621601729565"
+  },
+  "MusicShadowwood": {
+    "variant": "music/Shadowwood",
+    "folder": "music",
+    "assetId": "90394121229648"
+  },
+  "MusicBlackrootDen": {
+    "variant": "music/BlackrootDen",
+    "folder": "music",
+    "assetId": "135770095829603"
+  },
+  "MusicRedSands": {
+    "variant": "music/RedSands",
+    "folder": "music",
+    "assetId": "107134300845670"
+  },
+  "MusicForgottenTomb": {
+    "variant": "music/ForgottenTomb",
+    "folder": "music",
+    "assetId": "120740520521036"
+  },
+  "AmbienceCity": {
+    "variant": "ambience/City",
+    "folder": "ambience",
+    "assetId": "91223448139162"
+  },
+  "AmbienceShadowwood": {
+    "variant": "ambience/Shadowwood",
+    "folder": "ambience",
+    "assetId": "102894565775370"
+  },
+  "AmbienceBlackrootDen": {
+    "variant": "ambience/BlackrootDen",
+    "folder": "ambience",
+    "assetId": "113373440638309"
+  },
+  "AmbienceRedSands": {
+    "variant": "ambience/RedSands",
+    "folder": "ambience",
+    "assetId": "129532008647602"
+  },
+  "AmbienceForgottenTomb": {
+    "variant": "ambience/ForgottenTomb",
+    "folder": "ambience",
+    "assetId": "122243385621038"
   }
 }

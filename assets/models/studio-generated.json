@@ -1,0 +1,19 @@
+{
+ "_nota": "Mallas de generate_mesh de Studio (2 dic 2026), en ServerStorage.ZoneProps y MobModels. Mallas y texturas Approved en Open Cloud. Canope reusa la malla de CanopicJar.",
+ "House": { "mesh": "134095082727936", "texture": "74889873653364" },
+ "Tavern": { "mesh": "73749901667427", "texture": "138392800888763" },
+ "WatchTower": { "mesh": "102268064968823", "texture": "110006852999251" },
+ "Cobweb": { "mesh": "99544594750875", "texture": "113444512504674" },
+ "Obelisk": { "mesh": "122414659918744", "texture": "98887241253531" },
+ "SandArch": { "mesh": "86130816412683", "texture": "89851085362414" },
+ "BanditTent": { "mesh": "120545720524422", "texture": "131991305850835" },
+ "OasisPalm": { "mesh": "117781889815921", "texture": "131864652201181" },
+ "RedSpire": { "mesh": "116660428030807", "texture": "100220361204028" },
+ "Sarcophagus": { "mesh": "101870541114011", "texture": "85001870622003" },
+ "TombPillar": { "mesh": "138867276623944", "texture": "105569417515253" },
+ "JackalStatue": { "mesh": "116817917369607", "texture": "121382130521733" },
+ "CanopicJar": { "mesh": "102697413184544", "texture": "123441012430800" },
+ "Scarab": { "mesh": "70742359657035", "texture": "133612899849680" },
+ "ScorpionKing": { "mesh": "92289502297204", "texture": "94394907354902" },
+ "AnkhamonPriest": { "mesh": "116103041597569", "texture": "99766871730363" }
+}

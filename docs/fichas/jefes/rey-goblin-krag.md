@@ -46,12 +46,12 @@ Rol principal: **Tank** en difícil (el Golpe aplastante tiene que recibirlo alg
 Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Sonido | Cuándo | Estado |
 |---|---|---|
-| Rugido | Al empezar la pelea (grito de rey goblin, grave) | Por generar |
-| Aviso | Antes del Cetrazo, la Corona de espinas y el Golpe aplastante | Por generar (uno puede reusar BossWarn) |
-| Ataques | Cetrazo / raíces que salen / ondas / cuerno de la Corte | Por generar (el cuerno puede ser el del evento Invasión goblin) |
+| Rugido | Al empezar la pelea (grito de rey goblin, grave) | En juego: reusa `OgreRoar` con otro tono |
+| Aviso | Antes del Cetrazo, la Corona de espinas y el Golpe aplastante | En juego: reusa `BossWarn` |
+| Ataques | Cetrazo / raíces que salen / ondas / cuerno de la Corte | En juego: reusa `OgreSmash`, `OgreStomp`, `OgreRock` y `GoblinAggro` |
 | Cambio de fase | Raíz madre que lo cubre (fase 2) / latido y grito (fase 3) | Por generar |
 | Recibe golpe | | Usa los impactos de la clase que pega |
-| Muere | Grito y la raíz madre que se seca | Por generar |
+| Muere | Grito y la raíz madre que se seca | En juego: reusa `OgreDeath` |
 
 ## Notas de prueba
 - Caja gris (1 dic 2026): Cetrazo (rectángulo de 12 × 11, sin grieta), Raíces del trono (un dardo, sin muro), al 70% la Corte (2 Saqueadores y 1 Chamán de nivel 9 cada 25 s) y Ondas de raíz como círculos al azar, al 35% la Corona de espinas. Parado sin esquivar, unos 9 de daño por segundo.

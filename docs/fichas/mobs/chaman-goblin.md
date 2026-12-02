@@ -39,11 +39,11 @@ El aro del tótem es morado (color de la zona), no verde menta, para no confundi
 Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Sonido | Cuándo | Estado |
 |---|---|---|
-| Detectar | Ve al jugador (chillido y cascabeles) | Por generar |
-| Tótem | Clava el tótem; zumbido grave mientras cura | Por generar |
-| Espina | Lanza la espina | Por generar |
+| Detectar | Ve al jugador (chillido y cascabeles) | En juego: `ShamanCackle` |
+| Tótem | Clava el tótem; zumbido grave mientras cura | En juego: reusa `OgreStomp` con otro tono |
+| Espina | Lanza la espina | En juego: reusa `SpiderSpit` con otro tono |
 | Recibe golpe | | Usa los impactos de la clase que pega |
-| Muere | | Por generar (puede reusar GoblinDeath más agudo) |
+| Muere | | En juego: reusa `GoblinDeath` |
 
 ## Notas de prueba
 - Caja gris (1 dic 2026): el tótem se pone entre el chamán y su objetivo, a 6 studs del objetivo (pegado al chamán no alcanzaba a los saqueadores que pelean cuerpo a cuerpo); en nivel 10 tiene 75 de vida. La espina ralentiza 30% durante 2 s (atributos `SlowUntil`/`SlowAmount` del personaje). En el evento, el chamán se queda junto al molino si nadie se le acerca a 22 studs.

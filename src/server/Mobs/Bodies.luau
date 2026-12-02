@@ -408,8 +408,16 @@ local Defs: { [string]: BodyDef } = {
 	},
 	-- Escorpión Rey: el escorpión del tamaño de una carreta, rojo oscuro con vetas doradas.
 	ScorpionKing = {
-		Base = "Scorpion",
-		Scale = 3,
+		RootSize = Vector3.new(7.2, 4.2, 9),
+		HipHeight = 1.5,
+		Model = "ScorpionKing", -- malla de la generación de Studio (2 dic 2026)
+		Gait = "Spider",
+		-- Respaldo si falta el modelo: el escorpión común a 3 veces su tamaño.
+		Parts = {
+			p("Body", Vector3.new(6.6, 3.3, 9), CFrame.new(0, 3.3, 0), OCHRE),
+			p("Tail", Vector3.new(1.8, 4.8, 1.8), CFrame.new(0, 7.5, 6.5), OCHRE),
+			p("Sting", Vector3.new(1.5, 2.7, 1.5), CFrame.new(0, 11.7, 5.4), VENOM, nil, NEON),
+		},
 	},
 	-- Bandido del Desierto: turbante, capa rojo oscuro y cimitarra.
 	Bandit = {
@@ -486,6 +494,8 @@ local Defs: { [string]: BodyDef } = {
 	Scarab = {
 		RootSize = Vector3.new(2.4, 1.6, 3),
 		HipHeight = 0.5,
+		Model = "Scarab", -- malla de la generación de Studio (2 dic 2026)
+		Gait = "Spider",
 		Parts = concat({
 			p("Shell", Vector3.new(2.6, 1.6, 3.4), CFrame.new(0, 1.3, 0.2), SCARAB_SHELL, BALL),
 			p("Rim", Vector3.new(2.7, 0.2, 3.5), CFrame.new(0, 0.8, 0.2), GOLD),
@@ -590,6 +600,14 @@ local Defs: { [string]: BodyDef } = {
 		Scale = 1.7,
 	},
 	-- Sacerdotisa Momia (jefa): alta y delgada, máscara dorada, velo turquesa y báculo con ankh.
+	-- Sacerdote de Ankhamon: túnica negra y dorada, máscara de chacal y bastón dorado
+	-- (malla de la generación de Studio); respaldo: el sacerdote vendado.
+	AnkhamonPriest = {
+		RootSize = Vector3.new(2, 3, 1.2),
+		HipHeight = 2,
+		Model = "AnkhamonPriest",
+		Gait = "Biped",
+	},
 	MummyPriestess = {
 		Base = "Priest",
 		Scale = 1.5,
@@ -616,6 +634,7 @@ local Defs: { [string]: BodyDef } = {
 	Canope = {
 		RootSize = Vector3.new(2, 3, 2),
 		HipHeight = 0.5,
+		Model = "Canope", -- malla de la generación de Studio (2 dic 2026)
 		Parts = {
 			p("Jar", Vector3.new(2.2, 3, 2.2), CFrame.new(0, 1.5, 0), OCHRE, BALL),
 			p("Lid", Vector3.new(1.4, 1.2, 1.6), CFrame.new(0, 3.4, 0), SANDSTONE),
@@ -690,6 +709,8 @@ local Defs: { [string]: BodyDef } = {
 for _, id in { "GoblinShaman", "Grunon", "Krag" } do
 	Defs[id].Parts = Defs.Goblin.Parts
 end
+-- Igual el Sacerdote de Ankhamon: sin su modelo cae a las piezas del sacerdote vendado.
+Defs.AnkhamonPriest.Parts = Defs.Priest.Parts
 
 local Bodies = {}
 

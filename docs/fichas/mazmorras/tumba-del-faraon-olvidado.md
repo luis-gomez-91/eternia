@@ -82,6 +82,7 @@ Ver [AUDIO.md](../../AUDIO.md).
 - **Fondo continuo (Roblox):** cueva de piedra con eco, arena que cae, viento lejano; en el santuario, cánticos graves.
 - **Detalles propios (ElevenLabs):** latido seco del Sol eterno (más fuerte cada sala), escudo de arena que se forma y se rompe, canope que se quiebra, rayo de sol de la galería.
 - **Música:** tema de mazmorra con percusión y cuerdas graves de escala árabe (APM Music en la beta; el final con ElevenLabs Music, elegido por Claude) y un tema propio para Ankhamon.
+- **En juego (2 dic 2026):** música y fondo continuo propios de ElevenLabs (`Data/Music`, clave `ForgottenTomb`), en lugar de las fuentes de Roblox y APM de arriba. El canope que se quiebra ya suena (`SandPour`) y el escudo de arena al formarse (`SunShield`). El resto de los detalles, la capa de combate y los temas propios, por generar.
 
 ## Notas de prueba
 - Ficha escrita el 2 dic 2026 (tarea 13), sin caja gris. Para construirla (tarea 14) el motor necesita cosas que hoy no existen: **escudo que absorbe daño** en jefes y mobs (hoy solo hay inmunidad total, como el escudo de raíces de Krag), **curación canalizada que se corta** por aturdimiento, empuje o daño, ataque con **hueco** (el muro de arena) y marcas sobre jugadores. Las zonas en el suelo (`Data/Hazards`) y el escudo por raíces de Krag ya están y se reusan.

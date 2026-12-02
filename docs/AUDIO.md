@@ -169,7 +169,7 @@ Texto base que se antepone: `Stylized fantasy action game sound effect, punchy a
 | ImpBolt | Ataque del diablillo (en el objetivo) | ElevenLabs | A small ball of green fel fire thrown, a quick light fiery whoosh with a crisp sizzle. | 140605511789260 | En juego |
 | GuardianCleave | Hachazo del guardián (en el objetivo; más grave, el del Demonio colosal) | ElevenLabs | A heavy demonic axe swing hitting, a fast whoosh and a meaty metallic chop. | 81985337645761 | En juego |
 | Offering | Ofrenda | ElevenLabs | A dark ritual empowering demons, a deep ominous chime with a rising crackle of fel fire. | 87981600169733 | En juego |
-| ColossalDemon | Demonio colosal, definitiva de Invocación; en revisión de moderación, suena ya con su ID | ElevenLabs | A colossal demon erupting from a giant portal, a massive earth-shaking rumble with a huge roaring fiery blast. | 90140946142514 | Subido |
+| ColossalDemon | Demonio colosal, definitiva de Invocación; aprobado por la moderación | ElevenLabs | A colossal demon erupting from a giant portal, a massive earth-shaking rumble with a huge roaring fiery blast. | 90140946142514 | En juego |
 | ChaosBolt | Descarga del caos (al lanzarla) | ElevenLabs | A powerful bolt of chaotic dark fire launched, an intense crackling fiery whoosh with unstable electric sizzling. | 78153689908508 | En juego |
 | ChaosBoltImpact | Descarga del caos (al impactar) | ElevenLabs | A bolt of chaotic dark fire exploding on impact, a punchy fiery boom with crackling sparks. | 104881363658389 | En juego |
 | Immolate | Inmolar (en el objetivo) | ElevenLabs | An enemy set ablaze with green fel fire, a quick ignition whoosh followed by roaring crackling flames. | 78962566024566 | En juego |
@@ -207,7 +207,7 @@ La maza y las flechas reusan Impact e ImpactCrit con otro tono (más grave o má
 | LootEpic | Loot morado | ElevenLabs | Receiving a rare epic treasure, a bright magical shimmering chime with a rising sparkle and a soft mystical swell, exciting. | 85557355269286 | En juego |
 | LootLegendary | Loot naranja | ElevenLabs | Receiving a legendary treasure, a triumphant golden fanfare-like chime burst: radiant bells, rising magical sparkle and a warm glowing shimmer tail, very rewarding. | 97241677914705 | En juego |
 | ForgeUpgrade | Mejora en el herrero | ElevenLabs | | | Por generar |
-| PortalUnlock | Se enciende un portal de zona (mientras tanto suena el de subir de nivel, que llega junto) | ElevenLabs | (ver generated.json) | 133683171688691 | Subido, en revisión |
+| PortalUnlock | Se enciende un portal de zona (mientras tanto suena el de subir de nivel, que llega junto) | ElevenLabs | (ver generated.json) | 133683171688691 | En juego |
 
 ## Interfaz
 
@@ -217,10 +217,10 @@ La maza y las flechas reusan Impact e ImpactCrit con otro tono (más grave o má
 | UiOpen | Abrir panel | ElevenLabs | A fantasy game menu panel opening, soft quick leather and parchment swish with a light rising tone. | 138848524067122 | En juego |
 | UiClose | Cerrar panel | ElevenLabs | A fantasy game menu panel closing, soft quick parchment swish with a light falling tone. | 82886524793223 | En juego |
 | UiError | Acción no permitida (tecla reservada, equipar algo bloqueado, mochila llena) | ElevenLabs | A fantasy game interface error, short soft low dull buzz thud indicating an action is not allowed, not harsh. | 75594332226732 | En juego |
-| QuestProgress | Avanza un objetivo de encargo  | ElevenLabs | (ver generated.json) | 106813067932774 | Subido, en revisión |
-| QuestReady | Encargo listo para entregar  | ElevenLabs | (ver generated.json) | 78378958950497 | Subido, en revisión |
-| QuestComplete | Entregar un encargo  | ElevenLabs | (ver generated.json) | 127015715978573 | Subido, en revisión |
-| Gold | Vender o desmontar en la ciudad  | ElevenLabs | (ver generated.json) | 79916524863254 | Subido, en revisión |
+| QuestProgress | Avanza un objetivo de encargo  | ElevenLabs | (ver generated.json) | 106813067932774 | En juego |
+| QuestReady | Encargo listo para entregar  | ElevenLabs | (ver generated.json) | 78378958950497 | En juego |
+| QuestComplete | Entregar un encargo  | ElevenLabs | (ver generated.json) | 127015715978573 | En juego |
+| Gold | Vender o desmontar en la ciudad  | ElevenLabs | (ver generated.json) | 79916524863254 | En juego |
 
 ## Movimiento
 
@@ -231,15 +231,15 @@ La maza y las flechas reusan Impact e ImpactCrit con otro tono (más grave o má
 
 ## Ambiente por zona
 
-El fondo continuo sale de Roblox; los detalles propios de cada zona se generan. Cada zona se completa junto con su ficha.
+El fondo continuo (20 s en bucle) y los detalles propios de cada zona se generan con ElevenLabs. Cada zona se completa junto con su ficha.
 
 | Zona | Fondo continuo (Roblox) | Detalles (ElevenLabs) | Estado |
 |---|---|---|---|
-| Ciudadela de Eternia | Ciudad de día, gente lejana, gaviotas, fuente y mar | Zumbido de portales, martillo del herrero, campana de la plaza | Por generar ([ficha](fichas/zonas/ciudadela.md#música-y-sonido)) |
-| Bosque Sombrío | Pájaros (Claro), viento entre ramas (Bosque Profundo), eco y gotas (Ruinas) | Aspas del molino, luciérnagas, latido de las raíces negras, cuerno goblin del evento | Por generar ([ficha](fichas/zonas/bosque-sombrio.md#música-y-sonido)) |
-| Guarida de Raíz Negra (mazmorra) | Cueva con gotas y eco, raíces que crujen, patas en el nido | Latido de la raíz madre, azote de raíz, saco de huevos que se rompe | Por generar ([ficha](fichas/mazmorras/guarida-de-raiz-negra.md#música-y-sonido)) |
-| Arenas Rojas | Viento seco y arena (Oasis, con agua), viento fuerte (Mar de Dunas), eco y piedra con arena que cae (Ciudad Enterrada) | Agua del pozo, ráfaga de la tormenta del evento, tambor de guerra bandido, latido seco de la ciudad enterrada, cascabeles de escorpión | Por generar ([ficha](fichas/zonas/arenas-rojas.md#música-y-sonido)) |
-| Tumba del Faraón Olvidado (mazmorra) | Cueva de piedra con eco, arena que cae, cánticos graves en el santuario | Latido del Sol eterno, escudo de arena que se forma y se rompe, canope que se quiebra, rayo de sol | Por generar ([ficha](fichas/mazmorras/tumba-del-faraon-olvidado.md#música-y-sonido)) |
+| Ciudadela de Eternia | Ciudad de día, gente lejana, gaviotas, fuente y mar | Zumbido de portales, martillo del herrero, campana de la plaza | Fondo `91223448139162` en juego; detalles por generar ([ficha](fichas/zonas/ciudadela.md#música-y-sonido)) |
+| Bosque Sombrío | Pájaros (Claro), viento entre ramas (Bosque Profundo), eco y gotas (Ruinas) | Aspas del molino, luciérnagas, latido de las raíces negras, cuerno goblin del evento | Fondo `102894565775370` en juego; detalles por generar ([ficha](fichas/zonas/bosque-sombrio.md#música-y-sonido)) |
+| Guarida de Raíz Negra (mazmorra) | Cueva con gotas y eco, raíces que crujen, patas en el nido | Latido de la raíz madre, azote de raíz, saco de huevos que se rompe | Fondo `113373440638309` en juego; detalles por generar ([ficha](fichas/mazmorras/guarida-de-raiz-negra.md#música-y-sonido)) |
+| Arenas Rojas | Viento seco y arena (Oasis, con agua), viento fuerte (Mar de Dunas), eco y piedra con arena que cae (Ciudad Enterrada) | Agua del pozo, ráfaga de la tormenta del evento, tambor de guerra bandido, latido seco de la ciudad enterrada, cascabeles de escorpión | Fondo `129532008647602` en juego; detalles por generar ([ficha](fichas/zonas/arenas-rojas.md#música-y-sonido)) |
+| Tumba del Faraón Olvidado (mazmorra) | Cueva de piedra con eco, arena que cae, cánticos graves en el santuario | Latido del Sol eterno, escudo de arena que se forma y se rompe, canope que se quiebra, rayo de sol | Fondo `122243385621038` en juego; detalles por generar ([ficha](fichas/mazmorras/tumba-del-faraon-olvidado.md#música-y-sonido)) |
 | Picos Helados | | | Por definir |
 | Pantano Maldito | | | Por definir |
 | Volcán Infernal | | | Por definir |
@@ -248,11 +248,13 @@ El fondo continuo sale de Roblox; los detalles propios de cada zona se generan. 
 
 Cada mob y jefe tiene sus sonidos en la sección "Sonidos" de su ficha ([fichas/](fichas/)): detectar al jugador, atacar, recibir golpe y morir; los jefes además el aviso de cada ataque fuerte, el cambio de fase y el rugido.
 
-Fase 3: los mobs nuevos del Bosque Sombrío y la Guarida de Raíz Negra (Chamán Goblin, Guardián de Musgo, Colmillo Gris, Cría de Araña) y sus 3 jefes (Gruñón el Cazador, Madre Araña, Rey Goblin Krag) tienen sus sonidos en `Por generar`; se hacen con el arte final (tarea 16). Desde la caja gris del Bosque (1 dic 2026) el Chamán, el Guardián, Colmillo Gris, el Capataz y el Portaestandarte, el tótem y el estandarte ya suenan con sonidos subidos con otro tono (`ShamanAggro`, `GuardianWake`, `FangHowl`, `ForemanClub`, `TotemBreak`... en `Data/Feedback`): goblins, ogro y lobos más graves o más agudos, y la madera de los impactos al romper un tótem.
+Fase 3: los mobs nuevos del Bosque Sombrío y la Guarida de Raíz Negra (Chamán Goblin, Guardián de Musgo, Colmillo Gris, Cría de Araña) y sus 3 jefes (Gruñón el Cazador, Madre Araña, Rey Goblin Krag) tienen sus sonidos en `Por generar`; se hacen con el arte final (tarea 16); lo que suena hoy, propio o reusado, está en cada ficha. Desde la caja gris del Bosque (1 dic 2026) el Chamán, el Guardián, Colmillo Gris, el Capataz y el Portaestandarte, el tótem y el estandarte ya suenan con sonidos subidos con otro tono (`ShamanAggro`, `GuardianWake`, `FangHowl`, `ForemanClub`, `TotemBreak`... en `Data/Feedback`): goblins, ogro y lobos más graves o más agudos, y la madera de los impactos al romper un tótem.
 
-Zona 1 (2 dic 2026): sonidos propios `ShamanCackle` (118619921223435), `GuardianGrind` (78682486260845), `FangHowl` (81939029516977), `ForemanRoar` (109307428271156), `TotemBreak` (80745056931977) y `BannerHorn` (114156539518763), ya cableados en `Data/Feedback`; subidos y **en revisión** de la moderación. Generados con `assets/audio/generate_sounds.py`.
+Zona 1 (2 dic 2026): sonidos propios `ShamanCackle` (118619921223435), `GuardianGrind` (78682486260845), `FangHowl` (81939029516977), `ForemanRoar` (109307428271156), `TotemBreak` (80745056931977) y `BannerHorn` (114156539518763), ya cableados en `Data/Feedback`; aprobados por la moderación y en juego. Generados con `assets/audio/generate_sounds.py`.
 
-Fase 3 (fichas del 2 dic 2026): los mobs de las Arenas Rojas y la Tumba (Escorpión de Arena, Bandido del Desierto, Ballestero Bandido, Escarabajo Cavador, Momia Vendada, Sacerdote Vendado, Guardia de Arena, Escorpión Rey) y sus 3 jefes (Guardián de Arena, Sacerdotisa Momia, Faraón Ankhamon) tienen sus sonidos en `Por generar` en cada ficha; se hacen con el arte final de la zona 2 (tarea 16).
+Fase 3 (fichas del 2 dic 2026): los mobs de las Arenas Rojas y la Tumba (Escorpión de Arena, Bandido del Desierto, Ballestero Bandido, Escarabajo Cavador, Momia Vendada, Sacerdote Vendado, Guardia de Arena, Escorpión Rey) y sus 3 jefes (Guardián de Arena, Sacerdotisa Momia, Faraón Ankhamon) tienen en cada ficha lo que suena hoy: sonidos propios de la zona 2 o reusados con otro tono.
+
+Zona 2 (2 dic 2026): sonidos propios `ScorpionHiss` (137632355872319), `ScorpionClaw` (139148665850199), `ScorpionDeath` (87835385203385), `BanditShout` (134514946355190), `BanditSlash` (106094083953266), `BanditDeath` (128724277493959), `BanditDrum` (115078053496342), `MummyGroan` (109010433303333), `MummyStrike` (112628125718013), `MummyDeath` (100391776948712), `ScarabSkitter` (105448623503207), `PharaohRoar` (74987251961374), `PharaohScepter` (110370623756327), `PharaohDeath` (126634155664491), `SunShield` (75114268778134), `SandPour` (98679924673648); aprobados por la moderación y en juego (2 dic 2026), cableados en `Data/Feedback` (`BanditDrum` es el aviso del Cabecilla del Tambor).
 
 Fase 0: los 3 mobs y el jefe de prueba tienen sus propios sonidos de ElevenLabs, subidos a Roblox (16, IDs en `Data/Feedback` y `assets/audio/generated.json`). Lo que usa cada uno está en su ficha.
 
@@ -260,7 +262,11 @@ Fase 0: los 3 mobs y el jefe de prueba tienen sus propios sonidos de ElevenLabs,
 
 | Pista | Dónde suena | Fuente | ID Roblox | Estado |
 |---|---|---|---|---|
-| Ciudadela | Ciudad central | APM Music (prototipo) | | Por elegir |
+| Ciudadela | Ciudad central | ElevenLabs Music | 101621601729565 | En juego (`Data/Music`) |
+| Bosque Sombrío | Zona 1 | ElevenLabs Music | 90394121229648 | En juego (`Data/Music`) |
+| Guarida de Raíz Negra | Mazmorra | ElevenLabs Music | 135770095829603 | En juego (`Data/Music`) |
+| Arenas Rojas | Zona 2 | ElevenLabs Music | 107134300845670 | En juego (`Data/Music`) |
+| Tumba del Faraón | Mazmorra | ElevenLabs Music | 120740520521036 | En juego (`Data/Music`) |
 | Combate | Capa que entra al pelear | APM Music (prototipo) | | Por elegir |
 
 La música final de cada zona, mazmorra y jefe se genera con ElevenLabs Music. Si la primera pista no llega al nivel, se encarga a un compositor.

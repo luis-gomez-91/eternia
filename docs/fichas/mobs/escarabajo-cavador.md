@@ -37,10 +37,10 @@ Sale de la arena y embiste en línea recta, como el Lobo Gris, pero más lento y
 Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Sonido | Cuándo | Estado |
 |---|---|---|
-| Detectar | Ve al jugador | Por generar |
-| Ataque | Embestida / mordisco | Por generar |
+| Detectar | Ve al jugador | En juego: `ScarabSkitter` |
+| Ataque | Embestida / mordisco | En juego: reusa `WolfCharge` (con `WolfGrowl` de aviso) y `WolfBite` |
 | Recibe golpe | | Usa los impactos de la clase que pega |
-| Muere | Chasquido de caparazón | Por generar |
+| Muere | Chasquido de caparazón | En juego: `ScarabSkitter` más grave |
 
 ## Notas de prueba
 - Ficha escrita el 2 dic 2026. Surface `Flesh`. Se arma con el ataque `Charge` de los lobos y sale enterrado como la Cría de Araña (`ArenaService`).

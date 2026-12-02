@@ -378,4 +378,9 @@ function DungeonController:Start()
 	end)
 end
 
+-- Id de la mazmorra en que está el jugador, o nil (MusicController).
+function DungeonController.CurrentDungeon(): string?
+	return state and state.Dungeon or nil
+end
+
 return DungeonController

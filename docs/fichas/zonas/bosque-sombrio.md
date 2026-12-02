@@ -110,6 +110,7 @@ Ver [AUDIO.md](../../AUDIO.md).
 - **Fondo continuo (Roblox):** bosque de día con pájaros (Claro), bosque cerrado con viento entre ramas (Bosque Profundo), eco y gotas en piedra (Ruinas).
 - **Detalles propios de la zona (ElevenLabs):** aspas del molino, zumbido de luciérnagas, latido grave de las raíces negras, cuerno goblin del evento.
 - **Música:** flautas y cuerdas misteriosas (APM Music para la beta; la final con ElevenLabs Music, elegida por Claude); capa de combate al pelear y tema propio del evento.
+- **En juego (2 dic 2026):** música y fondo continuo propios de ElevenLabs (`Data/Music`, clave `Shadowwood`), en lugar de las fuentes de Roblox y APM de arriba. El resto de los detalles, la capa de combate y los temas propios, por generar.
 
 ## Notas de prueba
 - Caja gris (tarea 8, 1 dic 2026). Diferencias y números decididos al armarla:

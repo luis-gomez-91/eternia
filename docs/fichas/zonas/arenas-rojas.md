@@ -116,6 +116,7 @@ Ver [AUDIO.md](../../AUDIO.md).
 - **Fondo continuo (Roblox):** viento seco y arena que corre (Oasis, con agua y palmeras), viento fuerte y silencio (Mar de Dunas), eco y piedra con arena que cae (Ciudad Enterrada).
 - **Detalles propios de la zona (ElevenLabs):** agua del pozo, ráfaga de la tormenta del evento, tambor de guerra bandido, latido grave y seco de la ciudad enterrada, cascabeles de escorpión.
 - **Música:** percusión y escalas árabes (APM Music para la beta; la final con ElevenLabs Music, elegida por Claude); capa de combate al pelear y tema propio del evento.
+- **En juego (2 dic 2026):** música y fondo continuo propios de ElevenLabs (`Data/Music`, clave `RedSands`), en lugar de las fuentes de Roblox y APM de arriba. El resto de los detalles, la capa de combate y los temas propios, por generar.
 
 ## Notas de prueba
 - Ficha escrita el 2 dic 2026 (tarea 13) sin caja gris. Pendiente en la tarea 14: los sitios y niveles en `Data/World`, `World.Redsands` con el plano, los encargos, las historias y los NPCs en `Data/Quests` y `Data/Npcs`, las claves de texto, y el evento en `Data/ZoneEvents` (ráfagas y tambor son mecánicas nuevas para el motor).

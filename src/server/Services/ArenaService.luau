@@ -403,6 +403,20 @@ local function buildTerrace(city: World.CityDef)
 		CFrame.new(city.Spawn + Vector3.new(-6, 0, 4)) * CFrame.Angles(0, math.rad(20), 0),
 		folder
 	)
+	-- Edificios en un anillo cerca de la baranda, de cara a la plaza: casas, la
+	-- taberna y las torres de vigía. Los ángulos (0 = sur) dejan libres la
+	-- escalinata, la plaza de portales, los puestos y la zona de práctica.
+	local ringCenter = city.Center * Vector3.new(1, 0, 1)
+	for _, side in { -1, 1 } do
+		local layout = if side == 1
+			then { { 30, "House" }, { 58, "Tavern" }, { 88, "WatchTower" }, { 118, "House" } }
+			else { { 30, "Tavern" }, { 58, "House" }, { 88, "WatchTower" }, { 118, "Tavern" } }
+		for _, entry in layout do
+			local angle = math.rad(entry[1] :: number) * side
+			local at = ringCenter + Vector3.new(math.sin(angle), 0, math.cos(angle)) * 110
+			ZoneProps.Place(entry[2] :: string, CFrame.lookAt(at, ringCenter) * CFrame.new(0, FLOOR_TOP, 0), folder)
+		end
+	end
 end
 
 -- Plaza de portales: cada portal mira al centro de la plaza; el cliente lo
@@ -825,11 +839,25 @@ local function buildDeepForest()
 		local part = onFloor("Web", Vector3.new(9, 8, 0.3), web[1], web[2], WEB, web[3])
 		part.Transparency = 0.45
 		part.Material = Enum.Material.Fabric
+		-- Telaraña generada (ZoneProps) sobre la pared fina, que sigue cortando
+		-- la línea del escupitajo aunque se vea solo el modelo.
+		local visual = ZoneProps.Place(
+			"Cobweb",
+			CFrame.new(web[1], FLOOR_TOP, web[2]) * CFrame.Angles(0, math.rad(web[3]), 0),
+			folder,
+			0.6
+		)
+		if visual then
+			part.Transparency = 1
+		end
 	end
 	-- Cortina de telarañas con el cofre detrás.
 	local curtain = onFloor("WebCurtain", Vector3.new(0.3, 9, 16), 57, -352, WEB)
 	curtain.Transparency = 0.35
 	curtain.CanCollide = false
+	if ZoneProps.Place("Cobweb", CFrame.new(57, FLOOR_TOP, -352) * CFrame.Angles(0, math.rad(90), 0), folder, 1) then
+		curtain.Transparency = 1
+	end
 	-- Luciérnagas sobre el claro de la fogata.
 	local fire = World.Subareas.DeepForest.Campfire
 	for i = 1, 10 do
@@ -1060,6 +1088,16 @@ local function dune(x: number, z: number, size: number, height: number)
 end
 
 local function palm(x: number, z: number, lean: number?)
+	-- Palmera generada (ZoneProps); sin ella, la de bloques.
+	if
+		ZoneProps.Place(
+			"OasisPalm",
+			CFrame.new(x, FLOOR_TOP, z) * CFrame.Angles(0, math.rad((lean or 0) * 24), 0),
+			folder
+		)
+	then
+		return
+	end
 	onFloor("PalmTrunk", Vector3.new(1.6, 11, 1.6), x, z, TRUNK, lean)
 	for i = 0, 3 do
 		local leaf = block(
@@ -1074,6 +1112,10 @@ end
 
 local function tent(x: number, z: number, yaw: number)
 	local look = CFrame.new(x, FLOOR_TOP, z) * CFrame.Angles(0, math.rad(yaw), 0)
+	-- Carpa generada (ZoneProps); sin ella, la de bloques.
+	if ZoneProps.Place("BanditTent", look, folder) then
+		return
+	end
 	block("TentBase", Vector3.new(9, 0.4, 9), look * CFrame.new(0, 0.2, 0), SAND_CITY)
 	for _, side in { -1, 1 } do
 		local panel = block(
@@ -1123,6 +1165,10 @@ end
 
 -- Obelisco de la avenida (el farol del encargo va junto a él).
 local function obelisk(x: number, z: number)
+	-- Obelisco generado (ZoneProps, a 1,6 veces su tamaño); sin él, el de bloques.
+	if ZoneProps.Place("Obelisk", CFrame.new(x, FLOOR_TOP, z), folder, 1.6) then
+		return
+	end
 	onFloor("ObeliskBase", Vector3.new(6, 2, 6), x, z, SANDSTONE_DARK)
 	onFloor("Obelisk", Vector3.new(3.4, 20, 3.4), x, z, SANDSTONE).CFrame += Vector3.new(0, 2, 0)
 	local tip = onFloor("ObeliskTip", Vector3.new(3.4, 2, 3.4), x, z, TURQUOISE)
@@ -1290,6 +1336,29 @@ local function buildDunes()
 	for _, at in { { 440, -670 }, { 455, -664 }, { 470, -676 }, { 448, -690 }, { 466, -692 } } do
 		onFloor("Tomb", Vector3.new(3, 4, 1), at[1], at[2], SANDSTONE, at[1] % 30)
 	end
+	-- Escenario generado (ZoneProps): sarcófagos de pie en el cementerio, rocas
+	-- rojas entre las dunas y arcos rotos en la ruta; sin los modelos no se
+	-- agrega nada.
+	ZoneProps.Place("Sarcophagus", CFrame.new(432, FLOOR_TOP, -682) * CFrame.Angles(0, math.rad(200), 0), folder)
+	ZoneProps.Place("Sarcophagus", CFrame.new(478, FLOOR_TOP, -684) * CFrame.Angles(0, math.rad(160), 0), folder)
+	for _, at in
+		{
+			{ 322, -440, 20, 1.4 },
+			{ 478, -445, 100, 1.2 },
+			{ 322, -575, 60, 1.5 },
+			{ 478, -590, 150, 1.3 },
+			{ 330, -660, 10, 1.2 },
+		}
+	do
+		ZoneProps.Place(
+			"RedSpire",
+			CFrame.new(at[1], FLOOR_TOP, at[2]) * CFrame.Angles(0, math.rad(at[3]), 0),
+			folder,
+			at[4]
+		)
+	end
+	ZoneProps.Place("SandArch", CFrame.new(RS.X + 6, FLOOR_TOP, -440) * CFrame.Angles(0, math.rad(8), 0), folder, 1.2)
+	ZoneProps.Place("SandArch", CFrame.new(RS.X - 8, FLOOR_TOP, -620) * CFrame.Angles(0, math.rad(-6), 0), folder, 1.2)
 end
 
 local function buildBuriedCity()
@@ -1319,6 +1388,16 @@ local function buildBuriedCity()
 		block("HouseWallB", Vector3.new(1.5, 5, 24), look * CFrame.new(-13, 2.5, 0), SANDSTONE_DARK)
 		block("HouseWallC", Vector3.new(1.5, 3, 14), look * CFrame.new(13, 1.5, -5), SANDSTONE_DARK)
 		block("HouseFloor", Vector3.new(24, 0.3, 22), look * CFrame.new(0, 0.15, 0), SANDSTONE).CanCollide = false
+	end
+	-- Arco roto a la entrada de la ciudad y chacales de piedra que flanquean la
+	-- puerta de la Tumba (ZoneProps).
+	ZoneProps.Place("SandArch", CFrame.new(RS.X, FLOOR_TOP, RS.CityStart - 14), folder, 1.5)
+	for _, side in { -1, 1 } do
+		ZoneProps.Place(
+			"JackalStatue",
+			CFrame.new(RS.X + side * 22, FLOOR_TOP + 4, RS.Gate.Z + 12) * CFrame.Angles(0, math.rad(180 - side * 25), 0),
+			folder
+		)
 	end
 	-- Los 4 obeliscos de la historia 3.
 	for _, point in Quests.ById.CityUnderTheSand.Objectives[1].Points :: { Vector3 } do

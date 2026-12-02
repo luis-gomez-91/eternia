@@ -37,10 +37,10 @@ Gólem de piedra gris verdosa, el doble de alto que un jugador, cubierto de musg
 Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Sonido | Cuándo | Estado |
 |---|---|---|
-| Despertar | Se sacude al detectar | Por generar |
-| Ataque | Puñetazo / Temblor | Por generar |
+| Despertar | Se sacude al detectar | En juego: `GuardianGrind` |
+| Ataque | Puñetazo / Temblor | En juego: reusa `OgreSmash` y `OgreStomp` con otro tono |
 | Recibe golpe | | En juego (ImpactStone por `Surface`) |
-| Muere | Se desmorona en piedras | Por generar |
+| Muere | Se desmorona en piedras | En juego: reusa `OgreDeath` más grave |
 
 ## Notas de prueba
 - Cubre la tarea "Primer mob de piedra que use ImpactStone" de [ESTADO.md](../../ESTADO.md).

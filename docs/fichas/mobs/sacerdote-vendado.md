@@ -38,10 +38,10 @@ Enseña la mecánica de la mazmorra desde los mobs comunes: pone **escudos** a s
 Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Sonido | Cuándo | Estado |
 |---|---|---|
-| Detectar | Ve al jugador | Por generar |
-| Ataque | Escudo (campanilla) / luz curativa (cántico que sube) / rayo | Por generar |
+| Detectar | Ve al jugador | En juego: `MummyGroan` |
+| Ataque | Escudo (campanilla) / luz curativa (cántico que sube) / rayo | En juego: escudo `SunShield`; la luz reusa `OgreStomp` y el rayo `SpiderSpit` |
 | Recibe golpe | | Usa los impactos de la clase que pega |
-| Muere | Cántico que se apaga | Por generar |
+| Muere | Cántico que se apaga | En juego: `MummyDeath` |
 
 ## Notas de prueba
 - Ficha escrita el 2 dic 2026. La Luz curativa y el escudo necesitan del motor la canalización que se corta y el escudo que absorbe (ver [Sacerdotisa Momia](../jefes/sacerdotisa-momia.md#notas-de-prueba)).

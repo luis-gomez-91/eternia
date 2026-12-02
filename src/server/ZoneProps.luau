@@ -23,6 +23,18 @@ local SOLID = {
 	GoblinTotem = true,
 	RootPillar = true,
 	LampPost = true,
+	-- Edificios de la ciudad y escenario de las Arenas Rojas y la Tumba: modelos
+	-- de la generación de mallas de Studio (sin Meshy, 2 dic 2026). El arco, la
+	-- palmera, la carpa y la telaraña son decorado que se atraviesa.
+	House = true,
+	Tavern = true,
+	WatchTower = true,
+	Obelisk = true,
+	RedSpire = true,
+	Sarcophagus = true,
+	TombPillar = true,
+	JackalStatue = true,
+	CanopicJar = true,
 }
 
 local ZoneProps = {}

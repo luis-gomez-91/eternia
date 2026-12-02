@@ -197,6 +197,9 @@ local function dress(folder: Folder, origin: Vector3, placed: Dungeons.PlacedRoo
 		for _, side in { -1, 1 } do
 			put("EggSacs", side * (half - 5), 10, side * 40)
 			put("EggSacs", side * (half - 6), -10, side * 80)
+			-- Telarañas colgando de las paredes del nido.
+			put("Cobweb", side * (half - 1.5), 0, -side * 90, 1.2)
+			put("Cobweb", side * (half - 1.5), room.Length / 4, -side * 90, 1)
 		end
 		if id == "NestChamber" then
 			put("RootPillar", -12, 0, 0, 0.55)
@@ -206,6 +209,50 @@ local function dress(folder: Folder, origin: Vector3, placed: Dungeons.PlacedRoo
 		for _, side in { -1, 1 } do
 			put("GoblinTotem", side * (half - 6), room.Length / 2 - 10, side * 90)
 			put("RootPillar", side * (half - 8), -room.Length / 4, 0, 0.55)
+		end
+	end
+end
+
+-- Decorado de la Tumba del Faraón Olvidado (ZoneProps, generados en Studio):
+-- pilares a los lados de cada sala, chacales de piedra en las entradas de las
+-- salas de los jefes, sarcófagos de pie en la galería y obeliscos en el santuario.
+-- Sin los modelos en el place, no se agrega nada.
+local function dressTomb(folder: Folder, origin: Vector3, placed: Dungeons.PlacedRoom)
+	local room = placed.Room
+	local half = room.Width / 2
+	local function put(name: string, x: number, z: number, yaw: number?, scale: number?)
+		local cframe = CFrame.new(origin + Vector3.new(x, FLOOR_TOP, placed.Center + z))
+			* CFrame.Angles(0, math.rad(yaw or 0), 0)
+		ZoneProps.Place(name, cframe, folder, scale)
+	end
+	-- Pilares de 6 studs de base: solo en salas de 40 o más de ancho, para no
+	-- estrechar la pelea (el Salón de arena movediza mide 30).
+	if room.Width >= 40 then
+		for _, side in { -1, 1 } do
+			put("TombPillar", side * (half - 5), room.Length / 5, 0, 0.75)
+			put("TombPillar", side * (half - 5), -room.Length / 5, 0, 0.75)
+		end
+	end
+	local id = room.Id
+	if id == "SandVestibule" or id == "GuardianHall" or id == "AnkhSanctum" or id == "EternalSunChamber" then
+		-- Chacales a la entrada de la sala, mirando hacia quien entra (+Z).
+		for _, side in { -1, 1 } do
+			put("JackalStatue", side * (half - 9), room.Length / 2 - 7, 180 - side * 20)
+		end
+	end
+	if id == "SarcophagusGallery" then
+		for _, side in { -1, 1 } do
+			for _, z in { -14, 0, 14 } do
+				put("Sarcophagus", side * (half - 3), z, side * -90 + 180)
+			end
+		end
+	end
+	if id == "CanopeChamber" then
+		put("Obelisk", 0, -room.Length / 2 + 5, 0, 0.9)
+	end
+	if id == "AnkhSanctum" or id == "EternalSunChamber" then
+		for _, side in { -1, 1 } do
+			put("Obelisk", side * (half - 10), -room.Length / 3, 0, 0.9)
 		end
 	end
 end
@@ -245,6 +292,8 @@ function Build.Run(def: Dungeons.DungeonDef, origin: Vector3, parent: Instance):
 		)
 		if def.Theme == "Roots" then
 			dress(folder, origin, placed)
+		elseif def.Theme == "Sand" then
+			dressTomb(folder, origin, placed)
 		end
 		local last = placed.Index == #layout
 		-- Muro de la salida: con hueco hacia la sala siguiente, o cerrado al final.
