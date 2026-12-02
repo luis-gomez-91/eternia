@@ -35,9 +35,71 @@ return function(t: any)
 		end
 	end)
 
-	t.test("cada portal de la ciudad lleva a una zona con entrada", function()
+	t.test("la plaza tiene un portal por zona, de nivel 1, 10, 20, 30 y 40", function()
+		local levels = {}
 		for _, portal in World.CityDef.Portals do
-			expect.truthy(World.Entry(portal.Zone) ~= nil)
+			table.insert(levels, portal.Level)
+		end
+		expect.equal(table.concat(levels, ","), "1,10,20,30,40")
+		for zoneId, zone in World.Zones do
+			local found = false
+			for _, portal in World.CityDef.Portals do
+				if portal.Zone == zoneId then
+					found = true
+					expect.equal(portal.Level, zone.MinLevel)
+				end
+			end
+			expect.truthy(found)
+		end
+	end)
+
+	t.test("un portal se abre desde su nivel y solo si la zona existe", function()
+		local shadowwood = World.CityDef.Portals[1]
+		expect.truthy(World.PortalOpen(shadowwood, 1))
+		local soon: World.PortalDef = { Zone = "Nowhere", Level = 1, Accent = Color3.new(), Position = Vector3.zero }
+		expect.equal(World.PortalBuilt(soon), false)
+		expect.equal(World.PortalOpen(soon, 50), false)
+		local locked: World.PortalDef =
+			{ Zone = "Shadowwood", Level = 10, Accent = Color3.new(), Position = Vector3.zero }
+		expect.equal(World.PortalOpen(locked, 9), false)
+		expect.truthy(World.PortalOpen(locked, 10))
+	end)
+
+	t.test("el aviso de portal solo sale al cruzar su nivel", function()
+		expect.equal(#World.PortalsOpenedBetween(1, 50), 0) -- el del Bosque ya estaba abierto
+		expect.equal(#World.PortalsOpenedBetween(2, 3), 0)
+		-- Con un portal nuevo armado, se avisa una sola vez al llegar a su nivel.
+		local entry = World.Entry("Shadowwood")
+		World.Zones.RedSands = { Id = "RedSands", MinLevel = 10, MaxLevel = 20, Subareas = { entry :: any } }
+		local ok, err = pcall(function()
+			expect.equal(table.concat(World.PortalsOpenedBetween(9, 10), ","), "RedSands")
+			expect.equal(#World.PortalsOpenedBetween(10, 11), 0)
+			expect.equal(table.concat(World.PortalsOpenedBetween(5, 12), ","), "RedSands")
+		end)
+		World.Zones.RedSands = nil
+		assert(ok, err)
+	end)
+
+	t.test("los lugares y los muñecos quedan sobre la terraza", function()
+		local city = World.CityDef
+		local flat = Vector3.new(1, 0, 1)
+		local seen = {}
+		for _, place in city.Places do
+			expect.equal(seen[place.Id], nil)
+			seen[place.Id] = true
+			if place.Id ~= "Dock" then
+				expect.truthy(((place.Position - city.Center) * flat).Magnitude <= city.Radius - 10)
+			end
+		end
+		for _, id in { "Blacksmith", "Shop", "ClassMaster", "DungeonBoard", "Practice", "Wardrobe", "Dock" } do
+			expect.truthy(seen[id])
+		end
+		expect.equal(#city.Dummies, 3)
+		for _, position in city.Dummies do
+			expect.truthy(((position - city.Center) * flat).Magnitude <= city.Radius - 10)
+		end
+		for _, portal in city.Portals do
+			expect.truthy(((portal.Position - city.Center) * flat).Magnitude <= city.Radius - 10)
 		end
 	end)
 

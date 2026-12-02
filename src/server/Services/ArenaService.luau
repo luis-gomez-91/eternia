@@ -1,19 +1,23 @@
 --!strict
 -- Mundo en caja gris armado en código (para que viva en Git) a partir de
 -- Data/World: la geometría de cada subárea, su fogata (SpawnLocation, punto de
--- reaparición) y la ciudad provisoria con un portal por zona. Los jugadores
+-- reaparición) y la Ciudadela (terraza, plaza de portales, lugares y muelle).
+-- Los jugadores
 -- (fogatas, portal, volver a la ciudad) los maneja WorldService; los mobs, MobService.
 --
 -- Claro del Molino (la subárea de prueba de la Fase 0). Plano (vista de
 -- arriba, -Z es hacia el fondo):
---   z = -8      fogata y muñecos de práctica
+--   z = -8      fogata
 --   z = -50     entrada a la subárea
 --   z = -90     campamento de goblins (izquierda, cajas)
 --   z = -125    campamento de arañas (derecha, pilares para cubrirse)
 --   z = -170    manada de lobos (izquierda, campo abierto)
 --   z = -235    arena del jefe (círculo con entrada al frente)
--- La ciudad provisoria queda detrás de la fogata, en z = 100.
+-- La Ciudadela queda detrás de la fogata, con su centro en z = 300 (ver el
+-- plano en la ficha de la Ciudadela; los lugares los dibuja el cliente con
+-- su cartel, CityController).
 
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local World = require(ReplicatedStorage.Shared.Data.World)
@@ -27,9 +31,16 @@ local GREY = Color3.fromRGB(150, 150, 155)
 local DARK = Color3.fromRGB(105, 105, 112)
 local LIGHT = Color3.fromRGB(185, 185, 190)
 local ARENA = Color3.fromRGB(120, 100, 95)
-local CITY = Color3.fromRGB(200, 190, 170)
--- Acento del Bosque Sombrío en los puntos de interés (GUIA-VISUAL.md, "Luz").
-local SHADOWWOOD_ACCENT = Color3.fromRGB(140, 70, 200)
+-- Ciudadela: piedra blanca, dorado en los puntos de interés y azul en techos
+-- y agua (PLAN.md, "Ambiente por zona").
+local CITY_STONE = Color3.fromRGB(225, 222, 212)
+local CITY_TRIM = Color3.fromRGB(190, 185, 172)
+local CITY_GOLD = Color3.fromRGB(230, 185, 70)
+local CITY_ROOF = Color3.fromRGB(70, 110, 190)
+local CITY_WATER = Color3.fromRGB(80, 150, 220)
+local SEA = Color3.fromRGB(45, 95, 150)
+-- Portal apagado (el cliente lo pinta con el acento de la zona al encenderse).
+local PORTAL_OFF = Color3.fromRGB(120, 120, 128)
 
 local BOSS_CENTER = Vector3.new(0, 0, -235)
 local BOSS_RADIUS = 28
@@ -39,10 +50,11 @@ ArenaService.BossRadius = BOSS_RADIUS
 
 -- Fogata de cada subárea, por Id (atributos "Zone" y "Subarea").
 ArenaService.Campfires = {} :: { [string]: SpawnLocation }
+-- La fogata de la ciudad también está en Campfires, con la clave World.City.
 -- Punto de aparición de la ciudad (atributo "Zone" = World.City).
 ArenaService.CitySpawn = (nil :: any) :: SpawnLocation
--- Portales de la ciudad: la parte que se toca y la zona a la que lleva.
-ArenaService.Portals = {} :: { [BasePart]: string }
+-- Portales de la ciudad: la parte que se toca y su portal en los datos.
+ArenaService.Portals = {} :: { [BasePart]: World.PortalDef }
 
 local folder: Folder
 
@@ -86,12 +98,8 @@ local function spawnPoint(name: string, position: Vector3, color: Color3, zone: 
 	return spawn
 end
 
-local function buildCampfire(subarea: World.SubareaDef)
-	local spawn = spawnPoint("Campfire", subarea.Campfire, Color3.fromRGB(90, 70, 55), subarea.Zone)
-	spawn:SetAttribute("Subarea", subarea.Id)
-	ArenaService.Campfires[subarea.Id] = spawn
-
-	local center = subarea.Campfire + Vector3.new(3, 0, -3)
+-- Leños y llama junto a un punto de aparición.
+local function campfireLogs(center: Vector3)
 	local flame = block(
 		"Flame",
 		Vector3.new(1.2, 1.6, 1.2),
@@ -117,6 +125,13 @@ local function buildCampfire(subarea: World.SubareaDef)
 		).CanCollide =
 			false
 	end
+end
+
+local function buildCampfire(subarea: World.SubareaDef)
+	local spawn = spawnPoint("Campfire", subarea.Campfire, Color3.fromRGB(90, 70, 55), subarea.Zone)
+	spawn:SetAttribute("Subarea", subarea.Id)
+	ArenaService.Campfires[subarea.Id] = spawn
+	campfireLogs(subarea.Campfire + Vector3.new(3, 0, -3))
 end
 
 local function buildBounds()
@@ -210,25 +225,164 @@ function ArenaService.FreeDistance(from: Vector3, direction: Vector3, maxDistanc
 	return if hit then math.max(0, hit.Distance - 1) else maxDistance
 end
 
--- Ciudad provisoria (hasta la Ciudadela en caja gris, tarea 4): plaza, punto
--- de aparición y un portal por zona, un marco con el acento de la zona.
-local function buildCity()
-	local city = World.CityDef
-	block("CityFloor", city.Size, CFrame.new(city.Center + Vector3.new(0, FLOOR_TOP - city.Size.Y / 2, 0)), CITY)
-	ArenaService.CitySpawn = spawnPoint("CitySpawn", city.Spawn, LIGHT, World.City)
-	for _, portal in city.Portals do
-		local x, z = portal.Position.X, portal.Position.Z
-		onFloor("PortalPost", Vector3.new(1.5, 12, 1.5), x - 5, z, DARK)
-		onFloor("PortalPost", Vector3.new(1.5, 12, 1.5), x + 5, z, DARK)
-		local top = block("PortalTop", Vector3.new(11.5, 1.5, 1.5), CFrame.new(x, FLOOR_TOP + 12.75, z), DARK)
-		top.CanCollide = false
-		local gate = block("Portal", Vector3.new(8.5, 11, 1), CFrame.new(x, FLOOR_TOP + 6, z), SHADOWWOOD_ACCENT)
+-- Disco fino sobre el suelo (plazas y lugares), sin colisión.
+local function disc(name: string, center: Vector3, radius: number, color: Color3, height: number?): Part
+	local part = block(
+		name,
+		Vector3.new(height or 0.2, radius * 2, radius * 2),
+		CFrame.new(center + Vector3.new(0, FLOOR_TOP + (height or 0.2) / 2, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+		color,
+		Enum.PartType.Cylinder
+	)
+	part.CanCollide = false
+	return part
+end
+
+-- Anillo de bloques de `height` alrededor de `center`, dejando libres los
+-- ángulos (0 = +Z) que `gap` devuelva como verdaderos.
+local function ring(
+	name: string,
+	center: Vector3,
+	radius: number,
+	height: number,
+	color: Color3,
+	gap: (number) -> boolean
+)
+	local segments = math.ceil(2 * math.pi * radius / 8)
+	local length = 2 * math.pi * radius / segments + 0.3
+	for i = 0, segments - 1 do
+		local angle = (i + 0.5) / segments * 2 * math.pi
+		if not gap(angle) then
+			local position = center + Vector3.new(math.sin(angle) * radius, 0, math.cos(angle) * radius)
+			local cframe = CFrame.lookAt(position, center) * CFrame.new(0, FLOOR_TOP + height / 2, 0)
+			block(name, Vector3.new(length, height, 1.5), cframe, color)
+		end
+	end
+end
+
+local function buildTerrace(city: World.CityDef)
+	local center = city.Center
+	-- Terraza: cilindro grueso, con el mar abajo para no caer al vacío (se
+	-- vuelve a subir por el muelle).
+	block(
+		"CityFloor",
+		Vector3.new(12, city.Radius * 2, city.Radius * 2),
+		CFrame.new(center + Vector3.new(0, FLOOR_TOP - 6, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+		CITY_STONE,
+		Enum.PartType.Cylinder
+	)
+	local seaTop = city.Dock.Y + FLOOR_TOP - 0.5
+	block("Sea", Vector3.new(700, 1, 700), CFrame.new(center.X, seaTop - 0.5, center.Z), SEA)
+	-- Baranda con la salida de la escalinata al sur (+Z).
+	local opening = math.asin(9 / city.Radius)
+	ring("Railing", center, city.Radius - 1, 3, CITY_TRIM, function(angle)
+		return math.abs(math.atan2(math.sin(angle), math.cos(angle))) < opening
+	end)
+
+	-- Escalinata y muelle.
+	local drop = center.Y - city.Dock.Y
+	local stairs = Instance.new("WedgePart")
+	stairs.Name = "Stairs"
+	stairs.Size = Vector3.new(16, drop, drop * 2)
+	stairs.CFrame = CFrame.new(center.X, FLOOR_TOP - drop / 2, center.Z + city.Radius - 1 + drop)
+		* CFrame.Angles(0, math.rad(180), 0)
+	stairs.Color = CITY_TRIM
+	stairs.Material = Enum.Material.SmoothPlastic
+	stairs.Anchored = true
+	stairs.Parent = folder
+	local dockStart = center.Z + city.Radius - 1 + drop * 2
+	local dockLength = city.Dock.Z - dockStart + 20
+	block(
+		"Dock",
+		Vector3.new(24, 1, dockLength),
+		CFrame.new(city.Dock.X, city.Dock.Y + FLOOR_TOP - 0.5, dockStart + dockLength / 2),
+		Color3.fromRGB(140, 105, 70)
+	)
+
+	-- Plaza central: fuente y fogata de la ciudad.
+	disc("PlazaFloor", center, 26, CITY_TRIM)
+	local basin = disc("Fountain", center, 7, CITY_TRIM, 2)
+	basin.CanCollide = true
+	disc("FountainWater", center + Vector3.new(0, 2, 0), 6.2, CITY_WATER, 0.2).Material = Enum.Material.Glass
+	onFloor("FountainColumn", Vector3.new(2, 7, 2), center.X, center.Z, CITY_STONE)
+	local spawn = spawnPoint("CitySpawn", city.Spawn, CITY_TRIM, World.City)
+	ArenaService.CitySpawn = spawn
+	ArenaService.Campfires[World.City] = spawn
+	campfireLogs(city.Spawn + Vector3.new(6, 0, 0))
+end
+
+-- Plaza de portales: cada portal mira al centro de la plaza; el cliente lo
+-- enciende según el nivel del jugador (etiqueta "CityPortal").
+local function buildPortals(city: World.CityDef)
+	disc("PortalPlazaFloor", city.PortalPlaza, 36, CITY_TRIM)
+	disc("PortalPlazaInlay", city.PortalPlaza, 6, CITY_GOLD, 0.4)
+	for _, portalDef in city.Portals do
+		local base = CFrame.lookAt(
+			portalDef.Position,
+			city.PortalPlaza * Vector3.new(1, 0, 1) + Vector3.new(0, portalDef.Position.Y, 0)
+		)
+		local function at(size: Vector3, offset: Vector3, name: string, color: Color3): Part
+			return block(name, size, base * CFrame.new(offset), color)
+		end
+		at(Vector3.new(14, 1, 5), Vector3.new(0, FLOOR_TOP + 0.5, 0), "PortalStep", CITY_TRIM)
+		at(Vector3.new(1.5, 13, 1.5), Vector3.new(-5.5, FLOOR_TOP + 7.5, 0), "PortalPost", CITY_STONE)
+		at(Vector3.new(1.5, 13, 1.5), Vector3.new(5.5, FLOOR_TOP + 7.5, 0), "PortalPost", CITY_STONE)
+		at(Vector3.new(12.5, 1.5, 1.5), Vector3.new(0, FLOOR_TOP + 14.75, 0), "PortalTop", CITY_GOLD).CanCollide = false
+		local gate = at(Vector3.new(9.5, 12, 1), Vector3.new(0, FLOOR_TOP + 7, 0), "Portal", PORTAL_OFF)
 		gate.Material = Enum.Material.Glass
 		gate.Transparency = 0.4
 		gate.CanCollide = false
-		gate:SetAttribute("Zone", portal.Zone)
-		ArenaService.Portals[gate] = portal.Zone
+		gate:SetAttribute("Zone", portalDef.Zone)
+		gate:SetAttribute("Level", portalDef.Level)
+		gate:SetAttribute("Accent", portalDef.Accent)
+		CollectionService:AddTag(gate, "CityPortal")
+		ArenaService.Portals[gate] = portalDef
 	end
+end
+
+-- Lugares como puntos: un disco, un puesto de espaldas al centro de la ciudad
+-- y un poste con remate dorado (gris si está cerrado), que lleva el cartel
+-- (etiqueta "CityPlace", atributos "Place" y "Open").
+local function buildPlaces(city: World.CityDef)
+	for _, placeDef in city.Places do
+		local position = placeDef.Position
+		local accent = if placeDef.Open then CITY_GOLD else PORTAL_OFF
+		disc("PlaceFloor", position, 9, if placeDef.Open then CITY_TRIM else CITY_STONE)
+		local away = (position - city.Center) * Vector3.new(1, 0, 1)
+		if placeDef.Id ~= "Dock" and placeDef.Id ~= "Practice" and away.Magnitude > 1 then
+			local back = position + away.Unit * 8
+			local facing = CFrame.lookAt(back, position * Vector3.new(1, 0, 1) + Vector3.new(0, back.Y, 0))
+			block("Booth", Vector3.new(12, 7, 5), facing * CFrame.new(0, FLOOR_TOP + 3.5, 0), CITY_STONE)
+			local roof =
+				block("BoothRoof", Vector3.new(13, 1, 6), facing * CFrame.new(0, FLOOR_TOP + 7.5, 0), CITY_ROOF)
+			roof.CanCollide = false
+		end
+		local post = block(
+			"PlaceMarker",
+			Vector3.new(1, 6, 1),
+			CFrame.new(position + Vector3.new(0, FLOOR_TOP + 3, 0)),
+			CITY_TRIM
+		)
+		local top = block(
+			"PlaceMarkerTop",
+			Vector3.new(1.8, 1.8, 1.8),
+			CFrame.new(position + Vector3.new(0, FLOOR_TOP + 6.9, 0)),
+			accent
+		)
+		if placeDef.Open then
+			top.Material = Enum.Material.Neon
+		end
+		post:SetAttribute("Place", placeDef.Id)
+		post:SetAttribute("Open", placeDef.Open)
+		CollectionService:AddTag(post, "CityPlace")
+	end
+end
+
+local function buildCity()
+	local city = World.CityDef
+	buildTerrace(city)
+	buildPortals(city)
+	buildPlaces(city)
 end
 
 -- Geometría de cada subárea por Id (sin la fogata, que sale de los datos).

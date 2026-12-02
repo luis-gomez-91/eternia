@@ -1,10 +1,12 @@
 --!strict
 -- Los jugadores en el mundo por zonas (Data/World, PLAN.md "Reglas de los
 -- portales" y "Reglas de dificultad"):
---   * Al entrar aparecen en la ciudad. El portal de una zona lleva a su primera
---     fogata (el viaje en el mismo servidor; los portales por nivel son de la tarea 4).
---   * Fogatas: al acercarse a una, pasa a ser su punto de reaparición
---     (Player.RespawnLocation) y fuera de combate recupera vida.
+--   * Al entrar aparecen en la Ciudadela. El portal de una zona lleva a su
+--     primera fogata, en el mismo servidor, si el jugador llegó a su nivel
+--     (World.PortalOpen; el cliente lo muestra encendido o apagado).
+--   * Fogatas (y la de la plaza central de la ciudad): al acercarse a una, pasa
+--     a ser su punto de reaparición (Player.RespawnLocation) y fuera de combate
+--     recupera vida.
 --   * Morir no quita nada: se reaparece en la última fogata a los 10 s
 --     (Players.RespawnTime).
 --   * Volver a la ciudad: 5 s de canalización (remoto ReturnToCity) que se cortan
@@ -73,9 +75,9 @@ local function travel(player: Player, spawn: SpawnLocation, lookAt: Vector3?)
 	end
 end
 
+-- Se llega a la plaza central mirando hacia la plaza de portales.
 local function travelToCity(player: Player)
-	local portal = World.CityDef.Portals[1]
-	travel(player, ArenaService.CitySpawn, portal and portal.Position)
+	travel(player, ArenaService.CitySpawn, World.CityDef.PortalPlaza)
 end
 
 local function onReturnToCity(player: Player, start: unknown)
@@ -166,15 +168,22 @@ function WorldService:Start()
 		end
 	end)
 
-	-- Portales de la ciudad: tocarlos lleva a la primera fogata de su zona.
-	for gate, zoneId in ArenaService.Portals do
-		local entry = World.Entry(zoneId)
+	-- Portales de la ciudad: tocarlos lleva a la primera fogata de su zona si el
+	-- jugador tiene el nivel (el nivel lo publica DataService).
+	for gate, portalDef in ArenaService.Portals do
+		local entry = World.Entry(portalDef.Zone)
 		local campfire = entry and ArenaService.Campfires[entry.Id]
 		if campfire then
 			gate.Touched:Connect(function(hit)
 				local character = hit.Parent
 				local player = character and Players:GetPlayerFromCharacter(character)
-				if player and aliveRoot(player) then
+				local level = player and player:GetAttribute("Level")
+				if
+					player
+					and typeof(level) == "number"
+					and World.PortalOpen(portalDef, level)
+					and aliveRoot(player)
+				then
 					travel(player, campfire, campfire.Position - Vector3.zAxis)
 				end
 			end)

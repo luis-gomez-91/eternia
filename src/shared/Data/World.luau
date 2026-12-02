@@ -5,9 +5,11 @@
 -- de cada uno. La geometría en caja gris la arma ArenaService; los jugadores
 -- (fogatas, portal, volver a la ciudad) los maneja WorldService.
 --
--- Fase 3, tarea 3: el Bosque Sombrío tiene por ahora solo el Claro del Molino,
--- que es la subárea de prueba de la Fase 0. Las otras dos llegan con su caja
--- gris (tarea 8). Los nombres salen de la tabla de textos: Zone.<Id> y Subarea.<Id>.
+-- El Bosque Sombrío tiene por ahora solo el Claro del Molino, que es la
+-- subárea de prueba de la Fase 0; las otras dos llegan con su caja gris (tarea
+-- 8 de la Fase 3). La Ciudadela (CityDef) es la de la tarea 4: los portales de
+-- las zonas que todavía no existen quedan apagados. Los nombres salen de la
+-- tabla de textos: Zone.<Id>, Subarea.<Id> y Place.<Id>.
 
 export type SpawnDef = {
 	Mob: string, -- Id de Data/Mobs
@@ -26,20 +28,42 @@ export type SubareaDef = {
 
 export type ZoneDef = {
 	Id: string,
-	MinLevel: number, -- el portal de la ciudad se enciende en este nivel (tarea 4)
+	MinLevel: number, -- el portal de la ciudad se enciende en este nivel (PortalDef.Level)
 	MaxLevel: number,
 	Subareas: { SubareaDef }, -- en orden; la primera es la entrada desde el portal
 }
 
--- Ciudad provisoria hasta la Ciudadela en caja gris (tarea 4): una plaza con el
--- punto de aparición y un portal a cada zona.
-export type CityDef = {
-	Center: Vector3,
-	Size: Vector3, -- plaza (ancho, alto, largo)
-	Spawn: Vector3,
-	Portals: { { Zone: string, Position: Vector3 } },
+-- Portal de la plaza de portales: se enciende en `Level` (el nivel mínimo de
+-- la zona) si la zona ya existe en `World.Zones`; si no, queda apagado con el
+-- cartel "Próximamente".
+export type PortalDef = {
+	Zone: string,
+	Level: number,
+	Accent: Color3, -- color de la zona cuando está encendido
+	Position: Vector3, -- centro de la base; el portal mira al centro de la plaza
 }
 
+-- Lugar de la ciudad (punto en caja gris con su cartel, Place.<Id>). Los
+-- cerrados son de adorno hasta su fase (ver la ficha de la Ciudadela).
+export type PlaceDef = {
+	Id: string,
+	Position: Vector3,
+	Open: boolean,
+}
+
+-- Ciudadela de Eternia (fichas/zonas/ciudadela.md): una terraza circular con la
+-- plaza central (fuente y fogata, adonde lleva volver a la ciudad), la plaza de
+-- portales al norte (-Z) y el muelle al sur, más abajo.
+export type CityDef = {
+	Center: Vector3, -- centro de la plaza central (la fuente)
+	Radius: number, -- radio de la terraza
+	Spawn: Vector3, -- fogata de la ciudad: punto de aparición y de reaparición
+	PortalPlaza: Vector3,
+	Portals: { PortalDef },
+	Places: { PlaceDef },
+	Dummies: { Vector3 }, -- muñecos de la zona de práctica
+	Dock: Vector3, -- centro del muelle, al pie de la escalinata
+}
 local World = {}
 
 -- Segundos de espera al morir antes de reaparecer en la última fogata.
@@ -91,13 +115,64 @@ World.Zones = {
 	Shadowwood = Shadowwood,
 } :: { [string]: ZoneDef }
 
+-- Plaza de portales: 5 portales en arco al norte de su plaza, de izquierda a
+-- derecha por nivel, a PORTAL_RING studs de su centro.
+local CITY = Vector3.new(0, 0, 300)
+local PORTAL_PLAZA = CITY + Vector3.new(0, 0, -75)
+local PORTAL_RING = 26
+-- Muelle: al pie de la escalinata del sur, 10 studs más abajo que la terraza.
+local DOCK = CITY + Vector3.new(0, -10, 150)
+
+local function portal(zone: string, level: number, accent: Color3, degrees: number): PortalDef
+	local angle = math.rad(degrees)
+	return {
+		Zone = zone,
+		Level = level,
+		Accent = accent,
+		Position = PORTAL_PLAZA + Vector3.new(math.sin(angle), 0, -math.cos(angle)) * PORTAL_RING,
+	}
+end
+
+local function place(id: string, x: number, z: number, open: boolean): PlaceDef
+	return { Id = id, Position = CITY + Vector3.new(x, 0, z), Open = open }
+end
+
 World.CityDef = {
-	Center = Vector3.new(0, 0, 100),
-	Size = Vector3.new(60, 1, 60),
-	Spawn = Vector3.new(0, 0, 110),
+	Center = CITY,
+	Radius = 125,
+	Spawn = CITY + Vector3.new(0, 0, 16),
+	PortalPlaza = PORTAL_PLAZA,
+	-- Acentos de las paletas de PLAN.md ("Ambiente por zona").
 	Portals = {
-		{ Zone = "Shadowwood", Position = Vector3.new(0, 0, 74) },
+		portal("Shadowwood", 1, Color3.fromRGB(140, 70, 200), -76),
+		portal("RedSands", 10, Color3.fromRGB(210, 80, 45), -38),
+		portal("FrozenPeaks", 20, Color3.fromRGB(130, 200, 245), 0),
+		portal("CursedMarsh", 30, Color3.fromRGB(120, 210, 60), 38),
+		portal("InfernalVolcano", 40, Color3.fromRGB(255, 120, 30), 76),
 	},
+	Places = {
+		-- Norte, junto a la plaza de portales
+		place("DungeonBoard", 0, -38, true),
+		place("Arena", -62, -78, false),
+		place("HallOfFame", 62, -78, false),
+		place("SealPortal", 0, -112, false),
+		-- Oeste
+		place("ClassMaster", -75, -20, true),
+		place("Wardrobe", -85, 10, false),
+		place("Shop", -75, 40, true),
+		-- Este
+		place("Blacksmith", 75, -20, true),
+		place("Practice", 72, 10, true),
+		place("RobuxShop", 75, 40, false),
+		-- Sur, abajo
+		{ Id = "Dock", Position = DOCK, Open = true },
+	},
+	Dummies = {
+		CITY + Vector3.new(88, 0, -2),
+		CITY + Vector3.new(88, 0, 10),
+		CITY + Vector3.new(88, 0, 22),
+	},
+	Dock = DOCK,
 } :: CityDef
 
 -- Todas las subáreas de todas las zonas, por Id.
@@ -115,6 +190,27 @@ end
 function World.Entry(zoneId: string): SubareaDef?
 	local zone = World.Zones[zoneId]
 	return zone and zone.Subareas[1]
+end
+
+-- El portal lleva a algún lado (su zona ya está armada); si no, "Próximamente".
+function World.PortalBuilt(portalDef: PortalDef): boolean
+	return World.Entry(portalDef.Zone) ~= nil
+end
+
+-- Un jugador de nivel `level` puede cruzar el portal.
+function World.PortalOpen(portalDef: PortalDef, level: number): boolean
+	return World.PortalBuilt(portalDef) and level >= portalDef.Level
+end
+
+-- Zonas cuyo portal se enciende al pasar del nivel `from` al `to` (para el aviso).
+function World.PortalsOpenedBetween(from: number, to: number): { string }
+	local zones = {}
+	for _, portalDef in World.CityDef.Portals do
+		if World.PortalOpen(portalDef, to) and not World.PortalOpen(portalDef, from) then
+			table.insert(zones, portalDef.Zone)
+		end
+	end
+	return zones
 end
 
 return World
