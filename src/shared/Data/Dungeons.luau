@@ -20,6 +20,7 @@
 --     victoria del día en cada mazmorra duplica el oro del cofre y la XP ganada
 --     en la partida.
 
+local Hazards = require(script.Parent.Hazards)
 local Items = require(script.Parent.Items)
 
 export type Mode = "Normal" | "Hard"
@@ -39,6 +40,9 @@ export type RoomDef = {
 	Boss: boolean?, -- sala de jefe: cuenta para el avance y usa BossLoot
 	Checkpoint: boolean?, -- al limpiarla se prende el punto de control de su salida
 	Gate: boolean?, -- reja en la salida, que se abre al limpiarla
+	-- Trampa de la sala (franjas del túnel, charcos de la galería): suelta una
+	-- tanda cada `Interval` segundos mientras haya jugadores y no esté limpia.
+	Hazard: Hazards.RoomHazard?,
 }
 
 export type DungeonDef = {
@@ -99,9 +103,9 @@ end
 
 -- Guarida de Raíz Negra (fichas/mazmorras/guarida-de-raiz-negra.md): las 7 salas
 -- de la ficha en caja gris y sus 3 jefes. Falta de la ficha lo que el motor de
--- ataques no sabe hacer todavía: la trampa de raíces del túnel, el suelo de la
--- galería, las zonas que se quedan en el suelo y la mecánica de difícil de cada
--- jefe (ver ESTADO.md). El atajo de la galería a la entrada tampoco existe.
+-- ataques no sabe hacer todavía: el escudo y las raíces vivas de Krag, el capullo
+-- que envuelve, los círculos seguros y la mecánica de difícil de cada jefe (ver
+-- ESTADO.md). El atajo de la galería a la entrada tampoco existe.
 local BlackrootDen: DungeonDef = {
 	Id = "BlackrootDen",
 	Zone = "Shadowwood",
@@ -134,6 +138,17 @@ local BlackrootDen: DungeonDef = {
 			Length = 72,
 			Width = 30,
 			Gate = true,
+			-- Trampa del túnel: franjas de raíz de pared a pared.
+			Hazard = {
+				Kind = "Strips",
+				Interval = 4,
+				Warn = 1,
+				Count = 2,
+				HardCount = 3,
+				Width = 5,
+				Damage = 18,
+				Stun = 1,
+			},
 			Spawns = {
 				spawn("VenomSpider", 8, -10, 22),
 				spawn("VenomSpider", 8, 10, 8),
@@ -181,6 +196,8 @@ local BlackrootDen: DungeonDef = {
 			Width = 40,
 			Checkpoint = true,
 			Gate = true,
+			-- Suelo de la galería: charcos morados de las raíces que laten.
+			Hazard = { Kind = "Puddles", Interval = 1.5, Warn = 1, Count = 1, Radius = 4, Life = 5, Dps = 6 },
 			Spawns = {
 				spawn("MossGuardian", 9, -9, 6),
 				spawn("MossGuardian", 9, 9, -8),

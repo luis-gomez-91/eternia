@@ -50,4 +50,4 @@ Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Muere | | Por generar (o GoblinDeath más grave) |
 
 ## Notas de prueba
-- Caja gris (1 dic 2026): Arpón (dardo de 20, no arrastra), Cepos (círculos de un solo golpe: no se quedan en el suelo), Cuchillada, Anillo de cepos y Jauría (2 Lobos Grises de nivel 8) al 50%. Falta: cepos que quedan armados, que atrapen lobos y la Presa marcada de difícil. Parado sin esquivar, un jugador de nivel 10 recibe unos 7 de daño por segundo (11 ataques en 23 s).
+- Caja gris (1 dic 2026): Arpón (dardo de 20 que arrastra), Cepos y Anillo de cepos que quedan armados 20 s (se arman a los 2,5 s, el que pisa uno recibe 15 y queda inmóvil 2 s; atrapan también a los lobos), Cuchillada y Jauría (2 Lobos Grises de nivel 8) al 50%. Falta: la Presa marcada de difícil. Parado sin esquivar, un jugador de nivel 10 recibe unos 7 de daño por segundo (11 ataques en 23 s).

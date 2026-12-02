@@ -42,6 +42,7 @@ local Threat = require(script.Parent.Parent.Mobs.Threat)
 local ArenaService = require(script.Parent.ArenaService)
 local DamageService = require(script.Parent.DamageService)
 local DataService = require(script.Parent.DataService)
+local HazardService = require(script.Parent.HazardService)
 local InventoryService = require(script.Parent.InventoryService)
 local PartyService = require(script.Parent.PartyService)
 local ServerRole = require(script.Parent.Parent.ServerRole)
@@ -353,12 +354,14 @@ end
 local function despawn(mob: Mob)
 	mob.state = "Dead"
 	mob.token += 1
+	HazardService.ClearGroup(mob.model)
 	mobs[mob.model] = nil
 	mob.model:Destroy()
 end
 
 local function startReturn(mob: Mob)
 	finishLog(mob, "reinicio")
+	HazardService.ClearGroup(mob.model)
 	mob.state = "Return"
 	mob.target = nil
 	Threat.Clear(mob.threat)
@@ -422,6 +425,7 @@ end
 -- Proyectil recto: daña al primer jugador que cruza y se detiene. `damage` se
 -- fija al disparar (el proyectil sigue aunque el mob muera).
 local function flyBolt(attack: AttackDef, data: { [string]: any }, damage: number)
+	local pull = attack.Pull
 	local origin: Vector3 = data.Origin
 	local direction: Vector3 = data.Direction
 	local length: number = data.Length
@@ -441,6 +445,17 @@ local function flyBolt(attack: AttackDef, data: { [string]: any }, damage: numbe
 				local slow = attack.Slow
 				if slow and dealt > 0 then
 					Status.Slow(entry.character, slow.Amount, slow.Duration)
+				end
+				-- Arrastra hacia el mob (el Arpón): el personaje es del cliente.
+				local player = playerOf(entry.character)
+				if pull and dealt > 0 and player then
+					local toward = (origin - entry.root.Position) * FLAT
+					if toward.Magnitude > 1e-3 then
+						knockbackRemote:FireClient(
+							player,
+							toward.Unit * pull + Vector3.new(0, pull * KNOCKBACK_LIFT, 0)
+						)
+					end
 				end
 				return
 			end
@@ -542,12 +557,36 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 		end
 	elseif kind == "Barrage" then
 		local hit: { [Model]: boolean } = {}
+		local damage = damageOf(mob, attack)
 		for _, position in data.Positions :: { Vector3 } do
 			for _, character in inCircle(position, attack.Radius :: number) do
 				if not hit[character] then
 					hit[character] = true
-					DamageService.DamagePlayer(character, damageOf(mob, attack), attack.Impact)
+					local dealt = DamageService.DamagePlayer(character, damage, attack.Impact)
+					if attack.Root and dealt > 0 then
+						Status.Slow(character, 1, attack.Root)
+					end
 				end
+			end
+			-- Lo que se queda en el suelo: cepos y charcos.
+			local linger = attack.Linger
+			if linger then
+				local scale = if attack.Damage > 0 then damage / attack.Damage else 1
+				HazardService.Add({
+					Kind = linger.Kind,
+					Position = position,
+					Radius = attack.Radius,
+					Arm = linger.Arm,
+					Life = linger.Life,
+					Damage = damage,
+					Dps = if linger.Dps then linger.Dps * scale else nil,
+					Root = attack.Root,
+					Impact = attack.Impact,
+					Color = linger.Color,
+					Group = mob.model,
+					Source = mob.model,
+					Mobs = linger.Mobs,
+				})
 			end
 		end
 	elseif kind == "Bolt" then
@@ -585,16 +624,26 @@ local function geometry(mob: Mob, attack: AttackDef, targetRoot: BasePart): { [s
 		data.Radius = attack.Radius
 	elseif kind == "Barrage" then
 		local positions: { Vector3 } = {}
-		for _, entry in charactersNear(origin) do
-			if flatDistance(entry.root.Position, origin) <= attack.Range then
-				table.insert(positions, entry.root.Position * FLAT + Vector3.new(0, origin.Y, 0))
-			end
-		end
 		local spread = attack.Spread or 20
-		for _ = 1, attack.Extra or 0 do
-			local angle = math.random() * 2 * math.pi
-			local distance = math.sqrt(math.random()) * spread
-			table.insert(positions, mob.home + Vector3.new(math.sin(angle), 0, math.cos(angle)) * distance)
+		if attack.Ring then
+			-- Anillo parejo alrededor del mob, con un giro al azar.
+			local count = attack.Extra or 6
+			local turn = math.random() * 2 * math.pi
+			for index = 1, count do
+				local angle = turn + (index - 1) / count * 2 * math.pi
+				table.insert(positions, origin + Vector3.new(math.sin(angle), 0, math.cos(angle)) * spread)
+			end
+		else
+			for _, entry in charactersNear(origin) do
+				if flatDistance(entry.root.Position, origin) <= attack.Range then
+					table.insert(positions, entry.root.Position * FLAT + Vector3.new(0, origin.Y, 0))
+				end
+			end
+			for _ = 1, attack.Extra or 0 do
+				local angle = math.random() * 2 * math.pi
+				local distance = math.sqrt(math.random()) * spread
+				table.insert(positions, mob.home + Vector3.new(math.sin(angle), 0, math.cos(angle)) * distance)
+			end
 		end
 		data.Positions = positions
 		data.Radius = attack.Radius
@@ -896,6 +945,7 @@ end
 local function onDeath(mob: Mob)
 	finishLog(mob, "muerto")
 	mob.state = "Dead"
+	HazardService.ClearGroup(mob.model)
 	-- Al final del cuadro: el que dio el golpe final ya quedó anotado.
 	task.defer(awardRewards, mob)
 	mob.token += 1
@@ -1153,6 +1203,15 @@ local updaters: { [State]: (Mob, number) -> () } = {
 function MobService:Start()
 	cueRemote = Remotes.Event("MobCue")
 	knockbackRemote = Remotes.Event("Knockback")
+	HazardService.SetMobSource(function(position, radius)
+		local found = {}
+		for model, mob in mobs do
+			if mob.state ~= "Dead" and flatDistance(mob.root.Position, position) <= radius then
+				table.insert(found, model)
+			end
+		end
+		return found
+	end)
 	local existing = workspace:FindFirstChild("Enemies")
 	folder = if existing and existing:IsA("Folder") then existing else Instance.new("Folder")
 	folder.Name = "Enemies"

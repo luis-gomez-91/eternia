@@ -34,12 +34,15 @@ local ServerStorage = game:GetService("ServerStorage")
 local TeleportService = game:GetService("TeleportService")
 
 local Dungeons = require(ReplicatedStorage.Shared.Data.Dungeons)
+local Finder = require(ReplicatedStorage.Shared.Data.Finder)
+local Hazards = require(ReplicatedStorage.Shared.Data.Hazards)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local World = require(ReplicatedStorage.Shared.Data.World)
 local Build = require(script.Parent.Parent.Dungeon.Build)
 local ServerRole = require(script.Parent.Parent.ServerRole)
 local ArenaService = require(script.Parent.ArenaService)
 local DataService = require(script.Parent.DataService)
+local HazardService = require(script.Parent.HazardService)
 local InventoryService = require(script.Parent.InventoryService)
 local MobService = require(script.Parent.MobService)
 local PartyService = require(script.Parent.PartyService)
@@ -55,10 +58,18 @@ local HARD_PLAYERS = if STUDIO then 1 else Dungeons.HardPlayers
 local CONFIG_TTL = 60 * 60
 local CONFIG_TRIES = 10
 local CONFIG_RETRY = 2
+local BAN_REFRESH = 30 -- segundos entre renovaciones de la espera por abandono
 
-type Config = { Dungeon: string, Mode: Dungeons.Mode, Leader: number, Members: { number } }
+type Config = {
+	Dungeon: string,
+	Mode: Dungeons.Mode,
+	Leader: number,
+	Members: { number },
+	Finder: boolean?, -- armada por el buscador de grupo
+	Bonus: { number }?, -- los que entraron con el rol que faltaba
+}
 
-type Room = { models: { Model }, cleared: boolean }
+type Room = { models: { Model }, cleared: boolean, nextHazard: number }
 
 type Run = {
 	key: string,
@@ -78,6 +89,9 @@ type Run = {
 	chestOpened: { [number]: boolean }, -- por UserId
 	xp: { [number]: number }, -- XP ganada en la partida, por UserId
 	lit: { SpawnLocation }, -- puntos de control prendidos (y la entrada)
+	finder: boolean, -- armada por el buscador: abandonarla da espera
+	bonus: { [number]: boolean }, -- rol que faltaba: oro y pieza extra en el cofre
+	banAt: number, -- última vez que se renovó la espera por abandono (os.clock)
 }
 
 local DungeonService = {}
@@ -161,7 +175,7 @@ local function spawnRooms(run: Run, groupSize: number)
 			})
 			table.insert(models, model)
 		end
-		table.insert(run.rooms, { models = models, cleared = false })
+		table.insert(run.rooms, { models = models, cleared = false, nextHazard = 0 })
 	end
 end
 
@@ -212,9 +226,15 @@ local function openChest(run: Run, player: Player, lid: BasePart)
 	local reward = Dungeons.ChestReward(run.def, run.mode, first, function()
 		return rng:NextNumber()
 	end)
+	-- Bono del buscador por el rol que faltaba: más oro y una pieza más.
+	local gold, itemCount = Finder.BonusReward(reward.Gold, reward.Items, run.bonus[id] == true)
+	if run.bonus[id] then
+		notify(player, "Finder.BonusReward", { gold = gold - reward.Gold, items = itemCount - reward.Items })
+		reward.Gold = gold
+	end
 	DataService.AddGold(player, reward.Gold)
 	local level = finalLevel(run)
-	for _ = 1, reward.Items do
+	for _ = 1, itemCount do
 		InventoryService.RollLootFrom(player, run.def.Chest.Loot[run.mode], level, `Dungeon.{run.def.Id}`)
 	end
 	local bonusXp = if reward.XpBonus then (run.xp[id] or 0) * (Dungeons.FirstWinBonus - 1) else 0
@@ -231,6 +251,13 @@ end
 
 local function finish(run: Run)
 	run.finishedAt = workspace:GetServerTimeNow()
+	-- Terminada: ya no hay espera por abandono.
+	for member in run.members do
+		local data = DataService.Get(member)
+		if data and run.finder then
+			data.FinderBan = 0
+		end
+	end
 	local lid, portal = Build.Finale(run.built)
 	CollectionService:AddTag(lid, "DungeonChest")
 	local prompt = Instance.new("ProximityPrompt")
@@ -263,6 +290,7 @@ local function clearRoom(run: Run, index: number)
 	local room = run.def.Rooms[index]
 	run.rooms[index].cleared = true
 	run.cleared[index] = true
+	HazardService.ClearGroup(run.rooms[index]) -- la trampa de la sala se apaga
 	local gate = run.built.gates[index]
 	if gate then
 		Build.Open(gate)
@@ -310,8 +338,93 @@ local function healAtCheckpoints(run: Run)
 	end
 end
 
+-- Trampas de sala: una tanda de franjas o un charco cada `Interval` segundos
+-- mientras haya jugadores dentro y la sala no esté limpia.
+local function roomHazards(run: Run, placed: Dungeons.PlacedRoom, room: Room)
+	local hazard = placed.Room.Hazard
+	if not hazard or room.cleared or os.clock() < room.nextHazard then
+		return
+	end
+	local halfWidth = placed.Room.Width / 2
+	local inside: { Vector3 } = {}
+	for member in run.members do
+		local root = aliveRoot(member)
+		if
+			root
+			and math.abs(root.Position.X - run.origin.X) <= halfWidth
+			and root.Position.Z <= run.origin.Z + placed.Start
+			and root.Position.Z >= run.origin.Z + placed.End
+		then
+			table.insert(inside, root.Position)
+		end
+	end
+	if #inside == 0 then
+		return
+	end
+	room.nextHazard = os.clock() + hazard.Interval
+	local focus = inside[rng:NextInteger(1, #inside)]
+	local centerZ = run.origin.Z + placed.Center
+	if hazard.Kind == "Strips" then
+		local count = Hazards.StripCount(hazard, run.mode == "Hard")
+		local offsets = Hazards.StripOffsets(placed.Room.Length, count, hazard.Width :: number, focus.Z - centerZ, rng)
+		for _, offset in offsets do
+			HazardService.Add({
+				Kind = "Strip",
+				Position = Vector3.new(run.origin.X, focus.Y, centerZ + offset),
+				Direction = Vector3.xAxis,
+				Length = placed.Room.Width,
+				Width = hazard.Width,
+				Arm = hazard.Warn,
+				Life = 0,
+				Damage = (hazard.Damage :: number) * Dungeons.DamageScale(run.mode),
+				Root = hazard.Stun,
+				Impact = "Melee",
+				Group = room,
+			})
+		end
+	else
+		-- Un charco bajo un jugador al azar o en un punto cualquiera de la sala.
+		local spot = focus
+		if rng:NextNumber() < 0.4 then
+			local random = Hazards.RandomSpot(placed.Room.Width, placed.Room.Length, hazard.Radius :: number, rng)
+			spot = Vector3.new(run.origin.X + random.X, focus.Y, centerZ + random.Z)
+		end
+		HazardService.Add({
+			Kind = "Pool",
+			Position = spot,
+			Radius = hazard.Radius,
+			Arm = hazard.Warn,
+			Life = hazard.Life :: number,
+			Dps = (hazard.Dps :: number) * Dungeons.DamageScale(run.mode),
+			Impact = "Venom",
+			Color = Color3.fromRGB(150, 90, 210),
+			Group = room,
+		})
+	end
+end
+
+-- Mientras la partida del buscador sigue en pie, quien se va (o se desconecta)
+-- queda con la espera por abandono: se renueva cada cierto tiempo y se borra al
+-- terminar, así no hace falta enterarse de cómo salió.
+local function keepBan(run: Run)
+	if not run.finder or run.finishedAt or os.clock() - run.banAt < BAN_REFRESH then
+		return
+	end
+	run.banAt = os.clock()
+	for member in run.members do
+		local data = DataService.Get(member)
+		if data then
+			data.FinderBan = Finder.BanUntil(os.time())
+		end
+	end
+end
+
 local function step(run: Run)
+	keepBan(run)
 	healAtCheckpoints(run)
+	for _, placed in Dungeons.Layout(run.def) do
+		roomHazards(run, placed, run.rooms[placed.Index])
+	end
 	for index, room in run.rooms do
 		if not room.cleared then
 			local alive = false
@@ -362,7 +475,13 @@ local function createRun(def: Dungeons.DungeonDef, mode: Dungeons.Mode, config: 
 		chestOpened = {},
 		xp = {},
 		lit = {},
+		finder = config.Finder == true,
+		bonus = {},
+		banAt = 0,
 	}
+	for _, id in config.Bonus or {} do
+		run.bonus[id] = true
+	end
 	table.insert(run.lit, run.built.entrance)
 	runs[run] = true
 	spawnRooms(run, #config.Members)
@@ -372,12 +491,21 @@ end
 local function destroyRun(run: Run)
 	runs[run] = nil
 	removeMobs(run)
+	for _, room in run.rooms do
+		HazardService.ClearGroup(room)
+	end
 	run.built.folder:Destroy()
 end
 
 local function addMember(run: Run, player: Player)
 	run.members[player] = true
 	runOf[player] = run
+	if run.finder and not run.finishedAt then
+		local data = DataService.Get(player)
+		if data then
+			data.FinderBan = Finder.BanUntil(os.time())
+		end
+	end
 	local spawn = currentSpawn(run)
 	WorldService.Travel(player, spawn, spawn.Position - Vector3.zAxis)
 	sync(run, player)
@@ -584,6 +712,80 @@ local function host()
 	for _, player in Players:GetPlayers() do
 		task.spawn(admit, player)
 	end
+end
+
+-- Buscador de grupo (FinderService) ----------------------------------------------
+
+-- Si el jugador ya está en una partida o viajando a una.
+function DungeonService.Busy(player: Player): boolean
+	return runOf[player] ~= nil or pending[player] ~= nil
+end
+
+-- Jugadores que pide difícil (en Studio, 1).
+function DungeonService.HardPlayers(): number
+	return HARD_PLAYERS
+end
+
+-- Studio (TeleportService no anda): arma la partida aquí con los jugadores de
+-- este servidor.
+function DungeonService.LaunchLocal(
+	def: Dungeons.DungeonDef,
+	mode: Dungeons.Mode,
+	players: { Player },
+	bonus: { number }
+)
+	local ids = {}
+	for _, member in players do
+		table.insert(ids, member.UserId)
+	end
+	local run = createRun(
+		def,
+		mode,
+		{ Dungeon = def.Id, Mode = mode, Leader = ids[1], Members = ids, Finder = true, Bonus = bonus }
+	)
+	for _, member in players do
+		addMember(run, member)
+	end
+end
+
+-- Producción: reserva un servidor con la partida del grupo (que puede estar
+-- repartido en varios servidores del mundo) y devuelve su código de acceso.
+function DungeonService.Reserve(
+	def: Dungeons.DungeonDef,
+	mode: Dungeons.Mode,
+	ids: { number },
+	bonus: { number }
+): string?
+	local ok, code = pcall(function()
+		local access, privateId = TeleportService:ReserveServer(game.PlaceId)
+		local config: Config =
+			{ Dungeon = def.Id, Mode = mode, Leader = ids[1], Members = ids, Finder = true, Bonus = bonus }
+		MemoryStoreService:GetHashMap("DungeonRuns"):SetAsync(privateId, config, CONFIG_TTL)
+		return access
+	end)
+	if not ok then
+		warn(`[DungeonService] No se pudo reservar la mazmorra: {code}`)
+		return nil
+	end
+	return code :: string
+end
+
+-- Lleva a un jugador de este servidor al servidor reservado.
+function DungeonService.TravelOne(player: Player, code: string): boolean
+	pending[player] = true
+	local ok, err = pcall(function()
+		local options = Instance.new("TeleportOptions")
+		options.ReservedServerAccessCode = code
+		TeleportService:TeleportAsync(game.PlaceId, { player }, options)
+	end)
+	if not ok then
+		warn(`[DungeonService] No se pudo ir a la mazmorra: {err}`)
+		pending[player] = nil
+		if player.Parent then
+			notify(player, "Dungeon.Error.Teleport")
+		end
+	end
+	return ok
 end
 
 function DungeonService:Start()

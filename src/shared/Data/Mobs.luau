@@ -47,6 +47,14 @@ export type AttackDef = {
 	WarnCue: string?, -- señal al empezar el aviso (sonido de aviso)
 	Pose: string?, -- pose del mob (Data/Poses) desde el aviso hasta el golpe; se ajusta a `WindUp` con su `Strike`
 	Suicide: boolean?, -- Slam: el mob muere al soltarlo (Cría de Araña); no da XP ni botín
+	-- Barrage: cada círculo se queda en el suelo (HazardService). Trap: cepo que
+	-- atrapa al primero que lo pisa (los lobos también si `Mobs`); Pool: charco
+	-- que hace `Dps` por segundo. `Life` son los segundos que dura y `Arm` los que
+	-- tarda en cobrar (para que el cepo no pille de nuevo al que acaba de golpear).
+	Linger: { Kind: "Trap" | "Pool", Arm: number?, Life: number, Dps: number?, Mobs: boolean?, Color: Color3? }?,
+	Root: number?, -- Barrage: segundos inmovilizado el que golpea (y el que pisa el cepo)
+	Ring: boolean?, -- Barrage: `Extra` círculos en anillo a `Spread` studs del mob, sin los de los jugadores
+	Pull: number?, -- Bolt: arrastra al que toca hacia el mob (studs/s, como el empuje de Slam)
 }
 
 export type PhaseDef = {
@@ -360,8 +368,7 @@ local Attacks: { [string]: AttackDef } = {
 	},
 
 	-- Guarida de Raíz Negra: Gruñón el Cazador (fichas/jefes/grunon-el-cazador.md).
-	-- Las zonas que se quedan en el suelo (cepos, charcos) aún no existen en el
-	-- motor: los cepos son círculos de un solo golpe, y el arpón no arrastra.
+	-- Los cepos quedan armados en el suelo (`Linger`) y el arpón arrastra (`Pull`).
 	GrunonHarpoon = {
 		Id = "GrunonHarpoon",
 		Kind = "Bolt",
@@ -373,6 +380,7 @@ local Attacks: { [string]: AttackDef } = {
 		Length = 30,
 		Width = 3,
 		Speed = 70,
+		Pull = 38,
 		Impact = "Melee",
 		Cue = "ShamanThorn",
 		WarnCue = "BossWarn",
@@ -388,6 +396,8 @@ local Attacks: { [string]: AttackDef } = {
 		Radius = 3,
 		Extra = 2,
 		Spread = 7,
+		Root = 2,
+		Linger = { Kind = "Trap", Arm = 2.5, Life = 20, Mobs = true },
 		Impact = "Melee",
 		Cue = "OgreRock",
 	},
@@ -402,6 +412,9 @@ local Attacks: { [string]: AttackDef } = {
 		Radius = 3,
 		Extra = 6,
 		Spread = 8,
+		Ring = true,
+		Root = 2,
+		Linger = { Kind = "Trap", Arm = 2.5, Life = 20, Mobs = true },
 		Impact = "Melee",
 		Cue = "OgreRock",
 		WarnCue = "BossWarn",
@@ -431,8 +444,8 @@ local Attacks: { [string]: AttackDef } = {
 		Summon = { Mob = "GreyWolf", Count = 2, Level = 8 },
 	},
 
-	-- Madre Araña (fichas/jefes/madre-arana.md): el escupitajo no deja charco
-	-- y el capullo es un dardo que inmoviliza casi del todo.
+	-- Madre Araña (fichas/jefes/madre-arana.md): el escupitajo deja un charco de
+	-- 10 s y el capullo es un dardo que inmoviliza casi del todo.
 	BroodSpit = {
 		Id = "BroodSpit",
 		Kind = "Barrage",
@@ -442,6 +455,7 @@ local Attacks: { [string]: AttackDef } = {
 		Cooldown = 7,
 		Range = 35,
 		Radius = 5,
+		Linger = { Kind = "Pool", Life = 10, Dps = 5 },
 		Impact = "Venom",
 		Cue = "SpiderSpit",
 	},

@@ -25,6 +25,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local SpecData = require(ReplicatedStorage.Shared.Data.Specs)
 local Dialogue = require(script.Parent.Parent.Util.Dialogue)
 local FeedbackController = require(script.Parent.FeedbackController)
+local FinderController = require(script.Parent.FinderController)
 local InventoryController = require(script.Parent.InventoryController)
 local QuestController = require(script.Parent.QuestController)
 local SkillsController = require(script.Parent.SkillsController)
@@ -51,7 +52,7 @@ type Shown = {
 
 -- Qué muestra el diálogo abierto: lo normal (saludo o historia), una línea
 -- elegida (un tema, la respuesta al vender) o la lista para vender.
-type View = { kind: "Main" } | { kind: "Line", key: string } | { kind: "Sell", line: string? }
+type View = { kind: "Main" } | { kind: "Line", key: string } | { kind: "Sell", line: string? } | { kind: "Finder" }
 
 local shown: { [Model]: Shown } = {}
 -- NPC con el diálogo abierto y lo que muestra.
@@ -161,6 +162,13 @@ render = function()
 		return
 	end
 
+	if view.kind == "Finder" then
+		FinderController.Show(title, function()
+			show({ kind = "Main" })
+		end)
+		return
+	end
+
 	-- Historia pendiente con este NPC: se muestra antes que el saludo.
 	local quest, status = Npcs.Quest(def, ctx)
 	local text: string
@@ -216,6 +224,14 @@ render = function()
 			OnClick = function()
 				Dialogue.Close(true)
 				SkillsController.Open()
+			end,
+		})
+	elseif action == "Finder" then
+		table.insert(buttons, {
+			Text = Locale.T("Npc.Action.Finder"),
+			OnClick = function()
+				FeedbackController.PlayUi("Click")
+				show({ kind = "Finder" })
 			end,
 		})
 	elseif action == "Sell" or action == "Salvage" then
