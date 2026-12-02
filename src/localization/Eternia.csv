@@ -598,6 +598,31 @@ Npc.CaptainMara.Greeting,"Lost? The smith is east, the shop is west and the port
 Npc.CaptainMara.Blacksmith,Bruno fixes up and breaks down whatever you bring him.,Capitana Mara sobre el herrero,,Aquí Bruno arregla y desarma lo que traigas.
 Npc.CaptainMara.DungeonBoard,"Once you're stronger, this is where groups form for dungeons.",Capitana Mara sobre el tablón de mazmorras,,"Cuando seas más fuerte, aquí se arman los grupos para las mazmorras."
 Npc.CaptainMara.Shadowwood,The Shadowwood awaits. Find Hilda at the mill. Fair winds!,Capitana Mara sobre el portal del Bosque Sombrío,,El Bosque Sombrío te espera. Busca a Hilda en el molino. ¡Buen viento!
+Mob.DeckGoblin,Deck Raider,Glosario: goblins que abordan el barco del tutorial,,Goblin de abordaje
+Npc.CaptainMara.Ship,"Land ho! That's the Citadel of Eternia. Before we dock, show me how you fight.","Capitana Mara en el barco, al empezar el tutorial",,"¡Tierra a la vista! Esa es la Ciudadela de Eternia. Antes de bajar, muéstrame cómo peleas."
+Npc.CaptainMara.Boarders,Goblins on deck! Knock that one overboard.,Capitana Mara cuando sube el primer goblin al barco,,¡Goblins a bordo! Échalo por la borda.
+Npc.CaptainMara.DodgeTip,Watch the red on the deck: that's where the blow lands. Dodge out of it!,Capitana Mara antes de esquivar,,Mira el rojo en la cubierta: ahí cae el golpe. ¡Esquívalo!
+Npc.CaptainMara.AbilitiesTip,"More of them! Use your skills, and when your bar is full, your ultimate.",Capitana Mara antes de usar las habilidades,,"¡Vienen más! Usa tus habilidades y, con la barra llena, tu definitiva."
+Npc.CaptainMara.AfterFight,"Not bad. Come, I'll show you the city.",Capitana Mara tras los 3 goblins del tutorial,,"Nada mal. Ven, te muestro la ciudad."
+Tutorial.Skip,Skip tutorial,Botón para saltar el tutorial,,Saltar tutorial
+Tutorial.Class,Choose your class,Título del selector de clase del tutorial,,Elige tu clase
+Tutorial.Move,"Move with W, A, S and D",Objetivo del tutorial (PC),,"Muévete con W, A, S y D"
+Tutorial.Move.Touch,Move with the joystick,Objetivo del tutorial (táctil),,Muévete con el joystick
+Tutorial.Attack,Defeat the goblin: click to attack,Objetivo del tutorial (PC),,Derrota al goblin: haz clic para atacar
+Tutorial.Attack.Touch,Defeat the goblin: tap the attack button,Objetivo del tutorial (táctil),,Derrota al goblin: toca el botón de ataque
+Tutorial.Dodge,Dodge its blow with {key} when the red zone appears,"Objetivo del tutorial (PC, con la tecla de esquivar)",,Esquiva su golpe con {key} cuando aparezca la zona roja
+Tutorial.Dodge.Touch,Dodge its blow with the dodge button when the red zone appears,Objetivo del tutorial (táctil),,Esquiva su golpe con el botón de esquivar cuando aparezca la zona roja
+Tutorial.Abilities,Use a skill ({key}) and your ultimate ({ultimate}),"Objetivo del tutorial (PC, con las teclas)",,Usa una habilidad ({key}) y tu definitiva ({ultimate})
+Tutorial.Abilities.Touch,Use a skill and your ultimate (the glowing button),Objetivo del tutorial (táctil),,Usa una habilidad y tu definitiva (el botón que brilla)
+Tutorial.Goblins,Goblins {kills}/{total},Cuenta de goblins del tutorial,,Goblins {kills}/{total}
+Tutorial.Follow,Follow Captain Mara,Objetivo del recorrido por la ciudad,,Sigue a la Capitana Mara
+Tutorial.Docking,Docking at the Citadel…,Pantalla al bajar del barco,,Llegando a la Ciudadela…
+Tutorial.Done,Tutorial complete! +{xp} XP,Aviso al terminar el tutorial,,¡Tutorial terminado! +{xp} XP
+Role.Tank,Tank,Rol de clase (selector del tutorial),,Tanque
+Role.Healer,Healer,Rol de clase (selector del tutorial),,Sanador
+Role.Damage,Damage,Rol de clase (selector del tutorial),,Daño
+Role.Support,Support,Rol de clase (selector del tutorial),,Apoyo
+Tutorial.ClassHint,You can change it later.,Debajo del selector de clase del tutorial,,Podrás cambiarla después.
 Npc.SmithBruno,Bruno the Smith,Nombre de NPC (herrero),,Herrero Bruno
 Npc.SmithBruno.Greeting,"Something to forge? If you don't need it, I'll break it down and pay you fair.",Saludo del herrero,,"¿Algo que forjar? Si no te sirve, lo desarmo y te pago bien."
 Npc.ShopkeeperLia,Lia the Shopkeeper,Nombre de NPC (tienda general),,Tendera Lía

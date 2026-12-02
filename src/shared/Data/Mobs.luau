@@ -129,6 +129,22 @@ local Attacks: { [string]: AttackDef } = {
 		Cue = "GoblinClub",
 		Pose = "GoblinClub",
 	},
+	-- Goblin de abordaje (tutorial): el mismo garrotazo, más lento de avisar y
+	-- más flojo, para aprender a esquivarlo.
+	DeckGoblinClub = {
+		Id = "DeckGoblinClub",
+		Kind = "Swing",
+		Damage = 5,
+		WindUp = 1.2,
+		Recovery = 1,
+		Cooldown = 3,
+		Range = 4,
+		Length = 6.5,
+		Width = 5,
+		Impact = "Melee",
+		Cue = "GoblinClub",
+		Pose = "GoblinClub",
+	},
 	-- Araña Escupidora: escupitajo de veneno en línea recta.
 	SpiderSpit = {
 		Id = "SpiderSpit",
@@ -379,6 +395,28 @@ local MOB_LOOT: Items.LootTable = {
 }
 
 local Mobs: { [string]: MobDef } = {
+	-- Goblin de abordaje: los 3 del barco del tutorial (Data/Tutorial). Siempre
+	-- sueltos (sin XP ni botín: el tutorial da su XP al terminar) y con poca
+	-- vida, para que cada pelea dure unos segundos.
+	DeckGoblin = {
+		Id = "DeckGoblin",
+		Level = 1,
+		XP = 0,
+		Body = "Goblin",
+		Family = "Goblin",
+		MaxHealth = 60,
+		HitRadius = 1.5,
+		WalkSpeed = 12,
+		PatrolSpeed = 5,
+		PatrolRadius = 3,
+		AggroRange = 30,
+		LinkRange = 0,
+		LeashRange = 40,
+		RespawnTime = 30,
+		AggroCue = "GoblinAggro",
+		DeathCue = "GoblinDeath",
+		Attacks = { "DeckGoblinClub" },
+	},
 	GoblinRaider = {
 		Id = "GoblinRaider",
 		Level = 2,

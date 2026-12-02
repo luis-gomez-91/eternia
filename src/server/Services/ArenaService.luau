@@ -30,6 +30,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
+local Tutorial = require(ReplicatedStorage.Shared.Data.Tutorial)
 local World = require(ReplicatedStorage.Shared.Data.World)
 
 local ArenaService = {}
@@ -82,6 +83,8 @@ ArenaService.Campfires = {} :: { [string]: SpawnLocation }
 ArenaService.CitySpawn = (nil :: any) :: SpawnLocation
 -- Portales de la ciudad: la parte que se toca y su portal en los datos.
 ArenaService.Portals = {} :: { [BasePart]: World.PortalDef }
+-- Cubierta del barco del tutorial (atributo "Zone" = Tutorial.Zone).
+ArenaService.ShipSpawn = (nil :: any) :: SpawnLocation
 -- Cofres escondidos por Id (World.Chests): la tapa, donde va el prompt.
 ArenaService.Chests = {} :: { [string]: BasePart }
 
@@ -428,6 +431,80 @@ local function buildPlaces(city: World.CityDef)
 		post:SetAttribute("Open", placeDef.Open)
 		CollectionService:AddTag(post, "CityPlace")
 	end
+end
+
+-- Barco de la Capitana Mara (Data/Tutorial): casco con la cubierta a la altura
+-- del suelo, proa en punta hacia el muelle, bordas, mástil con vela y unas
+-- cajas. Queda mar adentro, al sur del muelle.
+local function buildShip()
+	local ship = Tutorial.Ship
+	local center = ship.Center
+	local hull = Color3.fromRGB(95, 65, 40)
+	local deck = Color3.fromRGB(150, 110, 70)
+	local rail = Color3.fromRGB(120, 85, 55)
+	local depth = 10
+	local function deckBlock(name: string, size: Vector3, cframe: CFrame)
+		local part = block(name, size, cframe, deck)
+		part.Material = Enum.Material.WoodPlanks
+		return part
+	end
+	deckBlock(
+		"ShipHull",
+		Vector3.new(ship.Width, depth, ship.Length),
+		CFrame.new(center.X, FLOOR_TOP - depth / 2, center.Z)
+	)
+	-- Proa: un rombo girado 45°, la mitad saliendo del casco.
+	local front = center.Z - ship.Length / 2
+	local side = ship.Width / math.sqrt(2)
+	deckBlock(
+		"ShipBow",
+		Vector3.new(side, depth, side),
+		CFrame.new(center.X, FLOOR_TOP - depth / 2, front) * CFrame.Angles(0, math.rad(45), 0)
+	)
+	-- Franja oscura del casco, para que se lea como barco desde el muelle.
+	block(
+		"ShipHullBand",
+		Vector3.new(ship.Width + 0.4, 3, ship.Length - 0.4),
+		CFrame.new(center.X, FLOOR_TOP - 7, center.Z),
+		hull
+	)
+	local railHeight = 3.5
+	local railY = FLOOR_TOP + railHeight / 2
+	for _, sign in { -1, 1 } do
+		block(
+			"ShipRail",
+			Vector3.new(1, railHeight, ship.Length),
+			CFrame.new(center.X + sign * (ship.Width / 2 - 0.5), railY, center.Z),
+			rail
+		)
+		-- Bordas de la proa, de cada costado a la punta.
+		local from = Vector3.new(center.X + sign * ship.Width / 2, railY, front)
+		local tip = Vector3.new(center.X, railY, front - ship.Width / 2)
+		local middle = (from + tip) / 2
+		block("ShipRail", Vector3.new(1, railHeight, (tip - from).Magnitude), CFrame.lookAt(middle, tip), rail)
+	end
+	block(
+		"ShipRail",
+		Vector3.new(ship.Width, railHeight, 1),
+		CFrame.new(center.X, railY, center.Z + ship.Length / 2 - 0.5),
+		rail
+	)
+	local mast = center + Vector3.new(0, 0, -4)
+	block("ShipMast", Vector3.new(1.5, 32, 1.5), CFrame.new(mast.X, FLOOR_TOP + 16, mast.Z), hull)
+	local sail = block(
+		"ShipSail",
+		Vector3.new(18, 14, 0.4),
+		CFrame.new(mast.X, FLOOR_TOP + 19, mast.Z + 1),
+		Color3.fromRGB(235, 228, 210)
+	)
+	sail.Material = Enum.Material.Fabric
+	sail.CanCollide = false
+	block("ShipFlag", Vector3.new(4, 2.5, 0.2), CFrame.new(mast.X + 2, FLOOR_TOP + 31, mast.Z), CITY_ROOF).CanCollide =
+		false
+	onFloor("ShipCrate", Vector3.new(3, 3, 3), center.X - 9, center.Z + 8, rail)
+	onFloor("ShipCrate", Vector3.new(2.5, 2.5, 2.5), center.X - 9, center.Z + 4.5, rail, 20)
+	onFloor("ShipBarrel", Vector3.new(2.5, 3, 2.5), center.X + 9, center.Z - 6, hull)
+	ArenaService.ShipSpawn = spawnPoint("ShipSpawn", ship.Spawn, deck, Tutorial.Zone)
 end
 
 local function buildCity()
@@ -815,6 +892,7 @@ function ArenaService:Init()
 	folder = Instance.new("Folder")
 	folder.Name = "TestArea"
 	buildCity()
+	buildShip()
 	for _, subarea in World.Subareas do
 		buildCampfire(subarea)
 		buildBoard(subarea)

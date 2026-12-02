@@ -13,6 +13,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Locale = require(ReplicatedStorage.Shared.Locale)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Tutorial = require(ReplicatedStorage.Shared.Data.Tutorial)
 local World = require(ReplicatedStorage.Shared.Data.World)
 local FeedbackController = require(script.Parent.FeedbackController)
 local SettingsController = require(script.Parent.SettingsController)
@@ -71,7 +72,10 @@ function TravelController:Start()
 
 	-- Se ve fuera de la ciudad y mientras no haya un panel abierto (como los demás botones).
 	local function refreshToggle()
-		toggle.Visible = not inCity() and player:GetAttribute("OpenPanel") == nil
+		-- En el barco del tutorial no hay vuelta: se sale terminándolo o saltándolo.
+		toggle.Visible = not inCity()
+			and player:GetAttribute("Zone") ~= Tutorial.Zone
+			and player:GetAttribute("OpenPanel") == nil
 	end
 	refreshToggle()
 	player:GetAttributeChangedSignal("Zone"):Connect(refreshToggle)
