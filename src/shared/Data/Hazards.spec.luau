@@ -64,7 +64,7 @@ return function(t: any)
 		for _, attack in Mobs.Attacks do
 			if attack.Linger then
 				count += 1
-				expect.truthy(attack.Kind == "Barrage")
+				expect.truthy(attack.Kind == "Barrage" or attack.Kind == "Mark")
 				expect.truthy(attack.Linger.Life > 0)
 				if attack.Linger.Kind == "Pool" then
 					expect.truthy((attack.Linger.Dps or 0) > 0)

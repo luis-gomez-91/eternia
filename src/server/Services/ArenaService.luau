@@ -30,8 +30,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
+local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local Tutorial = require(ReplicatedStorage.Shared.Data.Tutorial)
 local World = require(ReplicatedStorage.Shared.Data.World)
+
+local WOOD_BROWN = Color3.fromRGB(120, 85, 50)
 
 local ArenaService = {}
 
@@ -69,6 +72,19 @@ local WATER = Color3.fromRGB(70, 130, 170)
 local BONE = Color3.fromRGB(225, 220, 200)
 local FIREFLY = Color3.fromRGB(240, 230, 120)
 local SW = World.Shadowwood
+local RS = World.RedSands
+-- Arenas Rojas en caja gris: arena rojiza y ocre, turquesa en el agua y los
+-- detalles de la ciudad, vendas crema y oro viejo (PLAN.md, "Ambiente por zona").
+local SAND_FLOOR = Color3.fromRGB(176, 108, 78)
+local SAND_LIGHT = Color3.fromRGB(205, 160, 110)
+local SAND_CITY = Color3.fromRGB(190, 150, 110)
+local SANDSTONE = Color3.fromRGB(198, 168, 122)
+local SANDSTONE_DARK = Color3.fromRGB(150, 120, 88)
+local TURQUOISE = Color3.fromRGB(60, 190, 180)
+local OLD_GOLD = Color3.fromRGB(205, 165, 70)
+local PALM = Color3.fromRGB(60, 120, 55)
+local SALT = Color3.fromRGB(235, 232, 225)
+local CANVAS = Color3.fromRGB(215, 195, 160)
 
 local BOSS_CENTER = Vector3.new(0, 0, -235)
 local BOSS_RADIUS = 28
@@ -870,6 +886,364 @@ local function buildRuins()
 	CollectionService:AddTag(curtain, "RootCurtain")
 end
 
+-- Arenas Rojas -------------------------------------------------------------
+
+-- Muros bajos de dunas a los lados de una subárea de z = `front` a `back`, con
+-- un paso de 20 studs al medio del fondo (sin paso si `gate` es false).
+local function desertBounds(prefix: string, front: number, back: number, floor: Color3, gate: boolean)
+	local half = RS.HalfWidth
+	local length = front - back
+	local center = (front + back) / 2
+	block(`{prefix}Floor`, Vector3.new(half * 2 - 2, 1, length), CFrame.new(RS.X, FLOOR_TOP - 0.5, center), floor)
+	onFloor(`{prefix}WallWest`, Vector3.new(2, WALL_HEIGHT, length), RS.X - half, center, SANDSTONE_DARK)
+	onFloor(`{prefix}WallEast`, Vector3.new(2, WALL_HEIGHT, length), RS.X + half, center, SANDSTONE_DARK)
+	if gate then
+		local gap = 10
+		local side = half - gap
+		onFloor(
+			`{prefix}WallBackWest`,
+			Vector3.new(side + 1, WALL_HEIGHT, 2),
+			RS.X - gap - side / 2 - 0.5,
+			back,
+			SANDSTONE_DARK
+		)
+		onFloor(
+			`{prefix}WallBackEast`,
+			Vector3.new(side + 1, WALL_HEIGHT, 2),
+			RS.X + gap + side / 2 + 0.5,
+			back,
+			SANDSTONE_DARK
+		)
+		onFloor(`{prefix}GatePostWest`, Vector3.new(3, WALL_HEIGHT + 4, 3), RS.X - gap - 1, back, SANDSTONE)
+		onFloor(`{prefix}GatePostEast`, Vector3.new(3, WALL_HEIGHT + 4, 3), RS.X + gap + 1, back, SANDSTONE)
+	else
+		onFloor(`{prefix}WallBack`, Vector3.new(half * 2 + 2, WALL_HEIGHT, 2), RS.X, back, SANDSTONE_DARK)
+	end
+end
+
+-- Duna: capas de 2 studs cada vez más chicas (se sube por escalones y cubre
+-- de los virotes). `size` es el lado de la base.
+local function dune(x: number, z: number, size: number, height: number)
+	local layers = math.max(1, math.floor(height / 2))
+	for i = 0, layers - 1 do
+		local side = size * (1 - i / (layers + 0.5))
+		onFloor("Dune", Vector3.new(side, 2, side * 0.8), x, z, SAND_LIGHT, 17 + i * 5).CFrame += Vector3.new(
+			0,
+			i * 2,
+			0
+		)
+	end
+end
+
+local function palm(x: number, z: number, lean: number?)
+	onFloor("PalmTrunk", Vector3.new(1.6, 11, 1.6), x, z, TRUNK, lean)
+	for i = 0, 3 do
+		local leaf = block(
+			"PalmLeaf",
+			Vector3.new(0.5, 0.3, 7),
+			CFrame.new(x, FLOOR_TOP + 11.5, z) * CFrame.Angles(0, math.rad(i * 90 + 30), 0) * CFrame.new(0, -0.8, -3.2),
+			PALM
+		)
+		leaf.CanCollide = false
+	end
+end
+
+local function tent(x: number, z: number, yaw: number)
+	local look = CFrame.new(x, FLOOR_TOP, z) * CFrame.Angles(0, math.rad(yaw), 0)
+	block("TentBase", Vector3.new(9, 0.4, 9), look * CFrame.new(0, 0.2, 0), SAND_CITY)
+	for _, side in { -1, 1 } do
+		local panel = block(
+			"TentPanel",
+			Vector3.new(0.4, 6.5, 9),
+			look * CFrame.new(side * 2.2, 3.2, 0) * CFrame.Angles(0, 0, side * math.rad(-32)),
+			CANVAS
+		)
+		panel.CanCollide = side == 1
+	end
+	block("TentBack", Vector3.new(7, 4.5, 0.3), look * CFrame.new(0, 2.5, 4.4), CANVAS).CanCollide = false
+end
+
+-- Carreta de la caravana (objetivo del evento): caja de madera con sacos.
+local function wagon(position: Vector3, yaw: number)
+	local look = CFrame.new(position.X, FLOOR_TOP, position.Z) * CFrame.Angles(0, math.rad(yaw), 0)
+	block("WagonBed", Vector3.new(5, 1.6, 8), look * CFrame.new(0, 2.2, 0), WOOD_BROWN)
+	block("WagonSacks", Vector3.new(4.2, 1.8, 5.5), look * CFrame.new(0, 3.9, 0), CANVAS)
+	for _, x in { -2.8, 2.8 } do
+		for _, z in { -2.4, 2.4 } do
+			local wheel = block(
+				"WagonWheel",
+				Vector3.new(0.6, 2.6, 2.6),
+				look * CFrame.new(x, 1.3, z),
+				TRUNK,
+				Enum.PartType.Cylinder
+			)
+			wheel.CanCollide = false
+		end
+	end
+	block("WagonTongue", Vector3.new(0.5, 0.5, 4), look * CFrame.new(0, 1.4, 6), TRUNK).CanCollide = false
+end
+
+local function column(x: number, z: number, height: number, fallen: boolean?)
+	if fallen then
+		block(
+			"FallenColumn",
+			Vector3.new(height, 3, 3),
+			CFrame.new(x, FLOOR_TOP + 1.5, z) * CFrame.Angles(0, math.rad((x * 7 + z) % 180), 0),
+			SANDSTONE
+		)
+	else
+		onFloor("Column", Vector3.new(3, height, 3), x, z, SANDSTONE)
+		onFloor("ColumnCap", Vector3.new(4, 1, 4), x, z, OLD_GOLD).CFrame += Vector3.new(0, height, 0)
+	end
+end
+
+-- Obelisco de la avenida (el farol del encargo va junto a él).
+local function obelisk(x: number, z: number)
+	onFloor("ObeliskBase", Vector3.new(6, 2, 6), x, z, SANDSTONE_DARK)
+	onFloor("Obelisk", Vector3.new(3.4, 20, 3.4), x, z, SANDSTONE).CFrame += Vector3.new(0, 2, 0)
+	local tip = onFloor("ObeliskTip", Vector3.new(3.4, 2, 3.4), x, z, TURQUOISE)
+	tip.CFrame += Vector3.new(0, 22, 0)
+	tip.Material = Enum.Material.Neon
+end
+
+-- Cortina de arena que cubre un cofre hasta entregar un encargo (el cliente la
+-- abre, ZoneController, con la etiqueta "RootCurtain").
+local function sandCurtain(x: number, z: number, width: number, quest: string)
+	local curtain = onFloor("SandCurtain", Vector3.new(width, WALL_HEIGHT, 1.5), x, z, SAND_LIGHT)
+	curtain:SetAttribute("Quest", quest)
+	CollectionService:AddTag(curtain, "RootCurtain")
+end
+
+local function buildOasis()
+	desertBounds("Oasis", -49, RS.DunesStart, SAND_FLOOR, true)
+	-- Frente: entrada de 16 studs al medio, igual que el Claro.
+	onFloor(
+		"OasisFrontWest",
+		Vector3.new(RS.HalfWidth - 8, WALL_HEIGHT, 2),
+		RS.X - (RS.HalfWidth + 8) / 2,
+		-49,
+		SANDSTONE_DARK
+	)
+	onFloor(
+		"OasisFrontEast",
+		Vector3.new(RS.HalfWidth - 8, WALL_HEIGHT, 2),
+		RS.X + (RS.HalfWidth + 8) / 2,
+		-49,
+		SANDSTONE_DARK
+	)
+	-- Pozo turquesa con borde de piedra y palmeras.
+	local pond = block(
+		"Well",
+		Vector3.new(0.3, 22, 22),
+		CFrame.new(RS.Well.X, FLOOR_TOP + 0.2, RS.Well.Z) * CFrame.Angles(0, 0, math.rad(90)),
+		TURQUOISE,
+		Enum.PartType.Cylinder
+	)
+	pond.Material = Enum.Material.Glass
+	pond.CanCollide = false
+	for i = 0, 9 do
+		local angle = i / 10 * 2 * math.pi
+		onFloor(
+			"WellStone",
+			Vector3.new(3.4, 1.4, 3.4),
+			RS.Well.X + math.sin(angle) * 11.5,
+			RS.Well.Z + math.cos(angle) * 11.5,
+			SANDSTONE
+		)
+	end
+	for _, at in { { 400, -75 }, { 432, -80 }, { 396, -112 }, { 438, -108 }, { 405, -66 }, { 340, -60 }, { 462, -62 } } do
+		palm(at[1], at[2], (at[1] * 3) % 20)
+	end
+	-- Carpas de la caravana junto al pozo y carretas (objetivo del evento).
+	tent(372, -62, 20)
+	tent(352, -84, 75)
+	tent(448, -70, -30)
+	for i, cart in RS.Carts do
+		wagon(cart, 80 + i * 40)
+	end
+	-- Campos de sal: losas blancas bajas.
+	for _, at in { { 360, -200 }, { 385, -240 }, { 340, -250 }, { 372, -280 } } do
+		onFloor("SaltFlat", Vector3.new(20, 0.2, 14), at[1], at[2], SALT, at[1] % 40).CanCollide = false
+	end
+	-- Rocas donde anidan los escorpiones (cubren de las ballestas).
+	for _, at in { { 335, -135 }, { 355, -165 }, { 330, -205 }, { 352, -228 } } do
+		onFloor("Rock", Vector3.new(7, 5, 6), at[1], at[2], SANDSTONE_DARK, at[2] % 90)
+	end
+	-- Campamento bandido: carpas oscuras, cajas y una fogata.
+	tent(470, -178, -20)
+	tent(436, -202, 40)
+	tent(470, -250, 10)
+	onFloor("Crate", Vector3.new(3, 3, 3), 445, -185, WOOD_BROWN, 20)
+	onFloor("Crate", Vector3.new(3, 3, 3), 448, -190, WOOD_BROWN, 55)
+	onFloor("Crate", Vector3.new(3, 3, 3), 464, -228, WOOD_BROWN, 5)
+	-- Escondite de Rashid: una carpa grande entre dos dunas.
+	dune(RS.Hideout.X - 30, RS.Hideout.Z + 6, 26, 8)
+	dune(RS.Hideout.X + 30, RS.Hideout.Z + 4, 26, 8)
+	tent(RS.Hideout.X, RS.Hideout.Z - 12, 0)
+end
+
+local function buildDunes()
+	desertBounds("Dunes", RS.DunesStart, RS.CityStart, SAND_FLOOR, true)
+	-- Dunas altas (cobertura contra los ballesteros).
+	for _, at in
+		{
+			{ 330, -385, 30, 8 },
+			{ 470, -405, 28, 6 },
+			{ 455, -470, 34, 8 },
+			{ 330, -470, 26, 6 },
+			{ 420, -505, 30, 8 },
+			{ 340, -540, 28, 6 },
+			{ 470, -540, 26, 6 },
+			{ 335, -625, 30, 8 },
+			{ 420, -585, 26, 6 },
+			{ 470, -640, 30, 8 },
+		}
+	do
+		dune(at[1], at[2], at[3], at[4])
+	end
+	-- Mojones de la ruta de caravanas.
+	for _, at in { { 400, -325 }, { 360, -500 }, { 400, -690 } } do
+		onFloor("Milestone", Vector3.new(2, 7, 2), at[1], at[2], SANDSTONE)
+		onFloor("MilestoneCap", Vector3.new(2.6, 1, 2.6), at[1], at[2], TURQUOISE).CFrame += Vector3.new(0, 7, 0)
+	end
+	-- Oasis chico con la fogata.
+	local pond = block(
+		"SmallPond",
+		Vector3.new(0.3, 14, 14),
+		CFrame.new(RS.X + 22, FLOOR_TOP + 0.2, -382) * CFrame.Angles(0, 0, math.rad(90)),
+		TURQUOISE,
+		Enum.PartType.Cylinder
+	)
+	pond.Material = Enum.Material.Glass
+	pond.CanCollide = false
+	for _, at in { { 418, -372 }, { 426, -392 }, { 380, -360 } } do
+		palm(at[1], at[2], at[1] % 15)
+	end
+	tent(375, -352, 10)
+	-- Esqueleto de camello (huesos, sin calaveras) junto al cofre.
+	for i = 0, 5 do
+		block(
+			"CamelBone",
+			Vector3.new(0.5, 0.5, 5),
+			CFrame.new(340 + i * 0.8, FLOOR_TOP + 0.5, -400 + i * 1.1) * CFrame.Angles(0.2, math.rad(i * 28), 0),
+			BONE
+		).CanCollide =
+			false
+	end
+	-- Nido del Escorpión Rey: anillo de rocas, hondonada oscura y huesos.
+	local nest = block(
+		"NestHollow",
+		Vector3.new(0.3, 50, 50),
+		CFrame.new(RS.Nest.X, FLOOR_TOP + 0.15, RS.Nest.Z) * CFrame.Angles(0, 0, math.rad(90)),
+		Color3.fromRGB(120, 70, 55),
+		Enum.PartType.Cylinder
+	)
+	nest.CanCollide = false
+	for i = 0, 13 do
+		local angle = i / 14 * 2 * math.pi
+		onFloor(
+			"NestRock",
+			Vector3.new(6, 4 + i % 3, 5),
+			RS.Nest.X + math.sin(angle) * 27,
+			RS.Nest.Z + math.cos(angle) * 27,
+			SANDSTONE_DARK,
+			i * 25
+		)
+	end
+	for i = 0, 7 do
+		block(
+			"NestBone",
+			Vector3.new(0.6, 0.6, 6),
+			CFrame.new(RS.Nest.X - 10 + i * 3, FLOOR_TOP + 0.5, RS.Nest.Z - 8 + (i % 3) * 6)
+				* CFrame.Angles(0.25, math.rad(i * 41), 0),
+			BONE
+		).CanCollide =
+			false
+	end
+	-- Cortina de arena sobre el cofre que se abre al encender las balizas.
+	sandCurtain(456, -392, 22, "RouteBeacons")
+	-- Cementerio al borde de la ciudad: lápidas de arenisca y sarcófagos abiertos.
+	for _, at in { { 440, -670 }, { 455, -664 }, { 470, -676 }, { 448, -690 }, { 466, -692 } } do
+		onFloor("Tomb", Vector3.new(3, 4, 1), at[1], at[2], SANDSTONE, at[1] % 30)
+	end
+end
+
+local function buildBuriedCity()
+	desertBounds("City", RS.CityStart, RS.CityEnd, SAND_CITY, false)
+	-- Avenida de columnas: dos hileras, algunas caídas.
+	for i = 0, 11 do
+		local z = -760 - i * 24
+		for _, side in { -1, 1 } do
+			local x = RS.X + side * 24
+			column(x, z, 14 - (i * side) % 4, (i + (side + 1) / 2) % 5 == 0)
+		end
+	end
+	-- Casas hundidas: muros bajos de arenisca en los 4 barrios.
+	for _, at in
+		{
+			{ 345, -790, 0 },
+			{ 455, -810, 90 },
+			{ 340, -880, 0 },
+			{ 462, -925, 90 },
+			{ 350, -985, 0 },
+			{ 455, -1000, 90 },
+		}
+	do
+		local x, z, yaw = at[1], at[2], at[3]
+		local look = CFrame.new(x, FLOOR_TOP, z) * CFrame.Angles(0, math.rad(yaw), 0)
+		block("HouseWallA", Vector3.new(26, 5, 1.5), look * CFrame.new(0, 2.5, -12), SANDSTONE_DARK)
+		block("HouseWallB", Vector3.new(1.5, 5, 24), look * CFrame.new(-13, 2.5, 0), SANDSTONE_DARK)
+		block("HouseWallC", Vector3.new(1.5, 3, 14), look * CFrame.new(13, 1.5, -5), SANDSTONE_DARK)
+		block("HouseFloor", Vector3.new(24, 0.3, 22), look * CFrame.new(0, 0.15, 0), SANDSTONE).CanCollide = false
+	end
+	-- Los 4 obeliscos de la historia 3.
+	for _, point in Quests.ById.CityUnderTheSand.Objectives[1].Points :: { Vector3 } do
+		obelisk(point.X + (if point.X < RS.X then -4 else 4), point.Z)
+	end
+	-- Escalinata y puerta de la Tumba del Faraón Olvidado, al fondo.
+	local doorZ = RS.Gate.Z
+	block("TombPlatform", Vector3.new(60, 4, 24), CFrame.new(RS.X, FLOOR_TOP + 2, doorZ + 8), SANDSTONE)
+	local stairs = Instance.new("WedgePart")
+	stairs.Name = "TombStairs"
+	stairs.Size = Vector3.new(22, 4, 10)
+	stairs.CFrame = CFrame.new(RS.X, FLOOR_TOP + 2, doorZ + 25) * CFrame.Angles(0, math.rad(180), 0)
+	stairs.Color = SANDSTONE
+	stairs.Anchored = true
+	stairs.Parent = folder
+	for _, x in { -9, 9 } do
+		block("DoorPost", Vector3.new(3.5, 18, 3.5), CFrame.new(RS.X + x, FLOOR_TOP + 13, doorZ), SANDSTONE)
+	end
+	block("DoorLintel", Vector3.new(22, 3.5, 3.5), CFrame.new(RS.X, FLOOR_TOP + 23, doorZ), OLD_GOLD)
+	local door = block(
+		"DungeonDoor",
+		Vector3.new(14, 16, 1),
+		CFrame.new(RS.X, FLOOR_TOP + 12, doorZ),
+		Color3.fromRGB(70, 55, 45)
+	)
+	door:SetAttribute("Dungeon", "ForgottenTomb")
+	CollectionService:AddTag(door, "DungeonDoor")
+	ArenaService.DungeonDoors.ForgottenTomb = door
+	for i = 0, 2 do
+		local glyph = block(
+			"DoorGlyph",
+			Vector3.new(0.6, 12, 0.3),
+			CFrame.new(RS.X - 4 + i * 4, FLOOR_TOP + 12, doorZ + 0.7),
+			TURQUOISE
+		)
+		glyph.Material = Enum.Material.Neon
+		glyph.CanCollide = false
+	end
+	local marker =
+		block("PlaceMarker", Vector3.new(1, 6, 1), CFrame.new(RS.X - 14, FLOOR_TOP + 7, doorZ + 12), SANDSTONE)
+	marker:SetAttribute("Place", "ForgottenTombGate")
+	marker:SetAttribute("Open", true)
+	CollectionService:AddTag(marker, "CityPlace")
+	-- Sala sellada (cofre): tres muros y la cortina que se abre al romper los sellos.
+	onFloor("HallWall", Vector3.new(2, WALL_HEIGHT, 22), 478, -1025, SANDSTONE_DARK)
+	onFloor("HallWall", Vector3.new(22, WALL_HEIGHT, 2), 467, -1037, SANDSTONE_DARK)
+	sandCurtain(467, -1013, 22, "BreakSeals")
+end
+
 -- Geometría de cada subárea por Id (sin la fogata, que sale de los datos).
 local BUILDERS: { [string]: () -> () } = {
 	MillClearing = function()
@@ -880,6 +1254,9 @@ local BUILDERS: { [string]: () -> () } = {
 	end,
 	DeepForest = buildDeepForest,
 	TempleRuins = buildRuins,
+	SaltOasis = buildOasis,
+	DuneSea = buildDunes,
+	BuriedCity = buildBuriedCity,
 }
 
 function ArenaService:Init()

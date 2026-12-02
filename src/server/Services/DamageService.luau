@@ -106,6 +106,26 @@ function DamageService.Apply(
 	if typeof(taken) == "number" then
 		amount *= taken
 	end
+	-- Reducción fija (vínculo de ankh).
+	local reduction = target:GetAttribute("DamageReduction")
+	if typeof(reduction) == "number" then
+		amount *= 1 - reduction
+	end
+	-- Escudo que absorbe (sacerdotes, Guardián de Arena): se gasta antes que la vida.
+	local shieldHp = target:GetAttribute("ShieldHP")
+	if typeof(shieldHp) == "number" and shieldHp > 0 then
+		local absorbed = math.min(shieldHp, amount)
+		target:SetAttribute("ShieldHP", shieldHp - absorbed)
+		amount -= absorbed
+		if amount <= 0 then
+			table.insert(pending, { Target = target, Amount = 0, Crit = false, Source = source, Absorbed = true })
+			-- Lo absorbido igual da amenaza.
+			for _, listener in damagedListeners do
+				task.spawn(listener, target, absorbed, source, options and options.Threat or 1)
+			end
+			return 0
+		end
+	end
 	local dealt = math.min(health, amount)
 	target:SetAttribute("Health", health - dealt)
 	local threat = options and options.Threat or 1

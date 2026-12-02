@@ -84,6 +84,15 @@ local HOME_DRIFT = 4
 -- Empuje del Temblor: algo hacia arriba para que se note.
 local KNOCKBACK_LIFT = 0.35
 local DAY = 24 * 60 * 60
+-- Escudo que absorbe: burbuja dorada alrededor del mob.
+-- Vínculo de ankh: cuánto dura y cuánto daño recibe de menos la sacerdotisa.
+local LINK_SECONDS = 15
+local LINK_REDUCTION = 0.5
+local SHIELD_COLOR = Color3.fromRGB(255, 215, 110)
+-- Capullo de la Madre Araña: de qué tamaño envuelve al jugador.
+local COCOON_SIZE = 6.5
+-- Blast del escudo que se disuelve: a quién llega.
+local BLAST_RANGE = 80
 type State = "Idle" | "Chase" | "Attack" | "Return" | "Dead"
 
 -- Mobs de una mazmorra (DungeonService): vida y daño escalados por el grupo y
@@ -93,6 +102,8 @@ type State = "Idle" | "Chase" | "Attack" | "Return" | "Dead"
 export type Scaling = {
 	Health: number,
 	Damage: number,
+	Hard: boolean?, -- modo difícil: mecánicas extra de los jefes
+	Players: number?, -- tamaño del grupo (con 1, los ayudantes de fase salen en menos cantidad)
 	Xp: number?,
 	Loot: Items.LootTable?,
 	Recipients: (() -> { [Player]: true })?,
@@ -133,6 +144,17 @@ type Mob = {
 	pathing: boolean, -- calculando una ruta
 	lastCheckPos: Vector3,
 	lastCheckAt: number,
+	hard: boolean,
+	players: number,
+	-- Escudo que absorbe daño (atributos ShieldHP, ShieldMax y ShieldUntil para el cliente).
+	absorb: { spec: MobData.ShieldDef, expires: number }?,
+	bubble: BasePart?,
+	-- Curación canalizada en curso: el daño que lleva y cuánto la corta.
+	channel: { token: number, damage: number, limit: number, lockout: number }?,
+	-- Ayudantes que lo curan mientras viven (PhaseDef.Healers).
+	healers: { def: MobData.HealersDef, slots: { { mob: Mob?, offset: Vector3 } }, firstDeath: number? }?,
+	-- Vínculo de ankh: una momia unida a él que le da DamageReduction.
+	link: { add: Mob, expires: number }?,
 }
 
 local MobService = {}
@@ -175,7 +197,16 @@ end
 
 local function currentAttacks(mob: Mob): { string }
 	local phase = currentPhase(mob)
-	return if phase then phase.Attacks else mob.def.Attacks
+	if not phase then
+		return mob.def.Attacks
+	end
+	-- En difícil suma los ataques extra de la fase.
+	if mob.hard and phase.HardAttacks then
+		local list = table.clone(phase.Attacks)
+		table.move(phase.HardAttacks, 1, #phase.HardAttacks, #list + 1, list)
+		return list
+	end
+	return phase.Attacks
 end
 
 local function setSpeed(mob: Mob, base: number)
@@ -363,6 +394,18 @@ local function despawn(mob: Mob)
 	mob.model:Destroy()
 end
 
+local function clearAbsorb(mob: Mob)
+	mob.absorb = nil
+	mob.model:SetAttribute("ShieldHP", nil)
+	mob.model:SetAttribute("ShieldMax", nil)
+	mob.model:SetAttribute("ShieldUntil", nil)
+	local bubble = mob.bubble
+	if bubble then
+		mob.bubble = nil
+		bubble:Destroy()
+	end
+end
+
 local function startReturn(mob: Mob)
 	finishLog(mob, "reinicio")
 	HazardService.ClearGroup(mob.model)
@@ -375,6 +418,11 @@ local function startReturn(mob: Mob)
 	mob.model:SetAttribute("InCombat", false)
 	mob.shield = nil
 	mob.stunUntil = nil
+	mob.channel = nil
+	mob.healers = nil
+	mob.link = nil
+	clearAbsorb(mob)
+	mob.model:SetAttribute("DamageReduction", nil)
 	mob.model:SetAttribute("Shielded", nil)
 	mob.model:SetAttribute("DamageTakenMult", nil)
 	Status.Clear(mob.model)
@@ -427,19 +475,30 @@ end
 -- Daño del ataque del mob: según su nivel y su DamageScale, y menos si está
 -- debilitado (Maldición de debilidad).
 local function damageOf(mob: Mob, attack: AttackDef): number
-	return attack.Damage * mob.damageScale * Status.DamageFactor(mob.model)
+	local boost = mob.model:GetAttribute("BoostAmount")
+	local boostUntil = mob.model:GetAttribute("BoostUntil")
+	local factor = if typeof(boost) == "number"
+			and typeof(boostUntil) == "number"
+			and boostUntil > os.clock()
+		then 1 + boost
+		else 1
+	return attack.Damage * mob.damageScale * Status.DamageFactor(mob.model) * factor
 end
 
 -- Proyectil recto: daña al primer jugador que cruza y se detiene. `damage` se
 -- fija al disparar (el proyectil sigue aunque el mob muera).
-local function flyBolt(attack: AttackDef, data: { [string]: any }, damage: number)
+local cocoonPlayer: (character: Model, root: BasePart, health: number, duration: number) -> ()
+
+local function flyBolt(attack: AttackDef, data: { [string]: any }, damage: number, group: Instance?, scale: number)
 	local pull = attack.Pull
 	local origin: Vector3 = data.Origin
 	local direction: Vector3 = data.Direction
 	local length: number = data.Length
 	local halfWidth = (attack.Width or 2) / 2 + PLAYER_RADIUS
 	local travelled = 0
-	while travelled < length do
+	local struck: { [Model]: boolean } = {}
+	local stopped = false
+	while travelled < length and not stopped do
 		local dt = RunService.Heartbeat:Wait()
 		local previous = travelled
 		travelled = math.min(length, travelled + (attack.Speed :: number) * dt)
@@ -447,8 +506,18 @@ local function flyBolt(attack: AttackDef, data: { [string]: any }, damage: numbe
 			local offset = (entry.root.Position - origin) * FLAT
 			local along = offset:Dot(direction)
 			local side = (offset - direction * along).Magnitude
-			if along >= previous - PLAYER_RADIUS and along <= travelled + PLAYER_RADIUS and side <= halfWidth then
+			if
+				not struck[entry.character]
+				and along >= previous - PLAYER_RADIUS
+				and along <= travelled + PLAYER_RADIUS
+				and side <= halfWidth
+			then
+				struck[entry.character] = true
 				local dealt = DamageService.DamagePlayer(entry.character, damage, attack.Impact)
+				-- Capullo (Madre Araña): envuelve al que toca.
+				if attack.Cocoon and dealt > 0 then
+					cocoonPlayer(entry.character, entry.root, attack.Cocoon.Health * scale, attack.Cocoon.Duration)
+				end
 				-- Ralentiza (Espina negra): el cliente lee SlowUntil del personaje.
 				local slow = attack.Slow
 				if slow and dealt > 0 then
@@ -465,9 +534,27 @@ local function flyBolt(attack: AttackDef, data: { [string]: any }, damage: numbe
 						)
 					end
 				end
-				return
+				-- El virote pesado atraviesa; los demás se detienen en el primero.
+				if not attack.Pierce then
+					stopped = true
+					break
+				end
 			end
 		end
+	end
+	-- Nube que queda donde termina (el aguijón del Escorpión Rey).
+	local cloud = attack.Cloud
+	if cloud then
+		HazardService.Add({
+			Kind = "Pool",
+			Position = origin + direction * travelled,
+			Radius = cloud.Radius,
+			Life = cloud.Life,
+			Dps = cloud.Dps * scale,
+			Impact = attack.Impact,
+			Color = cloud.Color or Color3.fromRGB(150, 220, 60),
+			Group = group,
+		})
 	end
 end
 
@@ -497,11 +584,80 @@ local function charge(mob: Mob, attack: AttackDef, data: { [string]: any }, toke
 	end
 end
 
+-- Pone el escudo (DamageService.Apply lo gasta antes que la vida) con su
+-- burbuja dorada. Sustituye al que ya tenga.
+local function giveShield(target: Mob, spec: MobData.ShieldDef)
+	local percent = if target.hard and spec.HardPercent then spec.HardPercent else spec.Percent
+	local amount = math.max(1, math.round(target.maxHealth * percent))
+	clearAbsorb(target)
+	local forever = spec.Duration == math.huge
+	target.absorb = { spec = spec, expires = if forever then math.huge else os.clock() + spec.Duration }
+	target.model:SetAttribute("ShieldHP", amount)
+	target.model:SetAttribute("ShieldMax", amount)
+	if not forever then
+		target.model:SetAttribute("ShieldUntil", workspace:GetServerTimeNow() + spec.Duration)
+	end
+	local box, size = target.model:GetBoundingBox()
+	local bubble = Instance.new("Part")
+	bubble.Name = "ShieldBubble"
+	bubble.Shape = Enum.PartType.Ball
+	bubble.Size = Vector3.one * math.max(size.X, size.Y, size.Z) * 1.15
+	bubble.CFrame = box
+	bubble.Color = SHIELD_COLOR
+	bubble.Material = Enum.Material.Neon
+	bubble.Transparency = 0.75
+	bubble.CanCollide = false
+	bubble.CanQuery = false
+	bubble.CanTouch = false
+	bubble.Massless = true
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = target.root
+	weld.Part1 = bubble
+	weld.Parent = bubble
+	bubble.Parent = target.model
+	target.bubble = bubble
+end
+
+-- Escala de un ayudante de mazmorra: la del jefe, sin recompensa.
+local function minionScaling(mob: Mob): Scaling?
+	local scaling = mob.scaling
+	if not scaling then
+		return nil
+	end
+	return { Health = scaling.Health, Damage = scaling.Damage, Hard = scaling.Hard, Players = scaling.Players }
+end
+
+-- Rayo dorado entre dos cuerpos (sanadores y vínculo): se va con ellos.
+local function beamBetween(from: BasePart, to: BasePart): Beam
+	local a = Instance.new("Attachment")
+	local b = Instance.new("Attachment")
+	a.Parent = from
+	b.Parent = to
+	local beam = Instance.new("Beam")
+	beam.Attachment0 = a
+	beam.Attachment1 = b
+	beam.Color = ColorSequence.new(SHIELD_COLOR)
+	beam.LightEmission = 1
+	beam.Width0 = 0.7
+	beam.Width1 = 0.7
+	beam.FaceCamera = true
+	beam.Parent = from
+	return beam
+end
+
+local function healMob(mob: Mob, fraction: number)
+	local health = mob.model:GetAttribute("Health")
+	if typeof(health) == "number" and health > 0 then
+		mob.model:SetAttribute("Health", math.min(mob.maxHealth, health + mob.maxHealth * fraction))
+	end
+end
+
 local function summon(mob: Mob, attack: AttackDef)
 	local summonDef = attack.Summon
 	if not summonDef then
 		return
 	end
+	local first: Mob? = nil
 	local def = MobData.Mobs[summonDef.Mob]
 	local level = summonDef.Level or (if summonDef.MatchLevel then mob.level else nil)
 	local forward = mob.root.CFrame.LookVector * FLAT
@@ -521,21 +677,37 @@ local function summon(mob: Mob, attack: AttackDef)
 			position = mob.root.Position + Vector3.new(math.sin(angle), 0, math.cos(angle)) * SUMMON_DISTANCE
 		end
 		-- Los ayudantes de un jefe de mazmorra tienen su escala, sin recompensa.
-		local scaling = mob.scaling
-		local add = spawnMob(
-			def,
-			position,
-			nil,
-			level,
-			if scaling then { Health = scaling.Health, Damage = scaling.Damage } else nil
-		)
+		local add = spawnMob(def, position, nil, level, minionScaling(mob))
+		if summonDef.Shield then
+			giveShield(add, { Percent = summonDef.Shield, Duration = math.huge, Target = "Self" })
+		end
 		-- Lo que llama un mob del evento también es del evento (puntos).
 		add.model:SetAttribute("Event", mob.model:GetAttribute("Event"))
 		table.insert(mob.adds, add)
+		first = first or add
 		local target = mob.target
 		if target and def.AggroRange > 0 then
 			aggro(add, target)
 		end
+	end
+	-- Vínculo de ankh (difícil): la sacerdotisa queda unida a la primera que
+	-- llama y recibe la mitad del daño hasta que muera, o 15 s.
+	if attack.Link and mob.hard and first and not mob.link then
+		mob.link = { add = first, expires = os.clock() + LINK_SECONDS }
+		mob.model:SetAttribute("DamageReduction", LINK_REDUCTION)
+		beamBetween(mob.root, first.root)
+	end
+end
+
+-- Ayudante suelto (sin recompensa) de un ataque que no es Summon (la Plaga).
+local function spawnMinion(mob: Mob, mobId: string, level: number?, position: Vector3)
+	local def = MobData.Mobs[mobId]
+	local add = spawnMob(def, position, nil, level or mob.level, minionScaling(mob))
+	add.model:SetAttribute("Event", mob.model:GetAttribute("Event"))
+	table.insert(mob.adds, add)
+	local target = mob.target
+	if target and def.AggroRange > 0 then
+		aggro(add, target)
 	end
 end
 
@@ -574,12 +746,225 @@ local function pickSafe(origin: Vector3, zoneRadius: number, safe: { Count: numb
 	return positions
 end
 
+-- Escudo que absorbe daño ----------------------------------------------------
+
+-- Corta lo que hace (ataque, canalización) y lo deja en pelea.
+local function interrupt(mob: Mob)
+	if mob.state ~= "Chase" and mob.state ~= "Attack" then
+		return
+	end
+	mob.token += 1
+	mob.channel = nil
+	mob.humanoid.AutoRotate = true
+	mob.state = "Chase"
+	stop(mob)
+end
+
+-- Aliado con el que lo cura o lo escuda un mob: misma familia, vivo, cerca.
+local function allies(mob: Mob, radius: number): { Mob }
+	local list = {}
+	local family = mob.def.Family
+	if not family then
+		return list
+	end
+	for _, other in mobs do
+		if
+			other ~= mob
+			and other.state ~= "Dead"
+			and other.state ~= "Return"
+			and other.def.Family == family
+			and flatDistance(other.root.Position, mob.root.Position) <= radius
+		then
+			table.insert(list, other)
+		end
+	end
+	return list
+end
+
+local function applyShield(mob: Mob, attack: AttackDef)
+	local spec = attack.ShieldOf :: MobData.ShieldDef
+	if spec.Target == "Self" then
+		giveShield(mob, spec)
+		return
+	end
+	-- Aliado de menos vida (en fracción) sin escudo.
+	local best: Mob? = nil
+	local bestFraction = math.huge
+	for _, other in allies(mob, spec.Range or 20) do
+		local health = other.model:GetAttribute("Health")
+		if typeof(health) == "number" and not other.absorb then
+			local fraction = health / other.maxHealth
+			if fraction < bestFraction then
+				best, bestFraction = other, fraction
+			end
+		end
+	end
+	if best then
+		giveShield(best, spec)
+	end
+end
+
+-- Estalla el escudo del Guardián que no se rompió (difícil).
+local function blast(mob: Mob, spec: { Damage: number, Knockback: number? })
+	for _, entry in charactersNear(mob.root.Position) do
+		if flatDistance(entry.root.Position, mob.root.Position) <= BLAST_RANGE then
+			local dealt = DamageService.DamagePlayer(entry.character, spec.Damage * mob.damageScale, "Heavy", mob.model)
+			local player = playerOf(entry.character)
+			local push = spec.Knockback
+			if push and dealt > 0 and player then
+				local away = (entry.root.Position - mob.root.Position) * FLAT
+				local direction = if away.Magnitude > 1e-3 then away.Unit else FLAT
+				knockbackRemote:FireClient(player, direction * push + Vector3.new(0, push * KNOCKBACK_LIFT, 0))
+			end
+		end
+	end
+end
+
+-- Curación canalizada que se corta ------------------------------------------
+
+local function cutChannel(mob: Mob)
+	local channel = mob.channel
+	if not channel then
+		return
+	end
+	interrupt(mob)
+	mob.stunUntil = os.clock() + channel.lockout
+	cue(mob, "Interrupted")
+end
+
+local function finishChannel(mob: Mob, attack: AttackDef)
+	local spec = attack.Channel :: MobData.ChannelDef
+	mob.channel = nil
+	if spec.Self then
+		healMob(mob, spec.Self)
+	end
+	local lowest: Mob? = nil
+	local lowestFraction = math.huge
+	for _, other in allies(mob, spec.Radius or 20) do
+		if spec.Allies then
+			healMob(other, spec.Allies)
+		end
+		local health = other.model:GetAttribute("Health")
+		if typeof(health) == "number" and health / other.maxHealth < lowestFraction then
+			lowest, lowestFraction = other, health / other.maxHealth
+		end
+	end
+	if spec.Lowest and lowest then
+		healMob(lowest, spec.Lowest)
+	end
+	cue(mob, "Healed")
+end
+
+-- Marcas sobre jugadores ------------------------------------------------------
+
+-- Elige a quién marcar (al azar o al de más vida) entre los que están cerca.
+local function pickMarked(mob: Mob, attack: AttackDef): { Model }
+	local spec = attack.Mark :: MobData.MarkDef
+	local pool = {}
+	for _, entry in charactersNear(mob.root.Position) do
+		if flatDistance(entry.root.Position, mob.root.Position) <= attack.Range then
+			table.insert(pool, entry.character)
+		end
+	end
+	if spec.Pick == "Healthiest" then
+		table.sort(pool, function(a, b)
+			local ha = a:FindFirstChildOfClass("Humanoid")
+			local hb = b:FindFirstChildOfClass("Humanoid")
+			return (ha and ha.Health or 0) > (hb and hb.Health or 0)
+		end)
+	else
+		for i = #pool, 2, -1 do
+			local j = math.random(i)
+			pool[i], pool[j] = pool[j], pool[i]
+		end
+	end
+	local chosen = {}
+	for i = 1, math.min(spec.Count, #pool) do
+		table.insert(chosen, pool[i])
+	end
+	return chosen
+end
+
+-- Capullo de la Madre Araña ----------------------------------------------------
+
+type Cocoon = { character: Model, model: Model, expires: number }
+local cocoons: { Cocoon } = {}
+
+cocoonPlayer = function(character: Model, root: BasePart, health: number, duration: number)
+	local now = os.clock()
+	for _, existing in cocoons do
+		if existing.character == character and existing.expires > now then
+			return
+		end
+	end
+	local model = Instance.new("Model")
+	model.Name = "Cocoon"
+	local shell = Instance.new("Part")
+	shell.Name = "Shell"
+	shell.Shape = Enum.PartType.Ball
+	shell.Size = Vector3.one * COCOON_SIZE
+	shell.CFrame = root.CFrame
+	shell.Color = Color3.fromRGB(235, 235, 240)
+	shell.Material = Enum.Material.Fabric
+	shell.Transparency = 0.3
+	shell.Anchored = true
+	shell.CanCollide = false
+	shell.Parent = model
+	model.PrimaryPart = shell
+	model:SetAttribute("MobId", "Cocoon")
+	model:SetAttribute("NameKey", "Mob.Cocoon")
+	model:SetAttribute("Surface", "Flesh")
+	model:SetAttribute("Level", 1)
+	model:SetAttribute("MaxHealth", math.max(1, math.round(health)))
+	model:SetAttribute("Health", math.max(1, math.round(health)))
+	model:SetAttribute("HitRadius", COCOON_SIZE / 2)
+	model:SetAttribute("Boss", false)
+	model:SetAttribute("Elite", false)
+	model:SetAttribute("InCombat", true)
+	CollectionService:AddTag(model, "Enemy")
+	model.Parent = folder
+	character:SetAttribute("CocoonUntil", workspace:GetServerTimeNow() + duration)
+	Status.Slow(character, 1, duration)
+	table.insert(cocoons, { character = character, model = model, expires = now + duration })
+end
+
+-- Suelta al jugador del capullo: se rompió, se acabó el tiempo o murió.
+local function freeCocoon(entry: Cocoon)
+	entry.character:SetAttribute("CocoonUntil", nil)
+	entry.character:SetAttribute("SlowUntil", nil)
+	entry.character:SetAttribute("SlowAmount", nil)
+	entry.model:Destroy()
+end
+
+local function updateCocoons(now: number)
+	for i = #cocoons, 1, -1 do
+		local entry = cocoons[i]
+		local health = entry.model:GetAttribute("Health")
+		local humanoid = entry.character:FindFirstChildOfClass("Humanoid")
+		local alive = humanoid ~= nil and humanoid.Health > 0 and entry.character.Parent ~= nil
+		if not alive or now >= entry.expires or typeof(health) ~= "number" or health <= 0 then
+			table.remove(cocoons, i)
+			freeCocoon(entry)
+		else
+			local root = entry.character:FindFirstChild("HumanoidRootPart")
+			if root and root:IsA("BasePart") and entry.model.PrimaryPart then
+				entry.model.PrimaryPart.CFrame = root.CFrame
+			end
+		end
+	end
+end
+
 -- Aplica el daño del ataque en la zona que se avisó.
 local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, token: number)
 	local kind = attack.Kind
 	if kind == "Swing" then
 		for _, character in inRect(data.Origin, data.Direction, data.Length, attack.Width :: number) do
-			DamageService.DamagePlayer(character, damageOf(mob, attack), attack.Impact, mob.model)
+			local dealt = DamageService.DamagePlayer(character, damageOf(mob, attack), attack.Impact, mob.model)
+			-- Aguijón del escorpión: ralentiza al que golpea.
+			local slow = attack.Slow
+			if slow and dealt > 0 then
+				Status.Slow(character, slow.Amount, slow.Duration)
+			end
 		end
 	elseif kind == "Slam" then
 		if attack.Suicide then
@@ -615,6 +1000,11 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 					end
 				end
 			end
+			-- De cada círculo sale un ayudante (la Plaga de escarabajos).
+			local spawnSpec = attack.Spawn
+			if spawnSpec then
+				spawnMinion(mob, spawnSpec.Mob, spawnSpec.Level, position)
+			end
 			-- Lo que se queda en el suelo: cepos y charcos.
 			local linger = attack.Linger
 			if linger then
@@ -637,11 +1027,85 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 			end
 		end
 	elseif kind == "Bolt" then
-		task.spawn(flyBolt, attack, data, damageOf(mob, attack)) -- sigue aunque el mob muera
+		-- Sigue aunque el mob muera.
+		task.spawn(flyBolt, attack, data, damageOf(mob, attack), mob.model, mob.damageScale)
 	elseif kind == "Charge" then
 		charge(mob, attack, data, token)
 	elseif kind == "Summon" then
 		summon(mob, attack)
+	elseif kind == "Shield" then
+		applyShield(mob, attack)
+	elseif kind == "Channel" then
+		if mob.channel and mob.channel.token == token then
+			finishChannel(mob, attack)
+		end
+	elseif kind == "Wall" then
+		local spec = attack.Wall :: { Span: number, Gap: number }
+		local center: Vector3 = data.Center
+		local along: Vector3 = data.Along
+		local normal: Vector3 = data.Direction
+		local thickness = attack.Width :: number
+		local damage = damageOf(mob, attack)
+		for _, entry in charactersNear(center) do
+			local offset = (entry.root.Position - center) * FLAT
+			local a = offset:Dot(along)
+			local d = offset:Dot(normal)
+			if
+				math.abs(d) <= thickness / 2 + PLAYER_RADIUS
+				and math.abs(a) <= spec.Span / 2 + PLAYER_RADIUS
+				and math.abs(a - data.GapOffset) > spec.Gap / 2
+			then
+				local dealt = DamageService.DamagePlayer(entry.character, damage, attack.Impact, mob.model)
+				local player = playerOf(entry.character)
+				local push = attack.Knockback
+				if push and dealt > 0 and player then
+					knockbackRemote:FireClient(player, normal * push + Vector3.new(0, push * KNOCKBACK_LIFT, 0))
+				end
+			end
+		end
+	elseif kind == "Mark" then
+		local spec = attack.Mark :: MobData.MarkDef
+		local damage = damageOf(mob, attack)
+		local marked: { [Model]: boolean } = {}
+		for _, character in data.Marked :: { Model } do
+			marked[character] = true
+		end
+		for _, character in data.Marked :: { Model } do
+			local root = character:FindFirstChild("HumanoidRootPart")
+			character:SetAttribute("MarkUntil", nil)
+			if not root or not root:IsA("BasePart") then
+				continue
+			end
+			local center = root.Position
+			if damage > 0 then
+				for _, victim in inCircle(center, attack.Radius :: number) do
+					if not (spec.SafeMarked and marked[victim]) then
+						DamageService.DamagePlayer(victim, damage, attack.Impact, mob.model)
+					end
+				end
+			end
+			-- Charco o cepo que queda donde estaba la marca.
+			local linger = attack.Linger
+			if linger then
+				local scale = if attack.Damage > 0 then damage / attack.Damage else mob.damageScale
+				HazardService.Add({
+					Kind = linger.Kind,
+					Position = center,
+					Radius = attack.Radius,
+					Arm = linger.Arm,
+					Life = linger.Life,
+					Damage = if linger.Kind == "Trap" then (linger.Dps or 0) * scale else damage,
+					Dps = if linger.Dps and linger.Kind == "Pool" then linger.Dps * scale else nil,
+					Root = attack.Root,
+					Impact = attack.Impact,
+					Color = linger.Color,
+					Group = mob.model,
+					Source = mob.model,
+					Mobs = linger.Mobs,
+					MobRoot = linger.MobRoot,
+				})
+			end
+		end
 	end
 end
 
@@ -671,6 +1135,29 @@ local function geometry(mob: Mob, attack: AttackDef, targetRoot: BasePart): { [s
 		data.Radius = attack.Radius
 		if attack.Safe then
 			data.Safe = pickSafe(origin, attack.Radius :: number, attack.Safe)
+		end
+	elseif kind == "Wall" then
+		-- Banda que cruza la sala a la altura del objetivo, con un hueco que no
+		-- cae justo sobre él (hay que moverse).
+		local spec = attack.Wall :: { Span: number, Gap: number }
+		local center = targetRoot.Position * FLAT + Vector3.new(0, origin.Y, 0)
+		local along = direction:Cross(Vector3.yAxis)
+		local limit = spec.Span / 2 - spec.Gap / 2 - 1
+		local reach = math.random() * (limit - spec.Gap / 2 - 2) + spec.Gap / 2 + 2
+		data.Center = center
+		data.Along = along
+		data.GapOffset = if math.random() < 0.5 then -reach else reach
+		data.Span = spec.Span
+		data.Gap = spec.Gap
+		data.Width = attack.Width
+		data.Origin = center
+	elseif kind == "Mark" then
+		local marked = pickMarked(mob, attack)
+		data.Marked = marked
+		data.Radius = attack.Radius
+		local until_ = workspace:GetServerTimeNow() + attack.WindUp
+		for _, character in marked do
+			character:SetAttribute("MarkUntil", until_)
 		end
 	elseif kind == "Barrage" then
 		local positions: { Vector3 } = {}
@@ -718,6 +1205,11 @@ local function startAttack(mob: Mob, attack: AttackDef, targetRoot: BasePart?)
 		data = geometry(mob, attack, targetRoot)
 		face(mob, data.Origin + data.Direction)
 		cue(mob, "Warn", data)
+		local channel = attack.Channel
+		if channel then
+			mob.channel =
+				{ token = token, damage = 0, limit = mob.maxHealth * channel.Interrupt, lockout = channel.Lockout }
+		end
 	elseif attack.Kind == "Summon" then
 		-- Sin zona roja; el cliente igual oye y ve la señal al soltarlo.
 		if targetRoot then
@@ -827,6 +1319,31 @@ local function checkPhase(mob: Mob): boolean
 			mob.model:SetAttribute("Evading", true)
 			mob.model:SetAttribute("Shielded", true)
 		end
+		if nextPhase.Absorb then
+			giveShield(mob, nextPhase.Absorb)
+		end
+		local healers = nextPhase.Healers
+		if healers then
+			local offsets = healers.Offsets
+			local count = if mob.players <= 1 and healers.Solo then healers.Solo else #offsets
+			local slots = {}
+			for index = 1, count do
+				local offset = offsets[index]
+				local def = MobData.Mobs[healers.Mob]
+				local add = spawnMob(def, mob.home + offset, nil, healers.Level, minionScaling(mob))
+				add.model:SetAttribute("Event", mob.model:GetAttribute("Event"))
+				table.insert(mob.adds, add)
+				if healers.Shield then
+					giveShield(add, { Percent = healers.Shield, Duration = math.huge, Target = "Self" })
+				end
+				beamBetween(add.root, mob.root)
+				table.insert(slots, { mob = add, offset = offset })
+				if mob.target then
+					aggro(add, mob.target)
+				end
+			end
+			mob.healers = { def = healers, slots = slots }
+		end
 		if nextPhase.OnEnter then
 			startAttack(mob, MobData.Attacks[nextPhase.OnEnter], targetRoot)
 		end
@@ -932,17 +1449,17 @@ local function updateChase(mob: Mob, now: number)
 	local goal = (targetRoot :: BasePart).Position
 	local edge = flatDistance(position, goal) - mob.def.HitRadius
 
-	-- Los que no se mueven (tótems, estandartes) solo reciben golpes.
-	if mob.def.WalkSpeed <= 0 then
-		return
-	end
-
 	for _, id in currentAttacks(mob) do
 		local attack = MobData.Attacks[id]
 		if now >= (mob.readyAt[id] or 0) and edge <= attack.Range and edge >= (attack.MinRange or -math.huge) then
 			startAttack(mob, attack, targetRoot)
 			return
 		end
+	end
+
+	-- Los que no se mueven (tótems, canopes) solo atacan o reciben golpes.
+	if mob.def.WalkSpeed <= 0 then
+		return
 	end
 
 	setSpeed(mob, mob.def.WalkSpeed)
@@ -1113,8 +1630,13 @@ spawnMob = function(
 		pathing = false,
 		lastCheckPos = body.root.Position,
 		lastCheckAt = os.clock(),
+		hard = scaling ~= nil and scaling.Hard == true,
+		players = if scaling and scaling.Players then scaling.Players else 1,
 	}
 	mob.humanoid.WalkSpeed = def.PatrolSpeed
+	if def.SpawnShield then
+		giveShield(mob, def.SpawnShield)
+	end
 	local aura = def.Aura
 	if aura then
 		-- Aro morado de la zona en el suelo: hasta dónde cura (no verde menta,
@@ -1124,7 +1646,7 @@ spawnMob = function(
 		ring.Shape = Enum.PartType.Cylinder
 		ring.Size = Vector3.new(0.15, aura.Radius * 2, aura.Radius * 2)
 		ring.CFrame = CFrame.new(ground + Vector3.new(0, 0.1, 0)) * CFrame.Angles(0, 0, math.rad(90))
-		ring.Color = Color3.fromRGB(140, 70, 200)
+		ring.Color = if aura.Boost then Color3.fromRGB(235, 150, 50) else Color3.fromRGB(140, 70, 200)
 		ring.Material = Enum.Material.Neon
 		ring.Transparency = 0.75
 		ring.CanCollide = false
@@ -1289,13 +1811,72 @@ local function updateAura(mob: Mob, now: number)
 			and flatDistance(other.root.Position, center) <= aura.Radius
 		then
 			local health = other.model:GetAttribute("Health")
-			if typeof(health) == "number" and health > 0 and health < other.maxHealth then
+			if aura.Heal > 0 and typeof(health) == "number" and health > 0 and health < other.maxHealth then
 				other.model:SetAttribute(
 					"Health",
 					math.min(other.maxHealth, health + other.maxHealth * aura.Heal * TICK)
 				)
 			end
+			-- Tambor de guerra: más daño a los de la familia mientras estén cerca.
+			if aura.Boost then
+				other.model:SetAttribute("BoostAmount", aura.Boost)
+				other.model:SetAttribute("BoostUntil", now + TICK * 3)
+			end
 		end
+	end
+end
+
+-- Escudo que absorbe: se rompe (aturde y deja vulnerable) o se acaba (cura y
+-- estalla); el escudo de un aliado solo desaparece.
+local function updateAbsorb(mob: Mob, now: number)
+	local absorb = mob.absorb
+	if not absorb then
+		return
+	end
+	local hp = mob.model:GetAttribute("ShieldHP")
+	local broken = typeof(hp) ~= "number" or hp <= 0
+	local expired = now >= absorb.expires
+	if not (broken or expired) then
+		return
+	end
+	local spec = absorb.spec
+	clearAbsorb(mob)
+	if broken then
+		if spec.Stun then
+			mob.stunUntil = now + spec.Stun
+			mob.model:SetAttribute("DamageTakenMult", spec.Vulnerable)
+			interrupt(mob)
+		end
+	else
+		if spec.Heal then
+			healMob(mob, spec.Heal)
+		end
+		if spec.Blast and mob.hard then
+			blast(mob, spec.Blast)
+		end
+	end
+end
+
+-- Cosas que corren cada tick además de la IA: escudo, canalización, ayudantes
+-- que curan y vínculo de ankh.
+local function updateExtras(mob: Mob, now: number)
+	updateAbsorb(mob, now)
+	if mob.channel and Status.IsFrozen(mob.model) then
+		cutChannel(mob)
+	end
+	local healers = mob.healers
+	if healers then
+		for _, slot in healers.slots do
+			local add = slot.mob
+			if add and add.state ~= "Dead" then
+				healMob(mob, healers.def.Heal * TICK)
+			end
+		end
+	end
+	local link = mob.link
+	if link and (link.add.state == "Dead" or now >= link.expires) then
+		mob.link = nil
+		mob.model:SetAttribute("DamageReduction", nil)
 	end
 end
 
@@ -1332,6 +1913,13 @@ function MobService:Start()
 			Threat.Add(mob.threat, source, dealt * ThreatData.PerDamage * threatMultiplier(source) * threat)
 			if mob.state == "Idle" then
 				aggro(mob, source)
+			end
+		end
+		local channel = mob and mob.channel
+		if mob and channel then
+			channel.damage += dealt
+			if channel.damage >= channel.limit then
+				cutChannel(mob)
 			end
 		end
 	end)
@@ -1388,12 +1976,16 @@ function MobService:Start()
 		for _, mob in mobs do
 			table.insert(list, mob)
 		end
+		updateCocoons(now)
 		for _, mob in list do
 			if mob.def.Aura and mob.state ~= "Dead" then
 				pcall(updateAura, mob, now)
 			end
 			if mob.shield and mob.state ~= "Dead" then
 				updateShield(mob, now)
+			end
+			if mob.state ~= "Dead" then
+				pcall(updateExtras, mob, now)
 			end
 			local update = updaters[mob.state]
 			if update and mob.model.Parent then

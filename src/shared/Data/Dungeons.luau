@@ -47,6 +47,7 @@ export type RoomDef = {
 
 export type DungeonDef = {
 	Id: string,
+	Theme: "Roots" | "Sand", -- colores de la caja gris (Dungeon/Build)
 	Zone: string, -- zona de la puerta (Data/World)
 	MinLevel: { Normal: number, Hard: number },
 	Requires: string, -- historia (Data/Quests) que abre la puerta
@@ -108,6 +109,7 @@ end
 -- los círculos seguros de Krag ya están. El atajo de la galería a la entrada tampoco existe.
 local BlackrootDen: DungeonDef = {
 	Id = "BlackrootDen",
+	Theme = "Roots",
 	Zone = "Shadowwood",
 	MinLevel = { Normal = 7, Hard = 10 },
 	Requires = "BlackrootGate",
@@ -228,8 +230,139 @@ local BlackrootDen: DungeonDef = {
 	},
 }
 
+-- Tumba del Faraón Olvidado (fichas/mazmorras/tumba-del-faraon-olvidado.md): 7
+-- salas y 3 jefes sobre el escudo que absorbe, la canalización que se corta, el
+-- muro con hueco y las marcas. Faltan de la ficha: los charcos de arena del
+-- pasillo no ralentizan, los escarabajos no salen de la arena, las momias de la
+-- galería no salen de los sarcófagos al cruzar la mitad y el atajo; en difícil,
+-- los sacerdotes de Ankhamon no se reviven.
+local ForgottenTomb: DungeonDef = {
+	Id = "ForgottenTomb",
+	Theme = "Sand",
+	Zone = "RedSands",
+	MinLevel = { Normal = 17, Hard = 20 },
+	Requires = "KeyOfAnkhamon",
+	EntranceLength = 24,
+	Rooms = {
+		-- 1. Vestíbulo de arena: 2 grupos de momias con un sacerdote.
+		{
+			Id = "SandVestibule",
+			Length = 64,
+			Width = 44,
+			Gate = true,
+			Spawns = {
+				spawn("Mummy", 18, -10, 10),
+				spawn("Mummy", 18, -4, 10),
+				spawn("Mummy", 18, -7, 4),
+				spawn("MummyPriest", 18, -7, 14),
+				spawn("Mummy", 18, 10, -10),
+				spawn("Mummy", 18, 4, -10),
+				spawn("Mummy", 18, 7, -4),
+				spawn("MummyPriest", 18, 7, -14),
+				spawn("Mummy", 18, 0, 0, true),
+				spawn("Mummy", 18, 12, 2, true),
+			},
+		},
+		-- 2. Pasillo de arenas movedizas: charcos y escarabajos.
+		{
+			Id = "QuicksandHall",
+			Length = 72,
+			Width = 30,
+			Gate = true,
+			Hazard = {
+				Kind = "Puddles",
+				Interval = 3,
+				Warn = 1,
+				Count = 1,
+				HardCount = 2,
+				Radius = 4,
+				Life = 8,
+				Dps = 2,
+			},
+			Spawns = {
+				spawn("Beetle", 18, -10, 22),
+				spawn("Beetle", 18, 10, 8),
+				spawn("Beetle", 18, -10, -6),
+				spawn("Beetle", 18, 10, -20),
+				spawn("Beetle", 18, 0, -28, true),
+			},
+		},
+		-- 3. Sala de los Guardianes.
+		{
+			Id = "GuardianHall",
+			Length = 80,
+			Width = 60,
+			Boss = true,
+			Checkpoint = true,
+			Gate = true,
+			Spawns = { spawn("SandGuardian", 19, 0, -8) },
+		},
+		-- 4. Cámara de los canopes: 4 vasijas con escudo que sueltan escarabajos.
+		{
+			Id = "CanopeChamber",
+			Length = 64,
+			Width = 40,
+			Gate = true,
+			Spawns = {
+				spawn("Canope", 18, -12, 12),
+				spawn("Canope", 18, 12, 12),
+				spawn("Canope", 18, -12, -12),
+				spawn("Canope", 18, 12, -12),
+			},
+		},
+		-- 5. Santuario del Ankh: Sacerdotisa Momia.
+		{
+			Id = "AnkhSanctum",
+			Length = 80,
+			Width = 64,
+			Boss = true,
+			Checkpoint = true,
+			Gate = true,
+			Spawns = { spawn("MummyPriestess", 19, 0, -10) },
+		},
+		-- 6. Galería de los sarcófagos: guardias y momias, con rayos de sol en el suelo.
+		{
+			Id = "SarcophagusGallery",
+			Length = 64,
+			Width = 40,
+			Checkpoint = true,
+			Gate = true,
+			Hazard = { Kind = "Puddles", Interval = 2, Warn = 1, Count = 1, Radius = 4, Life = 3, Dps = 8 },
+			Spawns = {
+				spawn("SandGuard", 19, -9, 6),
+				spawn("SandGuard", 19, 9, -8),
+				spawn("Mummy", 18, -12, -16),
+				spawn("Mummy", 18, 0, -20),
+				spawn("Mummy", 18, 12, -16),
+			},
+		},
+		-- 7. Cámara del Sol Eterno: Faraón Ankhamon.
+		{
+			Id = "EternalSunChamber",
+			Length = 90,
+			Width = 70,
+			Boss = true,
+			Spawns = { spawn("Pharaoh", 20, 0, -12) },
+		},
+	},
+	BossLoot = {
+		Normal = { Chance = 1, Rarities = { Common = 50, Rare = 43, Epic = 7 } },
+		Hard = { Chance = 1, Rarities = { Rare = 55, Epic = 41, Legendary = 4 } },
+	},
+	Chest = {
+		Gold = 300,
+		Items = 1,
+		ExtraItemChance = 0.5,
+		Loot = {
+			Normal = { Chance = 1, Rarities = { Common = 35, Rare = 52, Epic = 13 } },
+			Hard = { Chance = 1, Rarities = { Rare = 50, Epic = 44, Legendary = 6 } },
+		},
+	},
+}
+
 Dungeons.ById = {
 	BlackrootDen = BlackrootDen,
+	ForgottenTomb = ForgottenTomb,
 } :: { [string]: DungeonDef }
 
 -- Mazmorra de cada puerta, por zona (una por zona).

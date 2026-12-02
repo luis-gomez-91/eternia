@@ -24,6 +24,17 @@ local EARTH = Color3.fromRGB(85, 70, 60)
 local STONE = Color3.fromRGB(110, 108, 100)
 local ROOT_DARK = Color3.fromRGB(45, 30, 55)
 local ROOT = Color3.fromRGB(140, 70, 200)
+-- Tumba del Faraón: arenisca con vetas turquesa (el acento de las Arenas Rojas).
+local SANDSTONE_FLOOR = Color3.fromRGB(176, 140, 96)
+local SANDSTONE_WALL = Color3.fromRGB(150, 118, 84)
+local SAND_DARK = Color3.fromRGB(96, 72, 52)
+local TURQUOISE = Color3.fromRGB(60, 190, 180)
+
+type Palette = { Floor: Color3, Wall: Color3, Beam: Color3, Vein: Color3 }
+local PALETTES: { [string]: Palette } = {
+	Roots = { Floor = EARTH, Wall = STONE, Beam = ROOT_DARK, Vein = ROOT },
+	Sand = { Floor = SANDSTONE_FLOOR, Wall = SANDSTONE_WALL, Beam = SAND_DARK, Vein = TURQUOISE },
+}
 local TORCH = Color3.fromRGB(255, 150, 60)
 local EMBER = Color3.fromRGB(120, 110, 100) -- punto de control apagado
 local FIRE = Color3.fromRGB(255, 170, 70) -- punto de control prendido
@@ -67,14 +78,21 @@ end
 
 -- Tramo rectangular (pasillo o sala): piso y paredes de los costados, con
 -- antorchas en las paredes cada 20 studs.
-local function section(parent: Instance, origin: Vector3, startZ: number, length: number, width: number)
+local function section(
+	parent: Instance,
+	origin: Vector3,
+	startZ: number,
+	length: number,
+	width: number,
+	palette: Palette
+)
 	local centerZ = startZ - length / 2
 	block(
 		parent,
 		"Floor",
 		Vector3.new(width, FLOOR_THICKNESS, length),
 		CFrame.new(origin + Vector3.new(0, FLOOR_TOP - FLOOR_THICKNESS / 2, centerZ)),
-		EARTH
+		palette.Floor
 	)
 	for _, side in { -1, 1 } do
 		local x = side * (width / 2 + WALL_THICKNESS / 2)
@@ -83,7 +101,7 @@ local function section(parent: Instance, origin: Vector3, startZ: number, length
 			"Wall",
 			Vector3.new(WALL_THICKNESS, WALL_HEIGHT, length + WALL_THICKNESS * 2),
 			CFrame.new(origin + Vector3.new(x, FLOOR_TOP + WALL_HEIGHT / 2, centerZ)),
-			STONE
+			palette.Wall
 		)
 		for z = startZ - 10, startZ - length + 1, -20 do
 			neon(
@@ -100,7 +118,14 @@ local function section(parent: Instance, origin: Vector3, startZ: number, length
 end
 
 -- Muro de lado a lado en `z`, con un hueco al centro (o cerrado, sin hueco).
-local function crossWall(parent: Instance, origin: Vector3, z: number, width: number, doorway: number?)
+local function crossWall(
+	parent: Instance,
+	origin: Vector3,
+	z: number,
+	width: number,
+	palette: Palette,
+	doorway: number?
+)
 	local gap = doorway or 0
 	local side = (width - gap) / 2 + WALL_THICKNESS
 	for _, sign in { -1, 1 } do
@@ -110,7 +135,7 @@ local function crossWall(parent: Instance, origin: Vector3, z: number, width: nu
 			"CrossWall",
 			Vector3.new(side, WALL_HEIGHT, WALL_THICKNESS),
 			CFrame.new(origin + Vector3.new(x, FLOOR_TOP + WALL_HEIGHT / 2, z)),
-			STONE
+			palette.Wall
 		)
 	end
 end
@@ -138,9 +163,10 @@ end
 function Build.Run(def: Dungeons.DungeonDef, origin: Vector3, parent: Instance): Built
 	local folder = Instance.new("Folder")
 	folder.Name = `Dungeon_{def.Id}`
+	local palette = PALETTES[def.Theme]
 	local firstWidth = def.Rooms[1].Width
-	section(folder, origin, 0, def.EntranceLength, firstWidth)
-	crossWall(folder, origin, WALL_THICKNESS / 2, firstWidth) -- fondo de la entrada
+	section(folder, origin, 0, def.EntranceLength, firstWidth, palette)
+	crossWall(folder, origin, WALL_THICKNESS / 2, firstWidth, palette) -- fondo de la entrada
 	local entrance = spawnPoint(folder, "Entrance", origin + Vector3.new(0, 0, -8), STONE)
 
 	local checkpoints: { [number]: SpawnLocation } = {}
@@ -148,14 +174,14 @@ function Build.Run(def: Dungeons.DungeonDef, origin: Vector3, parent: Instance):
 	local layout = Dungeons.Layout(def)
 	for _, placed in layout do
 		local room = placed.Room
-		section(folder, origin, placed.Start, room.Length, room.Width)
+		section(folder, origin, placed.Start, room.Length, room.Width, palette)
 		-- Raíces negras con vetas moradas cruzando el techo de la sala.
 		local root = block(
 			folder,
 			"Root",
 			Vector3.new(room.Width, 1.5, 1.5),
 			CFrame.new(origin + Vector3.new(0, FLOOR_TOP + WALL_HEIGHT - 1, placed.Center)),
-			ROOT_DARK
+			palette.Beam
 		)
 		root.CanCollide = false
 		neon(
@@ -164,20 +190,20 @@ function Build.Run(def: Dungeons.DungeonDef, origin: Vector3, parent: Instance):
 				"RootVein",
 				Vector3.new(room.Width * 0.6, 0.3, 0.3),
 				root.CFrame * CFrame.new(0, -0.8, 0),
-				ROOT
+				palette.Vein
 			)
 		)
 		local last = placed.Index == #layout
 		-- Muro de la salida: con hueco hacia la sala siguiente, o cerrado al final.
 		local nextWidth = if last then room.Width else math.max(room.Width, def.Rooms[placed.Index + 1].Width)
-		crossWall(folder, origin, placed.End, nextWidth, if last then nil else DOORWAY)
+		crossWall(folder, origin, placed.End, nextWidth, palette, if last then nil else DOORWAY)
 		if room.Gate and not last then
 			local gate = block(
 				folder,
 				"Gate",
 				Vector3.new(DOORWAY, WALL_HEIGHT, 1),
 				CFrame.new(origin + Vector3.new(0, FLOOR_TOP + WALL_HEIGHT / 2, placed.End)),
-				ROOT_DARK
+				palette.Beam
 			)
 			gate.Transparency = 0.15
 			gates[placed.Index] = gate

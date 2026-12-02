@@ -11,18 +11,20 @@
 --     cargado por el streaming) para el panel del cliente (ZoneController):
 --     Zone, State ("Warning" o "Active"), At (hora del servidor en que empieza
 --     o termina), Health, MaxHealth, Wave y Waves.
--- Solo en Studio: ServerStorage.ZoneEvent:Invoke("Start" | "Now" | "Stop")
--- adelanta el evento (con o sin el aviso) o lo corta.
+-- Solo en Studio: ServerStorage.ZoneEvent:Invoke("Start" | "Now" | "Stop" | "Waves")
+-- adelanta el evento (con o sin el aviso), lo corta o suelta todas las oleadas.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
+local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local World = require(ReplicatedStorage.Shared.Data.World)
 local ZoneEvents = require(ReplicatedStorage.Shared.Data.ZoneEvents)
 local ArenaService = require(script.Parent.ArenaService)
+local HazardService = require(script.Parent.HazardService)
 local DamageService = require(script.Parent.DamageService)
 local DataService = require(script.Parent.DataService)
 local InventoryService = require(script.Parent.InventoryService)
@@ -54,7 +56,8 @@ type Run = {
 	nextAt: number, -- os.clock en que empieza el próximo
 	startedAt: number,
 	elapsed: number,
-	health: number,
+	healths: { number }, -- vida de cada objetivo (uno, o las 3 carretas)
+	nextGust: number,
 	level: number,
 	mobs: { Model },
 	scores: { [Player]: number },
@@ -146,13 +149,34 @@ end
 
 -- Eventos de zona ------------------------------------------------------------
 
+local function targetsOf(def: ZoneEvents.EventDef): { Vector3 }
+	return def.Targets or { def.Target }
+end
+
+-- Vida total de los objetivos que quedan.
+local function totalHealth(run: Run): number
+	local total = 0
+	for _, health in run.healths do
+		total += math.max(0, health)
+	end
+	return total
+end
+
+local function freshHealths(def: ZoneEvents.EventDef): { number }
+	local list = {}
+	for _ = 1, #targetsOf(def) do
+		table.insert(list, def.TargetHealth)
+	end
+	return list
+end
+
 local function setState(run: Run, state: string?, at: number?)
 	local status = run.status
 	status:SetAttribute("Zone", run.def.Zone)
 	status:SetAttribute("State", state)
 	status:SetAttribute("At", at)
-	status:SetAttribute("Health", math.max(0, math.ceil(run.health)))
-	status:SetAttribute("MaxHealth", run.def.TargetHealth)
+	status:SetAttribute("Health", math.ceil(totalHealth(run)))
+	status:SetAttribute("MaxHealth", run.def.TargetHealth * #targetsOf(run.def))
 	status:SetAttribute("Waves", #run.def.Waves)
 end
 
@@ -181,16 +205,51 @@ local function spawnWave(run: Run, index: number)
 			n += 1
 			local from = def.Spawns[(n - 1) % #def.Spawns + 1]
 				+ Vector3.new(rng:NextNumber(-4, 4), 0, rng:NextNumber(-4, 4))
-			local toward = ((from - def.Target) * FLAT).Unit
-			local home = def.Target
-				+ toward * (SIEGE_SPREAD + rng:NextNumber(0, 4))
-				+ toward:Cross(Vector3.yAxis) * rng:NextNumber(-SIEGE_SPREAD, SIEGE_SPREAD)
+			-- Cada uno va a un objetivo en pie (por turno entre los que quedan).
+			local alive = {}
+			for slot, standing in targetsOf(def) do
+				if run.healths[slot] > 0 then
+					table.insert(alive, standing)
+				end
+			end
+			local target = if #alive > 0 then alive[(n - 1) % #alive + 1] else def.Target
+			local spread = if #targetsOf(def) > 1 then SIEGE_SPREAD * 0.5 else SIEGE_SPREAD
+			local toward = ((from - target) * FLAT).Unit
+			local home = target
+				+ toward * (spread + rng:NextNumber(0, 4))
+				+ toward:Cross(Vector3.yAxis) * rng:NextNumber(-spread, spread)
 			local model = MobService.SpawnLoose(group.Mob, run.level, from, nil, home)
 			model:SetAttribute("Event", def.Id)
 			table.insert(run.mobs, model)
 		end
 	end
 	run.status:SetAttribute("Wave", index)
+end
+
+-- Una franja de arena cruza el oasis de lado a lado (ráfaga de la tormenta):
+-- avisa, y al llenarse hace daño y empuja a lo largo de su dirección.
+local function gust(run: Run)
+	local spec = run.def.Gust
+	if not spec then
+		return
+	end
+	local center = run.def.Target
+	local z = center.Z + rng:NextNumber(-spec.Depth, spec.Depth) * 0.6
+	local forward = if rng:NextInteger(0, 1) == 0 then 1 else -1
+	local scale = Progression.MobScale(10, run.level)
+	HazardService.Add({
+		Kind = "Strip",
+		Position = Vector3.new(center.X, center.Y, z),
+		Direction = Vector3.xAxis * forward,
+		Length = spec.Length,
+		Width = spec.Width,
+		Arm = spec.Warn,
+		Life = 1,
+		Damage = spec.Damage * scale,
+		Push = spec.Push,
+		Impact = "Heavy",
+		Group = run.status,
+	})
 end
 
 local function startEvent(run: Run)
@@ -205,7 +264,8 @@ local function startEvent(run: Run)
 	run.phase = "Active"
 	run.startedAt = os.clock()
 	run.elapsed = 0
-	run.health = def.TargetHealth
+	run.healths = freshHealths(def)
+	run.nextGust = if def.Gust then def.Gust.Interval else math.huge
 	run.level = ZoneEvents.MobLevel(def, levels)
 	run.mobs = {}
 	run.scores = {}
@@ -265,16 +325,25 @@ local function stepEvent(run: Run, dt: number)
 			table.remove(run.mobs, i)
 		end
 	end
-	-- Asedio: cada mob del evento junto al objetivo le quita vida.
+	-- Asedio: cada mob del evento junto a un objetivo le quita vida.
 	for _, model in run.mobs do
 		local root = model.PrimaryPart
-		if root and ((root.Position - def.Target) * FLAT).Magnitude <= def.SiegeRange then
-			run.health -= def.SiegeDamage * dt
+		if root then
+			for index, target in targetsOf(def) do
+				if run.healths[index] > 0 and ((root.Position - target) * FLAT).Magnitude <= def.SiegeRange then
+					run.healths[index] -= def.SiegeDamage * dt
+				end
+			end
 		end
 	end
-	run.status:SetAttribute("Health", math.max(0, math.ceil(run.health)))
+	if def.Gust and run.elapsed >= run.nextGust then
+		run.nextGust += def.Gust.Interval
+		gust(run)
+	end
+	local health = totalHealth(run)
+	run.status:SetAttribute("Health", math.ceil(health))
 	local lastWave = def.Waves[#def.Waves].At
-	if run.health <= 0 or run.elapsed >= def.Duration then
+	if health <= 0 or run.elapsed >= def.Duration then
 		finishEvent(run, false)
 	elseif run.elapsed >= lastWave and #run.mobs == 0 then
 		finishEvent(run, true)
@@ -340,6 +409,11 @@ local function createDevTool()
 				run.phase = "Warning"
 			elseif action == "Stop" and run.phase == "Active" then
 				finishEvent(run, false)
+			elseif action == "Waves" and run.phase == "Active" then
+				-- Las oleadas que faltan, de golpe (para probar la última).
+				for index = (run.status:GetAttribute("Wave") or 0) + 1, #run.def.Waves do
+					spawnWave(run, index)
+				end
 			end
 		end
 		return action
@@ -384,7 +458,8 @@ function ZoneService:Start()
 			nextAt = os.clock() + def.Interval,
 			startedAt = 0,
 			elapsed = 0,
-			health = def.TargetHealth,
+			healths = freshHealths(def),
+			nextGust = math.huge,
 			level = def.MinLevel,
 			mobs = {},
 			scores = {},

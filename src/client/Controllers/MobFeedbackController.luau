@@ -224,6 +224,25 @@ local function onWarn(mob: Model, data: { [string]: any })
 		for _, position in data.Positions :: { Vector3 } do
 			circleTelegraph(position, data.Radius, windUp)
 		end
+	elseif kind == "Wall" then
+		-- Dos bandas con el hueco entre ellas.
+		local center: Vector3 = data.Center
+		local along: Vector3 = data.Along
+		local half: number = data.Span / 2
+		local gapFrom: number = data.GapOffset - data.Gap / 2
+		local gapTo: number = data.GapOffset + data.Gap / 2
+		local normal: Vector3 = data.Direction
+		rectTelegraph(center + along * -half, along, gapFrom + half, data.Width, windUp)
+		rectTelegraph(center + along * gapTo, along, half - gapTo, data.Width, windUp)
+		-- Hueco seguro en turquesa: una guía corta.
+		circleTelegraph(center + along * data.GapOffset + normal * 0, math.min(data.Gap / 2, 3), windUp, SAFE_COLOR)
+	elseif kind == "Mark" then
+		for _, character in data.Marked :: { Model } do
+			local root = character:FindFirstChild("HumanoidRootPart")
+			if root and root:IsA("BasePart") then
+				circleTelegraph(root.Position, data.Radius, windUp)
+			end
+		end
 	end
 	windUpGlow(mob, windUp)
 	local pose = attack.Pose and Poses[attack.Pose]

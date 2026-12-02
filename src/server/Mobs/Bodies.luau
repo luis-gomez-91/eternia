@@ -85,6 +85,37 @@ local LEAVES = Color3.fromRGB(60, 90, 45)
 local IRON = Color3.fromRGB(110, 110, 118)
 local CLOTH = Color3.fromRGB(150, 60, 45)
 
+-- Arenas Rojas: arena rojiza, vendas crema, turquesa y oro viejo (acento de la zona).
+local SAND_RED = Color3.fromRGB(190, 95, 60)
+local OCHRE = Color3.fromRGB(205, 160, 90)
+local TURQUOISE = Color3.fromRGB(60, 190, 180)
+local GOLD = Color3.fromRGB(215, 175, 70)
+local BANDAGE = Color3.fromRGB(225, 215, 185)
+local SANDSTONE = Color3.fromRGB(190, 160, 115)
+local TURBAN_BLUE = Color3.fromRGB(60, 90, 150)
+local TURBAN_RED = Color3.fromRGB(150, 45, 40)
+local SKIN = Color3.fromRGB(170, 120, 85)
+local SCARAB_SHELL = Color3.fromRGB(35, 130, 140)
+
+local function scorpionLegs(): { PartDef }
+	local legs = {}
+	for side = -1, 1, 2 do
+		for i = 0, 2 do
+			local z = -0.8 + i * 0.8
+			table.insert(
+				legs,
+				p(
+					"Leg",
+					Vector3.new(1.8, 0.2, 0.2),
+					CFrame.new(side * 1.3, 0.8, z) * CFrame.Angles(0, 0, side * math.rad(-30)),
+					SAND_RED
+				)
+			)
+		end
+	end
+	return legs
+end
+
 local function spiderLegs(): { PartDef }
 	local legs = {}
 	for side = -1, 1, 2 do
@@ -354,6 +385,254 @@ local Defs: { [string]: BodyDef } = {
 			p("Mantle", Vector3.new(2.4, 2, 0.4), CFrame.new(0, 2.4, 0.75), LEATHER),
 			p("Scepter", Vector3.new(0.35, 5.6, 0.35), CFrame.new(1.5, 2.8, -0.6), ROOT_DARK),
 			p("ScepterGem", Vector3.new(1, 1, 1), CFrame.new(1.5, 5.9, -0.6), ROOT, BALL, NEON),
+		},
+	},
+
+	-- Escorpión de Arena: caparazón ocre con puntas oscuras, tenazas y cola con aguijón.
+	Scorpion = {
+		RootSize = Vector3.new(2.4, 1.4, 3),
+		HipHeight = 0.5,
+		Parts = concat({
+			p("Body", Vector3.new(2.2, 1.1, 3), CFrame.new(0, 1.1, 0), OCHRE),
+			p("Head", Vector3.new(1.4, 0.9, 1), CFrame.new(0, 1.1, -1.8), SAND_RED),
+			p("LeftClaw", Vector3.new(0.9, 0.7, 1.6), CFrame.new(-1.2, 1.1, -2.6), SAND_RED),
+			p("RightClaw", Vector3.new(0.9, 0.7, 1.6), CFrame.new(1.2, 1.1, -2.6), SAND_RED),
+			p("Tail1", Vector3.new(0.7, 0.7, 1.6), CFrame.new(0, 1.8, 1.9), OCHRE),
+			p("Tail2", Vector3.new(0.6, 1.6, 0.6), CFrame.new(0, 2.8, 2.4), OCHRE),
+			p("Sting", Vector3.new(0.5, 0.9, 0.5), CFrame.new(0, 3.9, 1.8), VENOM, nil, NEON),
+			p("LeftEye", Vector3.new(0.25, 0.2, 0.1), CFrame.new(-0.35, 1.3, -2.32), EYE, nil, NEON),
+			p("RightEye", Vector3.new(0.25, 0.2, 0.1), CFrame.new(0.35, 1.3, -2.32), EYE, nil, NEON),
+		}, scorpionLegs()),
+	},
+	-- Escorpión Rey: el escorpión del tamaño de una carreta, rojo oscuro con vetas doradas.
+	ScorpionKing = {
+		Base = "Scorpion",
+		Scale = 3,
+		Extras = {
+			p("Vein", Vector3.new(0.3, 0.15, 2.4), CFrame.new(0, 1.7, 0), GOLD),
+		},
+	},
+	-- Bandido del Desierto: turbante, capa rojo oscuro y cimitarra.
+	Bandit = {
+		RootSize = Vector3.new(2, 2, 1),
+		HipHeight = 1.4,
+		Parts = {
+			p("LeftLeg", Vector3.new(0.7, 1.5, 0.7), CFrame.new(-0.5, 0.75, 0), LEATHER),
+			p("RightLeg", Vector3.new(0.7, 1.5, 0.7), CFrame.new(0.5, 0.75, 0), LEATHER),
+			p("Torso", Vector3.new(1.9, 1.8, 1.1), CFrame.new(0, 2.4, 0), LEATHER),
+			p("Cape", Vector3.new(2, 2.2, 0.2), CFrame.new(0, 2.3, 0.65), TURBAN_RED),
+			p("Head", Vector3.new(1.2, 1.2, 1.2), CFrame.new(0, 3.9, 0), SKIN),
+			p("Turban", Vector3.new(1.5, 0.7, 1.5), CFrame.new(0, 4.5, 0), TURBAN_BLUE),
+			p("LeftArm", Vector3.new(0.6, 1.8, 0.6), CFrame.new(-1.3, 2.4, 0), SKIN),
+			p("RightArm", Vector3.new(0.6, 1.8, 0.6), CFrame.new(1.3, 2.4, -0.3), SKIN),
+			p("Blade", Vector3.new(0.15, 0.4, 2.4), CFrame.new(1.4, 2.4, -1.7), Color3.fromRGB(205, 210, 220)),
+		},
+	},
+	-- Cabecilla Rashid: más grande, turbante rojo y látigo.
+	BanditChief = {
+		Base = "Bandit",
+		Scale = 1.35,
+		Extras = {
+			p("RedTurban", Vector3.new(1.6, 0.8, 1.6), CFrame.new(0, 4.55, 0), TURBAN_RED),
+			p("Whip", Vector3.new(0.12, 0.12, 5), CFrame.new(-1.4, 2.2, -3), WOOD),
+		},
+	},
+	-- Cabecilla del Tambor: el bandido grande con el tambor a la espalda.
+	BanditDrummer = {
+		Base = "Bandit",
+		Scale = 1.3,
+		Extras = {
+			p("DrumBack", Vector3.new(1.6, 1.6, 0.8), CFrame.new(0, 2.6, 0.9), WOOD, Enum.PartType.Cylinder),
+		},
+	},
+	-- Ballestero Bandido: capa color arena y ballesta grande.
+	BanditArcher = {
+		Base = "Bandit",
+		Extras = {
+			p("SandCape", Vector3.new(2.2, 2.6, 0.2), CFrame.new(0, 2.2, 0.75), OCHRE),
+			p("Bow", Vector3.new(0.2, 0.2, 2.6), CFrame.new(1.3, 2.5, -1.6), WOOD),
+			p("BowArm", Vector3.new(2.6, 0.2, 0.2), CFrame.new(1.3, 2.5, -1.6), WOOD),
+		},
+	},
+	-- Tambor de guerra: tambor grande de madera con aros dorados.
+	Drum = {
+		RootSize = Vector3.new(2, 3, 2),
+		HipHeight = 0.5,
+		Parts = {
+			p(
+				"Barrel",
+				Vector3.new(3, 3, 3),
+				CFrame.new(0, 2.2, 0) * CFrame.Angles(0, 0, math.rad(90)),
+				WOOD,
+				Enum.PartType.Cylinder
+			),
+			p(
+				"Skin",
+				Vector3.new(0.2, 2.8, 2.8),
+				CFrame.new(0, 3.75, 0) * CFrame.Angles(0, 0, math.rad(90)),
+				BANDAGE,
+				Enum.PartType.Cylinder
+			),
+			p(
+				"Ring",
+				Vector3.new(0.3, 3.2, 3.2),
+				CFrame.new(0, 2.2, 0) * CFrame.Angles(0, 0, math.rad(90)),
+				GOLD,
+				Enum.PartType.Cylinder
+			),
+			p("Legs", Vector3.new(2.6, 0.7, 2.6), CFrame.new(0, 0.35, 0), WOOD),
+		},
+	},
+	-- Escarabajo Cavador: caparazón turquesa metálico con bordes dorados y cuernos cortos.
+	Scarab = {
+		RootSize = Vector3.new(2.4, 1.6, 3),
+		HipHeight = 0.5,
+		Parts = concat({
+			p("Shell", Vector3.new(2.6, 1.6, 3.4), CFrame.new(0, 1.3, 0.2), SCARAB_SHELL, BALL),
+			p("Rim", Vector3.new(2.7, 0.2, 3.5), CFrame.new(0, 0.8, 0.2), GOLD),
+			p("Head", Vector3.new(1.3, 0.9, 1), CFrame.new(0, 1, -1.9), Color3.fromRGB(40, 40, 50)),
+			p("LeftHorn", Vector3.new(0.2, 0.7, 0.2), CFrame.new(-0.35, 1.7, -2.1), Color3.fromRGB(40, 40, 50)),
+			p("RightHorn", Vector3.new(0.2, 0.7, 0.2), CFrame.new(0.35, 1.7, -2.1), Color3.fromRGB(40, 40, 50)),
+			p("LeftEye", Vector3.new(0.25, 0.2, 0.1), CFrame.new(-0.3, 1.1, -2.4), EYE, nil, NEON),
+			p("RightEye", Vector3.new(0.25, 0.2, 0.1), CFrame.new(0.3, 1.1, -2.4), EYE, nil, NEON),
+		}, scorpionLegs()),
+	},
+	-- Momia Vendada: alta, de vendas crema, con detalles dorados y ojos turquesa apagados.
+	Mummy = {
+		RootSize = Vector3.new(2.2, 3, 1.4),
+		HipHeight = 2.2,
+		Parts = {
+			p("LeftLeg", Vector3.new(0.9, 2.4, 0.9), CFrame.new(-0.6, 1.2, 0), BANDAGE),
+			p("RightLeg", Vector3.new(0.9, 2.4, 0.9), CFrame.new(0.6, 1.2, 0), BANDAGE),
+			p("Torso", Vector3.new(2.2, 2.6, 1.3), CFrame.new(0, 3.7, 0), BANDAGE),
+			p("Belt", Vector3.new(2.3, 0.4, 1.4), CFrame.new(0, 2.6, 0), GOLD),
+			p("Head", Vector3.new(1.4, 1.4, 1.4), CFrame.new(0, 5.7, 0), BANDAGE),
+			p("LeftEye", Vector3.new(0.3, 0.2, 0.1), CFrame.new(-0.3, 5.8, -0.72), TURQUOISE, nil, NEON),
+			p("RightEye", Vector3.new(0.3, 0.2, 0.1), CFrame.new(0.3, 5.8, -0.72), TURQUOISE, nil, NEON),
+			p(
+				"LeftArm",
+				Vector3.new(0.8, 2.6, 0.8),
+				CFrame.new(-1.6, 3.8, -0.5) * CFrame.Angles(math.rad(-30), 0, 0),
+				BANDAGE
+			),
+			p(
+				"RightArm",
+				Vector3.new(0.8, 2.6, 0.8),
+				CFrame.new(1.6, 3.8, -0.5) * CFrame.Angles(math.rad(-30), 0, 0),
+				BANDAGE
+			),
+			p("LeftBracer", Vector3.new(0.9, 0.4, 0.9), CFrame.new(-1.6, 3.2, -0.9), GOLD),
+			p("RightBracer", Vector3.new(0.9, 0.4, 0.9), CFrame.new(1.6, 3.2, -0.9), GOLD),
+		},
+	},
+	-- Centurión Vendado: la momia más grande, con peto y yelmo dorados.
+	Centurion = {
+		Base = "Mummy",
+		Scale = 1.3,
+		Extras = {
+			p("Breastplate", Vector3.new(2.4, 1.6, 1.5), CFrame.new(0, 4, 0), GOLD),
+			p("Crest", Vector3.new(0.4, 0.9, 1.6), CFrame.new(0, 6.7, 0), TURQUOISE),
+		},
+	},
+	-- Sacerdote Vendado: flaco y encorvado, báculo corto con un ankh dorado y aro turquesa.
+	Priest = {
+		RootSize = Vector3.new(2, 3, 1.2),
+		HipHeight = 2,
+		Parts = {
+			p("LeftLeg", Vector3.new(0.7, 2.2, 0.7), CFrame.new(-0.45, 1.1, 0), BANDAGE),
+			p("RightLeg", Vector3.new(0.7, 2.2, 0.7), CFrame.new(0.45, 1.1, 0), BANDAGE),
+			p(
+				"Torso",
+				Vector3.new(1.6, 2.4, 1),
+				CFrame.new(0, 3.4, -0.1) * CFrame.Angles(math.rad(-10), 0, 0),
+				BANDAGE
+			),
+			p("Head", Vector3.new(1.2, 1.3, 1.2), CFrame.new(0, 5.2, -0.5), BANDAGE),
+			p("LeftEye", Vector3.new(0.25, 0.2, 0.1), CFrame.new(-0.28, 5.3, -1.12), TURQUOISE, nil, NEON),
+			p("RightEye", Vector3.new(0.25, 0.2, 0.1), CFrame.new(0.28, 5.3, -1.12), TURQUOISE, nil, NEON),
+			p("Sash", Vector3.new(1.7, 0.5, 1.1), CFrame.new(0, 3.9, -0.2), TURQUOISE),
+			p("Staff", Vector3.new(0.25, 5, 0.25), CFrame.new(1.3, 2.7, -0.8), WOOD),
+			p("Ankh", Vector3.new(0.9, 0.9, 0.2), CFrame.new(1.3, 5.6, -0.8), GOLD, nil, NEON),
+			p(
+				"Ring",
+				Vector3.new(0.12, 3.6, 3.6),
+				CFrame.new(0, 0.1, 0) * CFrame.Angles(0, 0, math.rad(90)),
+				GOLD,
+				Enum.PartType.Cylinder,
+				NEON
+			),
+		},
+	},
+	-- Guardia de Arena: estatua de arenisca con cabeza de chacal, el doble de alta que un jugador.
+	SandGuard = {
+		RootSize = Vector3.new(3.4, 4, 2.4),
+		HipHeight = 2.6,
+		Parts = {
+			p("LeftLeg", Vector3.new(1.6, 2.7, 1.6), CFrame.new(-1, 1.35, 0), SANDSTONE),
+			p("RightLeg", Vector3.new(1.6, 2.7, 1.6), CFrame.new(1, 1.35, 0), SANDSTONE),
+			p("Torso", Vector3.new(4.2, 3.8, 2.4), CFrame.new(0, 4.5, 0), OCHRE),
+			p("Collar", Vector3.new(4.4, 0.6, 2.6), CFrame.new(0, 6.2, 0), GOLD),
+			p("Head", Vector3.new(1.6, 1.7, 2.2), CFrame.new(0, 7.3, -0.5), SANDSTONE),
+			p("LeftEar", Vector3.new(0.4, 1.3, 0.4), CFrame.new(-0.55, 8.6, -0.2), SANDSTONE),
+			p("RightEar", Vector3.new(0.4, 1.3, 0.4), CFrame.new(0.55, 8.6, -0.2), SANDSTONE),
+			p("LeftEye", Vector3.new(0.3, 0.2, 0.1), CFrame.new(-0.45, 7.5, -1.62), TURQUOISE, nil, NEON),
+			p("RightEye", Vector3.new(0.3, 0.2, 0.1), CFrame.new(0.45, 7.5, -1.62), TURQUOISE, nil, NEON),
+			p("LeftArm", Vector3.new(1.4, 4.4, 1.4), CFrame.new(-3, 3.6, -0.2), OCHRE),
+			p("RightArm", Vector3.new(1.4, 4.4, 1.4), CFrame.new(3, 3.6, -0.5), OCHRE),
+			p("Spear", Vector3.new(0.4, 0.4, 6.5), CFrame.new(3.1, 3.4, -3), SANDSTONE),
+			p("SpearTip", Vector3.new(0.5, 0.5, 1.2), CFrame.new(3.1, 3.4, -6.7), GOLD),
+		},
+	},
+	-- Guardián de Arena (jefe): la estatua de la sala de entrada, tres veces más alta que un jugador.
+	SandGuardian = {
+		Base = "SandGuard",
+		Scale = 1.7,
+		Extras = {
+			p("Collar2", Vector3.new(5.2, 0.5, 3), CFrame.new(0, 5.6, 0), GOLD),
+			p("Jaw", Vector3.new(1, 0.5, 1.6), CFrame.new(0, 6.7, -1.3), SANDSTONE),
+		},
+	},
+	-- Sacerdotisa Momia (jefa): alta y delgada, máscara dorada, velo turquesa y báculo con ankh.
+	MummyPriestess = {
+		Base = "Priest",
+		Scale = 1.5,
+		Extras = {
+			p("Mask", Vector3.new(1.3, 1.4, 0.3), CFrame.new(0, 5.2, -1.2), GOLD),
+			p("Veil", Vector3.new(2.2, 3, 0.15), CFrame.new(0, 4, 0.7), TURQUOISE),
+			p("Cobra", Vector3.new(0.4, 0.8, 0.4), CFrame.new(0, 6.1, -0.6), GOLD),
+		},
+	},
+	-- Faraón Ankhamon (jefe final): 2,5 veces un jugador, tocado de rayas, cetro y mayal.
+	Pharaoh = {
+		Base = "Mummy",
+		Scale = 1.9,
+		Extras = {
+			p("Nemes", Vector3.new(1.9, 2.4, 1.8), CFrame.new(0, 6.4, 0.1), TURQUOISE),
+			p("NemesGold", Vector3.new(2, 0.4, 1.9), CFrame.new(0, 7.5, 0.1), GOLD),
+			p("Beard", Vector3.new(0.4, 1.2, 0.4), CFrame.new(0, 5.2, -1), GOLD),
+			p("Crook", Vector3.new(0.3, 4.5, 0.3), CFrame.new(-1.9, 3.5, -0.8), GOLD),
+			p("Flail", Vector3.new(0.3, 3.8, 0.3), CFrame.new(1.9, 3.5, -0.8), GOLD),
+			p("Sun", Vector3.new(1.4, 1.4, 0.2), CFrame.new(0, 4.3, -1.3), Color3.fromRGB(255, 245, 200), BALL, NEON),
+		},
+	},
+	-- Ankh de piedra: estatua baja con un ankh de oro encima.
+	StoneAnkh = {
+		RootSize = Vector3.new(2, 3, 2),
+		HipHeight = 0.5,
+		Parts = {
+			p("Base", Vector3.new(2.6, 1, 2.6), CFrame.new(0, 0.5, 0), SANDSTONE),
+			p("Pillar", Vector3.new(1.4, 3, 1.4), CFrame.new(0, 2.5, 0), OCHRE),
+			p("Ankh", Vector3.new(1.6, 1.6, 0.3), CFrame.new(0, 4.8, 0), GOLD, nil, NEON),
+		},
+	},
+	-- Canope: vasija de arcilla con tapa de chacal y vetas turquesa.
+	Canope = {
+		RootSize = Vector3.new(2, 3, 2),
+		HipHeight = 0.5,
+		Parts = {
+			p("Jar", Vector3.new(2.2, 3, 2.2), CFrame.new(0, 1.5, 0), OCHRE, BALL),
+			p("Lid", Vector3.new(1.4, 1.2, 1.6), CFrame.new(0, 3.4, 0), SANDSTONE),
+			p("Band", Vector3.new(2.3, 0.3, 2.3), CFrame.new(0, 1.8, 0), TURQUOISE, nil, NEON),
 		},
 	},
 	-- Guardián de Musgo: gólem de piedra el doble de alto que un jugador.
