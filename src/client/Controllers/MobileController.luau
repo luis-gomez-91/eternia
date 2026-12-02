@@ -378,7 +378,9 @@ local function build()
 		AbilityController.Use("Ultimate")
 	end)
 
-	local target = makeButton(holder, "Target", arc(76, OUTER_RADIUS), OUTER_SIZE - 6, COLORS.Utility)
+	-- Abajo, junto a Atacar y Saltar: es de lo que más se toca en combate y arriba
+	-- quedaba lejos del pulgar.
+	local target = makeButton(holder, "Target", arc(-28, INNER_RADIUS), OUTER_SIZE, COLORS.Utility)
 	setGlyph(target, UiIcons.SwapTarget)
 	target.button.Activated:Connect(TargetController.Switch)
 

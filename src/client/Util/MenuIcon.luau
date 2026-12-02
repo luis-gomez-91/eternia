@@ -1,7 +1,6 @@
 --!strict
 -- Botón de menú con solo ícono (mochila, opciones, habilidades, ciudad, grupo):
--- redondo de 44 px, en una fila arriba (a la derecha en PC; centrada en móvil,
--- donde la derecha es de los botones de combate). En PC lleva la tecla como
+-- redondo de 44 px, en una fila arriba a la derecha. En PC lleva la tecla como
 -- pista pequeña en la esquina; en pantallas táctiles, nada. El texto largo
 -- ("Mochila (I)") ya no va en el botón.
 
@@ -19,9 +18,7 @@ local MenuIcon = {}
 function MenuIcon.Apply(toggle: TextButton, name: string, touch: boolean): (string?) -> ()
 	local size = UiIcons.MenuSize
 	toggle.AnchorPoint = Vector2.new(1, 0)
-	toggle.Position = if touch
-		then UDim2.new(0.5, UiIcons.MenuCenteredOffset(name), 0, UiIcons.MenuMargin)
-		else UDim2.new(1, -UiIcons.MenuOffset(name), 0, UiIcons.MenuMargin)
+	toggle.Position = UDim2.new(1, -UiIcons.MenuOffset(name), 0, UiIcons.MenuMargin)
 	toggle.Size = UDim2.fromOffset(size, size)
 	toggle.BackgroundColor3 = DARK
 	toggle.BackgroundTransparency = 0.25

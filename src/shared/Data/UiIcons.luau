@@ -15,8 +15,9 @@ local UiIcons = {
 	SwapTarget = "rbxassetid://119189402353525",
 }
 
--- Los botones de menú van en una sola fila arriba a la derecha, de derecha a izquierda.
-UiIcons.MenuOrder = { "Backpack", "Options", "Skills", "Party", "City" }
+-- Los botones de menú van en una sola fila arriba a la derecha, de derecha a izquierda
+-- (primero los que más se usan; Ciudad al final, porque se esconde en la ciudad).
+UiIcons.MenuOrder = { "Backpack", "Skills", "Party", "Options", "City" }
 UiIcons.MenuSize = 44 -- mínimo cómodo para el dedo
 UiIcons.MenuGap = 8
 UiIcons.MenuMargin = 12
@@ -31,15 +32,6 @@ end
 -- Posición (esquina superior derecha del botón, desde el borde derecho) del botón `name`.
 function UiIcons.MenuOffset(name: string): number
 	return UiIcons.MenuMargin + (menuIndex(name) - 1) * (UiIcons.MenuSize + UiIcons.MenuGap)
-end
-
--- Lo mismo con la fila centrada en la pantalla (móvil: a la derecha están los
--- botones de combate): desplazamiento horizontal de la esquina derecha del botón
--- desde el centro de la pantalla.
-function UiIcons.MenuCenteredOffset(name: string): number
-	local count = #UiIcons.MenuOrder
-	local width = count * UiIcons.MenuSize + (count - 1) * UiIcons.MenuGap
-	return width / 2 - (menuIndex(name) - 1) * (UiIcons.MenuSize + UiIcons.MenuGap)
 end
 
 return UiIcons
