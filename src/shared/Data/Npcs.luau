@@ -15,10 +15,11 @@
 -- `Giver` y `TurnIn`) y si no, el del saludo elegido (Oren al llegar al nivel
 -- 10 sin especialización).
 --
--- Funciones (`Action`): "Specs" (Oren), "Salvage" (Bruno desmonta) y "Sell"
+-- Funciones (`Action`): "Finder" (Sela, buscador de grupo), "Specs" (Oren), "Salvage" (Bruno desmonta) y "Sell"
 -- (Lía compra). Las dos últimas pagan Items.SellValue en oro; el servidor
 -- (InventoryService) valida que el jugador esté junto al NPC.
 
+local Finder = require(script.Parent.Finder)
 local Progression = require(script.Parent.Progression)
 local Quests = require(script.Parent.Quests)
 local World = require(script.Parent.World)
@@ -35,7 +36,7 @@ export type Condition = {
 
 export type LineDef = { Key: string, When: Condition?, Marker: Marker? }
 export type TopicDef = { Key: string, When: Condition? }
-export type Action = "Specs" | "Salvage" | "Sell"
+export type Action = "Specs" | "Salvage" | "Sell" | "Finder"
 
 export type NpcDef = {
 	Id: string,
@@ -141,6 +142,7 @@ Npcs.List = {
 			{ Key = "Greeting" },
 		},
 		Topics = { { Key = "HardMode" } },
+		Action = { Kind = "Finder", When = { MinLevel = Finder.MinLevel } },
 	}),
 	npc({
 		-- En la puerta del molino (que mira a la fogata del Claro).

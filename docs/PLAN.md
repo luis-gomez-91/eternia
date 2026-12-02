@@ -132,10 +132,10 @@ Hay una mazmorra por zona, para 1 a 4 jugadores, con 3 jefes cada una: 2 interme
 
 - **Normal:** se escala para 1 a 4 jugadores; se puede jugar solo y no exige roles.
 - **Difícil:** requiere grupo de 4 con al menos un tank y un sanador recomendados, y un Poder de equipo mínimo. Los jefes tienen una mecánica extra.
-- **Buscador de grupo:** cola por rol (tank, sanador, daño). Bono de oro y una bolsa extra para tanks y sanadores cuando faltan en la cola.
+- **Buscador de grupo:** cola por rol (tank, sanador, daño) que sale de la especialización, desde el nivel 10, en el tablón (Vigía Sela). Arma 1 tank, 1 sanador y 2 de daño; normal arranca con 4 o, tras 30 s, con 2 o más; difícil pide 4 con tank y sanador (hasta 90 s). Bono de oro (×1,5) y una pieza extra en el cofre para tanks y sanadores cuando faltan en la cola.
 - **Muerte:** el jugador reaparece en el último punto de control; si muere todo el grupo, el jefe se reinicia pero los jefes ya derrotados quedan así. Un punto de control se prende al limpiar la sala que lo precede.
 - **Entrada:** el líder elige el modo en la puerta de la mazmorra, con todo el grupo cerca; cada uno necesita el nivel y la historia de la zona que abre la puerta. Salir (portal del final o volver a la ciudad) lleva a la ciudad.
-- **Abandono:** salir de una mazmorra del buscador antes de terminar da 15 minutos de espera para volver a la cola.
+- **Abandono:** salir (o desconectarse) de una mazmorra del buscador antes de terminar da 15 minutos de espera para volver a la cola.
 - **Loot personal:** cada jugador recibe su propio cofre; nadie pelea por el botín.
 
 ### Recompensas

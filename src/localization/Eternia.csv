@@ -826,3 +826,29 @@ Dungeon.Error.TooMany,Up to 4 players can enter.,Error al entrar a la mazmorra,,
 Dungeon.Error.Mode,That didn't work.,Error al entrar a la mazmorra,,No se pudo.
 Dungeon.Error.Invalid,That didn't work.,Error al entrar a la mazmorra,,No se pudo.
 Dungeon.Error.Teleport,Couldn't travel. Try again.,Aviso si falla el viaje a la mazmorra o de vuelta,,No se pudo viajar. Prueba otra vez.
+Npc.Action.Finder,Find a group,Botón de la Vigía Sela que abre el buscador de grupo,,Buscar grupo
+Finder.Role.Tank,Tank,Rol en el buscador de grupo,,Tank
+Finder.Role.Healer,Healer,Rol en el buscador de grupo,,Sanador
+Finder.Role.Damage,Damage,Rol en el buscador de grupo,,Daño
+Finder.Counts,"Waiting: {tank} tank, {healer} healer, {damage} damage.",Cuántos esperan por rol en la cola,,"En la cola: {tank} tank, {healer} sanador, {damage} de daño."
+Finder.Tag,Searching: {dungeon} ({mode}) · {role} · {time},Marca arriba mientras se espera grupo,,Buscando: {dungeon} ({mode}) · {role} · {time}
+Finder.Found,Group found! Traveling to the dungeon...,Aviso al encontrar grupo,,¡Grupo encontrado! Viajando a la mazmorra...
+Finder.Role,Your role: {role}.,Rol del jugador en el buscador (sale de su especialización),,Tu rol: {role}.
+Finder.Waiting,In queue: {dungeon} ({mode}) for {time}.,Estado en la cola del buscador,,En cola: {dungeon} ({mode}) desde hace {time}.
+Finder.BonusOn,Bonus: your role is needed. Extra gold and one more piece in the chest.,Aviso de bono por rol que falta,,Bono: tu rol hace falta. Más oro y una pieza más en el cofre.
+Finder.BonusReward,Role bonus: +{gold} gold and +{items} piece.,Aviso al abrir el cofre con el bono del buscador,,Bono de rol: +{gold} de oro y +{items} pieza.
+Finder.Intro,Pick a dungeon and mode and wait for a party. You can keep playing; you will be called when it is ready.,Texto del buscador antes de entrar a la cola,,Elige mazmorra y modo y espera grupo. Puedes seguir jugando; te avisan cuando esté listo.
+Finder.Banned,You left a dungeon early. You can queue again in {time}.,Espera por abandonar una mazmorra del buscador,,Abandonaste una mazmorra antes de terminar. Podrás volver a la cola en {time}.
+Finder.Join,{dungeon}: {mode} (Lv {level}),Botón para entrar a la cola de una mazmorra,,{dungeon}: {mode} (Nv {level})
+Finder.Joined,You are in the queue.,Aviso al entrar a la cola,,Entraste a la cola.
+Finder.Leave,Leave the queue,Botón para salir de la cola,,Salir de la cola
+Finder.Left,You left the queue.,Aviso al salir de la cola,,Saliste de la cola.
+Finder.Refresh,Refresh,Botón para actualizar el estado de la cola,,Actualizar
+Finder.Error.Invalid,That didn't work.,Error del buscador de grupo,,No se pudo.
+Finder.Error.Queued,You are already in the queue.,Error del buscador de grupo,,Ya estás en la cola.
+Finder.Error.Busy,You are already in a dungeon or on the way to one.,Error del buscador de grupo,,Ya estás en una mazmorra o viajando a una.
+Finder.Error.Level,The group finder opens at level 10.,Error del buscador de grupo,,El buscador abre en el nivel 10.
+Finder.Error.ModeLevel,This mode needs level {level}.,Error del buscador de grupo,,Este modo pide nivel {level}.
+Finder.Error.Locked,You haven't finished the story that opens this dungeon.,Error del buscador de grupo,,No terminaste la historia que abre esta mazmorra.
+Finder.Error.Banned,You left a dungeon early and have to wait to queue again.,Error del buscador de grupo,,Abandonaste una mazmorra y tienes que esperar para volver a la cola.
+Finder.Error.Mode,That didn't work.,Error del buscador de grupo,,No se pudo.

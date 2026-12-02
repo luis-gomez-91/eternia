@@ -44,6 +44,7 @@ export type PlayerData = {
 	Chests: { [string]: boolean }, -- cofres escondidos ya abiertos, por Id (World.Chests)
 	Daily: { [string]: number }, -- último día (os.time() / 86400) del botín diario de cada élite
 	Tutorial: boolean, -- ya lo terminó o lo saltó (TutorialService)
+	FinderBan: number, -- hora (os.time) hasta la que no puede entrar a la cola del buscador de grupo
 }
 
 local TEMPLATE: PlayerData = {
@@ -61,6 +62,7 @@ local TEMPLATE: PlayerData = {
 	Chests = {},
 	Daily = {},
 	Tutorial = false,
+	FinderBan = 0,
 }
 
 -- Pasos para llevar datos viejos a la versión actual: MIGRATIONS[n] pasa de n a n + 1.
@@ -243,12 +245,13 @@ local function createDevTools()
 			publish(player, data)
 			return data.Level
 		elseif action == "ResetQuests" then
-			-- Encargos, cofres, botín diario y oro a cero (el cliente lo ve al
+			-- Encargos, cofres, botín diario, oro y espera del buscador a cero (el cliente lo ve al
 			-- volver a entrar).
 			data.Quests = Quests.NewState()
 			data.Chests = {}
 			data.Daily = {}
 			data.Gold = 0
+			data.FinderBan = 0
 			publish(player, data)
 			return true
 		elseif action == "Snapshot" then
