@@ -50,14 +50,14 @@ Si el escudo de la fase 2 no se rompe en 25 s, se reabsorbe y lo cura 10%; si lo
 Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Sonido | Cuándo | Estado |
 |---|---|---|
-| Rugido | Al empezar la pelea (voz grave y metálica de faraón) | Por generar |
-| Aviso | Antes del Cetrazo, el Muro de arena y la Sentencia | Por generar (uno puede reusar BossWarn) |
-| Ataques | Cetrazo / mayal / orbes que caen / muro que avanza | Por generar |
-| Escudo y Ankh | Sol eterno que se forma y se rompe / ankh que se une y se rompe | Por generar (el escudo reusa el del Guardián de Arena) |
+| Rugido | Al empezar la pelea (voz grave y metálica de faraón) | En juego: `PharaohRoar` |
+| Aviso | Antes del Cetrazo, el Muro de arena y la Sentencia | En juego: reusa `BossWarn` |
+| Ataques | Cetrazo / mayal / orbes que caen / muro que avanza | En juego: cetrazo `PharaohScepter`; mayal, orbes y muro reusan los del ogro |
+| Escudo y Ankh | Sol eterno que se forma y se rompe / ankh que se une y se rompe | En juego: `SunShield`; el ankh, por generar |
 | Marca | Maldición del faraón: campana turquesa que se acelera | Por generar |
-| Cambio de fase | Vuelve al trono (fase 2) / tormenta que despierta (fase 3) | Por generar |
+| Cambio de fase | Vuelve al trono (fase 2) / tormenta que despierta (fase 3) | En juego: reusa `PharaohRoar` |
 | Recibe golpe | | Usa los impactos de la clase que pega |
-| Muere | Grito grave y el Sol eterno que se apaga | Por generar |
+| Muere | Grito grave y el Sol eterno que se apaga | En juego: `PharaohDeath` |
 
 ## Notas de prueba
 - Sin caja gris. Necesita del motor: el escudo que absorbe y la canalización que se corta (ver [Sacerdotisa Momia](sacerdotisa-momia.md#notas-de-prueba)), un Slam con círculos seguros (ya existe: Corona de Krag), el Muro de arena como ataque con hueco, y marcas sobre jugadores con explosión. En un solo jugador (normal) se pone 1 sacerdote en la fase 2 y 1 solo Ankh de piedra en la fase 3.

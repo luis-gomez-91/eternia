@@ -43,13 +43,13 @@ Rol principal: **Sanador y Daño** (el sanador sostiene al grupo y el daño cort
 Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Sonido | Cuándo | Estado |
 |---|---|---|
-| Rugido | Al empezar la pelea (canto agudo y cascabeles) | Por generar |
-| Aviso | Antes del Rayo del ankh y de las Vendas | Por generar (uno puede reusar BossWarn) |
-| Luz de ankh | Canalización que sube de tono / cortada (chasquido seco) | Por generar |
-| Ataques | Rayo / vendas que ligan / escarabajos que salen | Por generar |
+| Rugido | Al empezar la pelea (canto agudo y cascabeles) | En juego: reusa `MummyGroan` |
+| Aviso | Antes del Rayo del ankh y de las Vendas | En juego: reusa `BossWarn` |
+| Luz de ankh | Canalización que sube de tono / cortada (chasquido seco) | En juego: reusa `OgreStomp` con otro tono; el corte, por generar |
+| Ataques | Rayo / vendas que ligan / escarabajos que salen | En juego: reusa `SpiderSpit` y `OgreRock` |
 | Cambio de fase | Se envuelve en luz | Por generar |
 | Recibe golpe | | Usa los impactos de la clase que pega |
-| Muere | La luz del ankh se apaga | Por generar |
+| Muere | La luz del ankh se apaga | En juego: reusa `MummyDeath` |
 
 ## Notas de prueba
 - Sin caja gris. Para hacerla el motor necesita: **canalización que se corta** (ataque con `Channel` y reglas de corte por efecto de control y por daño en una ventana, en `Combat/Status` y `DamageService`), el escudo que absorbe de los mobs (ver [Guardián de Arena](guardian-de-arena.md#notas-de-prueba)) y el vínculo entre la sacerdotisa y una momia (atributo de reducción de daño con un enlace al mob vinculado). La Corte y la Plaga usan `Summon` con escala de grupo como la de Krag.

@@ -39,10 +39,10 @@ El enemigo común de la zona: como el Goblin Saqueador pero con más vida y un t
 Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Sonido | Cuándo | Estado |
 |---|---|---|
-| Detectar | Ve al jugador | Por generar |
-| Ataque | Tajo / cuchillo | Por generar |
+| Detectar | Ve al jugador | En juego: `BanditShout` |
+| Ataque | Tajo / cuchillo | En juego: tajo `BanditSlash`; el cuchillo arrojado reusa `SpiderSpit` |
 | Recibe golpe | | Usa los impactos de la clase que pega |
-| Muere | Grito y silbido | Por generar |
+| Muere | Grito y silbido | En juego: `BanditDeath` |
 
 ## Notas de prueba
 - Ficha escrita el 2 dic 2026. Surface `Flesh`. Cabecilla Rashid: 4 veces la vida del Bandido de nivel 15, Latigazo (rectángulo largo de 12 × 3) y silbido que llama a 2 Bandidos cada 25 s; el Cabecilla del Tambor lleva en cambio un tambor (`Aura` de daño para la familia Bandido, como el estandarte goblin).

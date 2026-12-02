@@ -64,6 +64,7 @@ Ver [AUDIO.md](../../AUDIO.md).
 - **Fondo continuo (Roblox):** ciudad de día con gente lejana, gaviotas, agua de la fuente y mar abajo.
 - **Detalles propios (ElevenLabs):** zumbido de los portales encendidos, martillo del herrero, campana de la plaza.
 - **Música:** tema épico tranquilo (APM Music en la beta; el final con ElevenLabs Music, elegido por Claude).
+- **En juego (2 dic 2026):** música y fondo continuo propios de ElevenLabs (`Data/Music`, clave `City`), en lugar de las fuentes de Roblox y APM de arriba. El resto de los detalles, la capa de combate y los temas propios, por generar.
 
 ## Notas de prueba
 - **Caja gris (30 nov 2026):** datos en `World.CityDef` (`src/shared/Data/World.luau`), geometría en `ArenaService` y carteles y portales por jugador en `CityController`. Terraza de 250 studs de ancho con centro en z = 300, baranda y el mar abajo (quien cae vuelve a subir por el muelle); plaza central con fuente y fogata (aparición, reaparición y cura); plaza de portales 75 studs al norte con los 5 portales en arco, de izquierda a derecha por nivel; cada lugar es un disco, un puesto de techo azul y un poste con remate dorado (gris si está cerrado) con su cartel. Los muñecos pasaron del Claro del Molino a la zona de práctica.

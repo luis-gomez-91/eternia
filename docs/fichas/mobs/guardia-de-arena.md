@@ -37,10 +37,10 @@ Estatua viva y dura, como el Guardián de Musgo de la zona 1 pero con una capa d
 Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Sonido | Cuándo | Estado |
 |---|---|---|
-| Detectar | Ve al jugador | Por generar |
-| Ataque | Despertar (piedra que se arrastra) / lanzazo / golpe de escudo | Por generar |
+| Detectar | Ve al jugador | En juego: reusa `GuardianGrind` |
+| Ataque | Despertar (piedra que se arrastra) / lanzazo / golpe de escudo | En juego: reusa `OgreSmash` (lanzazo) y `OgreStomp` (escudo) |
 | Recibe golpe | | Usa los impactos de la clase que pega |
-| Muere | Se deshace en arena | Por generar |
+| Muere | Se deshace en arena | En juego: reusa `OgreDeath` más grave |
 
 ## Notas de prueba
 - Ficha escrita el 2 dic 2026. Surface `Stone` (ImpactStone, ya subido); reusa el despertar del Guardián de Musgo (`Wake`).

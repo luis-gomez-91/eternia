@@ -2,6 +2,7 @@
 -- Pruebas de Data/Dungeons (mismo formato que Mobs/Threat.spec).
 
 local Dungeons = require(script.Parent.Dungeons)
+local Feedback = require(script.Parent.Feedback)
 local Mobs = require(script.Parent.Mobs)
 local Quests = require(script.Parent.Quests)
 local World = require(script.Parent.World)
@@ -168,6 +169,22 @@ return function(t: any)
 			if attack.Summon then
 				expect.truthy(Mobs.Mobs[attack.Summon.Mob])
 			end
+		end
+	end)
+
+	t.test("las señales de ataques y mobs existen en Feedback", function()
+		local function check(cue: string?)
+			if cue then
+				expect.truthy(Feedback.Cues[cue])
+			end
+		end
+		for _, attack in Mobs.Attacks do
+			check(attack.Cue)
+			check(attack.WarnCue)
+		end
+		for _, mob in Mobs.Mobs do
+			check(mob.AggroCue)
+			check(mob.DeathCue)
 		end
 	end)
 

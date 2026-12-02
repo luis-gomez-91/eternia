@@ -38,11 +38,11 @@ Nivel 7. Vida de élite: 4 veces la de un Lobo Gris de su nivel (365).
 Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Sonido | Cuándo | Estado |
 |---|---|---|
-| Aullido | Al aparecer (en toda la zona) y al llamar a la manada | Por generar |
-| Aviso | Antes de la embestida triple | Puede reusar BossWarn |
-| Ataque | Embestida / Mordida | Puede reusar WolfCharge y WolfBite más graves |
+| Aullido | Al aparecer (en toda la zona) y al llamar a la manada | En juego: `FangHowl` |
+| Aviso | Antes de la embestida triple | En juego: reusa `BossWarn` |
+| Ataque | Embestida / Mordida | En juego: reusa `WolfCharge` y `WolfBite` |
 | Recibe golpe | | Usa los impactos de la clase que pega |
-| Muere | | Por generar (o WolfDeath más grave) |
+| Muere | | En juego: reusa `WolfDeath` más grave |
 
 ## Notas de prueba
 - Caja gris (1 dic 2026): el aullido de llamada es una fase con `OnEnter` a 70% y 40%; a 30% queda inmune 2 s (`Pause`) y aparece a hasta 22 studs del otro lado de su objetivo (`Relocate`) antes de la embestida triple. Botín: 50% de pieza (60% Rara) y la primera muerte del día de cada jugador una Rara asegurada (`DailyLoot`, perfil `Daily`). Probado en Play: las 3 fases salen a su vida y un Mage de nivel 7 que no esquiva muere con la embestida triple.

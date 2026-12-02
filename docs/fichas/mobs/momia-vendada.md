@@ -38,10 +38,10 @@ El enemigo duro y lento de la zona: mucha vida y un golpe fuerte con aviso largo
 Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Sonido | Cuándo | Estado |
 |---|---|---|
-| Detectar | Ve al jugador | Por generar |
-| Ataque | Puñetazo / aplauso | Por generar |
+| Detectar | Ve al jugador | En juego: `MummyGroan` |
+| Ataque | Puñetazo / aplauso | En juego: puñetazo `MummyStrike`; el aplauso reusa `OgreStomp` |
 | Recibe golpe | | Usa los impactos de la clase que pega |
-| Muere | Gemido grave de vendas | Por generar |
+| Muere | Gemido grave de vendas | En juego: `MummyDeath` |
 
 ## Notas de prueba
 - Ficha escrita el 2 dic 2026. Necesita del motor el escudo que absorbe (ver [Guardián de Arena](../jefes/guardian-de-arena.md#notas-de-prueba)).

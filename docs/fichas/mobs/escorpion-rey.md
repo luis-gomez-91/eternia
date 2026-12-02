@@ -37,10 +37,10 @@ El élite del Mar de Dunas: un escorpión enorme que enseña a esquivar un ataqu
 Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Sonido | Cuándo | Estado |
 |---|---|---|
-| Detectar | Ve al jugador | Por generar |
-| Ataque | Tenazas / aguijón / enterrarse | Por generar |
+| Detectar | Ve al jugador | En juego: `ScorpionHiss` más grave |
+| Ataque | Tenazas / aguijón / enterrarse | En juego: reusa `OgreSmash` (tenazas) y `SpiderSpit` (aguijón); enterrarse, por generar |
 | Recibe golpe | | Usa los impactos de la clase que pega |
-| Muere | Chillido y caparazón que se quiebra | Por generar |
+| Muere | Chillido y caparazón que se quiebra | En juego: `ScorpionDeath` más grave |
 
 ## Notas de prueba
 - Ficha escrita el 2 dic 2026. Se arma como Colmillo Gris: `Elite = true`, fases con `Relocate` y `OnEnter`, botín diario (`DailyLoot`); la nube de veneno es una zona en el suelo (`Linger` de tipo `Pool`).

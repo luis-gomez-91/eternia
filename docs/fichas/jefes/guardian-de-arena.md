@@ -43,13 +43,13 @@ Rol principal: **Daño** (concentrar para romper el escudo) con el **Tank** sost
 Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Sonido | Cuándo | Estado |
 |---|---|---|
-| Rugido | Al empezar la pelea (piedra que se arrastra y rugido grave) | Por generar |
-| Aviso | Antes del Pisotón y del Escudo de arena | Por generar (uno puede reusar BossWarn) |
-| Ataques | Lanzazo / Pisotón / lanzas que caen | Por generar (el Pisotón puede reusar OgreStomp más grave) |
-| Escudo | Se forma (arena que gira) / se rompe (cristal de arena) | Por generar |
-| Cambio de fase | Se desmorona y despierta | Por generar |
+| Rugido | Al empezar la pelea (piedra que se arrastra y rugido grave) | En juego: reusa `GuardianGrind` |
+| Aviso | Antes del Pisotón y del Escudo de arena | En juego: reusa `BossWarn` |
+| Ataques | Lanzazo / Pisotón / lanzas que caen | En juego: reusa `OgreSmash`, `OgreStomp` y `OgreRock` |
+| Escudo | Se forma (arena que gira) / se rompe (cristal de arena) | En juego: `SunShield` al formarse; el de romperse, por generar |
+| Cambio de fase | Se desmorona y despierta | En juego: reusa `OgreStomp` |
 | Recibe golpe | | Usa los impactos de la clase que pega (superficie de piedra: ImpactStone) |
-| Muere | Se deshace en arena | Por generar |
+| Muere | Se deshace en arena | En juego: reusa `OgreDeath` más grave |
 
 ## Notas de prueba
 - Sin caja gris. Para hacerla hace falta el escudo que absorbe (hoy el motor solo tiene inmunidad total con `Evading`): un atributo `Shield` en el mob que `DamageService.Apply` gasta antes de la vida, con su barra en el cliente y la ventana de aturdimiento con `DamageTakenMult` (ya existe desde el escudo de Krag).

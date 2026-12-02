@@ -42,12 +42,12 @@ Rol principal: **Sanador** (el veneno y las crías le hacen daño a todo el grup
 Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Sonido | Cuándo | Estado |
 |---|---|---|
-| Rugido | Al empezar la pelea (chillido grave y patas) | Por generar |
-| Aviso | Antes del Capullo y de la Caída | Por generar (la Caída puede reusar BossWarn) |
-| Ataques | Escupitajo / Capullo / huevos que caen | Por generar (el Escupitajo puede reusar el de la Araña Escupidora más grave) |
-| Cambio de fase | Sube al techo | Por generar |
+| Rugido | Al empezar la pelea (chillido grave y patas) | En juego: reusa `SpiderAggro` |
+| Aviso | Antes del Capullo y de la Caída | En juego: reusa `BossWarn` |
+| Ataques | Escupitajo / Capullo / huevos que caen | En juego: reusa `SpiderSpit` y `OgreRock` |
+| Cambio de fase | Sube al techo | En juego: reusa `SpiderAggro` |
 | Recibe golpe | | Usa los impactos de la clase que pega |
-| Muere | | Por generar (o la muerte de la Araña Escupidora más grave) |
+| Muere | | En juego: reusa `SpiderDeath` |
 
 ## Notas de prueba
 - Caja gris (1 dic 2026): Escupitajo (círculo bajo cada jugador que deja un charco de 10 s y 5 de daño por segundo), Crías (4 por tanda que reventan), Capullo (dardo que ralentiza al 85%, no envuelve) y, al 40%, 6 s inmune, Lluvia de huevos y Caída de radio 10. Falta: capullo con vida y los charcos que se juntan de difícil. Parada sin esquivar, unos 7 de daño por segundo en fase 1 y unos 5 en fase 2.

@@ -38,10 +38,10 @@ Enseña a no quedarse pegado al enemigo: pica con la cola y ralentiza. Va de a 2
 Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Sonido | Cuándo | Estado |
 |---|---|---|
-| Detectar | Ve al jugador | Por generar |
-| Ataque | Pinzazo / aguijón | Por generar |
+| Detectar | Ve al jugador | En juego: `ScorpionHiss` |
+| Ataque | Pinzazo / aguijón | En juego: pinzazo `ScorpionClaw`; el aguijón reusa `SpiderSpit` |
 | Recibe golpe | | Usa los impactos de la clase que pega |
-| Muere | Chillido seco | Por generar |
+| Muere | Chillido seco | En juego: `ScorpionDeath` |
 
 ## Notas de prueba
 - Ficha escrita el 2 dic 2026. Surface `Flesh`. La ralentización usa los mismos atributos que la Espina negra del Chamán (`SlowUntil` y `SlowAmount`).

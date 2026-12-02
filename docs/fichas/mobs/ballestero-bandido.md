@@ -38,10 +38,10 @@ Dispara desde la distancia y se esconde tras las dunas. Enseña a usar la cobert
 Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Sonido | Cuándo | Estado |
 |---|---|---|
-| Detectar | Ve al jugador | Por generar |
-| Ataque | Virote y virote pesado | Por generar |
+| Detectar | Ve al jugador | En juego: `BanditShout` |
+| Ataque | Virote y virote pesado | En juego: reusa `SpiderSpit`; el virote pesado avisa con `BossWarn` |
 | Recibe golpe | | Usa los impactos de la clase que pega |
-| Muere | Grito corto | Por generar |
+| Muere | Grito corto | En juego: `BanditDeath` |
 
 ## Notas de prueba
 - Ficha escrita el 2 dic 2026. Surface `Flesh`. Los virotes se frenan en las dunas (`ArenaService.FreeDistance`), por eso las dunas sirven de cobertura.

@@ -34,9 +34,9 @@ Una Araña Escupidora en chico (un tercio de su tamaño), más clara y con el ab
 Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Sonido | Cuándo | Estado |
 |---|---|---|
-| Nace | Sale del huevo | Por generar |
+| Nace | Sale del huevo | En juego: reusa `SpiderAggro` |
 | Aviso | Antes de reventar (silbido que sube) | Por generar |
-| Reventar | Explota | Por generar |
+| Reventar | Explota | En juego: reusa `OgreRock` |
 | Recibe golpe | | Usa los impactos de la clase que pega |
 
 ## Notas de prueba

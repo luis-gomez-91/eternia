@@ -42,12 +42,12 @@ Rol principal: **Daño** (moverse sin dejar de pegar). En normal se puede jugar 
 Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Sonido | Cuándo | Estado |
 |---|---|---|
-| Rugido | Al empezar la pelea (risa y grito goblin grave) | Por generar |
-| Aviso | Antes del Arpón (cuerda que se tensa) y del Anillo de cepos | Por generar (el segundo puede reusar BossWarn) |
-| Ataques | Arpón / cepo que se cierra / Cuchillada | Por generar |
-| Cambio de fase | Silbido de cazador | Por generar |
+| Rugido | Al empezar la pelea (risa y grito goblin grave) | En juego: reusa `GoblinAggro` |
+| Aviso | Antes del Arpón (cuerda que se tensa) y del Anillo de cepos | En juego: reusa `BossWarn` |
+| Ataques | Arpón / cepo que se cierra / Cuchillada | En juego: reusa `SpiderSpit`, `OgreRock` y `WolfBite` |
+| Cambio de fase | Silbido de cazador | En juego: reusa `FangHowl` |
 | Recibe golpe | | Usa los impactos de la clase que pega |
-| Muere | | Por generar (o GoblinDeath más grave) |
+| Muere | | En juego: reusa `OgreDeath` |
 
 ## Notas de prueba
 - Caja gris (1 dic 2026): Arpón (dardo de 20 que arrastra), Cepos y Anillo de cepos que quedan armados 20 s (se arman a los 2,5 s, el que pisa uno recibe 15 y queda inmóvil 2 s; atrapan también a los lobos), Cuchillada y Jauría (2 Lobos Grises de nivel 8) al 50%. Falta: la Presa marcada de difícil. Parado sin esquivar, un jugador de nivel 10 recibe unos 7 de daño por segundo (11 ataques en 23 s).

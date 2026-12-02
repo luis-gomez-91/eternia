@@ -1078,7 +1078,7 @@ local Attacks: { [string]: AttackDef } = {
 		Spread = 18,
 		Linger = { Kind = "Pool", Life = 8, Dps = 4, Color = Color3.fromRGB(205, 160, 90) },
 		Impact = "Heavy",
-		Cue = "OgreRocks",
+		Cue = "OgreRock",
 	},
 	GuardianRain = {
 		Id = "GuardianRain",
@@ -1094,7 +1094,7 @@ local Attacks: { [string]: AttackDef } = {
 		Repeat = 2,
 		RepeatWindUp = 1,
 		Impact = "Heavy",
-		Cue = "OgreRocks",
+		Cue = "OgreRock",
 	},
 	-- Sacerdotisa Momia (fichas/jefes/sacerdotisa-momia.md).
 	AnkhBolt = {
@@ -1177,7 +1177,7 @@ local Attacks: { [string]: AttackDef } = {
 		Spread = 22,
 		Spawn = { Mob = "Beetle", Level = 19 },
 		Impact = "Heavy",
-		Cue = "OgreRocks",
+		Cue = "OgreRock",
 	},
 	-- Faraón Ankhamon (fichas/jefes/faraon-ankhamon.md).
 	PharaohScepter = {
@@ -1221,7 +1221,7 @@ local Attacks: { [string]: AttackDef } = {
 		Spread = 20,
 		Linger = { Kind = "Pool", Life = 6, Dps = 8, Color = Color3.fromRGB(255, 225, 130) },
 		Impact = "Holy",
-		Cue = "OgreRocks",
+		Cue = "OgreRock",
 	},
 	PharaohWall = {
 		Id = "PharaohWall",
