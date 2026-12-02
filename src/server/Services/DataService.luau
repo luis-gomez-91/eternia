@@ -23,6 +23,7 @@ local Locale = require(ReplicatedStorage.Shared.Locale)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local Settings = require(ReplicatedStorage.Shared.Data.Settings)
+local TestShortcut = require(ReplicatedStorage.Shared.Data.TestShortcut)
 local ProfileStore = require(ServerScriptService:WaitForChild("ServerPackages"):WaitForChild("ProfileStore")) :: any
 
 local STORE_NAME = "PlayerData"
@@ -128,6 +129,20 @@ local function onPlayerAdded(player: Player)
 	if not Classes[data.Class] then
 		data.Class = TEMPLATE.Class
 	end
+	if TestShortcut.Applies(game.PlaceId, player.UserId) then
+		-- Solo sube: si el perfil ya está más adelante, no se toca.
+		if data.Level < TestShortcut.Level then
+			data.Level = TestShortcut.Level
+			data.XP = 0
+		end
+		data.Tutorial = true
+		for _, id in TestShortcut.Done do
+			if Quests.ById[id] then
+				data.Quests.Active[id] = nil
+				data.Quests.Done[id] = true
+			end
+		end
+	end
 	Quests.Clean(data.Quests)
 	profiles[player] = profile
 	publish(player, data)
@@ -200,7 +215,20 @@ end
 -- inventario, va por una BindableFunction: un `require` desde la barra de
 -- comandos tendría otra copia del módulo sin los perfiles cargados). También
 -- "ResetQuests" (encargos, cofres, botín diario y oro a cero) y
--- "CompleteQuest", player, id. Con acceso a las API se guarda en el perfil real.
+-- "CompleteQuest", player, id. Con acceso a las API se guarda en el perfil real:
+-- "Snapshot", player copia el perfil entero y "Restore", player, copia lo
+-- devuelve (el cliente ve la mochila al volver a entrar).
+local function deepCopy(value: any): any
+	if typeof(value) ~= "table" then
+		return value
+	end
+	local copy = {}
+	for key, field in value do
+		copy[key] = deepCopy(field)
+	end
+	return copy
+end
+
 local function createDevTools()
 	local bindable = Instance.new("BindableFunction")
 	bindable.Name = "DevData"
@@ -221,6 +249,18 @@ local function createDevTools()
 			data.Chests = {}
 			data.Daily = {}
 			data.Gold = 0
+			publish(player, data)
+			return true
+		elseif action == "Snapshot" then
+			-- Copia del perfil entero, para devolverlo con "Restore" al terminar una prueba.
+			return deepCopy(data)
+		elseif action == "Restore" and typeof(value) == "table" and value.Version == data.Version then
+			for key in data :: any do
+				(data :: any)[key] = nil
+			end
+			for key, field in deepCopy(value) do
+				(data :: any)[key] = field
+			end
 			publish(player, data)
 			return true
 		elseif action == "CompleteQuest" and typeof(value) == "string" and Quests.ById[value] then

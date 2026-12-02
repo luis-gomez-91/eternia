@@ -15,6 +15,7 @@ local Locale = require(ReplicatedStorage.Shared.Locale)
 local Settings = require(ReplicatedStorage.Shared.Data.Settings)
 local FeedbackController = require(script.Parent.FeedbackController)
 local SettingsController = require(script.Parent.SettingsController)
+local MenuIcon = require(script.Parent.Parent.Util.MenuIcon)
 
 local PANEL_SIZE = Vector2.new(440, 440)
 local ROW_HEIGHT = 30
@@ -79,15 +80,9 @@ function OptionsController:Start()
 	-- táctiles debajo, porque a la izquierda está el botón de cambiar objetivo.
 	local toggle = button(gui, "", 15)
 	toggle.Name = "Toggle"
-	toggle.AnchorPoint = Vector2.new(1, 0)
-	toggle.Position = if UserInputService.TouchEnabled then UDim2.new(1, -12, 0, 56) else UDim2.new(1, -130, 0, 12)
-	toggle.Size = UDim2.fromOffset(110, 36)
-	toggle.BackgroundTransparency = 0.2
-	corner(toggle, 8)
+	local setHint = MenuIcon.Apply(toggle, "Options", UserInputService.TouchEnabled)
 	local function toggleText()
-		toggle.Text = if UserInputService.TouchEnabled
-			then Locale.T("Options.Toggle")
-			else Locale.T("Options.ToggleKey", { key = SettingsController.ActionLabel("Options") })
+		setHint(SettingsController.ActionLabel("Options"))
 	end
 	toggleText()
 
@@ -106,7 +101,15 @@ function OptionsController:Start()
 	scale.Parent = panel
 	local function fit()
 		local view = gui.AbsoluteSize
-		if view.X > 0 and view.Y > 0 then
+		if view.X <= 0 or view.Y <= 0 then
+			return
+		end
+		if UserInputService.TouchEnabled then
+			-- En táctil el panel toma todo el alto y la lista se desliza: los
+			-- botones siguen de 44 px o más.
+			scale.Scale = 1
+			panel.Size = UDim2.fromOffset(math.min(PANEL_SIZE.X, view.X - 24), view.Y - 16)
+		else
 			scale.Scale = math.min(1, (view.Y - 16) / PANEL_SIZE.Y, (view.X - 24) / PANEL_SIZE.X)
 		end
 	end
@@ -122,7 +125,10 @@ function OptionsController:Start()
 	close.Font = Enum.Font.GothamBlack
 	close.AnchorPoint = Vector2.new(1, 0)
 	close.Position = UDim2.new(1, -10, 0, 8)
-	close.Size = UDim2.fromOffset(32, 32)
+	close.Size = UDim2.fromOffset(
+		if UserInputService.TouchEnabled then 44 else 32,
+		if UserInputService.TouchEnabled then 44 else 32
+	)
 
 	local list = Instance.new("ScrollingFrame")
 	list.Name = "List"

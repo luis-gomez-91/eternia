@@ -17,6 +17,7 @@ local Tutorial = require(ReplicatedStorage.Shared.Data.Tutorial)
 local World = require(ReplicatedStorage.Shared.Data.World)
 local FeedbackController = require(script.Parent.FeedbackController)
 local SettingsController = require(script.Parent.SettingsController)
+local MenuIcon = require(script.Parent.Parent.Util.MenuIcon)
 
 local DARK = Color3.fromRGB(25, 25, 30)
 local TEXT = Color3.fromRGB(240, 235, 225)
@@ -52,20 +53,10 @@ function TravelController:Start()
 	-- al centro, porque la columna de la derecha llega al arco de los botones de combate.
 	local toggle = Instance.new("TextButton")
 	toggle.Name = "ReturnToCity"
-	toggle.AnchorPoint = if TOUCH then Vector2.new(0.5, 0) else Vector2.new(1, 0)
-	toggle.Position = if TOUCH then UDim2.new(0.5, 0, 0, 12) else UDim2.new(1, -366, 0, 12)
-	toggle.Size = UDim2.fromOffset(110, 36)
-	toggle.BackgroundColor3 = DARK
-	toggle.BackgroundTransparency = 0.2
-	toggle.Font = Enum.Font.GothamBold
-	toggle.TextSize = 15
-	toggle.TextColor3 = TEXT
+	local setHint = MenuIcon.Apply(toggle, "City", TOUCH)
 	toggle.Parent = gui
-	corner(toggle, 8)
 	local function toggleText()
-		toggle.Text = if TOUCH
-			then Locale.T("Travel.Toggle")
-			else Locale.T("Travel.ToggleKey", { key = SettingsController.ActionLabel("ReturnToCity") })
+		setHint(SettingsController.ActionLabel("ReturnToCity"))
 	end
 	toggleText()
 	SettingsController.OnChanged(toggleText)

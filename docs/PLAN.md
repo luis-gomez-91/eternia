@@ -133,7 +133,8 @@ Hay una mazmorra por zona, para 1 a 4 jugadores, con 3 jefes cada una: 2 interme
 - **Normal:** se escala para 1 a 4 jugadores; se puede jugar solo y no exige roles.
 - **Difícil:** requiere grupo de 4 con al menos un tank y un sanador recomendados, y un Poder de equipo mínimo. Los jefes tienen una mecánica extra.
 - **Buscador de grupo:** cola por rol (tank, sanador, daño). Bono de oro y una bolsa extra para tanks y sanadores cuando faltan en la cola.
-- **Muerte:** el jugador reaparece en el último punto de control; si muere todo el grupo, el jefe se reinicia pero los jefes ya derrotados quedan así.
+- **Muerte:** el jugador reaparece en el último punto de control; si muere todo el grupo, el jefe se reinicia pero los jefes ya derrotados quedan así. Un punto de control se prende al limpiar la sala que lo precede.
+- **Entrada:** el líder elige el modo en la puerta de la mazmorra, con todo el grupo cerca; cada uno necesita el nivel y la historia de la zona que abre la puerta. Salir (portal del final o volver a la ciudad) lleva a la ciudad.
 - **Abandono:** salir de una mazmorra del buscador antes de terminar da 15 minutos de espera para volver a la cola.
 - **Loot personal:** cada jugador recibe su propio cofre; nadie pelea por el botín.
 
@@ -1228,6 +1229,7 @@ El juego se construye en Roblox Studio, con el código en Git y el arte 3D en Bl
 ### Reglas de trabajo
 
 - **Decisiones:** las toma y las aprueba Claude, sin preguntar ni mostrar antes: fichas de diseño (pasan de Borrador a Aprobada cuando Claude las revisa), íconos, sonidos, efectos, concept art, modelos 3D y música. El dueño no quiere decidir ni aprobar nada; Claude elige con la guía visual, el plan y las pruebas en Studio, y cuenta lo que decidió al terminar. El dueño puede pedir que se rehaga cualquier cosa. Lo único que no se salta es la moderación de Roblox.
+- **Moderación antes de subir:** un asset rechazado es una falta en la cuenta del dueño (el 1 dic 2026 Roblox advirtió la cuenta por un candidato de `DeepWounds` con sangre que se subió sin ser el elegido). Por eso: (1) solo se sube el asset final elegido, nunca un candidato; (2) cada imagen, ícono, textura o concepto se mira entero antes de subirlo, sin sangre, gotas o líquido rojo, heridas, gore ni calaveras (el rojo solo como luz, fuego o brillo), y ante la duda se rehace; (3) todo ID subido se anota en su registro (`uploaded.json`, `generated.json`) al momento; (4) con Open Cloud se revisa el estado de moderación antes de enlazar el asset en el juego.
 - Todo el código vive en Git; nada se edita solo dentro de Studio sin pasar por Rojo.
 - Una rama por función y revisión antes de unirla a la principal.
 - 3 experiencias separadas (Desarrollo, Pruebas y Producción), cada una con sus propios datos guardados: lo que pasa en desarrollo o pruebas no toca los perfiles de los jugadores. Se trabaja en Desarrollo y la misma copia del place se publica primero en Pruebas y después en Producción.
@@ -1243,7 +1245,7 @@ El juego es una experiencia con 4 places y el servidor decide todo: daño, loot,
 |---|---|---|---|
 |Place|Qué contiene|Jugadores por servidor|Cómo se entra|
 |Mundo|Ciudad y las 5 zonas, con StreamingEnabled|30|Al abrir el juego|
-|Mazmorra|Las 5 mazmorras en sus 2 modos y los Sellos|1 a 4|TeleportService a un ReservedServer por grupo|
+|Mazmorra|Las 5 mazmorras en sus 2 modos y los Sellos (servidor reservado del mismo place que el mundo: un solo código y una sola publicación)|1 a 4|TeleportService a un ReservedServer por grupo; la partida (mazmorra, modo y miembros) va por MemoryStore con el Id del servidor, no por TeleportData|
 |PvP|Mapas de Estandarte y Arena|4 a 8|Cola en MemoryStore y ReservedServer por partida|
 |Evento|Mapa del evento de temporada|4 a 20|Portal de la plaza de eventos|
 

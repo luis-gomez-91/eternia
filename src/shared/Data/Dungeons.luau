@@ -1,0 +1,302 @@
+--!strict
+-- Mazmorras como datos (PLAN.md, "Mazmorras y jefes"; fichas/mazmorras). Cada
+-- una es un recorrido de salas en línea hacia -Z desde una entrada; cada sala
+-- tiene sus mobs (con su nivel en normal), y puede ser de jefe, prender un
+-- punto de control al limpiarse y tener una reja en su salida que se abre al
+-- limpiarla. La última sala es la del jefe final: al limpiarla aparecen el
+-- cofre personal y el portal de salida. La geometría la arma Dungeon/Build y
+-- la partida la maneja DungeonService. Los nombres salen de la tabla de
+-- textos: Dungeon.<Id> y Dungeon.Mode.<Modo>.
+--
+-- Reglas (PLAN.md, "Reglas", y la ficha de la Guarida de Raíz Negra):
+--   * Normal: de 1 a 4 jugadores; la vida de los mobs sube con el grupo
+--     (GroupHealth) y el daño no cambia.
+--   * Difícil: grupo de 4, nivel más alto, mobs 2 niveles más arriba, vida ×1,5
+--     sobre la de normal del mismo grupo y daño ×1,3; XP ×1,5 y oro ×2.
+--   * Muerte: se reaparece en el último punto de control prendido; si muere
+--     todo el grupo, el jefe vuelve con la vida llena (MobService) y los jefes
+--     ya derrotados quedan muertos.
+--   * Cofre personal al final: cada jugador abre el suyo una vez. La primera
+--     victoria del día en cada mazmorra duplica el oro del cofre y la XP ganada
+--     en la partida.
+
+local Items = require(script.Parent.Items)
+
+export type Mode = "Normal" | "Hard"
+
+export type SpawnDef = {
+	Mob: string, -- Id de Data/Mobs
+	Level: number, -- nivel en normal (en difícil, + Hard.LevelBonus)
+	Offset: Vector3, -- desde el centro de la sala (Y = 0)
+	HardOnly: boolean?, -- el mob de más por grupo del modo difícil
+}
+
+export type RoomDef = {
+	Id: string,
+	Length: number, -- a lo largo del recorrido (Z)
+	Width: number,
+	Spawns: { SpawnDef },
+	Boss: boolean?, -- sala de jefe: cuenta para el avance y usa BossLoot
+	Checkpoint: boolean?, -- al limpiarla se prende el punto de control de su salida
+	Gate: boolean?, -- reja en la salida, que se abre al limpiarla
+}
+
+export type DungeonDef = {
+	Id: string,
+	Zone: string, -- zona de la puerta (Data/World)
+	MinLevel: { Normal: number, Hard: number },
+	Requires: string, -- historia (Data/Quests) que abre la puerta
+	EntranceLength: number, -- pasillo de la entrada, antes de la primera sala
+	Rooms: { RoomDef },
+	BossLoot: { Normal: Items.LootTable, Hard: Items.LootTable },
+	Chest: {
+		Gold: number, -- en normal
+		Items: number, -- piezas seguras
+		ExtraItemChance: number, -- probabilidad de una pieza más
+		Loot: { Normal: Items.LootTable, Hard: Items.LootTable },
+	},
+}
+
+-- Sala ubicada en el recorrido: Z de su comienzo, su centro y su final,
+-- relativos al origen de la partida (la entrada está en Z = 0).
+export type PlacedRoom = {
+	Room: RoomDef,
+	Index: number,
+	Start: number,
+	Center: number,
+	End: number,
+}
+
+export type Member = { Level: number, Done: { [string]: boolean } }
+export type EntryError = "Mode" | "TooMany" | "NeedFull" | "Level" | "Locked"
+
+export type ChestReward = { Gold: number, Items: number, XpBonus: boolean }
+
+local Dungeons = {}
+
+-- Valor del atributo "Zone" del jugador dentro de una mazmorra.
+Dungeons.Zone = "Dungeon"
+Dungeons.MaxPlayers = 4
+-- Jugadores que pide el modo difícil (en Studio, 1: ver DungeonService).
+Dungeons.HardPlayers = 4
+-- Vida de los mobs por tamaño del grupo (ficha de la Guarida, "Escala por grupo").
+Dungeons.GroupHealth = { 1, 1.8, 2.5, 3.2 }
+Dungeons.Hard = { Health = 1.5, Damage = 1.3, LevelBonus = 2, Xp = 1.5, Gold = 2 }
+-- Primera victoria del día: oro del cofre y XP de la partida, por esto.
+Dungeons.FirstWinBonus = 2
+-- Distancia a la puerta del que entra y de cada compañero que va con él.
+Dungeons.DoorDistance = 16
+Dungeons.GatherDistance = 60
+-- Distancia para abrir el cofre personal.
+Dungeons.ChestDistance = 10
+-- Separación entre partidas que comparten servidor (en Studio).
+Dungeons.SlotSpacing = 400
+Dungeons.FirstSlotX = 1600
+
+local function spawn(mob: string, level: number, x: number, z: number, hardOnly: boolean?): SpawnDef
+	return { Mob = mob, Level = level, Offset = Vector3.new(x, 0, z), HardOnly = hardOnly }
+end
+
+-- Guarida de Raíz Negra (fichas/mazmorras/guarida-de-raiz-negra.md). Trazado
+-- provisorio de la tarea 10 para probar el sistema con mobs que ya existen:
+-- Colmillo Gris hace de Gruñón y el Ogro del Claro de Krag. La tarea 11 lo
+-- cambia por las 7 salas y los 3 jefes de la ficha.
+local BlackrootDen: DungeonDef = {
+	Id = "BlackrootDen",
+	Zone = "Shadowwood",
+	MinLevel = { Normal = 7, Hard = 10 },
+	Requires = "BlackrootGate",
+	EntranceLength = 24,
+	Rooms = {
+		{
+			Id = "Palisade",
+			Length = 60,
+			Width = 44,
+			Gate = true,
+			Spawns = {
+				spawn("GoblinRaider", 8, -8, 6),
+				spawn("GoblinRaider", 8, 8, 6),
+				spawn("GoblinRaider", 8, 0, -4),
+				spawn("GoblinShaman", 8, 0, -14),
+				spawn("GoblinRaider", 8, 12, -10, true),
+			},
+		},
+		{
+			Id = "HuntingGround",
+			Length = 70,
+			Width = 56,
+			Boss = true,
+			Checkpoint = true,
+			Gate = true,
+			Spawns = { spawn("GreyFang", 9, 0, -6) },
+		},
+		{
+			Id = "Gallery",
+			Length = 60,
+			Width = 44,
+			Checkpoint = true,
+			Gate = true,
+			Spawns = {
+				spawn("MossGuardian", 9, -10, 0),
+				spawn("MossGuardian", 9, 10, -10),
+				spawn("MossGuardian", 9, 0, -20, true),
+			},
+		},
+		{
+			Id = "Throne",
+			Length = 80,
+			Width = 64,
+			Boss = true,
+			Spawns = { spawn("ClearingOgre", 10, 0, -8) },
+		},
+	},
+	BossLoot = {
+		Normal = { Chance = 1, Rarities = { Common = 55, Rare = 40, Epic = 5 } },
+		Hard = { Chance = 1, Rarities = { Rare = 60, Epic = 37, Legendary = 3 } },
+	},
+	Chest = {
+		Gold = 80,
+		Items = 1,
+		ExtraItemChance = 0.5,
+		Loot = {
+			Normal = { Chance = 1, Rarities = { Common = 45, Rare = 45, Epic = 10 } },
+			Hard = { Chance = 1, Rarities = { Rare = 55, Epic = 40, Legendary = 5 } },
+		},
+	},
+}
+
+Dungeons.ById = {
+	BlackrootDen = BlackrootDen,
+} :: { [string]: DungeonDef }
+
+-- Mazmorra de cada puerta, por zona (una por zona).
+Dungeons.OfZone = {} :: { [string]: DungeonDef }
+for id, def in Dungeons.ById do
+	assert(def.Id == id, `Mazmorra {id} con Id distinto`)
+	assert(#def.Rooms > 0, `{id}: sin salas`)
+	Dungeons.OfZone[def.Zone] = def
+end
+
+function Dungeons.IsMode(mode: unknown): boolean
+	return mode == "Normal" or mode == "Hard"
+end
+
+-- Multiplicador de la vida de los mobs para un grupo de `players`.
+function Dungeons.HealthScale(mode: Mode, players: number): number
+	local group = Dungeons.GroupHealth[math.clamp(players, 1, #Dungeons.GroupHealth)]
+	return if mode == "Hard" then group * Dungeons.Hard.Health else group
+end
+
+function Dungeons.DamageScale(mode: Mode): number
+	return if mode == "Hard" then Dungeons.Hard.Damage else 1
+end
+
+function Dungeons.XpScale(mode: Mode): number
+	return if mode == "Hard" then Dungeons.Hard.Xp else 1
+end
+
+function Dungeons.MobLevel(spawnDef: SpawnDef, mode: Mode): number
+	return if mode == "Hard" then spawnDef.Level + Dungeons.Hard.LevelBonus else spawnDef.Level
+end
+
+-- Mobs de una sala en ese modo (los HardOnly solo en difícil).
+function Dungeons.SpawnsOf(room: RoomDef, mode: Mode): { SpawnDef }
+	local list = {}
+	for _, spawnDef in room.Spawns do
+		if mode == "Hard" or not spawnDef.HardOnly then
+			table.insert(list, spawnDef)
+		end
+	end
+	return list
+end
+
+-- Si un grupo puede entrar: `members` es el grupo entero (el primero, el que
+-- entra). Devuelve el motivo y, si es de alguien, su posición en la lista.
+function Dungeons.EntryError(
+	def: DungeonDef,
+	mode: unknown,
+	members: { Member },
+	hardPlayers: number
+): (EntryError?, number?)
+	if not Dungeons.IsMode(mode) then
+		return "Mode", nil
+	end
+	if #members > Dungeons.MaxPlayers then
+		return "TooMany", nil
+	end
+	if mode == "Hard" and #members < hardPlayers then
+		return "NeedFull", nil
+	end
+	local minLevel = def.MinLevel[mode :: Mode]
+	for i, member in members do
+		if member.Level < minLevel then
+			return "Level", i
+		end
+		if not member.Done[def.Requires] then
+			return "Locked", i
+		end
+	end
+	return nil, nil
+end
+
+-- Salas en el recorrido, en orden, con su Z (hacia -Z desde la entrada).
+function Dungeons.Layout(def: DungeonDef): { PlacedRoom }
+	local placed = {}
+	local z = -def.EntranceLength
+	for index, room in def.Rooms do
+		table.insert(placed, {
+			Room = room,
+			Index = index,
+			Start = z,
+			Center = z - room.Length / 2,
+			End = z - room.Length,
+		})
+		z -= room.Length
+	end
+	return placed
+end
+
+function Dungeons.BossCount(def: DungeonDef): number
+	local count = 0
+	for _, room in def.Rooms do
+		if room.Boss then
+			count += 1
+		end
+	end
+	return count
+end
+
+-- Sala del último punto de control prendido (0: la entrada). `cleared` son
+-- las salas limpias por índice.
+function Dungeons.Checkpoint(def: DungeonDef, cleared: { [number]: boolean }): number
+	local last = 0
+	for index, room in def.Rooms do
+		if room.Checkpoint and cleared[index] then
+			last = index
+		end
+	end
+	return last
+end
+
+-- Lo que da el cofre personal: oro, piezas y si la XP de la partida se repite
+-- (primera victoria del día). `roll` da un número entre 0 y 1.
+function Dungeons.ChestReward(def: DungeonDef, mode: Mode, firstToday: boolean, roll: () -> number): ChestReward
+	local gold = def.Chest.Gold * (if mode == "Hard" then Dungeons.Hard.Gold else 1)
+	if firstToday then
+		gold *= Dungeons.FirstWinBonus
+	end
+	local items = def.Chest.Items + (if roll() < def.Chest.ExtraItemChance then 1 else 0)
+	return { Gold = gold, Items = items, XpBonus = firstToday }
+end
+
+-- Origen de la partida número `slot` (0 en un servidor de mazmorra).
+function Dungeons.Origin(slot: number): Vector3
+	return Vector3.new(Dungeons.FirstSlotX + slot * Dungeons.SlotSpacing, 0, 0)
+end
+
+-- Clave del botín diario (perfil, Daily) de la primera victoria del día.
+function Dungeons.DailyKey(def: DungeonDef): string
+	return `Dungeon.{def.Id}`
+end
+
+return Dungeons
