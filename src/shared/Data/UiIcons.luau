@@ -1,18 +1,18 @@
 --!strict
--- Íconos de los botones de la interfaz (assets/ui/uploaded.json): 256 px, subidos
--- como Image. Cambiar uno es cambiar su ID. El texto de cada botón sigue en
+-- Glifos planos de los botones de la interfaz (assets/ui/uploaded.json): PNG blanco
+-- con transparencia de 256 px, subidos como Image y teñidos desde el código. Cambiar uno es cambiar su ID. El texto de cada botón sigue en
 -- Eternia.csv, para la ayuda y la accesibilidad.
 
 local UiIcons = {
-	Attack = "rbxassetid://79046882967809",
-	Backpack = "rbxassetid://86747559162851",
-	City = "rbxassetid://93195236889995",
-	Dodge = "rbxassetid://92746274516540",
-	Jump = "rbxassetid://105630836610474",
-	Options = "rbxassetid://120880554562904",
-	Party = "rbxassetid://73362721961729",
-	Skills = "rbxassetid://117926148642162",
-	SwapTarget = "rbxassetid://139091318327815",
+	Attack = "rbxassetid://75198670844207",
+	Backpack = "rbxassetid://101881399624547",
+	City = "rbxassetid://111163537935608",
+	Dodge = "rbxassetid://123098511129346",
+	Jump = "rbxassetid://70550194073690",
+	Options = "rbxassetid://81062517201365",
+	Party = "rbxassetid://92762308433015",
+	Skills = "rbxassetid://103343740129633",
+	SwapTarget = "rbxassetid://119189402353525",
 }
 
 -- Los botones de menú van en una sola fila arriba a la derecha, de derecha a izquierda.

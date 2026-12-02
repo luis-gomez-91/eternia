@@ -1,47 +1,47 @@
 {
   "Attack": {
     "file": "Attack.png",
-    "assetId": "79046882967809",
+    "assetId": "75198670844207",
     "source": "candidates/Attack/gemini-3.1-flash-image_1.jpg"
   },
   "Backpack": {
     "file": "Backpack.png",
-    "assetId": "86747559162851",
-    "source": "candidates/Backpack/gemini-3.1-flash-image_2.jpg"
+    "assetId": "101881399624547",
+    "source": "candidates/Backpack/gemini-3.1-flash-image_1.jpg"
   },
   "City": {
     "file": "City.png",
-    "assetId": "93195236889995",
-    "source": "candidates/City/gemini-3.1-flash-image_2.jpg"
+    "assetId": "111163537935608",
+    "source": "candidates/City/gemini-3.1-flash-image_1.jpg"
   },
   "Dodge": {
     "file": "Dodge.png",
-    "assetId": "92746274516540",
-    "source": "candidates/Dodge/gemini-3.1-flash-image_1.jpg"
+    "assetId": "123098511129346",
+    "source": "candidates/Dodge/gemini-3.1-flash-image_2.jpg"
   },
   "Jump": {
     "file": "Jump.png",
-    "assetId": "105630836610474",
-    "source": "candidates/Jump/gemini-3.1-flash-image_1.jpg"
+    "assetId": "70550194073690",
+    "source": "candidates/Jump/gemini-3.1-flash-image_2.jpg"
   },
   "Options": {
     "file": "Options.png",
-    "assetId": "120880554562904",
+    "assetId": "81062517201365",
     "source": "candidates/Options/gemini-3.1-flash-image_1.jpg"
   },
   "Party": {
     "file": "Party.png",
-    "assetId": "73362721961729",
-    "source": "candidates/Party/gemini-3.1-flash-image_1.jpg"
+    "assetId": "92762308433015",
+    "source": "candidates/Party/gemini-3.1-flash-image_2.jpg"
   },
   "Skills": {
     "file": "Skills.png",
-    "assetId": "117926148642162",
-    "source": "candidates/Skills/gemini-3.1-flash-image_1.jpg"
+    "assetId": "103343740129633",
+    "source": "candidates/Skills/gemini-3.1-flash-image_2.jpg"
   },
   "SwapTarget": {
     "file": "SwapTarget.png",
-    "assetId": "139091318327815",
+    "assetId": "119189402353525",
     "source": "candidates/SwapTarget/gemini-3.1-flash-image_1.jpg"
   }
 }

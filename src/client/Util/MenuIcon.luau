@@ -9,8 +9,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local UiIcons = require(ReplicatedStorage.Shared.Data.UiIcons)
 
-local GOLD = Color3.fromRGB(222, 184, 100)
-local DARK = Color3.fromRGB(14, 22, 44)
+local DARK = Color3.fromRGB(18, 20, 28)
+local GLYPH = Color3.fromRGB(242, 234, 214)
 
 local MenuIcon = {}
 
@@ -24,7 +24,7 @@ function MenuIcon.Apply(toggle: TextButton, name: string, touch: boolean): (stri
 		else UDim2.new(1, -UiIcons.MenuOffset(name), 0, UiIcons.MenuMargin)
 	toggle.Size = UDim2.fromOffset(size, size)
 	toggle.BackgroundColor3 = DARK
-	toggle.BackgroundTransparency = 0
+	toggle.BackgroundTransparency = 0.25
 	toggle.Text = ""
 	toggle.AutoButtonColor = true
 	for _, child in toggle:GetChildren() do
@@ -35,21 +35,25 @@ function MenuIcon.Apply(toggle: TextButton, name: string, touch: boolean): (stri
 	Instance.new("UICorner", toggle).CornerRadius = UDim.new(0.5, 0)
 
 	local stroke = Instance.new("UIStroke")
-	stroke.Color = GOLD
+	stroke.Color = Color3.new(1, 1, 1)
+	stroke.Transparency = 0.6
 	stroke.Thickness = 2
 	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	stroke.Parent = toggle
 
+	-- Glifo plano de una sola tinta (PNG blanco con transparencia, se tiñe aquí).
 	local image = Instance.new("ImageLabel")
 	image.Name = "Icon"
 	image.BackgroundTransparency = 1
-	image.Size = UDim2.fromScale(1, 1)
+	image.AnchorPoint = Vector2.new(0.5, 0.5)
+	image.Position = UDim2.fromScale(0.5, 0.5)
+	image.Size = UDim2.fromScale(0.62, 0.62)
 	image.Image = UiIcons[name]
-	image.ScaleType = Enum.ScaleType.Crop
+	image.ImageColor3 = GLYPH
+	image.ScaleType = Enum.ScaleType.Fit
 	-- Encima del fondo del botón (los paneles usan ZIndexBehavior.Global).
 	image.ZIndex = toggle.ZIndex + 1
 	image.Parent = toggle
-	Instance.new("UICorner", image).CornerRadius = UDim.new(0.5, 0)
 
 	local hint = Instance.new("TextLabel")
 	hint.Name = "Hint"

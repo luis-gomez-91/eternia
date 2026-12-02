@@ -1,33 +1,33 @@
 {
-  "_comment": "Iconos de botones de la interfaz (saltar, esquivar, cambiar objetivo, atacar, mochila, opciones, habilidades, grupo, ciudad). Se generan con: python3 -I assets/icons/generate_icons.py all --prompts assets/ui/prompts.json --count 2",
-  "style": "Hand-painted fantasy RPG game interface button icon. Square, full bleed: the painting fills the whole square edge to edge, no border, no frame, no text, no letters, no numbers. One single bold simple symbol, centered, large, filling about 70 percent of the square, with a thick clean silhouette that stays readable when shrunk to 44 pixels. Warm polished gold and cream colored symbol with a soft glow, on a plain deep midnight blue background with a soft vignette. Painterly digital illustration with visible brush strokes and one bright highlight. Original design. Family-friendly for Roblox moderation: no blood, no red liquid, no wounds, no gore, no skulls, no corpses.",
+  "_comment": "Iconos de botones de la interfaz: glifos planos blancos sobre negro (el brillo se convierte en transparencia en finalize_ui_icons.py). Se generan con: python3 -I assets/icons/generate_icons.py all --prompts assets/ui/prompts.json --count 3",
+  "style": "Flat minimalist game interface icon. Square. One single bold solid white glyph centered on a pure solid black background, filling about 65 percent of the square. Uniform thick rounded strokes, simple geometric shapes, clean smooth edges, generous empty space around it. Strictly flat: no gradient, no shading, no glow, no shadow, no texture, no 3D, no outline, no color other than white and black. No text, no letters, no numbers, no border, no frame. Must stay readable when shrunk to 40 pixels. Family-friendly for Roblox moderation: no blood, no wounds, no skulls.",
   "abilities": {
     "Jump": {
-      "prompt": "A pair of small feathered golden wings with an upward chevron arrow between them, meaning jump."
+      "prompt": "An upward pointing double chevron arrow (two stacked chevrons), meaning jump."
     },
     "Dodge": {
-      "prompt": "A bold curved dash arrow sweeping sideways with three speed streaks behind it, meaning dodge roll."
+      "prompt": "A bold curved arrow bending to the right with two short speed lines behind it, meaning dodge roll."
     },
     "SwapTarget": {
-      "prompt": "A round crosshair target with two curved arrows circling it, meaning switch target."
+      "prompt": "A circle crosshair target with a small dot in the center and two short curved arrows around it, meaning switch target."
     },
     "Attack": {
-      "prompt": "A single upright broadsword with a golden crossguard, point up, with a small spark at the tip."
+      "prompt": "A single upright straight sword silhouette, point up, with a short crossguard and a pommel."
     },
     "Backpack": {
-      "prompt": "A rounded leather adventurer backpack with a front pocket and two buckle straps."
+      "prompt": "A simple rounded adventurer backpack silhouette with one front pocket outline and a top handle."
     },
     "Options": {
-      "prompt": "A thick gear cog with a round hole in the middle."
+      "prompt": "A simple gear cog with eight teeth and a round hole in the middle."
     },
     "Skills": {
-      "prompt": "An open spellbook with a bright five pointed star floating above its pages."
+      "prompt": "An open book silhouette seen from the front with a small five pointed star above it."
     },
     "Party": {
-      "prompt": "Three simple rounded hero bust silhouettes standing together, the middle one slightly taller and in front."
+      "prompt": "Three simple rounded person bust silhouettes side by side, the middle one slightly larger."
     },
     "City": {
-      "prompt": "A stone castle tower with a battlement top, a small arched door and a pennant flag on a pole."
+      "prompt": "A simple castle tower silhouette with a crenellated top and a small arched door."
     }
   }
 }

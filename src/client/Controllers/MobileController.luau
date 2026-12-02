@@ -12,7 +12,6 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
-local Locale = require(ReplicatedStorage.Shared.Locale)
 local UiIcons = require(ReplicatedStorage.Shared.Data.UiIcons)
 
 local AbilityController = require(script.Parent.AbilityController)
@@ -132,6 +131,20 @@ local function setIcon(entry: Button, image: string?, text: string)
 	entry.icon.Visible = image ~= nil
 	entry.icon.Image = image or ""
 	entry.label.Text = if image then "" else text
+end
+
+-- Botón de acción con glifo plano (atacar, saltar, esquivar, cambiar objetivo): el
+-- PNG blanco con transparencia va más chico y centrado sobre el color del botón.
+local function setGlyph(entry: Button, image: string, scale: number?, lift: number?)
+	entry.icon.Visible = true
+	entry.icon.Image = image
+	entry.icon.ImageColor3 = Color3.fromRGB(246, 240, 226)
+	entry.icon.ScaleType = Enum.ScaleType.Fit
+	local size = scale or 0.58
+	entry.icon.Size = UDim2.fromScale(size, size)
+	-- `lift` sube el glifo (el esquivar deja abajo sitio para los puntos de cargas).
+	entry.icon.Position = UDim2.fromScale(0.5, 0.5 - (lift or 0))
+	entry.label.Text = ""
 end
 
 -- Toque corto: usa la habilidad (al soltar, como Activated). Dedo apretado
@@ -293,11 +306,11 @@ local function build()
 	end
 
 	local attack = makeButton(holder, "Attack", CENTER, ATTACK_SIZE, COLORS.Attack)
-	setIcon(attack, UiIcons.Attack, Locale.T("Mobile.Attack"))
+	setGlyph(attack, UiIcons.Attack, 0.78)
 	onHold(attack.button, InputController.SetAttacking)
 
 	local jumpButton = makeButton(holder, "Jump", arc(0, INNER_RADIUS), INNER_SIZE, COLORS.Utility)
-	setIcon(jumpButton, UiIcons.Jump, Locale.T("Mobile.Jump"))
+	setGlyph(jumpButton, UiIcons.Jump)
 	-- Al tocar, no al soltar: el salto tiene que sentirse inmediato.
 	onHold(jumpButton.button, setJumpHeld)
 
@@ -314,7 +327,7 @@ local function build()
 
 	local dodge = makeButton(holder, "Dodge", arc(8, OUTER_RADIUS), OUTER_SIZE, COLORS.Dodge)
 	dodge.button.Activated:Connect(DodgeController.Dodge)
-	setIcon(dodge, UiIcons.Dodge, Locale.T("Mobile.Dodge"))
+	setGlyph(dodge, UiIcons.Dodge, 0.52, 0.07)
 	-- Cargas: puntos abajo dentro del botón, sin número.
 	local dodgePips: { Frame } = {}
 	local pipRow = Instance.new("Frame")
@@ -366,7 +379,7 @@ local function build()
 	end)
 
 	local target = makeButton(holder, "Target", arc(76, OUTER_RADIUS), OUTER_SIZE - 6, COLORS.Utility)
-	setIcon(target, UiIcons.SwapTarget, Locale.T("Mobile.SwitchTarget"))
+	setGlyph(target, UiIcons.SwapTarget)
 	target.button.Activated:Connect(TargetController.Switch)
 
 	-- Con la mochila o las opciones abiertas (atributo OpenPanel) los botones de
