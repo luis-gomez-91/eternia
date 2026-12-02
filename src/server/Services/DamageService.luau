@@ -163,6 +163,11 @@ function DamageService.DamagePlayer(character: Model, amount: number, impact: st
 		table.insert(pending, { Target = character, Amount = 0, Crit = false, Dodged = true })
 		return 0
 	end
+	-- Dentro del capullo de la Madre Araña no se recibe daño de nada más.
+	local cocoonUntil = character:GetAttribute("CocoonUntil")
+	if typeof(cocoonUntil) == "number" and workspace:GetServerTimeNow() < cocoonUntil then
+		return 0
+	end
 	if attacker then
 		for _, listener in meleeListeners do
 			task.spawn(listener, character, attacker)

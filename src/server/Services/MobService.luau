@@ -82,6 +82,10 @@ local AGENT_HEIGHT = 5
 -- más lejos que esto de su sitio, camina hacia él.
 local HOME_DRIFT = 4
 -- Empuje del Temblor: algo hacia arriba para que se note.
+-- Difícil: segundos que una Raíz viva puede quedar sola antes de curarse entera.
+local ROOT_HEAL_AFTER = 10
+-- Difícil: segundos que un sacerdote puede sobrevivir al otro antes de que este se reviva.
+local HEALER_REVIVE_AFTER = 10
 local KNOCKBACK_LIFT = 0.35
 local DAY = 24 * 60 * 60
 -- Escudo que absorbe: burbuja dorada alrededor del mob.
@@ -131,7 +135,7 @@ type Mob = {
 	adds: { Mob },
 	-- Escudo de fase (PhaseDef.Shield): las raíces que hay que romper; con la
 	-- última, aturdido hasta `stunUntil` y con más daño recibido.
-	shield: { roots: { Mob }, stun: number, vulnerable: number }?,
+	shield: { roots: { Mob }, stun: number, vulnerable: number, firstDeath: number? }?,
 	stunUntil: number?,
 	attackers: { [Player]: true }, -- los que le hicieron daño: se llevan la XP al matarlo
 	expiresAt: number?, -- auras con duración: desaparece a esta hora (os.clock)
@@ -487,6 +491,7 @@ end
 
 -- Proyectil recto: daña al primer jugador que cruza y se detiene. `damage` se
 -- fija al disparar (el proyectil sigue aunque el mob muera).
+local spawnHealer: (mob: Mob, healers: MobData.HealersDef, offset: Vector3) -> Mob
 local cocoonPlayer: (character: Model, root: BasePart, health: number, duration: number) -> ()
 
 local function flyBolt(attack: AttackDef, data: { [string]: any }, damage: number, group: Instance?, scale: number)
@@ -885,6 +890,22 @@ local function pickMarked(mob: Mob, attack: AttackDef): { Model }
 	return chosen
 end
 
+-- Ayudante que cura al jefe (sacerdotes de Ankhamon): sale con su escudo y su rayo.
+spawnHealer = function(mob: Mob, healers: MobData.HealersDef, offset: Vector3): Mob
+	local def = MobData.Mobs[healers.Mob]
+	local add = spawnMob(def, mob.home + offset, nil, healers.Level, minionScaling(mob))
+	add.model:SetAttribute("Event", mob.model:GetAttribute("Event"))
+	table.insert(mob.adds, add)
+	if healers.Shield then
+		giveShield(add, { Percent = healers.Shield, Duration = math.huge, Target = "Self" })
+	end
+	beamBetween(add.root, mob.root)
+	if mob.target then
+		aggro(add, mob.target)
+	end
+	return add
+end
+
 -- Capullo de la Madre Araña ----------------------------------------------------
 
 type Cocoon = { character: Model, model: Model, expires: number }
@@ -958,7 +979,15 @@ end
 local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, token: number)
 	local kind = attack.Kind
 	if kind == "Swing" then
-		for _, character in inRect(data.Origin, data.Direction, data.Length, attack.Width :: number) do
+		local struck = inRect(data.Origin, data.Direction, data.Length, attack.Width :: number)
+		local whiff = attack.Whiff
+		if whiff and #struck == 0 then
+			-- Nadie en el cono: la sala entera lo siente.
+			for _, character in inCircle(data.Origin, whiff.Radius) do
+				DamageService.DamagePlayer(character, whiff.Damage * mob.damageScale, attack.Impact, mob.model)
+			end
+		end
+		for _, character in struck do
 			local dealt = DamageService.DamagePlayer(character, damageOf(mob, attack), attack.Impact, mob.model)
 			-- Aguijón del escorpión: ralentiza al que golpea.
 			local slow = attack.Slow
@@ -1023,6 +1052,7 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 					Group = mob.model,
 					Source = mob.model,
 					Mobs = linger.Mobs,
+					Merge = if mob.hard then linger.Merge else nil,
 				})
 			end
 		end
@@ -1329,18 +1359,7 @@ local function checkPhase(mob: Mob): boolean
 			local slots = {}
 			for index = 1, count do
 				local offset = offsets[index]
-				local def = MobData.Mobs[healers.Mob]
-				local add = spawnMob(def, mob.home + offset, nil, healers.Level, minionScaling(mob))
-				add.model:SetAttribute("Event", mob.model:GetAttribute("Event"))
-				table.insert(mob.adds, add)
-				if healers.Shield then
-					giveShield(add, { Percent = healers.Shield, Duration = math.huge, Target = "Self" })
-				end
-				beamBetween(add.root, mob.root)
-				table.insert(slots, { mob = add, offset = offset })
-				if mob.target then
-					aggro(add, mob.target)
-				end
+				table.insert(slots, { mob = spawnHealer(mob, healers, offset), offset = offset })
 			end
 			mob.healers = { def = healers, slots = slots }
 		end
@@ -1779,11 +1798,27 @@ end
 -- Escudo de fase: cuando cae la última raíz viva, el jefe deja de ser inmune,
 -- corta lo que hacía y queda aturdido y más vulnerable un rato.
 local function updateShield(mob: Mob, now: number)
-	local shield = mob.shield :: { roots: { Mob }, stun: number, vulnerable: number }
+	local shield = mob.shield :: { roots: { Mob }, stun: number, vulnerable: number, firstDeath: number? }
+	local standing = 0
 	for _, root in shield.roots do
 		if root.state ~= "Dead" then
-			return
+			standing += 1
 		end
+	end
+	if standing > 0 then
+		-- Difícil: una Raíz que queda sola más de 10 s se cura entera; hay que repartirse.
+		if mob.hard and standing < #shield.roots then
+			shield.firstDeath = shield.firstDeath or now
+			if now - (shield.firstDeath :: number) > ROOT_HEAL_AFTER then
+				shield.firstDeath = now
+				for _, root in shield.roots do
+					if root.state ~= "Dead" then
+						root.model:SetAttribute("Health", root.model:GetAttribute("MaxHealth"))
+					end
+				end
+			end
+		end
+		return
 	end
 	mob.shield = nil
 	mob.model:SetAttribute("Evading", false)
@@ -1866,11 +1901,30 @@ local function updateExtras(mob: Mob, now: number)
 	end
 	local healers = mob.healers
 	if healers then
+		local alive, dead = 0, 0
 		for _, slot in healers.slots do
 			local add = slot.mob
 			if add and add.state ~= "Dead" then
+				alive += 1
 				healMob(mob, healers.def.Heal * TICK)
+			else
+				dead += 1
 			end
+		end
+		-- Difícil: si el otro sacerdote vive más de 10 s después de la muerte del
+		-- primero, el caído se revive (hay que matarlos casi a la vez).
+		if mob.hard and alive > 0 and dead > 0 and #healers.slots > 1 then
+			healers.firstDeath = healers.firstDeath or now
+			if now - (healers.firstDeath :: number) > HEALER_REVIVE_AFTER then
+				healers.firstDeath = nil
+				for _, slot in healers.slots do
+					if not slot.mob or slot.mob.state == "Dead" then
+						slot.mob = spawnHealer(mob, healers.def, slot.offset)
+					end
+				end
+			end
+		else
+			healers.firstDeath = nil
 		end
 	end
 	local link = mob.link

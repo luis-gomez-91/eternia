@@ -809,6 +809,8 @@ Dungeon.Door,"Normal: from Lv {normal}, 1 to 4 players. Hard: from Lv {hard}, pa
 Dungeon.EnterMode,{mode} (Lv {level}+),Botón del diálogo de la puerta,,{mode} (Nv {level}+)
 Dungeon.Leave,Not now,Botón para cerrar el diálogo de la puerta,,Ahora no
 Dungeon.Bosses,Bosses {done}/{total},Panel de la partida: jefes derrotados,,Jefes {done}/{total}
+Dungeon.ShortcutPrompt,Take the shortcut,Texto del ProximityPrompt del atajo de la mazmorra (lleva al último punto de control de la galería),,Tomar el atajo
+Dungeon.ShortcutObject,Shortcut,Objeto del ProximityPrompt del atajo,,Atajo
 Dungeon.ChestObject,Your chest,Texto del ProximityPrompt del cofre personal de la mazmorra,,Tu cofre
 Dungeon.Checkpoint,Checkpoint lit: you'll respawn here,Aviso al prender un punto de control,,Punto de control encendido: reaparecerás aquí
 Dungeon.GateOpen,The way is open,Aviso al abrirse la reja de una sala,,El paso está abierto

@@ -32,6 +32,15 @@ export type SpawnDef = {
 	HardOnly: boolean?, -- el mob de más por grupo del modo difícil
 }
 
+export type EmergeDef = {
+	Mob: string,
+	Level: number,
+	At: number, -- 0 a 1, desde la entrada de la sala
+	Offsets: { Vector3 }, -- desde el centro de la sala
+	HardOffsets: { Vector3 }?, -- los de más del modo difícil
+	Warn: number, -- segundos de aviso (círculo en el suelo) antes de que salgan
+}
+
 export type RoomDef = {
 	Id: string,
 	Length: number, -- a lo largo del recorrido (Z)
@@ -43,6 +52,9 @@ export type RoomDef = {
 	-- Trampa de la sala (franjas del túnel, charcos de la galería): suelta una
 	-- tanda cada `Interval` segundos mientras haya jugadores y no esté limpia.
 	Hazard: Hazards.RoomHazard?,
+	-- Mobs que salen del suelo o de los sarcófagos cuando el primero del grupo
+	-- cruza `At` (fracción del largo de la sala): la sala no se limpia sin ellos.
+	Emerge: { EmergeDef }?,
 }
 
 export type DungeonDef = {
@@ -51,6 +63,9 @@ export type DungeonDef = {
 	Zone: string, -- zona de la puerta (Data/World)
 	MinLevel: { Normal: number, Hard: number },
 	Requires: string, -- historia (Data/Quests) que abre la puerta
+	-- Sala cuyo punto de control tiene atajo desde la entrada: al limpiarla se abre una
+	-- puerta junto a la entrada que lleva allí (para el que entra tarde o reaparece).
+	Shortcut: number?,
 	EntranceLength: number, -- pasillo de la entrada, antes de la primera sala
 	Rooms: { RoomDef },
 	BossLoot: { Normal: Items.LootTable, Hard: Items.LootTable },
@@ -113,6 +128,7 @@ local BlackrootDen: DungeonDef = {
 	Zone = "Shadowwood",
 	MinLevel = { Normal = 7, Hard = 10 },
 	Requires = "BlackrootGate",
+	Shortcut = 6,
 	EntranceLength = 24,
 	Rooms = {
 		-- 1. Empalizada goblin: 2 grupos junto a fogatas.
@@ -242,6 +258,7 @@ local ForgottenTomb: DungeonDef = {
 	Zone = "RedSands",
 	MinLevel = { Normal = 17, Hard = 20 },
 	Requires = "KeyOfAnkhamon",
+	Shortcut = 6,
 	EntranceLength = 24,
 	Rooms = {
 		-- 1. Vestíbulo de arena: 2 grupos de momias con un sacerdote.
@@ -277,14 +294,28 @@ local ForgottenTomb: DungeonDef = {
 				HardCount = 2,
 				Radius = 4,
 				Life = 8,
-				Dps = 2,
+				Dps = 0,
+				Slow = 0.5,
+				Sand = true,
 			},
-			Spawns = {
-				spawn("Beetle", 18, -10, 22),
-				spawn("Beetle", 18, 10, 8),
-				spawn("Beetle", 18, -10, -6),
-				spawn("Beetle", 18, 10, -20),
-				spawn("Beetle", 18, 0, -28, true),
+			Spawns = {},
+			-- Los 4 escarabajos salen de la arena al pasar (la ficha: "que salen de la arena").
+			Emerge = {
+				{
+					Mob = "Beetle",
+					Level = 18,
+					At = 0.2,
+					Warn = 1.2,
+					Offsets = { Vector3.new(-10, 0, 22), Vector3.new(10, 0, 8) },
+				},
+				{
+					Mob = "Beetle",
+					Level = 18,
+					At = 0.55,
+					Warn = 1.2,
+					Offsets = { Vector3.new(-10, 0, -6), Vector3.new(10, 0, -20) },
+					HardOffsets = { Vector3.new(0, 0, -28) },
+				},
 			},
 		},
 		-- 3. Sala de los Guardianes.
@@ -331,9 +362,16 @@ local ForgottenTomb: DungeonDef = {
 			Spawns = {
 				spawn("SandGuard", 19, -9, 6),
 				spawn("SandGuard", 19, 9, -8),
-				spawn("Mummy", 18, -12, -16),
-				spawn("Mummy", 18, 0, -20),
-				spawn("Mummy", 18, 12, -16),
+			},
+			-- Las 3 momias salen de los sarcófagos al cruzar la mitad de la sala.
+			Emerge = {
+				{
+					Mob = "Mummy",
+					Level = 18,
+					At = 0.5,
+					Warn = 1,
+					Offsets = { Vector3.new(-16, 0, -12), Vector3.new(0, 0, -22), Vector3.new(16, 0, -12) },
+				},
 			},
 		},
 		-- 7. Cámara del Sol Eterno: Faraón Ankhamon.

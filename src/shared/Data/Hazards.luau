@@ -26,6 +26,8 @@ export type RoomHazard = {
 	Radius: number?, -- radio del charco (Puddles)
 	Life: number?, -- segundos que dura el charco (Puddles)
 	Dps: number?, -- daño por segundo del charco (Puddles)
+	Slow: number?, -- fracción de velocidad que quita el charco (arena movediza)
+	Sand: boolean?, -- charco de arena (color y daño de Impact): no de veneno
 }
 
 local Hazards = {}
@@ -40,6 +42,11 @@ Hazards.Margin = 1.2
 -- Distancia en el plano entre dos puntos.
 local function flat(a: Vector3, b: Vector3): number
 	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
+end
+
+-- Si dos círculos se tocan.
+function Hazards.Touching(a: Vector3, ra: number, b: Vector3, rb: number): boolean
+	return flat(a, b) <= ra + rb
 end
 
 function Hazards.InCircle(center: Vector3, radius: number, point: Vector3): boolean

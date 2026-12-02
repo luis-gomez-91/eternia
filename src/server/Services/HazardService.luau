@@ -24,6 +24,7 @@ export type Spec = {
 	Life: number, -- segundos que dura una vez armada
 	Damage: number?, -- golpe del cepo o de la franja
 	Dps: number?, -- Pool: daño por segundo
+	Slow: number?, -- Pool: fracción de velocidad que quita a los que están dentro (arena movediza)
 	Root: number?, -- segundos inmovilizado al que toca (cepo, franja)
 	Impact: string?,
 	Color: Color3?,
@@ -32,6 +33,7 @@ export type Spec = {
 	Mobs: boolean?, -- el cepo también atrapa mobs (los lobos de Gruñón)
 	MobRoot: number?, -- segundos que inmoviliza a un mob
 	Push: number?, -- Strip: empuja a los que golpea a lo largo de `Direction` (studs/s)
+	Merge: { Radius: number, Life: number }?, -- Pool: al tocar otro charco igual forman uno solo (difícil)
 	PushAway: Vector3?, -- Strip: empuja hacia afuera de este punto en vez de a lo largo
 }
 
@@ -109,8 +111,35 @@ local function makePart(spec: Spec, y: number): BasePart
 	return part
 end
 
+local remove: (zone: Zone) -> ()
+
 function HazardService.Add(spec: Spec)
 	local now = os.clock()
+	-- Charcos de la Madre Araña en difícil: dos que se tocan forman uno grande.
+	if spec.Kind == "Pool" and spec.Merge and spec.Radius then
+		for other in zones do
+			local otherSpec = other.spec
+			if
+				otherSpec.Merge
+				and otherSpec.Kind == "Pool"
+				and otherSpec.Group == spec.Group
+				and otherSpec.Radius
+				and Hazards.Touching(otherSpec.Position, otherSpec.Radius, spec.Position, spec.Radius)
+			then
+				remove(other)
+				local merge = spec.Merge
+				local merged = table.clone(spec)
+				merged.Position = (spec.Position + otherSpec.Position) / 2
+				merged.Radius = merge.Radius
+				merged.Life = merge.Life
+				merged.Merge = nil
+				merged.Arm = 0
+				merged.Color = Color3.fromRGB(70, 150, 40)
+				HazardService.Add(merged)
+				return
+			end
+		end
+	end
 	local arm = spec.Arm or 0
 	local y = ground(spec.Position)
 	local zone: Zone = {
@@ -124,7 +153,7 @@ function HazardService.Add(spec: Spec)
 	zones[zone] = true
 end
 
-local function remove(zone: Zone)
+remove = function(zone: Zone)
 	zones[zone] = nil
 	zone.part:Destroy()
 end
@@ -267,6 +296,10 @@ local function step(zone: Zone, now: number)
 	elseif spec.Kind == "Pool" and now >= zone.nextTick then
 		zone.nextTick = now + Hazards.PoolTick
 		for _, character in victims(spec) do
+			if (spec.Slow or 0) > 0 then
+				-- Un poco más que el intervalo, para que no parpadee al seguir dentro.
+				Status.Slow(character, spec.Slow :: number, Hazards.PoolTick + 0.3)
+			end
 			if (spec.Dps or 0) > 0 then
 				DamageService.DamagePlayer(character, (spec.Dps :: number) * Hazards.PoolTick, spec.Impact, spec.Source)
 			end

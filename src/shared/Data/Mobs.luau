@@ -105,7 +105,16 @@ export type AttackDef = {
 	-- atrapa al primero que lo pisa (los lobos también si `Mobs`); Pool: charco
 	-- que hace `Dps` por segundo. `Life` son los segundos que dura y `Arm` los que
 	-- tarda en cobrar (para que el cepo no pille de nuevo al que acaba de golpear).
-	Linger: { Kind: "Trap" | "Pool", Arm: number?, Life: number, Dps: number?, Mobs: boolean?, Color: Color3? }?,
+	-- `Merge` (solo difícil): dos charcos que se tocan forman uno de `Radius` que dura `Life`.
+	Linger: {
+		Kind: "Trap" | "Pool",
+		Arm: number?,
+		Life: number,
+		Dps: number?,
+		Mobs: boolean?,
+		Color: Color3?,
+		Merge: { Radius: number, Life: number }?,
+	}?,
 	Root: number?, -- Barrage: segundos inmovilizado el que golpea (y el que pisa el cepo)
 	Ring: boolean?, -- Barrage: `Extra` círculos en anillo a `Spread` studs del mob, sin los de los jugadores
 	Pull: number?, -- Bolt: arrastra al que toca hacia el mob (studs/s, como el empuje de Slam)
@@ -127,6 +136,8 @@ export type AttackDef = {
 	-- Summon: el primero que llama queda unido a quien lo llama (Vínculo de
 	-- ankh, solo en difícil).
 	Link: boolean?,
+	-- Swing: si no golpea a nadie, sacude la sala y hace `Damage` a todos los jugadores a `Radius` studs (Golpe aplastante de Krag).
+	Whiff: { Damage: number, Radius: number }?,
 }
 
 -- Ayudantes que curan al jefe mientras viven (los sacerdotes de Ankhamon, los
@@ -495,6 +506,23 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Melee",
 		Cue = "OgreRock",
 	},
+	-- Presa marcada (solo difícil): 4 s después cae un cepo grande donde estaba el marcado.
+	GrunonPrey = {
+		Id = "GrunonPrey",
+		Kind = "Mark",
+		Damage = 0,
+		WindUp = 4,
+		Recovery = 0.8,
+		Cooldown = 20,
+		Range = 60,
+		Radius = 6,
+		Root = 2,
+		Mark = { Count = 1, Pick = "Random", Hard = true },
+		Linger = { Kind = "Trap", Arm = 1.5, Life = 20, Dps = 15, Mobs = true, MobRoot = 8 },
+		Impact = "Melee",
+		Cue = "OgreRock",
+		WarnCue = "BossWarn",
+	},
 	GrunonRing = {
 		Id = "GrunonRing",
 		Kind = "Barrage",
@@ -549,7 +577,7 @@ local Attacks: { [string]: AttackDef } = {
 		Cooldown = 7,
 		Range = 35,
 		Radius = 5,
-		Linger = { Kind = "Pool", Life = 10, Dps = 5 },
+		Linger = { Kind = "Pool", Life = 10, Dps = 5, Merge = { Radius = 8, Life = 30 } },
 		Impact = "Venom",
 		Cue = "SpiderSpit",
 	},
@@ -668,19 +696,37 @@ local Attacks: { [string]: AttackDef } = {
 		Cue = "ShamanThorn",
 		WarnCue = "BossWarn",
 	},
+	-- Ondas de raíz: una banda que cruza la sala con un hueco por donde pasar.
 	KragWaves = {
 		Id = "KragWaves",
-		Kind = "Barrage",
+		Kind = "Wall",
 		Damage = 15,
 		WindUp = 1.4,
 		Recovery = 0.8,
-		Cooldown = 9,
-		Range = 45,
-		Radius = 5,
-		Extra = 5,
-		Spread = 24,
+		Cooldown = 5,
+		Range = 60,
+		Width = 4,
+		Wall = { Span = 70, Gap = 12 },
+		Knockback = 8,
 		Impact = "Heavy",
 		Cue = "OgreRock",
+		WarnCue = "BossWarn",
+	},
+	-- Golpe aplastante (solo difícil, fases 1 y 3): cono angosto sobre el tank;
+	-- si no hay nadie, sacude toda la sala.
+	KragCrush = {
+		Id = "KragCrush",
+		Kind = "Swing",
+		Damage = 60,
+		WindUp = 1.5,
+		Recovery = 1.2,
+		Cooldown = 20,
+		Range = 10,
+		Length = 10,
+		Width = 5.5,
+		Whiff = { Damage = 30, Radius = 70 },
+		Impact = "Heavy",
+		Cue = "OgreSmash",
 		WarnCue = "BossWarn",
 	},
 	KragCourtRaiders = {
@@ -1553,10 +1599,11 @@ local Mobs: { [string]: MobDef } = {
 		DeathCue = "OgreDeath",
 		Attacks = { "GrunonTraps", "GrunonHarpoon", "GrunonKnife" },
 		Phases = {
-			{ Below = 1, Attacks = { "GrunonTraps", "GrunonHarpoon", "GrunonKnife" } },
+			{ Below = 1, Attacks = { "GrunonTraps", "GrunonHarpoon", "GrunonKnife" }, HardAttacks = { "GrunonPrey" } },
 			{
 				Below = 0.5,
 				Attacks = { "GrunonRing", "GrunonTraps", "GrunonHarpoon", "GrunonKnife" },
+				HardAttacks = { "GrunonPrey" },
 				OnEnter = "GrunonWhistle",
 				Pause = 1.5,
 				Cue = "FangHowl",
@@ -1669,7 +1716,7 @@ local Mobs: { [string]: MobDef } = {
 		DeathCue = "OgreDeath",
 		Attacks = { "KragRoots", "KragScepter" },
 		Phases = {
-			{ Below = 1, Attacks = { "KragRoots", "KragScepter" } },
+			{ Below = 1, Attacks = { "KragRoots", "KragScepter" }, HardAttacks = { "KragCrush" } },
 			{
 				Below = 0.7,
 				Attacks = { "KragCourtRaiders", "KragCourtShaman", "KragWaves", "KragScepter" },
@@ -1686,6 +1733,7 @@ local Mobs: { [string]: MobDef } = {
 			{
 				Below = 0.35,
 				Attacks = { "KragCrown", "KragRoots", "KragScepter" },
+				HardAttacks = { "KragCrush" },
 				CooldownMultiplier = 0.75,
 				SpeedMultiplier = 1.1,
 				Pause = 2,

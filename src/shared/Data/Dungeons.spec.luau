@@ -20,7 +20,7 @@ return function(t: any)
 			expect.truthy(World.Zones[def.Zone])
 			expect.truthy(Quests.ById[def.Requires])
 			for _, room in def.Rooms do
-				expect.truthy(#room.Spawns > 0)
+				expect.truthy(#room.Spawns > 0 or room.Emerge ~= nil)
 				for _, spawnDef in room.Spawns do
 					expect.truthy(Mobs.Mobs[spawnDef.Mob])
 					-- Dentro de la sala, con margen para que no queden en la pared.
@@ -215,4 +215,40 @@ return function(t: any)
 			end
 		end
 	end)
+
+	t.test(
+		"las salas con mobs que salen del suelo, el atajo y los jefes de difícil apuntan a datos que existen",
+		function()
+			for _, def in Dungeons.ById do
+				if def.Shortcut then
+					expect.truthy(def.Rooms[def.Shortcut].Checkpoint)
+				end
+				for _, room in def.Rooms do
+					for _, group in room.Emerge or {} do
+						expect.truthy(Mobs.Mobs[group.Mob])
+						expect.truthy(group.At > 0 and group.At < 1)
+						expect.truthy(#group.Offsets > 0 and group.Warn > 0)
+						for _, offset in group.Offsets do
+							expect.truthy(math.abs(offset.X) < room.Width / 2 and math.abs(offset.Z) < room.Length / 2)
+						end
+					end
+				end
+			end
+			-- Los 4 escarabajos del pasillo salen de la arena y las 3 momias, de los sarcófagos.
+			local tomb = Dungeons.ById.ForgottenTomb
+			local beetles = 0
+			for _, group in tomb.Rooms[2].Emerge :: { Dungeons.EmergeDef } do
+				beetles += #group.Offsets
+			end
+			expect.equal(beetles, 4)
+			expect.equal(#(tomb.Rooms[6].Emerge :: { Dungeons.EmergeDef })[1].Offsets, 3)
+			-- Mecánicas extra de difícil de la Guarida.
+			for _, id in { "GrunonPrey", "KragCrush" } do
+				expect.truthy(Mobs.Attacks[id])
+			end
+			expect.truthy(Mobs.Mobs.GrunonHunter.Phases[1].HardAttacks)
+			expect.truthy(Mobs.Attacks.KragCrush.Whiff)
+			expect.truthy(Mobs.Attacks.BroodSpit.Linger.Merge)
+		end
+	)
 end

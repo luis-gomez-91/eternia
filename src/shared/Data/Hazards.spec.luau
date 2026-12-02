@@ -77,7 +77,7 @@ return function(t: any)
 				expect.equal(attack.Kind, "Bolt")
 			end
 		end
-		expect.equal(count, 6) -- Cepos, Anillo de cepos y Escupitajo de la Madre Araña, más 3 charcos de la Tumba y las Arenas Rojas
+		expect.equal(count, 7) -- Cepos, Anillo de cepos, Presa marcada y Escupitajo de la Madre Araña, más 3 charcos de la Tumba y las Arenas Rojas
 	end)
 	t.test("Krag: el escudo pide raíces que existen y los círculos seguros caben en la Corona", function()
 		local phase = Mobs.Mobs.KragKing.Phases[2]
@@ -90,5 +90,10 @@ return function(t: any)
 		expect.truthy(crown.Safe)
 		-- Los 3 círculos juntos no pueden tapar toda la zona.
 		expect.truthy(crown.Safe.Count * crown.Safe.Radius ^ 2 < crown.Radius ^ 2)
+	end)
+
+	t.test("dos charcos se tocan si la distancia entre centros no pasa la suma de radios", function()
+		expect.truthy(Hazards.Touching(Vector3.new(0, 0, 0), 5, Vector3.new(9, 3, 0), 5))
+		expect.falsy(Hazards.Touching(Vector3.new(0, 0, 0), 5, Vector3.new(11, 0, 0), 5))
 	end)
 end
