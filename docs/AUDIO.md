@@ -231,15 +231,15 @@ La maza y las flechas reusan Impact e ImpactCrit con otro tono (más grave o má
 
 ## Ambiente por zona
 
-El fondo continuo sale de Roblox; los detalles propios de cada zona se generan. Cada zona se completa junto con su ficha.
+El fondo continuo (20 s en bucle) y los detalles propios de cada zona se generan con ElevenLabs. Cada zona se completa junto con su ficha.
 
 | Zona | Fondo continuo (Roblox) | Detalles (ElevenLabs) | Estado |
 |---|---|---|---|
-| Ciudadela de Eternia | Ciudad de día, gente lejana, gaviotas, fuente y mar | Zumbido de portales, martillo del herrero, campana de la plaza | Por generar ([ficha](fichas/zonas/ciudadela.md#música-y-sonido)) |
-| Bosque Sombrío | Pájaros (Claro), viento entre ramas (Bosque Profundo), eco y gotas (Ruinas) | Aspas del molino, luciérnagas, latido de las raíces negras, cuerno goblin del evento | Por generar ([ficha](fichas/zonas/bosque-sombrio.md#música-y-sonido)) |
-| Guarida de Raíz Negra (mazmorra) | Cueva con gotas y eco, raíces que crujen, patas en el nido | Latido de la raíz madre, azote de raíz, saco de huevos que se rompe | Por generar ([ficha](fichas/mazmorras/guarida-de-raiz-negra.md#música-y-sonido)) |
-| Arenas Rojas | Viento seco y arena (Oasis, con agua), viento fuerte (Mar de Dunas), eco y piedra con arena que cae (Ciudad Enterrada) | Agua del pozo, ráfaga de la tormenta del evento, tambor de guerra bandido, latido seco de la ciudad enterrada, cascabeles de escorpión | Por generar ([ficha](fichas/zonas/arenas-rojas.md#música-y-sonido)) |
-| Tumba del Faraón Olvidado (mazmorra) | Cueva de piedra con eco, arena que cae, cánticos graves en el santuario | Latido del Sol eterno, escudo de arena que se forma y se rompe, canope que se quiebra, rayo de sol | Por generar ([ficha](fichas/mazmorras/tumba-del-faraon-olvidado.md#música-y-sonido)) |
+| Ciudadela de Eternia | Ciudad de día, gente lejana, gaviotas, fuente y mar | Zumbido de portales, martillo del herrero, campana de la plaza | Fondo `91223448139162` subido, en revisión; detalles por generar ([ficha](fichas/zonas/ciudadela.md#música-y-sonido)) |
+| Bosque Sombrío | Pájaros (Claro), viento entre ramas (Bosque Profundo), eco y gotas (Ruinas) | Aspas del molino, luciérnagas, latido de las raíces negras, cuerno goblin del evento | Fondo `102894565775370` subido, en revisión; detalles por generar ([ficha](fichas/zonas/bosque-sombrio.md#música-y-sonido)) |
+| Guarida de Raíz Negra (mazmorra) | Cueva con gotas y eco, raíces que crujen, patas en el nido | Latido de la raíz madre, azote de raíz, saco de huevos que se rompe | Fondo `113373440638309` subido, en revisión; detalles por generar ([ficha](fichas/mazmorras/guarida-de-raiz-negra.md#música-y-sonido)) |
+| Arenas Rojas | Viento seco y arena (Oasis, con agua), viento fuerte (Mar de Dunas), eco y piedra con arena que cae (Ciudad Enterrada) | Agua del pozo, ráfaga de la tormenta del evento, tambor de guerra bandido, latido seco de la ciudad enterrada, cascabeles de escorpión | Fondo `129532008647602` subido, en revisión; detalles por generar ([ficha](fichas/zonas/arenas-rojas.md#música-y-sonido)) |
+| Tumba del Faraón Olvidado (mazmorra) | Cueva de piedra con eco, arena que cae, cánticos graves en el santuario | Latido del Sol eterno, escudo de arena que se forma y se rompe, canope que se quiebra, rayo de sol | Fondo `122243385621038` subido, en revisión; detalles por generar ([ficha](fichas/mazmorras/tumba-del-faraon-olvidado.md#música-y-sonido)) |
 | Picos Helados | | | Por definir |
 | Pantano Maldito | | | Por definir |
 | Volcán Infernal | | | Por definir |
@@ -254,13 +254,19 @@ Zona 1 (2 dic 2026): sonidos propios `ShamanCackle` (118619921223435), `Guardian
 
 Fase 3 (fichas del 2 dic 2026): los mobs de las Arenas Rojas y la Tumba (Escorpión de Arena, Bandido del Desierto, Ballestero Bandido, Escarabajo Cavador, Momia Vendada, Sacerdote Vendado, Guardia de Arena, Escorpión Rey) y sus 3 jefes (Guardián de Arena, Sacerdotisa Momia, Faraón Ankhamon) tienen sus sonidos en `Por generar` en cada ficha; se hacen con el arte final de la zona 2 (tarea 16).
 
+Zona 2 (2 dic 2026): sonidos propios `ScorpionHiss` (137632355872319), `ScorpionClaw` (139148665850199), `ScorpionDeath` (87835385203385), `BanditShout` (134514946355190), `BanditSlash` (106094083953266), `BanditDeath` (128724277493959), `BanditDrum` (115078053496342), `MummyGroan` (109010433303333), `MummyStrike` (112628125718013), `MummyDeath` (100391776948712), `ScarabSkitter` (105448623503207), `PharaohRoar` (74987251961374), `PharaohScepter` (110370623756327), `PharaohDeath` (126634155664491), `SunShield` (75114268778134), `SandPour` (98679924673648); subidos, **en revisión**, cableados en `Data/Feedback` (`BanditDrum` es el aviso del Cabecilla del Tambor).
+
 Fase 0: los 3 mobs y el jefe de prueba tienen sus propios sonidos de ElevenLabs, subidos a Roblox (16, IDs en `Data/Feedback` y `assets/audio/generated.json`). Lo que usa cada uno está en su ficha.
 
 ## Música
 
 | Pista | Dónde suena | Fuente | ID Roblox | Estado |
 |---|---|---|---|---|
-| Ciudadela | Ciudad central | APM Music (prototipo) | | Por elegir |
+| Ciudadela | Ciudad central | ElevenLabs Music | 101621601729565 | Subido (en revisión), cableado en `Data/Music` |
+| Bosque Sombrío | Zona 1 | ElevenLabs Music | 90394121229648 | Subido (en revisión), cableado en `Data/Music` |
+| Guarida de Raíz Negra | Mazmorra | ElevenLabs Music | 135770095829603 | Subido (en revisión), cableado en `Data/Music` |
+| Arenas Rojas | Zona 2 | ElevenLabs Music | 107134300845670 | Subido (en revisión), cableado en `Data/Music` |
+| Tumba del Faraón | Mazmorra | ElevenLabs Music | 120740520521036 | Subido (en revisión), cableado en `Data/Music` |
 | Combate | Capa que entra al pelear | APM Music (prototipo) | | Por elegir |
 
 La música final de cada zona, mazmorra y jefe se genera con ElevenLabs Music. Si la primera pista no llega al nivel, se encarga a un compositor.

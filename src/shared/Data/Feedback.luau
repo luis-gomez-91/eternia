@@ -243,6 +243,22 @@ local SOUND_IDS = {
 	QuestComplete = "rbxassetid://127015715978573",
 	Gold = "rbxassetid://79916524863254",
 	PortalUnlock = "rbxassetid://133683171688691",
+	ScorpionHiss = "rbxassetid://137632355872319",
+	ScorpionClaw = "rbxassetid://139148665850199",
+	ScorpionDeath = "rbxassetid://87835385203385",
+	BanditShout = "rbxassetid://134514946355190",
+	BanditSlash = "rbxassetid://106094083953266",
+	BanditDeath = "rbxassetid://128724277493959",
+	BanditDrum = "rbxassetid://115078053496342",
+	MummyGroan = "rbxassetid://109010433303333",
+	MummyStrike = "rbxassetid://112628125718013",
+	MummyDeath = "rbxassetid://100391776948712",
+	ScarabSkitter = "rbxassetid://105448623503207",
+	PharaohRoar = "rbxassetid://74987251961374",
+	PharaohScepter = "rbxassetid://110370623756327",
+	PharaohDeath = "rbxassetid://126634155664491",
+	SunShield = "rbxassetid://75114268778134",
+	SandPour = "rbxassetid://98679924673648",
 }
 
 -- Sonidos ya generados (assets/audio) que falta subir a Roblox: mientras no
@@ -2060,6 +2076,52 @@ local Cues: { [string]: Cue } = {
 		},
 		Sound = sound("OgreRock", 0.55, 0.1),
 	},
+	-- Mobs de las Arenas Rojas y la Tumba (tarea 16): sonidos propios de ElevenLabs.
+	ScorpionAggro = { Sound = sound("ScorpionHiss", 0.6, 0.06) },
+	ScorpionPinch = {
+		Effects = { { Kind = "Slash", Color = Color3.new(1, 1, 1), Size = 5, Span = 90, Roll = 90, Sweep = 1 } },
+		Sound = sound("ScorpionClaw", 0.6, 0.06),
+	},
+	ScorpionDeath = { Effects = { DEATH_PUFF }, Sound = sound("ScorpionDeath", 0.6, 0.05) },
+	ScorpionKingRoar = { Sound = sound("ScorpionHiss", 0.9, 0.03, { Pitch = 0.6 }) },
+	ScorpionKingDeath = { Effects = { DEATH_PUFF }, Sound = sound("ScorpionDeath", 0.85, 0.03, { Pitch = 0.6 }) },
+	BanditAggro = { Sound = sound("BanditShout", 0.6, 0.06) },
+	BanditBlade = {
+		Effects = { { Kind = "Slash", Color = Color3.new(1, 1, 1), Size = 7, Span = 120, Roll = -10, Sweep = 1 } },
+		Sound = sound("BanditSlash", 0.6, 0.06),
+	},
+	BanditDeath = { Effects = { DEATH_PUFF }, Sound = sound("BanditDeath", 0.6, 0.05) },
+	BanditDrummerAggro = { Sound = sound("BanditDrum", 0.7, 0.03) },
+	BeetleAggro = { Sound = sound("ScarabSkitter", 0.5, 0.06) },
+	BeetleDeath = { Effects = { DEATH_PUFF }, Sound = sound("ScarabSkitter", 0.5, 0.05, { Pitch = 0.7 }) },
+	MummyAggro = { Sound = sound("MummyGroan", 0.6, 0.05) },
+	MummyFist = {
+		Effects = { { Kind = "Slash", Color = ROCK, Size = 6, Span = 70, Roll = 90, Sweep = 1, Height = 2 } },
+		Sound = sound("MummyStrike", 0.65, 0.05),
+	},
+	MummyDeath = { Effects = { DEATH_PUFF }, Sound = sound("MummyDeath", 0.65, 0.04) },
+	CanopeBreak = { Effects = { DEATH_PUFF }, Sound = sound("SandPour", 0.7, 0.04) },
+	SunShield = {
+		Effects = { { Kind = "Ring", Color = Color3.fromRGB(255, 215, 110), Duration = 0.6, Size = 14, Ground = true } },
+		Sound = sound("SunShield", 0.55, 0.04),
+	},
+	PharaohRoar = { Sound = sound("PharaohRoar", 0.9, 0.03) },
+	PharaohScepter = {
+		Effects = {
+			{
+				Kind = "Slash",
+				Color = Color3.fromRGB(255, 215, 110),
+				Size = 9,
+				Span = 100,
+				Roll = 90,
+				Sweep = 1,
+				Height = 2,
+			},
+			{ Kind = "Ring", Color = ROCK, Delay = 0.08, Duration = 0.4, Size = 10, Ground = true },
+		},
+		Sound = sound("PharaohScepter", 0.75, 0.04),
+	},
+	PharaohDeath = { Effects = { DEATH_PUFF }, Sound = sound("PharaohDeath", 0.9, 0.03) },
 	-- Mobs del Bosque Profundo y las Ruinas (tarea 8 de la Fase 3), con sus
 	-- sonidos propios.
 	ShamanAggro = { Sound = sound("ShamanCackle", 0.55, 0.06) },
