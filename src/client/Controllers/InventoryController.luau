@@ -552,6 +552,20 @@ local function buildUi(): Ui
 		if view.X <= 0 or view.Y <= 0 then
 			return
 		end
+		if TOUCH then
+			-- En táctil el panel toma todo el alto: solo se achica si no entra a lo
+			-- ancho (la grilla se estira hasta el detalle, que queda abajo, y se
+			-- desliza si no entran las 5 filas).
+			local value = math.min(1, (view.X - 24) / PANEL_WIDTH)
+			scale.Scale = value
+			local height = (view.Y - 16) / value
+			layoutRows(BAG_ROWS)
+			panel.Size = UDim2.fromOffset(PANEL_WIDTH, height)
+			grid.Size = UDim2.fromOffset(BAG_WIDTH + SCROLL_BAR + 4, height - BAG_TOP - 8 - 76 - 12)
+			grid.ScrollingEnabled = true
+			detail.Position = UDim2.fromOffset(BAG_LEFT, height - 76 - 12)
+			return
+		end
 		local rows = BAG_ROWS
 		local value
 		while true do

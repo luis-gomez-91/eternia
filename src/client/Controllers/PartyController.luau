@@ -286,7 +286,15 @@ local function buildPanel(): (Frame, ScrollingFrame, TextButton)
 	scale.Parent = panel
 	local function fit()
 		local view = gui.AbsoluteSize
-		if view.X > 0 and view.Y > 0 then
+		if view.X <= 0 or view.Y <= 0 then
+			return
+		end
+		if UserInputService.TouchEnabled then
+			-- En táctil el panel toma todo el alto y la lista se desliza: los
+			-- botones siguen de 44 px o más.
+			scale.Scale = 1
+			panel.Size = UDim2.fromOffset(math.min(PANEL_SIZE.X, view.X - 24), view.Y - 16)
+		else
 			scale.Scale = math.min(1, (view.Y - 16) / PANEL_SIZE.Y, (view.X - 24) / PANEL_SIZE.X)
 		end
 	end
