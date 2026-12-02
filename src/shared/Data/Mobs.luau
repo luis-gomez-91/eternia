@@ -73,6 +73,9 @@ export type MobDef = {
 	DeathCue: string?, -- señal al morir
 	Phases: { PhaseDef }?, -- jefes
 	Boss: boolean?,
+	-- Multiplica el daño de sus ataques (sirve para hacer la versión de otro
+	-- nivel de un jefe con los mismos ataques).
+	DamageScale: number?,
 }
 
 local Attacks: { [string]: AttackDef } = {
@@ -293,6 +296,41 @@ local Mobs: { [string]: MobDef } = {
 		LeashRange = 38,
 		RespawnTime = 45,
 		Boss = true,
+		AggroCue = "OgreAggro",
+		DeathCue = "OgreDeath",
+		Attacks = { "OgreStomp", "OgreSmash" },
+		Phases = {
+			{ Below = 1, Attacks = { "OgreStomp", "OgreSmash" } },
+			{
+				Below = 0.5,
+				Attacks = { "OgreRocks", "OgreStomp", "OgreSmash" },
+				SpeedMultiplier = 1.2,
+				CooldownMultiplier = 0.8,
+				OnEnter = "OgreCall",
+				Pause = 1.5,
+			},
+		},
+	},
+	-- Prueba de jefe de la Fase 2 (tank y sanador, ver PLAN.md): el Ogro del
+	-- Claro en nivel 50 para un grupo de tank, sanador y un DPS. No está en la
+	-- arena: lo pone la herramienta de Studio ServerStorage.BossTrial, sin XP,
+	-- botín ni reaparición.
+	TrialOgre = {
+		Id = "TrialOgre",
+		Level = 50,
+		XP = 0,
+		Body = "Ogre",
+		MaxHealth = 20000,
+		HitRadius = 3.5,
+		WalkSpeed = 12,
+		PatrolSpeed = 0,
+		PatrolRadius = 0,
+		AggroRange = 20,
+		LinkRange = 0,
+		LeashRange = 38,
+		RespawnTime = 45,
+		Boss = true,
+		DamageScale = 1.5,
 		AggroCue = "OgreAggro",
 		DeathCue = "OgreDeath",
 		Attacks = { "OgreStomp", "OgreSmash" },

@@ -19,6 +19,7 @@ local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
 
 local Loadout = require(ReplicatedStorage.Shared.Loadout)
 local MobData = require(ReplicatedStorage.Shared.Data.Mobs)
@@ -27,6 +28,7 @@ local ThreatData = require(ReplicatedStorage.Shared.Data.Threat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Bodies = require(script.Parent.Parent.Mobs.Bodies)
 local Status = require(script.Parent.Parent.Combat.Status)
+local FightLog = require(script.Parent.Parent.Mobs.FightLog)
 local Threat = require(script.Parent.Parent.Mobs.Threat)
 local ArenaService = require(script.Parent.ArenaService)
 local DamageService = require(script.Parent.DamageService)
@@ -82,6 +84,7 @@ type Mob = {
 	adds: { Mob },
 	attackers: { [Player]: true }, -- los que le hicieron daño: se llevan la XP al matarlo
 	threat: Threat.Table,
+	log: FightLog.Log?, -- jefes: registro de la pelea en curso
 	-- Ruta para rodear obstáculos (nil si va derecho).
 	path: { PathWaypoint }?,
 	pathIndex: number,
@@ -94,6 +97,10 @@ type Mob = {
 local MobService = {}
 
 local mobs: { [Model]: Mob } = {}
+-- Resumen de la última pelea contra un jefe (herramienta BossTrial).
+local lastSummary = ""
+-- La prueba de jefe está puesta: el jefe de la arena no reaparece.
+local trialActive = false
 local folder: Folder
 local cueRemote: RemoteEvent
 
@@ -243,6 +250,9 @@ local function aggro(mob: Mob, player: Player)
 	mob.state = "Chase"
 	mob.target = player
 	mob.model:SetAttribute("InCombat", true)
+	if mob.def.Boss then
+		mob.log = FightLog.new(os.clock())
+	end
 	-- Un respiro al azar antes del primer ataque, para que un grupo no pegue a la vez.
 	local now = os.clock()
 	for _, id in currentAttacks(mob) do
@@ -281,6 +291,24 @@ function MobService.Taunt(model: Model, player: Player): boolean
 	return true
 end
 
+-- Nombre, rama y recurso de un jugador para el resumen de la pelea.
+local function describeMember(player: any): string
+	local spec = player:GetAttribute("Spec") or player:GetAttribute("Class") or "?"
+	local resource = player:GetAttribute("Resource")
+	return `{player.Name} {spec} (recurso {if typeof(resource) == "number" then math.floor(resource) else "?"})`
+end
+
+-- Cierra el registro de la pelea de un jefe y lo anota en la consola.
+local function finishLog(mob: Mob, result: string)
+	local log = mob.log
+	if not log then
+		return
+	end
+	mob.log = nil
+	lastSummary = `[Jefe] {mob.def.Id} {FightLog.Summary(log, os.clock(), result, describeMember)}`
+	print(lastSummary)
+end
+
 local function despawn(mob: Mob)
 	mob.state = "Dead"
 	mob.token += 1
@@ -289,6 +317,7 @@ local function despawn(mob: Mob)
 end
 
 local function startReturn(mob: Mob)
+	finishLog(mob, "reinicio")
 	mob.state = "Return"
 	mob.target = nil
 	Threat.Clear(mob.threat)
@@ -338,9 +367,10 @@ end
 
 local spawnMob: (def: MobDef, position: Vector3, spawn: ArenaService.Spawn?) -> Mob
 
--- Daño del ataque del mob: menos si está debilitado (Maldición de debilidad).
+-- Daño del ataque del mob: según su escala (DamageScale) y menos si está
+-- debilitado (Maldición de debilidad).
 local function damageOf(mob: Mob, attack: AttackDef): number
-	return attack.Damage * Status.DamageFactor(mob.model)
+	return attack.Damage * (mob.def.DamageScale or 1) * Status.DamageFactor(mob.model)
 end
 
 -- Proyectil recto: daña al primer jugador que cruza y se detiene. `damage` se
@@ -495,6 +525,9 @@ local function startAttack(mob: Mob, attack: AttackDef, targetRoot: BasePart?)
 
 	local data: { [string]: any } = { Attack = attack.Id }
 	if targetRoot and attack.Kind ~= "Summon" then
+		if mob.log and mob.target then
+			FightLog.Attack(mob.log, mob.target)
+		end
 		data = geometry(mob, attack, targetRoot)
 		face(mob, data.Origin + data.Direction)
 		cue(mob, "Warn", data)
@@ -693,7 +726,19 @@ local function awardRewards(mob: Mob)
 	end
 end
 
+-- Hay un mob vivo de ese sitio (la herramienta BossTrial pudo ponerlo antes
+-- de que venciera la reaparición).
+local function spawnOccupied(spawn: ArenaService.Spawn): boolean
+	for _, other in mobs do
+		if other.spawn == spawn and other.state ~= "Dead" then
+			return true
+		end
+	end
+	return false
+end
+
 local function onDeath(mob: Mob)
+	finishLog(mob, "muerto")
 	mob.state = "Dead"
 	-- Al final del cuadro: el que dio el golpe final ya quedó anotado.
 	task.defer(awardRewards, mob)
@@ -715,7 +760,9 @@ local function onDeath(mob: Mob)
 	local spawn = mob.spawn
 	if spawn then
 		task.delay(mob.def.RespawnTime, function()
-			spawnMob(mob.def, spawn.Position, spawn)
+			if not (trialActive and mob.def.Boss) and not spawnOccupied(spawn) then
+				spawnMob(mob.def, spawn.Position, spawn)
+			end
 		end)
 	end
 end
@@ -775,6 +822,47 @@ spawnMob = function(def: MobDef, position: Vector3, spawn: ArenaService.Spawn?):
 	return mob
 end
 
+-- Solo en Studio: prueba de jefe de la Fase 2 (PLAN.md). Desde la barra de
+-- comandos del servidor, ServerStorage.BossTrial:Invoke(acción):
+--   "Spawn": quita al jefe de la arena y pone al Ogro de la Prueba (nivel 50).
+--   "Report": resumen de la última pelea contra un jefe (también va a la consola).
+--   "Restore": quita al de la prueba y vuelve a poner al jefe de la arena.
+local function createTrialTool()
+	local bindable = Instance.new("BindableFunction")
+	bindable.Name = "BossTrial"
+	bindable.OnInvoke = function(action: string): any
+		if action == "Report" then
+			return lastSummary
+		end
+		if action ~= "Spawn" and action ~= "Restore" then
+			return nil
+		end
+		for _, mob in mobs do
+			if mob.def.Boss then
+				finishLog(mob, "quitado")
+				for _, add in mob.adds do
+					if add.state ~= "Dead" then
+						despawn(add)
+					end
+				end
+				despawn(mob)
+			end
+		end
+		trialActive = action == "Spawn"
+		if trialActive then
+			spawnMob(MobData.Mobs.TrialOgre, ArenaService.BossCenter, nil)
+			return "TrialOgre"
+		end
+		for _, spawn in ArenaService.Spawns do
+			if MobData.Mobs[spawn.Mob].Boss and not spawnOccupied(spawn) then
+				spawnMob(MobData.Mobs[spawn.Mob], spawn.Position, spawn)
+			end
+		end
+		return "ClearingOgre"
+	end
+	bindable.Parent = ServerStorage
+end
+
 local updaters: { [State]: (Mob, number) -> () } = {
 	Idle = updateIdle,
 	Chase = updateChase,
@@ -792,6 +880,9 @@ function MobService:Start()
 		local mob = mobs[target]
 		if mob and source then
 			mob.attackers[source] = true
+			if mob.log then
+				FightLog.Damage(mob.log, source, dealt)
+			end
 			Threat.Add(mob.threat, source, dealt * ThreatData.PerDamage * threatMultiplier(source) * threat)
 			if mob.state == "Idle" then
 				aggro(mob, source)
@@ -808,9 +899,34 @@ function MobService:Start()
 		for _, mob in mobs do
 			if (mob.state == "Chase" or mob.state == "Attack") and Threat.Has(mob.threat, healedPlayer) then
 				Threat.Add(mob.threat, source, healed * ThreatData.PerHeal * threatMultiplier(source))
+				if mob.log then
+					FightLog.Heal(mob.log, source, healed)
+				end
 			end
 		end
 	end)
+
+	-- Registro de jefes: daño recibido y muertes de los que pelean con él.
+	DamageService.OnPlayerHurt(function(character, amount)
+		local player = Players:GetPlayerFromCharacter(character)
+		local humanoid = character:FindFirstChildOfClass("Humanoid")
+		if not player then
+			return
+		end
+		for _, mob in mobs do
+			local log = mob.log
+			if log and Threat.Has(mob.threat, player) then
+				FightLog.Hurt(log, player, amount)
+				if humanoid and humanoid.Health <= 0 then
+					FightLog.Death(log, player)
+				end
+			end
+		end
+	end)
+
+	if RunService:IsStudio() then
+		createTrialTool()
+	end
 
 	for _, spawn in ArenaService.Spawns do
 		spawnMob(MobData.Mobs[spawn.Mob], spawn.Position, spawn)
