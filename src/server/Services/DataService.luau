@@ -23,6 +23,7 @@ local Locale = require(ReplicatedStorage.Shared.Locale)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local Settings = require(ReplicatedStorage.Shared.Data.Settings)
+local TestShortcut = require(ReplicatedStorage.Shared.Data.TestShortcut)
 local ProfileStore = require(ServerScriptService:WaitForChild("ServerPackages"):WaitForChild("ProfileStore")) :: any
 
 local STORE_NAME = "PlayerData"
@@ -127,6 +128,20 @@ local function onPlayerAdded(player: Player)
 	end
 	if not Classes[data.Class] then
 		data.Class = TEMPLATE.Class
+	end
+	if TestShortcut.Applies(game.PlaceId, player.UserId) then
+		-- Solo sube: si el perfil ya está más adelante, no se toca.
+		if data.Level < TestShortcut.Level then
+			data.Level = TestShortcut.Level
+			data.XP = 0
+		end
+		data.Tutorial = true
+		for _, id in TestShortcut.Done do
+			if Quests.ById[id] then
+				data.Quests.Active[id] = nil
+				data.Quests.Done[id] = true
+			end
+		end
 	end
 	Quests.Clean(data.Quests)
 	profiles[player] = profile
