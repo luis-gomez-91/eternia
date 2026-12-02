@@ -524,6 +524,10 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 			DamageService.DamagePlayer(character, damageOf(mob, attack), attack.Impact, mob.model)
 		end
 	elseif kind == "Slam" then
+		if attack.Suicide then
+			-- Revienta: muere al soltar el golpe (sin XP ni botín).
+			mob.model:SetAttribute("Health", 0)
+		end
 		for _, character in inCircle(data.Origin, attack.Radius :: number) do
 			local dealt = DamageService.DamagePlayer(character, damageOf(mob, attack), attack.Impact)
 			local push = attack.Knockback

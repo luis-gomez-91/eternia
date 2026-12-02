@@ -97,10 +97,11 @@ local function spawn(mob: string, level: number, x: number, z: number, hardOnly:
 	return { Mob = mob, Level = level, Offset = Vector3.new(x, 0, z), HardOnly = hardOnly }
 end
 
--- Guarida de Raíz Negra (fichas/mazmorras/guarida-de-raiz-negra.md). Trazado
--- provisorio de la tarea 10 para probar el sistema con mobs que ya existen:
--- Colmillo Gris hace de Gruñón y el Ogro del Claro de Krag. La tarea 11 lo
--- cambia por las 7 salas y los 3 jefes de la ficha.
+-- Guarida de Raíz Negra (fichas/mazmorras/guarida-de-raiz-negra.md): las 7 salas
+-- de la ficha en caja gris y sus 3 jefes. Falta de la ficha lo que el motor de
+-- ataques no sabe hacer todavía: la trampa de raíces del túnel, el suelo de la
+-- galería, las zonas que se quedan en el suelo y la mecánica de difícil de cada
+-- jefe (ver ESTADO.md). El atajo de la galería a la entrada tampoco existe.
 local BlackrootDen: DungeonDef = {
 	Id = "BlackrootDen",
 	Zone = "Shadowwood",
@@ -108,46 +109,91 @@ local BlackrootDen: DungeonDef = {
 	Requires = "BlackrootGate",
 	EntranceLength = 24,
 	Rooms = {
+		-- 1. Empalizada goblin: 2 grupos junto a fogatas.
 		{
 			Id = "Palisade",
-			Length = 60,
+			Length = 64,
 			Width = 44,
 			Gate = true,
 			Spawns = {
-				spawn("GoblinRaider", 8, -8, 6),
-				spawn("GoblinRaider", 8, 8, 6),
-				spawn("GoblinRaider", 8, 0, -4),
-				spawn("GoblinShaman", 8, 0, -14),
-				spawn("GoblinRaider", 8, 12, -10, true),
+				spawn("GoblinRaider", 8, -10, 10),
+				spawn("GoblinRaider", 8, -4, 10),
+				spawn("GoblinRaider", 8, -7, 4),
+				spawn("GoblinShaman", 8, -7, 14),
+				spawn("GoblinRaider", 8, 10, -10),
+				spawn("GoblinRaider", 8, 4, -10),
+				spawn("GoblinRaider", 8, 7, -4),
+				spawn("GoblinShaman", 8, 7, -14),
+				spawn("GoblinRaider", 8, 0, 0, true),
+				spawn("GoblinRaider", 8, 12, 2, true),
 			},
 		},
+		-- 2. Túnel de las raíces: arañas en los nichos de las paredes.
+		{
+			Id = "RootTunnel",
+			Length = 72,
+			Width = 30,
+			Gate = true,
+			Spawns = {
+				spawn("VenomSpider", 8, -10, 22),
+				spawn("VenomSpider", 8, 10, 8),
+				spawn("VenomSpider", 8, -10, -6),
+				spawn("VenomSpider", 8, 10, -20),
+				spawn("VenomSpider", 8, 0, -28, true),
+			},
+		},
+		-- 3. Coto de caza: Gruñón.
 		{
 			Id = "HuntingGround",
-			Length = 70,
-			Width = 56,
+			Length = 80,
+			Width = 60,
 			Boss = true,
 			Checkpoint = true,
 			Gate = true,
-			Spawns = { spawn("GreyFang", 9, 0, -6) },
+			Spawns = { spawn("GrunonHunter", 9, 0, -8) },
 		},
+		-- 4. Puente del nido: 3 sacos de huevos que sueltan crías.
 		{
-			Id = "Gallery",
-			Length = 60,
-			Width = 44,
+			Id = "NestBridge",
+			Length = 64,
+			Width = 26,
+			Gate = true,
+			Spawns = {
+				spawn("EggSac", 8, -6, 14),
+				spawn("EggSac", 8, 6, 0),
+				spawn("EggSac", 8, 0, -14),
+			},
+		},
+		-- 5. Cámara del nido: Madre Araña.
+		{
+			Id = "NestChamber",
+			Length = 80,
+			Width = 70,
+			Boss = true,
+			Checkpoint = true,
+			Gate = true,
+			Spawns = { spawn("BroodMother", 9, 0, -10) },
+		},
+		-- 6. Galería de las estatuas: 2 guardianes de musgo dormidos.
+		{
+			Id = "StatueGallery",
+			Length = 64,
+			Width = 40,
 			Checkpoint = true,
 			Gate = true,
 			Spawns = {
-				spawn("MossGuardian", 9, -10, 0),
-				spawn("MossGuardian", 9, 10, -10),
-				spawn("MossGuardian", 9, 0, -20, true),
+				spawn("MossGuardian", 9, -9, 6),
+				spawn("MossGuardian", 9, 9, -8),
+				spawn("MossGuardian", 9, 0, -16, true),
 			},
 		},
+		-- 7. Trono de Raíz: Rey Goblin Krag.
 		{
 			Id = "Throne",
-			Length = 80,
-			Width = 64,
+			Length = 90,
+			Width = 72,
 			Boss = true,
-			Spawns = { spawn("ClearingOgre", 10, 0, -8) },
+			Spawns = { spawn("KragKing", 10, 0, -12) },
 		},
 	},
 	BossLoot = {

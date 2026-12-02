@@ -1,7 +1,7 @@
 # Mazmorra: Guarida de Raíz Negra
 
 **Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Zona:** [Bosque Sombrío](../zonas/bosque-sombrio.md) (puerta al fondo de las Ruinas del Templo Verde) · **Nivel mínimo:** 7 en normal, 10 en difícil
-**Concepto visual:** pendiente · **Caja gris:** pendiente (tarea 11 del plan de la Fase 3 en [ESTADO.md](../../ESTADO.md)); el sistema de mazmorras (tarea 10) ya corre con un trazado provisorio de 4 salas en `Data/Dungeons`
+**Concepto visual:** pendiente · **Caja gris:** hecha (tarea 11 de [ESTADO.md](../../ESTADO.md), 1 dic 2026): las 7 salas y los 3 jefes en `Data/Dungeons` y `Data/Mobs`
 
 ## Idea
 Bajo el templo, el Rey Goblin Krag alimenta la raíz madre que pudre el bosque, y su corte de goblins, arañas y estatuas vive entre sus raíces. Es la primera mazmorra: enseña la mecánica principal de la zona, **esquivar zonas marcadas en el suelo**. Cada jefe le suma algo: zonas que se quedan (Gruñón), zonas que se juntan con adds (Madre Araña) y zonas que cubren casi toda la sala (Krag).
@@ -82,4 +82,5 @@ Ver [AUDIO.md](../../AUDIO.md).
 - **Música:** tema de mazmorra con tambores goblin y cuerdas graves (APM Music en la beta; el final con ElevenLabs Music, elegido por Claude) y un tema propio para Krag.
 
 ## Notas de prueba
-- Pendiente de la caja gris. Con ella se ajusta el daño de los jefes (tarea que pasa de la Fase 2: el Ogro de la Prueba casi no exigía al tank).
+- Caja gris hecha el 1 dic 2026 con las 7 salas, 3 jefes, Crías de Araña y sacos de huevos. Aún no están: la trampa de raíces del túnel (sala 2), el suelo con charcos de la galería (sala 6), la puerta del trono que se abre al matar a los guardianes y el atajo, las zonas que se quedan en el suelo, el escudo de raíces de Krag y la mecánica extra de difícil de cada jefe. Los sacos del puente son mobs de 300 de vida que sueltan 2 crías cada 8 s; la sala se limpia al romperlos.
+- Daño de los jefes (la tarea que pasaba de la Fase 2): medido en Studio con un Mage de nivel 10 (145 de vida) parado frente a cada jefe, sin esquivar: Gruñón 7 de daño por segundo, Madre Araña 7 y Krag 9. Quien no esquiva muere en unos 20 s; quien esquiva casi no recibe. Se dejó con los números de las fichas. Falta medir con tank y sanador de verdad en grupo.

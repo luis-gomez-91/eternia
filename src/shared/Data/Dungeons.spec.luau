@@ -49,7 +49,7 @@ return function(t: any)
 		local palisade = Den.Rooms[1]
 		expect.equal(Dungeons.MobLevel(palisade.Spawns[1], "Normal"), 8)
 		expect.equal(Dungeons.MobLevel(palisade.Spawns[1], "Hard"), 10)
-		expect.equal(#Dungeons.SpawnsOf(palisade, "Hard"), #Dungeons.SpawnsOf(palisade, "Normal") + 1)
+		expect.equal(#Dungeons.SpawnsOf(palisade, "Hard"), #Dungeons.SpawnsOf(palisade, "Normal") + 2)
 	end)
 
 	t.test("entrar pide modo válido, nivel e historia de todo el grupo", function()
@@ -88,9 +88,9 @@ return function(t: any)
 	t.test("se reaparece en el último punto de control prendido", function()
 		expect.equal(Dungeons.Checkpoint(Den, {}), 0)
 		expect.equal(Dungeons.Checkpoint(Den, { [1] = true }), 0)
-		expect.equal(Dungeons.Checkpoint(Den, { [1] = true, [2] = true }), 2)
+		expect.equal(Dungeons.Checkpoint(Den, { [1] = true, [2] = true }), 0)
 		expect.equal(Dungeons.Checkpoint(Den, { [1] = true, [2] = true, [3] = true }), 3)
-		expect.equal(Dungeons.BossCount(Den), 2)
+		expect.equal(Dungeons.BossCount(Den), 3)
 	end)
 
 	t.test("el cofre: oro doble en difícil y en la primera victoria del día", function()
@@ -119,5 +119,55 @@ return function(t: any)
 		expect.truthy((b - a).Magnitude > widest + 100)
 		-- Lejos del mundo (el Bosque llega a x = ±71 y la ciudad cerca de x = 0).
 		expect.truthy(a.X - widest / 2 > 500)
+	end)
+
+	t.test("la Guarida tiene las 7 salas y los 3 jefes de la ficha", function()
+		expect.equal(#Den.Rooms, 7)
+		expect.equal(Dungeons.BossCount(Den), 3)
+		local bosses = {}
+		for index, room in Den.Rooms do
+			if room.Boss then
+				table.insert(bosses, { Index = index, Mob = room.Spawns[1].Mob })
+			end
+		end
+		expect.equal(bosses[1].Index, 3)
+		expect.equal(bosses[1].Mob, "GrunonHunter")
+		expect.equal(bosses[2].Index, 5)
+		expect.equal(bosses[2].Mob, "BroodMother")
+		expect.equal(bosses[3].Index, 7)
+		expect.equal(bosses[3].Mob, "KragKing")
+		-- Puntos de control: tras Gruñón, tras la Madre Araña y antes del trono.
+		expect.equal(Dungeons.Checkpoint(Den, { [3] = true }), 3)
+		expect.equal(Dungeons.Checkpoint(Den, { [3] = true, [5] = true }), 5)
+		expect.equal(Dungeons.Checkpoint(Den, { [3] = true, [5] = true, [6] = true }), 6)
+	end)
+
+	t.test("vida y XP de los jefes y de los mobs cuadran con la ficha", function()
+		local boss = Mobs.Mobs
+		expect.equal(boss.GrunonHunter.MaxHealth, 4000)
+		expect.equal(boss.BroodMother.MaxHealth, 5000)
+		expect.equal(boss.KragKing.MaxHealth, 7500)
+		expect.equal(boss.GrunonHunter.XP + boss.BroodMother.XP + boss.KragKing.XP, 800)
+		for _, id in { "GrunonHunter", "BroodMother", "KragKing" } do
+			expect.truthy(boss[id].Boss)
+			expect.truthy(boss[id].Phases and #(boss[id].Phases :: any) >= 2)
+		end
+		-- Los ayudantes y los sacos no dan XP.
+		expect.equal(boss.BroodSpider.XP, 0)
+		expect.equal(boss.EggSac.XP, 0)
+	end)
+
+	t.test("la Cría de Araña revienta y muere; nadie más lo hace", function()
+		for id, attack in Mobs.Attacks do
+			expect.equal(attack.Suicide == true, id == "BroodBurst")
+		end
+	end)
+
+	t.test("lo que llaman los jefes y los sacos existe", function()
+		for _, attack in Mobs.Attacks do
+			if attack.Summon then
+				expect.truthy(Mobs.Mobs[attack.Summon.Mob])
+			end
+		end
 	end)
 end

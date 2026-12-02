@@ -1,7 +1,7 @@
 # Jefe: Rey Goblin Krag
 
 **Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Mazmorra:** [Guarida de Raíz Negra](../mazmorras/guarida-de-raiz-negra.md) · **Posición:** final
-**Concepto visual:** pendiente · **Caja gris:** pendiente
+**Concepto visual:** pendiente · **Caja gris:** hecha (1 dic 2026, `Data/Dungeons` y `Data/Mobs`); aproximada con los ataques que el motor ya tiene (ver «Notas de prueba»)
 
 ## Idea
 El villano del Bosque Sombrío: el rey de los goblins, que alimenta la raíz madre para que lo haga más fuerte. Se lo ve en la escena de la misión de historia 4. Pelea en 3 fases y cada una cambia el combate: primero un duelo, después la raíz madre lo protege y hay que romperla, y al final se funde con ella y casi toda la sala se marca. Con él se ajusta el daño de los jefes (tarea que pasa de la Fase 2).
@@ -54,4 +54,4 @@ Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Muere | Grito y la raíz madre que se seca | Por generar |
 
 ## Notas de prueba
--
+- Caja gris (1 dic 2026): Cetrazo (rectángulo de 12 × 11, sin grieta), Raíces del trono (un dardo, sin muro), al 70% la Corte (2 Saqueadores y 1 Chamán de nivel 9 cada 25 s) y Ondas de raíz como círculos al azar, al 35% la Corona de espinas como un anillo de radio 15 (se evita alejándose, no entrando a un círculo). Falta: Raíces vivas con escudo y ventana de daño, ondas con hueco, círculos seguros y el Golpe aplastante de difícil. Parado sin esquivar, unos 9 de daño por segundo.
