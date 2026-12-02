@@ -15,7 +15,9 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Dungeons = require(ReplicatedStorage.Shared.Data.Dungeons)
@@ -43,6 +45,111 @@ type State = {
 }
 
 local DungeonController = {}
+
+-- Luz de cada mazmorra (solo en este cliente: el resto del servidor no cambia).
+-- La Guarida es una cueva oscura donde se lee el camino por las antorchas y los
+-- cristales; la Tumba, una cripta de luz cálida y baja.
+local MOODS = {
+	BlackrootDen = {
+		Ambient = Color3.fromRGB(38, 30, 52),
+		OutdoorAmbient = Color3.fromRGB(38, 30, 52),
+		Brightness = 0.4,
+		FogColor = Color3.fromRGB(18, 12, 28),
+		FogDensity = 0.38,
+		Haze = 1.6,
+	},
+	ForgottenTomb = {
+		Ambient = Color3.fromRGB(62, 48, 38),
+		OutdoorAmbient = Color3.fromRGB(62, 48, 38),
+		Brightness = 0.6,
+		FogColor = Color3.fromRGB(46, 32, 20),
+		FogDensity = 0.3,
+		Haze = 1.2,
+	},
+}
+local moodTween: Tween? = nil
+local moodAtmosphere: Atmosphere? = nil
+local moodSaved: { [string]: any }? = nil
+local moodActive: string? = nil
+
+local function setMood(id: string?)
+	if id == moodActive then
+		return
+	end
+	moodActive = id
+	if moodTween then
+		moodTween:Cancel()
+		moodTween = nil
+	end
+	local mood = id and MOODS[id]
+	local info = TweenInfo.new(1.5)
+	if mood then
+		if not moodSaved then
+			local existing = Lighting:FindFirstChildOfClass("Atmosphere")
+			moodSaved = {
+				Ambient = Lighting.Ambient,
+				OutdoorAmbient = Lighting.OutdoorAmbient,
+				Brightness = Lighting.Brightness,
+				Existing = existing,
+				ExistingDensity = existing and existing.Density,
+				ExistingColor = existing and existing.Color,
+				ExistingDecay = existing and existing.Decay,
+				ExistingHaze = existing and existing.Haze,
+			}
+			if existing then
+				moodAtmosphere = existing
+			else
+				local atmosphere = Instance.new("Atmosphere")
+				atmosphere.Density = 0
+				atmosphere.Offset = 0
+				atmosphere.Name = "DungeonMood"
+				atmosphere.Parent = Lighting
+				moodAtmosphere = atmosphere
+			end
+		end
+		local atmosphere = moodAtmosphere :: Atmosphere
+		atmosphere.Color = mood.FogColor
+		atmosphere.Decay = mood.FogColor
+		atmosphere.Haze = mood.Haze
+		local tween = TweenService:Create(Lighting, info, {
+			Ambient = mood.Ambient,
+			OutdoorAmbient = mood.OutdoorAmbient,
+			Brightness = mood.Brightness,
+		})
+		tween:Play()
+		moodTween = tween
+		TweenService:Create(atmosphere, info, { Density = mood.FogDensity }):Play()
+	elseif moodSaved then
+		local saved = moodSaved
+		moodSaved = nil
+		local atmosphere = moodAtmosphere
+		moodAtmosphere = nil
+		local tween = TweenService:Create(Lighting, info, {
+			Ambient = saved.Ambient,
+			OutdoorAmbient = saved.OutdoorAmbient,
+			Brightness = saved.Brightness,
+		})
+		tween:Play()
+		moodTween = tween
+		if atmosphere then
+			local existing = saved.Existing
+			if existing then
+				TweenService:Create(atmosphere, info, {
+					Density = saved.ExistingDensity,
+					Color = saved.ExistingColor,
+					Decay = saved.ExistingDecay,
+					Haze = saved.ExistingHaze,
+				}):Play()
+			else
+				local fade = TweenService:Create(atmosphere, info, { Density = 0 })
+				fade.Completed:Once(function()
+					atmosphere:Destroy()
+				end)
+				fade:Play()
+			end
+		end
+	end
+end
 
 local state: State? = nil
 local panel: Frame
@@ -179,6 +286,7 @@ end
 local function refresh()
 	local current = state
 	panel.Visible = current ~= nil
+	setMood(current and current.Dungeon or nil)
 	if not current then
 		return
 	end

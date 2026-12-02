@@ -719,6 +719,29 @@ local function buildClearingExtras()
 		onFloor("BridgePost", Vector3.new(1, 3, 1), 55.5, z, TRUNK)
 		onFloor("BridgePost", Vector3.new(1, 3, 1), 60.5, z, TRUNK)
 	end
+	-- Objetos de Meshy (ZoneProps): troncos caídos y hongos por el prado, piedras
+	-- rúnicas que anuncian las ruinas hacia el fondo y raíces cerca del borde del bosque.
+	-- Fuera de los carriles de los mobs (x = 0) y del camino al molino.
+	for _, at in { { 36, -40 }, { -34, -95 }, { 42, -190 }, { -40, -230 } } do
+		ZoneProps.Place(
+			"MossyLog",
+			CFrame.new(at[1], FLOOR_TOP, at[2]) * CFrame.Angles(0, math.rad(at[1] * 7), 0),
+			folder
+		)
+	end
+	for _, at in { { -22, -60 }, { 24, -120 }, { -28, -170 }, { 20, -215 }, { -18, -255 } } do
+		ZoneProps.Place("GlowMushrooms", CFrame.new(at[1], FLOOR_TOP, at[2]), folder)
+	end
+	for _, at in { { 14, -245, -20 }, { -14, -262, 20 } } do
+		ZoneProps.Place("RuneStone", CFrame.new(at[1], FLOOR_TOP, at[2]) * CFrame.Angles(0, math.rad(at[3]), 0), folder)
+	end
+	for _, at in { { -62, -60 }, { -64, -130 }, { 62, -210 } } do
+		ZoneProps.Place(
+			"RootKnot",
+			CFrame.new(at[1], FLOOR_TOP, at[2]) * CFrame.Angles(0, math.rad(at[2] * 5), 0),
+			folder
+		)
+	end
 	-- Borde del bosque al oeste del molino: de ahí salen los goblins del evento.
 	for _, at in { { -78, 18 }, { -84, -8 }, { -74, -32 }, { -90, 38 }, { -96, 10 }, { -80, 52 } } do
 		tree(at[1], at[2])
@@ -740,6 +763,16 @@ local function buildDeepForest()
 	end
 	for _, at in { { 30, -340 }, { -30, -450 } } do
 		ZoneProps.Place("MossyLog", CFrame.new(at[1], FLOOR_TOP, at[2]) * CFrame.Angles(0, math.rad(at[2]), 0), folder)
+	end
+	for _, at in { { 58, -300 }, { -60, -395 }, { 56, -440 }, { -58, -490 } } do
+		ZoneProps.Place(
+			"RootKnot",
+			CFrame.new(at[1], FLOOR_TOP, at[2]) * CFrame.Angles(0, math.rad(at[2] * 3), 0),
+			folder
+		)
+	end
+	for _, at in { { 18, -283 }, { -16, -520 } } do
+		ZoneProps.Place("RuneStone", CFrame.new(at[1], FLOOR_TOP, at[2]), folder)
 	end
 	for _, at in { { -20, -310 }, { 22, -400 }, { -8, -440 }, { 32, -495 } } do
 		ZoneProps.Place("GlowMushrooms", CFrame.new(at[1], FLOOR_TOP, at[2]), folder)
