@@ -77,7 +77,7 @@ return function(t: any)
 				expect.equal(attack.Kind, "Bolt")
 			end
 		end
-		expect.equal(count, 3) -- Cepos, Anillo de cepos y Escupitajo de la Madre Araña
+		expect.equal(count, 6) -- Cepos, Anillo de cepos y Escupitajo de la Madre Araña, más 3 charcos de la Tumba y las Arenas Rojas
 	end)
 	t.test("Krag: el escudo pide raíces que existen y los círculos seguros caben en la Corona", function()
 		local phase = Mobs.Mobs.KragKing.Phases[2]
