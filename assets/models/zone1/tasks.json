@@ -1,0 +1,117 @@
+{
+  "den/loot-crates": {
+    "meshyTaskId": "01a2354e-3335-7780-92a9-6fe54294800a",
+    "objetivo": 400,
+    "archivo": "zone1/den/loot-crates.glb"
+  },
+  "city/fountain": {
+    "meshyTaskId": "01a2354e-c541-748e-9088-3d953e12c1d6",
+    "objetivo": 900,
+    "archivo": "zone1/city/fountain.glb"
+  },
+  "city/lamp-post": {
+    "meshyTaskId": "01a2354e-cb11-75f5-91e9-5274119aee83",
+    "objetivo": 400,
+    "archivo": "zone1/city/lamp-post.glb"
+  },
+  "city/market-stall": {
+    "meshyTaskId": "01a2354e-cfa1-7415-bae5-f637b3a44096",
+    "objetivo": 700,
+    "archivo": "zone1/city/market-stall.glb"
+  },
+  "city/portal-arch": {
+    "meshyTaskId": "01a2354e-d5b0-734c-8477-fd8858332d2e",
+    "objetivo": 800,
+    "archivo": "zone1/city/portal-arch.glb"
+  },
+  "city/banner": {
+    "meshyTaskId": "01a2354e-db58-7150-9911-27a85f74fb94",
+    "objetivo": 300,
+    "archivo": "zone1/city/banner.glb"
+  },
+  "city/bench": {
+    "meshyTaskId": "01a2354e-df6e-74aa-be75-442772546b82",
+    "objetivo": 400,
+    "archivo": "zone1/city/bench.glb"
+  },
+  "city/forge": {
+    "meshyTaskId": "01a2354e-e472-753a-90c5-e9ff1297bfd8",
+    "objetivo": 600,
+    "archivo": "zone1/city/forge.glb"
+  },
+  "city/signpost": {
+    "meshyTaskId": "01a2354e-ea3b-76a1-8e98-1dcea44143bf",
+    "objetivo": 300,
+    "archivo": "zone1/city/signpost.glb"
+  },
+  "shadowwood/dead-tree": {
+    "meshyTaskId": "01a2354e-eed5-7068-9c38-049b8e016ece",
+    "objetivo": 700,
+    "archivo": "zone1/shadowwood/dead-tree.glb"
+  },
+  "shadowwood/moss-column": {
+    "meshyTaskId": "01a2354e-f402-727e-ac18-1a0839a1f66b",
+    "objetivo": 500,
+    "archivo": "zone1/shadowwood/moss-column.glb"
+  },
+  "den/goblin-totem": {
+    "meshyTaskId": "01a2354f-2507-71df-9faa-eedfbfaada94",
+    "objetivo": 700,
+    "archivo": "zone1/den/goblin-totem.glb"
+  },
+  "den/crystals": {
+    "meshyTaskId": "01a2354f-2aa7-72a5-8897-9d238a6aa4c1",
+    "objetivo": 500,
+    "archivo": "zone1/den/crystals.glb"
+  },
+  "shadowwood/glow-mushrooms": {
+    "meshyTaskId": "01a23550-fe78-76e6-aef8-7f6cb90dbfbc",
+    "objetivo": 700,
+    "archivo": "zone1/shadowwood/glow-mushrooms.glb"
+  },
+  "shadowwood/ruin-arch": {
+    "meshyTaskId": "01a23551-0276-77f1-8d5b-ce8eb6f32092",
+    "objetivo": 800,
+    "archivo": "zone1/shadowwood/ruin-arch.glb"
+  },
+  "shadowwood/root-knot": {
+    "meshyTaskId": "01a23551-0768-7211-9d79-0ca21445f5f6",
+    "objetivo": 700,
+    "archivo": "zone1/shadowwood/root-knot.glb"
+  },
+  "shadowwood/rune-stone": {
+    "meshyTaskId": "01a23551-0b2c-752f-b9ab-4fae661efe91",
+    "objetivo": 400,
+    "archivo": "zone1/shadowwood/rune-stone.glb"
+  },
+  "shadowwood/mossy-log": {
+    "meshyTaskId": "01a23551-0f29-71ed-a48c-83b43b673cdc",
+    "objetivo": 500,
+    "archivo": "zone1/shadowwood/mossy-log.glb"
+  },
+  "den/root-pillar": {
+    "meshyTaskId": "01a23551-142b-7469-93a2-26bd916712b9",
+    "objetivo": 800,
+    "archivo": "zone1/den/root-pillar.glb"
+  },
+  "den/egg-sacs": {
+    "meshyTaskId": "01a23551-18b1-76f8-95df-95ffd118a14c",
+    "objetivo": 600,
+    "archivo": "zone1/den/egg-sacs.glb"
+  },
+  "den/brazier": {
+    "meshyTaskId": "01a23551-1e7e-7409-af48-15307263a6b1",
+    "objetivo": 500,
+    "archivo": "zone1/den/brazier.glb"
+  },
+  "den/palisade": {
+    "meshyTaskId": "01a23551-22c1-7176-ac42-8e36c9dfa2d6",
+    "objetivo": 600,
+    "archivo": "zone1/den/palisade.glb"
+  },
+  "den/root-gate": {
+    "meshyTaskId": "01a23551-271e-76f9-a863-1dfbf3cb4200",
+    "objetivo": 900,
+    "archivo": "zone1/den/root-gate.glb"
+  }
+}

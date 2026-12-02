@@ -33,6 +33,7 @@ local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local Tutorial = require(ReplicatedStorage.Shared.Data.Tutorial)
 local World = require(ReplicatedStorage.Shared.Data.World)
+local ZoneProps = require(script.Parent.Parent.ZoneProps)
 
 local WOOD_BROWN = Color3.fromRGB(120, 85, 50)
 
@@ -374,14 +375,34 @@ local function buildTerrace(city: World.CityDef)
 
 	-- Plaza central: fuente y fogata de la ciudad.
 	disc("PlazaFloor", center, 26, CITY_TRIM)
-	local basin = disc("Fountain", center, 7, CITY_TRIM, 2)
-	basin.CanCollide = true
-	disc("FountainWater", center + Vector3.new(0, 2, 0), 6.2, CITY_WATER, 0.2).Material = Enum.Material.Glass
-	onFloor("FountainColumn", Vector3.new(2, 7, 2), center.X, center.Z, CITY_STONE)
+	-- Fuente de Meshy (ZoneProps); sin ella, la de bloques.
+	if not ZoneProps.Place("Fountain", CFrame.new(center.X, FLOOR_TOP, center.Z), folder) then
+		local basin = disc("Fountain", center, 7, CITY_TRIM, 2)
+		basin.CanCollide = true
+		disc("FountainWater", center + Vector3.new(0, 2, 0), 6.2, CITY_WATER, 0.2).Material = Enum.Material.Glass
+		onFloor("FountainColumn", Vector3.new(2, 7, 2), center.X, center.Z, CITY_STONE)
+	end
 	local spawn = spawnPoint("CitySpawn", city.Spawn, CITY_TRIM, World.City)
 	ArenaService.CitySpawn = spawn
 	ArenaService.Campfires[World.City] = spawn
 	campfireLogs(city.Spawn + Vector3.new(6, 0, 0))
+	-- Faroles en anillo (menos frente a la escalinata, al sur), bancos junto a la
+	-- fuente y el poste de indicaciones junto a la fogata.
+	for step = 0, 7 do
+		local angle = step * math.pi / 4
+		local offset = Vector3.new(math.sin(angle), 0, math.cos(angle))
+		if step ~= 0 then
+			ZoneProps.Place("LampPost", CFrame.lookAt(center + offset * 23, center), folder)
+		end
+		if step % 2 == 1 then
+			ZoneProps.Place("Bench", CFrame.lookAt(center + offset * 13.5, center), folder)
+		end
+	end
+	ZoneProps.Place(
+		"Signpost",
+		CFrame.new(city.Spawn + Vector3.new(-6, 0, 4)) * CFrame.Angles(0, math.rad(20), 0),
+		folder
+	)
 end
 
 -- Plaza de portales: cada portal mira al centro de la plaza; el cliente lo
@@ -396,6 +417,9 @@ local function buildPortals(city: World.CityDef)
 		)
 		local function at(size: Vector3, offset: Vector3, name: string, color: Color3): Part
 			return block(name, size, base * CFrame.new(offset), color)
+		end
+		for _, side in { -1, 1 } do
+			ZoneProps.Place("Banner", base * CFrame.new(side * 11, FLOOR_TOP, 0.5), folder)
 		end
 		at(Vector3.new(14, 1, 5), Vector3.new(0, FLOOR_TOP + 0.5, 0), "PortalStep", CITY_TRIM)
 		at(Vector3.new(1.5, 13, 1.5), Vector3.new(-5.5, FLOOR_TOP + 7.5, 0), "PortalPost", CITY_STONE)
@@ -425,10 +449,22 @@ local function buildPlaces(city: World.CityDef)
 		if placeDef.Id ~= "Dock" and placeDef.Id ~= "Practice" and away.Magnitude > 1 then
 			local back = position + away.Unit * 8
 			local facing = CFrame.lookAt(back, position * Vector3.new(1, 0, 1) + Vector3.new(0, back.Y, 0))
-			block("Booth", Vector3.new(12, 7, 5), facing * CFrame.new(0, FLOOR_TOP + 3.5, 0), CITY_STONE)
-			local roof =
-				block("BoothRoof", Vector3.new(13, 1, 6), facing * CFrame.new(0, FLOOR_TOP + 7.5, 0), CITY_ROOF)
-			roof.CanCollide = false
+			-- Puesto de Meshy; sin él, el de bloques.
+			if not ZoneProps.Place("MarketStall", facing * CFrame.new(0, FLOOR_TOP, 0), folder) then
+				block("Booth", Vector3.new(12, 7, 5), facing * CFrame.new(0, FLOOR_TOP + 3.5, 0), CITY_STONE)
+				local roof =
+					block("BoothRoof", Vector3.new(13, 1, 6), facing * CFrame.new(0, FLOOR_TOP + 7.5, 0), CITY_ROOF)
+				roof.CanCollide = false
+			end
+			if placeDef.Id == "Blacksmith" then
+				local center = city.Center * Vector3.new(1, 0, 1)
+				local anvil = position - away.Unit * 6
+				ZoneProps.Place(
+					"Forge",
+					CFrame.lookAt(anvil, center + Vector3.new(0, anvil.Y, 0)) * CFrame.new(0, FLOOR_TOP, 0),
+					folder
+				)
+			end
 		end
 		local post = block(
 			"PlaceMarker",
@@ -694,6 +730,20 @@ end
 -- arroyo escondido.
 local function buildDeepForest()
 	enclosure("DeepForest", SW.DeepForestStart, SW.RuinsStart, FOREST_FLOOR, SW.GateToRuins)
+	-- Árboles secos, troncos y hongos de Meshy entre los pinos.
+	for _, at in { { -50, -285 }, { 45, -360 }, { -45, -420 }, { 50, -470 }, { -52, -505 } } do
+		ZoneProps.Place(
+			"DeadTree",
+			CFrame.new(at[1], FLOOR_TOP, at[2]) * CFrame.Angles(0, math.rad(at[1] * 11), 0),
+			folder
+		)
+	end
+	for _, at in { { 30, -340 }, { -30, -450 } } do
+		ZoneProps.Place("MossyLog", CFrame.new(at[1], FLOOR_TOP, at[2]) * CFrame.Angles(0, math.rad(at[2]), 0), folder)
+	end
+	for _, at in { { -20, -310 }, { 22, -400 }, { -8, -440 }, { 32, -495 } } do
+		ZoneProps.Place("GlowMushrooms", CFrame.new(at[1], FLOOR_TOP, at[2]), folder)
+	end
 	for _, at in
 		{
 			{ 10, -290 },
@@ -801,10 +851,43 @@ local function buildRuins()
 	end
 	-- Columnas en pie y caídas (cubren un poco del chamán).
 	for _, at in { { -20, -580 }, { 22, -590 }, { -12, -650 }, { 25, -640 }, { -25, -700 }, { 28, -700 } } do
-		local column = onFloor("Column", Vector3.new(3, 14, 3), at[1], at[2], TEMPLE)
-		onFloor("ColumnMoss", Vector3.new(3.2, 1, 3.2), at[1], at[2], MOSS).CFrame = column.CFrame
-			* CFrame.new(0, 7.5, 0)
+		local yaw = (at[1] * 13 + at[2] * 7) % 360
+		if
+			not ZoneProps.Place(
+				"MossColumn",
+				CFrame.new(at[1], FLOOR_TOP, at[2]) * CFrame.Angles(0, math.rad(yaw), 0),
+				folder
+			)
+		then
+			local column = onFloor("Column", Vector3.new(3, 14, 3), at[1], at[2], TEMPLE)
+			onFloor("ColumnMoss", Vector3.new(3.2, 1, 3.2), at[1], at[2], MOSS).CFrame = column.CFrame
+				* CFrame.new(0, 7.5, 0)
+		end
 	end
+	-- Objetos de las Ruinas (Meshy): arco al entrar, runas, raíces negras y hongos.
+	ZoneProps.Place("RuinArch", CFrame.new(0, FLOOR_TOP, SW.RuinsStart - 8), folder)
+	for _, at in { { -48, -560 }, { 46, -615 }, { -50, -690 }, { 48, -720 } } do
+		ZoneProps.Place(
+			"RuneStone",
+			CFrame.new(at[1], FLOOR_TOP, at[2]) * CFrame.Angles(0, math.rad(at[1] * 5), 0),
+			folder
+		)
+	end
+	for _, at in { { -30, -545 }, { 34, -600 }, { 8, -660 }, { -34, -715 }, { 36, -765 }, { 56, -812 } } do
+		ZoneProps.Place(
+			"RootKnot",
+			CFrame.new(at[1], FLOOR_TOP, at[2]) * CFrame.Angles(0, math.rad(at[2] * 3), 0),
+			folder
+		)
+	end
+	for _, at in { { -16, -575 }, { 18, -625 }, { -26, -680 }, { 22, -745 }, { -8, -790 } } do
+		ZoneProps.Place(
+			"GlowMushrooms",
+			CFrame.new(at[1], FLOOR_TOP, at[2]) * CFrame.Angles(0, math.rad(at[1] * 9), 0),
+			folder
+		)
+	end
+	ZoneProps.Place("MossyLog", CFrame.new(-58, FLOOR_TOP, -772) * CFrame.Angles(0, math.rad(15), 0), folder)
 	block(
 		"FallenColumn",
 		Vector3.new(16, 3, 3),

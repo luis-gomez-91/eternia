@@ -272,5 +272,129 @@
     },
     "creditosMeshy": 21,
     "estado": "En el place: R15 (auto setup Development, sin AnimateScript) en ServerStorage.ClassBodies.RootGuardianCloth; textura sin aclarar (salió bien)"
+  },
+  "zone1": {
+    "ficha": "docs/ESTADO.md (tarea 15)",
+    "concepto": "assets/concepts/zone1/*.jpg; una hoja de 8 objetos por espacio, recortada",
+    "modelo": "meshy-t2 smart-topology, textura meshy-n1, caras planas (flat_shade.py)",
+    "creditosMeshy": 345,
+    "enJuego": "ServerStorage.ZoneProps (plantillas a su tamaño de juego, colisión Box); src/server/ZoneProps.luau",
+    "piezas": {
+      "city/fountain": {
+        "assetId": 107744652367657,
+        "meshyTaskId": "01a2354e-c541-748e-9088-3d953e12c1d6",
+        "archivo": "city/fountain-flat.glb"
+      },
+      "city/lamp-post": {
+        "assetId": 140320883415271,
+        "meshyTaskId": "01a2354e-cb11-75f5-91e9-5274119aee83",
+        "archivo": "city/lamp-post-flat.glb"
+      },
+      "city/market-stall": {
+        "assetId": 71078905305676,
+        "meshyTaskId": "01a2354e-cfa1-7415-bae5-f637b3a44096",
+        "archivo": "city/market-stall-flat.glb"
+      },
+      "city/portal-arch": {
+        "assetId": 127788031665352,
+        "meshyTaskId": "01a2354e-d5b0-734c-8477-fd8858332d2e",
+        "archivo": "city/portal-arch-flat.glb"
+      },
+      "city/banner": {
+        "assetId": 126798416909695,
+        "meshyTaskId": "01a2354e-db58-7150-9911-27a85f74fb94",
+        "archivo": "city/banner-flat.glb"
+      },
+      "city/bench": {
+        "assetId": 105129011176169,
+        "meshyTaskId": "01a2354e-df6e-74aa-be75-442772546b82",
+        "archivo": "city/bench-flat.glb"
+      },
+      "city/forge": {
+        "assetId": 118295333275113,
+        "meshyTaskId": "01a2354e-e472-753a-90c5-e9ff1297bfd8",
+        "archivo": "city/forge-flat.glb"
+      },
+      "city/signpost": {
+        "assetId": 107108257960153,
+        "meshyTaskId": "01a2354e-ea3b-76a1-8e98-1dcea44143bf",
+        "archivo": "city/signpost-flat.glb"
+      },
+      "shadowwood/dead-tree": {
+        "assetId": 131644303846414,
+        "meshyTaskId": "01a2354e-eed5-7068-9c38-049b8e016ece",
+        "archivo": "shadowwood/dead-tree-flat.glb"
+      },
+      "shadowwood/moss-column": {
+        "assetId": 95985925969566,
+        "meshyTaskId": "01a2354e-f402-727e-ac18-1a0839a1f66b",
+        "archivo": "shadowwood/moss-column-flat.glb"
+      },
+      "den/crystals": {
+        "assetId": 82608833882220,
+        "meshyTaskId": "01a2354f-2aa7-72a5-8897-9d238a6aa4c1",
+        "archivo": "den/crystals-flat.glb"
+      },
+      "den/goblin-totem": {
+        "assetId": 139645539769581,
+        "meshyTaskId": "01a2354f-2507-71df-9faa-eedfbfaada94",
+        "archivo": "den/goblin-totem-flat.glb"
+      },
+      "den/loot-crates": {
+        "assetId": 138820957398117,
+        "meshyTaskId": "01a2354e-3335-7780-92a9-6fe54294800a",
+        "archivo": "den/loot-crates-flat.glb"
+      },
+      "shadowwood/glow-mushrooms": {
+        "assetId": 96071810119535,
+        "meshyTaskId": "01a23550-fe78-76e6-aef8-7f6cb90dbfbc",
+        "archivo": "shadowwood/glow-mushrooms-flat.glb"
+      },
+      "shadowwood/ruin-arch": {
+        "assetId": 94688006551013,
+        "meshyTaskId": "01a23551-0276-77f1-8d5b-ce8eb6f32092",
+        "archivo": "shadowwood/ruin-arch-flat.glb"
+      },
+      "shadowwood/root-knot": {
+        "assetId": 138953846020236,
+        "meshyTaskId": "01a23551-0768-7211-9d79-0ca21445f5f6",
+        "archivo": "shadowwood/root-knot-flat.glb"
+      },
+      "shadowwood/rune-stone": {
+        "assetId": 124241779136920,
+        "meshyTaskId": "01a23551-0b2c-752f-b9ab-4fae661efe91",
+        "archivo": "shadowwood/rune-stone-flat.glb"
+      },
+      "shadowwood/mossy-log": {
+        "assetId": 74307584546684,
+        "meshyTaskId": "01a23551-0f29-71ed-a48c-83b43b673cdc",
+        "archivo": "shadowwood/mossy-log-flat.glb"
+      },
+      "den/root-pillar": {
+        "assetId": 72193879875346,
+        "meshyTaskId": "01a23551-142b-7469-93a2-26bd916712b9",
+        "archivo": "den/root-pillar-flat.glb"
+      },
+      "den/egg-sacs": {
+        "assetId": 96729939035203,
+        "meshyTaskId": "01a23551-18b1-76f8-95df-95ffd118a14c",
+        "archivo": "den/egg-sacs-flat.glb"
+      },
+      "den/brazier": {
+        "assetId": 129998618638354,
+        "meshyTaskId": "01a23551-1e7e-7409-af48-15307263a6b1",
+        "archivo": "den/brazier-flat.glb"
+      },
+      "den/palisade": {
+        "assetId": 99631933835487,
+        "meshyTaskId": "01a23551-22c1-7176-ac42-8e36c9dfa2d6",
+        "archivo": "den/palisade-flat.glb"
+      },
+      "den/root-gate": {
+        "assetId": 72294548192890,
+        "meshyTaskId": "01a23551-271e-76f9-a863-1dfbf3cb4200",
+        "archivo": "den/root-gate-flat.glb"
+      }
+    }
   }
 }

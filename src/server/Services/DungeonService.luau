@@ -69,7 +69,13 @@ type Config = {
 	Bonus: { number }?, -- los que entraron con el rol que faltaba
 }
 
-type Room = { models: { Model }, cleared: boolean, nextHazard: number }
+type Room = {
+	models: { Model },
+	cleared: boolean,
+	nextHazard: number,
+	emerged: { [number]: boolean }, -- por índice de `Emerge`
+	emerging: number, -- grupos que ya avisaron y todavía no salieron
+}
 
 type Run = {
 	key: string,
@@ -91,6 +97,7 @@ type Run = {
 	lit: { SpawnLocation }, -- puntos de control prendidos (y la entrada)
 	finder: boolean, -- armada por el buscador: abandonarla da espera
 	bonus: { [number]: boolean }, -- rol que faltaba: oro y pieza extra en el cofre
+	groupSize: number, -- jugadores con que se escalan los mobs
 	banAt: number, -- última vez que se renovó la espera por abandono (os.clock)
 }
 
@@ -157,27 +164,86 @@ end
 
 -- Mobs de la partida -----------------------------------------------------------
 
+-- Un mob de la partida con la escala de su modo y su grupo.
+local function spawnOne(run: Run, room: Dungeons.RoomDef, spawnDef: Dungeons.SpawnDef, position: Vector3): Model
+	return MobService.SpawnDungeon(spawnDef.Mob, Dungeons.MobLevel(spawnDef, run.mode), position, {
+		Health = Dungeons.HealthScale(run.mode, run.groupSize),
+		Damage = Dungeons.DamageScale(run.mode),
+		Xp = Dungeons.XpScale(run.mode),
+		Hard = run.mode == "Hard",
+		Players = run.groupSize,
+		Loot = if room.Boss then run.def.BossLoot[run.mode] else nil,
+		Recipients = recipients(run),
+	})
+end
+
 local function spawnRooms(run: Run, groupSize: number)
-	local health = Dungeons.HealthScale(run.mode, groupSize)
-	local damage = Dungeons.DamageScale(run.mode)
-	local xp = Dungeons.XpScale(run.mode)
+	run.groupSize = groupSize
 	for _, placed in Dungeons.Layout(run.def) do
 		local room = placed.Room
 		local models = {}
 		for _, spawnDef in Dungeons.SpawnsOf(room, run.mode) do
 			local position = run.origin + Vector3.new(spawnDef.Offset.X, 0, placed.Center + spawnDef.Offset.Z)
-			local model = MobService.SpawnDungeon(spawnDef.Mob, Dungeons.MobLevel(spawnDef, run.mode), position, {
-				Health = health,
-				Damage = damage,
-				Xp = xp,
-				Hard = run.mode == "Hard",
-				Players = groupSize,
-				Loot = if room.Boss then run.def.BossLoot[run.mode] else nil,
-				Recipients = recipients(run),
-			})
-			table.insert(models, model)
+			table.insert(models, spawnOne(run, room, spawnDef, position))
 		end
-		table.insert(run.rooms, { models = models, cleared = false, nextHazard = 0 })
+		table.insert(run.rooms, { models = models, cleared = false, nextHazard = 0, emerged = {}, emerging = 0 })
+	end
+end
+
+-- Mobs que salen del suelo o de los sarcófagos al cruzar un punto de la sala:
+-- primero un círculo de aviso, después el mob (que cuenta para limpiar la sala).
+local function emergeMobs(run: Run, placed: Dungeons.PlacedRoom, room: Room)
+	local list = placed.Room.Emerge
+	if not list or room.cleared then
+		return
+	end
+	local depth = -1
+	for member in run.members do
+		local root = aliveRoot(member)
+		if
+			root
+			and math.abs(root.Position.X - run.origin.X) <= placed.Room.Width / 2
+			and root.Position.Z <= run.origin.Z + placed.Start
+			and root.Position.Z >= run.origin.Z + placed.End
+		then
+			depth = math.max(depth, (run.origin.Z + placed.Start - root.Position.Z) / placed.Room.Length)
+		end
+	end
+	for index, group in list do
+		if not room.emerged[index] and depth >= group.At then
+			room.emerged[index] = true
+			local offsets = table.clone(group.Offsets)
+			if run.mode == "Hard" and group.HardOffsets then
+				table.move(group.HardOffsets, 1, #group.HardOffsets, #offsets + 1, offsets)
+			end
+			room.emerging += 1
+			local spots: { Vector3 } = {}
+			for _, offset in offsets do
+				local spot = run.origin + Vector3.new(offset.X, 0, placed.Center + offset.Z)
+				table.insert(spots, spot)
+				HazardService.Add({
+					Kind = "Pool",
+					Position = spot,
+					Radius = 3,
+					Arm = 0,
+					Life = group.Warn,
+					Dps = 0,
+					Color = Color3.fromRGB(205, 160, 90),
+					Group = room,
+				})
+			end
+			task.delay(group.Warn, function()
+				room.emerging -= 1
+				if room.cleared or not runs[run] then
+					return
+				end
+				for _, spot in spots do
+					local spawnDef: Dungeons.SpawnDef =
+						{ Mob = group.Mob, Level = group.Level, Offset = Vector3.zero, HardOnly = nil }
+					table.insert(room.models, spawnOne(run, placed.Room, spawnDef, spot))
+				end
+			end)
+		end
 	end
 end
 
@@ -288,6 +354,37 @@ end
 
 -- Salas limpias, rejas y puntos de control ------------------------------------
 
+-- Atajo: una puerta junto a la entrada que lleva al punto de control de la sala.
+local function openShortcut(run: Run, index: number)
+	local target = run.built.checkpoints[index]
+	if not target then
+		return
+	end
+	local door = Instance.new("Part")
+	door.Name = "Shortcut"
+	door.Anchored = true
+	door.CanCollide = false
+	door.Size = Vector3.new(6, 9, 1.5)
+	door.Material = Enum.Material.Neon
+	door.Color = Color3.fromRGB(120, 220, 200)
+	door.Transparency = 0.35
+	door.CFrame = CFrame.new(run.origin + Vector3.new(-10, 4.5, -3))
+	door.Parent = run.built.folder
+	CollectionService:AddTag(door, "DungeonShortcut")
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "" -- el cliente lo pone en su idioma
+	prompt.HoldDuration = 0.3
+	prompt.MaxActivationDistance = 12
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = door
+	prompt.Triggered:Connect(function(player)
+		local root = aliveRoot(player)
+		if root and runOf[player] == run then
+			root.CFrame = target.CFrame + Vector3.new(0, 4, 0)
+		end
+	end)
+end
+
 local function clearRoom(run: Run, index: number)
 	local room = run.def.Rooms[index]
 	run.rooms[index].cleared = true
@@ -299,6 +396,9 @@ local function clearRoom(run: Run, index: number)
 	end
 	if room.Boss then
 		run.bosses += 1
+	end
+	if run.def.Shortcut == index then
+		openShortcut(run, index)
 	end
 	local checkpoint = run.built.checkpoints[index]
 	if checkpoint then
@@ -398,8 +498,9 @@ local function roomHazards(run: Run, placed: Dungeons.PlacedRoom, room: Room)
 			Arm = hazard.Warn,
 			Life = hazard.Life :: number,
 			Dps = (hazard.Dps :: number) * Dungeons.DamageScale(run.mode),
-			Impact = "Venom",
-			Color = Color3.fromRGB(150, 90, 210),
+			Slow = hazard.Slow,
+			Impact = if hazard.Sand then "Melee" else "Venom",
+			Color = if hazard.Sand then Color3.fromRGB(205, 160, 90) else Color3.fromRGB(150, 90, 210),
 			Group = room,
 		})
 	end
@@ -426,9 +527,17 @@ local function step(run: Run)
 	healAtCheckpoints(run)
 	for _, placed in Dungeons.Layout(run.def) do
 		roomHazards(run, placed, run.rooms[placed.Index])
+		emergeMobs(run, placed, run.rooms[placed.Index])
 	end
 	for index, room in run.rooms do
-		if not room.cleared then
+		-- Con mobs por salir (o avisados) la sala no se limpia todavía.
+		local waiting = room.emerging
+		for emergeIndex in run.def.Rooms[index].Emerge or {} do
+			if not room.emerged[emergeIndex] then
+				waiting += 1
+			end
+		end
+		if not room.cleared and waiting == 0 then
 			local alive = false
 			for _, model in room.models do
 				if MobService.IsAlive(model) then
@@ -479,6 +588,7 @@ local function createRun(def: Dungeons.DungeonDef, mode: Dungeons.Mode, config: 
 		lit = {},
 		finder = config.Finder == true,
 		bonus = {},
+		groupSize = 1,
 		banAt = 0,
 	}
 	for _, id in config.Bonus or {} do
