@@ -423,6 +423,11 @@ local function buildFromModel(def: BodyDef, template: Model, ground: CFrame): Bo
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") then
 			part.Anchored = false
+			-- El color de la pieza multiplica la textura: con el gris por defecto
+			-- (163) el mob salía casi negro. Blanco = la textura tal cual.
+			if part:FindFirstChildOfClass("SurfaceAppearance") then
+				part.Color = Color3.new(1, 1, 1)
+			end
 			if part ~= root then
 				part.CanCollide = false
 				part.CanTouch = false
