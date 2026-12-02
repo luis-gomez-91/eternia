@@ -1,5 +1,86 @@
 {
-  "wolf": { "assetId": 81575870344778, "archivo": "wolf/wolf-flat.glb", "meshyTaskId": "01a23664-931d-753d-abbe-d464f6326348", "triangulos": 2706, "moderacion": "Approved (2 dic 2026)" },
-  "spider": { "assetId": 102287438262429, "archivo": "spider/spider-flat.glb", "meshyTaskId": "01a23664-9349-7022-86f1-6fe7083d5d25", "triangulos": 2600, "moderacion": "Approved (2 dic 2026)" },
-  "golem": { "assetId": 134993864450900, "archivo": "golem/golem-flat.glb", "meshyTaskId": "01a2366d-feca-75ed-ae38-581a05284fa0", "triangulos": 3617, "moderacion": "Approved (2 dic 2026)" }
+  "wolf": {
+    "assetId": 81575870344778,
+    "archivo": "wolf/wolf-flat.glb",
+    "meshyTaskId": "01a23664-931d-753d-abbe-d464f6326348",
+    "triangulos": 2706,
+    "moderacion": "Approved (2 dic 2026)"
+  },
+  "spider": {
+    "assetId": 102287438262429,
+    "archivo": "spider/spider-flat.glb",
+    "meshyTaskId": "01a23664-9349-7022-86f1-6fe7083d5d25",
+    "triangulos": 2600,
+    "moderacion": "Approved (2 dic 2026)"
+  },
+  "golem": {
+    "assetId": 134993864450900,
+    "archivo": "golem/golem-flat.glb",
+    "meshyTaskId": "01a2366d-feca-75ed-ae38-581a05284fa0",
+    "triangulos": 3617,
+    "moderacion": "Approved (2 dic 2026)"
+  },
+  "krag": {
+    "assetId": 127959768610218,
+    "archivo": "krag/krag-flat.glb",
+    "meshyTaskId": "01a23696-ad2b-77d5-b9e3-712480e651cc",
+    "triangulos": 4262,
+    "moderacion": "Approved (2 dic 2026)"
+  },
+  "grunon": {
+    "assetId": 139345136551508,
+    "archivo": "grunon/grunon-flat.glb",
+    "meshyTaskId": "01a23696-ad38-7136-b087-b73506b6789d",
+    "triangulos": 3690,
+    "moderacion": "Approved (2 dic 2026)"
+  },
+  "shaman": {
+    "assetId": 126763219357029,
+    "archivo": "shaman/shaman-flat.glb",
+    "meshyTaskId": "01a23696-acfe-7439-8371-135053f72347",
+    "triangulos": 3575,
+    "moderacion": "Approved (2 dic 2026)"
+  },
+  "scorpion": {
+    "assetId": 85028940450185,
+    "archivo": "scorpion/scorpion-flat.glb",
+    "meshyTaskId": "01a236a0-6a47-7479-a561-5ba2e1bbe59a",
+    "triangulos": 3212,
+    "moderacion": "Approved (2 dic 2026)"
+  },
+  "mummy": {
+    "assetId": 138129783427403,
+    "archivo": "mummy/mummy-flat.glb",
+    "meshyTaskId": "01a236a0-6bd7-7212-8058-9a479bdefc48",
+    "triangulos": 3551,
+    "moderacion": "Approved (2 dic 2026)"
+  },
+  "bandit": {
+    "assetId": 106572597439173,
+    "archivo": "bandit/bandit-flat.glb",
+    "meshyTaskId": "01a236a0-6a61-7244-a913-507099ccc5e8",
+    "triangulos": 3584,
+    "moderacion": "Approved (2 dic 2026)"
+  },
+  "sandguard": {
+    "assetId": 116739800995240,
+    "archivo": "sandguard/sandguard-flat.glb",
+    "meshyTaskId": "01a236a0-6a1b-736f-bc14-3e32876c4048",
+    "triangulos": 3489,
+    "moderacion": "Approved (2 dic 2026)"
+  },
+  "priest": {
+    "assetId": 126189945930919,
+    "archivo": "priest/priest-flat.glb",
+    "meshyTaskId": "01a236a0-6aa3-75a0-bf35-14564a07ffd3",
+    "triangulos": 3503,
+    "moderacion": "Approved (2 dic 2026)"
+  },
+  "pharaoh": {
+    "assetId": 101457044187025,
+    "archivo": "pharaoh/pharaoh-flat.glb",
+    "meshyTaskId": "01a236a0-6a55-7657-85e6-0611f09c4c99",
+    "triangulos": 4316,
+    "moderacion": "Approved (2 dic 2026)"
+  }
 }

@@ -1,5 +1,5 @@
 --!strict
--- Paso de los mobs con cuerpo de una sola malla (lobo, araña, gólem): no tienen
+-- Paso de los mobs con cuerpo de una sola malla (lobo, araña, gólem, goblins grandes): no tienen
 -- rig R15, así que no hay animación que reproducir. El cuerpo cuelga de la raíz
 -- por un Motor6D "BodyMotor" y aquí se le mueve el Transform cada frame:
 -- al caminar sube y baja y se balancea según la velocidad, y quieto respira.
@@ -13,6 +13,7 @@ local RunService = game:GetService("RunService")
 local GAITS = {
 	Quad = { stride = 0.9, bob = 0.035, roll = 0.05, pitch = 0.03, breath = 0.012 },
 	Spider = { stride = 1.3, bob = 0.025, roll = 0.04, pitch = 0.02, breath = 0.01 },
+	Biped = { stride = 0.7, bob = 0.03, roll = 0.06, pitch = 0.04, breath = 0.012 },
 	Heavy = { stride = 0.45, bob = 0.03, roll = 0.07, pitch = 0.02, breath = 0.01 },
 }
 local MOVING_SPEED = 0.5
