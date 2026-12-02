@@ -27,3 +27,4 @@ Claves en `Eternia.csv` con el prefijo `Npc.<Id>.` al hacer la caja gris.
 
 ## Notas
 - Si el jugador salta el tutorial, aparece directo en la plaza central y Mara queda en el muelle.
+- En la caja gris (30 nov 2026): el saludo de después del tutorial y 3 temas (herrero, tablón, Bosque Sombrío) con sus líneas de la tabla; las del barco y la de "tras los 3 mobs" llegan con el tutorial (tarea 9).

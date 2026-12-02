@@ -29,6 +29,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Targeting = require(ReplicatedStorage.Shared.Targeting)
 local Locale = require(ReplicatedStorage.Shared.Locale)
 local Dash = require(script.Parent.Parent.Util.Dash)
+local CityController = require(script.Parent.CityController)
 local FeedbackController = require(script.Parent.FeedbackController)
 local SettingsController = require(script.Parent.SettingsController)
 local TargetController = require(script.Parent.TargetController)
@@ -329,6 +330,9 @@ local function tryUse(slot: number | "Ultimate")
 	end
 	if not petReady(def) then
 		return -- la Orden de ataque necesita la bestia
+	end
+	if not CityController.CanFight() then
+		return -- en la ciudad, fuera de la zona de práctica: aviso y nada más
 	end
 
 	-- Con objetivo fijado, la habilidad va siempre a él: el personaje gira hacia

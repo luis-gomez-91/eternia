@@ -23,3 +23,4 @@ Claves en `Eternia.csv` con el prefijo `Npc.<Id>.` al hacer la caja gris.
 
 ## Notas
 - Las opciones de mejorar y transferir aparecen bloqueadas hasta la Fase 4 (no se muestran, como pide la guía visual: lo bloqueado no se muestra).
+- En la caja gris (30 nov 2026) solo dice el saludo; desmontar llega con el oro (tarea 6).

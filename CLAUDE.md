@@ -22,14 +22,14 @@ Al terminar un cambio (la skill `cerrar-cambio` lleva la revisión completa, doc
 
 ## Código
 
-- `src/server/Services`, `src/client/Controllers`, `src/shared/Data` (datos de habilidades, clases, mobs, feedback y el mundo: zonas, subáreas, fogatas y sitios de mobs con su nivel en `Data/World`) y `src/shared/Remotes.luau` (cada remoto con su límite por segundo).
-- Al entrar a Play se aparece en la plaza central de la Ciudadela (centro en z = 300, `World.CityDef`); los portales de la plaza de portales se encienden por nivel (hoy solo existe el del Bosque Sombrío, que lleva a la fogata del Claro del Molino), los muñecos están en la zona de práctica de la ciudad y H vuelve a la ciudad. Morir reaparece en la última fogata a los 10 s (`WorldService`).
+- `src/server/Services`, `src/client/Controllers`, `src/shared/Data` (datos de habilidades, clases, mobs, feedback, el mundo —zonas, subáreas, fogatas y sitios de mobs con su nivel en `Data/World`— y los NPCs con sus diálogos en `Data/Npcs`) y `src/shared/Remotes.luau` (cada remoto con su límite por segundo).
+- Al entrar a Play se aparece en la plaza central de la Ciudadela (centro en z = 300, `World.CityDef`); los portales de la plaza de portales se encienden por nivel (hoy solo existe el del Bosque Sombrío, que lleva a la fogata del Claro del Molino), los muñecos están en la zona de práctica de la ciudad (el único lugar de la ciudad donde se pelea, `World.CombatAllowed`) y H vuelve a la ciudad. Morir reaparece en la última fogata a los 10 s (`WorldService`).
 - El servidor valida todo el combate; el cliente solo anticipa.
 - Ningún texto visible va en el código: se agrega su clave a `src/localization/Eternia.csv` (inglés en Source, español en `es`) y se pide con `Locale.T("Clave", { arg = valor })` (`src/shared/Locale.luau`). Los nombres de habilidades, clases, mobs e ítems salen de claves por Id (`Ability.<Id>`, `Mob.<Id>`...). Un texto con coma (también la decimal: "2,5") va entre comillas: si una fila queda con otra cantidad de columnas, Rojo no actualiza la tabla y el juego muestra las claves.
 - Animación, efectos, sonidos e íconos se definen por datos: cambiar un asset es cambiar un ID, no código.
 - Paquetes con Wally (`wally.toml`; `wally install` crea `Packages/` y `ServerPackages/`, fuera de Git). ProfileStore guarda los datos del jugador en `DataService`.
 - Herramientas de desarrollo (solo en Studio, por `BindableFunction` en `ServerStorage`, porque un `require` desde la barra de comandos crea otra copia del módulo): `DevData:Invoke("SetLevel", player, nivel)` cambia el nivel (con acceso a las API se guarda en el perfil real: devolverlo al terminar) y `LoadTest` arranca los bots de carga. `BossTrial:Invoke("Spawn" | "Report" | "Restore")` pone al Ogro de la Prueba (nivel 50) en la arena, da el resumen de la pelea y devuelve al jefe de siempre; alejar al grupo a más de 20 studs antes de "Spawn", o el ogro toma al primero que ve en vez de al tank.
-- Las pruebas unitarias son los `*.spec.luau` (devuelven una función que recibe `t` con `t.test` y `t.expect`) y se corren desde Studio con `execute_luau`.
+- Las pruebas unitarias son los `*.spec.luau` (devuelven una función que recibe `t` con `t.test` y `t.expect`) y se corren desde Studio con `execute_luau` en el servidor de Play: en Edit, `require` guarda copias viejas de los módulos entre llamadas y las pruebas fallan con datos que ya no existen.
 - Antes de commitear: `stylua --check src` y `selene src`.
 
 ## Assets

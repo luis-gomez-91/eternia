@@ -108,4 +108,24 @@ return function(t: any)
 		expect.equal(entry and entry.Id, "MillClearing")
 		expect.equal(World.Entry("Nowhere"), nil)
 	end)
+
+	t.test("en la ciudad solo se pelea en la zona de práctica, que cubre los muñecos", function()
+		local city = World.CityDef
+		local practice = city.Practice
+		for _, position in city.Dummies do
+			expect.truthy(World.CombatAllowed(World.City, position))
+		end
+		expect.falsy(World.CombatAllowed(World.City, city.Spawn))
+		expect.falsy(World.CombatAllowed(World.City, city.PortalPlaza))
+		-- Ningún otro lugar de la ciudad queda dentro de la zona de práctica.
+		for _, placeDef in city.Places do
+			if placeDef.Id ~= "Practice" then
+				expect.falsy(World.CombatAllowed(World.City, placeDef.Position))
+			end
+		end
+		expect.truthy(World.CombatAllowed(World.City, practice.Center))
+		-- Fuera de la ciudad se pelea en cualquier lado.
+		expect.truthy(World.CombatAllowed("Shadowwood", city.Spawn))
+		expect.truthy(World.CombatAllowed(nil, city.Spawn))
+	end)
 end

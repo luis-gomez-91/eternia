@@ -68,6 +68,9 @@ local function button(parent: Instance, text: string, size: number): TextButton
 	return b
 end
 
+-- La abre otro controlador (el Maestro Oren); se asigna en Start.
+local openSkills: (() -> ())? = nil
+
 local function inCombat(): boolean
 	local untilTime = player:GetAttribute("CombatUntil")
 	return typeof(untilTime) == "number" and workspace:GetServerTimeNow() < untilTime
@@ -104,6 +107,13 @@ type Row = {
 	rank: TextLabel,
 	raise: TextButton,
 }
+
+-- Abre la pantalla (desde el diálogo del Maestro Oren).
+function SkillsController.Open()
+	if openSkills then
+		openSkills()
+	end
+end
 
 function SkillsController:Start()
 	local gui = Instance.new("ScreenGui")
@@ -404,6 +414,9 @@ function SkillsController:Start()
 			toggle.Visible = not panel.Visible
 		end
 	end)
+	openSkills = function()
+		setOpen(true)
+	end
 	toggle.Activated:Connect(function()
 		setOpen(true)
 	end)

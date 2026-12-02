@@ -15,6 +15,7 @@ local PassiveData = require(ReplicatedStorage.Shared.Data.Passives)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Targeting = require(ReplicatedStorage.Shared.Targeting)
 local AbilityController = require(script.Parent.AbilityController)
+local CityController = require(script.Parent.CityController)
 local FeedbackController = require(script.Parent.FeedbackController)
 local TargetController = require(script.Parent.TargetController)
 
@@ -70,6 +71,9 @@ function InputController:Start()
 			if AbilityController.IsCasting() then
 				task.wait() -- no se ataca mientras se carga un hechizo
 				continue
+			end
+			if not CityController.CanFight() then
+				break -- en la ciudad, fuera de la zona de práctica: aviso y nada más
 			end
 			local now = os.clock()
 			local elapsed = now - lastSwing

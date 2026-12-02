@@ -23,4 +23,4 @@ Claves en `Eternia.csv` con el prefijo `Npc.<Id>.` al hacer la caja gris.
 | Antes del nivel 10 | Vuelve cuando llegues al nivel 10. | Return when you reach level 10. |
 
 ## Notas
-- Cambiar de especialización y reiniciar puntos ya existen (`SpecService`); el NPC solo abre esa pantalla.
+- Cambiar de especialización y reiniciar puntos ya existen (`SpecService`). En la caja gris (30 nov 2026) su diálogo muestra un botón por especialización de la clase (la actual en dorado; usa el remoto `SelectSpec`, que el servidor valida) y otro, "Habilidades", que abre esa pantalla; desde el nivel 10. Marcador "!" sobre su cabeza en el nivel 10 sin especialización. Decidido por Claude: elegir la rama desde el diálogo en vez de solo abrir la pantalla, porque la pantalla de habilidades no elige rama.

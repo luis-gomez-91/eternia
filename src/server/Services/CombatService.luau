@@ -29,6 +29,7 @@ local Loadout = require(ReplicatedStorage.Shared.Loadout)
 local PassiveData = require(ReplicatedStorage.Shared.Data.Passives)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Targeting = require(ReplicatedStorage.Shared.Targeting)
+local World = require(ReplicatedStorage.Shared.Data.World)
 local CueService = require(script.Parent.CueService)
 local DataService = require(script.Parent.DataService)
 local DamageService = require(script.Parent.DamageService)
@@ -201,6 +202,13 @@ local function getAliveRoot(player: Player): BasePart?
 		return nil
 	end
 	return root
+end
+
+-- Reglas de la ciudad (World.CombatAllowed): vivo y donde se puede pelear. El
+-- cliente ya no lo intenta y muestra el aviso; aquí se descarta sin más.
+local function combatAllowed(player: Player): boolean
+	local root = getAliveRoot(player)
+	return root ~= nil and World.CombatAllowed(player:GetAttribute("Zone"), root.Position)
 end
 
 -- Multiplicador de daño y curación por la stat Daño (InventoryService: nivel y equipo).
@@ -1883,9 +1891,10 @@ function CombatService:Start()
 	-- jugador vive y tiene en la barra la activa que los llama (el Demonio
 	-- colosal, hasta que se le acaba el tiempo); atacan con las stats y pasivas
 	-- del dueño.
+	-- En la ciudad (salvo en la zona de práctica) se guardan.
 	Pets.Start({
 		keep = function(player, kind)
-			if getAliveRoot(player) == nil then
+			if not combatAllowed(player) then
 				return false
 			end
 			return kind == "Colossus" or Loadout.PlayerSlotOf(player, PET_ATTACKS[kind].Ability) ~= nil
@@ -1896,7 +1905,7 @@ function CombatService:Start()
 	})
 
 	Remotes.OnServerEvent("UseAbility", function(player: Player, abilityId: unknown, target: unknown)
-		if typeof(abilityId) ~= "string" then
+		if typeof(abilityId) ~= "string" or not combatAllowed(player) then
 			return
 		end
 		if abilityId == "BasicAttack" then
@@ -1907,7 +1916,7 @@ function CombatService:Start()
 	end)
 
 	Remotes.OnServerEvent("StartCast", function(player: Player, abilityId: unknown, target: unknown)
-		if typeof(abilityId) == "string" then
+		if typeof(abilityId) == "string" and combatAllowed(player) then
 			startCast(player, abilityId, target)
 		end
 	end)

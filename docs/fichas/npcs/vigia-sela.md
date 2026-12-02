@@ -23,3 +23,4 @@ Claves en `Eternia.csv` con el prefijo `Npc.<Id>.` al hacer la caja gris.
 
 ## Notas
 - En la Fase 3 la Guarida de Raíz Negra en normal se abre en el 7 desde su puerta del Bosque; el buscador del tablón desde el 10, como dice el plan.
+- En la caja gris (30 nov 2026): saludo antes y desde el nivel 10, y el tema del modo difícil; el buscador llega con la tarea 12.
