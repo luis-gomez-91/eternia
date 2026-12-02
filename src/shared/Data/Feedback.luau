@@ -215,6 +215,22 @@ local SOUND_IDS = {
 	MindFlay = "rbxassetid://139882124558581",
 	Shadowform = "rbxassetid://137625767975160",
 	Void = "rbxassetid://131042029408487",
+	CurseOfWeakness = "rbxassetid://127029991925381",
+	SeedOfCorruption = "rbxassetid://131963832921722",
+	SeedOfCorruptionBurst = "rbxassetid://88156524634587",
+	SoulHarvest = "rbxassetid://98182981792130",
+	Plague = "rbxassetid://106544959631358",
+	SummonImp = "rbxassetid://123528041038201",
+	SummonGuardian = "rbxassetid://87422559605986",
+	ImpBolt = "rbxassetid://140605511789260",
+	GuardianCleave = "rbxassetid://81985337645761",
+	Offering = "rbxassetid://87981600169733",
+	ColossalDemon = "rbxassetid://90140946142514",
+	ChaosBolt = "rbxassetid://78153689908508",
+	ChaosBoltImpact = "rbxassetid://104881363658389",
+	Immolate = "rbxassetid://78962566024566",
+	RainOfFire = "rbxassetid://102631135429966",
+	Cataclysm = "rbxassetid://81236678263599",
 }
 
 -- Sonidos ya generados (assets/audio) que falta subir a Roblox: mientras no
@@ -1497,6 +1513,284 @@ local Cues: { [string]: Cue } = {
 		),
 	},
 
+	-- Brujo de Maldiciones: sombra violeta que se queda sobre el enemigo.
+	CurseOfWeakness = {
+		Pose = "CastPush",
+		Effects = {
+			{
+				Kind = "Beam",
+				Color = SHADOW,
+				EndColor = SHADOW,
+				Delay = 0.1,
+				Duration = 0.25,
+				From = "RightHand",
+				AtTarget = true,
+			},
+			{ Kind = "Ring", Color = SHADOW, Delay = 0.2, Duration = 0.5, Size = 7, AtTarget = true, Ground = true },
+			{
+				Kind = "Aura",
+				Color = SHADOW,
+				Delay = 0.2,
+				Duration = (Actives.CurseOfWeakness.Weaken :: Abilities.WeakenDef).Duration,
+				AtTarget = true,
+			},
+		},
+		Sound = sound("CurseOfWeakness", 0.6, 0.04, { AtTarget = true }),
+	},
+	SeedOfCorruption = {
+		Pose = "CastRight",
+		Effects = {
+			{ Kind = "Spark", Color = FEL, Delay = 0.15, Size = 1.2, AtTarget = true },
+			{ Kind = "Aura", Color = FEL, Delay = 0.15, Duration = Actives.SeedOfCorruption.Delay, AtTarget = true },
+			{
+				Kind = "Burst",
+				Color = SHADOW,
+				Delay = Actives.SeedOfCorruption.Delay,
+				Duration = 0.5,
+				Size = (Actives.SeedOfCorruption.Radius :: number) * 2,
+				AtTarget = true,
+			},
+			{
+				Kind = "Ring",
+				Color = FEL,
+				Delay = Actives.SeedOfCorruption.Delay,
+				Duration = 0.5,
+				Size = (Actives.SeedOfCorruption.Radius :: number) * 2,
+				AtTarget = true,
+				Ground = true,
+			},
+		},
+		Sounds = {
+			sound("SeedOfCorruption", 0.55, 0.04),
+			sound(
+				"SeedOfCorruptionBurst",
+				0.75,
+				0.04,
+				{ Delay = (Actives.SeedOfCorruption.Delay :: number) - 0.05, AtTarget = true }
+			),
+		},
+	},
+	SoulHarvest = {
+		Pose = "CastRaise",
+		Effects = {
+			{ Kind = "Burst", Color = SHADOW, Duration = 0.45, Size = 10 },
+			{ Kind = "Column", Color = FEL, Duration = 0.5, Size = 14, Ground = true },
+			{ Kind = "Aura", Color = SHADOW, Delay = 0.1, Duration = Actives.SoulHarvest.Duration },
+		},
+		Sound = sound("SoulHarvest", 0.75),
+	},
+	Plague = {
+		Pose = "CastOverhead",
+		Effects = (function()
+			local def = Actives.Plague
+			local size = (def.Radius :: number) * 2
+			local list: { EffectDef } = {
+				{
+					Kind = "Field",
+					Color = SHADOW,
+					Delay = 0.1,
+					Duration = (def.Delay :: number) + (def.Ticks :: number) * (def.Interval :: number),
+					Size = size,
+					AtTarget = true,
+					Ground = true,
+				},
+			}
+			for i = 0, (def.Ticks :: number) - 1 do
+				table.insert(list, {
+					Kind = "Ring",
+					Color = FEL,
+					Delay = (def.Delay :: number) + i * (def.Interval :: number),
+					Duration = 0.45,
+					Size = size,
+					AtTarget = true,
+					Ground = true,
+				})
+			end
+			return list
+		end)(),
+		Sound = sound("Plague", 0.85, 0, { Delay = 0.2, AtTarget = true }),
+	},
+
+	-- Brujo de Invocación: círculo vil en el suelo al llamar a los demonios.
+	SummonCharge = {
+		Pose = "CastChannel",
+		Effects = {
+			{ Kind = "Aura", Color = FEL, Duration = Actives.SummonImp.CastTime },
+			{ Kind = "Field", Color = SHADOW, Duration = Actives.SummonImp.CastTime, Size = 8, Ground = true },
+		},
+	},
+	SummonImp = {
+		Pose = "CastRaise",
+		ClearAura = true,
+		Effects = {
+			{ Kind = "Burst", Color = FEL, Duration = 0.45, Size = 7 },
+			{ Kind = "Ring", Color = SHADOW, Duration = 0.5, Size = 9, Height = -2.8 },
+		},
+		Sound = sound("SummonImp", 0.75),
+	},
+	SummonGuardian = {
+		Pose = "CastRaise",
+		ClearAura = true,
+		Effects = {
+			{ Kind = "Burst", Color = SHADOW, Duration = 0.5, Size = 9 },
+			{ Kind = "Column", Color = FEL, Duration = 0.5, Size = 12, Ground = true },
+			{ Kind = "Ring", Color = FEL, Duration = 0.5, Size = 11, Height = -2.8 },
+		},
+		Sound = sound("SummonGuardian", 0.8),
+	},
+	-- Ataques de los demonios (el objetivo de la señal es el enemigo).
+	ImpBolt = {
+		Effects = {
+			{ Kind = "Burst", Color = FEL, Duration = 0.25, Size = 2.5, AtTarget = true },
+			{ Kind = "Spark", Color = FEL, Size = 1, AtTarget = true },
+		},
+		Sound = sound("ImpBolt", 0.4, 0.08, { AtTarget = true }),
+	},
+	GuardianCleave = {
+		Effects = { { Kind = "Spark", Color = FEL, Size = 1.3, AtTarget = true } },
+		Sound = sound("GuardianCleave", 0.5, 0.06, { AtTarget = true }),
+	},
+	ColossusSmash = {
+		Effects = {
+			{
+				Kind = "Ring",
+				Color = FEL,
+				Duration = 0.4,
+				Size = (Actives.ColossalDemon.Radius :: number) * 2,
+				AtTarget = true,
+				Ground = true,
+			},
+			{ Kind = "Spark", Color = SHADOW, Size = 2, AtTarget = true },
+		},
+		Sound = sound("GuardianCleave", 0.65, 0.05, { AtTarget = true, Pitch = 0.7 }),
+	},
+	-- Ofrenda sobre cada demonio (el objetivo de la señal es el demonio).
+	DemonEmpower = {
+		Effects = { { Kind = "Aura", Color = FEL, Duration = Actives.Offering.Duration, AtTarget = true } },
+	},
+	Offering = {
+		Pose = "CastPush",
+		Effects = {
+			{ Kind = "Burst", Color = FEL, Delay = 0.1, Duration = 0.4, Size = 9 },
+			{ Kind = "Aura", Color = SHADOW, Delay = 0.1, Duration = Actives.Offering.Duration },
+		},
+		Sound = sound("Offering", 0.75),
+	},
+	ColossalDemon = {
+		Pose = "CastOverhead",
+		Effects = {
+			{ Kind = "Field", Color = SHADOW, Duration = 1, Size = 16, Ground = true },
+			{ Kind = "Column", Color = FEL, Delay = 0.2, Duration = 0.7, Size = 26, Ground = true },
+			{ Kind = "Burst", Color = FEL, Delay = 0.3, Duration = 0.6, Size = 14 },
+		},
+		Sound = sound("ColossalDemon", 0.85),
+	},
+
+	-- Brujo de Caos: fuego oscuro, violeta con llamas verde vil.
+	ChaosBoltCharge = {
+		Effects = {
+			{ Kind = "Aura", Color = FEL, Duration = (Actives.ChaosBolt.CastTime :: number) + 0.2 },
+		},
+	},
+	ChaosBolt = {
+		Pose = "CastOverhead",
+		ClearAura = true,
+		Projectile = {
+			Shape = "Orb",
+			Color = FEL,
+			Size = 1.6,
+			Speed = Actives.ChaosBolt.Speed :: number,
+			Impact = {
+				Effects = {
+					{ Kind = "Burst", Color = SHADOW, Duration = 0.4, Size = 7 },
+					{ Kind = "Burst", Color = FEL, Duration = 0.3, Size = 4 },
+				},
+				Sound = sound("ChaosBoltImpact", 0.7, 0.04),
+			},
+		},
+		Sound = sound("ChaosBolt", 0.6, 0.04),
+	},
+	Immolate = {
+		Pose = "CastRight",
+		Effects = {
+			{ Kind = "Column", Color = FEL, Delay = 0.2, Duration = 0.4, Size = 10, AtTarget = true, Ground = true },
+			{ Kind = "Burst", Color = SHADOW, Delay = 0.25, Duration = 0.35, Size = 5, AtTarget = true },
+			{
+				Kind = "Aura",
+				Color = FEL,
+				Delay = 0.25,
+				Duration = (Actives.Immolate.Dot :: Abilities.DotDef).Ticks
+					* (Actives.Immolate.Dot :: Abilities.DotDef).Interval,
+				AtTarget = true,
+			},
+		},
+		Sound = sound("Immolate", 0.6, 0.04, { AtTarget = true }),
+	},
+	RainOfFire = {
+		Pose = "CastOverhead",
+		Effects = {
+			{
+				Kind = "Field",
+				Color = SHADOW,
+				Duration = (Actives.RainOfFire.Delay :: number)
+					+ (Actives.RainOfFire.Ticks :: number) * (Actives.RainOfFire.Interval :: number),
+				Size = (Actives.RainOfFire.Radius :: number) * 2,
+				AtTarget = true,
+				Ground = true,
+			},
+			{
+				Kind = "Rain",
+				Color = FEL,
+				Delay = (Actives.RainOfFire.Delay :: number) - 0.25,
+				Duration = (Actives.RainOfFire.Ticks :: number) * (Actives.RainOfFire.Interval :: number) + 0.2,
+				Size = (Actives.RainOfFire.Radius :: number) * 2,
+				AtTarget = true,
+				Ground = true,
+			},
+		},
+		Sound = sound("RainOfFire", 0.7, 0.03, { AtTarget = true }),
+	},
+	Cataclysm = {
+		Pose = "CastOverhead",
+		Effects = {
+			{
+				Kind = "Field",
+				Color = SHADOW,
+				Duration = (Actives.Cataclysm.Delay :: number) + 0.6,
+				Size = (Actives.Cataclysm.Radius :: number) * 2,
+				AtTarget = true,
+				Ground = true,
+			},
+			{
+				Kind = "Column",
+				Color = FEL,
+				Delay = (Actives.Cataclysm.Delay :: number) - 0.2,
+				Duration = 0.5,
+				Size = 36,
+				AtTarget = true,
+				Ground = true,
+			},
+			{
+				Kind = "Burst",
+				Color = FEL,
+				Delay = Actives.Cataclysm.Delay,
+				Duration = 0.8,
+				Size = (Actives.Cataclysm.Radius :: number) * 2,
+				AtTarget = true,
+			},
+			{
+				Kind = "Ring",
+				Color = SHADOW,
+				Delay = Actives.Cataclysm.Delay,
+				Duration = 0.7,
+				Size = (Actives.Cataclysm.Radius :: number) * 2 + 6,
+				AtTarget = true,
+				Ground = true,
+			},
+		},
+		Sound = sound("Cataclysm", 0.9, 0, { Delay = 0.3, AtTarget = true }),
+	},
+
 	-- Definitivas (tecla R): versiones más grandes de efectos que ya existen. Las
 	-- de Warrior y Mage ya tienen sus sonidos; las demás usan los de su clase.
 	Whirlwind = {
@@ -1815,6 +2109,15 @@ local Cues: { [string]: Cue } = {
 		Effects = { { Kind = "Spark", Color = SHADOW, Size = 1.8 } },
 		Sound = sound("ImpactMagic", 0.45, 0.06, { Pitch = 0.7 }),
 	},
+	-- Fuego vil del Brujo de Caos y de sus demonios.
+	ImpactFel = {
+		Effects = { { Kind = "Spark", Color = FEL, Size = 1 } },
+		Sound = sound("ImpactMagic", 0.3, 0.1, { Pitch = 0.85 }),
+	},
+	ImpactFelCrit = {
+		Effects = { { Kind = "Spark", Color = FEL, Size = 1.9 } },
+		Sound = sound("ImpactMagic", 0.45, 0.06, { Pitch = 0.8 }),
+	},
 	-- Golpes de mobs y jefes sobre los jugadores.
 	ImpactVenom = {
 		Effects = { { Kind = "Spark", Color = VENOM, Size = 1 } },
@@ -1841,6 +2144,7 @@ local Impacts: { [string]: ImpactSet } = {
 	Frost = { Hit = "ImpactFrost", Crit = "ImpactFrostCrit" },
 	Shadow = { Hit = "ImpactShadow", Crit = "ImpactShadowCrit" },
 	Venom = { Hit = "ImpactVenom", Crit = "ImpactVenom" },
+	Fel = { Hit = "ImpactFel", Crit = "ImpactFelCrit" },
 	Heavy = { Hit = "ImpactHeavy", Crit = "ImpactHeavy", Surface = true },
 }
 

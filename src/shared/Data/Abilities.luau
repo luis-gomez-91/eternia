@@ -51,8 +51,10 @@ export type BasicAttack = {
 --   Guard: el que la usa (y con Radius, sus aliados cercanos) recibe menos daño;
 --     con Immune no recibe daño y con TauntRadius provoca a los enemigos cercanos.
 --   Heal con Single: cura solo al aliado más herido a menos de Radius (o a uno mismo).
---   Summon: llama a la bestia del Ranger, que lo sigue y muerde a lo que él ataca
---     (`Damage` por mordida cada `Interval` s).
+--   Summon: llama al compañero `Pet` (la bestia del Ranger por defecto; los
+--     demonios del Brujo), que lo sigue y ataca a lo que él ataca (`Damage` por
+--     ataque cada `Interval` s; con Radius, a todos alrededor del objetivo). Con
+--     Duration se va a los tantos segundos (Demonio colosal).
 --   Command: la bestia salta al objetivo y lo golpea (necesita la bestia viva).
 --   Trap: trampa lanzada a los pies del objetivo; se arma tras `Delay` s y estalla
 --     cuando un enemigo pisa `TriggerRadius`, dañando a todos en `Radius`.
@@ -87,6 +89,8 @@ export type ActiveKind =
 -- como la quemadura, uno por enemigo y por jugador: otro lo renueva.
 -- Shadow: es el Dolor sombrío del Sacerdote de Sombra (para sus pasivas), con
 -- la misma regla de uno por enemigo y por jugador.
+-- Curse: es una maldición del Brujo ("Corruption" o "Weakness", server/Combat/Curses),
+-- una de cada por enemigo y por jugador; sus pulsos usan los bonos de daño.
 export type DotDef = {
 	Damage: number,
 	Ticks: number,
@@ -94,6 +98,7 @@ export type DotDef = {
 	Burn: boolean?,
 	Poison: boolean?,
 	Shadow: boolean?,
+	Curse: string?,
 }
 
 -- Suelo que arde: daña a quien esté dentro, en pulsos, y lo deja ardiendo.
@@ -102,6 +107,10 @@ export type GroundDef = { Radius: number, Damage: number, Ticks: number, Interva
 -- Frío sobre el enemigo (Mage de Escarcha, server/Combat/Status): lo ralentiza
 -- `Amount` (0,3 = 30% más lento) durante `Duration` s.
 export type ChillDef = { Amount: number, Duration: number }
+
+-- Debilidad sobre el enemigo (Maldición de debilidad, server/Combat/Status):
+-- hace `Amount` menos daño (0,2 = 20% menos) durante `Duration` s.
+export type WeakenDef = { Amount: number, Duration: number }
 
 -- Lo que cambia en el rango 5 (PLAN.md, "Puntos"): campos que reemplazan a los
 -- de la habilidad. Solo los que usa cada tipo.
@@ -121,6 +130,7 @@ export type Rank5Def = {
 	Drain: number?, -- Strike: cura más
 	ExecuteBelow: number?, -- Strike: umbral de vida más alto para el daño extra
 	Root: number?, -- Strike: enreda más tiempo
+	Weaken: WeakenDef?, -- Strike/Area: debilita más
 }
 
 export type ActiveDef = {
@@ -194,6 +204,9 @@ export type ActiveDef = {
 	-- Sacerdote (PLAN.md, "Sacerdote: sus 3 ramas"). HealShare también vale en
 	-- Strike y Barrage: cada golpe cura al aliado más herido esa fracción del daño.
 	HealRadius: number?, -- Area: alcance de su curación alrededor del que la usa (Radius si no hay)
+	-- Brujo (PLAN.md, "Brujo: sus 3 ramas").
+	Weaken: WeakenDef?, -- Strike/Area: el enemigo golpeado hace menos daño
+	Pet: string?, -- Summon: qué compañero llama (server/Combat/Pets: "Imp", "Guardian", "Colossus")
 	Rank5: Rank5Def?, -- efecto extra en el rango 5
 }
 
@@ -1360,7 +1373,7 @@ local Actives: { [string]: ActiveDef } = {
 		Range = 38,
 		ArcDot = 0.8,
 		Delay = 0.3,
-		Dot = { Damage = 8, Ticks = 6, Interval = 1 },
+		Dot = { Damage = 8, Ticks = 6, Interval = 1, Curse = "Corruption" },
 	},
 	DrainLife = {
 		Id = "DrainLife",
@@ -1390,6 +1403,194 @@ local Actives: { [string]: ActiveDef } = {
 		ArcDot = 0.8,
 		Radius = 8,
 		Delay = 0.6,
+	},
+
+	-- Brujo de Maldiciones (daño y soporte): daño en el tiempo y debilitar
+	-- enemigos, sin cargas. Mejora Corrupción y Drenar vida con sus pasivas.
+	CurseOfWeakness = {
+		Id = "CurseOfWeakness",
+		Icon = "rbxassetid://89833324492796",
+		Cue = "CurseOfWeakness",
+		Kind = "Strike",
+		Impact = "Shadow",
+		Cost = 15,
+		Cooldown = 12,
+		Damage = 0,
+		Range = 38,
+		ArcDot = 0.8,
+		Delay = 0.2,
+		Dot = { Damage = 5, Ticks = 12, Interval = 1, Curse = "Weakness" },
+		Weaken = { Amount = 0.2, Duration = 12 },
+		Rank5 = { Weaken = { Amount = 0.3, Duration = 12 } },
+	},
+	SeedOfCorruption = {
+		Id = "SeedOfCorruption",
+		Icon = "rbxassetid://126481916225873",
+		Cue = "SeedOfCorruption",
+		Kind = "Strike",
+		Impact = "Shadow",
+		Cost = 25,
+		Cooldown = 10,
+		Damage = 40,
+		SplashDamage = 40,
+		Radius = 10,
+		Range = 38,
+		ArcDot = 0.8,
+		Delay = 3, -- la semilla estalla a los 3 s
+		Rank5 = { Radius = 14 },
+	},
+	SoulHarvest = {
+		Id = "SoulHarvest",
+		Icon = "rbxassetid://127309499921445",
+		Cue = "SoulHarvest",
+		Kind = "Transform",
+		Cost = 0,
+		Cooldown = 45,
+		Duration = 15,
+		DamageBonus = 0.2,
+		Drain = 0.1,
+		Rank5 = { Duration = 20 },
+	},
+	-- Plaga (definitiva de Maldiciones): las maldiciones saltan a todos en el área.
+	Plague = {
+		Id = "Plague",
+		Icon = "rbxassetid://128577466117375",
+		Cue = "Plague",
+		Kind = "Area",
+		Impact = "Shadow",
+		Cost = 0,
+		Cooldown = 1,
+		Damage = 30,
+		Range = 38,
+		ArcDot = 0.8,
+		Radius = 14,
+		Delay = 0.4,
+		Ticks = 3,
+		Interval = 0.5,
+		Dot = { Damage = 8, Ticks = 6, Interval = 1, Curse = "Corruption" },
+		Weaken = { Amount = 0.2, Duration = 12 },
+	},
+
+	-- Brujo de Invocación (daño): demonios que pelean a su lado.
+	SummonImp = {
+		Id = "SummonImp",
+		Icon = "rbxassetid://123222807023807",
+		Cue = "SummonImp",
+		CastCue = "SummonCharge",
+		Kind = "Summon",
+		Pet = "Imp",
+		Cost = 20,
+		Cooldown = 20,
+		Damage = 7, -- por bola de fuego vil
+		Interval = 1.5,
+		CastTime = 1.5,
+		Rank5 = { Interval = 1.2 },
+	},
+	SummonGuardian = {
+		Id = "SummonGuardian",
+		Icon = "rbxassetid://98166149496559",
+		Cue = "SummonGuardian",
+		CastCue = "SummonCharge",
+		Kind = "Summon",
+		Pet = "Guardian",
+		Cost = 25,
+		Cooldown = 25,
+		Damage = 11, -- por hachazo
+		Interval = 2,
+		CastTime = 1.5,
+		Rank5 = { Interval = 1.6 },
+	},
+	Offering = {
+		Id = "Offering",
+		Icon = "rbxassetid://123235398777870",
+		Cue = "Offering",
+		Kind = "SelfBuff",
+		Cost = 0,
+		Cooldown = 30,
+		Duration = 10,
+		DamageBonus = 0.1,
+		PetBonus = 0.5,
+		Rank5 = { Duration = 14 },
+	},
+	-- Demonio colosal (definitiva de Invocación): pelea 15 s y golpea en área.
+	ColossalDemon = {
+		Id = "ColossalDemon",
+		Icon = "rbxassetid://134018186631514",
+		Cue = "ColossalDemon",
+		Kind = "Summon",
+		Pet = "Colossus",
+		Cost = 0,
+		Cooldown = 1,
+		Damage = 35,
+		Interval = 1,
+		Radius = 8,
+		Duration = 15,
+	},
+
+	-- Brujo de Caos (daño): fuego oscuro explosivo.
+	ChaosBolt = {
+		Id = "ChaosBolt",
+		Icon = "rbxassetid://105723241737603",
+		Cue = "ChaosBolt",
+		CastCue = "ChaosBoltCharge",
+		Kind = "Strike",
+		Impact = "Fel",
+		Cost = 25,
+		Cooldown = 4,
+		Damage = 70,
+		Range = 38,
+		ArcDot = 0.8,
+		Speed = 70,
+		CastTime = 1,
+		Rank5 = { CastTime = 0.75 },
+	},
+	Immolate = {
+		Id = "Immolate",
+		Icon = "rbxassetid://77395224278703",
+		Cue = "Immolate",
+		Kind = "Strike",
+		Impact = "Fel",
+		Cost = 15,
+		Cooldown = 6,
+		Damage = 12,
+		Range = 38,
+		ArcDot = 0.8,
+		Delay = 0.25,
+		Dot = { Damage = 10, Ticks = 6, Interval = 1, Burn = true },
+		Rank5 = { Dot = { Damage = 10, Ticks = 9, Interval = 1, Burn = true } },
+	},
+	RainOfFire = {
+		Id = "RainOfFire",
+		Icon = "rbxassetid://75123113676344",
+		Cue = "RainOfFire",
+		Kind = "Area",
+		Impact = "Fel",
+		Cost = 30,
+		Cooldown = 15,
+		Damage = 17,
+		Range = 40,
+		ArcDot = 0.8,
+		Radius = 10,
+		Delay = 0.5,
+		Ticks = 6,
+		Interval = 0.5,
+		Rank5 = { Radius = 13 },
+	},
+	-- Cataclismo (definitiva de Caos): gran explosión de fuego oscuro en el área.
+	Cataclysm = {
+		Id = "Cataclysm",
+		Icon = "rbxassetid://79334218419459",
+		Cue = "Cataclysm",
+		Kind = "Area",
+		Impact = "Fel",
+		Cost = 0,
+		Cooldown = 1,
+		Damage = 150,
+		Range = 40,
+		ArcDot = 0.8,
+		Radius = 16,
+		Delay = 1,
+		Dot = { Damage = 10, Ticks = 4, Interval = 1, Burn = true },
 	},
 
 	-- Definitivas provisorias (Fase 0), una por clase, con la tecla R. Se usan
@@ -1565,12 +1766,18 @@ for _, def in Actives do
 	if def.Chill then
 		table.freeze(def.Chill)
 	end
+	if def.Weaken then
+		table.freeze(def.Weaken)
+	end
 	if def.Rank5 then
 		if def.Rank5.Ground then
 			table.freeze(def.Rank5.Ground)
 		end
 		if def.Rank5.Dot then
 			table.freeze(def.Rank5.Dot)
+		end
+		if def.Rank5.Weaken then
+			table.freeze(def.Rank5.Weaken)
 		end
 		table.freeze(def.Rank5)
 	end

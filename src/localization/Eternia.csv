@@ -490,3 +490,64 @@ Ability.Agony,Agony,Pasiva del Sacerdote de Sombra,,Agonía
 Ability.Agony.Desc,Each pulse of Mind flay has a {percent}% chance to renew your Shadow pain on the target.,Descripción de pasiva (valor del rango actual),,Cada pulso de Tortura mental tiene un {percent}% de renovar tu Dolor sombrío en el objetivo.
 Ability.VampiricEmbrace,Vampiric embrace,Pasiva del Sacerdote de Sombra,,Abrazo vampírico
 Ability.VampiricEmbrace.Desc,{percent}% of your shadow damage heals you and allies within 20 studs.,Descripción de pasiva (valor del rango actual),,El {percent}% de tu daño de sombra te cura a ti y a tus aliados a menos de 20 studs.
+Ability.Corruption.Desc,Corrupts your target: it takes shadow damage every second for 6 seconds.,Descripción de habilidad,,Corrompes a tu objetivo: recibe daño de sombra cada segundo durante 6 segundos.
+Ability.DrainLife.Desc,"Drains your target's life for 2 seconds, healing you for half the damage.",Descripción de habilidad,,Drenas la vida de tu objetivo durante 2 segundos y te curas la mitad del daño.
+Ability.ShadowBlast.Desc,A blast of shadow that damages every enemy in the target's area.,Descripción de habilidad,,Una explosión de sombra que daña a todos los enemigos en el área del objetivo.
+Ability.ShadowPact.Desc,A pact with the shadows: a huge hit on your target that heals you for half the damage and keeps hurting it for 4 seconds.,Descripción de habilidad,,Un pacto con las sombras: un golpe enorme a tu objetivo que te cura la mitad del daño y lo sigue dañando 4 segundos.
+Ability.CurseOfWeakness,Curse of weakness,Habilidad del Brujo de Maldiciones,,Maldición de debilidad
+Ability.CurseOfWeakness.Desc,Curses your target: it deals 20% less damage and takes shadow damage every second for 12 seconds.,Descripción de habilidad,,Maldices a tu objetivo: hace un 20% menos de daño y recibe daño de sombra cada segundo durante 12 segundos.
+Ability.CurseOfWeakness.Rank5,Rank 5: it deals 30% less damage.,Efecto extra en el rango 5,,Rango 5: hace un 30% menos de daño.
+Ability.SeedOfCorruption,Seed of corruption,Habilidad del Brujo de Maldiciones,,Semilla de corrupción
+Ability.SeedOfCorruption.Desc,"Plants a seed of shadow on your target that bursts after 3 seconds, damaging it and every enemy near it.",Descripción de habilidad,,Siembras una semilla de sombra en tu objetivo que estalla a los 3 segundos y daña a él y a todos los enemigos cercanos.
+Ability.SeedOfCorruption.Rank5,Rank 5: the burst is larger.,Efecto extra en el rango 5,,Rango 5: el estallido es más grande.
+Ability.SoulHarvest,Soul harvest,Habilidad del Brujo de Maldiciones,,Cosecha de almas
+Ability.SoulHarvest.Desc,For 15 seconds you deal 20% more damage and heal for 10% of the damage you deal.,Descripción de habilidad,,Durante 15 segundos haces un 20% más de daño y te curas el 10% del daño que haces.
+Ability.SoulHarvest.Rank5,Rank 5: lasts 20 seconds.,Efecto extra en el rango 5,,Rango 5: dura 20 segundos.
+Ability.Plague,Plague,Habilidad del Brujo de Maldiciones,,Plaga
+Ability.Plague.Desc,Your curses spread through the target's area: every enemy in it takes damage and gets your Corruption and your Curse of weakness.,Descripción de habilidad,,"Tus maldiciones se extienden por el área del objetivo: todos los enemigos dentro reciben daño, tu Corrupción y tu Maldición de debilidad."
+Ability.Malignancy,Malignancy,Pasiva del Brujo de Maldiciones,,Malignidad
+Ability.Malignancy.Desc,"Your curses (Corruption, Curse of weakness and Plague) deal {percent}% more damage.",Descripción de pasiva (valor del rango actual),,"Tus maldiciones (Corrupción, Maldición de debilidad y Plaga) hacen un {percent}% más de daño."
+Ability.SoulSiphon,Soul siphon,Pasiva del Brujo de Maldiciones,,Sifón de almas
+Ability.SoulSiphon.Desc,Drain life deals {percent}% more damage for each of your curses on the target.,Descripción de pasiva (valor del rango actual),,Drenar vida hace un {percent}% más de daño por cada maldición tuya en el objetivo.
+Ability.Torment,Torment,Pasiva del Brujo de Maldiciones,,Tormento
+Ability.Torment.Desc,Enemies with your Corruption take {percent}% more damage from you.,Descripción de pasiva (valor del rango actual),,Los enemigos con tu Corrupción reciben un {percent}% más de tu daño.
+Ability.Misery,Misery,Pasiva del Brujo de Maldiciones,,Miseria
+Ability.Misery.Desc,Enemies with your Curse of weakness take {percent}% more damage from everyone.,Descripción de pasiva (valor del rango actual),,Los enemigos con tu Maldición de debilidad reciben un {percent}% más de daño de todos.
+Ability.SummonImp,Summon imp,Habilidad del Brujo de Invocación,,Invocar diablillo
+Ability.SummonImp.Desc,Chant for 1.5 seconds to summon an imp that hurls fel fire at what you attack.,Descripción de habilidad,,"Recitas 1,5 segundos para invocar un diablillo que lanza fuego vil a lo que atacas."
+Ability.SummonImp.Rank5,Rank 5: the imp attacks every 1.2 seconds.,Efecto extra en el rango 5,,"Rango 5: el diablillo ataca cada 1,2 segundos."
+Ability.SummonGuardian,Summon guardian,Habilidad del Brujo de Invocación,,Invocar guardián
+Ability.SummonGuardian.Desc,Chant for 1.5 seconds to summon a fel guardian that strikes what you attack with its axe.,Descripción de habilidad,,"Recitas 1,5 segundos para invocar un guardián vil que golpea con su hacha a lo que atacas."
+Ability.SummonGuardian.Rank5,Rank 5: the guardian attacks every 1.6 seconds.,Efecto extra en el rango 5,,"Rango 5: el guardián ataca cada 1,6 segundos."
+Ability.Offering,Offering,Habilidad del Brujo de Invocación,,Ofrenda
+Ability.Offering.Desc,For 10 seconds you deal 10% more damage and your demons 50% more.,Descripción de habilidad,,Durante 10 segundos haces un 10% más de daño y tus demonios un 50% más.
+Ability.Offering.Rank5,Rank 5: lasts 14 seconds.,Efecto extra en el rango 5,,Rango 5: dura 14 segundos.
+Ability.ColossalDemon,Colossal demon,Habilidad del Brujo de Invocación,,Demonio colosal
+Ability.ColossalDemon.Desc,Summons a colossal demon for 15 seconds that smashes every enemy around what you attack.,Descripción de habilidad,,Invocas un demonio colosal durante 15 segundos que aplasta a todos los enemigos alrededor de lo que atacas.
+Ability.DemonicMastery,Demonic mastery,Pasiva del Brujo de Invocación,,Dominio demoníaco
+Ability.DemonicMastery.Desc,Your demons deal {percent}% more damage.,Descripción de pasiva (valor del rango actual),,Tus demonios hacen un {percent}% más de daño.
+Ability.FelPact,Fel pact,Pasiva del Brujo de Invocación,,Pacto vil
+Ability.FelPact.Desc,Each hit of your demons gives you {mana} mana.,Descripción de pasiva (valor del rango actual),,Cada golpe de tus demonios te da {mana} de maná.
+Ability.DemonicWard,Demonic ward,Pasiva del Brujo de Invocación,,Guardia demoníaca
+Ability.DemonicWard.Desc,With your guardian within 20 studs you take {percent}% less damage.,Descripción de pasiva (valor del rango actual),,Con tu guardián a menos de 20 studs recibes un {percent}% menos de daño.
+Ability.Demonfire,Demonfire,Pasiva del Brujo de Invocación,,Fuego demoníaco
+Ability.Demonfire.Desc,Shadow blast makes your imp and guardian attack the target at once with {percent}% more damage.,Descripción de pasiva (valor del rango actual),,Explosión de sombra hace que tu diablillo y tu guardián ataquen al objetivo al instante con un {percent}% más de daño.
+Ability.ChaosBolt,Chaos bolt,Habilidad del Brujo de Caos,,Descarga del caos
+Ability.ChaosBolt.Desc,Charge for 1 second and hurl a bolt of dark fire that hits very hard.,Descripción de habilidad,,Cargas 1 segundo y lanzas una descarga de fuego oscuro que pega muy fuerte.
+Ability.ChaosBolt.Rank5,Rank 5: takes 0.75 seconds to cast.,Efecto extra en el rango 5,,"Rango 5: carga en 0,75 segundos."
+Ability.Immolate,Immolate,Habilidad del Brujo de Caos,,Inmolar
+Ability.Immolate.Desc,Sets your target ablaze with fel fire: it burns for 6 seconds.,Descripción de habilidad,,Prendes a tu objetivo con fuego vil: arde durante 6 segundos.
+Ability.Immolate.Rank5,Rank 5: burns for 9 seconds.,Efecto extra en el rango 5,,Rango 5: arde durante 9 segundos.
+Ability.RainOfFire,Rain of fire,Habilidad del Brujo de Caos,,Lluvia de fuego
+Ability.RainOfFire.Desc,"Fel fire rains on the target's area for 3 seconds, damaging every enemy in it.",Descripción de habilidad,,Llueve fuego vil sobre el área del objetivo durante 3 segundos y daña a todos los enemigos dentro.
+Ability.RainOfFire.Rank5,Rank 5: the area is larger.,Efecto extra en el rango 5,,Rango 5: el área es más grande.
+Ability.Cataclysm,Cataclysm,Habilidad del Brujo de Caos,,Cataclismo
+Ability.Cataclysm.Desc,After 1 second a huge explosion of dark fire hits every enemy in a large area and leaves them burning.,Descripción de habilidad,,"Al segundo, una gran explosión de fuego oscuro golpea a todos los enemigos en un área grande y los deja ardiendo."
+Ability.ChaoticEnergy,Chaotic energy,Pasiva del Brujo de Caos,,Energía caótica
+Ability.ChaoticEnergy.Desc,Chaos bolt has +{percent}% critical chance.,Descripción de pasiva (valor del rango actual),,Descarga del caos tiene +{percent}% de crítico.
+Ability.Conflagration,Conflagration,Pasiva del Brujo de Caos,,Conflagración
+Ability.Conflagration.Desc,Enemies burning from you take {percent}% more damage from you.,Descripción de pasiva (valor del rango actual),,Los enemigos que arden por ti reciben un {percent}% más de tu daño.
+Ability.Pyroclasm,Pyroclasm,Pasiva del Brujo de Caos,,Piroclasmo
+Ability.Pyroclasm.Desc,Each tick of your burn has a {percent}% chance to make your next Chaos bolt instant.,Descripción de pasiva (valor del rango actual),,Cada pulso de tu quemadura tiene un {percent}% de dejar sin carga tu próxima Descarga del caos.
+Ability.Ruin,Ruin,Pasiva del Brujo de Caos,,Ruina
+Ability.Ruin.Desc,Your critical hits deal {percent}% more damage.,Descripción de pasiva (valor del rango actual),,Tus críticos hacen un {percent}% más de daño.

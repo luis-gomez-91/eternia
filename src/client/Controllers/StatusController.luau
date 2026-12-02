@@ -3,9 +3,11 @@
 -- ralentizado con un tinte celeste suave, congelado con una capa de hielo
 -- marcada, enredado (Red del Trampero) con un contorno de cuerda, envenenado
 -- con un tinte verde veneno y con el Dolor sombrío del Sacerdote con un tinte
--- índigo. Lee los atributos SlowUntil, FrozenUntil, RootedUntil, PoisonedUntil
--- y PainedUntil del modelo; si hay varios, manda el primero de esa lista al
--- revés (congelado, enredado, ralentizado, envenenado, dolorido).
+-- índigo, y debilitado (Maldición de debilidad del Brujo) con un tinte violeta.
+-- Lee los atributos SlowUntil, FrozenUntil, RootedUntil, PoisonedUntil,
+-- PainedUntil y WeakenedUntil del modelo; si hay varios, manda el primero de
+-- esa lista al revés (congelado, enredado, ralentizado, envenenado, dolorido,
+-- debilitado).
 -- Roblox dibuja como mucho 31 Highlight a la vez: solo existen mientras dura
 -- el estado.
 --
@@ -26,7 +28,9 @@ local ROPE = Color3.fromRGB(200, 160, 100) -- madera clara de los efectos del Ra
 local VENOM = Color3.fromRGB(200, 240, 40)
 local VOID = Color3.fromRGB(95, 60, 170) -- sombra del Sacerdote (Data/Feedback)
 local SHIELD = Color3.fromRGB(140, 210, 255) -- azul cielo de los escudos (GUIA-VISUAL.md)
+local CURSE = Classes.Warlock.Color -- violeta del Brujo
 local PAIN_FILL = 0.75
+local WEAKEN_FILL = 0.75
 local ROOTED_FILL = 0.7
 local POISON_FILL = 0.8
 local SLOW_FILL = 0.8
@@ -49,8 +53,9 @@ local function update(model: Instance, now: number)
 	local slowed = untilOf(model, "SlowUntil") > now
 	local poisoned = untilOf(model, "PoisonedUntil") > now
 	local pained = untilOf(model, "PainedUntil") > now
+	local weakened = untilOf(model, "WeakenedUntil") > now
 	local highlight = model:FindFirstChild("StatusHighlight")
-	if not frozen and not rooted and not slowed and not poisoned and not pained then
+	if not frozen and not rooted and not slowed and not poisoned and not pained and not weakened then
 		if highlight then
 			highlight:Destroy()
 		end
@@ -76,9 +81,12 @@ local function update(model: Instance, now: number)
 	elseif poisoned then
 		h.FillColor, h.OutlineColor = VENOM, VENOM
 		h.FillTransparency, h.OutlineTransparency = POISON_FILL, 1
-	else
+	elseif pained then
 		h.FillColor, h.OutlineColor = VOID, VOID
 		h.FillTransparency, h.OutlineTransparency = PAIN_FILL, 1
+	else
+		h.FillColor, h.OutlineColor = CURSE, CURSE
+		h.FillTransparency, h.OutlineTransparency = WEAKEN_FILL, 1
 	end
 end
 
@@ -121,6 +129,7 @@ function StatusController:Start()
 					or model:GetAttribute("RootedUntil")
 					or model:GetAttribute("PoisonedUntil")
 					or model:GetAttribute("PainedUntil")
+					or model:GetAttribute("WeakenedUntil")
 					or model:FindFirstChild("StatusHighlight")
 				then
 					update(model, now)

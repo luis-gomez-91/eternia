@@ -338,8 +338,14 @@ end
 
 local spawnMob: (def: MobDef, position: Vector3, spawn: ArenaService.Spawn?) -> Mob
 
--- Proyectil recto: daña al primer jugador que cruza y se detiene.
-local function flyBolt(attack: AttackDef, data: { [string]: any })
+-- Daño del ataque del mob: menos si está debilitado (Maldición de debilidad).
+local function damageOf(mob: Mob, attack: AttackDef): number
+	return attack.Damage * Status.DamageFactor(mob.model)
+end
+
+-- Proyectil recto: daña al primer jugador que cruza y se detiene. `damage` se
+-- fija al disparar (el proyectil sigue aunque el mob muera).
+local function flyBolt(attack: AttackDef, data: { [string]: any }, damage: number)
 	local origin: Vector3 = data.Origin
 	local direction: Vector3 = data.Direction
 	local length: number = data.Length
@@ -354,7 +360,7 @@ local function flyBolt(attack: AttackDef, data: { [string]: any })
 			local along = offset:Dot(direction)
 			local side = (offset - direction * along).Magnitude
 			if along >= previous - PLAYER_RADIUS and along <= travelled + PLAYER_RADIUS and side <= halfWidth then
-				DamageService.DamagePlayer(entry.character, attack.Damage, attack.Impact)
+				DamageService.DamagePlayer(entry.character, damage, attack.Impact)
 				return
 			end
 		end
@@ -378,7 +384,7 @@ local function charge(mob: Mob, attack: AttackDef, data: { [string]: any }, toke
 		for _, entry in charactersNear(mob.root.Position) do
 			if not hit[entry.character] and flatDistance(entry.root.Position, mob.root.Position) <= reach then
 				hit[entry.character] = true
-				DamageService.DamagePlayer(entry.character, attack.Damage, attack.Impact, mob.model)
+				DamageService.DamagePlayer(entry.character, damageOf(mob, attack), attack.Impact, mob.model)
 			end
 		end
 	end
@@ -410,11 +416,11 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 	local kind = attack.Kind
 	if kind == "Swing" then
 		for _, character in inRect(data.Origin, data.Direction, data.Length, attack.Width :: number) do
-			DamageService.DamagePlayer(character, attack.Damage, attack.Impact, mob.model)
+			DamageService.DamagePlayer(character, damageOf(mob, attack), attack.Impact, mob.model)
 		end
 	elseif kind == "Slam" then
 		for _, character in inCircle(data.Origin, attack.Radius :: number) do
-			DamageService.DamagePlayer(character, attack.Damage, attack.Impact)
+			DamageService.DamagePlayer(character, damageOf(mob, attack), attack.Impact)
 		end
 	elseif kind == "Barrage" then
 		local hit: { [Model]: boolean } = {}
@@ -422,12 +428,12 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 			for _, character in inCircle(position, attack.Radius :: number) do
 				if not hit[character] then
 					hit[character] = true
-					DamageService.DamagePlayer(character, attack.Damage, attack.Impact)
+					DamageService.DamagePlayer(character, damageOf(mob, attack), attack.Impact)
 				end
 			end
 		end
 	elseif kind == "Bolt" then
-		task.spawn(flyBolt, attack, data) -- el proyectil sigue aunque el mob muera
+		task.spawn(flyBolt, attack, data, damageOf(mob, attack)) -- sigue aunque el mob muera
 	elseif kind == "Charge" then
 		charge(mob, attack, data, token)
 	elseif kind == "Summon" then

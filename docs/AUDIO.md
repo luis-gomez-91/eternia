@@ -159,6 +159,22 @@ Texto base que se antepone: `Stylized fantasy action game sound effect, punchy a
 | Corruption | Corrupción | ElevenLabs | A dark curse applied to an enemy, sinister low hiss with dark crackling energy. | 87196410508863 | En juego |
 | DrainLife | Drenar vida | ElevenLabs | A dark life-draining spell, eerie sucking energy stream with low pulsing hum. | 127601950191336 | En juego |
 | ShadowBlast | Explosión de sombra | ElevenLabs | A dark shadow explosion, deep booming void burst with eerie crackle. | 102715922573898 | En juego |
+| CurseOfWeakness | Maldición de debilidad (en el objetivo) | ElevenLabs | A dark curse sapping an enemy's strength, a descending sinister whisper-like hiss with a dull draining low tone. | 127029991925381 | En juego |
+| SeedOfCorruption | Semilla de corrupción (al lanzarla) | ElevenLabs | A dark magic spell cast on an enemy, a sharp crackling zap of shadow energy followed by a loud ominous pulsing throb. | 131963832921722 | En juego |
+| SeedOfCorruptionBurst | Semilla de corrupción (al estallar, en el objetivo) | ElevenLabs | A dark magic seed bursting outward, a muffled shadowy explosion with a crackling sizzle of green fel energy. | 88156524634587 | En juego |
+| SoulHarvest | Cosecha de almas | ElevenLabs | A warlock gathering wisps of dark energy, a rising ghostly airy swirl ending in a deep resonant hum. | 98182981792130 | En juego |
+| Plague | Plaga, definitiva de Maldiciones | ElevenLabs | A spreading cloud of dark curses, a swelling rush of hissing shadow energy with crackling sparks rippling outward. | 106544959631358 | En juego |
+| SummonImp | Invocar diablillo (al terminar la carga) | ElevenLabs | A small demon imp summoned from a portal, a quick fiery whoosh with a crackling green flame pop and a tiny mischievous chitter. | 123528041038201 | En juego |
+| SummonGuardian | Invocar guardián (al terminar la carga) | ElevenLabs | A large armored demon summoned from a fel portal, a deep rumbling portal whoosh, heavy armored footstep thud and a low growl. | 87422559605986 | En juego |
+| ImpBolt | Ataque del diablillo (en el objetivo) | ElevenLabs | A small ball of green fel fire thrown, a quick light fiery whoosh with a crisp sizzle. | 140605511789260 | En juego |
+| GuardianCleave | Hachazo del guardián (en el objetivo; más grave, el del Demonio colosal) | ElevenLabs | A heavy demonic axe swing hitting, a fast whoosh and a meaty metallic chop. | 81985337645761 | En juego |
+| Offering | Ofrenda | ElevenLabs | A dark ritual empowering demons, a deep ominous chime with a rising crackle of fel fire. | 87981600169733 | En juego |
+| ColossalDemon | Demonio colosal, definitiva de Invocación; en revisión de moderación, suena ya con su ID | ElevenLabs | A colossal demon erupting from a giant portal, a massive earth-shaking rumble with a huge roaring fiery blast. | 90140946142514 | Subido |
+| ChaosBolt | Descarga del caos (al lanzarla) | ElevenLabs | A powerful bolt of chaotic dark fire launched, an intense crackling fiery whoosh with unstable electric sizzling. | 78153689908508 | En juego |
+| ChaosBoltImpact | Descarga del caos (al impactar) | ElevenLabs | A bolt of chaotic dark fire exploding on impact, a punchy fiery boom with crackling sparks. | 104881363658389 | En juego |
+| Immolate | Inmolar (en el objetivo) | ElevenLabs | An enemy set ablaze with green fel fire, a quick ignition whoosh followed by roaring crackling flames. | 78962566024566 | En juego |
+| RainOfFire | Lluvia de fuego | ElevenLabs | Fiery meteors of green flame raining down on an area, a series of whistling fiery streaks and small crackling impacts. | 102631135429966 | En juego |
+| Cataclysm | Cataclismo, definitiva de Caos | ElevenLabs | A huge cataclysmic explosion of dark fire, a deep rising rumble then a massive booming blast with debris crackle. | 81236678263599 | En juego |
 | WarlockHurt | Recibe un golpe (quejido) | ElevenLabs | | | Por generar |
 | WarlockDeath | Muere | ElevenLabs | | | Por generar |
 

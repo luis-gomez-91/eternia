@@ -255,6 +255,7 @@ function Loadout.WithRank(def: AbilityData.ActiveDef, rank: number): AbilityData
 			Burn = dot.Burn,
 			Poison = dot.Poison,
 			Shadow = dot.Shadow,
+			Curse = dot.Curse,
 		}
 	end
 	return ranked

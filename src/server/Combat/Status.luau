@@ -1,6 +1,6 @@
 --!strict
--- Estados de control sobre enemigos (Mage de Escarcha y Ranger Trampero):
--- ralentizar, congelar y enredar.
+-- Estados de control sobre enemigos (Mage de Escarcha, Ranger Trampero y
+-- Brujo de Maldiciones): ralentizar, congelar, enredar y debilitar.
 -- Viven en atributos del modelo para que el cliente los dibuje y los mobs los
 -- lean sin depender de este módulo:
 --   SlowUntil / SlowAmount: hora del servidor en que se acaba y cuánto frena
@@ -9,6 +9,10 @@
 --     ni empieza ataques (el que ya estaba cargando sale igual).
 --   RootedUntil: enredado (la Red del Trampero): no se mueve, pero sí ataca.
 --     A los jefes no los enreda: los ralentiza a la mitad.
+--   WeakenedUntil / WeakenAmount: debilitado (Maldición de debilidad): hace
+--     menos daño (0,2 = 20% menos), también los jefes. Uno más débil no pisa
+--     a uno más fuerte. WeakenMisery: daño extra que recibe de todos mientras
+--     dura (Miseria, del Brujo que lo debilitó).
 -- Jefes (atributo Boss): se congelan un tercio del tiempo y después quedan
 -- inmunes al congelamiento unos segundos (FreezeImmuneUntil), para que no se
 -- los pueda tener quietos encadenando congelamientos.
@@ -103,6 +107,50 @@ function Status.Root(target: Instance, seconds: number)
 	target:SetAttribute("RootedUntil", math.max(now() + seconds, untilOf(target, "RootedUntil")))
 end
 
+function Status.IsWeakened(target: Instance): boolean
+	return untilOf(target, "WeakenedUntil") > now()
+end
+
+-- Debilita `amount` (0 a 1) durante `seconds`; `misery`: daño extra que recibe
+-- de todos mientras dura.
+function Status.Weaken(target: Instance, amount: number, seconds: number, misery: number?)
+	if amount <= 0 or seconds <= 0 then
+		return
+	end
+	local current = target:GetAttribute("WeakenAmount")
+	local active = Status.IsWeakened(target)
+	if not (active and typeof(current) == "number" and current > amount) then
+		target:SetAttribute("WeakenAmount", amount)
+	end
+	if misery and misery > 0 then
+		local shown = target:GetAttribute("WeakenMisery")
+		if not active or typeof(shown) ~= "number" or misery >= shown then
+			target:SetAttribute("WeakenMisery", misery)
+		end
+	elseif not active then
+		target:SetAttribute("WeakenMisery", nil)
+	end
+	target:SetAttribute("WeakenedUntil", math.max(now() + seconds, untilOf(target, "WeakenedUntil")))
+end
+
+-- Fracción de su daño que hace ahora (1 normal, 0,8 con 20% de debilidad).
+function Status.DamageFactor(target: Instance): number
+	if not Status.IsWeakened(target) then
+		return 1
+	end
+	local amount = target:GetAttribute("WeakenAmount")
+	return 1 - math.clamp(if typeof(amount) == "number" then amount else 0, 0, 0.9)
+end
+
+-- Daño extra que recibe de todos (Miseria) mientras está debilitado.
+function Status.Misery(target: Instance): number
+	if not Status.IsWeakened(target) then
+		return 0
+	end
+	local misery = target:GetAttribute("WeakenMisery")
+	return if typeof(misery) == "number" then misery else 0
+end
+
 -- Quita todo (el mob vuelve a su sitio o reaparece).
 function Status.Clear(target: Instance)
 	target:SetAttribute("SlowUntil", nil)
@@ -111,6 +159,9 @@ function Status.Clear(target: Instance)
 	target:SetAttribute("FreezeImmuneUntil", nil)
 	target:SetAttribute("RootedUntil", nil)
 	target:SetAttribute("PoisonedUntil", nil)
+	target:SetAttribute("WeakenedUntil", nil)
+	target:SetAttribute("WeakenAmount", nil)
+	target:SetAttribute("WeakenMisery", nil)
 end
 
 return Status

@@ -113,9 +113,21 @@ local LIST: { SpecDef } = {
 		Passives = { "DarkThoughts", "Despair", "Agony", "VampiricEmbrace" },
 		Ultimate = "Void",
 	}),
-	spec("Warlock", "Curses", 1, "Damage"),
-	spec("Warlock", "Summoning", 2, "Damage"),
-	spec("Warlock", "Chaos", 3, "Damage"),
+	spec("Warlock", "Curses", 1, "Damage", {
+		Actives = { "CurseOfWeakness", "SeedOfCorruption", "SoulHarvest" },
+		Passives = { "Malignancy", "SoulSiphon", "Torment", "Misery" },
+		Ultimate = "Plague",
+	}),
+	spec("Warlock", "Summoning", 2, "Damage", {
+		Actives = { "SummonImp", "SummonGuardian", "Offering" },
+		Passives = { "DemonicMastery", "FelPact", "DemonicWard", "Demonfire" },
+		Ultimate = "ColossalDemon",
+	}),
+	spec("Warlock", "Chaos", 3, "Damage", {
+		Actives = { "ChaosBolt", "Immolate", "RainOfFire" },
+		Passives = { "ChaoticEnergy", "Conflagration", "Pyroclasm", "Ruin" },
+		Ultimate = "Cataclysm",
+	}),
 }
 
 -- Rangos (PLAN.md, "Puntos"): cada punto sube un rango. Las activas empiezan

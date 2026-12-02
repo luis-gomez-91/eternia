@@ -196,7 +196,7 @@ La Energía se regenera rápido y se gasta en golpes; el Maná es una reserva m�
 |Sacerdote|Luz|Sanador|Curación directa y en área|Curación, Círculo de sanación, Renovar|Himno divino: curación masiva|
 |Sacerdote|Disciplina|Sanador|Escudos y curar haciendo daño|Escudo de luz, Expiación, Castigo|Barrera: el grupo recibe 40% menos daño|
 |Sacerdote|Sombra|Daño|Daño en el tiempo y robo de vida|Dolor sombrío, Tortura mental, Forma de sombra|Vacío: daño enorme y cura al grupo|
-|Brujo|Maldiciones|Daño y soporte|Debilita a los jefes, daño en el tiempo|Corrupción, Maldición de debilidad, Drenar vida|Plaga: las maldiciones saltan entre enemigos|
+|Brujo|Maldiciones|Daño y soporte|Debilita a los jefes, daño en el tiempo|Maldición de debilidad, Semilla de corrupción, Cosecha de almas (mejora Corrupción y Drenar vida)|Plaga: extiende las maldiciones por el área|
 |Brujo|Invocación|Daño|Ejército de demonios|Invocar diablillo, Invocar guardián, Ofrenda|Demonio colosal 15 s|
 |Brujo|Caos|Daño|Daño explosivo con fuego oscuro|Descarga del caos, Lluvia de fuego, Inmolar|Cataclismo: gran explosión en área|
 
@@ -677,6 +677,76 @@ Los escudos del Sacerdote siguen la regla de siempre: uno nuevo no pisa uno más
 - Luz: 124,7 s (121,9, 127,0 y 125,3). Salía en 98 s con el kit de clase de antes, en 183 s tras bajarlo y en 113 s con Fuego sagrado a 10 por segundo y Luz cegadora al 50%; quedó en 6 y 40%.
 - Disciplina: 134,4 s (132,1, 134,3 y 136,8). Salía en 82 s y en 151 s con Penitencia a 15 por rayo.
 - Con Sagrado (134 s), los sanadores promedian 131 s y los tres quedan dentro del 10%.
+
+#### Brujo: sus 3 ramas
+
+Las 3 usan las mismas habilidades de clase (Corrupción, Drenar vida y Explosión de sombra) y el Maná (150, se recupera 2% por segundo). Corrupción y Drenar vida, que la tabla ponía como habilidades clave de Maldiciones, siguen siendo activas de clase en las 3 ramas: Maldiciones las mejora con sus pasivas (Malignidad, Sifón de almas y Tormento) y en su lugar suma Maldición de debilidad, Semilla de corrupción y Cosecha de almas. Hay hechizos con carga en Invocación (invocar, 1,5 s) y en Caos (Descarga del caos, 1 s); Maldiciones no carga nada.
+
+**Brujo de Maldiciones (daño y soporte):** daño en el tiempo y debilitar. Cada maldición (Corrupción y Maldición de debilidad) es una por enemigo y por jugador y se renueva. El enemigo debilitado hace menos daño (una debilidad más fuerte no se pisa con una más débil) y se tiñe del morado del Brujo.
+
+|   |   |   |   |   |   |
+|---|---|---|---|---|---|
+|Nivel|Habilidad|Tipo|Qué hace|Maná|Espera|
+|10|Maldición de debilidad|Activa|El objetivo hace 20% menos daño y recibe 5 de daño de sombra por segundo durante 12 s.|15|12 s|
+|15|Malignidad|Pasiva|Tus maldiciones (Corrupción, Maldición de debilidad y Plaga) hacen 30% más daño.|—|—|
+|20|Semilla de corrupción|Activa|Siembra una semilla en el objetivo que estalla a los 3 s: daño a él y a los enemigos a menos de 10 studs.|25|10 s|
+|25|Sifón de almas|Pasiva|Drenar vida hace 20% más daño por cada maldición tuya en el objetivo.|—|—|
+|30|Cosecha de almas|Activa|Durante 15 s haces 20% más daño y te curas el 10% del daño que haces.|0|45 s|
+|35|Tormento|Pasiva|Los enemigos con tu Corrupción reciben 10% más de tu daño.|—|—|
+|40|Miseria|Pasiva|Los enemigos con tu Maldición de debilidad reciben 10% más daño de todos (soporte para el grupo).|—|—|
+|50|Plaga|Definitiva|Extiende tus maldiciones por el área del objetivo: 3 pulsos de daño y deja Corrupción y una debilidad del 20% en todos los que estén dentro.|Barra llena|—|
+
+**Brujo de Invocación (daño):** un ejército de demonios. El diablillo ataca a distancia con fuego vil y el guardián, con su hacha, cuerpo a cuerpo; los dos siguen al Brujo, atacan lo que él ataca y se quedan mientras la habilidad esté en la barra. Si mueren o se cambia de rama, se vuelven a invocar. Los demonios usan cuerpos de bloques provisorios (violetas con cuernos y fuego verde vil) hasta tener modelos.
+
+|   |   |   |   |   |   |
+|---|---|---|---|---|---|
+|Nivel|Habilidad|Tipo|Qué hace|Maná|Espera|
+|10|Invocar diablillo|Activa|Carga 1,5 s e invoca un diablillo que lanza fuego vil cada 1,5 s.|20|20 s|
+|15|Dominio demoníaco|Pasiva|Tus demonios hacen 20% más daño.|—|—|
+|20|Invocar guardián|Activa|Carga 1,5 s e invoca un guardián vil que golpea con su hacha cada 2 s.|25|25 s|
+|25|Pacto vil|Pasiva|Cada golpe de tus demonios te da 1 de maná.|—|—|
+|30|Ofrenda|Activa|Durante 10 s haces 10% más daño y tus demonios 50% más.|0|30 s|
+|35|Guardia demoníaca|Pasiva|Con tu guardián a menos de 20 studs recibes 10% menos daño.|—|—|
+|40|Fuego demoníaco|Pasiva|Explosión de sombra hace que el diablillo y el guardián ataquen al objetivo al instante con el doble de daño.|—|—|
+|50|Demonio colosal|Definitiva|Invoca durante 15 s un demonio colosal que aplasta cada segundo a los enemigos a menos de 8 studs de lo que atacas.|Barra llena|—|
+
+**Brujo de Caos (daño):** daño explosivo con fuego vil (verde ácido y humo morado, distinto del fuego naranja del Mage). Inmolar usa la misma quemadura que el Mage (una por enemigo y por jugador).
+
+|   |   |   |   |   |   |
+|---|---|---|---|---|---|
+|Nivel|Habilidad|Tipo|Qué hace|Maná|Espera|
+|10|Descarga del caos|Activa|Carga 1 s y lanza una descarga de fuego oscuro que pega muy fuerte.|25|4 s|
+|15|Energía caótica|Pasiva|Descarga del caos tiene +25% de crítico.|—|—|
+|20|Inmolar|Activa|Un golpe chico y el objetivo arde 10 por segundo durante 6 s.|15|6 s|
+|25|Conflagración|Pasiva|Los enemigos que arden por ti reciben 10% más de tu daño.|—|—|
+|30|Lluvia de fuego|Activa|Llueve fuego vil 3 s en el área del objetivo: 6 pulsos a todos dentro.|30|15 s|
+|35|Piroclasmo|Pasiva|Cada pulso de tu quemadura tiene 10% de dejar sin carga la próxima Descarga del caos.|—|—|
+|40|Ruina|Pasiva|Tus críticos hacen 50% más daño.|—|—|
+|50|Cataclismo|Definitiva|Al segundo, una gran explosión de fuego oscuro en un área de 16 studs que deja a todos ardiendo.|Barra llena|—|
+
+Los valores de las pasivas son los del rango 5. Malignidad y Tormento suman también en Plaga; Miseria, Tormento y Conflagración suben el daño de todo lo que haga el Brujo (Miseria, el de todos).
+
+**Efecto del rango 5:**
+
+|   |   |
+|---|---|
+|Habilidad|Rango 5|
+|Maldición de debilidad|Debilita 30%|
+|Semilla de corrupción|Estallido de 14 studs|
+|Cosecha de almas|Dura 20 s|
+|Invocar diablillo|Ataca cada 1,2 s|
+|Invocar guardián|Ataca cada 1,6 s|
+|Ofrenda|Dura 14 s|
+|Descarga del caos|Carga en 0,75 s|
+|Inmolar|Arde 9 s|
+|Lluvia de fuego|Área de 13 studs|
+
+**Ajuste con el muñeco (Fase 2):** el kit de clase se dejó como estaba. Con rangos 2, 3 pasivas en rango 5, maná real y el muñeco a 20 studs, sin definitiva:
+
+- Maldiciones: 71,5 s (69,3, 68,6 y 76,5).
+- Caos: 71,1 s (71,2, 72,2 y 69,9). Salía en 90,7 s; Descarga del caos subió de 55 a 70, Inmolar de 8 a 10 por segundo y Lluvia de fuego de 14 a 17 por pulso.
+- Invocación: 66,6 s (64,8, 69,7 y 65,3). Salía en 59,8 s; el diablillo bajó de 8 a 7 y el guardián de 16 a 11.
+- Las tres quedan dentro del 10% de los 72 s del daño.
 
 ### Controles
 
