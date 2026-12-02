@@ -207,7 +207,7 @@ La maza y las flechas reusan Impact e ImpactCrit con otro tono (más grave o má
 | LootEpic | Loot morado | ElevenLabs | Receiving a rare epic treasure, a bright magical shimmering chime with a rising sparkle and a soft mystical swell, exciting. | 85557355269286 | En juego |
 | LootLegendary | Loot naranja | ElevenLabs | Receiving a legendary treasure, a triumphant golden fanfare-like chime burst: radiant bells, rising magical sparkle and a warm glowing shimmer tail, very rewarding. | 97241677914705 | En juego |
 | ForgeUpgrade | Mejora en el herrero | ElevenLabs | | | Por generar |
-| PortalUnlock | Se enciende un portal de zona (mientras tanto suena el de subir de nivel, que llega junto) | ElevenLabs | | | Por generar |
+| PortalUnlock | Se enciende un portal de zona (mientras tanto suena el de subir de nivel, que llega junto) | ElevenLabs | (ver generated.json) | 133683171688691 | Subido, en revisión |
 
 ## Interfaz
 
@@ -217,10 +217,10 @@ La maza y las flechas reusan Impact e ImpactCrit con otro tono (más grave o má
 | UiOpen | Abrir panel | ElevenLabs | A fantasy game menu panel opening, soft quick leather and parchment swish with a light rising tone. | 138848524067122 | En juego |
 | UiClose | Cerrar panel | ElevenLabs | A fantasy game menu panel closing, soft quick parchment swish with a light falling tone. | 82886524793223 | En juego |
 | UiError | Acción no permitida (tecla reservada, equipar algo bloqueado, mochila llena) | ElevenLabs | A fantasy game interface error, short soft low dull buzz thud indicating an action is not allowed, not harsh. | 75594332226732 | En juego |
-| QuestProgress | Avanza un objetivo de encargo (hoy: UiClick con tono más alto) | ElevenLabs | | | Por generar |
-| QuestReady | Encargo listo para entregar (hoy: LootCommon con tono más alto) | ElevenLabs | | | Por generar |
-| QuestComplete | Entregar un encargo (hoy: LootEpic) | ElevenLabs | | | Por generar |
-| Gold | Vender o desmontar en la ciudad (hoy: LootCommon con tono más alto) | ElevenLabs | | | Por generar |
+| QuestProgress | Avanza un objetivo de encargo  | ElevenLabs | (ver generated.json) | 106813067932774 | Subido, en revisión |
+| QuestReady | Encargo listo para entregar  | ElevenLabs | (ver generated.json) | 78378958950497 | Subido, en revisión |
+| QuestComplete | Entregar un encargo  | ElevenLabs | (ver generated.json) | 127015715978573 | Subido, en revisión |
+| Gold | Vender o desmontar en la ciudad  | ElevenLabs | (ver generated.json) | 79916524863254 | Subido, en revisión |
 
 ## Movimiento
 
@@ -249,6 +249,8 @@ El fondo continuo sale de Roblox; los detalles propios de cada zona se generan. 
 Cada mob y jefe tiene sus sonidos en la sección "Sonidos" de su ficha ([fichas/](fichas/)): detectar al jugador, atacar, recibir golpe y morir; los jefes además el aviso de cada ataque fuerte, el cambio de fase y el rugido.
 
 Fase 3: los mobs nuevos del Bosque Sombrío y la Guarida de Raíz Negra (Chamán Goblin, Guardián de Musgo, Colmillo Gris, Cría de Araña) y sus 3 jefes (Gruñón el Cazador, Madre Araña, Rey Goblin Krag) tienen sus sonidos en `Por generar`; se hacen con el arte final (tarea 16). Desde la caja gris del Bosque (1 dic 2026) el Chamán, el Guardián, Colmillo Gris, el Capataz y el Portaestandarte, el tótem y el estandarte ya suenan con sonidos subidos con otro tono (`ShamanAggro`, `GuardianWake`, `FangHowl`, `ForemanClub`, `TotemBreak`... en `Data/Feedback`): goblins, ogro y lobos más graves o más agudos, y la madera de los impactos al romper un tótem.
+
+Zona 1 (2 dic 2026): sonidos propios `ShamanCackle` (118619921223435), `GuardianGrind` (78682486260845), `FangHowl` (81939029516977), `ForemanRoar` (109307428271156), `TotemBreak` (80745056931977) y `BannerHorn` (114156539518763), ya cableados en `Data/Feedback`; subidos y **en revisión** de la moderación. Generados con `assets/audio/generate_sounds.py`.
 
 Fase 3 (fichas del 2 dic 2026): los mobs de las Arenas Rojas y la Tumba (Escorpión de Arena, Bandido del Desierto, Ballestero Bandido, Escarabajo Cavador, Momia Vendada, Sacerdote Vendado, Guardia de Arena, Escorpión Rey) y sus 3 jefes (Guardián de Arena, Sacerdotisa Momia, Faraón Ankhamon) tienen sus sonidos en `Por generar` en cada ficha; se hacen con el arte final de la zona 2 (tarea 16).
 

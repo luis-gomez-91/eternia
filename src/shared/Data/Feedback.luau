@@ -231,6 +231,18 @@ local SOUND_IDS = {
 	Immolate = "rbxassetid://78962566024566",
 	RainOfFire = "rbxassetid://102631135429966",
 	Cataclysm = "rbxassetid://81236678263599",
+	-- Zona 1 y encargos (2 dic 2026).
+	ShamanCackle = "rbxassetid://118619921223435",
+	GuardianGrind = "rbxassetid://78682486260845",
+	FangHowl = "rbxassetid://81939029516977",
+	ForemanRoar = "rbxassetid://109307428271156",
+	TotemBreak = "rbxassetid://80745056931977",
+	BannerHorn = "rbxassetid://114156539518763",
+	QuestProgress = "rbxassetid://106813067932774",
+	QuestReady = "rbxassetid://78378958950497",
+	QuestComplete = "rbxassetid://127015715978573",
+	Gold = "rbxassetid://79916524863254",
+	PortalUnlock = "rbxassetid://133683171688691",
 }
 
 -- Sonidos ya generados (assets/audio) que falta subir a Roblox: mientras no
@@ -2048,10 +2060,9 @@ local Cues: { [string]: Cue } = {
 		},
 		Sound = sound("OgreRock", 0.55, 0.1),
 	},
-	-- Mobs del Bosque Profundo y las Ruinas (tarea 8 de la Fase 3): por ahora
-	-- reusan sonidos subidos con otro tono (sus propios están Por generar en
-	-- docs/AUDIO.md).
-	ShamanAggro = { Sound = sound("GoblinAggro", 0.5, 0.08, { Pitch = 1.25 }) },
+	-- Mobs del Bosque Profundo y las Ruinas (tarea 8 de la Fase 3), con sus
+	-- sonidos propios.
+	ShamanAggro = { Sound = sound("ShamanCackle", 0.55, 0.06) },
 	ShamanThorn = {
 		Projectile = {
 			Shape = "Orb",
@@ -2067,10 +2078,10 @@ local Cues: { [string]: Cue } = {
 		Sound = sound("OgreStomp", 0.45, 0.05, { Pitch = 1.6 }),
 	},
 	TotemHum = { Sound = sound("OgreStomp", 0.25, 0.05, { Pitch = 2 }) },
-	TotemBreak = { Effects = { DEATH_PUFF }, Sound = sound("ImpactWood", 0.7, 0.05, { Pitch = 0.8 }) },
+	TotemBreak = { Effects = { DEATH_PUFF }, Sound = sound("TotemBreak", 0.7, 0.05) },
 	GuardianWake = {
 		Effects = { { Kind = "Burst", Color = ROCK, Size = 6, Duration = 0.4, Ground = true, Height = 1 } },
-		Sound = sound("OgreRoar", 0.6, 0.05, { Pitch = 0.6 }),
+		Sound = sound("GuardianGrind", 0.7, 0.04),
 	},
 	GuardianPunch = {
 		Effects = {
@@ -2087,7 +2098,7 @@ local Cues: { [string]: Cue } = {
 		Sound = sound("OgreStomp", 0.75, 0.04, { Pitch = 0.8 }),
 	},
 	GuardianDeath = { Effects = { DEATH_PUFF }, Sound = sound("OgreDeath", 0.7, 0.04, { Pitch = 0.7 }) },
-	FangHowl = { Sound = sound("WolfGrowl", 0.8, 0.03, { Pitch = 0.7 }) },
+	FangHowl = { Sound = sound("FangHowl", 0.85, 0.03) },
 	FangCharge = {
 		Effects = {
 			{ Kind = "Trail", Color = Color3.fromRGB(220, 220, 230), Duration = 0.6 },
@@ -2101,7 +2112,8 @@ local Cues: { [string]: Cue } = {
 		Sound = sound("WolfBite", 0.6, 0.06, { Pitch = 0.8 }),
 	},
 	FangDeath = { Effects = { DEATH_PUFF }, Sound = sound("WolfDeath", 0.6, 0.05, { Pitch = 0.75 }) },
-	ForemanAggro = { Sound = sound("GoblinAggro", 0.55, 0.08, { Pitch = 0.8 }) },
+	ForemanAggro = { Sound = sound("ForemanRoar", 0.6, 0.05) },
+	BannerAggro = { Sound = sound("BannerHorn", 0.6, 0.04) },
 	ForemanClub = {
 		Effects = {
 			{ Kind = "Slash", Color = BRUTE, Size = 7, Span = 120, Roll = -10, Sweep = 1 },
@@ -2251,12 +2263,12 @@ local Ui: { [string]: SoundDef } = {
 	Open = sound("UiOpen", 0.4),
 	Close = sound("UiClose", 0.4),
 	Error = sound("UiError", 0.45),
-	-- Encargos y oro: provisorios con sonidos ya subidos, cambiados de tono,
-	-- hasta tener los propios (AUDIO.md, "Interfaz").
-	QuestProgress = sound("UiClick", 0.5, 0, { Pitch = 1.25 }),
-	QuestReady = sound("LootCommon", 0.55, 0, { Pitch = 1.3 }),
-	QuestComplete = sound("LootEpic", 0.6),
-	Gold = sound("LootCommon", 0.5, 0, { Pitch = 1.5 }),
+	-- Encargos, oro y portales (sonidos propios, AUDIO.md "Interfaz").
+	QuestProgress = sound("QuestProgress", 1),
+	QuestReady = sound("QuestReady", 1),
+	QuestComplete = sound("QuestComplete", 1),
+	Gold = sound("Gold", 1),
+	PortalUnlock = sound("PortalUnlock", 0.8),
 }
 
 -- Botín recibido, según la rareza del ítem.

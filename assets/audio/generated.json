@@ -909,5 +909,82 @@
     "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A huge cataclysmic explosion of dark fire, a deep rising rumble then a massive booming blast with debris crackle.",
     "duration": 2.5,
     "assetId": "81236678263599"
+  },
+  "ShamanCackle": {
+    "variant": "zone1/ShamanCackle",
+    "folder": "zone1",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A goblin shaman cackling and chanting a short guttural incantation, raspy and mischievous.",
+    "duration": 1.2,
+    "assetId": "118619921223435"
+  },
+  "GuardianGrind": {
+    "variant": "zone1/GuardianGrind",
+    "folder": "zone1",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A mossy stone golem waking, deep grinding of heavy rock and a low rumbling groan.",
+    "duration": 1.5,
+    "assetId": "78682486260845"
+  },
+  "FangHowl": {
+    "variant": "zone1/FangHowl",
+    "folder": "zone1",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A huge alpha wolf howling a short menacing howl that ends in a snarl.",
+    "duration": 2.0,
+    "assetId": "81939029516977"
+  },
+  "ForemanRoar": {
+    "variant": "zone1/ForemanRoar",
+    "folder": "zone1",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A big brutish goblin foreman bellowing an angry command shout, gravelly and loud.",
+    "duration": 1.2,
+    "assetId": "109307428271156"
+  },
+  "TotemBreak": {
+    "variant": "zone1/TotemBreak",
+    "folder": "zone1",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A carved wooden totem cracking and splintering apart with a dull stone thud and twisting roots snapping.",
+    "duration": 1.0,
+    "assetId": "80745056931977"
+  },
+  "BannerHorn": {
+    "variant": "zone1/BannerHorn",
+    "folder": "zone1",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A crude goblin war horn blown once, a short rough brassy blast.",
+    "duration": 1.5,
+    "assetId": "114156539518763"
+  },
+  "QuestProgress": {
+    "variant": "zone1/QuestProgress",
+    "folder": "zone1",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A small bright positive interface blip, a soft wooden chime tick.",
+    "duration": 0.5,
+    "assetId": "106813067932774"
+  },
+  "QuestReady": {
+    "variant": "zone1/QuestReady",
+    "folder": "zone1",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A gentle rising two-note magical chime signalling a task is ready to hand in.",
+    "duration": 0.9,
+    "assetId": "78378958950497"
+  },
+  "QuestComplete": {
+    "variant": "zone1/QuestComplete",
+    "folder": "zone1",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A warm triumphant short fanfare with a sparkling chime, quest completed reward jingle.",
+    "duration": 1.4,
+    "assetId": "127015715978573"
+  },
+  "Gold": {
+    "variant": "zone1/Gold",
+    "folder": "zone1",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A handful of gold coins clinking and settling in a leather pouch.",
+    "duration": 0.7,
+    "assetId": "79916524863254"
+  },
+  "PortalUnlock": {
+    "variant": "zone1/PortalUnlock",
+    "folder": "zone1",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A magical portal igniting, a rising shimmering whoosh with a resonant deep hum and sparkles.",
+    "duration": 1.8,
+    "assetId": "133683171688691"
   }
 }
