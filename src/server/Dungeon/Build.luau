@@ -13,6 +13,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Dungeons = require(ReplicatedStorage.Shared.Data.Dungeons)
+local ZoneProps = require(script.Parent.Parent.ZoneProps)
 
 local FLOOR_TOP = 0.1
 local FLOOR_THICKNESS = 2
@@ -160,6 +161,55 @@ local function spawnPoint(parent: Instance, name: string, position: Vector3, col
 end
 
 -- Arma la partida en `origin`, dentro de una carpeta nueva bajo `parent`.
+-- Decorado de la Guarida de Raíz Negra (Meshy, ZoneProps): empalizada y botín
+-- goblin en la primera sala, braseros que marcan el camino, cristales y pilares
+-- de raíz, sacos de huevos en el nido y tótems. Sin los modelos en el place, no
+-- se agrega nada (las salas siguen en caja gris).
+local function dress(folder: Folder, origin: Vector3, placed: Dungeons.PlacedRoom)
+	local room = placed.Room
+	local half = room.Width / 2
+	local function put(name: string, x: number, z: number, yaw: number?, scale: number?)
+		local cframe = CFrame.new(origin + Vector3.new(x, FLOOR_TOP, placed.Center + z))
+			* CFrame.Angles(0, math.rad(yaw or 0), 0)
+		ZoneProps.Place(name, cframe, folder, scale)
+	end
+	-- Braseros a los lados de la entrada de cada sala y cristales en las paredes.
+	for _, side in { -1, 1 } do
+		put("Brazier", side * (half - 3), room.Length / 2 - 6, 0)
+		put("Crystals", side * (half - 2.5), -room.Length / 6, side * 90)
+	end
+	local id = room.Id
+	if id == "Palisade" then
+		for _, side in { -1, 1 } do
+			put("Palisade", side * (half - 5), 14, side * 90, 1.3)
+			put("Palisade", side * (half - 5), -14, side * 90, 1.3)
+			put("LootCrates", side * (half - 4), -room.Length / 2 + 6, side * 30)
+		end
+		put("GoblinTotem", 0, -room.Length / 2 + 5, 0)
+	elseif id == "RootTunnel" or id == "StatueGallery" then
+		-- Arco de raíces en la salida de la sala.
+		put("RootGate", 0, -room.Length / 2 + 1, 0, 0.7)
+	elseif id == "HuntingGround" then
+		put("GoblinTotem", -half + 5, 12, 90)
+		put("GoblinTotem", half - 5, -12, -90)
+		put("RootPillar", 0, 6, 0, 0.55)
+	elseif id == "NestBridge" or id == "NestChamber" then
+		for _, side in { -1, 1 } do
+			put("EggSacs", side * (half - 5), 10, side * 40)
+			put("EggSacs", side * (half - 6), -10, side * 80)
+		end
+		if id == "NestChamber" then
+			put("RootPillar", -12, 0, 0, 0.55)
+			put("RootPillar", 12, 0, 0, 0.55)
+		end
+	elseif id == "Throne" then
+		for _, side in { -1, 1 } do
+			put("GoblinTotem", side * (half - 6), room.Length / 2 - 10, side * 90)
+			put("RootPillar", side * (half - 8), -room.Length / 4, 0, 0.55)
+		end
+	end
+end
+
 function Build.Run(def: Dungeons.DungeonDef, origin: Vector3, parent: Instance): Built
 	local folder = Instance.new("Folder")
 	folder.Name = `Dungeon_{def.Id}`
@@ -193,6 +243,9 @@ function Build.Run(def: Dungeons.DungeonDef, origin: Vector3, parent: Instance):
 				palette.Vein
 			)
 		)
+		if def.Theme == "Roots" then
+			dress(folder, origin, placed)
+		end
 		local last = placed.Index == #layout
 		-- Muro de la salida: con hueco hacia la sala siguiente, o cerrado al final.
 		local nextWidth = if last then room.Width else math.max(room.Width, def.Rooms[placed.Index + 1].Width)

@@ -1,0 +1,30 @@
+{
+  "_comment": "Arte final de la tarea 15 (Ciudadela, Bosque Sombrío, Guarida de Raíz Negra): una escena de concepto y una hoja de 8 objetos por espacio. python3 -I assets/icons/generate_icons.py all --prompts assets/concepts/zone1/prompts.json --count 2",
+  "style": "Concept art for a stylized low-poly 3D fantasy action RPG. Faceted flat-shaded geometry with slightly beveled edges, flat saturated colors, clean silhouettes readable from far away, soft warm afternoon light. No black outlines, no realism, no photographic textures, no fine engravings, no text, no labels, no watermark.",
+  "abilities": {
+    "CitySceneConcept": {
+      "aspect": "16:9",
+      "prompt": "Environment concept of the central plaza of the fantasy citadel of Eternia on a sunny day: pale cream-white stone paving with gold inlays, a round fountain in the middle, white stone buildings with blue roofs and gold trim, blue banners on tall poles, a row of five stone portal arches in the background each with a different colored glowing center, market stalls with striped awnings. Open readable ground in the center for walking, strong clean shapes, bright clear sky. Palette: white, gold, blue."
+    },
+    "CityProps": {
+      "aspect": "16:9",
+      "prompt": "Prop sheet on a plain light grey background: exactly 8 separate objects arranged in a clean grid of 4 columns and 2 rows, each fully visible, centered in its own cell with generous empty space around it, no overlap, no shadows on the ground, seen from a slightly raised three-quarter front view. Simple chunky low-poly game assets, each under 1000 triangles, one dominant material per object. Objects: 1 round stone fountain with a gold rim and a small spout, 2 tall iron lamp post with a warm lantern, 3 market stall with a blue and white striped awning and a wooden counter, 4 stone portal arch with a gold keystone and an empty glowing blue center disc, 5 tall pole with a blue banner with a gold emblem, 6 stone bench with gold end caps, 7 blacksmith anvil on a stone block with a small forge basin glowing orange, 8 wooden signpost with two arrow boards. Palette: cream white stone, gold trim, royal blue cloth."
+    },
+    "ShadowwoodSceneConcept": {
+      "aspect": "16:9",
+      "prompt": "Environment concept of the Verdant Temple Ruins deep in a dark enchanted forest at dusk: crumbling moss-covered stone temple platform with a wide stair, broken columns, thick black twisted roots crawling over the stones and glowing soft purple veins, low blue-purple mist near the ground, shafts of pale light through dark green pine trees, a few fireflies. Open ground in the foreground that reads clearly for combat. Palette: deep dark green, muted purple, grey stone."
+    },
+    "ShadowwoodProps": {
+      "aspect": "16:9",
+      "prompt": "Prop sheet on a plain light grey background: exactly 8 separate objects arranged in a clean grid of 4 columns and 2 rows, each fully visible, centered in its own cell with generous empty space around it, no overlap, no shadows on the ground, seen from a slightly raised three-quarter front view. Simple chunky low-poly game assets, each under 1000 triangles, one dominant material per object. Objects: 1 tall dead twisted tree with bare branches, 2 broken mossy stone column, 3 giant glowing purple mushroom cluster, 4 ruined mossy stone arch, 5 large white spider web stretched between two small wooden stakes, 6 knot of thick black roots with faint purple glow rising from the ground, 7 standing stone slab with a simple carved rune glowing purple, 8 fallen mossy log with a few small mushrooms. Palette: dark green moss, grey stone, black roots, muted purple glow."
+    },
+    "DenSceneConcept": {
+      "aspect": "16:9",
+      "prompt": "Environment concept of the interior of the Blackroot Den, an earthen cave under an old temple: packed dirt and rough stone walls crossed by thick black roots that glow purple, wooden goblin palisade and stacked loot crates on the left, spider webs and pale egg sacs hanging on the right, goblin torches with orange flames lighting the path, purple crystals in the walls, a dim long corridor leading forward. Low moody light, readable floor. Palette: earth brown, black roots, purple glow, orange torch light."
+    },
+    "DenProps": {
+      "aspect": "16:9",
+      "prompt": "Prop sheet on a plain light grey background: exactly 8 separate objects arranged in a clean grid of 4 columns and 2 rows, each fully visible, centered in its own cell with generous empty space around it, no overlap, no shadows on the ground, seen from a slightly raised three-quarter front view. Simple chunky low-poly game assets, each under 1000 triangles, one dominant material per object. Objects: 1 thick black root pillar with a faint purple glow running up the trunk reaching the ceiling, 2 pale cream egg sac cluster wrapped in webbing, 3 goblin iron brazier on three legs with orange flames, 4 section of rough wooden palisade fence with pointed stakes and rope, 5 stack of wooden loot crates and a burlap sack with a few gold coins, 6 arch of twisted black roots forming a doorway with purple glow, 7 goblin totem pole of carved wood with a crude horned face and orange feathers, 8 cluster of purple crystals growing from a rock. Palette: earth brown, wood, black roots, purple glow, orange fire."
+    }
+  }
+}

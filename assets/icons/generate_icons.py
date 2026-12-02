@@ -31,7 +31,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT_DIR = os.path.join(HERE, "candidates")
 USAGE = os.path.join(OUT_DIR, "usage.json")
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-MAX_IMAGES = 270  # tope de seguridad (subido de 200 para el Brujo y de 240 para los glifos de interfaz)
+MAX_IMAGES = 290  # tope de seguridad (subido de 200 para el Brujo, de 240 para los glifos de interfaz y de 270 para el arte de la tarea 15)
 
 
 def load_key():
