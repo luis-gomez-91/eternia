@@ -1,0 +1,205 @@
+--!strict
+-- Los jugadores en el mundo por zonas (Data/World, PLAN.md "Reglas de los
+-- portales" y "Reglas de dificultad"):
+--   * Al entrar aparecen en la ciudad. El portal de una zona lleva a su primera
+--     fogata (el viaje en el mismo servidor; los portales por nivel son de la tarea 4).
+--   * Fogatas: al acercarse a una, pasa a ser su punto de reaparición
+--     (Player.RespawnLocation) y fuera de combate recupera vida.
+--   * Morir no quita nada: se reaparece en la última fogata a los 10 s
+--     (Players.RespawnTime).
+--   * Volver a la ciudad: 5 s de canalización (remoto ReturnToCity) que se cortan
+--     al recibir daño o al moverse. El cliente muestra la barra con el atributo
+--     "ReturnEndsAt" (hora del servidor en que termina).
+-- Atributos del jugador: "Zone" (World.City o el Id de la zona) y "Subarea"
+-- (la de la última fogata, nil en la ciudad).
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local World = require(ReplicatedStorage.Shared.Data.World)
+local ArenaService = require(script.Parent.ArenaService)
+local DamageService = require(script.Parent.DamageService)
+local SpecService = require(script.Parent.SpecService)
+
+local TICK = 0.2
+local FLAT = Vector3.new(1, 0, 1)
+-- Diferencia de altura máxima para contar como junto a la fogata.
+local CAMPFIRE_HEIGHT = 8
+-- Altura sobre el punto de llegada al viajar (para no aparecer dentro del suelo).
+local ARRIVE_HEIGHT = 3
+
+type Channel = { start: Vector3, endsAt: number }
+
+local WorldService = {}
+
+local channels: { [Player]: Channel } = {}
+
+local function aliveRoot(player: Player): (BasePart?, Humanoid?)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if humanoid and humanoid.Health > 0 and root and root:IsA("BasePart") then
+		return root, humanoid
+	end
+	return nil, nil
+end
+
+-- Deja `spawn` como punto de reaparición y anota la zona y la subárea.
+local function setRestPoint(player: Player, spawn: SpawnLocation)
+	player.RespawnLocation = spawn
+	player:SetAttribute("Zone", spawn:GetAttribute("Zone"))
+	player:SetAttribute("Subarea", spawn:GetAttribute("Subarea"))
+end
+
+local function cancelChannel(player: Player)
+	if channels[player] then
+		channels[player] = nil
+		player:SetAttribute("ReturnEndsAt", nil)
+	end
+end
+
+-- Lleva al personaje junto a `spawn` (mirando hacia `lookAt`) y lo deja como
+-- punto de reaparición.
+local function travel(player: Player, spawn: SpawnLocation, lookAt: Vector3?)
+	-- Primero la zona: el cliente distingue así una vuelta terminada de una cortada.
+	setRestPoint(player, spawn)
+	cancelChannel(player)
+	local character = player.Character
+	if character then
+		local position = spawn.Position + Vector3.new(0, ARRIVE_HEIGHT, 0)
+		local facing = if lookAt then Vector3.new(lookAt.X, position.Y, lookAt.Z) else position - Vector3.zAxis
+		character:PivotTo(CFrame.lookAt(position, facing))
+	end
+end
+
+local function travelToCity(player: Player)
+	local portal = World.CityDef.Portals[1]
+	travel(player, ArenaService.CitySpawn, portal and portal.Position)
+end
+
+local function onReturnToCity(player: Player, start: unknown)
+	if start == false then
+		cancelChannel(player)
+		return
+	end
+	if start ~= true or channels[player] or player:GetAttribute("Zone") == World.City then
+		return
+	end
+	local root = aliveRoot(player)
+	if not root then
+		return
+	end
+	local endsAt = workspace:GetServerTimeNow() + World.ReturnChannel
+	channels[player] = { start = root.Position, endsAt = endsAt }
+	player:SetAttribute("ReturnEndsAt", endsAt)
+end
+
+-- Canalización en curso: se corta si murió o se movió; si llegó al final, viaja.
+local function updateChannel(player: Player, channel: Channel, now: number)
+	local root = aliveRoot(player)
+	if not root or ((root.Position - channel.start) * FLAT).Magnitude > World.ReturnMoveTolerance then
+		cancelChannel(player)
+	elseif now >= channel.endsAt then
+		travelToCity(player)
+	end
+end
+
+-- Fogatas: la más cercana a su alcance pasa a ser el punto de reaparición y,
+-- fuera de combate, cura una parte de la vida máxima por segundo.
+local function updateCampfires(player: Player, dt: number)
+	local root, humanoid = aliveRoot(player)
+	if not root or not humanoid then
+		return
+	end
+	for _, campfire in ArenaService.Campfires do
+		local offset = root.Position - campfire.Position
+		if (offset * FLAT).Magnitude <= World.CampfireRadius and math.abs(offset.Y) <= CAMPFIRE_HEIGHT then
+			if player.RespawnLocation ~= campfire then
+				setRestPoint(player, campfire)
+			end
+			if humanoid.Health < humanoid.MaxHealth and not SpecService.InCombat(player) then
+				humanoid.Health =
+					math.min(humanoid.MaxHealth, humanoid.Health + humanoid.MaxHealth * World.CampfireHeal * dt)
+			end
+			return
+		end
+	end
+end
+
+local function onCharacterAdded(player: Player, character: Model)
+	cancelChannel(player)
+	local spawn = player.RespawnLocation
+	if not spawn then
+		return
+	end
+	setRestPoint(player, spawn)
+	-- Si el personaje llegó antes de que hubiera punto de reaparición, aparece
+	-- donde Roblox eligió: se lo lleva al suyo.
+	local root = character:WaitForChild("HumanoidRootPart", 10)
+	if root and root:IsA("BasePart") and (root.Position - spawn.Position).Magnitude > 10 then
+		character:PivotTo(CFrame.new(spawn.Position + Vector3.new(0, ARRIVE_HEIGHT, 0)))
+	end
+end
+
+local function onPlayerAdded(player: Player)
+	player.RespawnLocation = ArenaService.CitySpawn
+	player:SetAttribute("Zone", World.City)
+	player.CharacterAdded:Connect(function(character)
+		onCharacterAdded(player, character)
+	end)
+	if player.Character then
+		task.spawn(onCharacterAdded, player, player.Character)
+	end
+end
+
+function WorldService:Init()
+	Players.RespawnTime = World.RespawnTime
+end
+
+function WorldService:Start()
+	Remotes.OnServerEvent("ReturnToCity", onReturnToCity)
+	DamageService.OnPlayerHurt(function(character)
+		local player = Players:GetPlayerFromCharacter(character)
+		if player then
+			cancelChannel(player)
+		end
+	end)
+
+	-- Portales de la ciudad: tocarlos lleva a la primera fogata de su zona.
+	for gate, zoneId in ArenaService.Portals do
+		local entry = World.Entry(zoneId)
+		local campfire = entry and ArenaService.Campfires[entry.Id]
+		if campfire then
+			gate.Touched:Connect(function(hit)
+				local character = hit.Parent
+				local player = character and Players:GetPlayerFromCharacter(character)
+				if player and aliveRoot(player) then
+					travel(player, campfire, campfire.Position - Vector3.zAxis)
+				end
+			end)
+		end
+	end
+
+	Players.PlayerAdded:Connect(onPlayerAdded)
+	for _, player in Players:GetPlayers() do
+		task.spawn(onPlayerAdded, player)
+	end
+	Players.PlayerRemoving:Connect(function(player)
+		channels[player] = nil
+	end)
+
+	while true do
+		local dt = task.wait(TICK)
+		local now = workspace:GetServerTimeNow()
+		for _, player in Players:GetPlayers() do
+			local channel = channels[player]
+			if channel then
+				updateChannel(player, channel, now)
+			end
+			updateCampfires(player, dt)
+		end
+	end
+end
+
+return WorldService

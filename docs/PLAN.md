@@ -49,7 +49,7 @@ Cada portal lleva a una zona y cada zona termina en su mazmorra; PvP, Sellos y e
 ### Reglas de los portales
 
 - **Desbloqueo:** el portal de cada zona se enciende al llegar a su nivel mínimo (1, 10, 20, 30, 40).
-- **Viaje rápido:** desde cualquier zona hay un botón para volver a la ciudad (5 segundos de canalización, se cancela al recibir daño).
+- **Viaje rápido:** desde cualquier zona hay un botón para volver a la ciudad (tecla H en PC; 5 segundos de canalización, se cancela al recibir daño o al moverse; apretarlo otra vez también la corta).
 - **Volver a zonas anteriores:** siempre se puede, para colecciones, logros o ayudar a amigos. Un jugador de nivel alto recibe XP reducida en zonas bajas.
 - **Grupo:** si el líder del grupo cruza un portal, el resto recibe la opción de seguirlo.
 - **Mazmorras, PvP y Sellos:** se juegan en servidores privados aparte; la ciudad y las zonas comparten un mismo servidor.
@@ -89,12 +89,13 @@ Cada zona cubre 10 niveles, tiene 3 subáreas de dificultad creciente y termina 
 - **Élite raro:** aparece cada 10 minutos en un punto fijo; da loot raro asegurado la primera vez al día. Derrotarlo una vez es requisito para la mazmorra.
 - **Evento de zona:** cada 30 minutos, dura 5 minutos; todos los jugadores de la zona pelean juntos y reciben un cofre según su participación.
 - **Cofres escondidos:** 10 por zona, cada uno una sola vez por cuenta; dan oro, cosméticos y puntos de colección.
-- **Puntos de descanso:** una fogata por subárea que recupera vida fuera de combate y sirve de punto de reaparición.
+- **Puntos de descanso:** una fogata por subárea que recupera vida fuera de combate (10% de la vida máxima por segundo a menos de 12 studs) y sirve de punto de reaparición: pasa a serlo al acercarse a ella.
 - **Puerta de la mazmorra:** al fondo; se abre con nivel mínimo, misión de historia completa y élite derrotado.
 
 ### Reglas de dificultad
 
-- Mobs con nivel visible y color: gris (muy fácil, sin XP), verde, amarillo, naranja, rojo (5 o más niveles arriba).
+- Mobs con nivel visible y color: gris (5 o más niveles abajo, sin XP), verde (3 o 4 abajo), amarillo (hasta 2 de diferencia), naranja (3 o 4 arriba), rojo (5 o más niveles arriba). Colores en [GUIA-VISUAL.md](GUIA-VISUAL.md#enemigos).
+- Cada sitio de mobs tiene su nivel dentro de la banda de su subárea; la vida y el daño suben 12% por nivel, compuesto, desde el nivel base del mob, y la XP sigue 15 + 4 × nivel en los mobs comunes (los datos están en `Data/World` y `Data/Mobs`).
 - Morir en una zona no quita nada: reapareces en la última fogata con 10 segundos de espera.
 - Los mobs reaparecen en 30 a 60 segundos; el loot es personal, nadie roba muertes.
 

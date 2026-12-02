@@ -49,9 +49,13 @@ export type PhaseDef = {
 
 export type MobDef = {
 	Id: string, -- su nombre sale de la tabla de textos: clave Mob.<Id>
+	-- Nivel base: la vida, el daño y la XP de esta tabla son los de este nivel.
+	-- Cada sitio del mundo (Data/World) pone el nivel con que aparece y se
+	-- escala con Progression.MobScale y Progression.MobXp.
 	Level: number,
-	-- XP al matarlo (Data/Progression.KillXp). Los mobs sueltos dan poco: la
-	-- mayor parte sale de mazmorras y encargos. Los ayudantes que llama un jefe no dan.
+	-- XP al matarlo en su nivel base (15 + 4 × nivel en los mobs comunes, ficha
+	-- del Bosque Sombrío). Los mobs sueltos dan poco: la mayor parte sale de
+	-- mazmorras y encargos. Los ayudantes que llama un jefe no dan.
 	XP: number,
 	-- Botín personal (Data/Items.Roll): cada jugador que le pegó sortea aparte. El
 	-- nivel del ítem es el del mob, sin pasar el del jugador (para que pueda usarlo).
@@ -220,7 +224,7 @@ local Mobs: { [string]: MobDef } = {
 	GoblinRaider = {
 		Id = "GoblinRaider",
 		Level = 2,
-		XP = 20,
+		XP = 23,
 		Loot = MOB_LOOT,
 		Body = "Goblin",
 		MaxHealth = 180,
@@ -239,7 +243,7 @@ local Mobs: { [string]: MobDef } = {
 	VenomSpider = {
 		Id = "VenomSpider",
 		Level = 2,
-		XP = 20,
+		XP = 23,
 		Loot = MOB_LOOT,
 		Body = "Spider",
 		MaxHealth = 140,
@@ -259,7 +263,7 @@ local Mobs: { [string]: MobDef } = {
 	GreyWolf = {
 		Id = "GreyWolf",
 		Level = 3,
-		XP = 25,
+		XP = 27,
 		Loot = MOB_LOOT,
 		Body = "Wolf",
 		MaxHealth = 220,

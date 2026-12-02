@@ -112,6 +112,7 @@ Zone.RedSands,Red Sands,Glosario: zona 2,,Arenas Rojas
 Zone.FrozenPeaks,Frozen Peaks,Glosario: zona 3,,Picos Helados
 Zone.CursedMarsh,Cursed Marsh,Glosario: zona 4,,Pantano Maldito
 Zone.InfernalVolcano,Infernal Volcano,Glosario: zona 5,,Volcán Infernal
+Subarea.MillClearing,Mill Clearing,Glosario: subárea 1 del Bosque Sombrío,,Claro del Molino
 Elite.Greyfang,Greyfang,"Glosario: élite raro, lobo alfa",,Colmillo Gris
 Elite.KingScorpion,King Scorpion,Glosario: élite raro,,Escorpión Rey
 Elite.AncientYeti,Ancient Yeti,Glosario: élite raro,,Yeti Ancestral
@@ -176,8 +177,13 @@ Action.SwitchTarget,Switch target,Acción del menú de teclas,,Cambiar objetivo
 Action.Inventory,Bag,Acción del menú de teclas,,Mochila
 Action.Options,Options,Acción del menú de teclas,,Opciones
 Action.Skills,Skills,Acción del menú de teclas,,Habilidades
+Action.ReturnToCity,Return to city,Acción del menú de teclas,,Volver a la ciudad
 Skills.Toggle,Skills,Botón para abrir la pantalla de habilidades (móvil),,Habilidades
 Skills.ToggleKey,Skills ({key}),"Botón para abrir la pantalla de habilidades (PC, con su tecla)",,Habilidades ({key})
+Travel.Toggle,City,Botón para volver a la ciudad (móvil),,Ciudad
+Travel.ToggleKey,City ({key}),"Botón para volver a la ciudad (PC, con su tecla)",,Ciudad ({key})
+Travel.Channel,Returning to the city,Barra de la canalización para volver a la ciudad,,Volviendo a la ciudad
+Travel.Respawn,Respawning in {seconds},Cuenta al morir hasta reaparecer en la última fogata,,Reapareces en {seconds}
 Skills.Title,Skills,Título de la pantalla de habilidades,,Habilidades
 Skills.Points,Points: {points},Puntos sin gastar en la pantalla de habilidades,,Puntos: {points}
 Skills.Reset,Reset points,Botón para devolver todos los puntos,,Reiniciar puntos
