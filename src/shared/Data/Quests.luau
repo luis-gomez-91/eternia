@@ -39,7 +39,7 @@ export type ObjectiveDef = {
 	Points: { Vector3 }?, -- Altar: puntos para activar (pies, sobre el suelo)
 	Channel: number?, -- Altar: segundos de canalizar
 	Wake: { Mob: string, Level: number, Count: number }?, -- Altar: mobs que salen al activar un punto
-	Prop: ("Lantern" | "Altar" | "Root")?, -- Altar: cómo se ve el punto (farol por defecto)
+	Prop: ("Lantern" | "Altar" | "Root" | "Seal")?, -- Altar: cómo se ve el punto (farol por defecto)
 	Route: { Vector3 }?, -- Escort: de dónde sale la carreta y por dónde pasa
 	Ambushes: { [number]: { Mob: string, Level: number, Count: number } }?, -- Escort: al llegar al punto n
 }
@@ -353,6 +353,272 @@ Quests.List = {
 		Objectives = { { Kind = "Kill", Mob = "GoblinForeman", Subarea = "TempleRuins", Count = 3 } },
 		Xp = 1000,
 		Gold = 40,
+	}),
+
+	-- Historia de las Arenas Rojas (fichas/zonas/arenas-rojas.md, "Misión de historia") --
+	quest({
+		Id = "ThirstAtTheOasis",
+		Kind = "Story",
+		Subarea = "SaltOasis",
+		Giver = "MerchantIdris",
+		TurnIn = "MerchantIdris",
+		MinLevel = 10,
+		Objectives = {
+			{ Kind = "Kill", Mob = "Bandit", Subarea = "SaltOasis", Count = 6 },
+			{ Kind = "Collect", Mob = "Bandit", Subarea = "SaltOasis", Chance = 1, Count = 1 },
+		},
+		Xp = 3500,
+		Gold = 150,
+	}),
+	quest({
+		Id = "TheRoadCloser",
+		Kind = "Story",
+		Subarea = "SaltOasis",
+		Giver = "MerchantIdris",
+		-- El sello de Rashid se lleva a la guía Safia, en el Mar de Dunas.
+		TurnIn = "GuideSafia",
+		MinLevel = 14,
+		Requires = "ThirstAtTheOasis",
+		Objectives = {
+			{ Kind = "Collect", Mob = "BanditChief", Subarea = "SaltOasis", Chance = 1, Count = 1 },
+		},
+		Xp = 5500,
+		Gold = 200,
+	}),
+	quest({
+		Id = "CityUnderTheSand",
+		Kind = "Story",
+		Subarea = "BuriedCity",
+		Giver = "GuideSafia",
+		TurnIn = "ArchaeologistNeith",
+		MinLevel = 16,
+		Requires = "TheRoadCloser",
+		Objectives = {
+			{
+				Kind = "Altar",
+				Count = 4,
+				Channel = 3,
+				Prop = "Altar",
+				-- Los 4 obeliscos de la avenida de la Ciudad Enterrada.
+				Points = {
+					Vector3.new(355, 0, -790),
+					Vector3.new(445, 0, -790),
+					Vector3.new(355, 0, -940),
+					Vector3.new(445, 0, -940),
+				},
+			},
+		},
+		Xp = 7500,
+		Gold = 250,
+	}),
+	quest({
+		Id = "KeyOfAnkhamon",
+		Kind = "Story",
+		Subarea = "BuriedCity",
+		Giver = "ArchaeologistNeith",
+		TurnIn = "ArchaeologistNeith",
+		MinLevel = 17,
+		Requires = "CityUnderTheSand",
+		Objectives = {
+			{ Kind = "Collect", Mob = "ScorpionKing", Subarea = "DuneSea", Chance = 1, Count = 1 },
+			{ Kind = "Collect", Mob = "Centurion", Subarea = "BuriedCity", Chance = 1, Count = 3 },
+		},
+		Xp = 9000,
+		Gold = 300,
+	}),
+
+	-- Encargos del tablón del Oasis de Sal ----------------------------------
+	quest({
+		Id = "ScorpionsAtTheWell",
+		Kind = "Task",
+		Subarea = "SaltOasis",
+		MinLevel = 10,
+		Objectives = { { Kind = "Kill", Mob = "Scorpion", Subarea = "SaltOasis", Count = 8 } },
+		Xp = 3000,
+		Gold = 60,
+	}),
+	quest({
+		Id = "StolenWater",
+		Kind = "Task",
+		Subarea = "SaltOasis",
+		MinLevel = 10,
+		Objectives = {
+			{ Kind = "Collect", Mob = "Bandit", Subarea = "SaltOasis", Chance = 0.6, Count = 6 },
+		},
+		Xp = 3000,
+		Gold = 60,
+	}),
+	quest({
+		Id = "SaltCaravan",
+		Kind = "Task",
+		Subarea = "SaltOasis",
+		MinLevel = 11,
+		Objectives = {
+			{
+				Kind = "Escort",
+				Count = 1,
+				-- El camello de Idris, del pozo al mojón del Mar de Dunas.
+				Route = {
+					Vector3.new(400, 0, -105),
+					Vector3.new(400, 0, -160),
+					Vector3.new(400, 0, -215),
+					Vector3.new(400, 0, -270),
+					Vector3.new(400, 0, -322),
+				},
+				Ambushes = {
+					[3] = { Mob = "Bandit", Level = 12, Count = 2 },
+					[4] = { Mob = "Bandit", Level = 13, Count = 3 },
+				},
+			},
+		},
+		Xp = 3000,
+		Gold = 60,
+	}),
+	quest({
+		Id = "SignalSmoke",
+		Kind = "Task",
+		Subarea = "SaltOasis",
+		MinLevel = 10,
+		Objectives = {
+			{
+				Kind = "Altar",
+				Count = 3,
+				Channel = 3,
+				-- Braseros de señal en el Oasis, lejos de los campamentos.
+				Points = {
+					Vector3.new(335, 0, -88),
+					Vector3.new(468, 0, -118),
+					Vector3.new(400, 0, -290),
+				},
+			},
+		},
+		Xp = 3000,
+		Gold = 60,
+	}),
+
+	-- Encargos del tablón del Mar de Dunas ----------------------------------
+	quest({
+		Id = "StormAntidote",
+		Kind = "Task",
+		Subarea = "DuneSea",
+		MinLevel = 14,
+		Objectives = {
+			{ Kind = "Collect", Mob = "Scorpion", Subarea = "DuneSea", Chance = 0.6, Count = 6 },
+		},
+		Xp = 4500,
+		Gold = 90,
+	}),
+	quest({
+		Id = "CrossbowsInTheDunes",
+		Kind = "Task",
+		Subarea = "DuneSea",
+		MinLevel = 14,
+		Objectives = { { Kind = "Kill", Mob = "BanditArcher", Subarea = "DuneSea", Count = 10 } },
+		Xp = 4500,
+		Gold = 90,
+	}),
+	quest({
+		Id = "RouteBeacons",
+		Kind = "Task",
+		Subarea = "DuneSea",
+		MinLevel = 14,
+		Objectives = {
+			{
+				Kind = "Altar",
+				Count = 4,
+				Channel = 3,
+				-- Balizas a lo largo de la ruta, tras las dunas.
+				Points = {
+					Vector3.new(335, 0, -405),
+					Vector3.new(468, 0, -430),
+					Vector3.new(335, 0, -570),
+					Vector3.new(468, 0, -565),
+				},
+			},
+		},
+		Xp = 4500,
+		Gold = 90,
+	}),
+	quest({
+		Id = "LostCamelDriver",
+		Kind = "Task",
+		Subarea = "DuneSea",
+		MinLevel = 15,
+		Objectives = {
+			{
+				Kind = "Escort",
+				Count = 1,
+				-- El camellero herido, de un mojón al sur hasta la fogata del oasis chico.
+				Route = {
+					Vector3.new(360, 0, -500),
+					Vector3.new(372, 0, -460),
+					Vector3.new(385, 0, -425),
+					Vector3.new(392, 0, -392),
+					Vector3.new(397, 0, -372),
+				},
+				Ambushes = {
+					[2] = { Mob = "Bandit", Level = 15, Count = 2 },
+					[3] = { Mob = "Scorpion", Level = 15, Count = 2 },
+				},
+			},
+		},
+		Xp = 4500,
+		Gold = 90,
+	}),
+
+	-- Encargos del tablón de la Ciudad Enterrada ----------------------------
+	quest({
+		Id = "RestlessWraps",
+		Kind = "Task",
+		Subarea = "BuriedCity",
+		MinLevel = 18,
+		Objectives = { { Kind = "Kill", Mob = "Mummy", Subarea = "BuriedCity", Count = 8 } },
+		Xp = 4500,
+		Gold = 120,
+	}),
+	quest({
+		Id = "AnkhAmulets",
+		Kind = "Task",
+		Subarea = "BuriedCity",
+		MinLevel = 18,
+		Objectives = {
+			{ Kind = "Collect", Mob = "MummyPriest", Subarea = "BuriedCity", Chance = 0.6, Count = 5 },
+		},
+		Xp = 4500,
+		Gold = 120,
+	}),
+	quest({
+		Id = "BreakSeals",
+		Kind = "Task",
+		Subarea = "BuriedCity",
+		MinLevel = 18,
+		Objectives = {
+			{
+				Kind = "Altar",
+				Count = 4,
+				Channel = 5,
+				Prop = "Seal",
+				Wake = { Mob = "SandGuard", Level = 19, Count = 2 },
+				-- Sellos de arena en los barrios hundidos, contra los muros.
+				Points = {
+					Vector3.new(318, 0, -830),
+					Vector3.new(482, 0, -850),
+					Vector3.new(318, 0, -975),
+					Vector3.new(482, 0, -1000),
+				},
+			},
+		},
+		Xp = 4500,
+		Gold = 120,
+	}),
+	quest({
+		Id = "Centurions",
+		Kind = "Task",
+		Subarea = "BuriedCity",
+		MinLevel = 18,
+		Objectives = { { Kind = "Kill", Mob = "Centurion", Subarea = "BuriedCity", Count = 3 } },
+		Xp = 4500,
+		Gold = 120,
 	}),
 } :: { QuestDef }
 

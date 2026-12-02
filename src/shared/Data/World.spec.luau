@@ -66,17 +66,20 @@ return function(t: any)
 	end)
 
 	t.test("el aviso de portal solo sale al cruzar su nivel", function()
-		expect.equal(#World.PortalsOpenedBetween(1, 50), 0) -- el del Bosque ya estaba abierto
+		expect.equal(#World.PortalsOpenedBetween(1, 9), 0) -- el del Bosque ya estaba abierto
 		expect.equal(#World.PortalsOpenedBetween(2, 3), 0)
-		-- Con un portal nuevo armado, se avisa una sola vez al llegar a su nivel.
+		-- Se avisa una sola vez, al llegar al nivel del portal.
+		expect.equal(table.concat(World.PortalsOpenedBetween(9, 10), ","), "RedSands")
+		expect.equal(#World.PortalsOpenedBetween(10, 11), 0)
+		expect.equal(table.concat(World.PortalsOpenedBetween(5, 12), ","), "RedSands")
+		-- Con un portal nuevo armado (Picos Helados, nivel 20) también.
 		local entry = World.Entry("Shadowwood")
-		World.Zones.RedSands = { Id = "RedSands", MinLevel = 10, MaxLevel = 20, Subareas = { entry :: any } }
+		World.Zones.FrozenPeaks = { Id = "FrozenPeaks", MinLevel = 20, MaxLevel = 30, Subareas = { entry :: any } }
 		local ok, err = pcall(function()
-			expect.equal(table.concat(World.PortalsOpenedBetween(9, 10), ","), "RedSands")
-			expect.equal(#World.PortalsOpenedBetween(10, 11), 0)
-			expect.equal(table.concat(World.PortalsOpenedBetween(5, 12), ","), "RedSands")
+			expect.equal(table.concat(World.PortalsOpenedBetween(19, 20), ","), "FrozenPeaks")
+			expect.equal(#World.PortalsOpenedBetween(20, 21), 0)
 		end)
-		World.Zones.RedSands = nil
+		World.Zones.FrozenPeaks = nil
 		assert(ok, err)
 	end)
 
@@ -155,6 +158,10 @@ return function(t: any)
 			expect.truthy(point.Z < range[1] and point.Z > range[2])
 		end
 		for id, subarea in World.Subareas do
+			-- Las Arenas Rojas tienen su propio plano (más abajo).
+			if subarea.Zone ~= "Shadowwood" then
+				continue
+			end
 			-- La fogata del Claro queda fuera de los muros, donde llega el portal.
 			if id ~= "MillClearing" then
 				inside(id, subarea.Campfire)
@@ -171,16 +178,20 @@ return function(t: any)
 		end
 	end)
 
-	t.test("hay 10 cofres escondidos con su oro y su encargo, si piden uno", function()
-		local count = 0
+	t.test("hay 10 cofres escondidos por zona con su oro y su encargo, si piden uno", function()
+		local count = { Shadowwood = 0, RedSands = 0 }
+		local gold = { Shadowwood = { 50, 150 }, RedSands = { 150, 400 } }
 		for id, chest in World.Chests do
-			count += 1
+			local zone = World.Subareas[World.SubareaOfChest[id]].Zone
+			count[zone] += 1
 			expect.equal(chest.Id, id)
-			expect.truthy(chest.Gold >= 50 and chest.Gold <= 150)
-			expect.truthy(World.SubareaOfChest[id] ~= nil)
+			expect.truthy(chest.Gold >= gold[zone][1] and chest.Gold <= gold[zone][2])
 		end
-		expect.equal(count, 10)
+		expect.equal(count.Shadowwood, 10)
+		expect.equal(count.RedSands, 10)
 		expect.equal(World.Chests.RootChamber.Requires, "PurifyRoots")
+		expect.equal(World.Chests.SandCurtain.Requires, "RouteBeacons")
+		expect.equal(World.Chests.SealedHall.Requires, "BreakSeals")
 	end)
 
 	t.test("el élite aparece una vez, en su guarida, cada 10 minutos", function()
@@ -190,14 +201,18 @@ return function(t: any)
 				local def = Mobs.Mobs[spawn.Mob]
 				if def.Elite then
 					found += 1
-					expect.equal(subarea.Id, "DeepForest")
-					expect.equal(spawn.Position, World.Shadowwood.Den)
+					local lair = if subarea.Zone == "Shadowwood" then "DeepForest" else "DuneSea"
+					expect.equal(subarea.Id, lair)
+					expect.equal(
+						spawn.Position,
+						if subarea.Zone == "Shadowwood" then World.Shadowwood.Den else World.RedSands.Nest
+					)
 					expect.equal(def.RespawnTime, 600)
 					expect.truthy(def.DailyLoot ~= nil)
 				end
 			end
 		end
-		expect.equal(found, 1)
+		expect.equal(found, 2)
 	end)
 
 	t.test("las fases del élite bajan en orden y sus llamados existen", function()
@@ -209,5 +224,39 @@ return function(t: any)
 			end
 		end
 		expect.equal(Mobs.Attacks.FangTripleCharge.Repeat, 3)
+	end)
+
+	t.test("las Arenas Rojas tienen sus 3 subáreas en orden, del 10 al 20", function()
+		local zone = World.Zones.RedSands
+		local ids = {}
+		for i, subarea in zone.Subareas do
+			table.insert(ids, subarea.Id)
+			if i > 1 then
+				expect.equal(subarea.MinLevel, zone.Subareas[i - 1].MaxLevel + 1)
+			end
+		end
+		expect.equal(table.concat(ids, ","), "SaltOasis,DuneSea,BuriedCity")
+		expect.equal(zone.Subareas[1].MinLevel, 10)
+		expect.equal(zone.Subareas[3].MaxLevel, 20)
+		expect.equal(World.Entry("RedSands").Id, "SaltOasis")
+	end)
+
+	t.test("los sitios y cofres de las Arenas Rojas quedan dentro de su plano", function()
+		local plan = World.RedSands
+		for _, subarea in World.Zones.RedSands.Subareas do
+			for _, spawn in subarea.Spawns do
+				expect.truthy(math.abs(spawn.Position.X - plan.X) <= plan.HalfWidth)
+				expect.truthy(spawn.Position.Z < -50 and spawn.Position.Z > plan.CityEnd)
+			end
+			for _, chest in subarea.Chests do
+				expect.truthy(math.abs(chest.Position.X - plan.X) <= plan.HalfWidth)
+			end
+		end
+		expect.equal(
+			#World.Zones.RedSands.Subareas[1].Chests
+				+ #World.Zones.RedSands.Subareas[2].Chests
+				+ #World.Zones.RedSands.Subareas[3].Chests,
+			10
+		)
 	end)
 end

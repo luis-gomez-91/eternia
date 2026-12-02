@@ -93,6 +93,9 @@ local selaAt, selaLook = atPlace("DungeonBoard")
 local mill = World.Shadowwood.Mill
 local deepForest = World.Subareas.DeepForest.Campfire
 local ruins = World.Subareas.TempleRuins.Campfire
+local oasis = World.Subareas.SaltOasis.Campfire
+local dunes = World.Subareas.DuneSea.Campfire
+local buried = World.Subareas.BuriedCity.Campfire
 
 Npcs.List = {
 	npc({
@@ -172,6 +175,34 @@ Npcs.List = {
 			{ Key = "Greeting" },
 		},
 		Topics = { { Key = "Roots" } },
+	}),
+	npc({
+		-- Junto al pozo, delante de las carpas de su caravana.
+		Id = "MerchantIdris",
+		Position = oasis + Vector3.new(12, 0, -14),
+		LookAt = oasis,
+		Colors = colors(Color3.fromRGB(175, 125, 85), Color3.fromRGB(205, 160, 90), Color3.fromRGB(95, 70, 50)),
+		Greetings = { { Key = "Greeting" } },
+		Topics = { { Key = "Storm" } },
+	}),
+	npc({
+		Id = "GuideSafia",
+		Position = dunes + Vector3.new(-9, 0, -6),
+		LookAt = dunes,
+		Colors = colors(Color3.fromRGB(185, 120, 85), Color3.fromRGB(205, 175, 125), Color3.fromRGB(120, 85, 60)),
+		Greetings = { { Key = "Greeting" } },
+		Topics = { { Key = "ScorpionKing" } },
+	}),
+	npc({
+		Id = "ArchaeologistNeith",
+		Position = buried + Vector3.new(9, 0, -8),
+		LookAt = buried,
+		Colors = colors(Color3.fromRGB(235, 200, 175), Color3.fromRGB(110, 85, 55), Color3.fromRGB(80, 70, 60)),
+		Greetings = {
+			{ Key = "TombOpen", When = { QuestDone = "KeyOfAnkhamon" } },
+			{ Key = "Greeting" },
+		},
+		Topics = { { Key = "Ankhamon" } },
 	}),
 } :: { NpcDef }
 

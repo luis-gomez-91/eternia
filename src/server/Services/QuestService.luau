@@ -140,7 +140,12 @@ end
 -- Base de cada tipo de punto (farol, altar de piedra o raíz negra) y la
 -- acción del prompt. La pieza "Lamp" la enciende el cliente para quien ya lo
 -- activó (Marks del encargo).
-local ALTAR_PROMPTS = { Lantern = "Quest.Prompt.Altar", Altar = "Quest.Prompt.Activate", Root = "Quest.Prompt.Purify" }
+local ALTAR_PROMPTS = {
+	Lantern = "Quest.Prompt.Altar",
+	Altar = "Quest.Prompt.Activate",
+	Root = "Quest.Prompt.Purify",
+	Seal = "Quest.Prompt.Break",
+}
 
 local function part(name: string, size: Vector3, cframe: CFrame, color: Color3, parent: Instance): Part
 	local p = Instance.new("Part")
@@ -164,6 +169,25 @@ local function buildAltarBase(kind: string, point: Vector3): (BasePart, BasePart
 		lamp.Shape = Enum.PartType.Ball
 		lamp.CanCollide = false
 		return base, lamp
+	elseif kind == "Seal" then
+		-- Sello de arena: losa turquesa en el suelo con un disco que brilla.
+		local slab = part(
+			"Seal",
+			Vector3.new(6, 0.6, 6),
+			CFrame.new(ground + Vector3.new(0, 0.3, 0)),
+			Color3.fromRGB(190, 160, 115),
+			folder
+		)
+		local lamp = part(
+			"Lamp",
+			Vector3.new(0.3, 4, 4),
+			CFrame.new(ground + Vector3.new(0, 0.7, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+			LANTERN_OFF,
+			slab
+		)
+		lamp.Shape = Enum.PartType.Cylinder
+		lamp.CanCollide = false
+		return slab, lamp
 	elseif kind == "Root" then
 		local root = Color3.fromRGB(45, 30, 55)
 		local base =

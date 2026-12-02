@@ -141,7 +141,7 @@ local function updatePanel()
 	panelTitle.Text = Locale.T(`Event.{status.Name}`)
 	if typeof(health) == "number" and typeof(maxHealth) == "number" and maxHealth > 0 then
 		panelFill.Size = UDim2.fromScale(math.clamp(health / maxHealth, 0, 1), 1)
-		panelHealth.Text = `{Locale.T("Event.Target")} {math.round(100 * health / maxHealth)}%`
+		panelHealth.Text = `{Locale.T(`Event.{status.Name}.Target`)} {math.round(100 * health / maxHealth)}%`
 	end
 	local info
 	if state == "Warning" then

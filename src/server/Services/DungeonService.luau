@@ -170,6 +170,8 @@ local function spawnRooms(run: Run, groupSize: number)
 				Health = health,
 				Damage = damage,
 				Xp = xp,
+				Hard = run.mode == "Hard",
+				Players = groupSize,
 				Loot = if room.Boss then run.def.BossLoot[run.mode] else nil,
 				Recipients = recipients(run),
 			})
@@ -824,13 +826,13 @@ function DungeonService:Start()
 
 	if STUDIO and not ServerRole.Dungeon then
 		-- Herramienta de pruebas (solo en Studio): Dungeon:Invoke("Start", player,
-		-- modo) arma la partida sin puerta, nivel ni historia; ("Goto", player,
+		-- modo, id) arma la partida (id: BlackrootDen o ForgottenTomb) sin puerta, nivel ni historia; ("Goto", player,
 		-- sala) lleva al jugador al centro de esa sala (1 a N, 0 = entrada).
 		local bindable = Instance.new("BindableFunction")
 		bindable.Name = "Dungeon"
-		bindable.OnInvoke = function(action: string, player: Player, arg: any): any
+		bindable.OnInvoke = function(action: string, player: Player, arg: any, extra: string?): any
 			if action == "Start" then
-				local def = Dungeons.ById.BlackrootDen
+				local def = Dungeons.ById[extra or "BlackrootDen"]
 				local mode: Dungeons.Mode = if arg == "Hard" then "Hard" else "Normal"
 				local run = createRun(
 					def,

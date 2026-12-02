@@ -28,8 +28,15 @@ export type EventDef = {
 	Interval: number,
 	Warning: number,
 	Duration: number,
-	Target: Vector3, -- lo que atacan (el molino)
-	TargetHealth: number,
+	Target: Vector3, -- lo que atacan (el molino); con `Targets`, el centro del lugar
+	TargetHealth: number, -- vida de cada objetivo
+	-- Varios objetivos (las 3 carretas de la caravana): cada uno con su vida;
+	-- el evento se pierde si caen todos y se salva si queda al menos uno.
+	Targets: { Vector3 }?,
+	-- Ráfagas (tormenta de arena): cada `Interval` segundos una franja de
+	-- `Width` studs cruza `Length` studs de lado a lado dentro de `Depth` (z
+	-- desde el centro), avisa `Warn` segundos, hace `Damage` de nivel 10 y empuja.
+	Gust: { Interval: number, Warn: number, Width: number, Length: number, Depth: number, Damage: number, Push: number }?,
 	-- Cada mob del evento a `SiegeRange` studs o menos del objetivo le quita
 	-- `SiegeDamage` por segundo.
 	SiegeRange: number,
@@ -50,6 +57,43 @@ local ZoneEvents = {}
 ZoneEvents.Thresholds = { { Tier = "Gold", At = 0.7 }, { Tier = "Silver", At = 0.4 }, { Tier = "Bronze", At = 0.1 } }
 
 ZoneEvents.List = {
+	{
+		Id = "SandStorm",
+		Zone = "RedSands",
+		Subarea = "SaltOasis",
+		Interval = 30 * 60,
+		Warning = 30,
+		Duration = 5 * 60,
+		Target = World.RedSands.Well,
+		TargetHealth = 800,
+		Targets = World.RedSands.Carts,
+		SiegeRange = 9,
+		SiegeDamage = 5,
+		Gust = { Interval = 20, Warn = 1.5, Width = 8, Length = 190, Depth = 45, Damage = 30, Push = 40 },
+		-- Los bandidos salen de las dunas al oeste, al este y al sur del oasis.
+		Spawns = { Vector3.new(318, 0, -150), Vector3.new(482, 0, -160), Vector3.new(400, 0, -215) },
+		Waves = {
+			{ At = 0, Mobs = { { Mob = "Bandit", Count = 4 }, { Mob = "BanditArcher", Count = 2 } } },
+			{ At = 70, Mobs = { { Mob = "Bandit", Count = 3 }, { Mob = "BanditArcher", Count = 3 } } },
+			{
+				At = 140,
+				Mobs = {
+					{ Mob = "Bandit", Count = 3 },
+					{ Mob = "BanditArcher", Count = 2 },
+					{ Mob = "BanditDrummer", Count = 1 },
+				},
+			},
+		},
+		MinLevel = 10,
+		MaxLevel = 13,
+		Points = { Damage = 1, Heal = 1, BannerHit = 40 },
+		BannerMob = "WarDrum",
+		Rewards = {
+			Bronze = { Xp = 1000, Gold = 60, ItemChance = 0 },
+			Silver = { Xp = 2000, Gold = 120, ItemChance = 0.25 },
+			Gold = { Xp = 3500, Gold = 200, ItemChance = 0.5 },
+		},
+	},
 	{
 		Id = "GoblinInvasion",
 		Zone = "Shadowwood",

@@ -170,4 +170,49 @@ return function(t: any)
 			end
 		end
 	end)
+
+	t.test("la Tumba del Faraón tiene 7 salas, 3 jefes y puntos de control", function()
+		local Tomb = Dungeons.ById.ForgottenTomb
+		expect.equal(#Tomb.Rooms, 7)
+		expect.equal(Dungeons.BossCount(Tomb), 3)
+		expect.equal(Tomb.Zone, "RedSands")
+		expect.equal(Tomb.Requires, "KeyOfAnkhamon")
+		expect.equal(Dungeons.Checkpoint(Tomb, { [3] = true, [5] = true }), 5)
+		expect.equal(Dungeons.Checkpoint(Tomb, { [3] = true }), 3)
+	end)
+
+	t.test("los ataques nuevos del motor están completos", function()
+		for id, attack in Mobs.Attacks do
+			if attack.Kind == "Shield" then
+				expect.truthy(attack.ShieldOf)
+			elseif attack.Kind == "Channel" then
+				expect.truthy(attack.Channel)
+				expect.truthy(attack.WindUp > 0)
+			elseif attack.Kind == "Wall" then
+				local wall = attack.Wall :: { Span: number, Gap: number }
+				expect.truthy(wall.Gap < wall.Span)
+				expect.truthy(attack.Width)
+			elseif attack.Kind == "Mark" then
+				expect.truthy(attack.Mark)
+				expect.truthy(attack.Radius)
+			end
+			expect.equal(attack.Id, id)
+		end
+		-- Los jefes de la Tumba solo usan ataques que existen y sus ayudantes también.
+		for _, bossId in { "SandGuardian", "MummyPriestess", "Pharaoh" } do
+			local def = Mobs.Mobs[bossId]
+			expect.truthy(def.Boss)
+			for _, phase in def.Phases :: { Mobs.PhaseDef } do
+				for _, id in phase.Attacks do
+					expect.truthy(Mobs.Attacks[id])
+				end
+				for _, id in phase.HardAttacks or {} do
+					expect.truthy(Mobs.Attacks[id])
+				end
+				if phase.Healers then
+					expect.truthy(Mobs.Mobs[phase.Healers.Mob])
+				end
+			end
+		end
+	end)
 end

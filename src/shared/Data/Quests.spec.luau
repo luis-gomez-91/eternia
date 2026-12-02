@@ -105,18 +105,22 @@ return function(t: any)
 	end)
 
 	t.test("faroles, altares, raíces y escoltas quedan dentro de los muros", function()
-		local half = World.Shadowwood.HalfWidth
-		local function inside(point: Vector3)
-			expect.truthy(math.abs(point.X) < half - 2)
-			expect.truthy(point.Z < 0 and point.Z > World.Shadowwood.RuinsEnd)
+		local function inside(subarea: string, point: Vector3)
+			if World.Subareas[subarea].Zone == "RedSands" then
+				expect.truthy(math.abs(point.X - World.RedSands.X) < World.RedSands.HalfWidth - 2)
+				expect.truthy(point.Z < 0 and point.Z > World.RedSands.CityEnd)
+			else
+				expect.truthy(math.abs(point.X) < World.Shadowwood.HalfWidth - 2)
+				expect.truthy(point.Z < 0 and point.Z > World.Shadowwood.RuinsEnd)
+			end
 		end
 		for _, def in Quests.List do
 			for _, objective in def.Objectives do
 				for _, point in objective.Points or {} do
-					inside(point)
+					inside(def.Subarea, point)
 				end
 				for _, point in objective.Route or {} do
-					inside(point)
+					inside(def.Subarea, point)
 				end
 			end
 		end
@@ -294,5 +298,48 @@ return function(t: any)
 				has(`Quest.{def.Id}.Goal{i}`)
 			end
 		end
+	end)
+
+	t.test("las Arenas Rojas tienen los 12 encargos y las 4 historias de su ficha", function()
+		local xp = { SaltOasis = 3000, DuneSea = 4500, BuriedCity = 4500 }
+		local tasks = 0
+		for subarea, reward in xp do
+			local board = Quests.ForBoard(subarea)
+			expect.equal(#board, 4)
+			for _, def in board do
+				tasks += 1
+				expect.equal(def.Xp, reward)
+			end
+		end
+		expect.equal(tasks, 12)
+		-- 48.000 XP de encargos y 25.500 de historia (con Rashid), como el reparto de la ficha.
+		local chain = { "ThirstAtTheOasis", "TheRoadCloser", "CityUnderTheSand", "KeyOfAnkhamon" }
+		local storyXp = { 3500, 5500, 7500, 9000 }
+		local total = 0
+		for i, id in chain do
+			local def = Quests.ById[id]
+			expect.equal(def.Kind, "Story")
+			expect.equal(def.Xp, storyXp[i])
+			total += def.Xp
+			if i > 1 then
+				expect.equal(def.Requires, chain[i - 1])
+			end
+		end
+		expect.equal(total, 25500)
+		expect.equal(Quests.ById.TheRoadCloser.TurnIn, "GuideSafia")
+		expect.equal(Quests.ById.CityUnderTheSand.Giver, "GuideSafia")
+		expect.equal(Quests.ById.CityUnderTheSand.TurnIn, "ArchaeologistNeith")
+		expect.equal(Quests.ById.KeyOfAnkhamon.Giver, "ArchaeologistNeith")
+	end)
+
+	t.test("los puntos de los encargos de las Arenas Rojas caen dentro de su plano", function()
+		for _, id in { "SignalSmoke", "RouteBeacons", "BreakSeals", "CityUnderTheSand" } do
+			for _, objective in Quests.ById[id].Objectives do
+				for _, point in objective.Points :: { Vector3 } do
+					expect.truthy(math.abs(point.X - World.RedSands.X) <= World.RedSands.HalfWidth)
+				end
+			end
+		end
+		expect.equal(Quests.ById.BreakSeals.Objectives[1].Prop, "Seal")
 	end)
 end

@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Hazards = require(ReplicatedStorage.Shared.Data.Hazards)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Status = require(script.Parent.Parent.Combat.Status)
 local DamageService = require(script.Parent.DamageService)
 
@@ -30,6 +31,8 @@ export type Spec = {
 	Source: Model?, -- quien las puso (el daño cuenta como suyo)
 	Mobs: boolean?, -- el cepo también atrapa mobs (los lobos de Gruñón)
 	MobRoot: number?, -- segundos que inmoviliza a un mob
+	Push: number?, -- Strip: empuja a los que golpea a lo largo de `Direction` (studs/s)
+	PushAway: Vector3?, -- Strip: empuja hacia afuera de este punto en vez de a lo largo
 }
 
 type Zone = {
@@ -45,6 +48,9 @@ local MAX_HEIGHT_DIFF = 8
 local WARN_COLOR = Color3.fromRGB(255, 70, 60)
 local TRAP_COLOR = Color3.fromRGB(150, 50, 45)
 local POOL_COLOR = Color3.fromRGB(120, 200, 60)
+
+-- Empuje: algo hacia arriba para que se note (igual que en MobService).
+local PUSH_LIFT = 0.35
 
 local HazardService = {}
 
@@ -176,8 +182,20 @@ local function victims(spec: Spec): { Model }
 end
 
 local function hit(spec: Spec, character: Model, amount: number)
+	local dealt = 0
 	if amount > 0 then
-		DamageService.DamagePlayer(character, amount, spec.Impact, spec.Source)
+		dealt = DamageService.DamagePlayer(character, amount, spec.Impact, spec.Source)
+	end
+	local push = spec.Push
+	local player = Players:GetPlayerFromCharacter(character)
+	local body = character:FindFirstChild("HumanoidRootPart")
+	if push and player and body and body:IsA("BasePart") and (dealt > 0 or amount <= 0) then
+		local direction = spec.Direction or Vector3.xAxis
+		if spec.PushAway then
+			local away = Vector3.new(body.Position.X - spec.PushAway.X, 0, body.Position.Z - spec.PushAway.Z)
+			direction = if away.Magnitude > 1e-3 then away.Unit else direction
+		end
+		Remotes.Event("Knockback"):FireClient(player, direction * push + Vector3.new(0, push * PUSH_LIFT, 0))
 	end
 	local root = spec.Root
 	if root and root > 0 then

@@ -1,7 +1,7 @@
 # Mazmorra: Tumba del Faraón Olvidado
 
 **Estado:** Aprobada (por Claude, 2 dic 2026) · **Fase:** 3 · **Zona:** [Arenas Rojas](../zonas/arenas-rojas.md) (puerta al fondo de la Ciudad Enterrada) · **Nivel mínimo:** 17 en normal, 20 en difícil
-**Concepto visual:** pendiente · **Caja gris:** pendiente (tarea 14 de [ESTADO.md](../../ESTADO.md))
+**Concepto visual:** pendiente · **Caja gris:** hecha (2 dic 2026, tarea 14 de [ESTADO.md](../../ESTADO.md)), con lo que falta anotado ahí
 
 ## Idea
 Bajo la capital enterrada, el Faraón Ankhamon duerme custodiado por su guardia de arena y su sacerdotisa, y se mantiene vivo con escudos de luz y curaciones rituales. Es la segunda mazmorra y enseña su mecánica principal: **romper escudos y cortar curaciones**. Cada jefe le suma algo: el escudo que hay que romper a tiempo (Guardián de Arena), el que cura y hay que interrumpir (Sacerdotisa Momia) y las dos cosas a la vez, con ayudantes que protegen al jefe (Faraón Ankhamon). La primera mazmorra enseñó a moverse; esta enseña a elegir el objetivo y a coordinar el daño.

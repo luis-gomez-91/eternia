@@ -853,3 +853,104 @@ Finder.Error.ModeLevel,This mode needs level {level}.,Error del buscador de grup
 Finder.Error.Locked,You haven't finished the story that opens this dungeon.,Error del buscador de grupo,,No terminaste la historia que abre esta mazmorra.
 Finder.Error.Banned,You left a dungeon early and have to wait to queue again.,Error del buscador de grupo,,Abandonaste una mazmorra y tienes que esperar para volver a la cola.
 Finder.Error.Mode,That didn't work.,Error del buscador de grupo,,No se pudo.
+Subarea.SaltOasis,Salt Oasis,Glosario: subárea 1 de las Arenas Rojas,,Oasis de Sal
+Subarea.DuneSea,Sea of Dunes,Glosario: subárea 2 de las Arenas Rojas,,Mar de Dunas
+Subarea.BuriedCity,Buried City,Glosario: subárea 3 de las Arenas Rojas,,Ciudad Enterrada
+Place.ForgottenTombGate,Tomb of the Forgotten Pharaoh,Cartel de la puerta de la mazmorra,,Tumba del Faraón Olvidado
+Mob.Scorpion,Sand Scorpion,Glosario,,Escorpión de Arena
+Mob.Bandit,Desert Bandit,Glosario,,Bandido del Desierto
+Mob.BanditArcher,Bandit Crossbowman,Glosario,,Ballestero Bandido
+Mob.Beetle,Burrowing Beetle,Glosario,,Escarabajo Cavador
+Mob.Mummy,Bandaged Mummy,Glosario,,Momia Vendada
+Mob.MummyPriest,Bandaged Priest,Glosario,,Sacerdote Vendado
+Mob.SandGuard,Sand Guard,Glosario,,Guardia de Arena
+Mob.ScorpionKing,Scorpion King,Glosario: élite raro del Mar de Dunas,,Escorpión Rey
+Mob.BanditChief,Chief Rashid,Jefe de la historia 2 de las Arenas Rojas,,Cabecilla Rashid
+Mob.BanditDrummer,Drum Chief,Élite del evento de la tormenta de arena,,Cabecilla del Tambor
+Mob.WarDrum,War Drum,Tambor que da más daño a los bandidos,,Tambor de guerra
+Mob.Centurion,Bandaged Centurion,Momia con nombre (encargo 12),,Centurión Vendado
+Event.SandStorm,Sandstorm,Evento de zona de las Arenas Rojas,,Tormenta de arena
+Event.SandStorm.Warning,A sandstorm is falling on the oasis! ({seconds} s),Aviso 30 s antes del evento,,¡Una tormenta de arena cae sobre el oasis! ({seconds} s)
+Event.SandStorm.Start,Sandstorm! Defend the caravan.,Aviso al empezar el evento,,¡Tormenta de arena! Defiende la caravana.
+Event.SandStorm.Saved,The caravan is saved! The bandits flee.,Aviso al ganar el evento,,¡La caravana se salvó! Los bandidos huyen.
+Event.SandStorm.Lost,The bandits looted the caravan.,Aviso al perder el evento,,Los bandidos saquearon la caravana.
+Event.SandStorm.Target,Wagons,Barra de vida del objetivo del evento,,Carretas
+Event.GoblinInvasion.Target,Mill,Barra de vida del objetivo del evento,,Molino
+Quest.Prompt.Break,Break,Acción del ProximityPrompt de un sello (mantener),,Romper
+Npc.MerchantIdris,Idris the Merchant,Nombre de NPC (Oasis de Sal),,Mercader Idris
+Npc.MerchantIdris.Greeting,"Water and salt, traveler. Here the one costs more than the other.",Saludo del mercader,,"Agua y sal, viajero. Aquí cuesta más la una que la otra."
+Npc.MerchantIdris.Storm,"When the sky turns orange, the storm brings the bandits. Defend my wagons and the caravan will pay you.",Idris presenta el evento,,"Cuando el cielo se pone naranja, la tormenta trae a los bandidos. Defiende mis carretas y la caravana te paga."
+Npc.Topic.Storm,The storm?,Tema para preguntarle a un NPC,,¿La tormenta?
+Npc.GuideSafia,Safia the Guide,Nombre de NPC (Mar de Dunas),,Guía Safia
+Npc.GuideSafia.Greeting,The dunes move. Whoever stands still gets lost.,Saludo de la guía,,"Las dunas se mueven. El que se queda quieto, se pierde."
+Npc.GuideSafia.ScorpionKing,"Something big lives in the southern hollow: a scorpion king. If you hear the sand crack, run.",Safia habla del élite,,"Algo grande vive en la hondonada del sur: un escorpión rey. Si oyes la arena crujir, corre."
+Npc.Topic.ScorpionKing,The southern hollow?,Tema para preguntarle a un NPC,,¿La hondonada del sur?
+Npc.ArchaeologistNeith,Neith the Archaeologist,Nombre de NPC (Ciudad Enterrada),,Arqueóloga Neith
+Npc.ArchaeologistNeith.Greeting,"Watch where you step: all of this is a house, and its owners never left.",Saludo de la arqueóloga,,"Cuidado donde pisas: todo esto es una casa, y sus dueños no se fueron."
+Npc.ArchaeologistNeith.TombOpen,The tomb is open. Break the shields and cut the healing; the pharaoh's sun won't go out on its own.,Neith después de la historia 4,,La tumba está abierta. Rompe los escudos y corta las curaciones; el sol del faraón no se apaga solo.
+Npc.ArchaeologistNeith.Ankhamon,"Ankhamon wanted to live forever, so his own people sealed him in. He keeps himself alive with shields of light and rituals.",Neith habla del faraón,,Ankhamon quiso vivir para siempre y los suyos lo sellaron. Se mantiene vivo con escudos de luz y rituales.
+Npc.Topic.Ankhamon,Pharaoh Ankhamon?,Tema para preguntarle a un NPC,,¿El faraón Ankhamon?
+Quest.ThirstAtTheOasis,Thirst at the Oasis,Historia 1 de las Arenas Rojas,,Sed en el oasis
+Quest.ThirstAtTheOasis.Offer,The bandits took the well and charge for every sip. Drive them off and bring me their leader's seal.,Idris ofrece la historia 1,,Los bandidos tapan el pozo y cobran por cada trago. Echa a esos perros y tráeme el sello de su cabecilla.
+Quest.ThirstAtTheOasis.Active,The bandits camp east of the well. The seal hangs on one of them.,Idris mientras se hace la historia 1,,Los bandidos acampan al este del pozo. El sello cuelga de uno de ellos.
+Quest.ThirstAtTheOasis.Done,"The well runs free again. But Rashid, their chief, still holds the road south.",Idris al entregar la historia 1,,"El pozo corre libre otra vez. Pero Rashid, su cabecilla, aún tiene la ruta del sur."
+Quest.ThirstAtTheOasis.Goal1,Bandits driven off: {done}/{total},Objetivo,,Bandidos echados: {done}/{total}
+Quest.ThirstAtTheOasis.Goal2,Bandit seal: {done}/{total},Objetivo,,Sello bandido: {done}/{total}
+Quest.TheRoadCloser,The One Who Closes the Road,Historia 2 de las Arenas Rojas,,El que cierra el camino
+Quest.TheRoadCloser.Offer,"Rashid blocks the road to the Sea of Dunes. Finish him and take his seal to Safia, the guide.",Idris ofrece la historia 2,,"Rashid cierra la ruta al Mar de Dunas. Acaba con él y lleva su sello a Safia, la guía."
+Quest.TheRoadCloser.Active,"Rashid hides at the edge of the oasis, where the dunes begin. He whistles for help.",Idris mientras se hace la historia 2,,"Rashid se esconde al borde del oasis, donde empiezan las dunas. Silba para pedir ayuda."
+Quest.TheRoadCloser.Done,"Rashid won't collect tolls anymore. The road is yours, and mine too.",Safia al entregar la historia 2,,"Rashid ya no cobrará peaje. La ruta es tuya, y la mía también."
+Quest.TheRoadCloser.Goal1,Chief Rashid's seal: {done}/{total},Objetivo,,Sello del Cabecilla Rashid: {done}/{total}
+Quest.CityUnderTheSand,The City Beneath the Sand,Historia 3 de las Arenas Rojas,,La ciudad bajo la arena
+Quest.CityUnderTheSand.Offer,The obelisks mark the road to the city beneath the sand. Talk to Neith: she can read what they say. Light the 4 obelisks.,Safia ofrece la historia 3,,Los obeliscos marcan el camino a la ciudad bajo la arena. Habla con Neith: ella sabe leer lo que dicen. Enciende los 4 obeliscos.
+Quest.CityUnderTheSand.Active,The obelisks stand along the avenue of the Buried City. The mummies wake when you get close.,Safia mientras se hace la historia 3,,Los obeliscos están a lo largo de la avenida de la Ciudad Enterrada. Las momias despiertan si te acercas.
+Quest.CityUnderTheSand.Done,Ankhamon wanted to live forever and his own people sealed him in. Now the tomb shows itself.,Neith al entregar la historia 3,,Ankhamon quiso vivir para siempre y los suyos lo sellaron. Ahora la tumba se muestra.
+Quest.CityUnderTheSand.Goal1,Obelisks lit: {done}/{total},Objetivo,,Obeliscos encendidos: {done}/{total}
+Quest.KeyOfAnkhamon,The Key of Ankhamon,Historia 4 de las Arenas Rojas,,La llave de Ankhamon
+Quest.KeyOfAnkhamon.Offer,I need the Scorpion King's stinger and the three centurions' seals. With them I'll forge the key.,Neith ofrece la historia 4,,Necesito el aguijón del Escorpión Rey y los sellos de los tres centuriones. Con ellos forjaré la llave.
+Quest.KeyOfAnkhamon.Active,The Scorpion King lives in the hollow of the Sea of Dunes. The centurions guard the sunken quarters.,Neith mientras se hace la historia 4,,El Escorpión Rey vive en la hondonada del Mar de Dunas. Los centuriones cuidan los barrios hundidos.
+Quest.KeyOfAnkhamon.Done,"The key is forged. The door of the tomb opens; beneath it, on a golden throne, waits Ankhamon.",Neith al entregar la historia 4,,"La llave está forjada. La puerta de la tumba se abre; bajo ella, en un trono de oro, espera Ankhamon."
+Quest.KeyOfAnkhamon.Goal1,Scorpion King's stinger: {done}/{total},Objetivo,,Aguijón del Escorpión Rey: {done}/{total}
+Quest.KeyOfAnkhamon.Goal2,Centurion seals: {done}/{total},Objetivo,,Sellos de centuriones: {done}/{total}
+Quest.ScorpionsAtTheWell,Scorpions at the Well,Encargo de las Arenas Rojas,,Escorpiones en el pozo
+Quest.ScorpionsAtTheWell.Offer,Scorpions nest in the rocks around the well. Kill 8 Sand Scorpions.,Descripción del encargo,,Los escorpiones anidan en las rocas junto al pozo. Mata 8 Escorpiones de Arena.
+Quest.ScorpionsAtTheWell.Goal1,Sand Scorpions: {done}/{total},Objetivo,,Escorpiones de Arena: {done}/{total}
+Quest.StolenWater,Stolen Water,Encargo de las Arenas Rojas,,Agua robada
+Quest.StolenWater.Offer,The bandits took our waterskins. Recover 6 from the Desert Bandits.,Descripción del encargo,,Los bandidos se llevaron nuestros odres. Recupera 6 de los Bandidos del Desierto.
+Quest.StolenWater.Goal1,Waterskins: {done}/{total},Objetivo,,Odres de agua: {done}/{total}
+Quest.SaltCaravan,The Salt Caravan,Encargo de las Arenas Rojas,,La caravana de sal
+Quest.SaltCaravan.Offer,Walk Idris's camel to the milestone at the edge of the Sea of Dunes. Bandits lie in ambush on the way.,Descripción del encargo,,Acompaña al camello de Idris hasta el mojón del Mar de Dunas. Los bandidos esperan en el camino.
+Quest.SaltCaravan.Goal1,Bring the camel to the milestone,Objetivo,,Lleva el camello hasta el mojón
+Quest.SignalSmoke,Signal Smoke,Encargo de las Arenas Rojas,,Humo para las caravanas
+Quest.SignalSmoke.Offer,"Light the 3 signal braziers in the oasis so the caravans find the way. If you get hit while lighting one, start over.",Descripción del encargo,,"Enciende los 3 braseros de señal del oasis para que las caravanas encuentren el camino. Si te golpean mientras enciendes uno, empieza de nuevo."
+Quest.SignalSmoke.Goal1,Braziers lit: {done}/{total},Objetivo,,Braseros encendidos: {done}/{total}
+Quest.StormAntidote,Antidote for the Storm,Encargo de las Arenas Rojas,,Antídoto para la tormenta
+Quest.StormAntidote.Offer,Safia needs an antidote. Bring 6 stingers from Sand Scorpions.,Descripción del encargo,,Safia necesita un antídoto. Trae 6 aguijones de Escorpiones de Arena.
+Quest.StormAntidote.Goal1,Scorpion stingers: {done}/{total},Objetivo,,Aguijones de escorpión: {done}/{total}
+Quest.CrossbowsInTheDunes,Crossbows in the Dunes,Encargo de las Arenas Rojas,,Ballesteros en las dunas
+Quest.CrossbowsInTheDunes.Offer,Crossbowmen pick off the caravans from the dunes. Kill 10 Bandit Crossbowmen. Use the dunes for cover.,Descripción del encargo,,Los ballesteros acechan a las caravanas desde las dunas. Mata 10 Ballesteros Bandidos. Usa las dunas como cobertura.
+Quest.CrossbowsInTheDunes.Goal1,Bandit Crossbowmen: {done}/{total},Objetivo,,Ballesteros Bandidos: {done}/{total}
+Quest.RouteBeacons,Route Beacons,Encargo de las Arenas Rojas,,Balizas de la ruta
+Quest.RouteBeacons.Offer,Light the 4 beacons on the dunes to mark the route. A sand curtain opens when you finish.,Descripción del encargo,,Enciende las 4 balizas de las dunas para marcar la ruta. Una cortina de arena se abre al terminar.
+Quest.RouteBeacons.Goal1,Beacons lit: {done}/{total},Objetivo,,Balizas encendidas: {done}/{total}
+Quest.LostCamelDriver,Lost Camel Driver,Encargo de las Arenas Rojas,,Camellero perdido
+Quest.LostCamelDriver.Offer,A wounded camel driver waits at a milestone. Take him to the campfire at the small oasis and keep the beasts away.,Descripción del encargo,,Un camellero herido espera en un mojón. Llévalo hasta la fogata del oasis chico y mantén lejos a las bestias.
+Quest.LostCamelDriver.Goal1,Bring the camel driver to the campfire,Objetivo,,Lleva al camellero a la fogata
+Quest.RestlessWraps,Restless Wraps,Encargo de las Arenas Rojas,,Vendas inquietas
+Quest.RestlessWraps.Offer,The bandaged ones walk the avenue again. Kill 8 Bandaged Mummies. Hit them after their punch.,Descripción del encargo,,Los vendados vuelven a caminar por la avenida. Mata 8 Momias Vendadas. Pégales después de su puñetazo.
+Quest.RestlessWraps.Goal1,Bandaged Mummies: {done}/{total},Objetivo,,Momias Vendadas: {done}/{total}
+Quest.AnkhAmulets,Ankh Amulets,Encargo de las Arenas Rojas,,Amuletos de ankh
+Quest.AnkhAmulets.Offer,The priests carry golden ankhs. Bring 5 amulets. Kill the priest first: he heals the others.,Descripción del encargo,,Los sacerdotes llevan ankhs de oro. Trae 5 amuletos. Mata primero al sacerdote: cura a los demás.
+Quest.AnkhAmulets.Goal1,Ankh amulets: {done}/{total},Objetivo,,Amuletos de ankh: {done}/{total}
+Quest.BreakSeals,Sand Seals,Encargo de las Arenas Rojas,,Sellos de arena
+Quest.BreakSeals.Offer,Break the 4 sand seals in the sunken quarters. Each one wakes 2 Sand Guards. A sealed hall opens when you finish.,Descripción del encargo,,Rompe los 4 sellos de arena de los barrios hundidos. Cada uno despierta a 2 Guardias de Arena. Una sala sellada se abre al terminar.
+Quest.BreakSeals.Goal1,Seals broken: {done}/{total},Objetivo,,Sellos rotos: {done}/{total}
+Quest.Centurions,Centurions,Encargo de las Arenas Rojas,,Centuriones
+Quest.Centurions.Offer,"Three named mummies command the city, one per quarter. Kill the 3 Bandaged Centurions.",Descripción del encargo,,"Tres momias con nombre mandan en la ciudad, una por barrio. Mata a los 3 Centuriones Vendados."
+Quest.Centurions.Goal1,Bandaged Centurions: {done}/{total},Objetivo,,Centuriones Vendados: {done}/{total}
+Mob.SandGuardian,Sand Guardian,Glosario: jefe 1 de la Tumba del Faraón,,Guardián de Arena
+Mob.MummyPriestess,Mummy Priestess,Glosario: jefe 2 de la Tumba del Faraón,,Sacerdotisa Momia
+Mob.Pharaoh,Pharaoh Ankhamon,Glosario: jefe final de la Tumba del Faraón,,Faraón Ankhamon
+Mob.StoneAnkh,Stone Ankh,Glosario: estatua que cura a Ankhamon,,Ankh de piedra
+Mob.Canope,Canopic Jar,Glosario: vasija con escudo que suelta escarabajos,,Canope
+Mob.Cocoon,Cocoon,Glosario: capullo de la Madre Araña que envuelve a un jugador,,Capullo

@@ -59,4 +59,29 @@ return function(t: any)
 		expect.equal(table.concat(ZoneEvents.WavesBetween(invasion, 69, 71), ","), "2")
 		expect.equal(table.concat(ZoneEvents.WavesBetween(invasion, 0, 300), ","), "2,3")
 	end)
+
+	t.test("la tormenta de arena defiende 3 carretas y tiene ráfagas", function()
+		local storm = ZoneEvents.ById.SandStorm
+		expect.equal(storm.Zone, "RedSands")
+		expect.equal(#(storm.Targets :: { Vector3 }), 3)
+		expect.equal(storm.TargetHealth, 800)
+		expect.equal(storm.SiegeDamage, 5)
+		expect.equal(storm.Gust and storm.Gust.Interval, 20)
+		expect.equal(storm.Gust and storm.Gust.Width, 8)
+		expect.equal(storm.Gust and storm.Gust.Damage, 30)
+		expect.equal(storm.Rewards.Bronze.Xp, 1000)
+		expect.equal(storm.Rewards.Silver.Xp, 2000)
+		expect.equal(storm.Rewards.Gold.Xp, 3500)
+		-- Con la tercera oleada llega el Cabecilla del Tambor, que planta el tambor.
+		local last = storm.Waves[3].Mobs
+		expect.equal(last[#last].Mob, "BanditDrummer")
+		expect.truthy(Mobs.Mobs[storm.BannerMob].Aura.Boost == 0.2)
+		for _, wave in storm.Waves do
+			for _, group in wave.Mobs do
+				expect.truthy(Mobs.Mobs[group.Mob] ~= nil)
+			end
+		end
+		expect.equal(ZoneEvents.MobLevel(storm, { 5 }), 10)
+		expect.equal(ZoneEvents.MobLevel(storm, { 20 }), 13)
+	end)
 end

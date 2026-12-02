@@ -112,6 +112,16 @@ local function attachHealthBar(model: Model)
 	fill.BorderSizePixel = 0
 	fill.Parent = back
 
+	-- Escudo que absorbe (dorado, delgado, sobre la barra).
+	local absorbBar = Instance.new("Frame")
+	absorbBar.AnchorPoint = Vector2.new(0, 1)
+	absorbBar.Position = UDim2.fromScale(0, 1)
+	absorbBar.BackgroundColor3 = Color3.fromRGB(255, 215, 110)
+	absorbBar.BorderSizePixel = 0
+	absorbBar.Size = UDim2.fromScale(0, 0.4)
+	absorbBar.ZIndex = 3
+	absorbBar.Parent = back
+
 	local hpText = Instance.new("TextLabel")
 	hpText.BackgroundTransparency = 1
 	hpText.Size = UDim2.fromScale(1, 1)
@@ -130,9 +140,19 @@ local function attachHealthBar(model: Model)
 		fill.Size = UDim2.fromScale(math.clamp(health / maxHealth, 0, 1), 1)
 		hpText.Text = `{Locale.Number(math.ceil(health))} / {Locale.Number(maxHealth)}`
 	end
+	local function refreshAbsorb()
+		local hp = model:GetAttribute("ShieldHP")
+		local max = model:GetAttribute("ShieldMax")
+		absorbBar.Size = UDim2.fromScale(
+			if typeof(hp) == "number" and typeof(max) == "number" and max > 0 then math.clamp(hp / max, 0, 1) else 0,
+			0.4
+		)
+	end
 	refresh()
+	refreshAbsorb()
 	model:GetAttributeChangedSignal("Health"):Connect(refresh)
 	model:GetAttributeChangedSignal("MaxHealth"):Connect(refresh)
+	model:GetAttributeChangedSignal("ShieldHP"):Connect(refreshAbsorb)
 
 	local plate: Plate = { gui = gui, nameLabel = nameLabel, back = back, hpText = hpText }
 	setFull(plate, TargetController.Get() == model)
