@@ -421,11 +421,19 @@ local function buildPortals(city: World.CityDef)
 		for _, side in { -1, 1 } do
 			ZoneProps.Place("Banner", base * CFrame.new(side * 11, FLOOR_TOP, 0.5), folder)
 		end
-		at(Vector3.new(14, 1, 5), Vector3.new(0, FLOOR_TOP + 0.5, 0), "PortalStep", CITY_TRIM)
-		at(Vector3.new(1.5, 13, 1.5), Vector3.new(-5.5, FLOOR_TOP + 7.5, 0), "PortalPost", CITY_STONE)
-		at(Vector3.new(1.5, 13, 1.5), Vector3.new(5.5, FLOOR_TOP + 7.5, 0), "PortalPost", CITY_STONE)
-		at(Vector3.new(12.5, 1.5, 1.5), Vector3.new(0, FLOOR_TOP + 14.75, 0), "PortalTop", CITY_GOLD).CanCollide = false
-		local gate = at(Vector3.new(9.5, 12, 1), Vector3.new(0, FLOOR_TOP + 7, 0), "Portal", PORTAL_OFF)
+		-- Arco de Meshy (ZoneProps) con el vano vacío; sin él, el de bloques.
+		local arch = ZoneProps.Place("PortalArch", base * CFrame.new(0, FLOOR_TOP, 0), folder)
+		local gate: Part
+		if arch then
+			gate = at(Vector3.new(8, 11, 0.6), Vector3.new(0, FLOOR_TOP + 6.2, 0), "Portal", PORTAL_OFF)
+		else
+			at(Vector3.new(14, 1, 5), Vector3.new(0, FLOOR_TOP + 0.5, 0), "PortalStep", CITY_TRIM)
+			at(Vector3.new(1.5, 13, 1.5), Vector3.new(-5.5, FLOOR_TOP + 7.5, 0), "PortalPost", CITY_STONE)
+			at(Vector3.new(1.5, 13, 1.5), Vector3.new(5.5, FLOOR_TOP + 7.5, 0), "PortalPost", CITY_STONE)
+			at(Vector3.new(12.5, 1.5, 1.5), Vector3.new(0, FLOOR_TOP + 14.75, 0), "PortalTop", CITY_GOLD).CanCollide =
+				false
+			gate = at(Vector3.new(9.5, 12, 1), Vector3.new(0, FLOOR_TOP + 7, 0), "Portal", PORTAL_OFF)
+		end
 		gate.Material = Enum.Material.Glass
 		gate.Transparency = 0.4
 		gate.CanCollide = false

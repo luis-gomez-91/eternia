@@ -177,6 +177,9 @@ function ProgressController:Start()
 		if typeof(level) == "number" and typeof(lastLevel) == "number" and level > lastLevel then
 			showLevelUp(banner, level, unlockedBetween(lastLevel, level), World.PortalsOpenedBetween(lastLevel, level))
 			FeedbackController.PlayLocal("LevelUp")
+			if #World.PortalsOpenedBetween(lastLevel, level) > 0 then
+				task.delay(0.8, FeedbackController.PlayUi, "PortalUnlock")
+			end
 		end
 		lastLevel = level
 	end)
