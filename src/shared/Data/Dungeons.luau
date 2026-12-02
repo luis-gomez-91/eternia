@@ -103,9 +103,9 @@ end
 
 -- Guarida de Raíz Negra (fichas/mazmorras/guarida-de-raiz-negra.md): las 7 salas
 -- de la ficha en caja gris y sus 3 jefes. Falta de la ficha lo que el motor de
--- ataques no sabe hacer todavía: el escudo y las raíces vivas de Krag, el capullo
--- que envuelve, los círculos seguros y la mecánica de difícil de cada jefe (ver
--- ESTADO.md). El atajo de la galería a la entrada tampoco existe.
+-- ataques no sabe hacer todavía: el capullo que envuelve, las ondas con hueco y la
+-- mecánica de difícil de cada jefe (ver ESTADO.md). El escudo de raíces vivas y
+-- los círculos seguros de Krag ya están. El atajo de la galería a la entrada tampoco existe.
 local BlackrootDen: DungeonDef = {
 	Id = "BlackrootDen",
 	Zone = "Shadowwood",

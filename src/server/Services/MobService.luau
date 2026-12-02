@@ -118,6 +118,10 @@ type Mob = {
 	returnStarted: number,
 	phase: number,
 	adds: { Mob },
+	-- Escudo de fase (PhaseDef.Shield): las raíces que hay que romper; con la
+	-- última, aturdido hasta `stunUntil` y con más daño recibido.
+	shield: { roots: { Mob }, stun: number, vulnerable: number }?,
+	stunUntil: number?,
 	attackers: { [Player]: true }, -- los que le hicieron daño: se llevan la XP al matarlo
 	expiresAt: number?, -- auras con duración: desaparece a esta hora (os.clock)
 	threat: Threat.Table,
@@ -369,6 +373,10 @@ local function startReturn(mob: Mob)
 	mob.returnStarted = os.clock()
 	mob.model:SetAttribute("Evading", true)
 	mob.model:SetAttribute("InCombat", false)
+	mob.shield = nil
+	mob.stunUntil = nil
+	mob.model:SetAttribute("Shielded", nil)
+	mob.model:SetAttribute("DamageTakenMult", nil)
 	Status.Clear(mob.model)
 	mob.root.Anchored = false
 	mob.humanoid.AutoRotate = true
@@ -531,6 +539,41 @@ local function summon(mob: Mob, attack: AttackDef)
 	end
 end
 
+-- Si una posición está dentro de alguno de los círculos seguros.
+local function inSafe(safe: { Vector3 }, radius: number, position: Vector3): boolean
+	for _, center in safe do
+		if flatDistance(center, position) <= radius then
+			return true
+		end
+	end
+	return false
+end
+
+-- Círculos seguros de un Slam: dentro de la zona, sin tocarse entre sí.
+local function pickSafe(origin: Vector3, zoneRadius: number, safe: { Count: number, Radius: number }): { Vector3 }
+	local positions: { Vector3 } = {}
+	for _ = 1, safe.Count do
+		local spot = origin
+		for _ = 1, 30 do
+			local angle = math.random() * 2 * math.pi
+			local distance = math.sqrt(math.random()) * math.max(0, zoneRadius - safe.Radius)
+			spot = origin + Vector3.new(math.sin(angle), 0, math.cos(angle)) * distance
+			local free = true
+			for _, other in positions do
+				if flatDistance(other, spot) < safe.Radius * 2 + 1 then
+					free = false
+					break
+				end
+			end
+			if free then
+				break
+			end
+		end
+		table.insert(positions, spot)
+	end
+	return positions
+end
+
 -- Aplica el daño del ataque en la zona que se avisó.
 local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, token: number)
 	local kind = attack.Kind
@@ -543,11 +586,15 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 			-- Revienta: muere al soltar el golpe (sin XP ni botín).
 			mob.model:SetAttribute("Health", 0)
 		end
+		local safe = data.Safe :: { Vector3 }?
 		for _, character in inCircle(data.Origin, attack.Radius :: number) do
+			local root = character:FindFirstChild("HumanoidRootPart")
+			if safe and root and root:IsA("BasePart") and inSafe(safe, (attack.Safe :: any).Radius, root.Position) then
+				continue
+			end
 			local dealt = DamageService.DamagePlayer(character, damageOf(mob, attack), attack.Impact)
 			local push = attack.Knockback
 			local player = playerOf(character)
-			local root = character:FindFirstChild("HumanoidRootPart")
 			if push and dealt > 0 and player and root and root:IsA("BasePart") then
 				-- El personaje es del cliente: el empuje lo aplica él.
 				local away = (root.Position - data.Origin) * FLAT
@@ -622,6 +669,9 @@ local function geometry(mob: Mob, attack: AttackDef, targetRoot: BasePart): { [s
 		data.Length = math.max(0, free - mob.def.HitRadius)
 	elseif kind == "Slam" then
 		data.Radius = attack.Radius
+		if attack.Safe then
+			data.Safe = pickSafe(origin, attack.Radius :: number, attack.Safe)
+		end
 	elseif kind == "Barrage" then
 		local positions: { Vector3 } = {}
 		local spread = attack.Spread or 20
@@ -753,6 +803,30 @@ local function checkPhase(mob: Mob): boolean
 		end
 		mob.model:SetAttribute("Evading", false)
 		mob.state = "Chase"
+		local shield = nextPhase.Shield
+		if shield then
+			-- Inmune hasta romper las raíces vivas (con la escala de la mazmorra).
+			local roots: { Mob } = {}
+			for _, offset in shield.Offsets do
+				local scaling = mob.scaling
+				local root = spawnMob(
+					MobData.Mobs[shield.Mob],
+					mob.home + offset,
+					nil,
+					shield.Level,
+					if scaling then { Health = scaling.Health, Damage = scaling.Damage } else nil
+				)
+				root.model:SetAttribute("Event", mob.model:GetAttribute("Event"))
+				table.insert(mob.adds, root)
+				table.insert(roots, root)
+				if targetRoot then
+					aggro(root, mob.target :: Player)
+				end
+			end
+			mob.shield = { roots = roots, stun = shield.Stun, vulnerable = shield.Vulnerable }
+			mob.model:SetAttribute("Evading", true)
+			mob.model:SetAttribute("Shielded", true)
+		end
 		if nextPhase.OnEnter then
 			startAttack(mob, MobData.Attacks[nextPhase.OnEnter], targetRoot)
 		end
@@ -802,6 +876,17 @@ end
 local function updateChase(mob: Mob, now: number)
 	if checkPhase(mob) then
 		return
+	end
+	-- Aturdido al romper el escudo: quieto y vulnerable hasta `stunUntil`.
+	local stunUntil = mob.stunUntil
+	if stunUntil then
+		if now < stunUntil then
+			setSpeed(mob, 0)
+			stop(mob)
+			return
+		end
+		mob.stunUntil = nil
+		mob.model:SetAttribute("DamageTakenMult", nil)
 	end
 	-- Congelado: quieto y sin empezar ataques hasta que se descongele.
 	if Status.IsFrozen(mob.model) then
@@ -1169,6 +1254,26 @@ function MobService.Remove(model: Model)
 end
 
 -- Aura: cura a los de su familia cerca; con duración, se va sola (sin botín).
+-- Escudo de fase: cuando cae la última raíz viva, el jefe deja de ser inmune,
+-- corta lo que hacía y queda aturdido y más vulnerable un rato.
+local function updateShield(mob: Mob, now: number)
+	local shield = mob.shield :: { roots: { Mob }, stun: number, vulnerable: number }
+	for _, root in shield.roots do
+		if root.state ~= "Dead" then
+			return
+		end
+	end
+	mob.shield = nil
+	mob.model:SetAttribute("Evading", false)
+	mob.model:SetAttribute("Shielded", nil)
+	mob.model:SetAttribute("DamageTakenMult", shield.vulnerable)
+	mob.stunUntil = now + shield.stun
+	mob.token += 1 -- corta el ataque en curso
+	mob.humanoid.AutoRotate = true
+	mob.state = "Chase"
+	stop(mob)
+end
+
 local function updateAura(mob: Mob, now: number)
 	local aura = mob.def.Aura :: MobData.AuraDef
 	if mob.expiresAt and now >= mob.expiresAt then
@@ -1286,6 +1391,9 @@ function MobService:Start()
 		for _, mob in list do
 			if mob.def.Aura and mob.state ~= "Dead" then
 				pcall(updateAura, mob, now)
+			end
+			if mob.shield and mob.state ~= "Dead" then
+				updateShield(mob, now)
 			end
 			local update = updaters[mob.state]
 			if update and mob.model.Parent then

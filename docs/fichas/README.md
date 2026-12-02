@@ -42,3 +42,19 @@ Una pieza no entra a construcción sin su ficha aprobada, ni a arte final sin pa
 | [Madre Araña](jefes/madre-arana.md) | Jefe 2 (Guarida de Raíz Negra) | 3 | Aprobada |
 | [Rey Goblin Krag](jefes/rey-goblin-krag.md) | Jefe final (Guarida de Raíz Negra) | 3 | Aprobada |
 | [Cría de Araña (add que explota)](mobs/cria-de-arana.md) | Mob (Guarida de Raíz Negra) | 3 | Aprobada |
+| [Arenas Rojas](zonas/arenas-rojas.md) | Zona | 3 | Aprobada |
+| [Escorpión de Arena (cuerpo a cuerpo con veneno)](mobs/escorpion-de-arena.md) | Mob (Arenas Rojas) | 3 | Aprobada |
+| [Bandido del Desierto](mobs/bandido-del-desierto.md) | Mob (Arenas Rojas) | 3 | Aprobada |
+| [Ballestero Bandido (a distancia)](mobs/ballestero-bandido.md) | Mob (Arenas Rojas) | 3 | Aprobada |
+| [Escarabajo Cavador (de carga)](mobs/escarabajo-cavador.md) | Mob (Arenas Rojas y Tumba) | 3 | Aprobada |
+| [Momia Vendada](mobs/momia-vendada.md) | Mob (Arenas Rojas y Tumba) | 3 | Aprobada |
+| [Sacerdote Vendado (sanador que protege)](mobs/sacerdote-vendado.md) | Mob (Arenas Rojas y Tumba) | 3 | Aprobada |
+| [Guardia de Arena (de piedra)](mobs/guardia-de-arena.md) | Mob (Arenas Rojas y Tumba) | 3 | Aprobada |
+| [Escorpión Rey (élite raro)](mobs/escorpion-rey.md) | Mob (élite, Arenas Rojas) | 3 | Aprobada |
+| [Mercader Idris](npcs/mercader-idris.md) | NPC (Arenas Rojas) | 3 | Aprobada |
+| [Guía Safia](npcs/guia-safia.md) | NPC (Arenas Rojas) | 3 | Aprobada |
+| [Arqueóloga Neith](npcs/arqueologa-neith.md) | NPC (Arenas Rojas) | 3 | Aprobada |
+| [Tumba del Faraón Olvidado](mazmorras/tumba-del-faraon-olvidado.md) | Mazmorra (Arenas Rojas) | 3 | Aprobada |
+| [Guardián de Arena](jefes/guardian-de-arena.md) | Jefe 1 (Tumba del Faraón Olvidado) | 3 | Aprobada |
+| [Sacerdotisa Momia](jefes/sacerdotisa-momia.md) | Jefe 2 (Tumba del Faraón Olvidado) | 3 | Aprobada |
+| [Faraón Ankhamon](jefes/faraon-ankhamon.md) | Jefe final (Tumba del Faraón Olvidado) | 3 | Aprobada |

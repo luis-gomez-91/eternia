@@ -1,0 +1,87 @@
+# Mazmorra: Tumba del Faraón Olvidado
+
+**Estado:** Aprobada (por Claude, 2 dic 2026) · **Fase:** 3 · **Zona:** [Arenas Rojas](../zonas/arenas-rojas.md) (puerta al fondo de la Ciudad Enterrada) · **Nivel mínimo:** 17 en normal, 20 en difícil
+**Concepto visual:** pendiente · **Caja gris:** pendiente (tarea 14 de [ESTADO.md](../../ESTADO.md))
+
+## Idea
+Bajo la capital enterrada, el Faraón Ankhamon duerme custodiado por su guardia de arena y su sacerdotisa, y se mantiene vivo con escudos de luz y curaciones rituales. Es la segunda mazmorra y enseña su mecánica principal: **romper escudos y cortar curaciones**. Cada jefe le suma algo: el escudo que hay que romper a tiempo (Guardián de Arena), el que cura y hay que interrumpir (Sacerdotisa Momia) y las dos cosas a la vez, con ayudantes que protegen al jefe (Faraón Ankhamon). La primera mazmorra enseñó a moverse; esta enseña a elegir el objetivo y a coordinar el daño.
+
+## Ambiente
+Salas de arenisca con jeroglíficos pintados, antorchas de brasa naranja y cristales turquesa en las columnas (el color de la zona). Arena que cae del techo, sarcófagos en las paredes y estatuas de chacal. Va de lo sencillo (vestíbulo, pasillos) a lo sagrado (santuario con el ankh de oro) y termina en la cámara del trono bajo un hueco que deja entrar un haz de sol, el "Sol eterno" de Ankhamon.
+
+## Mapa
+Recorrido en línea, de unos 650 studs, que baja en rampas. Duración objetivo: **12 a 15 min en normal** y 15 a 20 en difícil.
+
+```
+[Puerta de la Tumba] (desde la Ciudad Enterrada)
+   1 Vestíbulo de arena ── 2 Pasillo de arenas movedizas ── 3 Sala de los Guardianes (Guardián de Arena)  ◆ control
+                                                                  |
+   6 Galería de los sarcófagos ── 5 Santuario del Ankh (Sacerdotisa Momia)  ◆ control ── 4 Cámara de los canopes
+   ◆ control (antes del trono)
+          |
+   7 Cámara del Sol Eterno (Faraón Ankhamon) ── salida: escalera de luz a la Ciudad Enterrada
+```
+
+| # | Sala | Qué pasa | Duración |
+|---|---|---|---|
+| 1 | Vestíbulo de arena (entrada) | 2 grupos de Momias Vendadas con un Sacerdote Vendado: se aprende a romper su escudo y a matar primero al que cura | 2 min |
+| 2 | Pasillo de arenas movedizas | Trampa: charcos de arena que ralentizan y escarabajos que salen de la arena a embestir | 2 min |
+| 3 | Sala de los Guardianes | **Jefe 1: Guardián de Arena.** Escudo de arena que se rompe a tiempo o se regenera | 2,5 min |
+| 4 | Cámara de los canopes | Evento: romper 4 canopes (vasijas) con escudo que sueltan escarabajos y sellan la puerta | 1,5 min |
+| 5 | Santuario del Ankh | **Jefe 2: Sacerdotisa Momia.** Curación que hay que cortar y momias con escudo | 2,5 min |
+| 6 | Galería de los sarcófagos | 2 Guardias de Arena dormidos entre sarcófagos que se abren al pasar y suelo con rayos de sol; al fondo se abre el atajo | 1,5 min |
+| 7 | Cámara del Sol Eterno | **Jefe final: Faraón Ankhamon**, 3 fases | 3,5 min |
+
+## Grupos de mobs entre jefes
+Mobs de nivel 18 en normal (20 en difícil), con la vida y la XP de su ficha; los ayudantes que llaman los jefes y los escarabajos de los canopes no dan XP.
+
+| Lugar | Mobs | Cantidad |
+|---|---|---|
+| 1 Vestíbulo (2 grupos) | [Momia Vendada](../mobs/momia-vendada.md) + [Sacerdote Vendado](../mobs/sacerdote-vendado.md) | 3 + 1 por grupo (8) |
+| 2 Pasillo | [Escarabajo Cavador](../mobs/escarabajo-cavador.md), que salen de la arena al pasar | 4 |
+| 4 Cámara de los canopes | Escarabajo Cavador, de los canopes | Sin tope: 2 por canope cada 8 s hasta romperlo |
+| 6 Galería | [Guardia de Arena](../mobs/guardia-de-arena.md) de nivel 19 y 3 Momias Vendadas que salen de los sarcófagos al cruzar la mitad de la sala | 2 + 3 |
+
+**Trampa del pasillo (sala 2):** cada 3 s aparece un charco de arena de radio 4 bajo un jugador al azar (1 s de aviso) que dura 8 s y ralentiza 50%; no hace daño por sí solo, pero los escarabajos embisten a quien no puede moverse (el castigo es quedarse en la arena). En difícil, 2 charcos por tanda.
+
+**Evento de los canopes (sala 4):** 4 canopes de 300 de vida para un jugador (con la misma escala del grupo que los jefes), cada uno con un Escudo de ankh que absorbe otros 300: hay que romper el escudo antes de dañar la vasija. Cada canope suelta 2 escarabajos cada 8 s mientras esté entero. No hay derrota: si se tarda, se juntan más escarabajos.
+
+**Suelo de la galería (sala 6):** rayos de sol de radio 4 que bajan con 1 s de aviso, duran 3 s y hacen 8 de daño por segundo. Los guardias se pueden rodear (detectan a 14 studs), pero la puerta del trono se abre al matarlos.
+
+## Escala por grupo (normal)
+El daño no cambia; la vida de jefes, mobs, canopes y escudos sube con el grupo: **×1 con 1 jugador, ×1,8 con 2, ×2,5 con 3 y ×3,2 con 4**, igual que la Guarida de Raíz Negra (`Data/Dungeons`).
+
+## Jefes
+| Jefe | Nivel | Vida (1 jugador) | Ficha |
+|---|---|---|---|
+| Guardián de Arena | 19 | 11.000 | [guardian-de-arena.md](../jefes/guardian-de-arena.md) |
+| Sacerdotisa Momia | 19 | 14.000 | [sacerdotisa-momia.md](../jefes/sacerdotisa-momia.md) |
+| Faraón Ankhamon | 20 | 22.000 | [faraon-ankhamon.md](../jefes/faraon-ankhamon.md) |
+
+La vida de los jefes sale de lo que un jugador de nivel 17 a 20 hace de daño por segundo (unas 2,5 veces el de la Guarida con la subida de nivel y de equipo) para dar las mismas duraciones de la ficha de cada uno; se ajusta con la prueba en caja gris (tarea 14). Los números de daño de los ataques también suben unas 2,5 veces respecto de la Guarida.
+
+## Atajos y puntos de control
+- **Puntos de control** (cuenco de brasas donde se reaparece): después del Guardián, después de la Sacerdotisa y antes de la Cámara del Sol Eterno.
+- **Atajo:** al matar a los guardias de la galería, una puerta de arenisca se abre y une la sala 6 con la entrada; quien entra tarde al grupo o reaparece llega a la cámara del trono en 20 s.
+- **Salida:** al morir Ankhamon, el Sol eterno se apaga y se abre una escalera de luz a la Ciudad Enterrada, junto a la fogata 3. También vale volver a la ciudad.
+- Si muere todo el grupo, el jefe de la sala vuelve a tener toda su vida; los jefes ya derrotados siguen muertos ([PLAN.md](../../PLAN.md#reglas)).
+
+## Recompensas
+XP: **9.500 de base** en normal (presupuesto de la [ficha de las Arenas Rojas](../zonas/arenas-rojas.md#xp-del-10-al-20)): unos 1.500 de los 17 mobs (8 momias y sacerdotes de nivel 18 a 87, 4 escarabajos a 87 y 2 guardias de nivel 19 a 91; las momias de los sarcófagos suman 3 más) y 8.000 de los jefes (1.600, 2.400 y 4.000). La primera victoria del día da XP y oro dobles. Loot personal: cada jugador recibe lo suyo.
+
+- **Normal:** cada jefe deja 1 pieza (Común o Rara, a veces Épica); el cofre final de Ankhamon, 1 o 2 piezas más, oro (300 provisorio hasta la Fase 4), 10 insignias y a veces una pieza de la apariencia **Custodio de Ankhamon** en su color base ([sets.md](../apariencias/sets.md)).
+- **Difícil:** XP ×1,5 (unos 14.250), oro ×2, piezas Raras y Épicas, a veces Legendaria; 20 insignias; la apariencia en otro color; 1% de la montura **Escarabajo Dorado** en Ankhamon; título "Vencedor de la Tumba del Faraón Olvidado".
+
+## Qué cambia en difícil
+- Nivel 20 y grupo de 4 (se recomiendan un tank y un sanador; el Poder de equipo mínimo lo fija la Fase 4). Vida de jefes y mobs ×1,5 sobre la normal de 4 jugadores y daño ×1,3.
+- Un mob más por grupo y 2 charcos por tanda en el pasillo.
+- Cada jefe suma una mecánica extra (en su ficha).
+
+## Música y sonido
+Ver [AUDIO.md](../../AUDIO.md).
+- **Fondo continuo (Roblox):** cueva de piedra con eco, arena que cae, viento lejano; en el santuario, cánticos graves.
+- **Detalles propios (ElevenLabs):** latido seco del Sol eterno (más fuerte cada sala), escudo de arena que se forma y se rompe, canope que se quiebra, rayo de sol de la galería.
+- **Música:** tema de mazmorra con percusión y cuerdas graves de escala árabe (APM Music en la beta; el final con ElevenLabs Music, elegido por Claude) y un tema propio para Ankhamon.
+
+## Notas de prueba
+- Ficha escrita el 2 dic 2026 (tarea 13), sin caja gris. Para construirla (tarea 14) el motor necesita cosas que hoy no existen: **escudo que absorbe daño** en jefes y mobs (hoy solo hay inmunidad total, como el escudo de raíces de Krag), **curación canalizada que se corta** por aturdimiento, empuje o daño, ataque con **hueco** (el muro de arena) y marcas sobre jugadores. Las zonas en el suelo (`Data/Hazards`) y el escudo por raíces de Krag ya están y se reusan.

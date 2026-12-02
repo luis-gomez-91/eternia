@@ -334,6 +334,16 @@ local Defs: { [string]: BodyDef } = {
 			p("Webs", Vector3.new(5, 0.4, 5), CFrame.new(0, 0.2, 0), Color3.fromRGB(225, 225, 230)),
 		},
 	},
+	-- Raíz viva de Krag: tronco de raíz negra con un cristal morado.
+	RootPillar = {
+		RootSize = Vector3.new(3, 3, 3),
+		HipHeight = 0.5,
+		Parts = {
+			p("Trunk", Vector3.new(2.6, 6, 2.6), CFrame.new(0, 3, 0), ROOT_DARK),
+			p("Knot", Vector3.new(3.6, 2, 3.6), CFrame.new(0, 1, 0), ROOT_DARK, BALL),
+			p("Gem", Vector3.new(1.2, 1.6, 1.2), CFrame.new(0, 6.3, 0), ROOT, BALL, NEON),
+		},
+	},
 	-- Rey Goblin Krag: goblin de dos veces y media, con corona de raíces y cetro.
 	Krag = {
 		Base = "Goblin",

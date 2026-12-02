@@ -55,6 +55,9 @@ export type AttackDef = {
 	Root: number?, -- Barrage: segundos inmovilizado el que golpea (y el que pisa el cepo)
 	Ring: boolean?, -- Barrage: `Extra` círculos en anillo a `Spread` studs del mob, sin los de los jugadores
 	Pull: number?, -- Bolt: arrastra al que toca hacia el mob (studs/s, como el empuje de Slam)
+	-- Slam: `Count` círculos seguros de `Radius` dentro de la zona (se avisan en
+	-- otro color): el golpe no daña a quien está dentro de uno (Corona de Krag).
+	Safe: { Count: number, Radius: number }?,
 }
 
 export type PhaseDef = {
@@ -68,6 +71,11 @@ export type PhaseDef = {
 	-- otro lado (Colmillo Gris en la niebla).
 	Relocate: number?,
 	Cue: string?, -- señal al cambiar de fase (por defecto el rugido del jefe)
+	-- Escudo: al entrar a la fase (pasada la pausa) el jefe es inmune hasta
+	-- romper a los `Count` ayudantes `Mob` (puestos en `Offsets` respecto de su
+	-- sitio); al caer el último queda aturdido `Stun` segundos y recibe `Vulnerable`
+	-- veces el daño (Krag y sus raíces vivas).
+	Shield: { Mob: string, Level: number, Offsets: { Vector3 }, Stun: number, Vulnerable: number }?,
 }
 
 -- Aura de curación (tótem del chamán, estandarte goblin): mientras vive, cura
@@ -543,8 +551,8 @@ local Attacks: { [string]: AttackDef } = {
 	},
 
 	-- Rey Goblin Krag (fichas/jefes/rey-goblin-krag.md). Sin muro de raíces ni
-	-- raíces vivas todavía: la fase 2 solo llama a la Corte, y la Corona de
-	-- espinas es un anillo grande (se esquiva yéndose lejos, no a un círculo).
+	-- ondas con hueco todavía; la fase 2 lleva el escudo de raíces vivas y la
+	-- Corona de espinas deja 3 círculos seguros.
 	KragScepter = {
 		Id = "KragScepter",
 		Kind = "Swing",
@@ -619,8 +627,23 @@ local Attacks: { [string]: AttackDef } = {
 		Cooldown = 15,
 		Range = 30,
 		Radius = 15,
+		Safe = { Count = 3, Radius = 5 },
 		Impact = "Heavy",
 		Cue = "OgreStomp",
+		WarnCue = "BossWarn",
+	},
+	-- Raíz viva de la fase 2 de Krag: azota a quien está pegado a ella.
+	RootLash = {
+		Id = "RootLash",
+		Kind = "Slam",
+		Damage = 10,
+		WindUp = 0.8,
+		Recovery = 0.4,
+		Cooldown = 3,
+		Range = 4,
+		Radius = 4.5,
+		Impact = "Heavy",
+		Cue = "ShamanThorn",
 		WarnCue = "BossWarn",
 	},
 
@@ -906,6 +929,25 @@ local Mobs: { [string]: MobDef } = {
 		DeathCue = "TotemBreak",
 		Attacks = { "SacHatch" },
 	},
+	-- Raíz viva (escudo de Krag en la fase 2): 600 de vida, quieta, no da XP.
+	LivingRoot = {
+		Id = "LivingRoot",
+		Level = 10,
+		XP = 0,
+		Body = "RootPillar",
+		MaxHealth = 600,
+		HitRadius = 2.2,
+		WalkSpeed = 0,
+		PatrolSpeed = 0,
+		PatrolRadius = 0,
+		AggroRange = 8,
+		LinkRange = 0,
+		LeashRange = 1000,
+		RespawnTime = 0,
+		AggroCue = "SpiderAggro",
+		DeathCue = "TotemBreak",
+		Attacks = { "RootLash" },
+	},
 	KragKing = {
 		Id = "KragKing",
 		Level = 10,
@@ -932,6 +974,13 @@ local Mobs: { [string]: MobDef } = {
 				Attacks = { "KragCourtRaiders", "KragCourtShaman", "KragWaves", "KragScepter" },
 				OnEnter = "KragCourtRaiders",
 				Pause = 1.5,
+				Shield = {
+					Mob = "LivingRoot",
+					Level = 10,
+					Offsets = { Vector3.new(-24, 0, -8), Vector3.new(24, 0, -8), Vector3.new(0, 0, -28) },
+					Stun = 6,
+					Vulnerable = 1.5,
+				},
 			},
 			{
 				Below = 0.35,

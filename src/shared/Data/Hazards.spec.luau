@@ -79,4 +79,16 @@ return function(t: any)
 		end
 		expect.equal(count, 3) -- Cepos, Anillo de cepos y Escupitajo de la Madre Araña
 	end)
+	t.test("Krag: el escudo pide raíces que existen y los círculos seguros caben en la Corona", function()
+		local phase = Mobs.Mobs.KragKing.Phases[2]
+		local shield = phase.Shield
+		expect.truthy(shield)
+		expect.truthy(Mobs.Mobs[shield.Mob])
+		expect.equal(#shield.Offsets, 3)
+		expect.truthy(shield.Vulnerable > 1)
+		local crown = Mobs.Attacks.KragCrown
+		expect.truthy(crown.Safe)
+		-- Los 3 círculos juntos no pueden tapar toda la zona.
+		expect.truthy(crown.Safe.Count * crown.Safe.Radius ^ 2 < crown.Radius ^ 2)
+	end)
 end

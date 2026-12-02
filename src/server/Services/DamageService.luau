@@ -101,6 +101,11 @@ function DamageService.Apply(
 	if typeof(health) ~= "number" or health <= 0 or amount <= 0 or target:GetAttribute("Evading") then
 		return 0
 	end
+	-- Aturdido o expuesto (Krag sin escudo): recibe más daño.
+	local taken = target:GetAttribute("DamageTakenMult")
+	if typeof(taken) == "number" then
+		amount *= taken
+	end
 	local dealt = math.min(health, amount)
 	target:SetAttribute("Health", health - dealt)
 	local threat = options and options.Threat or 1
