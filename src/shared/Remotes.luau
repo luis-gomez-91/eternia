@@ -42,10 +42,13 @@ local EVENTS: { [string]: Limit | false } = {
 	MobCue = false, -- servidor -> clientes: un mob detecta, avisa un ataque, lo suelta, cambia de fase o muere
 	QuestSync = false, -- servidor -> cliente: estado completo de sus encargos tras cada cambio
 	QuestNotice = false, -- servidor -> cliente: aviso de encargo que no sale del estado (escolta cortada)
+	PartySync = false, -- servidor -> cliente: su grupo ({ Leader, Members } por UserId, o nil) tras cada cambio
+	PartyNotice = false, -- servidor -> cliente: invitación, rechazo, expulsión o el líder cruzó un portal
 }
 
 local FUNCTIONS: { [string]: Limit | false } = {
 	QuestAction = { rate = 3, burst = 5 }, -- cliente -> servidor: acepta o entrega un encargo; devuelve si se pudo
+	PartyAction = { rate = 3, burst = 6 }, -- cliente -> servidor: invita, acepta, sale, expulsa, sigue al líder...; devuelve si se pudo y el motivo
 	SellItems = { rate = 3, burst = 6 }, -- cliente -> servidor: vende o desmonta ítems junto al NPC; devuelve el oro
 }
 

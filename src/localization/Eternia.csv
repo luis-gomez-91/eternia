@@ -178,6 +178,7 @@ Action.Inventory,Bag,Acción del menú de teclas,,Mochila
 Action.Options,Options,Acción del menú de teclas,,Opciones
 Action.Skills,Skills,Acción del menú de teclas,,Habilidades
 Action.ReturnToCity,Return to city,Acción del menú de teclas,,Volver a la ciudad
+Action.Party,Party,Acción del menú de teclas,,Grupo
 Skills.Toggle,Skills,Botón para abrir la pantalla de habilidades (móvil),,Habilidades
 Skills.ToggleKey,Skills ({key}),"Botón para abrir la pantalla de habilidades (PC, con su tecla)",,Habilidades ({key})
 Travel.Toggle,City,Botón para volver a la ciudad (móvil),,Ciudad
@@ -654,3 +655,43 @@ Quest.TheFlourCart.Goal1,Escort the cart to the gate,Objetivo,,Acompaña la carr
 Quest.Scarecrows,Scarecrows,Encargo del Claro del Molino,,Espantapájaros
 Quest.Scarecrows.Offer,"Light the 3 lanterns in the fields to scare off the crows (and the goblins). If you get hit while lighting one, start over.",Descripción del encargo,,"Enciende los 3 faroles de los campos para espantar a los cuervos (y a los goblins). Si te golpean mientras enciendes uno, hay que empezar de nuevo."
 Quest.Scarecrows.Goal1,Lanterns lit: {done}/{total},Objetivo,,Faroles encendidos: {done}/{total}
+Party.Toggle,Party,Botón para abrir el panel del grupo (móvil),,Grupo
+Party.ToggleKey,Party ({key}),"Botón para abrir el panel del grupo (PC, con su tecla)",,Grupo ({key})
+Party.Title,Party,Título del panel del grupo,,Grupo
+Party.Members,Your party ({count}/{max}),Encabezado de los miembros en el panel del grupo,,Tu grupo ({count}/{max})
+Party.Alone,You're not in a party. Invite someone from the list.,Panel del grupo sin grupo,,No estás en un grupo. Invita a alguien de la lista.
+Party.Others,Players on this server,Encabezado de la lista para invitar,,Jugadores en el servidor
+Party.NoOthers,There are no other players on this server.,Lista para invitar vacía,,No hay otros jugadores en el servidor.
+Party.Info,Lv {level} · {class},Nivel y clase de un jugador en el panel del grupo,,Nv {level} · {class}
+Party.Friend,Friend,Junto al nombre de un amigo de Roblox,,Amigo
+Party.Invite,Invite,Botón para invitar al grupo,,Invitar
+Party.Promote,Make leader,Botón del líder para pasar el liderazgo,,Hacer líder
+Party.Kick,Remove,Botón del líder para sacar a alguien del grupo,,Expulsar
+Party.Leave,Leave party,Botón para salir del grupo,,Salir del grupo
+Party.Invited,Invite sent to {name}.,Aviso al invitar,,Invitaste a {name}.
+Party.InviteFrom,{name} invites you to their party ({seconds} s),Aviso de invitación con la cuenta,,{name} te invita a su grupo ({seconds} s)
+Party.Accept,Accept,Botón para aceptar una invitación,,Aceptar
+Party.Decline,Decline,Botón para rechazar una invitación,,Rechazar
+Party.FollowOffer,Your leader {name} went through the portal to {zone} ({seconds} s),Aviso para seguir al líder con la cuenta,,Tu líder {name} cruzó el portal a {zone} ({seconds} s)
+Party.Follow,Follow,Botón para seguir al líder por el portal,,Seguir
+Party.Stay,Stay,Botón para no seguir al líder,,Quedarme
+Party.Joined,{name} joined the party.,Aviso cuando alguien entra al grupo,,{name} se unió al grupo.
+Party.YouJoined,You joined {name}'s party.,Aviso al entrar a un grupo,,Te uniste al grupo de {name}.
+Party.Left,{name} left the party.,Aviso cuando alguien sale del grupo,,{name} salió del grupo.
+Party.NewLeader,{name} now leads the party.,Aviso de cambio de líder,,{name} ahora lidera el grupo.
+Party.YouLead,You now lead the party.,Aviso al pasar a ser el líder,,Ahora lideras el grupo.
+Party.Disbanded,You're no longer in a party.,Aviso al salir o al deshacerse el grupo,,Ya no estás en un grupo.
+Party.Kicked,You were removed from the party.,Aviso al ser expulsado,,Te sacaron del grupo.
+Party.Declined,{name} declined the invite.,Aviso cuando rechazan tu invitación,,{name} rechazó la invitación.
+Party.Dead,Down,En la barra de vida de un compañero muerto,,Caído
+Party.Error.Self,You can't invite yourself.,Error del grupo,,No puedes invitarte a ti mismo.
+Party.Error.NotLeader,Only the leader can do that.,Error del grupo,,Solo el líder puede hacer eso.
+Party.Error.Full,The party is full.,Error del grupo,,El grupo está lleno.
+Party.Error.InParty,That player is already in a party.,Error del grupo,,Ese jugador ya está en un grupo.
+Party.Error.Busy,That player already has a pending invite.,Error del grupo,,Ese jugador ya tiene una invitación pendiente.
+Party.Error.Gone,That player is no longer here.,Error del grupo,,Ese jugador ya no está.
+Party.Error.Expired,That's no longer available.,Error del grupo: invitación o seguir al líder vencidos,,Eso ya venció.
+Party.Error.InCombat,You can't travel while in combat.,Error al seguir al líder,,No puedes viajar en combate.
+Party.Error.Level,You don't have the level for that portal.,Error al seguir al líder,,No tienes el nivel para ese portal.
+Party.Error.NoParty,You're not in a party.,Error del grupo,,No estás en un grupo.
+Party.Error.Invalid,That didn't work.,Error del grupo,,No se pudo.

@@ -48,7 +48,7 @@ Una terraza circular de unos 250 studs de ancho (16 studs/s: unos 15 s de punta 
 - **Sin combate:** las habilidades y el ataque básico no se usan en la ciudad (se ve un aviso al intentarlo). Las mascotas y bestias del Ranger y del Brujo se guardan al entrar.
 - **Volver a la ciudad:** desde cualquier zona, 5 s de canalización que se cortan al recibir daño; se aparece en la plaza central.
 - **Mismo servidor:** la ciudad y las zonas comparten servidor (las mazmorras, el PvP y los Sellos van aparte, ver [PLAN.md](../../PLAN.md#reglas-de-los-portales)).
-- **Grupo:** si el líder cruza un portal, los demás reciben la opción de seguirlo.
+- **Grupo:** si el líder cruza un portal, los demás reciben la opción de seguirlo durante 30 s (si tienen el nivel del portal y no están en combate).
 
 ## NPCs
 | NPC | Dónde | Función | Ficha |

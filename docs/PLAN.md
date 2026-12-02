@@ -924,7 +924,8 @@ El lanzamiento trae grupos de hasta 4, amigos de Roblox, buscador de grupo y com
 
 ### Reglas de grupo
 
-- XP y loot en zona: cada jugador recibe XP completa si está cerca; el loot es personal.
+- Invita y expulsa el líder; cualquiera sale cuando quiere. Si sale el líder, lo pasa al que entró primero.
+- XP y loot en zona: cada jugador recibe XP completa si está cerca (a 100 studs del enemigo, aunque no le haya pegado) y la muerte le cuenta para sus encargos; el loot es personal.
 - Diferencia de nivel: si un jugador tiene 10 niveles más, recibe XP mínima y los enemigos no se escalan a él.
 - Expulsar del grupo en mazmorras requiere voto de 3 de 4 jugadores.
 
