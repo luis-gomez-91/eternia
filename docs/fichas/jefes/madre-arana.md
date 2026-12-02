@@ -1,7 +1,7 @@
 # Jefe: Madre Araña
 
 **Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Mazmorra:** [Guarida de Raíz Negra](../mazmorras/guarida-de-raiz-negra.md) · **Posición:** 2
-**Concepto visual:** pendiente · **Caja gris:** pendiente
+**Concepto visual:** pendiente · **Caja gris:** hecha (1 dic 2026, `Data/Dungeons` y `Data/Mobs`); aproximada con los ataques que el motor ya tiene (ver «Notas de prueba»)
 
 ## Idea
 La reina de las Arañas Escupidoras, engordada por la raíz negra, en un nido redondo con huevos en las paredes. **Combina dos mecánicas:** zonas marcadas que se quedan (charcos de veneno que van llenando la sala) y adds (crías que corren y explotan). Lo memorable es la fase 2: sube al techo, llueven huevos y cae al centro.
@@ -50,4 +50,4 @@ Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Muere | | Por generar (o la muerte de la Araña Escupidora más grave) |
 
 ## Notas de prueba
--
+- Caja gris (1 dic 2026): Escupitajo (círculo bajo cada jugador, sin charco), Crías (4 por tanda que reventan), Capullo (dardo que ralentiza al 85%, no envuelve) y, al 40%, 6 s inmune, Lluvia de huevos y Caída de radio 10. Falta: charcos que se quedan, capullo con vida y los charcos que se juntan de difícil. Parada sin esquivar, unos 7 de daño por segundo en fase 1 y unos 5 en fase 2.

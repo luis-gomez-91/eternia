@@ -30,6 +30,7 @@ local MemoryStoreService = game:GetService("MemoryStoreService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
 local TeleportService = game:GetService("TeleportService")
 
 local Dungeons = require(ReplicatedStorage.Shared.Data.Dungeons)
@@ -618,6 +619,39 @@ function DungeonService:Start()
 		pending[player] = nil
 		removeMember(player)
 	end)
+
+	if STUDIO and not ServerRole.Dungeon then
+		-- Herramienta de pruebas (solo en Studio): Dungeon:Invoke("Start", player,
+		-- modo) arma la partida sin puerta, nivel ni historia; ("Goto", player,
+		-- sala) lleva al jugador al centro de esa sala (1 a N, 0 = entrada).
+		local bindable = Instance.new("BindableFunction")
+		bindable.Name = "Dungeon"
+		bindable.OnInvoke = function(action: string, player: Player, arg: any): any
+			if action == "Start" then
+				local def = Dungeons.ById.BlackrootDen
+				local mode: Dungeons.Mode = if arg == "Hard" then "Hard" else "Normal"
+				local run = createRun(
+					def,
+					mode,
+					{ Dungeon = def.Id, Mode = mode, Leader = player.UserId, Members = { player.UserId } }
+				)
+				addMember(run, player)
+				return true
+			elseif action == "Goto" then
+				local run = runOf[player]
+				local character = player.Character
+				if not run or not character then
+					return false
+				end
+				local layout = Dungeons.Layout(run.def)
+				local z = if arg == 0 then -4 else layout[arg].Center + 30
+				character:PivotTo(CFrame.new(run.origin + Vector3.new(0, 4, z)))
+				return true
+			end
+			return nil
+		end
+		bindable.Parent = ServerStorage
+	end
 
 	if ServerRole.Dungeon then
 		task.spawn(host)

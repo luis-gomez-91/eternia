@@ -297,6 +297,55 @@ local Defs: { [string]: BodyDef } = {
 			p("Roots", Vector3.new(0.7, 0.7, 1.4), CFrame.new(0.6, 1.1, 1.6), ROOT, nil, NEON),
 		},
 	},
+	-- Guarida de Raíz Negra. Gruñón: goblin doble, con capucha de lobo y arpón.
+	Grunon = {
+		Base = "Goblin",
+		Scale = 2,
+		Extras = {
+			p("Hood", Vector3.new(1.5, 0.9, 1.5), CFrame.new(0, 3.9, -0.05), WOLF),
+			p("Cloak", Vector3.new(2, 1.8, 0.3), CFrame.new(0, 2.4, 0.7), WOLF_DARK),
+			p("Harpoon", Vector3.new(0.25, 0.25, 6), CFrame.new(1.4, 2.4, -1.5), WOOD),
+			p("Tip", Vector3.new(0.4, 0.4, 0.9), CFrame.new(1.4, 2.4, -4.8), IRON),
+			p("Roots", Vector3.new(0.5, 1.4, 0.5), CFrame.new(1.4, 2.6, 0), ROOT, nil, NEON),
+		},
+	},
+	-- Madre Araña: tres veces la Araña Escupidora, con raíces moradas en el abdomen.
+	BroodMother = {
+		Base = "Spider",
+		Scale = 3,
+		Extras = {
+			p("RootsA", Vector3.new(0.5, 1.6, 0.5), CFrame.new(-0.8, 3.4, 2), ROOT, nil, NEON),
+			p("RootsB", Vector3.new(0.5, 1.6, 0.5), CFrame.new(0.8, 3.4, 2.4), ROOT, nil, NEON),
+			p("RootsC", Vector3.new(0.5, 1.2, 0.5), CFrame.new(0, 3.6, 1.2), ROOT, nil, NEON),
+		},
+	},
+	-- Cría de Araña: la Escupidora en chico.
+	BroodSpider = {
+		Base = "Spider",
+		Scale = 0.4,
+	},
+	-- Saco de huevos del puente del nido.
+	EggSac = {
+		RootSize = Vector3.new(3, 3, 3),
+		HipHeight = 0.5,
+		Parts = {
+			p("Sac", Vector3.new(4, 4.4, 4), CFrame.new(0, 2.2, 0), CLOTH, BALL),
+			p("Glow", Vector3.new(2, 2.4, 2), CFrame.new(0, 2.4, 0), VENOM, BALL, NEON),
+			p("Webs", Vector3.new(5, 0.4, 5), CFrame.new(0, 0.2, 0), Color3.fromRGB(225, 225, 230)),
+		},
+	},
+	-- Rey Goblin Krag: goblin de dos veces y media, con corona de raíces y cetro.
+	Krag = {
+		Base = "Goblin",
+		Scale = 2.5,
+		Extras = {
+			p("Crown", Vector3.new(1.4, 0.7, 1.4), CFrame.new(0, 4.1, -0.05), ROOT_DARK),
+			p("CrownGem", Vector3.new(0.5, 0.5, 0.5), CFrame.new(0, 4.6, -0.3), ROOT, BALL, NEON),
+			p("Mantle", Vector3.new(2.4, 2, 0.4), CFrame.new(0, 2.4, 0.75), LEATHER),
+			p("Scepter", Vector3.new(0.35, 5.6, 0.35), CFrame.new(1.5, 2.8, -0.6), ROOT_DARK),
+			p("ScepterGem", Vector3.new(1, 1, 1), CFrame.new(1.5, 5.9, -0.6), ROOT, BALL, NEON),
+		},
+	},
 	-- Guardián de Musgo: gólem de piedra el doble de alto que un jugador.
 	Golem = {
 		RootSize = Vector3.new(3.4, 4, 2.4),

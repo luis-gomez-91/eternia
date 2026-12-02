@@ -1,7 +1,7 @@
 # Jefe: Gruñón el Cazador
 
 **Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Mazmorra:** [Guarida de Raíz Negra](../mazmorras/guarida-de-raiz-negra.md) · **Posición:** 1
-**Concepto visual:** pendiente · **Caja gris:** pendiente
+**Concepto visual:** pendiente · **Caja gris:** hecha (1 dic 2026, `Data/Dungeons` y `Data/Mobs`); aproximada con los ataques que el motor ya tiene (ver «Notas de prueba»)
 
 ## Idea
 El cazador de Krag, que caza lobos para el rey y ahora caza aventureros. Enseña la mecánica básica de la mazmorra: **las zonas marcadas pueden quedarse en el suelo**. Sus cepos se quedan armados y hay que moverse entre ellos; en la fase 2 suelta lobos, que también caen en los cepos si el jugador los lleva hasta ahí.
@@ -50,4 +50,4 @@ Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Muere | | Por generar (o GoblinDeath más grave) |
 
 ## Notas de prueba
--
+- Caja gris (1 dic 2026): Arpón (dardo de 20, no arrastra), Cepos (círculos de un solo golpe: no se quedan en el suelo), Cuchillada, Anillo de cepos y Jauría (2 Lobos Grises de nivel 8) al 50%. Falta: cepos que quedan armados, que atrapen lobos y la Presa marcada de difícil. Parado sin esquivar, un jugador de nivel 10 recibe unos 7 de daño por segundo (11 ataques en 23 s).

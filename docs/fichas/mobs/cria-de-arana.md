@@ -1,7 +1,7 @@
 # Mob: Cría de Araña (add que explota)
 
 **Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Zona o mazmorra:** [Guarida de Raíz Negra](../mazmorras/guarida-de-raiz-negra.md) (Puente del nido y pelea de la [Madre Araña](../jefes/madre-arana.md))
-**Concepto visual:** pendiente · **Caja gris:** pendiente
+**Concepto visual:** pendiente · **Caja gris:** hecha (1 dic 2026): corre al jugador y revienta (Slam de radio 3 que la mata); el veneno de 4 s no está
 
 ## Idea
 Arañitas que salen de los huevos, corren hacia el jugador más cercano y explotan. Tienen poca vida: enseñan a matar adds en el camino antes de que lleguen. No dan XP ni botín.
