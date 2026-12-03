@@ -80,6 +80,7 @@ Personajes R15 compatibles con las animaciones del rig, en dos modos que elige e
 | Brujo | Capucha con cuernos | Varita y grimorio |
 
 - **Tipo de armadura de los sets:** placa para Warrior y Paladín (acero, placas grandes), cuero para Ranger (marrones, capas ligeras) y tela para Mage, Sacerdote y Brujo (túnicas, telas largas). El color de la clase va en la pieza de silueta y el arma, no en el set, para que un mismo set sirva a todas las clases de su tipo.
+- **Tipos de arma** ([PLAN.md](PLAN.md#armas)): cada tipo se reconoce por su silueta (hacha, hoja ancha de un lado; maza, cabeza gruesa; dos manos, claramente más larga que una). Todas llevan el color de su clase. La tabla de arriba es el arma inicial; el escudo del Paladín, que es su pieza de silueta, va a la espalda con un arma de dos manos.
 - **Sobre el avatar del jugador**, la pieza de silueta tiene que leerse con cualquier cuerpo: de bloques, alto o de la comunidad.
 
 ## Enemigos
@@ -90,6 +91,7 @@ Personajes R15 compatibles con las animaciones del rig, en dos modos que elige e
 - Una familia (por ejemplo, los goblins: verde oliva, orejas largas, cuero) comparte paleta y forma base, pero cada tipo cambia la silueta, no solo el color.
 - **Placa de vida** (`EnemyUIController`): barra **roja** `#CD302C` si el mob es hostil y **amarilla** `#E8BA26` si es neutral (solo dice la actitud; el nivel va aparte, en su ficha redonda). Esquinas redondeadas, contorno oscuro (dorado en los élites, rojo mientras está enfurecido), un rastro claro que baja un momento después de cada golpe y, debajo, la barra de hechizo con su nombre: naranja si se interrumpe con una activa, verde si es una curación canalizada. El objetivo fijado muestra nombre, nivel y números; los demás, una barra fina.
 - **Color de dificultad** del nivel (en la ficha redonda a la izquierda de la barra) (`EnemyUIController`, reglas en `Data/Progression.Difficulty`), según el nivel del enemigo menos el del jugador: gris `#B4B4B4` (5 o más por debajo, sin XP), verde `#8CD24B` (3 o 4 por debajo; más amarillento que la vida propia y que el menta), amarillo `#FFDC3C` (hasta 2 de diferencia), naranja `#FF9628` (3 o 4 por encima) y rojo claro `#FF463C` (5 o más por encima).
+- **Rango del mob** ([PLAN.md](PLAN.md#rangos-de-los-mobs)): nombre y borde de la placa con los colores de rareza, tamaño ×1,15 (Raro) a ×1,4 (Legendario) y aura suave desde Épico. El color de dificultad queda solo en el número de nivel.
 
 ## Animación
 
