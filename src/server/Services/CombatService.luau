@@ -568,6 +568,9 @@ local function hit(
 	if dealt <= 0 then
 		return dealt
 	end
+	if def and def.Interrupt then
+		MobService.Interrupt(target)
+	end
 	local character = player.Character
 	local now = os.clock()
 	-- Ira vengadora: cura una parte del daño mientras dura.
@@ -1210,7 +1213,7 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 		for _, entry in Targeting.InLine(origin, def.Range :: number, def.Width :: number) do
 			task.delay((def.Delay or 0) + entry.along / (def.Speed :: number), function()
 				if Targeting.IsAlive(entry.enemy) then
-					hit(player, state, entry.enemy, def.Damage :: number, def.Impact)
+					hit(player, state, entry.enemy, def.Damage :: number, def.Impact, def.Id)
 				end
 			end)
 		end

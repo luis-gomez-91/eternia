@@ -295,12 +295,14 @@ local Defs: { [string]: BodyDef } = {
 		},
 	},
 	-- Chamán Goblin: malla propia (máscara de madera, manto de hojas y bastón con
-	-- cristal morado); sin el modelo cae al goblin de cajas.
+	-- cristal morado) con rig R15 del auto setup de Studio (el bastón va en la
+	-- mano izquierda); camina con las animaciones R15 y ataca con Data/Poses.
+	-- Sin el modelo cae al goblin de cajas.
 	GoblinShaman = {
 		RootSize = Vector3.new(2, 2, 1.2),
 		HipHeight = 1.4,
 		Model = "GoblinShaman", -- assets/models/mobs/shaman
-		Gait = "Biped",
+		Animations = { Idle = R15_IDLE, Walk = R15_WALK },
 	},
 	-- Capataz goblin: más grande, con casco y hombrera de hierro.
 	GoblinForeman = {

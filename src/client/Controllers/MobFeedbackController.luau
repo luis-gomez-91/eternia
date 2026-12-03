@@ -23,6 +23,8 @@ local FeedbackController = require(script.Parent.FeedbackController)
 local MobGaitController = require(script.Parent.MobGaitController)
 
 local TELEGRAPH_COLOR = Color3.fromRGB(255, 45, 35)
+-- Barra de un hechizo con barra (al estilo WoW): naranja, se interrumpe.
+local CAST_COLOR = Color3.fromRGB(255, 150, 40)
 local BOSS_BAR_DISTANCE = 90
 local DEATH_FADE = 1
 
@@ -206,9 +208,8 @@ local function clearCastBar(mob: Model)
 	end
 end
 
-local function castBar(mob: Model, duration: number)
+local function castBar(mob: Model, duration: number, color: Color3)
 	clearCastBar(mob)
-	local color = SUPPORT_COLORS.Channel
 	local gui = overhead(mob, Locale.T("Cast.Interrupt"), color)
 	if not gui then
 		return
@@ -234,9 +235,33 @@ local function castBar(mob: Model, duration: number)
 	end)
 end
 
-local function onInterrupted(mob: Model)
+-- Hechizo con barra: la barra naranja y el gesto de lanzar mientras dura.
+local function onCast(mob: Model, data: { [string]: any })
+	local attack = MobData.Attacks[data.Attack]
+	local duration = data.Duration
+	if not attack or typeof(duration) ~= "number" then
+		return
+	end
+	castBar(mob, duration, CAST_COLOR)
+	-- Los mobs sin rig cargan con el cuerpo entero mientras dura la barra.
+	local motion = MobMotions.ForAttack(attack.Id, attack.Kind)
+	if motion then
+		MobGaitController.Play(mob, motion, duration)
+	end
+	local pose = attack.Pose and Poses[attack.Pose]
+	if pose and attack.Pose then
+		local strike = pose.Strike or pose.Duration
+		Poser.Play(mob, attack.Pose, strike / duration)
+	end
+end
+
+local function onInterrupted(mob: Model, fizzle: boolean)
 	clearCastBar(mob)
 	MobGaitController.Stop(mob)
+	if fizzle then
+		-- Se fue de su alcance: sin cartel.
+		return
+	end
 	local gui = overhead(mob, Locale.T("Cast.Interrupted"), Color3.new(1, 1, 1))
 	if gui then
 		Debris:AddItem(gui, 1.2)
@@ -293,6 +318,23 @@ local function onWarn(mob: Model, data: { [string]: any })
 	end
 	local windUp: number = data.WindUp
 	local kind = attack.Kind
+	if kind == "Melee" or attack.Homing then
+		-- Van al objetivo: sin zona ni brillo, solo el gesto (el de lanzar ya
+		-- salió con la barra).
+		if attack.Cast then
+			return
+		end
+		local motion = MobMotions.ForAttack(attack.Id, kind)
+		if motion then
+			MobGaitController.Play(mob, motion, windUp)
+		end
+		local pose = attack.Pose and Poses[attack.Pose]
+		if pose and attack.Pose then
+			local strike = pose.Strike or pose.Duration
+			Poser.Play(mob, attack.Pose, if windUp > 0 then strike / windUp else 1)
+		end
+		return
+	end
 	if kind == "Swing" or kind == "Bolt" or kind == "Charge" then
 		rectTelegraph(data.Origin, data.Direction, data.Length, attack.Width :: number, windUp)
 	elseif kind == "Slam" then
@@ -333,7 +375,7 @@ local function onWarn(mob: Model, data: { [string]: any })
 		-- Aro en el suelo: dónde va a salir la ayuda (no es zona de daño).
 		circleTelegraph(data.Origin, 4, windUp, support)
 		if kind == "Channel" then
-			castBar(mob, windUp)
+			castBar(mob, windUp, support)
 		end
 	end
 	windUpGlow(mob, windUp, support or TELEGRAPH_COLOR)
@@ -342,7 +384,7 @@ local function onWarn(mob: Model, data: { [string]: any })
 		MobGaitController.Play(mob, motion, windUp)
 	end
 	local pose = attack.Pose and Poses[attack.Pose]
-	if pose and attack.Pose then
+	if pose and attack.Pose and not attack.Cast then
 		local strike = pose.Strike or pose.Duration
 		Poser.Play(mob, attack.Pose, if windUp > 0 then strike / windUp else 1)
 	end
@@ -363,6 +405,14 @@ local function onRelease(mob: Model, data: { [string]: any })
 		return
 	end
 	local origin = CFrame.lookAt(data.Origin, data.Origin + data.Direction)
+	if attack.Homing then
+		-- La espina sigue al jugador hasta pegarle.
+		local target = data.Target
+		if typeof(target) == "Instance" and target:IsA("Model") then
+			FeedbackController.PlayFrom(mob, attack.Cue, origin, nil, target)
+		end
+		return
+	end
 	FeedbackController.PlayFrom(mob, attack.Cue, origin, if attack.Kind == "Bolt" then data.Length else nil)
 end
 
@@ -492,8 +542,10 @@ function MobFeedbackController:Start()
 			onRelease(mob, payload)
 		elseif event == "Phase" then
 			onPhase(mob, payload)
+		elseif event == "Cast" then
+			onCast(mob, payload)
 		elseif event == "Interrupted" then
-			onInterrupted(mob)
+			onInterrupted(mob, payload.Fizzle == true)
 		elseif event == "Healed" then
 			clearCastBar(mob)
 		elseif event == "Death" then

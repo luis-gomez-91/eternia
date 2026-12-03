@@ -2139,6 +2139,14 @@ local Cues: { [string]: Cue } = {
 		Effects = { { Kind = "Ring", Color = ROOT_GLOW, Duration = 0.5, Size = 20, Ground = true } },
 		Sound = sound("OgreStomp", 0.45, 0.05, { Pitch = 1.6 }),
 	},
+	-- Lluvia de fuego del chamán: cae una columna de fuego en cada marca.
+	ShamanFireRain = {
+		Effects = {
+			{ Kind = "Column", Color = FIRE, Size = 16, Duration = 0.25, Ground = true },
+			{ Kind = "Burst", Color = FIRE, Delay = 0.08, Size = 8, Duration = 0.35, Ground = true, Height = 0.5 },
+		},
+		Sound = sound("FireballExplosion", 0.45, 0.1),
+	},
 	TotemHum = { Sound = sound("OgreStomp", 0.25, 0.05, { Pitch = 2 }) },
 	TotemBreak = { Effects = { DEATH_PUFF }, Sound = sound("TotemBreak", 0.7, 0.05) },
 	GuardianWake = {

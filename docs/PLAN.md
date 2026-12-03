@@ -58,7 +58,7 @@ Cada portal lleva a una zona y cada zona termina en su mazmorra; PvP, Sellos y e
 
 El jugador aparece en un barco que llega a la Ciudadela. Elige clase, aprende a moverse, atacar, esquivar y usar 2 habilidades contra 3 mobs. Un guía lo lleva por la ciudad (herrero, tablero, portal) y lo deja en el portal del Bosque Sombrío. Duración máxima: 3 minutos, y se puede saltar.
 
-- En el barco de la Capitana Mara, paso a paso: elegir clase (6 tarjetas con sus roles), moverse, matar un goblin de abordaje con el ataque básico, esquivar el golpe del segundo (con aviso más lento que el normal) y usar una activa y la definitiva (el tutorial llena la barra) contra el segundo y el tercero. Los goblins de abordaje tienen poca vida y no dan XP ni botín.
+- En el barco de la Capitana Mara, paso a paso: elegir clase (6 tarjetas con sus roles), moverse, matar un goblin de abordaje con el ataque básico, esquivar (el paso se cumple al usar el esquive) y usar una activa y la definitiva (el tutorial llena la barra) contra el segundo y el tercero. Los goblins de abordaje tienen poca vida y no dan XP ni botín.
 - Con los 3 goblins el barco llega al muelle y Mara camina delante del jugador hasta el herrero, el tablón de mazmorras y el portal del Bosque Sombrío; cada parada se marca con un aro dorado y cuenta al llegar el jugador.
 - Terminarlo da 300 XP (del 1 al 2); saltarlo (botón siempre visible) lleva a la plaza central sin XP. Un jugador que sale a la mitad lo empieza de nuevo al volver. Los que ya jugaban antes del tutorial no lo ven.
 
@@ -102,6 +102,7 @@ Cada zona cubre 10 niveles, tiene 3 subáreas de dificultad creciente y termina 
 - Cada sitio de mobs tiene su nivel dentro de la banda de su subárea; la vida y el daño suben 12% por nivel, compuesto, desde el nivel base del mob, y la XP sigue 15 + 4 × nivel en los mobs comunes (los datos están en `Data/World` y `Data/Mobs`).
 - Morir en una zona no quita nada: reapareces en la última fogata con 10 segundos de espera.
 - Los mobs reaparecen en 30 a 60 segundos; el loot es personal, nadie roba muertes.
+- **Ataques de los enemigos, al estilo WoW** (a prueba con el Chamán Goblin): el golpe básico de cuerpo a cuerpo no se avisa en el suelo y pega si sigues a su alcance (se evita alejándose o controlando al mob, no esquivando). Los hechizos muestran una barra sobre el mob y se cortan con la activa de clase que interrumpe (una por clase: Embestida, Golpe sagrado, Disparo potente, Orbe arcano, Castigo y Explosión de sombra) o congelándolo; cortado, no lanza hechizos durante 4 s. Si la barra termina y sigues a su alcance y a la vista, el hechizo te pega aunque te muevas. La zona roja queda para las mecánicas que se esquivan: golpes grandes de jefes, lluvias en marcas, embestidas y charcos.
 
 ## Mazmorras y jefes
 
@@ -281,7 +282,7 @@ Casi todo es instantáneo, porque el combate pide moverse y esquivar las zonas r
 - **Moverse:** mientras se carga o se canaliza, el personaje se mueve al 50% de su velocidad.
 - **Esquivar cancela.** Una carga cancelada no gasta recurso ni empieza la espera. Un canalizado se cobra al empezar, así que cortarlo pierde lo que faltaba.
 - **El objetivo cuenta:** si el objetivo fijado muere o se sale de alcance durante la carga, se cancela sin gastar nada.
-- **Recibir daño no interrumpe.** Interrumpir queda solo para mecánicas especiales de jefes, que avisan antes.
+- **Recibir daño no interrumpe** las cargas de los jugadores. Los hechizos de los enemigos se cortan con las activas que interrumpen (ver [Reglas de dificultad](#reglas-de-dificultad)).
 - **Pagan el riesgo:** pegan o curan bastante más que una instantánea del mismo costo. El número exacto se ajusta en la Fase 2 con el muñeco.
 - **Se ve:** barra de carga sobre el personaje y sobre el botón, y un brillo que los demás también ven (en PvP se puede anticipar).
 - **Nunca llevan carga:** el ataque básico, las 3 habilidades de clase (así los niveles 1 a 9 son simples), los desplazamientos, las defensivas, las de tank y las definitivas.

@@ -97,6 +97,18 @@ local SHIELD_COLOR = Color3.fromRGB(255, 215, 110)
 local COCOON_SIZE = 6.5
 -- Blast del escudo que se disuelve: a quién llega.
 local BLAST_RANGE = 80
+-- Golpe cuerpo a cuerpo (Melee): margen sobre el alcance del ataque cuando
+-- sale el golpe, para que no falle por un paso de diferencia.
+local MELEE_LEEWAY = 1.5
+-- Hechizo con barra: segundos sin lanzar otro tras interrumpirlo (sin `Lockout`).
+local CAST_LOCKOUT = 4
+-- Al terminar la barra, el hechizo sale si el objetivo está a este múltiplo
+-- del alcance o menos (y a la vista).
+local CAST_RANGE_SLACK = 1.25
+-- Espina que sigue al objetivo: a esta distancia le pega; se pierde a los
+-- tantos segundos (si el objetivo se teletransporta lejos).
+local HOMING_REACH = 1.5
+local HOMING_LIFE = 4
 type State = "Idle" | "Chase" | "Attack" | "Return" | "Dead"
 
 -- Mobs de una mazmorra (DungeonService): vida y daño escalados por el grupo y
@@ -155,6 +167,7 @@ type Mob = {
 	bubble: BasePart?,
 	-- Curación canalizada en curso: el daño que lleva y cuánto la corta.
 	channel: { token: number, damage: number, limit: number, lockout: number }?,
+	cast: { token: number, lockout: number }?, -- hechizo con barra en curso
 	-- Ayudantes que lo curan mientras viven (PhaseDef.Healers).
 	healers: { def: MobData.HealersDef, slots: { { mob: Mob?, offset: Vector3 } }, firstDeath: number? }?,
 	-- Vínculo de ankh: una momia unida a él que le da DamageReduction.
@@ -563,6 +576,31 @@ local function flyBolt(attack: AttackDef, data: { [string]: any }, damage: numbe
 	end
 end
 
+-- Espina que sigue al objetivo (al estilo WoW): le pega siempre que llegue;
+-- solo se pierde si el objetivo muere, se va o se aleja demasiado tiempo.
+local function flyHoming(attack: AttackDef, origin: Vector3, character: Model, damage: number)
+	local position = origin
+	local started = os.clock()
+	while os.clock() - started < HOMING_LIFE do
+		local dt = RunService.Heartbeat:Wait()
+		local root = character.Parent and character:FindFirstChild("HumanoidRootPart")
+		if not root or not root:IsA("BasePart") then
+			return
+		end
+		local offset = root.Position - position
+		local step = (attack.Speed :: number) * dt
+		if offset.Magnitude <= step + HOMING_REACH then
+			local dealt = DamageService.DamagePlayer(character, damage, attack.Impact)
+			local slow = attack.Slow
+			if slow and dealt > 0 then
+				Status.Slow(character, slow.Amount, slow.Duration)
+			end
+			return
+		end
+		position += offset.Unit * step
+	end
+end
+
 -- Embestida: el mob recorre la línea y daña una vez a cada jugador que atraviesa.
 local function charge(mob: Mob, attack: AttackDef, data: { [string]: any }, token: number)
 	local origin: Vector3 = data.Origin
@@ -760,6 +798,7 @@ local function interrupt(mob: Mob)
 	end
 	mob.token += 1
 	mob.channel = nil
+	mob.cast = nil
 	mob.humanoid.AutoRotate = true
 	mob.state = "Chase"
 	stop(mob)
@@ -835,6 +874,24 @@ local function cutChannel(mob: Mob)
 	interrupt(mob)
 	mob.stunUntil = os.clock() + channel.lockout
 	cue(mob, "Interrupted")
+end
+
+-- Corta el hechizo con barra: no lanza otro con barra durante su `Lockout`
+-- (sigue persiguiendo y pegando de cerca).
+local function cutCast(mob: Mob): boolean
+	local cast = mob.cast
+	if not cast then
+		return false
+	end
+	interrupt(mob)
+	local silenced = os.clock() + cast.lockout
+	for _, id in currentAttacks(mob) do
+		if MobData.Attacks[id].Cast then
+			mob.readyAt[id] = math.max(mob.readyAt[id] or 0, silenced)
+		end
+	end
+	cue(mob, "Interrupted")
+	return true
 end
 
 local function finishChannel(mob: Mob, attack: AttackDef)
@@ -978,7 +1035,20 @@ end
 -- Aplica el daño del ataque en la zona que se avisó.
 local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, token: number)
 	local kind = attack.Kind
-	if kind == "Swing" then
+	if kind == "Melee" then
+		-- Pega si el objetivo sigue a su alcance (sin zona: no se esquiva).
+		local character = data.Target :: Model?
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if
+			character
+			and root
+			and root:IsA("BasePart")
+			and flatDistance(root.Position, mob.root.Position) - mob.def.HitRadius
+				<= attack.Range + PLAYER_RADIUS + MELEE_LEEWAY
+		then
+			DamageService.DamagePlayer(character, damageOf(mob, attack), attack.Impact, mob.model)
+		end
+	elseif kind == "Swing" then
 		local struck = inRect(data.Origin, data.Direction, data.Length, attack.Width :: number)
 		local whiff = attack.Whiff
 		if whiff and #struck == 0 then
@@ -1056,6 +1126,9 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 				})
 			end
 		end
+	elseif kind == "Bolt" and attack.Homing then
+		-- Sigue aunque el mob muera.
+		task.spawn(flyHoming, attack, data.Origin, data.Target, damageOf(mob, attack))
 	elseif kind == "Bolt" then
 		-- Sigue aunque el mob muera.
 		task.spawn(flyBolt, attack, data, damageOf(mob, attack), mob.model, mob.damageScale)
@@ -1154,7 +1227,10 @@ local function geometry(mob: Mob, attack: AttackDef, targetRoot: BasePart): { [s
 		WindUp = attack.WindUp,
 	}
 	local kind = attack.Kind
-	if kind == "Swing" then
+	if kind == "Melee" or (kind == "Bolt" and attack.Homing) then
+		-- Va al objetivo, no a un lugar: sin zona en el suelo.
+		data.Target = targetRoot.Parent
+	elseif kind == "Swing" then
 		data.Length = attack.Length
 	elseif kind == "Bolt" then
 		data.Length = ArenaService.FreeDistance(origin, direction, attack.Length :: number)
@@ -1206,10 +1282,13 @@ local function geometry(mob: Mob, attack: AttackDef, targetRoot: BasePart): { [s
 					table.insert(positions, entry.root.Position * FLAT + Vector3.new(0, origin.Y, 0))
 				end
 			end
+			local center = if attack.AroundTarget
+				then targetRoot.Position * FLAT + Vector3.new(0, origin.Y, 0)
+				else mob.home
 			for _ = 1, attack.Extra or 0 do
 				local angle = math.random() * 2 * math.pi
 				local distance = math.sqrt(math.random()) * spread
-				table.insert(positions, mob.home + Vector3.new(math.sin(angle), 0, math.cos(angle)) * distance)
+				table.insert(positions, center + Vector3.new(math.sin(angle), 0, math.cos(angle)) * distance)
 			end
 		end
 		data.Positions = positions
@@ -1218,15 +1297,23 @@ local function geometry(mob: Mob, attack: AttackDef, targetRoot: BasePart): { [s
 	return data
 end
 
-local function startAttack(mob: Mob, attack: AttackDef, targetRoot: BasePart?)
-	mob.state = "Attack"
-	local token = mob.token
-	local phase = currentPhase(mob)
-	local cooldownMultiplier = if phase and phase.CooldownMultiplier then phase.CooldownMultiplier else 1
-	mob.readyAt[attack.Id] = os.clock() + attack.Cooldown * cooldownMultiplier
-	stop(mob)
-	mob.humanoid.AutoRotate = false
+-- ¿El objetivo sigue a tiro al terminar la barra? A su alcance (con margen) y
+-- sin una pared en medio.
+local function canLand(mob: Mob, attack: AttackDef, targetRoot: BasePart): boolean
+	local origin = mob.root.Position
+	local offset = (targetRoot.Position - origin) * FLAT
+	local distance = offset.Magnitude
+	if distance - mob.def.HitRadius > attack.Range * CAST_RANGE_SLACK then
+		return false
+	end
+	if distance < 1e-3 then
+		return true
+	end
+	return ArenaService.FreeDistance(origin, offset.Unit, distance) >= distance - PLAYER_RADIUS
+end
 
+-- Apunta el ataque y manda el aviso (la zona roja, si tiene). Devuelve dónde cae.
+local function aim(mob: Mob, attack: AttackDef, targetRoot: BasePart?, token: number): { [string]: any }
 	local data: { [string]: any } = { Attack = attack.Id }
 	if targetRoot and attack.Kind ~= "Summon" then
 		if mob.log and mob.target then
@@ -1252,8 +1339,59 @@ local function startAttack(mob: Mob, attack: AttackDef, targetRoot: BasePart?)
 			cue(mob, "Warn", data)
 		end
 	end
+	return data
+end
+
+local function startAttack(mob: Mob, attack: AttackDef, targetRoot: BasePart?)
+	mob.state = "Attack"
+	local token = mob.token
+	local phase = currentPhase(mob)
+	local cooldownMultiplier = if phase and phase.CooldownMultiplier then phase.CooldownMultiplier else 1
+	mob.readyAt[attack.Id] = os.clock() + attack.Cooldown * cooldownMultiplier
+	stop(mob)
+	mob.humanoid.AutoRotate = false
+
+	local castTime = attack.Cast
+	local data: { [string]: any } = { Attack = attack.Id }
+	if castTime then
+		-- Barra de lanzamiento: sin zona; el ataque se apunta al terminarla.
+		mob.cast = { token = token, lockout = attack.Lockout or CAST_LOCKOUT }
+		if targetRoot then
+			face(mob, targetRoot.Position)
+		end
+		cue(mob, "Cast", { Attack = attack.Id, Duration = castTime })
+	else
+		data = aim(mob, attack, targetRoot, token)
+	end
 
 	task.spawn(function()
+		if castTime then
+			-- Sigue mirando al objetivo mientras lanza.
+			local finish = os.clock() + castTime
+			while os.clock() < finish do
+				task.wait(TICK)
+				if mob.token ~= token then
+					return
+				end
+				local root = mob.target and aliveRoot(mob.target)
+				if root then
+					face(mob, root.Position)
+				end
+			end
+			mob.cast = nil
+			local target = mob.target
+			local root = target and aliveRoot(target)
+			if attack.Kind ~= "Summon" and not (root and canLand(mob, attack, root)) then
+				-- Se fue de su alcance o de su vista: el hechizo no sale.
+				cue(mob, "Interrupted", { Fizzle = true })
+				mob.humanoid.AutoRotate = true
+				if mob.state == "Attack" then
+					mob.state = "Chase"
+				end
+				return
+			end
+			data = aim(mob, attack, root, token)
+		end
 		if attack.WindUp > 0 then
 			task.wait(attack.WindUp)
 		end
@@ -1785,6 +1923,20 @@ function MobService.OnSpawned(listener: SpawnListener)
 end
 
 -- Si el mob sigue vivo (false si murió o ya no está).
+-- Habilidad que interrumpe (Data/Abilities, `Interrupt`): corta el hechizo
+-- con barra o la curación canalizada del mob. Devuelve si cortó algo.
+function MobService.Interrupt(model: Model): boolean
+	local mob = mobs[model]
+	if not mob or mob.state == "Dead" then
+		return false
+	end
+	if mob.channel then
+		cutChannel(mob)
+		return true
+	end
+	return cutCast(mob)
+end
+
 function MobService.IsAlive(model: Model): boolean
 	local mob = mobs[model]
 	return mob ~= nil and mob.state ~= "Dead"
@@ -1902,6 +2054,9 @@ local function updateExtras(mob: Mob, now: number)
 	updateAbsorb(mob, now)
 	if mob.channel and Status.IsFrozen(mob.model) then
 		cutChannel(mob)
+	end
+	if mob.cast and Status.IsFrozen(mob.model) then
+		cutCast(mob)
 	end
 	local healers = mob.healers
 	if healers then

@@ -227,8 +227,15 @@ end
 
 -- Señal de un mob o jefe desde un punto y dirección que manda el servidor (el
 -- modelo puede no haber girado todavía en este cliente). `projectileDistance`
--- acorta el proyectil hasta donde choca con el escenario.
-function FeedbackController.PlayFrom(caster: Model, cueId: string, origin: CFrame, projectileDistance: number?)
+-- acorta el proyectil hasta donde choca con el escenario; con `target`, el
+-- proyectil lo sigue hasta llegar (los hechizos que no se esquivan).
+function FeedbackController.PlayFrom(
+	caster: Model,
+	cueId: string,
+	origin: CFrame,
+	projectileDistance: number?,
+	target: Model?
+)
 	local cue = Feedback.Cues[cueId]
 	if not cue then
 		warn(`[Feedback] Señal desconocida: {cueId}`)
@@ -242,7 +249,7 @@ function FeedbackController.PlayFrom(caster: Model, cueId: string, origin: CFram
 		copy.Projectile = projectile
 		cue = copy
 	end
-	local ctx: Effects.Context = { character = caster, caster = caster, origin = origin }
+	local ctx: Effects.Context = { character = caster, caster = caster, origin = origin, target = target }
 	playEffectsAndSound(cue, ctx, if root then root else anchorAt(origin.Position))
 end
 
