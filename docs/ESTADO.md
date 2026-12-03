@@ -624,3 +624,4 @@ Ninguna por ahora.
 | 3 dic 2026 | Fichas del Volcán Infernal (solo documentos); con ellas queda hecha la tarea 18. Números sin probar |
 | 3 dic 2026 | Merge del PR #86 (Volcán Infernal). Documento de mecánicas de las zonas 3 a 5 y efectos de las 8 armas de Krag y del Faraón (solo documentos, sin probar) |
 | 3 dic 2026 | 20 sonidos generados con ElevenLabs (voces de 4 clases y 12 del Mage), una variante cada uno. Sin escuchar ni subir |
+| 3 dic 2026 | Merge del PR #89 (sonidos y conceptos); los conceptos se enlazaron a sus fichas después |

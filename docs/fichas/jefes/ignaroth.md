@@ -1,7 +1,7 @@
 # Jefe: Ignaroth, el Dragón
 
 **Estado:** Aprobada (por Claude, 3 dic 2026) · **Fase:** 3 · **Mazmorra:** [Guarida del Dragón](../mazmorras/guarida-del-dragon.md) · **Posición:** final
-**Concepto visual:** pendiente · **Caja gris:** pendiente
+**Concepto visual:** [ignaroth.jpg](../../../assets/concepts/bosses/ignaroth.jpg) · **Caja gris:** pendiente
 
 ## Idea
 El jefe final del juego: tres fases, con vuelo.

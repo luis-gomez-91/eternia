@@ -1,7 +1,7 @@
 # Jefe: Gólem de Hielo
 
 **Estado:** Aprobada (por Claude, 3 dic 2026) · **Fase:** 3 · **Mazmorra:** [Fortaleza de Escarcha](../mazmorras/fortaleza-de-escarcha.md) · **Posición:** 2
-**Concepto visual:** pendiente · **Caja gris:** pendiente
+**Concepto visual:** [golem-de-hielo.jpg](../../../assets/concepts/bosses/golem-de-hielo.jpg) · **Caja gris:** pendiente
 
 ## Idea
 El guardián de piedra enano que la Reina cubrió de hielo. Combina moverse y romper bloques: la sala entera se va helando.

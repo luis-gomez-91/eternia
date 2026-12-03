@@ -1,7 +1,7 @@
 # Jefe: El Lich
 
 **Estado:** Aprobada (por Claude, 3 dic 2026) · **Fase:** 3 · **Mazmorra:** [Catedral Hundida](../mazmorras/catedral-hundida.md) · **Posición:** final
-**Concepto visual:** pendiente · **Caja gris:** pendiente
+**Concepto visual:** [el-lich.jpg](../../../assets/concepts/bosses/el-lich.jpg) · **Caja gris:** pendiente
 
 ## Idea
 El último abad, que cambió la muerte por esta catedral. 3 fases bajo la luna roja.

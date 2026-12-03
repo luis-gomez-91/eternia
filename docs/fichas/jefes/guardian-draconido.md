@@ -1,7 +1,7 @@
 # Jefe: Guardián Dracónido
 
 **Estado:** Aprobada (por Claude, 3 dic 2026) · **Fase:** 3 · **Mazmorra:** [Guarida del Dragón](../mazmorras/guarida-del-dragon.md) · **Posición:** 1
-**Concepto visual:** pendiente · **Caja gris:** pendiente
+**Concepto visual:** [guardian-draconido.jpg](../../../assets/concepts/bosses/guardian-draconido.jpg) · **Caja gris:** pendiente
 
 ## Idea
 El centinela del dragón. Enseña el cambio de tank.
