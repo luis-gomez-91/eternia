@@ -15,12 +15,12 @@ La primera zona: un bosque viejo donde unas raíces negras salen del templo en r
 Mapa abierto de 700 studs por lado ([PLAN.md](../../PLAN.md#mapas-abiertos)), lejos de la Ciudadela (centro en x = -2000, z = -400; `World.Shadowwood`). Es cerrado: solo se sale por el portal o con H. Se camina hasta 310 studs del centro; el resto son los bordes. El portal llega a la fogata del pueblo. Coordenadas del plano: `u` al este y `v` al sur desde el centro (`World.Shadowwood.At(u, v)`); norte arriba.
 
 ```
- v=-350 ▲▲▲▲▲▲▲▲▲▲ montañas ▲▲▲▲▲▲▲▲▲▲▲ grieta: PUERTA DE RAÍZ NEGRA (180,-296) ▲▲▲▲
-   ▲  Guarida de Colmillo Gris (-262,-262)  |   sala de raíces (60,-290)              ║
-   ▲       árbol gigante (-230,-195)        |       COLINA DEL TEMPLO (180,-232)      ║
-   ▲   nido   ·   manada (-85,-172)         |   campamento A     cristal, 4 altares   ║ cañón
-   ▲ (-277,-130)  cueva de arañas (-160,-122)  (50,-160)        aserradero C (285,-250)
-   ▲            BOSQUE PROFUNDO (4–7)       |   RUINAS DEL TEMPLO VERDE (8–10)  B (270,-120)
+ v=-350 ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲ montañas ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲
+   ▲  Guarida de Colmillo Gris (-262,-262)  |  sala de raíces (60,-292)  PUERTA (182,-264)
+   ▲       árbol gigante (-230,-195)        |   COLINA DEL TEMPLO: cima 40 (182,-238)  ║
+   ▲   nido   ·   manada (-85,-172)         |   rellano A 13 (108,-192)  cristal, altares ║ cañón
+   ▲ (-277,-130)  cueva de arañas (-160,-122)  rellano B 26 (254,-166)  aserradero C (285,-250)
+   ▲            BOSQUE PROFUNDO (4–7)       |   RUINAS DEL TEMPLO VERDE (8–10)          ║
    ▲  lago neblinoso (-245,-30)             |  fogata 3 + Tobías (120,-100)           ║
    ▲  lago      rocas ~~~~~~~~~~~~~~~~~~~ río ~~~~~ puente (120,-60) ~~~~~~~~~~~~~~~~ ║
    ▲  fogata 2 + Nara (-150,20)    MOLINO DE HILDA (pueblo): fogata 1, portal (0,50)  ║
@@ -32,17 +32,18 @@ Mapa abierto de 700 studs por lado ([PLAN.md](../../PLAN.md#mapas-abiertos)), le
 ```
 
 - **Subáreas** (polígonos en `Region` de `Data/World`; `World.SubareaAt` dice en cuál cae un punto): el Claro rodea el pueblo hasta el cañón y los acantilados y entra al suroeste con el claro del Ogro; el Bosque Profundo ocupa el oeste y el noroeste; las Ruinas, el noreste pasando el río. Bosque y Ruinas se tocan al norte (u ≈ 0), así se pasa de una a otra sin volver al pueblo. El suelo de cada una tiene su color.
-- **Caminos** (de tierra, opcionales): pueblo → fogata 2 → cueva → árbol gigante → guarida; pueblo → puente → fogata 3 → escalinata, y por el este de la colina hasta la puerta; pueblo → claro del Ogro; pueblo → campos → campamento goblin.
-- **Hitos que se ven desde el pueblo:** las aspas del molino, el árbol gigante (80 studs) y el cristal morado sobre la colina del templo. **Lugar alto:** el peñón del mirador al sur del pueblo (16 studs, con rampas y bandera).
-- **Bordes:** un anillo continuo de montañas de 70 a 110 studs (también donde el río se mete en el cañón al este y en los riscos del sur), con la grieta de la puerta cerrada por detrás. Por fuera, una pared invisible de seguridad; quien cae por debajo de y = -50 vuelve a su fogata.
-- **Agua:** el río (20 studs de ancho, de v = -70 a -50) nace en unas rocas en u = -30 y se mete en las montañas del este; él y el lago son cauces hundidos 4 studs con agua de Terrain donde se nada. El arroyo escondido que baja al lago es agua baja que se vadea. El puente de piedra va de orilla a orilla, con barandas y 2 pilares; el cofre "bajo el puente" está en el fondo del río.
-- **Puntos de interés:** pueblo (molino, 2 casas, huerto, poste), 3 campos de trigo, mirador, puesto y campamento goblin, claro del Ogro, río y puente; claro de las luciérnagas, telarañas con cortina, cueva de arañas con techo, lago con niebla, arroyo escondido, árbol gigante, tronco caído, nido y guarida; escalinata rota y arco tras el puente, 3 campamentos (el C es un aserradero), colina con columnas y cristal, sala de raíces y la grieta de la puerta.
+- **Relieve** (Terrain, `World.Shadowwood.GroundAt`; [PLAN.md](../../PLAN.md#mapas-abiertos), "Alturas y rincones"): lomas suaves, más altas en el Bosque Profundo. La **Colina del Templo Verde** es la montaña de la zona: el rellano oeste a 13 studs (campamento A), el rellano este a 26 (campamento B) y la cima a 40 con el templo (columnas, cristal morado, 4 altares), el cofre y la puerta de la Guarida de Raíz Negra; dos peñascos detrás le dan la silueta. Un camino sube dando vueltas desde la fogata 3: rellano A → rellano B → cima; las paredes no se suben. La cueva de las arañas (abierta al sur), la guarida de Colmillo Gris (abierta al sureste) y el claro del Ogro (abierto hacia el camino del pueblo) son anillos de roca a cielo abierto.
+- **Caminos** (de tierra, opcionales, en curva): pueblo → fogata 2 → boca de la cueva, y por el oeste → árbol gigante → guarida; pueblo → puente → fogata 3 → el camino de la colina hasta la cima; fogata 3 → aserradero; pueblo → claro del Ogro, con el desvío al mirador; pueblo → campos → campamento goblin.
+- **Hitos que se ven desde el pueblo:** las aspas del molino, el árbol gigante (85 studs) y la colina con el cristal morado arriba. **Lugar alto:** la cima de la colina (40); el peñón del mirador al sur del pueblo (12, con su camino y estandarte).
+- **Bordes:** un anillo continuo de montañas de Terrain de unos 85 studs, con el pie en curva (también donde el río se mete en el cañón al este y en los riscos del sur). Por fuera, una pared invisible de seguridad; quien cae por debajo de y = -50 vuelve a su fogata.
+- **Agua:** el río (20 studs de ancho, en curva alrededor de v = -60) nace en unas rocas en u = -30 y se mete en las montañas del este; él y el lago son cauces hundidos 4 studs con agua de Terrain donde se nada. El arroyo escondido que baja al lago es angosto (se salta). El puente de piedra (modelo de 3 tramos) va de orilla a orilla; el cofre "bajo el puente" está en el fondo del río.
+- **Puntos de interés:** pueblo (molino, 2 casas, huerto, poste), 3 campos de trigo, mirador, puesto y campamento goblin, claro del Ogro, río y puente; claro de las luciérnagas, telarañas con cortina, cueva de arañas, lago con niebla, arroyo escondido, árbol gigante, tronco caído, nido y guarida; arco tras el puente, la colina con sus 2 rellanos y el templo arriba, el aserradero, sala de raíces y la puerta de la mazmorra en la cima.
 
 | Subárea | Niveles | Qué hay | Tiempo |
 |---|---|---|---|
 | Claro del Molino | 1–3 | El pueblo con el molino, campos de trigo con lobos, un campamento goblin que saquea el grano y su puesto de vigía; en un claro al suroeste, el Ogro del Claro (misión de historia 2). Lugar del evento de zona | 20 min |
 | Bosque Profundo | 4–7 | Árboles altos, telarañas entre troncos (cobertura contra las arañas), claro de las luciérnagas y la guarida del élite | 40 min |
-| Ruinas del Templo Verde | 8–10 | Colina del templo con columnas, cristal morado y 4 altares; raíces negras; 3 campamentos goblin en las laderas (uno es un aserradero) y la puerta de la mazmorra en una grieta al norte | 60 min con la mazmorra |
+| Ruinas del Templo Verde | 8–10 | La Colina del Templo Verde: 2 campamentos goblin en sus rellanos y, en la cima, el templo con columnas, cristal morado, 4 altares y la puerta de la mazmorra; raíces negras al pie y un aserradero goblin al este | 60 min con la mazmorra |
 
 ## Mobs
 Vida y daño suben 12% por nivel, compuesto, desde el nivel base de cada mob en `Data/Mobs` (`Progression.MobScale`; hecho en la tarea 3 del plan). XP por mob: 15 + 4 × nivel, redondeado (23 en nivel 2, 51 en nivel 9; `Progression.MobXp`). Los sitios y sus niveles están en `Data/World`.
@@ -107,15 +108,15 @@ Para pasar del 1 al 10 hacen falta 19.473 XP (curva del plan). Reparto propuesto
 Llega al nivel 4 al salir del Claro, al 7 en el Bosque Profundo y al 10 con la mazmorra. Un jugador que no hace la mazmorra llega al 10 con 2 o 3 eventos más y los mobs.
 
 ## Cofres escondidos (10) y fogatas
-- **Cofres:** 3 en el Claro (detrás del molino, bajo el puente, en el campamento goblin), 4 en el Bosque Profundo (en lo alto de un tronco caído, tras una cortina de telarañas, en la guarida de Colmillo Gris, junto a un arroyo escondido) y 3 en las Ruinas (en la cima de la escalinata, bajo una columna caída, en una sala tapada por raíces que se abre al purificarlas). Cada uno una vez por cuenta: 50 a 150 de oro y puntos de colección; 2 de ellos (telarañas y sala de raíces) dan además un cosmético.
-- **Fogatas (una por subárea):** en el pueblo junto al molino (donde llega el portal), en el claro de las luciérnagas, a la entrada del bosque, y al cruzar el puente, al pie de la escalinata rota de las Ruinas. Recuperan vida fuera de combate, son el punto de reaparición (10 s de espera) y tienen al lado el tablón de encargos.
+- **Cofres:** 3 en el Claro (detrás del molino, bajo el puente, en el campamento goblin), 4 en el Bosque Profundo (en lo alto de un tronco caído, tras una cortina de telarañas, en la guarida de Colmillo Gris, junto a un arroyo escondido) y 3 en las Ruinas (en la cima de la colina, detrás del templo, bajo una columna caída, en una sala tapada por raíces que se abre al purificarlas). Cada uno una vez por cuenta: 50 a 150 de oro y puntos de colección; 2 de ellos (telarañas y sala de raíces) dan además un cosmético.
+- **Fogatas (una por subárea):** en el pueblo junto al molino (donde llega el portal), en el claro de las luciérnagas, a la entrada del bosque, y al cruzar el puente, junto al arco en ruinas y al pie de la colina de las Ruinas. Recuperan vida fuera de combate, son el punto de reaparición (10 s de espera) y tienen al lado el tablón de encargos.
 
 ## NPCs
 | NPC | Dónde | Función | Ficha |
 |---|---|---|---|
 | Molinera Hilda | Claro del Molino, en la puerta del molino | Historia 1 y 2; presenta el evento | [molinera-hilda.md](../npcs/molinera-hilda.md) |
 | Exploradora Nara | Bosque Profundo, en la fogata | Historia 3; escolta del explorador perdido | [exploradora-nara.md](../npcs/exploradora-nara.md) |
-| Ermitaño Tobías | Ruinas, en la escalinata | Historia 3 y 4; abre la puerta de la mazmorra | [ermitano-tobias.md](../npcs/ermitano-tobias.md) |
+| Ermitaño Tobías | Ruinas, junto a la fogata al pie de la colina | Historia 3 y 4; abre la puerta de la mazmorra | [ermitano-tobias.md](../npcs/ermitano-tobias.md) |
 
 ## Música y sonido
 Ver [AUDIO.md](../../AUDIO.md).
@@ -135,3 +136,4 @@ Ver [AUDIO.md](../../AUDIO.md).
   - La historia 2 se entrega a Nara; la historia 4 pide primero el colmillo y después los 3 tótems de capataz. El encargo 11 se llama "Purificar las raíces" (la historia 3 ya es "Raíces negras") y al entregarlo se abre la sala de raíces con su cofre. El explorador perdido va en una carretilla.
   - Pendiente: el recorrido del 1 al 10 con un personaje nuevo para medir las 2 horas; los cosméticos y puntos de colección de los cofres (vestidor, Fase 4); la puerta que se abre con la historia 4 y el élite (mazmorras).
 - Tarea 6 (30 nov 2026): en la subárea de prueba ya están las historias 1 y 2 y los encargos 1 a 4 (`Data/Quests`), con el tablón junto a la fogata. Oro provisorio: 15 por encargo del Claro, 25 la historia 1 y 60 la historia 2. Diferencias con la ficha mientras no está la caja gris: el mapa de la historia 1 lo suelta el primer goblin que se mata después de los 4 pedidos (no hay jefe del campamento); el collar de la historia 2 se entrega a Hilda; la carreta del encargo 3 va de los campos a la puerta del Claro (no hay portal en el Claro); el farol 1 quedó a 43 studs del campamento goblin para que los goblins no corten la canalización al patrullar. Revisar todo al armar la subárea de verdad.
+- Pasada visual (3 dic 2026): el suelo es Terrain con la Colina del Templo Verde (ver Relieve); la puerta de la mazmorra pasó de la grieta del borde norte a la cima, detrás del templo; los campamentos A y B subieron a los rellanos; los guardianes de musgo quedan 3 al pie y 2 en la cima; la raíz junto al río se corrió al norte (el río ahora va en curva). Se quitaron las rampas de cuñas (tronco, escalinata, mirador): al tronco se sube de un salto y al mirador por su camino
