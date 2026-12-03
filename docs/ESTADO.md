@@ -4,7 +4,7 @@ Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.
 
 **Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (equipo de 7 ranuras en juego; íconos y sonidos subidos)
 
-**Próxima sesión:** "En la rama e2-progression (PR #88): consulta la moderación de los 20 sonidos del 3 dic (si alguno se rechazó, rehazlo); si todos están aprobados y las pruebas, stylua y selene pasan, haz el merge. Después programa la diferencia de nivel en el daño y la XP según el color, y las plantillas de mobs (reemplazan el puente de Progression), midiendo jefes y especializaciones. Las decisiones de diseño las tomas tú. Cierra con cerrar-cambio."
+**Próxima sesión:** "Programa la diferencia de nivel en el daño y la XP según el color, y las plantillas de mobs (reemplazan el puente de Progression). Mide cuánto se tarda en subir de nivel y vuelve a probar jefes y especializaciones con las stats nuevas. Las decisiones de diseño las tomas tú. Cierra con cerrar-cambio."
 
 ## Fases
 
@@ -371,7 +371,7 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
   - [x] Íconos de los 7 objetos de Gruñón (3 dic 2026, `assets/icons/items/`, sin subir a Roblox): fijan el estilo
   - [x] Íconos de los otros 37 (3 dic 2026), una sola opción cada uno
   - [x] Subir los 44 íconos a Roblox, registrarlos en `assets/icons/uploaded.json` y revisar la moderación (3 dic 2026, los 44 Approved; todavía no los usa el código)
-- [ ] Confirmar la moderación de los 20 sonidos nuevos (voces de 4 clases y Mage): subidos y conectados el 3 dic 2026, 19 en revisión
+- [x] 20 sonidos nuevos (voces de 4 clases y Mage) subidos, conectados y aprobados por la moderación (3 dic 2026)
 
 **F. Zonas 3 a 5** (en paralelo con la beta)
 - [x] 18. Fichas de los Picos Helados, el Pantano Maldito y el Volcán Infernal, sus mazmorras, sus 9 jefes y sus NPCs
@@ -637,3 +637,4 @@ Ninguna por ahora.
 | 3 dic 2026 | Merge del PR #89 (sonidos y conceptos); los conceptos se enlazaron a sus fichas después |
 | 3 dic 2026 | `Data/Gear` conectado al juego. Decidido: puente de vida y daño de mobs mientras no haya plantillas; escudo solo para Warrior y Paladín y los demás con arma de dos manos; las curaciones por fracción de vida cuentan solo lo que el equipo suma sobre la curva; los peligros de mazmorra y los objetivos de evento usan el mismo puente. Pruebas 188/188; probado en PC y en el simulador de Galaxy A06; el perfil real quedó como estaba (con el arma guardada ya convertida) |
 | 3 dic 2026 | Subidos los 44 íconos (Approved) y los 20 sonidos (1 Approved, 19 en revisión). Los sonidos no se escucharon: se revisaron por medidas, y ManaBarrier y FrostNova se regeneraron por salir bajos. Ciudadela reestructurada probada en el simulador de móvil |
+| 3 dic 2026 | Los 20 sonidos pasaron la moderación. Merge del PR #88 (curva de XP nueva y equipo de 7 ranuras) |

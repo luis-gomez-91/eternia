@@ -76,7 +76,7 @@ Texto base que se antepone: `Stylized fantasy action game sound effect, punchy a
 | HammerOfWrath | Martillo de ira | ElevenLabs | A glowing hammer of light hurled through the air, rushing whoosh ending in a bright explosive holy impact. | 105128863740215 | En juego |
 | AvengingWrath | Ira vengadora | ElevenLabs | Huge wings of light unfolding with a powerful holy surge, deep rising swell, bright choir-like shimmer and a final radiant burst. | 109924713703752 | En juego |
 | PaladinHurt | Recibe un golpe (quejido) | ElevenLabs | A short sharp wordless grunt of pain from a devout armored knight, gender-neutral voice, with a soft golden chime and armor clank. | `102924165420856` | En juego |
-| PaladinDeath | Muere | ElevenLabs | A devout armored knight falling defeated: a short wordless fading groan, gender-neutral voice, holy light fading with a low gentle chime, heavy plate armor collapsing to the ground. Not gory. | `109754217630229` | Subido |
+| PaladinDeath | Muere | ElevenLabs | A devout armored knight falling defeated: a short wordless fading groan, gender-neutral voice, holy light fading with a low gentle chime, heavy plate armor collapsing to the ground. Not gory. | `109754217630229` | En juego |
 
 ### Ranger
 
@@ -99,8 +99,8 @@ Texto base que se antepone: `Stylized fantasy action game sound effect, punchy a
 | Net | Red | ElevenLabs | A weighted rope net thrown through the air with a whoosh and landing with a soft rope thump. | 81523607182879 | En juego |
 | Minefield | Campo minado | ElevenLabs | A series of small explosive mines going off one after another across the ground, punchy blasts and debris. | 137232481888576 | En juego |
 | BeastBite | Mordida de la bestia | ElevenLabs | (usa WolfBite, un poco más agudo) | 135549966444463 | En juego |
-| RangerHurt | Recibe un golpe (quejido) | ElevenLabs | A short sharp wordless grunt of pain from a lean forest archer, gender-neutral voice, with a light leather creak. | `86130885541042` | Subido |
-| RangerDeath | Muere | ElevenLabs | A lean forest archer falling defeated: a short wordless fading groan, gender-neutral voice, arrows rattling in a quiver, leather gear collapsing to the ground. Not gory. | `112232958868855` | Subido |
+| RangerHurt | Recibe un golpe (quejido) | ElevenLabs | A short sharp wordless grunt of pain from a lean forest archer, gender-neutral voice, with a light leather creak. | `86130885541042` | En juego |
+| RangerDeath | Muere | ElevenLabs | A lean forest archer falling defeated: a short wordless fading groan, gender-neutral voice, arrows rattling in a quiver, leather gear collapsing to the ground. Not gory. | `112232958868855` | En juego |
 
 ### Mage
 
@@ -113,18 +113,18 @@ Texto base que se antepone: `Stylized fantasy action game sound effect, punchy a
 | FireballExplosion | Bola de fuego (explota) | ElevenLabs | A fiery magical explosion impact, punchy burst of flames with crackling embers. | 128669217440977 | En juego |
 | MeteorCall | Lluvia de meteoros (invocar) | ElevenLabs | A mage summoning meteors from the sky, deep rumbling fiery whoosh rising upward with a crackling magical roar. | 72567023774339 | En juego |
 | MeteorImpact | Lluvia de meteoros (cada uno de los 3 impactos, a 1, 1,35 y 1,7 s) | ElevenLabs | A flaming meteor slamming into the ground, a quick descending whistle then a punchy fiery explosion with rock debris and crackling embers. | 82609893516057 | En juego |
-| ManaBarrier | Barrera de maná | ElevenLabs | A loud, bright protective arcane barrier snapping up around a mage, a strong crystalline surge that settles into a shimmering bubble hum, full volume. | `103300516088685` | Subido |
-| FlameWall | Muro de llamas | ElevenLabs | A wall of fire erupting from the ground, a fast whooshing roar of flames spreading sideways and settling into a steady crackle. | `107544791533765` | Subido |
-| Phoenix | Fénix, definitiva de Fuego | ElevenLabs | A mage transforming into a phoenix, a rising fiery roar with a majestic bird-like cry and crackling wings of flame. | `118277159311464` | Subido |
-| PhoenixRebirth | Fénix revive al Mage | ElevenLabs | A phoenix rebirth from flames, a sudden bright fiery burst followed by a soaring shimmering whoosh. | `87344474055147` | Subido |
-| IceLance | Lanza de hielo | ElevenLabs | A fast ice shard spell, a sharp crystalline whoosh with a cold glassy ring. | `80727565231999` | Subido |
-| FrostNova | Nova helada | ElevenLabs | A loud punchy burst of frost exploding outward from the first instant, heavy ice cracking and freezing in a ring, full volume. | `109954075271971` | Subido |
-| Blizzard | Ventisca | ElevenLabs | A short magical blizzard, howling icy wind with tinkling ice shards falling for three seconds. | `80709422261888` | Subido |
-| IceAge | Era glacial, definitiva de Escarcha | ElevenLabs | A massive freezing spell, deep rumbling ice forming and cracking, a huge glacier slamming into place. | `95929941695692` | Subido |
-| ArcaneBlast | Explosión arcana | ElevenLabs | A charged arcane blast released, a bright humming magical burst with a sparkling tail. | `133516022580543` | Subido |
-| ArcaneMissile | Cada misil de Misiles arcanos | ElevenLabs | A small arcane missile, a quick glowing magical zip, light and short. | `78893024810320` | Subido |
-| ArcanePower | Poder arcano | ElevenLabs | Arcane power surging into a mage, a rising resonant magical hum with shimmering sparkles. | `88184458791066` | Subido |
-| Singularity | Singularidad, definitiva de Arcano | ElevenLabs | A magical singularity opening, a deep swirling vortex hum pulling inward with crackling energy. | `111899020497100` | Subido |
+| ManaBarrier | Barrera de maná | ElevenLabs | A loud, bright protective arcane barrier snapping up around a mage, a strong crystalline surge that settles into a shimmering bubble hum, full volume. | `103300516088685` | En juego |
+| FlameWall | Muro de llamas | ElevenLabs | A wall of fire erupting from the ground, a fast whooshing roar of flames spreading sideways and settling into a steady crackle. | `107544791533765` | En juego |
+| Phoenix | Fénix, definitiva de Fuego | ElevenLabs | A mage transforming into a phoenix, a rising fiery roar with a majestic bird-like cry and crackling wings of flame. | `118277159311464` | En juego |
+| PhoenixRebirth | Fénix revive al Mage | ElevenLabs | A phoenix rebirth from flames, a sudden bright fiery burst followed by a soaring shimmering whoosh. | `87344474055147` | En juego |
+| IceLance | Lanza de hielo | ElevenLabs | A fast ice shard spell, a sharp crystalline whoosh with a cold glassy ring. | `80727565231999` | En juego |
+| FrostNova | Nova helada | ElevenLabs | A loud punchy burst of frost exploding outward from the first instant, heavy ice cracking and freezing in a ring, full volume. | `109954075271971` | En juego |
+| Blizzard | Ventisca | ElevenLabs | A short magical blizzard, howling icy wind with tinkling ice shards falling for three seconds. | `80709422261888` | En juego |
+| IceAge | Era glacial, definitiva de Escarcha | ElevenLabs | A massive freezing spell, deep rumbling ice forming and cracking, a huge glacier slamming into place. | `95929941695692` | En juego |
+| ArcaneBlast | Explosión arcana | ElevenLabs | A charged arcane blast released, a bright humming magical burst with a sparkling tail. | `133516022580543` | En juego |
+| ArcaneMissile | Cada misil de Misiles arcanos | ElevenLabs | A small arcane missile, a quick glowing magical zip, light and short. | `78893024810320` | En juego |
+| ArcanePower | Poder arcano | ElevenLabs | Arcane power surging into a mage, a rising resonant magical hum with shimmering sparkles. | `88184458791066` | En juego |
+| Singularity | Singularidad, definitiva de Arcano | ElevenLabs | A magical singularity opening, a deep swirling vortex hum pulling inward with crackling energy. | `111899020497100` | En juego |
 | MageHurt | Recibe un golpe (quejido) | ElevenLabs | A short wordless gasp of pain from a robed spellcaster, gender-neutral voice, with a faint magical crackle. | 137818635619582 | En juego |
 | MageDeath | Muere | ElevenLabs | A robed mage falling defeated: a short wordless fading gasp, gender-neutral voice, magical energy dissipating with a soft fading shimmer, cloth collapsing to the ground. Not gory. | 89188076977533 | En juego |
 
@@ -148,8 +148,8 @@ Texto base que se antepone: `Stylized fantasy action game sound effect, punchy a
 | MindFlay | Tortura mental (al empezar a canalizar) | ElevenLabs | A channeled beam of dark shadow energy, a pulsing eerie droning hum with wavering dark tones for two seconds. | 139882124558581 | En juego |
 | Shadowform | Forma de sombra | ElevenLabs | A priest transforming into a dark shadow form, a deep rising dark swell with swirling smoky whoosh and a low resonant hum. | 137625767975160 | En juego |
 | Void | Vacío, definitiva de Sombra | ElevenLabs | A rift of the void opening and collapsing, a deep rumbling dark implosion with a reversed whoosh and a heavy hollow boom. | 131042029408487 | En juego |
-| PriestHurt | Recibe un golpe (quejido) | ElevenLabs | A short sharp wordless grunt of pain from a robed healer, gender-neutral voice, with a faint soft bell. | `131678688078492` | Subido |
-| PriestDeath | Muere | ElevenLabs | A robed healer falling defeated: a short wordless fading groan, gender-neutral voice, soft holy light fading, cloth collapsing to the ground. Not gory. | `75201649404390` | Subido |
+| PriestHurt | Recibe un golpe (quejido) | ElevenLabs | A short sharp wordless grunt of pain from a robed healer, gender-neutral voice, with a faint soft bell. | `131678688078492` | En juego |
+| PriestDeath | Muere | ElevenLabs | A robed healer falling defeated: a short wordless fading groan, gender-neutral voice, soft holy light fading, cloth collapsing to the ground. Not gory. | `75201649404390` | En juego |
 
 ### Brujo
 
@@ -175,8 +175,8 @@ Texto base que se antepone: `Stylized fantasy action game sound effect, punchy a
 | Immolate | Inmolar (en el objetivo) | ElevenLabs | An enemy set ablaze with green fel fire, a quick ignition whoosh followed by roaring crackling flames. | 78962566024566 | En juego |
 | RainOfFire | Lluvia de fuego | ElevenLabs | Fiery meteors of green flame raining down on an area, a series of whistling fiery streaks and small crackling impacts. | 102631135429966 | En juego |
 | Cataclysm | Cataclismo, definitiva de Caos | ElevenLabs | A huge cataclysmic explosion of dark fire, a deep rising rumble then a massive booming blast with debris crackle. | 81236678263599 | En juego |
-| WarlockHurt | Recibe un golpe (quejido) | ElevenLabs | A short sharp wordless grunt of pain from a dark robed spellcaster, gender-neutral voice, with a faint shadowy whisper of magic. | `85728785965490` | Subido |
-| WarlockDeath | Muere | ElevenLabs | A dark robed spellcaster falling defeated: a short wordless fading groan, gender-neutral voice, shadow magic dissipating with a low whoosh, cloth collapsing to the ground. Not gory. | `127001196359346` | Subido |
+| WarlockHurt | Recibe un golpe (quejido) | ElevenLabs | A short sharp wordless grunt of pain from a dark robed spellcaster, gender-neutral voice, with a faint shadowy whisper of magic. | `85728785965490` | En juego |
+| WarlockDeath | Muere | ElevenLabs | A dark robed spellcaster falling defeated: a short wordless fading groan, gender-neutral voice, shadow magic dissipating with a low whoosh, cloth collapsing to the ground. Not gory. | `127001196359346` | En juego |
 
 ### Todas las clases
 
