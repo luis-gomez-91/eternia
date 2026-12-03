@@ -353,6 +353,7 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
 - [ ] Revisar la tabla de niveles antes de programar
 - [ ] Curva de poder, plantillas de mobs, [stats nuevas](PLAN.md#stats) y 7 ranuras en código (`Progression`, `Classes`, `Items`, `Mobs`, panel de equipo, equipo guardado) y volver a probar jefes y especializaciones
 - [ ] Diferencia de nivel en el daño y XP según el color ([reglas](PLAN.md#reglas-de-dificultad))
+- [ ] Medir en el juego el tiempo entre un mob y el siguiente y ajustar los mobs por nivel y las horas por banda ([revisión](fichas/niveles.md#revisión-con-cálculos-3-dic-2026-sin-probar-en-el-juego): con 15 s salen unas 11 h solo con mobs, contra 20 a 25 del plan)
 - [ ] XP nueva por nivel y recalcular la de encargos, mazmorras, eventos y tutorial (y las fichas que la dicen)
 - [ ] [Rangos y rasgos de los mobs](PLAN.md#rangos-de-los-mobs), con su placa y su tamaño
 - [ ] [Botín por mob](PLAN.md#botín-por-mob): una lista por mob con probabilidad por objeto y por rango ([Bestiario](fichas/mobs/BESTIARIO.md#botín)), materiales y contador de muertes por mob
@@ -608,3 +609,4 @@ Ninguna por ahora.
 | 3 dic 2026 | Fichas de los 7 mobs y 3 NPCs de los Picos Helados y materiales de la zona 3 (tarea 18, solo documentos); números sin probar |
 | 3 dic 2026 | 22 objetos únicos de la Fortaleza de Escarcha; con esto quedan completas las fichas de los Picos Helados |
 | 3 dic 2026 | Merge del PR #80 (fichas de los Picos Helados; solo documentos) |
+| 3 dic 2026 | Revisión de la tabla de niveles con cálculos: el combate cuadra; la curva de XP puede quedar corta. Se deja provisional hasta medir en el juego (solo documentos) |

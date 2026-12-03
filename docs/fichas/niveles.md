@@ -70,6 +70,24 @@ Los jefes salen de su ficha, escalados con la misma curva.
 |49|579|×57,9|6.233|5.026|10.053|241|60.316|483|20.931|99|
 |50|625|×62,5|6.731|5.428|10.857|261|65.141|521|—|—|
 
+## Revisión con cálculos (3 dic 2026, sin probar en el juego)
+
+**Tiempo en matar un mob normal en el nivel 1** (250 de vida; básico y activas de clase sin parar, sin límite de recurso ni de animación, así que es el caso más rápido): Brujo 6 s, Warrior y Paladín 8 s, Ranger y Mage 8 s, Sacerdote 10 s. Cuadra con la meta de 8 a 12 s; el Brujo queda por debajo y hay que medirlo.
+
+**Daño de los mobs:** un Bruto del nivel mata en unos 45 s con tela y 70 s con placa. Cumple la meta de 40 s o más.
+
+**Horas por banda matando solo mobs**, suponiendo 15 s por mob (8 de pelea y 7 entre uno y otro):
+
+| Banda | XP | Mobs de su nivel | Horas solo con mobs | Meta del plan |
+|---|---|---|---|---|
+| 1–10 | 5.370 | 140 | 0,6 | 1,5 |
+| 10–20 | 25.192 | 337 | 1,4 | 3 |
+| 20–30 | 60.122 | 527 | 2,2 | 4,5 |
+| 30–40 | 110.252 | 717 | 3,0 | 6 |
+| 40–50 | 175.581 | 906 | 3,8 | 8 |
+
+**Problema:** en total son unas 11 horas matando solo mobs, y el plan pide de 20 a 25 y que matar mobs sea la vía lenta. Con encargos y mazmorras se llegaría al 50 bastante antes. Los 15 s son un supuesto: medirlo en el juego antes de cambiar la fórmula. Si se confirma, los mobs por nivel tienen que subir al menos al doble.
+
 ## Qué revisar
 
 - Con el ataque básico y las habilidades (unos 30 de daño por segundo en el nivel 1), un mob normal cae en 8 s y un élite en 50 s. Sin equipo, un tercio más. Hay que medirlo en el juego.
