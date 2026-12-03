@@ -17,6 +17,8 @@ Una pieza no entra a construcción sin su ficha aprobada, ni a arte final sin pa
 
 ## Fichas
 
+Aparte de las fichas: [mecánicas nuevas de las zonas 3 a 5](mecanicas.md).
+
 | Ficha | Tipo | Fase | Estado |
 |---|---|---|---|
 | [Ogro del Claro (jefe de prueba)](jefes/jefe-de-prueba.md) | Jefe | 0 | En caja gris |
