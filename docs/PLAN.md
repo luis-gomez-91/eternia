@@ -1309,7 +1309,7 @@ El fondo continuo de las zonas queda en Roblox genérico porque un ambiente larg
 1. Concept art y moodboard por zona y jefe, generado con IA de imágenes por API (Gemini, con el script y las instrucciones de [assets/concepts/](../assets/concepts/prompts.json)) y elegido por Claude contra la guía visual antes de modelar; un artista lo retoca si hace falta.
 2. Guía visual aprobada: los 3 conceptos de prueba pasan juntos la checklist de [GUIA-VISUAL-TECNICA.md](GUIA-VISUAL-TECNICA.md#checklist-de-aprobación).
 3. Bloqueo de la zona en Roblox Studio con piezas grises.
-4. Modelado con Meshy desde el concepto elegido (vista de frente, pose T para personajes), con el registro en `assets/models/generated.json`; los personajes y mobs pasan a R15 con el auto setup de Roblox Studio para usar las animaciones R15 y las poses del juego. Blender o un artista solo para retoques. Las IA de mallas y de modelos de Roblox Studio no respetan las fichas. Cada set de apariencia son 3 cuerpos (tela, cuero y placa) hechos así; las 6 piezas de silueta de clase se ajustan a mano para que calcen en avatares distintos.
+4. Modelado con Meshy desde el concepto elegido (vista de frente, pose T para personajes), con el registro en `assets/models/generated.json`; los personajes y los mobs de forma humana pasan a R15 con el auto setup de Roblox Studio para usar las animaciones R15 y las poses del juego; los mobs que no son humanos llevan su propio rig articulado (ver [Cómo se mueven los mobs](#cómo-se-mueven-los-mobs)). Blender o un artista solo para retoques. Las IA de mallas y de modelos de Roblox Studio no respetan las fichas. Cada set de apariencia son 3 cuerpos (tela, cuero y placa) hechos así; las 6 piezas de silueta de clase se ajustan a mano para que calcen en avatares distintos.
 5. Texturas y materiales con paletas compartidas, importación a Studio y prueba en móvil dentro de los presupuestos del anexo técnico.
 6. Iluminación, efectos, sonido y pulido.
 
@@ -1323,6 +1323,16 @@ Van juntos y en 3 niveles, para que cada prueba se entienda y el arte final no o
 3. **Final:** primero Warrior y Mage como referencia de calidad y de tiempo por habilidad; después el resto según la tabla de fases.
 
 Volumen estimado: unas 250 animaciones (unas 110 de clases, 60 de mobs y 90 de jefes), además de sus efectos y sonidos.
+
+### Cómo se mueven los mobs
+
+Un mob se tiene que ver vivo como el Goblin Saqueador: camina con las piernas, golpea con el arma o el brazo y reacciona a los golpes. Mover la malla entera de una pieza (inclinarla, balancearla o hacerla "respirar", `Data/MobMotions`) es solo provisorio, hasta que el mob tenga su rig.
+
+- **Todo mob con articulaciones.** Los de forma humana (bandidos, momias, sacerdotes, guardias, chamanes, el faraón, Krag, Gruñón) van en R15 con el auto setup de Studio, como los goblins. Los que no son humanos (lobos, arañas, escorpiones, escarabajos, gólems y los que vengan) llevan un rig propio: la malla cortada en partes (patas, cola, tenazas, cabeza, torso) unidas con Motor6D, con la herramienta de segmentar mallas del MCP de Studio o en Blender.
+- **Juego mínimo de animaciones por mob:** quieto, caminar o correr, golpe básico, cada ataque propio (con su preparación), recibir un golpe y morir. Los jefes suman el cambio de fase y su rugido o invocación. Las variantes que comparten malla (el Cabecilla con el Bandido, el Centurión con la Momia) comparten animaciones.
+- **La animación va con el combate:** el impacto de la animación cae en el momento en que el servidor hace el daño; la preparación de un ataque con barra (`Cast`) dura lo mismo que la barra, y la de un golpe básico, lo que tarda en llegar el golpe de su tipo ([BESTIARIO](fichas/mobs/BESTIARIO.md)). Caminar acompaña la velocidad real (sin patinar).
+- **Por datos:** cada mob indica su rig y los IDs de sus animaciones en `Data/Mobs` o `Data/Poses`, como el resto del feedback; cambiar una animación es cambiar un ID.
+- **Orden:** por zona, empezando por los mobs y jefes de las zonas 1 y 2 (los de la beta). Primero los de forma humana (más rápidos con el auto setup y las animaciones R15), después los de cuatro patas o más.
 
 ### Íconos de habilidades
 

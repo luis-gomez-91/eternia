@@ -338,6 +338,10 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
   - [x] Poner al día el mapa de las fichas de zona: el del Bosque y el de las Arenas Rojas (2 dic 2026)
   - [ ] Recorrer el Bosque nuevo del 1 al 10 con un personaje nuevo (tiempos de cada subárea, que nada se trabe) y en el simulador de móvil
   - [ ] Recorrer las Arenas Rojas nuevas del 10 al 20 (tiempos de cada subárea, que los mobs no se traben en las dunas escalonadas) y en el simulador de móvil
+- [ ] Mobs con articulaciones y animaciones de verdad ([PLAN.md](PLAN.md#cómo-se-mueven-los-mobs), decidido el 2 dic 2026 a pedido del dueño: que caminen, golpeen y reaccionen como los goblins). Hoy solo los goblins y el Chamán tienen rig R15; el resto son una malla sola que se mueve entera (`Data/MobMotions`)
+  - [ ] Zonas 1 y 2, de forma humana, a R15 con el auto setup: Bandido (y Cabecilla, Tambor y Ballestero), Momia (y Centurión), Sacerdote Vendado, Guardia de Arena (y Guardián), Faraón Ankhamon, Krag y Gruñón, con quieto, caminar, golpe, ataques propios, golpe recibido y muerte, sincronizados con el daño
+  - [ ] Zonas 1 y 2, no humanos, con rig propio de partes y Motor6D: lobo (y Colmillo Gris), araña (Escupidora, Cría y Madre Araña), escorpión (y Escorpión Rey), escarabajo y Guardián de Musgo
+  - [ ] Probar en Play y en el simulador de móvil que el golpe se ve cuando llega el daño y que nada patina
 - [ ] 17. Beta temprana: prueba del nivel 1 al 20 en PC y móvil, analítica básica, publicación en Pruebas y Producción e invitación desde el Discord
 - [ ] Hito: beta temprana con la ciudad y las 2 primeras zonas (niveles 1 a 20), solo por invitación desde el Discord
 
@@ -554,3 +558,4 @@ Ninguna por ahora.
 | 2 dic 2026 | Merge del PR #65 (relieve de Terrain en las Arenas Rojas) |
 | 2 dic 2026 | Plan: regla nueva para que no se vean bloques ni líneas rectas en las zonas (escenario con modelos, mezcla irregular entre materiales, caminos en curva), a pedido del dueño. Pendiente aplicarla en las Arenas Rojas junto con la pasada del Bosque |
 | 2 dic 2026 | Merge del PR #66 (regla sin bloques ni líneas rectas) |
+| 2 dic 2026 | Plan: nueva sección [Cómo se mueven los mobs](PLAN.md#cómo-se-mueven-los-mobs), a pedido del dueño: todo mob con articulaciones (R15 los de forma humana, rig propio de partes los demás), juego mínimo de animaciones sincronizado con el daño, y el movimiento de malla entera solo como provisorio. Corregido el paso 4 del flujo de arte, que decía que todos los mobs iban a R15. Tarea nueva en la fase 3 para los mobs de las zonas 1 y 2 |
