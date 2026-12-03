@@ -244,7 +244,8 @@ El fondo continuo (20 s en bucle) y los detalles propios de cada zona se generan
 | Fortaleza de Escarcha (mazmorra) | Viento en piedra y hielo que cruje | Hielo que encierra y que se rompe, brasero que prende, montacargas | Por generar ([ficha](fichas/mazmorras/fortaleza-de-escarcha.md#música-y-sonido)) |
 | Pantano Maldito | Ranas y pasarelas, burbujas y niebla, lluvia y campana lejana | Luna de sangre, fuegos fatuos, campanas hundidas | Por generar ([ficha](fichas/zonas/pantano-maldito.md#música-y-sonido)) |
 | Catedral Hundida (mazmorra) | Agua que gotea y órgano lejano | Campanas, agua negra, puerta de vitral | Por generar ([ficha](fichas/mazmorras/catedral-hundida.md#música-y-sonido)) |
-| Volcán Infernal | | | Por definir |
+| Volcán Infernal | Ceniza y viento, martillos y lava, rugido lejano | Erupción, géiseres, fuelles de la forja | Por generar ([ficha](fichas/zonas/volcan-infernal.md#música-y-sonido)) |
+| Guarida del Dragón (mazmorra) | Lava y respiración lenta | Roca que se rompe, aleteo, aliento | Por generar ([ficha](fichas/mazmorras/guarida-del-dragon.md#música-y-sonido)) |
 
 ## Mobs y jefes
 

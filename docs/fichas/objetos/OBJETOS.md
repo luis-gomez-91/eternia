@@ -25,13 +25,13 @@ No se hace a mano: sale de ranura × tipo × rareza × nivel. El nombre es el ti
 
 El principal cambia de calidad en cada zona; el escaso es el mismo de la familia en todas. Se apilan y no ocupan la mochila. Sirven para el herrero.
 
-|Familia|Principal zona 1|Principal zona 2|Principal zona 3|Principal zona 4|Escaso|
-|---|---|---|---|---|---|
-|Bestias|Piel áspera|Piel curtida|Piel de escarcha|Piel de pantano|Colmillo|
-|Bichos|Quitina blanda|Quitina dura|—|—|Veneno|
-|Goblins y bandidos|Tela basta|Tela fina|Tela gruesa (enanos corruptos)|Tela embrujada (brujas)|Chatarra|
-|No muertos|Vendas raídas|Vendas selladas|—|Trapos empapados|Polvo antiguo|
-|Piedra y plantas|Fragmento musgoso|Fragmento de arenisca|Fragmento de hielo|—|Núcleo|
+|Familia|Principal zona 1|Principal zona 2|Principal zona 3|Principal zona 4|Principal zona 5|Escaso|
+|---|---|---|---|---|---|---|
+|Bestias|Piel áspera|Piel curtida|Piel de escarcha|Piel de pantano|Escama ígnea (diablillos y dracónidos)|Colmillo|
+|Bichos|Quitina blanda|Quitina dura|—|—|—|Veneno|
+|Goblins y bandidos|Tela basta|Tela fina|Tela gruesa (enanos corruptos)|Tela embrujada (brujas)|Tela infernal (brujos)|Chatarra|
+|No muertos|Vendas raídas|Vendas selladas|—|Trapos empapados|—|Polvo antiguo|
+|Piedra y plantas|Fragmento musgoso|Fragmento de arenisca|Fragmento de hielo|—|Obsidiana|Núcleo|
 
 ## Únicos de jefes
 
@@ -200,7 +200,45 @@ Los únicos objetos con nombre propio. Cada mazmorra tiene 22, repartidos para c
 |Bastón del Lich|Dos manos, bastón|
 |Sello del Lich|Amuleto|
 
-La mazmorra de la zona 5 sigue la misma matriz al escribir sus fichas.
+### Guarida del Dragón
+
+#### Guardián Dracónido (7)
+
+|Objeto|Tipo|
+|---|---|
+|Yelmo del Guardián Dracónido|Casco, placa|
+|Capucha del Guardián Dracónido|Casco, cuero|
+|Sombrero del Guardián Dracónido|Casco, tela|
+|Guanteletes del Guardián Dracónido|Guantes, placa|
+|Guantes del Guardián Dracónido|Guantes, cuero|
+|Mitones del Guardián Dracónido|Guantes, tela|
+|Colgante del Guardián Dracónido|Amuleto|
+
+#### Elemental Primordial (7)
+
+|Objeto|Tipo|
+|---|---|
+|Escarpes Primordiales|Botas, placa|
+|Botas Primordiales|Botas, cuero|
+|Sandalias Primordiales|Botas, tela|
+|Escudo Primordial|Secundaria, escudo|
+|Libro Primordial|Secundaria, libro|
+|Daga Primordial|Una mano, daga|
+|Varita Primordial|Una mano, varita|
+
+#### Ignaroth, el Dragón (8)
+
+|Objeto|Tipo|
+|---|---|
+|Coraza de Ignaroth|Pechera, placa|
+|Jubón de Ignaroth|Pechera, cuero|
+|Túnica de Ignaroth|Pechera, tela|
+|Maza de Ignaroth|Una mano, maza|
+|Mandoble de Ignaroth|Dos manos, espada|
+|Arco de Ignaroth|Dos manos, arco|
+|Bastón de Ignaroth|Dos manos, bastón|
+|Sello de Ignaroth|Amuleto|
+
 
 ## Monturas
 

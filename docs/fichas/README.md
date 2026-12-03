@@ -88,3 +88,18 @@ Una pieza no entra a construcción sin su ficha aprobada, ni a arte final sin pa
 | [Abominación](jefes/abominacion.md) | Jefe 1 (Catedral Hundida) | 3 | Aprobada |
 | [Nigromante Vael](jefes/nigromante-vael.md) | Jefe 2 (Catedral Hundida) | 3 | Aprobada |
 | [El Lich](jefes/el-lich.md) | Jefe final (Catedral Hundida) | 3 | Aprobada |
+| [Volcán Infernal](zonas/volcan-infernal.md) | Zona | 3 | Aprobada |
+| [Diablillo](mobs/diablillo.md) | Mob (Volcán Infernal) | 3 | Aprobada |
+| [Elemental de Magma](mobs/elemental-de-magma.md) | Mob (Volcán Infernal) | 3 | Aprobada |
+| [Dracónido Guerrero](mobs/draconido-guerrero.md) | Mob (Volcán Infernal) | 3 | Aprobada |
+| [Brujo Demoníaco](mobs/brujo-demoniaco.md) | Mob (Volcán Infernal) | 3 | Aprobada |
+| [Dracónido Piromante](mobs/draconido-piromante.md) | Mob (Volcán Infernal) | 3 | Aprobada |
+| [Señor de Lava (élite raro)](mobs/senor-de-lava.md) | Mob (Volcán Infernal) | 3 | Aprobada |
+| [Titán de Ceniza (evento)](mobs/roca-ardiente.md) | Mob (Volcán Infernal) | 3 | Aprobada |
+| [Comandante Ilse](npcs/comandante-ilse.md) | NPC (Volcán Infernal) | 3 | Aprobada |
+| [Forjador Tarek](npcs/forjador-tarek.md) | NPC (Volcán Infernal) | 3 | Aprobada |
+| [Sabia Anwen](npcs/sabia-anwen.md) | NPC (Volcán Infernal) | 3 | Aprobada |
+| [Guarida del Dragón](mazmorras/guarida-del-dragon.md) | Mazmorra (Volcán Infernal) | 3 | Aprobada |
+| [Guardián Dracónido](jefes/guardian-draconido.md) | Jefe 1 (Guarida del Dragón) | 3 | Aprobada |
+| [Elemental Primordial](jefes/elemental-primordial.md) | Jefe 2 (Guarida del Dragón) | 3 | Aprobada |
+| [Ignaroth, el Dragón](jefes/ignaroth.md) | Jefe final (Guarida del Dragón) | 3 | Aprobada |

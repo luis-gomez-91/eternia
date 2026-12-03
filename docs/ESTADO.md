@@ -4,7 +4,7 @@ Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.
 
 **Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (fichas de los Picos Helados)
 
-**Próxima sesión:** "Con red que permita Roblox: prueba en el simulador de móvil la Ciudadela reestructurada (PR #73), revisa docs/fichas/niveles.md y programa el bloque E2 de la fase 3. Sin ella: sigue la tarea 18 con las fichas del Volcán Infernal (zona, Guarida del Dragón, jefes, mobs, NPCs y únicos). Las decisiones de diseño las tomas tú. Cierra con cerrar-cambio."
+**Próxima sesión:** "Con red que permita Roblox: prueba en el simulador de móvil la Ciudadela reestructurada (PR #73), revisa docs/fichas/niveles.md y programa el bloque E2 de la fase 3. Sin ella: escribe el documento de mecánicas nuevas de las zonas 3 a 5 (qué se repite y en qué orden programarlas) y define los efectos de las armas de los jefes finales. Las decisiones de diseño las tomas tú. Cierra con cerrar-cambio."
 
 ## Fases
 
@@ -367,13 +367,13 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
   - [ ] Subir los 44 íconos a Roblox (desde una red que lo permita), registrarlos en `assets/icons/uploaded.json` y revisar la moderación
 
 **F. Zonas 3 a 5** (en paralelo con la beta)
-- [ ] 18. Fichas de los Picos Helados, el Pantano Maldito y el Volcán Infernal, sus mazmorras, sus 9 jefes y sus NPCs
+- [x] 18. Fichas de los Picos Helados, el Pantano Maldito y el Volcán Infernal, sus mazmorras, sus 9 jefes y sus NPCs
   - [x] Zona de los Picos Helados (3 dic 2026): [ficha](fichas/zonas/picos-helados.md)
   - [x] Fortaleza de Escarcha y sus 3 jefes (3 dic 2026): [ficha](fichas/mazmorras/fortaleza-de-escarcha.md)
   - [x] Picos Helados: 7 mobs y 3 NPCs (3 dic 2026); materiales de la zona 3 en [OBJETOS.md](fichas/objetos/OBJETOS.md#materiales)
   - [x] Picos Helados: 22 objetos únicos de sus jefes ([OBJETOS.md](fichas/objetos/OBJETOS.md#fortaleza-de-escarcha))
   - [x] Pantano Maldito completo (3 dic 2026): [zona](fichas/zonas/pantano-maldito.md), [Catedral Hundida](fichas/mazmorras/catedral-hundida.md), 3 jefes, 7 mobs, 3 NPCs y 22 únicos
-  - [ ] Volcán Infernal completo
+  - [x] Volcán Infernal completo (3 dic 2026): [zona](fichas/zonas/volcan-infernal.md), [Guarida del Dragón](fichas/mazmorras/guarida-del-dragon.md), 3 jefes, 7 mobs, 3 NPCs y 22 únicos
 - [ ] 19. Las 3 zonas (ya como mapas abiertos, con el plano de [PLAN.md](PLAN.md#mapas-abiertos)) y sus 3 mazmorras en caja gris (el arte final es de las Fases 4 y 5); si se atrasa más de un mes, recorte de reserva al nivel 40
 - [ ] 20. Prueba para cerrar la fase: se llega del nivel 1 al 50 y se matan los 15 jefes
 - [x] Ciudadela reestructurada: aparición en el centro de una plaza despejada, avenidas, jardines, mar y acantilado de Terrain, castillo al norte y rampas en el muelle ([ficha](fichas/zonas/ciudadela.md#notas-de-prueba))
@@ -620,3 +620,4 @@ Ninguna por ahora.
 | 3 dic 2026 | Conceptos 2D de las monturas de la beta con Gemini (6 candidatos, 3 elegidos; nada subido a Roblox). Quedan 22 imágenes del tope de 290 del script |
 | 3 dic 2026 | Íconos de los 7 objetos de Gruñón (21 candidatos, 289 imágenes en total). Tope del script subido de 290 a 400, autorizado por el dueño. Nada subido a Roblox (la red lo bloquea) |
 | 3 dic 2026 | Íconos de los 37 objetos restantes de las zonas 1 y 2, una opción cada uno a pedido del dueño (326 imágenes en total). Nada subido a Roblox |
+| 3 dic 2026 | Fichas del Volcán Infernal (solo documentos); con ellas queda hecha la tarea 18. Números sin probar |
