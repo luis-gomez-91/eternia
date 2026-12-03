@@ -28,6 +28,9 @@
 
 local World = require(script.Parent.World)
 
+-- Punto del plano del Bosque Sombrío (World.Shadowwood.At).
+local sw = World.Shadowwood.At
+
 export type Kind = "Story" | "Task"
 
 export type ObjectiveDef = {
@@ -131,13 +134,8 @@ Quests.List = {
 				Count = 4,
 				Channel = 3,
 				Prop = "Altar",
-				-- Los 4 altares de la plataforma del templo.
-				Points = {
-					Vector3.new(-28, 4, -778),
-					Vector3.new(28, 4, -778),
-					Vector3.new(-28, 4, -815),
-					Vector3.new(28, 4, -815),
-				},
+				-- Los 4 altares sobre la colina del templo.
+				Points = { sw(150, -212, 4), sw(210, -212, 4), sw(150, -252, 4), sw(210, -252, 4) },
 			},
 		},
 		Xp = 1500,
@@ -189,15 +187,9 @@ Quests.List = {
 			{
 				Kind = "Escort",
 				Count = 1,
-				-- En la caja gris: de los campos (junto a los lobos) por el
-				-- centro del Claro hasta la puerta, frente al molino.
-				Route = {
-					Vector3.new(-8, 0, -150),
-					Vector3.new(0, 0, -135),
-					Vector3.new(0, 0, -100),
-					Vector3.new(0, 0, -70),
-					Vector3.new(0, 0, -40),
-				},
+				-- De la granja del este, por los campos de trigo, hasta la
+				-- fogata del pueblo (donde está el portal).
+				Route = { sw(205, 140), sw(165, 108), sw(122, 82), sw(78, 62), sw(18, 56) },
 				Ambushes = {
 					[3] = { Mob = "GoblinRaider", Level = 2, Count = 2 },
 					[4] = { Mob = "GoblinRaider", Level = 3, Count = 2 },
@@ -217,12 +209,8 @@ Quests.List = {
 				Kind = "Altar",
 				Count = 3,
 				Channel = 3,
-				-- Faroles en los campos, lejos de los campamentos.
-				Points = {
-					Vector3.new(-62, 0, -130),
-					Vector3.new(-58, 0, -200),
-					Vector3.new(55, 0, -200),
-				},
+				-- Faroles en los campos, lejos de los campamentos goblin.
+				Points = { sw(95, 85), sw(70, 190), sw(215, 15) },
 			},
 		},
 		Xp = 150,
@@ -260,13 +248,8 @@ Quests.List = {
 				Kind = "Altar",
 				Count = 4,
 				Channel = 3,
-				-- Faroles de luciérnagas a lo largo del bosque, lejos de los nidos.
-				Points = {
-					Vector3.new(60, 0, -290),
-					Vector3.new(-62, 0, -350),
-					Vector3.new(62, 0, -470),
-					Vector3.new(0, 0, -522),
-				},
+				-- Faroles de luciérnagas por el bosque, lejos de los nidos.
+				Points = { sw(-100, -40), sw(-282, 20), sw(-205, -165), sw(-40, -240) },
 			},
 		},
 		Xp = 650,
@@ -283,13 +266,7 @@ Quests.List = {
 				Count = 1,
 				-- El explorador herido va en una carretilla desde detrás de las
 				-- telarañas hasta la fogata del claro de las luciérnagas.
-				Route = {
-					Vector3.new(52, 0, -368),
-					Vector3.new(20, 0, -372),
-					Vector3.new(-6, 0, -350),
-					Vector3.new(-24, 0, -322),
-					Vector3.new(-34, 0, -308),
-				},
+				Route = { sw(-240, 115), sw(-215, 72), sw(-190, 45), sw(-170, 30), sw(-158, 22) },
 				Ambushes = {
 					[2] = { Mob = "VenomSpider", Level = 5, Count = 2 },
 					[3] = { Mob = "GreyWolf", Level = 6, Count = 2 },
@@ -333,13 +310,8 @@ Quests.List = {
 				Channel = 5,
 				Prop = "Root",
 				Wake = { Mob = "MossGuardian", Level = 9, Count = 2 },
-				-- Raíces negras entre los campamentos, contra los muros.
-				Points = {
-					Vector3.new(-62, 0, -652),
-					Vector3.new(62, 0, -612),
-					Vector3.new(62, 0, -722),
-					Vector3.new(-62, 0, -690),
-				},
+				-- Raíces negras entre los campamentos de las laderas.
+				Points = { sw(60, -110), sw(230, -88), sw(300, -190), sw(60, -212) },
 			},
 		},
 		Xp = 1000,
