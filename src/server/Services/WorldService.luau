@@ -142,6 +142,18 @@ local function updateCampfires(player: Player, dt: number)
 	end
 end
 
+-- Seguro por si alguien sale del mapa: quien cae por debajo de
+-- World.FallLimit vuelve a su punto de reaparición (la última fogata o la ciudad).
+local function catchFall(player: Player)
+	local root = aliveRoot(player)
+	local spawn = player.RespawnLocation
+	local character = player.Character
+	if root and spawn and character and root.Position.Y < World.FallLimit then
+		root.AssemblyLinearVelocity = Vector3.zero
+		character:PivotTo(CFrame.new(spawn.Position + Vector3.new(0, ARRIVE_HEIGHT, 0)))
+	end
+end
+
 local function onCharacterAdded(player: Player, character: Model)
 	cancelChannel(player)
 	local spawn = player.RespawnLocation
@@ -256,6 +268,7 @@ function WorldService:Start()
 			if channel then
 				updateChannel(player, channel, now)
 			end
+			catchFall(player)
 			updateCampfires(player, dt)
 		end
 	end

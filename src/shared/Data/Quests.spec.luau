@@ -104,10 +104,12 @@ return function(t: any)
 		end
 	end)
 
-	t.test("faroles, altares, raíces y escoltas quedan dentro de su subárea", function()
+	t.test("faroles, altares, raíces y escoltas quedan dentro de su subárea y fuera del agua", function()
 		local function inside(subarea: string, point: Vector3)
 			local found = World.SubareaAt(point)
 			expect.equal(found and found.Id, subarea)
+			-- Fuera del río y del lago del Bosque (con lo que se hunde de más).
+			expect.falsy(World.Shadowwood.InWater(point, 15))
 		end
 		for _, def in Quests.List do
 			for _, objective in def.Objectives do

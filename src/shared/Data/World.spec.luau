@@ -189,14 +189,38 @@ return function(t: any)
 		expect.equal(World.SubareaAt(plan.OgreClearing).Id, "MillClearing")
 	end)
 
-	t.test("las zonas no se pisan entre sí ni con la ciudad", function()
+	t.test("el Bosque queda lejos de la ciudad y de las otras zonas", function()
 		local plan = World.Shadowwood
-		local west, east = plan.Origin.X - plan.Half, plan.Origin.X + plan.Half
-		local north, south = plan.Origin.Z - plan.Half, plan.Origin.Z + plan.Half
-		expect.truthy(east < World.RedSands.X - World.RedSands.HalfWidth)
+		local gap = World.ZoneSpacing
+		-- Borde este del Bosque frente al borde oeste de las Arenas Rojas y de la ciudad.
+		local east = plan.Origin.X + plan.Half
+		expect.truthy(World.RedSands.X - World.RedSands.HalfWidth - east >= gap)
 		local city = World.CityDef
-		expect.truthy(south < city.Center.Z - city.Radius or east < city.Center.X - city.Radius)
-		expect.truthy(west < east and north < south)
+		expect.truthy(city.Center.X - city.Radius - east >= gap)
+		-- La caída se detecta por debajo del mar de la ciudad y del cauce del río.
+		expect.truthy(World.FallLimit < city.Dock.Y - 20)
+		expect.truthy(World.FallLimit < plan.WaterBed - 20)
+	end)
+
+	t.test("nada del Bosque queda en el agua, salvo el cofre bajo el puente", function()
+		local plan = World.Shadowwood
+		local function dry(point: Vector3)
+			expect.falsy(plan.InWater(point, 15))
+		end
+		for _, subarea in World.Zones.Shadowwood.Subareas do
+			dry(subarea.Campfire)
+			dry(subarea.Board)
+			for _, spawn in subarea.Spawns do
+				dry(spawn.Position)
+			end
+			for _, chest in subarea.Chests do
+				if chest.Id ~= "UnderBridge" then
+					dry(chest.Position)
+				end
+			end
+		end
+		expect.truthy(plan.InWater(World.Chests.UnderBridge.Position))
+		expect.truthy(plan.InWater(plan.Bridge))
 	end)
 
 	t.test("hay 10 cofres escondidos por zona con su oro y su encargo, si piden uno", function()

@@ -12,7 +12,7 @@ La primera zona: un bosque viejo donde unas raíces negras salen del templo en r
 - **Iluminación y clima:** niebla baja que espesa hacia las Ruinas, rayos de luz entre los árboles; luciérnagas que se encienden de noche (ciclo de día y noche de 20 min, provisorio).
 
 ## Mapa
-Mapa abierto de 700 studs por lado ([PLAN.md](../../PLAN.md#mapas-abiertos)), al oeste de la Ciudadela (centro en x = -420, z = -370; `World.Shadowwood`). Se camina hasta 310 studs del centro; el resto son los bordes. El portal llega a la fogata del pueblo. Coordenadas del plano: `u` al este y `v` al sur desde el centro (`World.Shadowwood.At(u, v)`); norte arriba.
+Mapa abierto de 700 studs por lado ([PLAN.md](../../PLAN.md#mapas-abiertos)), lejos de la Ciudadela (centro en x = -2000, z = -400; `World.Shadowwood`). Es cerrado: solo se sale por el portal o con H. Se camina hasta 310 studs del centro; el resto son los bordes. El portal llega a la fogata del pueblo. Coordenadas del plano: `u` al este y `v` al sur desde el centro (`World.Shadowwood.At(u, v)`); norte arriba.
 
 ```
  v=-350 ▲▲▲▲▲▲▲▲▲▲ montañas ▲▲▲▲▲▲▲▲▲▲▲ grieta: PUERTA DE RAÍZ NEGRA (180,-296) ▲▲▲▲
@@ -22,19 +22,20 @@ Mapa abierto de 700 studs por lado ([PLAN.md](../../PLAN.md#mapas-abiertos)), al
    ▲ (-277,-130)  cueva de arañas (-160,-122)  (50,-160)        aserradero C (285,-250)
    ▲            BOSQUE PROFUNDO (4–7)       |   RUINAS DEL TEMPLO VERDE (8–10)  B (270,-120)
    ▲  lago neblinoso (-245,-30)             |  fogata 3 + Tobías (120,-100)           ║
-   ▲  arroyo ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ río ~~~~~ puente (120,-70) ~~~~~~~~~~~~~~~~ ║
+   ▲  lago      rocas ~~~~~~~~~~~~~~~~~~~ río ~~~~~ puente (120,-60) ~~~~~~~~~~~~~~~~ ║
    ▲  fogata 2 + Nara (-150,20)    MOLINO DE HILDA (pueblo): fogata 1, portal (0,50)  ║
    ▲  telarañas (-220,92)          molino (30,20), casas, huerto     trigo   puesto goblin
    ▲                               CLARO DEL MOLINO (1–3)            trigo    (250,60)
    ▲  claro del Ogro (-200,225)    mirador (-40,205)          campamento goblin (190,200)
- v=+310 ~~~~~~~~~~~~~~~~~~~~ acantilados y mar al sur ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ v=+350 ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲ riscos altos al sur ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲
       u=-350                               u=0                                 u=+350
 ```
 
 - **Subáreas** (polígonos en `Region` de `Data/World`; `World.SubareaAt` dice en cuál cae un punto): el Claro rodea el pueblo hasta el cañón y los acantilados y entra al suroeste con el claro del Ogro; el Bosque Profundo ocupa el oeste y el noroeste; las Ruinas, el noreste pasando el río. Bosque y Ruinas se tocan al norte (u ≈ 0), así se pasa de una a otra sin volver al pueblo. El suelo de cada una tiene su color.
 - **Caminos** (de tierra, opcionales): pueblo → fogata 2 → cueva → árbol gigante → guarida; pueblo → puente → fogata 3 → escalinata, y por el este de la colina hasta la puerta; pueblo → claro del Ogro; pueblo → campos → campamento goblin.
 - **Hitos que se ven desde el pueblo:** las aspas del molino, el árbol gigante (80 studs) y el cristal morado sobre la colina del templo. **Lugar alto:** el peñón del mirador al sur del pueblo (16 studs, con rampas y bandera).
-- **Bordes:** montañas al norte y al oeste, la pared del cañón al este y rocas bajas sobre el acantilado al sur, con el mar abajo. Sin paredes invisibles.
+- **Bordes:** un anillo continuo de montañas de 70 a 110 studs (también donde el río se mete en el cañón al este y en los riscos del sur), con la grieta de la puerta cerrada por detrás. Por fuera, una pared invisible de seguridad; quien cae por debajo de y = -50 vuelve a su fogata.
+- **Agua:** el río (20 studs de ancho, de v = -70 a -50) nace en unas rocas en u = -30 y se mete en las montañas del este; él y el lago son cauces hundidos 4 studs con agua de Terrain donde se nada. El arroyo escondido que baja al lago es agua baja que se vadea. El puente de piedra va de orilla a orilla, con barandas y 2 pilares; el cofre "bajo el puente" está en el fondo del río.
 - **Puntos de interés:** pueblo (molino, 2 casas, huerto, poste), 3 campos de trigo, mirador, puesto y campamento goblin, claro del Ogro, río y puente; claro de las luciérnagas, telarañas con cortina, cueva de arañas con techo, lago con niebla, arroyo escondido, árbol gigante, tronco caído, nido y guarida; escalinata rota y arco tras el puente, 3 campamentos (el C es un aserradero), colina con columnas y cristal, sala de raíces y la grieta de la puerta.
 
 | Subárea | Niveles | Qué hay | Tiempo |
