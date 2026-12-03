@@ -1244,7 +1244,7 @@ Todas las monturas van a la misma velocidad: la diferencia es solo de apariencia
 - **Monturas voladoras:** no están al lanzamiento; se pueden evaluar en una expansión.
 - **Trofeos:** las de jefes, Sellos, Arena y logros no se venden nunca. La tienda tiene monturas propias.
 - **Sorteo de jefe:** personal, sin protección contra la mala suerte; la ya obtenida no vuelve a salir y conseguirla se avisa a todo el servidor. Los mobs del mundo no dan monturas.
-- **Para la beta, 3:** caballo del establero, Lobo de Raíz Negra (reusa el lobo) y Escarabajo Dorado (reusa el escarabajo). El resto, en la Fase 4.
+- **Para la beta, 3:** caballo del establero, Lobo de Raíz Negra (reusa el lobo) y Escarabajo Dorado (reusa el escarabajo). El resto, en la Fase 4. Conceptos de referencia: [caballo](../assets/concepts/mounts/caballo.jpg), [Lobo de Raíz Negra](../assets/concepts/mounts/lobo-de-raiz-negra.jpg) y [Escarabajo Dorado](../assets/concepts/mounts/escarabajo-dorado.jpg).
 
 |Montura|Cómo se consigue|Probabilidad|
 |---|---|---|

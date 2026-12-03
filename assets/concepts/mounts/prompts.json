@@ -1,0 +1,9 @@
+{
+  "_comment": "Conceptos 2D de las 3 monturas de la beta (docs/PLAN.md, Monturas). python3 -I assets/icons/generate_icons.py all --prompts assets/concepts/mounts/prompts.json --count 2",
+  "style": "Concept art for a stylized low-poly 3D fantasy action RPG. Faceted flat-shaded geometry with slightly beveled edges, flat saturated colors, clean silhouettes readable from far away, soft warm afternoon light. Mount concept sheet on a plain light grey background: the same riding animal shown twice, side view and three-quarter front view, with saddle and no rider. No black outlines, no realism, no blood, no skulls, no bones, no text, no labels, no watermark.",
+  "abilities": {
+    "Horse": {"aspect": "16:9", "prompt": "A sturdy chestnut brown stable horse with a short dark mane, thick legs, simple brown leather saddle, deep blue saddle blanket with a plain gold trim and a small gold buckle."},
+    "BlackrootWolf": {"aspect": "16:9", "prompt": "A large dark grey wolf big enough to ride, thick neck fur, black twisted roots wrapping its shoulders and tail, glowing purple eyes and a few small purple crystals on the roots, rough leather saddle with dark green blanket."},
+    "GoldenScarab": {"aspect": "16:9", "prompt": "A giant friendly scarab beetle big enough to ride, polished old gold shell with turquoise inlays, six sturdy legs, short rounded horn, cream cloth saddle with turquoise tassels on its back."}
+  }
+}

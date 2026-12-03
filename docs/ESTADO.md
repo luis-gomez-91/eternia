@@ -362,6 +362,8 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
 - [ ] Armas, paso 3: ballesta y demás variantes
 - [x] Catálogo de objetos de las zonas 1 y 2 ([OBJETOS.md](fichas/objetos/OBJETOS.md))
 - [ ] Únicos de jefes de la Guarida y la Tumba en código (44), con las Insignias para comprarlos, íconos y modelos de armas; definir antes el efecto de las armas de Krag y del Faraón
+  - [x] Íconos de los 7 objetos de Gruñón (3 dic 2026, `assets/icons/items/`, sin subir a Roblox): fijan el estilo
+  - [ ] Íconos de los otros 37 y subir los 44
 
 **F. Zonas 3 a 5** (en paralelo con la beta)
 - [ ] 18. Fichas de los Picos Helados, el Pantano Maldito y el Volcán Infernal, sus mazmorras, sus 9 jefes y sus NPCs
@@ -379,6 +381,7 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
 
 - [ ] Materiales y herrero, [enciclopedia de mobs](PLAN.md#enciclopedia-de-mobs) y venta automática de Comunes ([botín por mob](PLAN.md#botín-por-mob))
 - [ ] [Monturas](PLAN.md#monturas): 3 para la beta (caballo, Lobo de Raíz Negra, Escarabajo Dorado) y el resto en la Fase 4
+  - [x] Conceptos 2D de las 3 monturas de la beta (3 dic 2026, `assets/concepts/mounts/`)
 - [ ] [Monetización](PLAN.md#monetización) nueva (en la Fase 6): aceleradores, paquete de materiales, pase VIP y comodidades, y revisar antes las normas vigentes de Roblox
 
 ## Decisiones pendientes
@@ -613,3 +616,5 @@ Ninguna por ahora.
 | 3 dic 2026 | Revisión de la tabla de niveles con cálculos: el combate cuadra; la curva de XP puede quedar corta. Se deja provisional hasta medir en el juego (solo documentos) |
 | 3 dic 2026 | Merge del PR #82 (curva de XP provisional). Fichas completas del Pantano Maldito (solo documentos); XP en porcentajes y sin calaveras en los no muertos (moderación) |
 | 3 dic 2026 | Corregido: el Escarabajo Dorado cae 1,5% (como en PLAN.md) en las fichas de la Tumba y del Faraón, que decían 1% |
+| 3 dic 2026 | Conceptos 2D de las monturas de la beta con Gemini (6 candidatos, 3 elegidos; nada subido a Roblox). Quedan 22 imágenes del tope de 290 del script |
+| 3 dic 2026 | Íconos de los 7 objetos de Gruñón (21 candidatos, 289 imágenes en total). Tope del script subido de 290 a 400, autorizado por el dueño. Nada subido a Roblox (la red lo bloquea) |

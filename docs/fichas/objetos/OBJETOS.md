@@ -42,7 +42,7 @@ Los únicos objetos con nombre propio. Cada mazmorra tiene 22, repartidos para c
 - **Insignias:** el vendedor de la ciudad vende la pieza exacta.
 - **Efecto propio:** solo las armas del jefe final; el efecto se define antes de programarlas.
 - **Placa:** su stat principal es Fuerza, o Intelecto si quien la lleva es Paladín Sagrado.
-- **Arte:** un ícono por objeto; modelo 3D propio solo para armas y secundarias.
+- **Arte:** un ícono por objeto (PNG de 256 px en `assets/icons/items/`, instrucciones en su `prompts.json`; los de un jefe comparten paleta y fondo); modelo 3D propio solo para armas y secundarias.
 
 ### Guarida de Raíz Negra
 
