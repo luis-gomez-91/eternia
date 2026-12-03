@@ -1,0 +1,42 @@
+{
+  "_comment": "Conceptos de los 9 jefes de las zonas 3 a 5 (docs/fichas/jefes). --prompts assets/concepts/bosses/prompts.json --count 1",
+  "style": "Concept art for a stylized low-poly 3D fantasy action RPG. Faceted flat-shaded geometry with slightly beveled edges, flat saturated colors, clean silhouettes readable from far away, soft warm light. Boss character concept sheet on a plain light grey background: the same character shown full body twice, front view and side view. No black outlines, no realism, no blood, no wounds, no gore, no skulls, no bones, no text, no labels, no watermark.",
+  "abilities": {
+    "CaptainBorin": {
+      "aspect": "16:9",
+      "prompt": "A broad armored dwarf captain with frosted beard, glacier blue armor, glowing blue eyes, tower shield and war hammer."
+    },
+    "IceGolem": {
+      "aspect": "16:9",
+      "prompt": "A huge golem of carved dwarven stone blocks with runes, blue ice crystals on the shoulders and a glowing core in the chest."
+    },
+    "FrostQueen": {
+      "aspect": "16:9",
+      "prompt": "A tall elegant queen made of pale ice, crystal crown, long cloak fading into mist, icicle scepter, floating slightly."
+    },
+    "Abomination": {
+      "aspect": "16:9",
+      "prompt": "A big swamp construct made of logs, mud, chains and broken church bell pieces, two green lights as eyes."
+    },
+    "Vael": {
+      "aspect": "16:9",
+      "prompt": "A thin dark mage in a garnet robe, smooth plain silver mask, a floating closed book beside him."
+    },
+    "Lich": {
+      "aspect": "16:9",
+      "prompt": "A tall ancient abbot in robes and tall plain mitre decorated only with a crescent moon, absolutely no crosses or religious symbols, smooth plain ivory mask with green glowing eyes, staff topped with a bell."
+    },
+    "DraconidGuardian": {
+      "aspect": "16:9",
+      "prompt": "A large dragon-like humanoid sentinel with dark red scales, shield made of scales and a halberd."
+    },
+    "PrimordialElemental": {
+      "aspect": "16:9",
+      "prompt": "A giant living magma elemental with a bright core and floating obsidian plates."
+    },
+    "Ignaroth": {
+      "aspect": "16:9",
+      "prompt": "A majestic huge dragon with black scales and glowing orange cracks, wide wings and long horns."
+    }
+  }
+}

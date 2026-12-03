@@ -198,7 +198,7 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 
 ### Pasan de la Fase 2
 - [x] Sonido del Demonio colosal (Brujo, 90140946142514) y de la Estampida (Ranger, 104651652210496): ambos Approved en Open Cloud (2 dic 2026), y los PR pendientes se unieron a `main`. Antes: confirmar que la moderación los aprueba; si los rechaza, rehacerlos y subirlos de nuevo. Al 1 dic 2026 la Estampida ya está aprobada y el Demonio colosal sigue en revisión (vuelto a consultar en la sesión de las mazmorras), y por eso los PR #37 (Brujo), #38 (cierre de la Fase 2), #39 (plan de la Fase 3), #40 (mundo por zonas), #41 (Ciudadela), #42 (reglas de la ciudad y NPCs), #43 (encargos, historia y oro), #44 (grupos), #45 (Bosque Sombrío en caja gris), #46 (tutorial) y el de las mazmorras siguen sin merge
-- [ ] Voces de las demás clases (Paladín, Ranger, Sacerdote y Brujo), como las de Warrior y Mage ([AUDIO.md](AUDIO.md))
+- [ ] (Generadas el 3 dic 2026; falta escucharlas, subirlas y conectarlas) Voces de las demás clases (Paladín, Ranger, Sacerdote y Brujo), como las de Warrior y Mage ([AUDIO.md](AUDIO.md))
 - [x] Primer mob de piedra que use ImpactStone (ya subido): el Guardián de Musgo de las Ruinas del Templo Verde ([ficha](fichas/mobs/guardian-de-musgo.md)), con `Surface = "Stone"` (tarea 8)
 - [ ] Vuelo corto de Fénix (hoy da el bono de daño y revive, sin volar): con las animaciones
 - [ ] Sonidos propios de Barrera de maná, Muro de llamas y Fénix, y de Escarcha y Arcano ([AUDIO.md](AUDIO.md)); hoy usan sonidos del Mage cambiados de tono
@@ -623,3 +623,4 @@ Ninguna por ahora.
 | 3 dic 2026 | Íconos de los 37 objetos restantes de las zonas 1 y 2, una opción cada uno a pedido del dueño (326 imágenes en total). Nada subido a Roblox |
 | 3 dic 2026 | Fichas del Volcán Infernal (solo documentos); con ellas queda hecha la tarea 18. Números sin probar |
 | 3 dic 2026 | Merge del PR #86 (Volcán Infernal). Documento de mecánicas de las zonas 3 a 5 y efectos de las 8 armas de Krag y del Faraón (solo documentos, sin probar) |
+| 3 dic 2026 | 20 sonidos generados con ElevenLabs (voces de 4 clases y 12 del Mage), una variante cada uno. Sin escuchar ni subir |
