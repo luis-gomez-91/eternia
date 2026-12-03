@@ -1,6 +1,6 @@
 # Tabla de niveles 1 a 50
 
-**Estado:** Borrador para revisar (3 dic 2026) · Reglas en [PLAN.md](../PLAN.md#curva-de-poder) · El código todavía usa las reglas viejas
+**Estado:** Borrador para revisar (3 dic 2026) · Reglas en [PLAN.md](../PLAN.md#curva-de-poder) · El código ya usa estas stats para el jugador (3 dic 2026); los mobs aún no usan las plantillas (llevan un [puente](../PLAN.md#curva-de-poder))
 
 Jugador con el set Común completo de su nivel y arma Común. Mobs: golpe de un Bruto (cada 2 s); los otros tipos cambian el ritmo, no el daño por segundo.
 

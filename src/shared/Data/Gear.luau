@@ -1,7 +1,6 @@
 --!strict
 -- Reglas nuevas de equipo y stats: 7 ranuras (PLAN.md, "Stats" y "Piezas de
--- equipo"). Todavía no las usa el juego: Data/Items sigue mandando hasta probar
--- el cambio en Studio (panel de equipo y equipo ya guardado).
+-- equipo"). Data/Items arma con ellas las stats del juego.
 -- Sin tipos de Roblox ni textos, para poder probarlo fuera de Studio.
 
 local Progression = require(script.Parent.Progression)
@@ -64,6 +63,11 @@ local function round1(value: number): number
 end
 
 -- Stats del personaje con su nivel, su tipo de armadura y lo puesto.
+-- Con Celeridad (en %), las esperas y las cargas duran menos.
+function Gear.Hasted(seconds: number, haste: number): number
+	return seconds / (1 + haste / 100)
+end
+
 function Gear.TotalStats(level: number, armor: Armor, equipped: { Piece }): Stats
 	local scale = Progression.PowerScale(level)
 	local main = Gear.BaseMain * scale

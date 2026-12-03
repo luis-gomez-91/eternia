@@ -2,9 +2,9 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (fichas de los Picos Helados)
+**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (equipo de 7 ranuras en juego; íconos y sonidos subidos)
 
-**Próxima sesión:** "Con red que permita Roblox: en la rama e2-progression (PR #88, abierto) trae main, corre las pruebas en Studio, prueba la XP nueva y conecta Data/Gear (panel de equipo, equipo guardado y combate). Escucha los 20 sonidos nuevos, súbelos junto con los 44 íconos y revisa la moderación. Prueba en el simulador de móvil la Ciudadela reestructurada (PR #73). Las decisiones de diseño las tomas tú. Cierra con cerrar-cambio."
+**Próxima sesión:** "En la rama e2-progression (PR #88): consulta la moderación de los 20 sonidos del 3 dic (si alguno se rechazó, rehazlo); si todos están aprobados y las pruebas, stylua y selene pasan, haz el merge. Después programa la diferencia de nivel en el daño y la XP según el color, y las plantillas de mobs (reemplazan el puente de Progression), midiendo jefes y especializaciones. Las decisiones de diseño las tomas tú. Cierra con cerrar-cambio."
 
 ## Fases
 
@@ -352,12 +352,15 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
 - [x] Tabla de los niveles 1 a 50 en borrador ([fichas/niveles.md](fichas/niveles.md))
 - [ ] Revisar la tabla de niveles antes de programar
 - [ ] Curva de poder, plantillas de mobs, [stats nuevas](PLAN.md#stats) y 7 ranuras en código (`Progression`, `Classes`, `Items`, `Mobs`, panel de equipo, equipo guardado) y volver a probar jefes y especializaciones
-  - [ ] Reglas de las 7 ranuras y stats nuevas en `Data/Gear` (rama `e2-progression`, sin usar todavía en el juego; pruebas con el CLI de Luau). Falta reemplazar `Data/Items`, el panel de equipo y la conversión del equipo guardado, con Studio
+  - [x] 7 ranuras y stats nuevas en juego (3 dic 2026, rama `e2-progression`): `Data/Gear` bajo `Data/Items`, panel de equipo, equipo guardado convertido y combate (daño por stat principal, vida por Aguante, Armadura, Crítico y Celeridad en espera y carga). Probado en Studio y en el simulador de Galaxy A06
+  - [ ] Celeridad en canalizados y ataque básico; Intelecto sube el maná máximo; las habilidades de escudo piden escudo
+  - [ ] Plantillas de mobs: reemplazar el puente `Progression.MobHealthScale`/`MobDamageScale`
+  - [ ] Volver a probar jefes y especializaciones con las stats nuevas
   - [ ] Dar número al Crítico y la Celeridad propios de cada tipo de arma (hoy el plan dice «según el arma»)
 - [ ] Diferencia de nivel en el daño y XP según el color ([reglas](PLAN.md#reglas-de-dificultad))
 - [ ] Medir en el juego el tiempo entre un mob y el siguiente y ajustar los mobs por nivel y las horas por banda ([revisión](fichas/niveles.md#revisión-con-cálculos-3-dic-2026-sin-probar-en-el-juego): con 15 s salen unas 11 h solo con mobs, contra 20 a 25 del plan)
 - [ ] XP nueva por nivel y recalcular la de encargos, mazmorras, eventos y tutorial (y las fichas que la dicen)
-  - [ ] Fórmula de XP, curva de poder y diferencia de nivel en `Progression` (rama `e2-progression`, PR abierto: pruebas corridas con el CLI de Luau, falta Studio). Las funciones de poder y de diferencia todavía no se usan en el combate; recompensas de zonas 1 y 2 recalculadas (encargos, historia, eventos, tutorial y jefes de las Arenas); unir después de probar en Studio y medir que no se suba demasiado rápido ni lento
+  - [ ] Fórmula de XP y curva de poder en juego y probadas en Studio (3 dic 2026: pruebas 188/188 y XP de mobs correcta). Falta medir que no se suba demasiado rápido ni lento; la diferencia de nivel sigue sin usarse en el combate
 - [ ] [Rangos y rasgos de los mobs](PLAN.md#rangos-de-los-mobs), con su placa y su tamaño
 - [ ] [Botín por mob](PLAN.md#botín-por-mob): una lista por mob con probabilidad por objeto y por rango ([Bestiario](fichas/mobs/BESTIARIO.md#botín)), materiales y contador de muertes por mob
 - [ ] [Armas](PLAN.md#armas), paso 1: Warrior con arma y escudo y con mandoble
@@ -367,7 +370,8 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
 - [ ] Únicos de jefes de la Guarida y la Tumba en código (44), con las Insignias para comprarlos, íconos y modelos de armas; efectos de las armas de Krag y del Faraón ya definidos en [OBJETOS.md](fichas/objetos/OBJETOS.md#efectos-de-las-armas-de-krag)
   - [x] Íconos de los 7 objetos de Gruñón (3 dic 2026, `assets/icons/items/`, sin subir a Roblox): fijan el estilo
   - [x] Íconos de los otros 37 (3 dic 2026), una sola opción cada uno
-  - [ ] Subir los 44 íconos a Roblox (desde una red que lo permita), registrarlos en `assets/icons/uploaded.json` y revisar la moderación
+  - [x] Subir los 44 íconos a Roblox, registrarlos en `assets/icons/uploaded.json` y revisar la moderación (3 dic 2026, los 44 Approved; todavía no los usa el código)
+- [ ] Confirmar la moderación de los 20 sonidos nuevos (voces de 4 clases y Mage): subidos y conectados el 3 dic 2026, 19 en revisión
 
 **F. Zonas 3 a 5** (en paralelo con la beta)
 - [x] 18. Fichas de los Picos Helados, el Pantano Maldito y el Volcán Infernal, sus mazmorras, sus 9 jefes y sus NPCs
@@ -631,3 +635,5 @@ Ninguna por ahora.
 | 3 dic 2026 | `Data/Gear` en la rama `e2-progression`: 7 ranuras, stats nuevas y conversión del arma guardada. Decidido: la armadura del set se reparte 40% pechera y 20% casco, guantes y botas; tope 60% |
 | 3 dic 2026 | 20 sonidos generados con ElevenLabs (voces de 4 clases y 12 del Mage), una variante cada uno. Sin escuchar ni subir |
 | 3 dic 2026 | Merge del PR #89 (sonidos y conceptos); los conceptos se enlazaron a sus fichas después |
+| 3 dic 2026 | `Data/Gear` conectado al juego. Decidido: puente de vida y daño de mobs mientras no haya plantillas; escudo solo para Warrior y Paladín y los demás con arma de dos manos; las curaciones por fracción de vida cuentan solo lo que el equipo suma sobre la curva; los peligros de mazmorra y los objetivos de evento usan el mismo puente. Pruebas 188/188; probado en PC y en el simulador de Galaxy A06; el perfil real quedó como estaba (con el arma guardada ya convertida) |
+| 3 dic 2026 | Subidos los 44 íconos (Approved) y los 20 sonidos (1 Approved, 19 en revisión). Los sonidos no se escucharon: se revisaron por medidas, y ManaBarrier y FrostNova se regeneraron por salir bajos. Ciudadela reestructurada probada en el simulador de móvil |

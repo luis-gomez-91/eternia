@@ -433,6 +433,8 @@ Cada mob sale de **curva de su nivel × plantilla de su tipo** (débil, normal, 
 |Normal|8 a 12 s|Tarda 40 s o más en matarte|
 |Élite con nombre|45 a 60 s|Peligroso en solitario|
 
+**Puente mientras no estén las plantillas:** los mobs conservan sus números de `Data/Mobs` y su vida y su daño se multiplican por lo que el jugador (sin equipo) creció a su nivel con la curva nueva respecto de la vieja (`Progression.PlayerDamageRatio` y `PlayerHealthRatio`), así las peleas quedan como estaban.
+
 ### Curva de XP
 
 XP para pasar del nivel n al siguiente = XP de un mob común de ese nivel (15 + 4 × n) × los mobs que cuesta ese nivel (8 + 1,9 × (n − 1)): unos 8 mobs al principio y unos 100 al final, redondeado. Los encargos y las mazmorras dan la mayor parte (cerca del 60%), así que matando solo mobs se avanza, pero más lento. Es como WoW, pero bastante más rápido.
@@ -1040,6 +1042,7 @@ Valores de una pieza Común de nivel 1 (la rareza los multiplica):
 - Las habilidades no dependen del arma, salvo que las de escudo de Guardián y Protección piden escudo. Dos armas, solo el Warrior.
 - Al equipar un arma de dos manos, la secundaria vuelve a la mochila; si no hay espacio, no se equipa.
 - **Orden de construcción** (cada estilo pide su pose, animaciones y modelo): 1) Warrior con arma y escudo y con mandoble, los demás con su arma de hoy; 2) dos armas del Warrior y secundarias de los hechiceros; 3) ballesta y demás variantes.
+- **Mientras no existan las secundarias de los hechiceros:** la única mano secundaria es el escudo de Warrior y Paladín (que usan arma de una mano); Ranger, Mage, Sacerdote y Brujo usan un arma que da el presupuesto de las dos manos.
 
 ### Rarezas
 
@@ -1052,7 +1055,7 @@ Valores de una pieza Común de nivel 1 (la rareza los multiplica):
 |Legendario|Naranja|+75% y un efecto único|+10|Jefes de mazmorra difícil y de Sellos|
 
 - **Nivel de ítem:** cada pieza tiene un nivel igual al de la zona donde cayó (mientras no haya zonas, el del mob), sin pasar el del jugador; solo se puede equipar con ese nivel o más.
-- **Stats:** las de la [tabla de piezas](#piezas-de-equipo) × rareza, y las que no son porcentaje × 1,08^(nivel de ítem − 1). Los números viven en `Data/Items`.
+- **Stats:** las de la [tabla de piezas](#piezas-de-equipo) × rareza, y las que no son porcentaje × 1,08^(nivel de ítem − 1). Los números viven en `Data/Gear`.
 - **Clase y equipo:** cada arma y secundaria dice qué clases la usan; las armaduras son de un tipo (placa: Warrior y Paladín; cuero: Ranger; tela: Mage, Sacerdote y Brujo) y cada clase usa solo el suyo; el amuleto sirve a todas. La placa sale con Fuerza o Intelecto. Al cambiar de clase, lo puesto que no le sirve queda en su ranura pero no suma.
 - **Equipo ya guardado:** conserva ranura, rareza y nivel (las stats se calculan de los datos); el arma pasa a la mano principal con el tipo que hoy se ve en su clase.
 - **Restricciones iguales en todas las rarezas:** Común, Raro, Épico y Legendario siguen la misma regla de clase, armadura y arma; la rareza solo cambia números (y el efecto del Legendario). El equipo normal existe en todas las combinaciones. Los objetos están en [OBJETOS.md](fichas/objetos/OBJETOS.md).

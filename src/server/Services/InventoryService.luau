@@ -6,9 +6,10 @@
 -- lo que la clase puede usar y con nivel suficiente; si después se cambia de
 -- clase, lo que no le sirve queda puesto pero no suma stats.
 --
--- Las stats (Daño, Vida, Crítico) y el Poder de equipo se publican como
--- atributos del jugador (StatDamage, StatHealth, StatCrit, GearPower); la vida
--- máxima del personaje sale de StatHealth. El cliente recibe el inventario
+-- Las stats (Data/Gear) y el Poder de equipo se publican como atributos del
+-- jugador (StatMain, StatStamina, StatHealth, StatArmor, StatCrit, StatHaste,
+-- GearPower); la vida máxima del personaje sale de StatHealth y la Armadura se
+-- descuenta aquí de cada golpe. El cliente recibe el inventario
 -- completo por InventorySync tras cada cambio.
 --
 -- Loot personal: al morir un mob, cada jugador que le pegó sortea su propio
@@ -26,9 +27,11 @@
 --   Admin:Invoke("Log", player)                -- el registro entero
 
 local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
+local Gear = require(ReplicatedStorage.Shared.Data.Gear)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local MobData = require(ReplicatedStorage.Shared.Data.Mobs)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
@@ -36,6 +39,7 @@ local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Log = require(script.Parent.Parent.Inventory.Log)
+local DamageService = require(script.Parent.DamageService)
 local DataService = require(script.Parent.DataService)
 local InventoryLogService = require(script.Parent.InventoryLogService)
 
@@ -83,10 +87,13 @@ function InventoryService.Refresh(player: Player)
 		return
 	end
 	local equipped = activeEquipped(player, data)
-	local stats = Items.TotalStats(data.Level, equipped)
-	player:SetAttribute("StatDamage", stats.Damage)
+	local stats = Items.TotalStats(data.Level, classOf(player), equipped)
+	player:SetAttribute("StatMain", stats.Main)
+	player:SetAttribute("StatStamina", stats.Stamina)
 	player:SetAttribute("StatHealth", stats.Health)
+	player:SetAttribute("StatArmor", stats.Armor)
 	player:SetAttribute("StatCrit", stats.Crit)
+	player:SetAttribute("StatHaste", stats.Haste)
 	player:SetAttribute("GearPower", Items.TotalPower(equipped))
 	applyHealth(player, stats.Health)
 end
@@ -250,6 +257,7 @@ function InventoryService.Return(player: Player, itemId: string): boolean
 	end
 	for _, item in InventoryService.Lost(player) do
 		if item.Id == itemId then
+			item = Gear.Migrate(item :: any) :: any -- registro anterior a las 7 ranuras
 			table.insert(data.Inventory, item)
 			InventoryLogService.Record(player, "Returned", item, "Return")
 			sync(player)
@@ -260,6 +268,11 @@ function InventoryService.Return(player: Player, itemId: string): boolean
 end
 
 function InventoryService:Start()
+	DamageService.AddIncomingModifier(function(character, amount)
+		local player = Players:GetPlayerFromCharacter(character)
+		local armor = player and player:GetAttribute("StatArmor")
+		return if typeof(armor) == "number" then amount * (1 - armor) else amount
+	end)
 	syncRemote = Remotes.Event("InventorySync")
 	lootRemote = Remotes.Event("LootReceived")
 

@@ -1153,120 +1153,140 @@
     "variant": "paladin/PaladinHurt",
     "folder": "paladin",
     "text": "Stylized fantasy action game sound effect, dry close mic, no music, no words. A short sharp wordless grunt of pain from a devout armored knight, gender-neutral voice, with a soft golden chime and armor clank.",
-    "duration": 0.5
+    "duration": 0.5,
+    "assetId": "102924165420856"
   },
   "PaladinDeath": {
     "variant": "paladin/PaladinDeath",
     "folder": "paladin",
     "text": "Stylized fantasy action game sound effect, dry close mic, no music, no words. A devout armored knight falling defeated: a short wordless fading groan, gender-neutral voice, holy light fading with a low gentle chime, heavy plate armor collapsing to the ground. Not gory.",
-    "duration": 1.3
+    "duration": 1.3,
+    "assetId": "109754217630229"
   },
   "RangerHurt": {
     "variant": "ranger/RangerHurt",
     "folder": "ranger",
     "text": "Stylized fantasy action game sound effect, dry close mic, no music, no words. A short sharp wordless grunt of pain from a lean forest archer, gender-neutral voice, with a light leather creak.",
-    "duration": 0.5
+    "duration": 0.5,
+    "assetId": "86130885541042"
   },
   "RangerDeath": {
     "variant": "ranger/RangerDeath",
     "folder": "ranger",
     "text": "Stylized fantasy action game sound effect, dry close mic, no music, no words. A lean forest archer falling defeated: a short wordless fading groan, gender-neutral voice, arrows rattling in a quiver, leather gear collapsing to the ground. Not gory.",
-    "duration": 1.3
+    "duration": 1.3,
+    "assetId": "112232958868855"
   },
   "PriestHurt": {
     "variant": "priest/PriestHurt",
     "folder": "priest",
     "text": "Stylized fantasy action game sound effect, dry close mic, no music, no words. A short sharp wordless grunt of pain from a robed healer, gender-neutral voice, with a faint soft bell.",
-    "duration": 0.5
+    "duration": 0.5,
+    "assetId": "131678688078492"
   },
   "PriestDeath": {
     "variant": "priest/PriestDeath",
     "folder": "priest",
     "text": "Stylized fantasy action game sound effect, dry close mic, no music, no words. A robed healer falling defeated: a short wordless fading groan, gender-neutral voice, soft holy light fading, cloth collapsing to the ground. Not gory.",
-    "duration": 1.3
+    "duration": 1.3,
+    "assetId": "75201649404390"
   },
   "WarlockHurt": {
     "variant": "warlock/WarlockHurt",
     "folder": "warlock",
     "text": "Stylized fantasy action game sound effect, dry close mic, no music, no words. A short sharp wordless grunt of pain from a dark robed spellcaster, gender-neutral voice, with a faint shadowy whisper of magic.",
-    "duration": 0.5
+    "duration": 0.5,
+    "assetId": "85728785965490"
   },
   "WarlockDeath": {
     "variant": "warlock/WarlockDeath",
     "folder": "warlock",
     "text": "Stylized fantasy action game sound effect, dry close mic, no music, no words. A dark robed spellcaster falling defeated: a short wordless fading groan, gender-neutral voice, shadow magic dissipating with a low whoosh, cloth collapsing to the ground. Not gory.",
-    "duration": 1.3
+    "duration": 1.3,
+    "assetId": "127001196359346"
   },
   "ManaBarrier": {
     "variant": "mage/ManaBarrier",
     "folder": "mage",
-    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A protective arcane barrier forming around a mage, a soft rising crystalline hum that settles into a shimmering bubble.",
-    "duration": 1.4
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A loud, bright protective arcane barrier snapping up around a mage, a strong crystalline surge that settles into a shimmering bubble hum, full volume.",
+    "duration": 1.4,
+    "assetId": "103300516088685"
   },
   "FlameWall": {
     "variant": "mage/FlameWall",
     "folder": "mage",
     "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A wall of fire erupting from the ground, a fast whooshing roar of flames spreading sideways and settling into a steady crackle.",
-    "duration": 2.0
+    "duration": 2.0,
+    "assetId": "107544791533765"
   },
   "Phoenix": {
     "variant": "mage/Phoenix",
     "folder": "mage",
     "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A mage transforming into a phoenix, a rising fiery roar with a majestic bird-like cry and crackling wings of flame.",
-    "duration": 2.2
+    "duration": 2.2,
+    "assetId": "118277159311464"
   },
   "PhoenixRebirth": {
     "variant": "mage/PhoenixRebirth",
     "folder": "mage",
     "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A phoenix rebirth from flames, a sudden bright fiery burst followed by a soaring shimmering whoosh.",
-    "duration": 1.4
+    "duration": 1.4,
+    "assetId": "87344474055147"
   },
   "IceLance": {
     "variant": "mage/IceLance",
     "folder": "mage",
     "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A fast ice shard spell, a sharp crystalline whoosh with a cold glassy ring.",
-    "duration": 0.8
+    "duration": 0.8,
+    "assetId": "80727565231999"
   },
   "FrostNova": {
     "variant": "mage/FrostNova",
     "folder": "mage",
-    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A burst of frost exploding outward, ice crackling and freezing quickly in a ring.",
-    "duration": 1.4
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A loud punchy burst of frost exploding outward from the first instant, heavy ice cracking and freezing in a ring, full volume.",
+    "duration": 1.4,
+    "assetId": "109954075271971"
   },
   "Blizzard": {
     "variant": "mage/Blizzard",
     "folder": "mage",
     "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A short magical blizzard, howling icy wind with tinkling ice shards falling for three seconds.",
-    "duration": 3.0
+    "duration": 3.0,
+    "assetId": "80709422261888"
   },
   "IceAge": {
     "variant": "mage/IceAge",
     "folder": "mage",
     "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A massive freezing spell, deep rumbling ice forming and cracking, a huge glacier slamming into place.",
-    "duration": 2.5
+    "duration": 2.5,
+    "assetId": "95929941695692"
   },
   "ArcaneBlast": {
     "variant": "mage/ArcaneBlast",
     "folder": "mage",
     "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A charged arcane blast released, a bright humming magical burst with a sparkling tail.",
-    "duration": 1.4
+    "duration": 1.4,
+    "assetId": "133516022580543"
   },
   "ArcaneMissile": {
     "variant": "mage/ArcaneMissile",
     "folder": "mage",
     "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A small arcane missile, a quick glowing magical zip, light and short.",
-    "duration": 0.5
+    "duration": 0.5,
+    "assetId": "78893024810320"
   },
   "ArcanePower": {
     "variant": "mage/ArcanePower",
     "folder": "mage",
     "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. Arcane power surging into a mage, a rising resonant magical hum with shimmering sparkles.",
-    "duration": 1.4
+    "duration": 1.4,
+    "assetId": "88184458791066"
   },
   "Singularity": {
     "variant": "mage/Singularity",
     "folder": "mage",
     "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A magical singularity opening, a deep swirling vortex hum pulling inward with crackling energy.",
-    "duration": 2.5
+    "duration": 2.5,
+    "assetId": "111899020497100"
   }
 }

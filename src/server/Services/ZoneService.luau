@@ -162,10 +162,15 @@ local function totalHealth(run: Run): number
 	return total
 end
 
-local function freshHealths(def: ZoneEvents.EventDef): { number }
+-- Vida de cada objetivo, con el puente de la curva de poder (se le pega).
+local function targetHealth(def: ZoneEvents.EventDef, level: number): number
+	return math.round(def.TargetHealth * Progression.PlayerDamageRatio(level))
+end
+
+local function freshHealths(def: ZoneEvents.EventDef, level: number): { number }
 	local list = {}
 	for _ = 1, #targetsOf(def) do
-		table.insert(list, def.TargetHealth)
+		table.insert(list, targetHealth(def, level))
 	end
 	return list
 end
@@ -176,7 +181,7 @@ local function setState(run: Run, state: string?, at: number?)
 	status:SetAttribute("State", state)
 	status:SetAttribute("At", at)
 	status:SetAttribute("Health", math.ceil(totalHealth(run)))
-	status:SetAttribute("MaxHealth", run.def.TargetHealth * #targetsOf(run.def))
+	status:SetAttribute("MaxHealth", targetHealth(run.def, run.level) * #targetsOf(run.def))
 	status:SetAttribute("Waves", #run.def.Waves)
 end
 
@@ -236,7 +241,7 @@ local function gust(run: Run)
 	local center = run.def.Target
 	local z = center.Z + rng:NextNumber(-spec.Depth, spec.Depth) * 0.6
 	local forward = if rng:NextInteger(0, 1) == 0 then 1 else -1
-	local scale = Progression.MobScale(10, run.level)
+	local scale = Progression.MobDamageScale(10, run.level)
 	HazardService.Add({
 		Kind = "Strip",
 		Position = Vector3.new(center.X, center.Y, z),
@@ -264,9 +269,9 @@ local function startEvent(run: Run)
 	run.phase = "Active"
 	run.startedAt = os.clock()
 	run.elapsed = 0
-	run.healths = freshHealths(def)
-	run.nextGust = if def.Gust then def.Gust.Interval else math.huge
 	run.level = ZoneEvents.MobLevel(def, levels)
+	run.healths = freshHealths(def, run.level)
+	run.nextGust = if def.Gust then def.Gust.Interval else math.huge
 	run.mobs = {}
 	run.scores = {}
 	setState(run, "Active", workspace:GetServerTimeNow() + def.Duration)
@@ -458,7 +463,7 @@ function ZoneService:Start()
 			nextAt = os.clock() + def.Interval,
 			startedAt = 0,
 			elapsed = 0,
-			healths = freshHealths(def),
+			healths = freshHealths(def, def.MinLevel),
 			nextGust = math.huge,
 			level = def.MinLevel,
 			mobs = {},

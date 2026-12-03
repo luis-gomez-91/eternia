@@ -104,6 +104,26 @@ function Progression.MobScale(baseLevel: number, level: number): number
 	return Progression.MobGrowth ^ (level - baseLevel)
 end
 
+-- Puente hasta las plantillas de mobs (PLAN.md, "Curva de poder"): los números
+-- de Data/Mobs se ajustaron contra un jugador que crecía 1% de daño y 5 de vida
+-- por nivel. Estas razones dicen cuánto más tiene a ese nivel, sin equipo, con
+-- la curva nueva; con ellas las peleas quedan como estaban.
+function Progression.PlayerDamageRatio(level: number): number
+	return Progression.PowerScale(level) / (1 + 0.01 * (level - 1))
+end
+
+function Progression.PlayerHealthRatio(level: number): number
+	return Progression.PowerScale(level) / (1 + 0.05 * (level - 1))
+end
+
+function Progression.MobHealthScale(baseLevel: number, level: number): number
+	return Progression.MobScale(baseLevel, level) * Progression.PlayerDamageRatio(level)
+end
+
+function Progression.MobDamageScale(baseLevel: number, level: number): number
+	return Progression.MobScale(baseLevel, level) * Progression.PlayerHealthRatio(level)
+end
+
 -- XP de un mob en `level`: sigue la regla de la ficha (15 + 4 × nivel) en la
 -- misma proporción que su `XP` de base, así un mob común con la XP de la ficha
 -- en su nivel base da exactamente 15 + 4 × nivel en cualquier otro.

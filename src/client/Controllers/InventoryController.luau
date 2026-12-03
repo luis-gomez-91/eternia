@@ -1,5 +1,5 @@
 --!strict
--- Panel de inventario (tecla I por defecto o botón "Mochila"): a la izquierda las 6 ranuras
+-- Panel de inventario (tecla I por defecto o botón "Mochila"): a la izquierda las 7 ranuras
 -- de equipo y las stats del personaje; a la derecha la mochila de 40 espacios.
 -- Al tocar un ítem se ve su detalle, comparado con lo que hay puesto en esa
 -- ranura, con el botón para equiparlo o quitarlo. El servidor decide: el panel
@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
+local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -41,12 +42,14 @@ local BAG_TOP = 44
 local LEFT_WIDTH = if TOUCH then 250 else 170
 local SLOT_COLUMNS = if TOUCH then 2 else 1
 local SLOT_WIDTH = (LEFT_WIDTH - (SLOT_COLUMNS - 1) * 8) / SLOT_COLUMNS
-local SLOT_HEIGHT = if TOUCH then 60 else 36
-local SLOT_STEP = SLOT_HEIGHT + 6
+local SLOT_HEIGHT = if TOUCH then 60 else 34
+local SLOT_STEP = SLOT_HEIGHT + (if TOUCH then 6 else 4)
 local BAG_LEFT = 16 + LEFT_WIDTH + 18
 local PANEL_WIDTH = BAG_LEFT + BAG_WIDTH + SCROLL_BAR + 32
--- Las stats van debajo de las ranuras.
-local STATS_TOP = BAG_TOP + math.ceil(#Items.SlotOrder / SLOT_COLUMNS) * SLOT_STEP + 4
+-- Las stats van debajo de las ranuras, en la misma columna (se desliza si el
+-- panel es bajo).
+local STATS_HEIGHT = 100
+local STATS_TOP = math.ceil(#Items.SlotOrder / SLOT_COLUMNS) * SLOT_STEP + 4
 local ACTION_HEIGHT = if TOUCH then 60 else 40
 local CLOSE_SIZE = if TOUCH then 44 else 32
 
@@ -71,7 +74,9 @@ local WORSE = Color3.fromRGB(255, 110, 100)
 local BLOCKED = Color3.fromRGB(255, 140, 120)
 local TOAST_HOLD = 3
 
-local STAT_ORDER = { "Damage", "Health", "Crit" }
+-- Lo que suma un ítem, en el orden en que se muestra. Las que son porcentaje.
+local STAT_ORDER = { "Main", "Stamina", "Armor", "Crit", "Haste" }
+local PERCENT = { Armor = true, Crit = true, Haste = true }
 
 local player = Players.LocalPlayer
 
@@ -81,27 +86,42 @@ local inventory: { Items.Item } = {}
 local equipped: { [string]: Items.Item } = {}
 -- Lo elegido para ver el detalle: un ítem de la mochila o una ranura de equipo.
 local selected: { kind: "Bag" | "Slot", id: string }? = nil
--- Las stats van en columna bajo las ranuras, o en una línea arriba de la
--- mochila cuando el panel se acorta (pantallas táctiles bajas).
-local statsSeparator = "\n"
 
 local function classId(): string
 	local value = player:GetAttribute("Class")
 	return if typeof(value) == "string" then value else ""
 end
 
-local function statText(stat: string, value: number): string
-	local name = Locale.T(`Stat.{stat}`)
-	if stat == "Health" then
-		return `{name} {Locale.Number(math.floor(value))}`
+-- Nombre de la stat principal de la clase (la del Paladín Sagrado es Intelecto).
+local function mainStatKey(): string
+	local class = classId()
+	if class == "Warrior" or (class == "Paladin" and player:GetAttribute("Spec") ~= "Paladin.Holy") then
+		return "Stat.Strength"
 	end
-	return `{name} +{Locale.Number(value)}%`
+	return if class == "Ranger" then "Stat.Agility" else "Stat.Intellect"
+end
+
+local function statName(stat: string): string
+	return Locale.T(if stat == "Main" then mainStatKey() else `Stat.{stat}`)
+end
+
+-- Armor llega como fracción; se muestra como porcentaje.
+local function shown(stat: string, value: number): number
+	return math.round((if stat == "Armor" then value * 100 else value) * 10) / 10
+end
+
+local function statText(stat: string, value: number): string
+	return `{statName(stat)} {Locale.Number(shown(stat, value))}{if PERCENT[stat] then "%" else ""}`
 end
 
 -- Por qué no se puede equipar (nil si se puede).
 local function blockReason(item: Items.Item): string?
 	if not Items.FitsClass(item, classId()) then
-		return Locale.T(if item.Slot == "Weapon" then "Inventory.OtherClassWeapon" else "Inventory.OtherArmor")
+		return Locale.T(
+			if item.Slot == "MainHand" or item.Slot == "OffHand"
+				then "Inventory.OtherClassWeapon"
+				else "Inventory.OtherArmor"
+		)
 	end
 	if Progression.LevelOf(player) < item.Level then
 		return Locale.T("Inventory.RequiresLevel", { level = item.Level })
@@ -207,11 +227,14 @@ local function render()
 		return if typeof(v) == "number" then v else 0
 	end
 	ui.stats.Text = table.concat({
-		statText("Damage", attr("StatDamage")),
-		statText("Health", attr("StatHealth")),
+		statText("Main", attr("StatMain")),
+		statText("Stamina", attr("StatStamina")),
+		`{Locale.T("Stat.Health")} {Locale.Number(math.floor(attr("StatHealth")))}`,
+		statText("Armor", attr("StatArmor")),
 		statText("Crit", attr("StatCrit")),
+		statText("Haste", attr("StatHaste")),
 		`{Locale.T("Stat.Power")} {Locale.Number(attr("GearPower"))}`,
-	}, statsSeparator)
+	}, "\n")
 
 	-- Detalle
 	local item: Items.Item? = nil
@@ -240,17 +263,20 @@ local function render()
 		power = Items.PowerOf(item),
 	})
 	-- Stats con la diferencia contra lo puesto en esa ranura.
-	local stats = Items.StatsOf(item)
+	local level = Progression.LevelOf(player)
+	local class = Classes[classId()]
+	local armor = if class then class.Armor else "Cloth"
+	local stats = Items.StatsOf(item, level, armor)
 	local other = if current.kind == "Bag" then equipped[item.Slot] else nil
-	local otherStats = if other then Items.StatsOf(other) else nil
-	local lines = {}
+	local otherStats = if other then Items.StatsOf(other, level, armor) else nil
+	local parts = {}
 	for _, stat in STAT_ORDER do
-		local value = (stats :: any)[stat] :: number
-		local before = if otherStats then (otherStats :: any)[stat] :: number else 0
+		local value = shown(stat, (stats :: any)[stat])
+		local before = if otherStats then shown(stat, (otherStats :: any)[stat]) else 0
 		if value == 0 and before == 0 then
 			continue
 		end
-		local line = statText(stat, value)
+		local line = `{statName(stat)} +{Locale.Number(value)}{if PERCENT[stat] then "%" else ""}`
 		if current.kind == "Bag" then
 			local diff = math.round((value - before) * 10) / 10
 			if diff ~= 0 then
@@ -259,9 +285,9 @@ local function render()
 				line ..= ` <font color="#{hex}">({if diff > 0 then "+" else ""}{Locale.Number(diff)})</font>`
 			end
 		end
-		table.insert(lines, line)
+		table.insert(parts, line)
 	end
-	ui.detailStats.Text = table.concat(lines, "\n")
+	ui.detailStats.Text = table.concat(parts, " · ")
 
 	local reason = if current.kind == "Bag" then blockReason(item) else nil
 	if current.kind == "Slot" then
@@ -382,7 +408,22 @@ local function buildUi(): Ui
 		setOpen(false)
 	end)
 
-	-- Ranuras de equipo, a la izquierda.
+	-- Ranuras de equipo y stats, a la izquierda.
+	local left = Instance.new("ScrollingFrame")
+	left.Name = "Equipment"
+	left.BackgroundTransparency = 1
+	left.BorderSizePixel = 0
+	left.Position = UDim2.fromOffset(15, BAG_TOP - 1)
+	left.CanvasSize = UDim2.fromOffset(0, STATS_TOP + STATS_HEIGHT + 2)
+	left.ScrollingDirection = Enum.ScrollingDirection.Y
+	left.ScrollBarThickness = 4
+	left.ScrollBarImageColor3 = MUTED
+	left.Parent = panel
+	local function sizeLeft()
+		left.Size = UDim2.fromOffset(LEFT_WIDTH + 8, panel.Size.Y.Offset - BAG_TOP - 8)
+	end
+	panel:GetPropertyChangedSignal("Size"):Connect(sizeLeft)
+	sizeLeft()
 	local slots = {}
 	for i, slot in Items.SlotOrder do
 		local button = Instance.new("TextButton")
@@ -391,10 +432,10 @@ local function buildUi(): Ui
 		button.AutoButtonColor = true
 		local column = (i - 1) % SLOT_COLUMNS
 		local row = (i - 1) // SLOT_COLUMNS
-		button.Position = UDim2.fromOffset(16 + column * (SLOT_WIDTH + 8), BAG_TOP + row * SLOT_STEP)
+		button.Position = UDim2.fromOffset(1 + column * (SLOT_WIDTH + 8), 1 + row * SLOT_STEP)
 		button.Size = UDim2.fromOffset(SLOT_WIDTH, SLOT_HEIGHT)
 		button.BackgroundColor3 = CELL_COLOR
-		button.Parent = panel
+		button.Parent = left
 		corner(button, 6)
 		local stroke = Instance.new("UIStroke")
 		stroke.Thickness = 1.5
@@ -419,9 +460,9 @@ local function buildUi(): Ui
 		slots[slot] = { button = button, slotName = slotName, name = name, stroke = stroke }
 	end
 
-	local stats = label(panel, "", 13)
-	stats.Position = UDim2.fromOffset(16, STATS_TOP)
-	stats.Size = UDim2.fromOffset(LEFT_WIDTH, 76)
+	local stats = label(left, "", 13)
+	stats.Position = UDim2.fromOffset(1, STATS_TOP)
+	stats.Size = UDim2.fromOffset(LEFT_WIDTH, STATS_HEIGHT)
 	stats.TextYAlignment = Enum.TextYAlignment.Top
 
 	-- Mochila, a la derecha.
@@ -528,22 +569,6 @@ local function buildUi(): Ui
 		grid.ScrollingEnabled = rows < BAG_ROWS
 		detail.Position = UDim2.fromOffset(BAG_LEFT, detailTop(rows))
 		panel.Size = UDim2.fromOffset(PANEL_WIDTH, panelHeight(rows))
-		-- La columna de stats no entra en un panel más bajo.
-		local inline = panelHeight(rows) < STATS_TOP + 76 + 12
-		local separator = if inline then "   " else "\n"
-		stats.Text = string.gsub(stats.Text, statsSeparator, separator)
-		statsSeparator = separator
-		stats.TextWrapped = not inline
-		if inline then
-			stats.Position = UDim2.fromOffset(BAG_LEFT + 120, 16)
-			-- Hasta antes del botón de cerrar (32 px a 10 del borde).
-			stats.Size = UDim2.fromOffset(PANEL_WIDTH - BAG_LEFT - 120 - CLOSE_SIZE - 20, 20)
-			stats.TextXAlignment = Enum.TextXAlignment.Right
-		else
-			stats.Position = UDim2.fromOffset(16, STATS_TOP)
-			stats.Size = UDim2.fromOffset(LEFT_WIDTH, 76)
-			stats.TextXAlignment = Enum.TextXAlignment.Left
-		end
 	end
 	-- Con el espacio real de la pantalla (sin la barra de arriba de Roblox). En
 	-- táctil, quita filas a la vista hasta que las celdas lleguen a 44 px.
@@ -673,7 +698,21 @@ function InventoryController:Start()
 		end
 	end)
 	Remotes.Event("LootReceived").OnClientEvent:Connect(showLoot)
-	for _, name in { "StatDamage", "StatHealth", "StatCrit", "GearPower", "Level", "Class", "Gold" } do
+	for _, name in
+		{
+			"StatMain",
+			"StatStamina",
+			"StatHealth",
+			"StatArmor",
+			"StatCrit",
+			"StatHaste",
+			"Spec",
+			"GearPower",
+			"Level",
+			"Class",
+			"Gold",
+		}
+	do
 		player:GetAttributeChangedSignal(name):Connect(render)
 	end
 

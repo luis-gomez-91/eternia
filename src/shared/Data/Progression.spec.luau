@@ -79,4 +79,11 @@ return function(t: any)
 			expect.equal(gray, Progression.KillXp(20, 10 + gap, 10) == 0)
 		end
 	end)
+
+	t.test("puente de los mobs: en el nivel 1 no cambia nada y arriba crece con el jugador", function()
+		expect.truthy(near(Progression.MobHealthScale(1, 1), 1))
+		expect.truthy(near(Progression.MobDamageScale(1, 1), 1))
+		expect.truthy(near(Progression.MobHealthScale(10, 10), 1.08 ^ 9 / 1.09))
+		expect.truthy(near(Progression.MobDamageScale(10, 10), 1.08 ^ 9 / 1.45))
+	end)
 end

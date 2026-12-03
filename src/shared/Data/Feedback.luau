@@ -156,6 +156,27 @@ local SOUND_IDS = {
 	MeteorImpact = "rbxassetid://82609893516057",
 	MageHurt = "rbxassetid://137818635619582",
 	MageDeath = "rbxassetid://89188076977533",
+	-- Voces de las otras clases y hechizos del Mage (3 dic 2026).
+	PaladinHurt = "rbxassetid://102924165420856",
+	PaladinDeath = "rbxassetid://109754217630229",
+	RangerHurt = "rbxassetid://86130885541042",
+	RangerDeath = "rbxassetid://112232958868855",
+	PriestHurt = "rbxassetid://131678688078492",
+	PriestDeath = "rbxassetid://75201649404390",
+	WarlockHurt = "rbxassetid://85728785965490",
+	WarlockDeath = "rbxassetid://127001196359346",
+	ManaBarrier = "rbxassetid://103300516088685",
+	FlameWall = "rbxassetid://107544791533765",
+	Phoenix = "rbxassetid://118277159311464",
+	PhoenixRebirth = "rbxassetid://87344474055147",
+	IceLance = "rbxassetid://80727565231999",
+	FrostNova = "rbxassetid://109954075271971",
+	Blizzard = "rbxassetid://80709422261888",
+	IceAge = "rbxassetid://95929941695692",
+	ArcaneBlast = "rbxassetid://133516022580543",
+	ArcaneMissile = "rbxassetid://78893024810320",
+	ArcanePower = "rbxassetid://88184458791066",
+	Singularity = "rbxassetid://111899020497100",
 	ImpactFlesh = "rbxassetid://123439809860993",
 	ImpactWood = "rbxassetid://73570693992150",
 	ImpactStone = "rbxassetid://123983884592671",
@@ -264,20 +285,7 @@ local SOUND_IDS = {
 -- Sonidos ya generados (assets/audio) que falta subir a Roblox: mientras no
 -- tengan ID suenan con uno provisorio y otro tono. Al subirlos, pasar su ID a
 -- SOUND_IDS y borrar la fila de aquí.
-local PENDING_UPLOAD: { [string]: { Use: string, Pitch: number } } = {
-	ManaBarrier = { Use = "ArcaneOrb", Pitch = 0.75 },
-	FlameWall = { Use = "FireballExplosion", Pitch = 0.8 },
-	Phoenix = { Use = "FireballCast", Pitch = 0.7 },
-	PhoenixRebirth = { Use = "FireballExplosion", Pitch = 1.2 },
-	IceLance = { Use = "MagicBolt", Pitch = 1.35 },
-	FrostNova = { Use = "Blink", Pitch = 0.7 },
-	Blizzard = { Use = "ArrowRain", Pitch = 1.3 },
-	IceAge = { Use = "FireballExplosion", Pitch = 1.4 },
-	ArcaneBlast = { Use = "ArcaneOrb", Pitch = 1.25 },
-	ArcaneMissile = { Use = "MagicBolt", Pitch = 0.85 },
-	ArcanePower = { Use = "Blink", Pitch = 0.6 },
-	Singularity = { Use = "ArcaneOrb", Pitch = 0.5 },
-}
+local PENDING_UPLOAD: { [string]: { Use: string, Pitch: number } } = {}
 
 local function sound(
 	name: string,
@@ -2324,8 +2332,7 @@ local ArmorSurfaces: { [string]: SurfaceName } = {
 }
 
 -- Voces de cada clase (grupo "Voice"). Hurt suena al recibir un golpe, como
--- mucho una vez cada `HurtInterval` segundos; Death al morir. Las clases que
--- no estén aquí todavía no tienen voz.
+-- mucho una vez cada `HurtInterval` segundos; Death al morir.
 export type VoiceSet = { Hurt: SoundDef, Death: SoundDef }
 local Voices: { [string]: VoiceSet } = {
 	Warrior = {
@@ -2335,6 +2342,22 @@ local Voices: { [string]: VoiceSet } = {
 	Mage = {
 		Hurt = sound("MageHurt", 0.55, 0.06, { Group = "Voice" }),
 		Death = sound("MageDeath", 0.75, 0, { Group = "Voice" }),
+	},
+	Paladin = {
+		Hurt = sound("PaladinHurt", 0.55, 0.06, { Group = "Voice" }),
+		Death = sound("PaladinDeath", 0.75, 0, { Group = "Voice" }),
+	},
+	Ranger = {
+		Hurt = sound("RangerHurt", 0.55, 0.06, { Group = "Voice" }),
+		Death = sound("RangerDeath", 0.75, 0, { Group = "Voice" }),
+	},
+	Priest = {
+		Hurt = sound("PriestHurt", 0.55, 0.06, { Group = "Voice" }),
+		Death = sound("PriestDeath", 0.75, 0, { Group = "Voice" }),
+	},
+	Warlock = {
+		Hurt = sound("WarlockHurt", 0.55, 0.06, { Group = "Voice" }),
+		Death = sound("WarlockDeath", 0.75, 0, { Group = "Voice" }),
 	},
 }
 

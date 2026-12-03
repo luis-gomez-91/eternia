@@ -34,6 +34,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local TeleportService = game:GetService("TeleportService")
 
 local Dungeons = require(ReplicatedStorage.Shared.Data.Dungeons)
+local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Finder = require(ReplicatedStorage.Shared.Data.Finder)
 local Hazards = require(ReplicatedStorage.Shared.Data.Hazards)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -272,6 +273,11 @@ local function finalLevel(run: Run): number
 	return level
 end
 
+-- Daño de los peligros de sala: el del modo, con el puente de la curva de poder.
+local function hazardScale(run: Run): number
+	return Dungeons.DamageScale(run.mode) * Progression.PlayerHealthRatio(finalLevel(run))
+end
+
 local function openChest(run: Run, player: Player, lid: BasePart)
 	local data = DataService.Get(player)
 	local id = player.UserId
@@ -478,7 +484,7 @@ local function roomHazards(run: Run, placed: Dungeons.PlacedRoom, room: Room)
 				Width = hazard.Width,
 				Arm = hazard.Warn,
 				Life = 0,
-				Damage = (hazard.Damage :: number) * Dungeons.DamageScale(run.mode),
+				Damage = (hazard.Damage :: number) * hazardScale(run),
 				Root = hazard.Stun,
 				Impact = "Melee",
 				Group = room,
@@ -497,7 +503,7 @@ local function roomHazards(run: Run, placed: Dungeons.PlacedRoom, room: Room)
 			Radius = hazard.Radius,
 			Arm = hazard.Warn,
 			Life = hazard.Life :: number,
-			Dps = (hazard.Dps :: number) * Dungeons.DamageScale(run.mode),
+			Dps = (hazard.Dps :: number) * hazardScale(run),
 			Slow = hazard.Slow,
 			Impact = if hazard.Sand then "Melee" else "Venom",
 			Color = if hazard.Sand then Color3.fromRGB(205, 160, 90) else Color3.fromRGB(150, 90, 210),

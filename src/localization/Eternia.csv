@@ -28,7 +28,12 @@ Inventory.OtherClassWeapon,Another class's weapon,Por qué no se puede equipar,,
 Inventory.OtherArmor,Wrong armor type,Por qué no se puede equipar,,Armadura de otro tipo
 Inventory.RequiresLevel,Requires level {level},Por qué no se puede equipar,,Requiere nivel {level}
 Inventory.ItemInfo,{rarity} · {slot} · Lv {level} · Power {power},Detalle del ítem,,{rarity} · {slot} · Nv {level} · Poder {power}
-Stat.Damage,Damage,,,Daño
+Stat.Strength,Strength,,,Fuerza
+Stat.Agility,Agility,,,Agilidad
+Stat.Intellect,Intellect,,,Intelecto
+Stat.Stamina,Stamina,,,Aguante
+Stat.Armor,Armor,,,Armadura
+Stat.Haste,Haste,,,Celeridad
 Stat.Health,Health,,,Vida
 Stat.Crit,Crit,,,Crítico
 Stat.Power,Gear power,,,Poder de equipo
@@ -103,7 +108,9 @@ Practice.Dps,{dps} damage/s,Medidor de la zona de práctica: daño por segundo,,
 Practice.Detail,{damage} damage in {seconds} s,Medidor de la zona de práctica: daño total y tiempo,,{damage} de daño en {seconds} s
 Practice.Kill,Dummy down in {seconds} s,Medidor de la zona de práctica: tiempo en bajar al muñeco,,Muñeco abatido en {seconds} s
 Set.RootGuardian,Blackroot Guardian,Glosario,,Guardián de Raíz Negra
-Item.Slot.Weapon,Weapon,,,Arma
+Item.Slot.MainHand,Main hand,,,Mano principal
+Item.Slot.OffHand,Off hand,,,Mano secundaria
+Item.Shield,Shield,,,Escudo
 Item.Slot.Helmet,Helmet,,,Casco
 Item.Slot.Chest,Chestpiece,,,Pechera
 Item.Slot.Gloves,Gloves,,,Guantes
