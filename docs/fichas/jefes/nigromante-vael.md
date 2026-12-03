@@ -1,7 +1,7 @@
 # Jefe: Nigromante Vael
 
 **Estado:** Aprobada (por Claude, 3 dic 2026) · **Fase:** 3 · **Mazmorra:** [Catedral Hundida](../mazmorras/catedral-hundida.md) · **Posición:** 2
-**Concepto visual:** pendiente · **Caja gris:** pendiente
+**Concepto visual:** [nigromante-vael.jpg](../../../assets/concepts/bosses/nigromante-vael.jpg) · **Caja gris:** pendiente
 
 ## Idea
 El discípulo del Lich. Combina matar a tiempo y separarse.

@@ -1,7 +1,7 @@
 # Jefe: Capitán Borin
 
 **Estado:** Aprobada (por Claude, 3 dic 2026) · **Fase:** 3 · **Mazmorra:** [Fortaleza de Escarcha](../mazmorras/fortaleza-de-escarcha.md) · **Posición:** 1
-**Concepto visual:** pendiente · **Caja gris:** pendiente
+**Concepto visual:** [capitan-borin.jpg](../../../assets/concepts/bosses/capitan-borin.jpg) · **Caja gris:** pendiente
 
 ## Idea
 El mejor capitán de los enanos leales, que subió a enfrentar a la Reina y volvió siendo suyo. Enseña el Frío y el Bloque de hielo.
