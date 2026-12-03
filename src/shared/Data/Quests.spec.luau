@@ -111,6 +111,16 @@ return function(t: any)
 			-- Fuera del agua de las zonas (con lo que se hunde de más).
 			expect.falsy(World.Shadowwood.InWater(point, 15))
 			expect.falsy(World.RedSands.InWater(point, 15))
+			-- En lo llano (en las Arenas, que tienen relieve) y sobre su suelo.
+			local plan = World.RedSands
+			local u, v = point.X - plan.Origin.X, point.Z - plan.Origin.Z
+			if math.max(math.abs(u), math.abs(v)) <= plan.Half then
+				local here = plan.GroundAt(u, v)
+				expect.truthy(math.abs(point.Y - here) < 0.01)
+				for _, offset in { Vector2.new(4, 0), Vector2.new(-4, 0), Vector2.new(0, 4), Vector2.new(0, -4) } do
+					expect.truthy(math.abs(plan.GroundAt(u + offset.X, v + offset.Y) - here) <= 2.5)
+				end
+			end
 		end
 		for _, def in Quests.List do
 			for _, objective in def.Objectives do

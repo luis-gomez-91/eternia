@@ -346,39 +346,109 @@ return function(t: any)
 		)
 	end)
 
-	t.test("la Ciudad Enterrada tiene la avenida elevada y los barrios hundidos", function()
+	t.test("las Arenas tienen la meseta y la hondonada a su altura", function()
 		local plan = World.RedSands
-		local rs = plan.At
-		for _, area in plan.Heights do
-			-- Bordes en la grilla del suelo, dentro de la Ciudad y lejos de la caída.
-			for i = 1, 4 do
-				expect.equal(area[i] % 20, 0)
-			end
-			for _, corner in { rs(area[1] + 1, area[2] + 1), rs(area[3] - 1, area[4] - 1) } do
-				expect.equal(World.SubareaAt(corner).Id, "BuriedCity")
-			end
-			expect.truthy(area[5] > World.FallLimit + 20)
-			-- Hasta 7 studs se pelea de un nivel al otro; un barrio hundido es otro
-			-- piso (los mobs y el objetivo no cruzan más de 8 de altura).
-			expect.truthy(math.abs(area[5]) <= 7 or area[5] <= -10)
+		local function near(value: number, target: number)
+			expect.truthy(math.abs(value - target) <= 2)
 		end
-		expect.equal(World.GroundHeight(plan.GiantObelisk), 6)
-		expect.equal(plan.Gate.Y, 6)
+		-- Cima de la meseta (nido), su rellano (fuertes) y el suelo de alrededor.
+		near(plan.Nest.Y, plan.Mesa.Peak)
+		near(plan.At(-320, -140).Y, plan.Mesa.Shelf)
+		near(plan.At(-160, -330).Y, plan.Mesa.Shelf)
+		-- Fondo de la hondonada: plaza, barrios y puerta; la fogata 3, en el borde.
+		near(plan.GiantObelisk.Y, plan.Basin.Floor)
+		near(plan.Gate.Y, plan.Basin.Floor)
 		for _, quarter in plan.Quarters do
-			expect.equal(quarter.Y, -10)
+			near(quarter.Y, plan.Basin.Floor)
 		end
-		expect.equal(World.GroundHeight(World.Subareas.BuriedCity.Campfire), 0)
+		near(World.Subareas.BuriedCity.Campfire.Y, 0)
+		near(World.Subareas.SaltOasis.Campfire.Y, 0)
+		-- Son otro piso (los mobs y el objetivo no cruzan más de 8 de altura) y
+		-- quedan lejos de la caída.
+		expect.truthy(plan.Mesa.Shelf >= 10 and plan.Basin.Floor <= -10)
+		expect.truthy(plan.Basin.Floor - 1 > World.FallLimit + 20)
 		expect.equal(World.GroundHeight(World.Shadowwood.Mill), 0)
-		-- Cada sitio, cofre y fogata está sobre el suelo de su lugar.
+	end)
+
+	t.test("a la meseta y a la hondonada se llega por sus caminos y no por las paredes", function()
+		local plan = World.RedSands
+		local walkable = math.tan(math.rad(World.MaxSlope))
+		-- Los caminos suben o bajan menos de 30°.
+		for _, road in plan.Roads do
+			for i = 2, #road do
+				local a, b = Vector2.new(road[i - 1][1], road[i - 1][2]), Vector2.new(road[i][1], road[i][2])
+				local steps = math.ceil((b - a).Magnitude / 2)
+				for n = 1, steps do
+					local p0, p1 = a:Lerp(b, (n - 1) / steps), a:Lerp(b, n / steps)
+					local rise = math.abs(plan.GroundAt(p1.X, p1.Y) - plan.GroundAt(p0.X, p0.Y))
+					expect.truthy(rise / (p1 - p0).Magnitude <= math.tan(math.rad(30)))
+				end
+			end
+		end
+		-- Lejos de los caminos, salir derecho de la cima o del fondo choca con una
+		-- pared más empinada que lo que se sube.
+		local function hasWall(center: Vector2, angle: number, reach: number): boolean
+			local direction = Vector2.new(math.cos(angle), math.sin(angle))
+			for d = 0, reach, 2 do
+				local p0, p1 = center + direction * d, center + direction * (d + 2)
+				if math.abs(plan.GroundAt(p1.X, p1.Y) - plan.GroundAt(p0.X, p0.Y)) / 2 > walkable then
+					return true
+				end
+			end
+			return false
+		end
+		local function nearRoad(center: Vector2, angle: number, reach: number): boolean
+			local direction = Vector2.new(math.cos(angle), math.sin(angle))
+			for d = 0, reach, 4 do
+				local point = center + direction * d
+				for _, road in plan.Roads do
+					for i = 2, #road do
+						local a, b = Vector2.new(road[i - 1][1], road[i - 1][2]), Vector2.new(road[i][1], road[i][2])
+						local along = b - a
+						local t = math.clamp((point - a):Dot(along) / along:Dot(along), 0, 1)
+						if (point - (a + along * t)).Magnitude < 50 then
+							return true
+						end
+					end
+				end
+			end
+			return false
+		end
+		local checked = 0
+		for _, shape in { { plan.Mesa.Center, plan.Mesa.Radius + 20 }, { plan.Basin.Center, plan.Basin.Radius + 20 } } do
+			for degrees = 0, 345, 15 do
+				local angle = math.rad(degrees)
+				if not nearRoad(shape[1], angle, shape[2]) then
+					checked += 1
+					expect.truthy(hasWall(shape[1], angle, shape[2]))
+				end
+			end
+		end
+		expect.truthy(checked >= 20)
+	end)
+
+	t.test("fogatas, tablones, sitios, cofres y puntos de encargos de las Arenas están en lo llano", function()
+		local plan = World.RedSands
+		local function level(point: Vector3)
+			local u, v = point.X - plan.Origin.X, point.Z - plan.Origin.Z
+			local here = plan.GroundAt(u, v)
+			for _, offset in { Vector2.new(4, 0), Vector2.new(-4, 0), Vector2.new(0, 4), Vector2.new(0, -4) } do
+				expect.truthy(math.abs(plan.GroundAt(u + offset.X, v + offset.Y) - here) <= 2.5)
+			end
+		end
 		for _, subarea in World.Zones.RedSands.Subareas do
-			expect.equal(subarea.Campfire.Y, World.GroundHeight(subarea.Campfire))
+			level(subarea.Campfire)
+			level(subarea.Board)
+			for _, campfire in subarea.ExtraCampfires or {} do
+				level(campfire)
+			end
 			for _, spawn in subarea.Spawns do
-				expect.equal(spawn.Position.Y, World.GroundHeight(spawn.Position))
+				level(spawn.Position)
+				expect.truthy(math.abs(spawn.Position.Y - World.GroundHeight(spawn.Position)) < 0.01)
 			end
 			for _, chest in subarea.Chests do
-				expect.truthy(chest.Position.Y >= World.GroundHeight(chest.Position))
+				level(chest.Position)
 			end
 		end
-		expect.equal(World.Chests.SunkenHouse.Position.Y, -10)
 	end)
 end

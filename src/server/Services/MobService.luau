@@ -1850,6 +1850,8 @@ spawnMob = function(
 	local body = Bodies.Build(def.Body, CFrame.lookAt(ground, ground + Vector3.new(0, 0, 1)))
 	local model = body.model
 	model.Name = def.Id
+	-- Las paredes del relieve no se suben (World.MaxSlope, igual que los jugadores).
+	body.humanoid.MaxSlopeAngle = World.MaxSlope
 	model:SetAttribute("MobId", def.Id)
 	-- El cliente arma el nombre en su idioma: Mob.<Id> y el nivel.
 	model:SetAttribute("NameKey", `Mob.{def.Id}`)
