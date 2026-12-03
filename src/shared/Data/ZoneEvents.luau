@@ -69,9 +69,9 @@ ZoneEvents.List = {
 		Targets = World.RedSands.Carts,
 		SiegeRange = 9,
 		SiegeDamage = 5,
-		Gust = { Interval = 20, Warn = 1.5, Width = 8, Length = 190, Depth = 45, Damage = 30, Push = 40 },
-		-- Los bandidos salen de las dunas al oeste, al este y al sur del oasis.
-		Spawns = { Vector3.new(318, 0, -150), Vector3.new(482, 0, -160), Vector3.new(400, 0, -215) },
+		Gust = { Interval = 20, Warn = 1.5, Width = 8, Length = 240, Depth = 60, Damage = 30, Push = 40 },
+		-- Los bandidos salen de las dunas al oeste, al este y al sur del pueblo.
+		Spawns = { World.RedSands.At(-130, 20), World.RedSands.At(130, 10), World.RedSands.At(0, 140) },
 		Waves = {
 			{ At = 0, Mobs = { { Mob = "Bandit", Count = 4 }, { Mob = "BanditArcher", Count = 2 } } },
 			{ At = 70, Mobs = { { Mob = "Bandit", Count = 3 }, { Mob = "BanditArcher", Count = 3 } } },

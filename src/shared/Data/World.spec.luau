@@ -153,6 +153,9 @@ return function(t: any)
 			end
 			inside(subarea.Campfire)
 			inside(subarea.Board)
+			for _, campfire in subarea.ExtraCampfires or {} do
+				inside(campfire)
+			end
 			for _, spawn in subarea.Spawns do
 				inside(spawn.Position)
 			end
@@ -189,38 +192,53 @@ return function(t: any)
 		expect.equal(World.SubareaAt(plan.OgreClearing).Id, "MillClearing")
 	end)
 
-	t.test("el Bosque queda lejos de la ciudad y de las otras zonas", function()
-		local plan = World.Shadowwood
+	t.test("cada zona queda lejos de la ciudad y de las otras zonas", function()
 		local gap = World.ZoneSpacing
-		-- Borde este del Bosque frente al borde oeste de las Arenas Rojas y de la ciudad.
-		local east = plan.Origin.X + plan.Half
-		expect.truthy(World.RedSands.X - World.RedSands.HalfWidth - east >= gap)
 		local city = World.CityDef
-		expect.truthy(city.Center.X - city.Radius - east >= gap)
-		-- La caída se detecta por debajo del mar de la ciudad y del cauce del río.
+		local plans = { World.Shadowwood, World.RedSands }
+		-- Distancia de borde a borde entre el cuadrado de una zona y un punto
+		-- con su radio (la ciudad) o el cuadrado de otra zona.
+		local function apart(plan: any, center: Vector3, half: number): number
+			local dx = math.max(0, math.abs(plan.Origin.X - center.X) - plan.Half - half)
+			local dz = math.max(0, math.abs(plan.Origin.Z - center.Z) - plan.Half - half)
+			return math.sqrt(dx * dx + dz * dz)
+		end
+		for i, plan in plans do
+			expect.truthy(apart(plan, city.Center, city.Radius) >= gap)
+			for j = i + 1, #plans do
+				expect.truthy(apart(plan, plans[j].Origin, plans[j].Half) >= gap)
+			end
+			-- La caída se detecta por debajo del agua hundida de la zona.
+			expect.truthy(World.FallLimit < plan.WaterBed - 20)
+		end
 		expect.truthy(World.FallLimit < city.Dock.Y - 20)
-		expect.truthy(World.FallLimit < plan.WaterBed - 20)
 	end)
 
-	t.test("nada del Bosque queda en el agua, salvo el cofre bajo el puente", function()
-		local plan = World.Shadowwood
-		local function dry(point: Vector3)
-			expect.falsy(plan.InWater(point, 15))
-		end
-		for _, subarea in World.Zones.Shadowwood.Subareas do
-			dry(subarea.Campfire)
-			dry(subarea.Board)
-			for _, spawn in subarea.Spawns do
-				dry(spawn.Position)
+	t.test("nada queda en el agua, salvo el cofre bajo el puente del Bosque", function()
+		for zoneId, plan in { Shadowwood = World.Shadowwood, RedSands = World.RedSands } do
+			local function dry(point: Vector3)
+				expect.falsy(plan.InWater(point, 15))
 			end
-			for _, chest in subarea.Chests do
-				if chest.Id ~= "UnderBridge" then
-					dry(chest.Position)
+			for _, subarea in World.Zones[zoneId].Subareas do
+				dry(subarea.Campfire)
+				dry(subarea.Board)
+				for _, campfire in subarea.ExtraCampfires or {} do
+					dry(campfire)
+				end
+				for _, spawn in subarea.Spawns do
+					dry(spawn.Position)
+				end
+				for _, chest in subarea.Chests do
+					if chest.Id ~= "UnderBridge" then
+						dry(chest.Position)
+					end
 				end
 			end
 		end
-		expect.truthy(plan.InWater(World.Chests.UnderBridge.Position))
-		expect.truthy(plan.InWater(plan.Bridge))
+		expect.truthy(World.Shadowwood.InWater(World.Chests.UnderBridge.Position))
+		expect.truthy(World.Shadowwood.InWater(World.Shadowwood.Bridge))
+		expect.truthy(World.RedSands.InWater(World.RedSands.Well))
+		expect.truthy(World.RedSands.InWater(World.RedSands.SmallOasis))
 	end)
 
 	t.test("hay 10 cofres escondidos por zona con su oro y su encargo, si piden uno", function()
@@ -286,17 +304,40 @@ return function(t: any)
 		expect.equal(World.Entry("RedSands").Id, "SaltOasis")
 	end)
 
-	t.test("los sitios y cofres de las Arenas Rojas quedan dentro de su plano", function()
+	t.test("las Arenas Rojas son un mapa abierto con el Oasis de Sal en el medio", function()
 		local plan = World.RedSands
-		for _, subarea in World.Zones.RedSands.Subareas do
-			for _, spawn in subarea.Spawns do
-				expect.truthy(math.abs(spawn.Position.X - plan.X) <= plan.HalfWidth)
-				expect.truthy(spawn.Position.Z < -50 and spawn.Position.Z > plan.CityEnd)
-			end
-			for _, chest in subarea.Chests do
-				expect.truthy(math.abs(chest.Position.X - plan.X) <= plan.HalfWidth)
+		local rs = plan.At
+		-- El pueblo (pozo, carretas y fogata del portal) es del Oasis, en el centro.
+		expect.equal(World.SubareaAt(plan.Well).Id, "SaltOasis")
+		expect.truthy(((plan.Well - plan.Origin) * Vector3.new(1, 0, 1)).Magnitude < 60)
+		for _, cart in plan.Carts do
+			expect.equal(World.SubareaAt(cart).Id, "SaltOasis")
+		end
+		-- Las Dunas al oeste y al noroeste, la Ciudad al noreste, y se tocan al norte.
+		expect.equal(World.SubareaAt(rs(-300, 0)).Id, "DuneSea")
+		expect.equal(World.SubareaAt(rs(250, -250)).Id, "BuriedCity")
+		expect.equal(World.SubareaAt(rs(20, -330)).Id, "DuneSea")
+		expect.equal(World.SubareaAt(rs(80, -330)).Id, "BuriedCity")
+		-- Todo lo que se camina es de alguna subárea; fuera de los bordes, de ninguna.
+		for u = -375, 375, 25 do
+			for v = -375, 375, 25 do
+				local found = World.SubareaAt(rs(u, v))
+				expect.truthy(found ~= nil and found.Zone == "RedSands")
 			end
 		end
+		expect.equal(World.SubareaAt(rs(0, 400)), nil)
+		-- La dificultad sube al alejarse: la puerta de la Tumba en la Ciudad, el
+		-- nido en las Dunas y el escondite de Rashid en el Oasis.
+		expect.equal(World.SubareaAt(plan.Gate).Id, "BuriedCity")
+		expect.equal(World.SubareaAt(plan.Nest).Id, "DuneSea")
+		expect.equal(World.SubareaAt(plan.Hideout).Id, "SaltOasis")
+		expect.equal(World.SubareaAt(plan.Cemetery).Id, "DuneSea")
+		-- 4 fogatas: una por subárea y la del cementerio.
+		local campfires = 0
+		for _, subarea in World.Zones.RedSands.Subareas do
+			campfires += 1 + #(subarea.ExtraCampfires or {})
+		end
+		expect.equal(campfires, 4)
 		expect.equal(
 			#World.Zones.RedSands.Subareas[1].Chests
 				+ #World.Zones.RedSands.Subareas[2].Chests

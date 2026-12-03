@@ -108,8 +108,9 @@ return function(t: any)
 		local function inside(subarea: string, point: Vector3)
 			local found = World.SubareaAt(point)
 			expect.equal(found and found.Id, subarea)
-			-- Fuera del río y del lago del Bosque (con lo que se hunde de más).
+			-- Fuera del agua de las zonas (con lo que se hunde de más).
 			expect.falsy(World.Shadowwood.InWater(point, 15))
+			expect.falsy(World.RedSands.InWater(point, 15))
 		end
 		for _, def in Quests.List do
 			for _, objective in def.Objectives do
@@ -333,7 +334,8 @@ return function(t: any)
 		for _, id in { "SignalSmoke", "RouteBeacons", "BreakSeals", "CityUnderTheSand" } do
 			for _, objective in Quests.ById[id].Objectives do
 				for _, point in objective.Points :: { Vector3 } do
-					expect.truthy(math.abs(point.X - World.RedSands.X) <= World.RedSands.HalfWidth)
+					local offset = point - World.RedSands.Origin
+					expect.truthy(math.max(math.abs(offset.X), math.abs(offset.Z)) <= World.RedSands.Walkable)
 				end
 			end
 		end
