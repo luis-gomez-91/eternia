@@ -42,7 +42,8 @@ local CITY_TRIM = Color3.fromRGB(190, 185, 172)
 local CITY_GOLD = Color3.fromRGB(230, 185, 70)
 local CITY_ROOF = Color3.fromRGB(70, 110, 190)
 local CITY_WATER = Color3.fromRGB(80, 150, 220)
-local SEA = Color3.fromRGB(45, 95, 150)
+local PLAZA_RADIUS = 28
+local CITY_FLOOR = Color3.fromRGB(200, 188, 164)
 -- Arena de la zona de práctica: se ve dónde se puede pelear en la ciudad.
 local CITY_SAND = Color3.fromRGB(205, 180, 135)
 -- Portal apagado (el cliente lo pinta con el acento de la zona al encenderse).
@@ -284,19 +285,222 @@ local function ring(
 	end
 end
 
+-- NPC en caja gris: un R15 de Roblox con los colores de su ficha, anclado y
+-- sin el nombre de Roblox (el cartel, el marcador y el diálogo son del
+-- cliente, NpcController). Etiqueta "Npc" y atributo "Npc" con su Id.
+local function buildNpc(def: Npcs.NpcDef)
+	local description = Instance.new("HumanoidDescription")
+	description.HeadColor = def.Colors.Skin
+	description.LeftArmColor = def.Colors.Skin
+	description.RightArmColor = def.Colors.Skin
+	description.TorsoColor = def.Colors.Torso
+	description.LeftLegColor = def.Colors.Legs
+	description.RightLegColor = def.Colors.Legs
+	local ok, result = pcall(Players.CreateHumanoidModelFromDescription, Players, description, Enum.HumanoidRigType.R15)
+	if not ok then
+		warn(`[ArenaService] No se pudo armar el NPC {def.Id}: {result}`)
+		return
+	end
+	local model = result :: Model
+	model.Name = def.Id
+	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
+	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	root.Anchored = true
+	local position = def.Position + Vector3.new(0, FLOOR_TOP + humanoid.HipHeight + root.Size.Y / 2, 0)
+	model:PivotTo(CFrame.lookAt(position, Vector3.new(def.LookAt.X, position.Y, def.LookAt.Z)))
+	model:SetAttribute("Npc", def.Id)
+	CollectionService:AddTag(model, "Npc")
+	model.Parent = folder
+end
+
+-- Modelo de ServerStorage.ClaroProps apoyado en el suelo en (x, z), o nil si
+-- el place no lo tiene (entonces va la versión en bloques).
+local function prop(name: string, x: number, z: number, yaw: number?): Model?
+	local props = ServerStorage:FindFirstChild("ClaroProps")
+	local template = props and props:FindFirstChild(name)
+	if not template or not template:IsA("Model") then
+		return nil
+	end
+	local model = template:Clone()
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.Anchored = true
+		end
+	end
+	local box, size = model:GetBoundingBox()
+	local lift = model:GetPivot().Position.Y - (box.Position.Y - size.Y / 2)
+	model:PivotTo(CFrame.new(x, floorY(x, z) + lift, z) * CFrame.Angles(0, math.rad(yaw or 0), 0))
+	model.Parent = folder
+	return model
+end
+
+-- Objeto de ZoneProps apoyado en el suelo en (x, z) del mundo, girado `yaw`
+-- grados; `scale` lo agranda o achica. Nil si el place no lo tiene.
+local function place(name: string, x: number, z: number, yaw: number?, scale: number?): Model?
+	return ZoneProps.Place(
+		name,
+		CFrame.new(x, floorY(x, z), z) * CFrame.Angles(0, math.rad(yaw or (x * 7 + z * 3) % 360), 0),
+		folder,
+		scale
+	)
+end
+
+-- Igual, pero con `height` studs de alto (para lo que se pisa o se salta).
+local function placeTall(name: string, x: number, z: number, yaw: number, height: number): Model?
+	local size = ZoneProps.Size(name)
+	return if size then place(name, x, z, yaw, height / size.Y) else nil
+end
+
+-- Árbol: el pino o el árbol redondo de los props, o tronco y copa en bloques.
+local function tree(x: number, z: number, kind: string?)
+	local name = kind or (if math.floor(x + z) % 3 == 0 then "TreeRound" else "Pine")
+	if prop(name, x, z, (x * 37 + z * 11) % 360) then
+		return
+	end
+	onFloor("Trunk", Vector3.new(2.5, 16, 2.5), x, z, TRUNK)
+	local crown =
+		block("Canopy", Vector3.new(10, 10, 10), CFrame.new(x, floorY(x, z) + 18, z), CANOPY, Enum.PartType.Ball)
+	crown.CanCollide = false
+end
+
+local function boulder(x: number, z: number, yaw: number?)
+	if not prop("Boulder", x, z, yaw) then
+		onFloor("Boulder", Vector3.new(6, 4, 5), x, z, DARK, yaw)
+	end
+end
+
+-- Banda plana de `from` a `to` (avenidas de la ciudad), sin colisión.
+local function strip(name: string, from: Vector3, to: Vector3, width: number, color: Color3, height: number)
+	local a = from + Vector3.new(0, FLOOR_TOP + height / 2, 0)
+	local b = to + Vector3.new(0, FLOOR_TOP + height / 2, 0)
+	local part = block(name, Vector3.new(width, height, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), color)
+	part.Material = Enum.Material.Cobblestone
+	part.CanCollide = false
+end
+
+-- Cantero redondo: borde de piedra, césped, un árbol y matas con flores.
+local function garden(center: Vector3, radius: number, kind: string, seed: number)
+	disc("GardenRim", center, radius + 0.8, CITY_TRIM, 0.3)
+	disc("Garden", center, radius, FIELD, 0.4).Material = Enum.Material.Grass
+	tree(center.X, center.Z, kind)
+	local rng = Random.new(seed)
+	for i = 1, 6 do
+		local angle = (i + rng:NextNumber(-0.3, 0.3)) * math.pi / 3
+		local at = center + Vector3.new(math.sin(angle), 0, math.cos(angle)) * (radius - 2)
+		local size = rng:NextNumber(1.8, 2.8)
+		local bush = block(
+			"Bush",
+			Vector3.one * size,
+			CFrame.new(at + Vector3.new(0, FLOOR_TOP + size * 0.3, 0)),
+			CANOPY,
+			Enum.PartType.Ball
+		)
+		bush.Material = Enum.Material.Fabric
+		bush.CanCollide = false
+		local flower = block(
+			"Flower",
+			Vector3.one * 0.7,
+			CFrame.new(at + Vector3.new(0.4, FLOOR_TOP + size * 0.8, 0.4)),
+			if i % 2 == 0 then CITY_GOLD else CITY_STONE,
+			Enum.PartType.Ball
+		)
+		flower.CanCollide = false
+	end
+end
+
+-- Paisaje de la ciudad, como el de las zonas, en Terrain: el mar, el
+-- acantilado bajo la terraza, peñascos y el monte del norte con el castillo
+-- (se ve detrás de los portales; no se llega).
+local function buildCityLandscape(city: World.CityDef)
+	local terrain = workspace.Terrain
+	local center = city.Center
+	-- El mar queda 2 studs bajo el muelle: quien cae nada y vuelve a subir.
+	terrain:FillBlock(CFrame.new(center.X, -16, center.Z), Vector3.new(760, 8, 760), Enum.Material.Water)
+	terrain:SetMaterialColor(Enum.Material.Slate, ROCK)
+	terrain:SetMaterialColor(Enum.Material.Grass, FIELD)
+	local rng = Random.new(31)
+	-- Acantilado: rocas al pie de la terraza, menos donde baja la escalinata.
+	for i = 0, 47 do
+		local angle = i / 48 * 2 * math.pi
+		if math.abs(math.atan2(math.sin(angle), math.cos(angle))) > 0.3 then
+			local offset = Vector3.new(math.sin(angle), 0, math.cos(angle)) * (city.Radius - 5)
+			terrain:FillBall(center + offset + Vector3.new(0, -18, 0), rng:NextNumber(9, 13), Enum.Material.Slate)
+		end
+	end
+	task.wait()
+	-- Peñascos mar adentro.
+	for _, rock in { { -190, -60, 22 }, { 200, -20, 28 }, { -170, 120, 16 }, { 180, 140, 18 } } do
+		local at = center + Vector3.new(rock[1], -14, rock[2])
+		terrain:FillBall(at, rock[3], Enum.Material.Slate)
+		terrain:FillBall(at + Vector3.new(0, rock[3] * 0.8, 0), rock[3] * 0.55, Enum.Material.Grass)
+	end
+	task.wait()
+	-- Monte del castillo.
+	local hill = center + Vector3.new(0, 0, -215)
+	terrain:FillCylinder(CFrame.new(hill + Vector3.new(0, -2, 0)), 32, 58, Enum.Material.Slate)
+	terrain:FillCylinder(CFrame.new(hill + Vector3.new(0, 14, 0)), 4, 54, Enum.Material.Grass)
+	for _, side in { -1, 1 } do
+		terrain:FillBall(hill + Vector3.new(side * 62, -8, 8), 30, Enum.Material.Slate)
+		terrain:FillBall(hill + Vector3.new(side * 40, -4, -40), 34, Enum.Material.Slate)
+	end
+	local top = hill + Vector3.new(0, 16, 0)
+	-- Torreón: cuerpo, cuatro torres y techos azules en punta.
+	local function roof(at: Vector3, width: number, height: number)
+		for _, yaw in { 0, 90, 180, 270 } do
+			local wedge = Instance.new("WedgePart")
+			wedge.Name = "CastleRoof"
+			wedge.Size = Vector3.new(width, height, width / 2)
+			wedge.CFrame = CFrame.new(at) * CFrame.Angles(0, math.rad(yaw), 0) * CFrame.new(0, height / 2, -width / 4)
+			wedge.Color = CITY_ROOF
+			wedge.Material = Enum.Material.SmoothPlastic
+			wedge.Anchored = true
+			wedge.Parent = folder
+		end
+	end
+	local function tower(x: number, z: number, width: number, height: number)
+		block("Castle", Vector3.new(width, height, width), CFrame.new(top + Vector3.new(x, height / 2, z)), CITY_STONE)
+		block(
+			"CastleTrim",
+			Vector3.new(width + 2, 2, width + 2),
+			CFrame.new(top + Vector3.new(x, height, z)),
+			CITY_GOLD
+		)
+		roof(top + Vector3.new(x, height + 1, z), width + 2, width * 1.2)
+	end
+	tower(0, -8, 30, 46)
+	tower(0, -8, 12, 80)
+	for _, x in { -30, 30 } do
+		tower(x, 8, 12, 38)
+		tower(x, -26, 10, 52)
+		block("CastleWall", Vector3.new(18, 18, 4), CFrame.new(top + Vector3.new(x * 0.7, 9, 8)), CITY_TRIM)
+		ZoneProps.Place("Banner", CFrame.new(top + Vector3.new(x * 0.4, 0, 10)), folder, 1.8)
+	end
+	for _, x in { -44, -36, 38, 46 } do
+		local pine = prop("Pine", top.X + x, top.Z + 22)
+		if pine then
+			pine:PivotTo(pine:GetPivot() + Vector3.new(0, top.Y - FLOOR_TOP, 0))
+		end
+	end
+end
+
 local function buildTerrace(city: World.CityDef)
 	local center = city.Center
 	-- Terraza: cilindro grueso, con el mar abajo para no caer al vacío (se
 	-- vuelve a subir por el muelle).
-	block(
+	local floor = block(
 		"CityFloor",
 		Vector3.new(12, city.Radius * 2, city.Radius * 2),
 		CFrame.new(center + Vector3.new(0, FLOOR_TOP - 6, 0)) * CFrame.Angles(0, 0, math.rad(90)),
-		CITY_STONE,
+		CITY_FLOOR,
 		Enum.PartType.Cylinder
 	)
-	local seaTop = city.Dock.Y + FLOOR_TOP - 0.5
-	block("Sea", Vector3.new(700, 1, 700), CFrame.new(center.X, seaTop - 0.5, center.Z), SEA)
+	floor.Material = Enum.Material.Limestone
+	-- Paseo junto a la baranda.
+	ring("Promenade", center, city.Radius - 6, 0.2, CITY_TRIM, function()
+		return false
+	end)
 	-- Baranda con la salida de la escalinata al sur (+Z).
 	local opening = math.asin(9 / city.Radius)
 	ring("Railing", center, city.Radius - 1, 3, CITY_TRIM, function(angle)
@@ -318,41 +522,96 @@ local function buildTerrace(city: World.CityDef)
 	local dockLength = city.Dock.Z - dockStart + 20
 	block(
 		"Dock",
-		Vector3.new(24, 1, dockLength),
-		CFrame.new(city.Dock.X, city.Dock.Y + FLOOR_TOP - 0.5, dockStart + dockLength / 2),
+		Vector3.new(24, 3, dockLength),
+		CFrame.new(city.Dock.X, city.Dock.Y + FLOOR_TOP - 1.5, dockStart + dockLength / 2),
 		Color3.fromRGB(140, 105, 70)
 	)
+	-- Rampas a los costados: por ahí sube del agua quien se cae.
+	for _, side in { -1, 1 } do
+		local ramp = Instance.new("WedgePart")
+		ramp.Name = "DockRamp"
+		ramp.Size = Vector3.new(8, 6, 12)
+		ramp.CFrame = CFrame.new(city.Dock.X + side * 18, city.Dock.Y + FLOOR_TOP - 3, dockStart + 12)
+			* CFrame.Angles(0, math.rad(-90 * side), 0)
+		ramp.Color = Color3.fromRGB(120, 90, 60)
+		ramp.Material = Enum.Material.WoodPlanks
+		ramp.Anchored = true
+		ramp.Parent = folder
+	end
 
-	-- Plaza central: fuente y fogata de la ciudad.
-	disc("PlazaFloor", center, 26, CITY_TRIM)
-	-- Fuente de Meshy (ZoneProps); sin ella, la de bloques.
-	if not ZoneProps.Place("Fountain", CFrame.new(center.X, FLOOR_TOP, center.Z), folder) then
-		local basin = disc("Fountain", center, 7, CITY_TRIM, 2)
-		basin.CanCollide = true
-		disc("FountainWater", center + Vector3.new(0, 2, 0), 6.2, CITY_WATER, 0.2).Material = Enum.Material.Glass
-		onFloor("FountainColumn", Vector3.new(2, 7, 2), center.X, center.Z, CITY_STONE)
+	-- Plaza central despejada: se aparece en el medio, mirando a los portales.
+	-- Todo lo que tiene volumen queda en su borde; el sello dorado marca dónde
+	-- cura la fogata (World.CampfireRadius).
+	disc("PlazaRim", center, PLAZA_RADIUS + 1.5, CITY_GOLD, 0.2)
+	disc("PlazaFloor", center, PLAZA_RADIUS, CITY_TRIM, 0.24).Material = Enum.Material.Cobblestone
+	disc("RestRing", center, World.CampfireRadius, CITY_GOLD, 0.26)
+	disc("RestFloor", center, World.CampfireRadius - 1, CITY_STONE, 0.28)
+	for step = 0, 3 do
+		local angle = step * math.pi / 2
+		local tip = center + Vector3.new(math.sin(angle), 0, math.cos(angle)) * (World.CampfireRadius - 2)
+		strip("Compass", center, tip, 1.2, CITY_ROOF, 0.3)
 	end
 	local spawn = spawnPoint("CitySpawn", city.Spawn, CITY_TRIM, World.City)
+	spawn.Transparency = 1
+	spawn.CanCollide = false
 	ArenaService.CitySpawn = spawn
 	ArenaService.Campfires[World.City] = spawn
-	campfireLogs(city.Spawn + Vector3.new(6, 0, 0))
-	-- Faroles en anillo (menos frente a la escalinata, al sur), bancos junto a la
-	-- fuente y el poste de indicaciones junto a la fogata.
-	for step = 0, 7 do
-		local angle = step * math.pi / 4
-		local offset = Vector3.new(math.sin(angle), 0, math.cos(angle))
-		if step ~= 0 then
-			ZoneProps.Place("LampPost", CFrame.lookAt(center + offset * 23, center), folder)
+
+	-- Avenidas de la plaza a los portales, la escalinata y cada barrio.
+	local function avenue(x: number, z: number, width: number)
+		local to = center + Vector3.new(x, 0, z)
+		local from = center + (to - center).Unit * (PLAZA_RADIUS + 1)
+		strip("Avenue", from, to, width, CITY_TRIM, 0.16)
+	end
+	avenue(0, -44, 16)
+	avenue(0, city.Radius - 2, 16)
+	for _, side in { -1, 1 } do
+		avenue(side * 68, -18, 9)
+		avenue(side * 68, 36, 9)
+	end
+
+	-- Fuente de Meshy (ZoneProps) en la avenida del muelle; sin ella, la de bloques.
+	local fountain = center + Vector3.new(0, 0, 56)
+	disc("FountainPlaza", fountain, 14, CITY_TRIM, 0.2).Material = Enum.Material.Cobblestone
+	if not ZoneProps.Place("Fountain", CFrame.new(fountain + Vector3.new(0, FLOOR_TOP, 0)), folder) then
+		local basin = disc("Fountain", fountain, 7, CITY_TRIM, 2)
+		basin.CanCollide = true
+		disc("FountainWater", fountain + Vector3.new(0, 2, 0), 6.2, CITY_WATER, 0.2).Material = Enum.Material.Glass
+		onFloor("FountainColumn", Vector3.new(2, 7, 2), fountain.X, fountain.Z, CITY_STONE)
+	end
+
+	-- Borde de la plaza: faroles y bancos entre avenidas, y el poste de
+	-- indicaciones junto a la salida del sur. Al norte no va nada: por ahí
+	-- camina Mara en el tutorial y se ven los portales.
+	local function onRim(name: string, degrees: number, radius: number)
+		local angle = math.rad(degrees)
+		local at = center + Vector3.new(math.sin(angle), 0, math.cos(angle)) * radius
+		ZoneProps.Place(name, CFrame.lookAt(at, center) * CFrame.new(0, FLOOR_TOP, 0), folder)
+	end
+	for _, side in { -1, 1 } do
+		for _, degrees in { 24, 90 } do
+			onRim("LampPost", side * degrees, PLAZA_RADIUS + 3)
 		end
-		if step % 2 == 1 then
-			ZoneProps.Place("Bench", CFrame.lookAt(center + offset * 13.5, center), folder)
+		onRim("Bench", side * 40, PLAZA_RADIUS + 3)
+		onRim("Bench", side * 116, PLAZA_RADIUS + 3)
+	end
+	onRim("Signpost", 15, PLAZA_RADIUS + 4)
+
+	-- Canteros en los huecos que dejan avenidas y puestos (x, z, radio, árbol).
+	local gardens = {
+		{ 40, 56, 12, "TreeRound" },
+		{ 50, 88, 11, "Pine" },
+		{ 22, 98, 8, "TreeRound" },
+		{ 40, -34, 9, "Pine" },
+		{ 105, -34, 9, "TreeRound" },
+		{ 30, -117, 6, "Pine" },
+	}
+	for i, spot in gardens do
+		for _, side in { -1, 1 } do
+			local at = center + Vector3.new(side * (spot[1] :: number), 0, spot[2] :: number)
+			garden(at, spot[3] :: number, spot[4] :: string, i * 10 + side)
 		end
 	end
-	ZoneProps.Place(
-		"Signpost",
-		CFrame.new(city.Spawn + Vector3.new(-6, 0, 4)) * CFrame.Angles(0, math.rad(20), 0),
-		folder
-	)
 	-- Edificios en un anillo cerca de la baranda, de cara a la plaza: casas, la
 	-- taberna y las torres de vigía. Los ángulos (0 = sur) dejan libres la
 	-- escalinata, la plaza de portales, los puestos y la zona de práctica.
@@ -468,7 +727,7 @@ local function buildShip()
 	local hull = Color3.fromRGB(95, 65, 40)
 	local deck = Color3.fromRGB(150, 110, 70)
 	local rail = Color3.fromRGB(120, 85, 55)
-	local depth = 10
+	local depth = 14
 	local function deckBlock(name: string, size: Vector3, cframe: CFrame)
 		local part = block(name, size, cframe, deck)
 		part.Material = Enum.Material.WoodPlanks
@@ -535,97 +794,12 @@ end
 
 local function buildCity()
 	local city = World.CityDef
+	buildCityLandscape(city)
 	buildTerrace(city)
 	buildPortals(city)
 	-- Más bajo que los discos de los lugares, para que el del cartel quede encima.
 	disc("PracticeYard", city.Practice.Center, city.Practice.Radius, CITY_SAND, 0.12)
 	buildPlaces(city)
-end
-
--- NPC en caja gris: un R15 de Roblox con los colores de su ficha, anclado y
--- sin el nombre de Roblox (el cartel, el marcador y el diálogo son del
--- cliente, NpcController). Etiqueta "Npc" y atributo "Npc" con su Id.
-local function buildNpc(def: Npcs.NpcDef)
-	local description = Instance.new("HumanoidDescription")
-	description.HeadColor = def.Colors.Skin
-	description.LeftArmColor = def.Colors.Skin
-	description.RightArmColor = def.Colors.Skin
-	description.TorsoColor = def.Colors.Torso
-	description.LeftLegColor = def.Colors.Legs
-	description.RightLegColor = def.Colors.Legs
-	local ok, result = pcall(Players.CreateHumanoidModelFromDescription, Players, description, Enum.HumanoidRigType.R15)
-	if not ok then
-		warn(`[ArenaService] No se pudo armar el NPC {def.Id}: {result}`)
-		return
-	end
-	local model = result :: Model
-	model.Name = def.Id
-	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
-	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart
-	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
-	humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
-	root.Anchored = true
-	local position = def.Position + Vector3.new(0, FLOOR_TOP + humanoid.HipHeight + root.Size.Y / 2, 0)
-	model:PivotTo(CFrame.lookAt(position, Vector3.new(def.LookAt.X, position.Y, def.LookAt.Z)))
-	model:SetAttribute("Npc", def.Id)
-	CollectionService:AddTag(model, "Npc")
-	model.Parent = folder
-end
-
--- Modelo de ServerStorage.ClaroProps apoyado en el suelo en (x, z), o nil si
--- el place no lo tiene (entonces va la versión en bloques).
-local function prop(name: string, x: number, z: number, yaw: number?): Model?
-	local props = ServerStorage:FindFirstChild("ClaroProps")
-	local template = props and props:FindFirstChild(name)
-	if not template or not template:IsA("Model") then
-		return nil
-	end
-	local model = template:Clone()
-	for _, part in model:GetDescendants() do
-		if part:IsA("BasePart") then
-			part.Anchored = true
-		end
-	end
-	local box, size = model:GetBoundingBox()
-	local lift = model:GetPivot().Position.Y - (box.Position.Y - size.Y / 2)
-	model:PivotTo(CFrame.new(x, floorY(x, z) + lift, z) * CFrame.Angles(0, math.rad(yaw or 0), 0))
-	model.Parent = folder
-	return model
-end
-
--- Objeto de ZoneProps apoyado en el suelo en (x, z) del mundo, girado `yaw`
--- grados; `scale` lo agranda o achica. Nil si el place no lo tiene.
-local function place(name: string, x: number, z: number, yaw: number?, scale: number?): Model?
-	return ZoneProps.Place(
-		name,
-		CFrame.new(x, floorY(x, z), z) * CFrame.Angles(0, math.rad(yaw or (x * 7 + z * 3) % 360), 0),
-		folder,
-		scale
-	)
-end
-
--- Igual, pero con `height` studs de alto (para lo que se pisa o se salta).
-local function placeTall(name: string, x: number, z: number, yaw: number, height: number): Model?
-	local size = ZoneProps.Size(name)
-	return if size then place(name, x, z, yaw, height / size.Y) else nil
-end
-
--- Árbol: el pino o el árbol redondo de los props, o tronco y copa en bloques.
-local function tree(x: number, z: number, kind: string?)
-	local name = kind or (if math.floor(x + z) % 3 == 0 then "TreeRound" else "Pine")
-	if prop(name, x, z, (x * 37 + z * 11) % 360) then
-		return
-	end
-	onFloor("Trunk", Vector3.new(2.5, 16, 2.5), x, z, TRUNK)
-	local crown =
-		block("Canopy", Vector3.new(10, 10, 10), CFrame.new(x, floorY(x, z) + 18, z), CANOPY, Enum.PartType.Ball)
-	crown.CanCollide = false
-end
-
-local function boulder(x: number, z: number, yaw: number?)
-	if not prop("Boulder", x, z, yaw) then
-		onFloor("Boulder", Vector3.new(6, 4, 5), x, z, DARK, yaw)
-	end
 end
 
 -- Cofre escondido (World.Chests): caja con tapa; el prompt, el estado y el

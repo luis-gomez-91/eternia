@@ -21,7 +21,8 @@ Una terraza circular de unos 250 studs de ancho (16 studs/s: unos 15 s de punta 
                      [Tablón de mazmorras (10)]
   [Maestro de clases]                       [Herrero]
   [Vestidor y establo]   Plaza central       [Zona de práctica]
-  [Tienda general]      (fuente, fogata)     [Tienda de Robux]
+  [Tienda general]      (despejada)          [Tienda de Robux]
+                           (fuente)
                           escalinata
                        [Muelle (tutorial)]
 ```
@@ -30,7 +31,7 @@ Una terraza circular de unos 250 studs de ancho (16 studs/s: unos 15 s de punta 
 | Lugar | Qué hay | Desde nivel | En la beta |
 |---|---|---|---|
 | Muelle | Llega el barco del tutorial; la Capitana Mara espera en el muelle | 1 | Sí |
-| Plaza central | Fuente, fogata (punto de reaparición de la ciudad) y adonde lleva el botón de volver a la ciudad | 1 | Sí |
+| Plaza central | Despejada: se aparece en el centro, que cura como una fogata (punto de reaparición de la ciudad); adonde lleva el botón de volver a la ciudad | 1 | Sí |
 | Plaza de portales | 5 portales en círculo; cada uno apagado (gris, con el nivel escrito encima) hasta llegar a su nivel: 1, 10, 20, 30, 40. Al encenderse, sonido de portal desbloqueado y aviso | 1 | Sí; los portales 3 a 5 siguen apagados con el cartel "Próximamente" |
 | Herrero | Mejorar, transferir mejoras y desmontar (Fase 4) | 1 | Sí, solo desmontar (da oro; los materiales llegan en la Fase 4) |
 | Tienda general | Pociones y comida (Fase 4) | 1 | Sí, solo vender lo que sobra de la mochila |
@@ -67,6 +68,7 @@ Ver [AUDIO.md](../../AUDIO.md).
 - **En juego (2 dic 2026):** música y fondo continuo propios de ElevenLabs (`Data/Music`, clave `City`), en lugar de las fuentes de Roblox y APM de arriba. El resto de los detalles, la capa de combate y los temas propios, por generar.
 
 ## Notas de prueba
+- **Reestructura (3 dic 2026):** se aparece en el centro de la plaza, mirando a los portales, y en un radio de 28 studs no hay nada con volumen: la fuente pasó a la avenida del muelle; faroles, bancos y el poste de indicaciones quedan en el borde; la fogata ya no tiene leños y su alcance es el sello dorado del centro. Avenidas empedradas de la plaza a cada barrio, canteros con árboles, mar y acantilado de Terrain y, al norte, un monte con castillo que solo se mira. Del agua se sube por las rampas del muelle. Lugares, portales, muñecos y NPCs no cambiaron de sitio.
 - **Caja gris (30 nov 2026):** datos en `World.CityDef` (`src/shared/Data/World.luau`), geometría en `ArenaService` y carteles y portales por jugador en `CityController`. Terraza de 250 studs de ancho con centro en z = 300, baranda y el mar abajo (quien cae vuelve a subir por el muelle); plaza central con fuente y fogata (aparición, reaparición y cura); plaza de portales 75 studs al norte con los 5 portales en arco, de izquierda a derecha por nivel; cada lugar es un disco, un puesto de techo azul y un poste con remate dorado (gris si está cerrado) con su cartel. Los muñecos pasaron del Claro del Molino a la zona de práctica.
 - Decidido por Claude: el portal apagado se ve gris con "Se abre en Nv X" (o "Próximamente" si la zona no existe), y encendido en el acento de su zona (morado, rojo, azul hielo, verde y naranja); el aviso de portal encendido va en el aviso de subida de nivel, con el sonido de subir de nivel hasta que exista `PortalUnlock`; los carteles tienen una parte fija en píxeles para leerse en el teléfono y los de los portales se ven hasta 70 studs para no pisarse.
 - **Reglas y NPCs (30 nov 2026):** la zona de práctica es un círculo de arena de 22 studs de radio (`World.CityDef.Practice`), el único lugar de la ciudad donde se pelea (`World.CombatAllowed`); fuera de él el ataque básico y las habilidades no salen y aparece "No se puede pelear en la ciudad. Usa la zona de práctica." arriba al centro (como mucho cada 2 s); esquivar sí se puede. El servidor también lo valida y guarda la bestia y los demonios en cuanto el dueño está donde no se pelea (al volver a la ciudad o al salir de la zona de práctica). Los 5 NPCs de la ciudad (y la Molinera Hilda en el Claro) están en `Data/Npcs`: R15 de Roblox con los colores de su ficha, al costado del poste de su lugar (Mara en el muelle), con cartel de nombre, marcador "!"/"?" dorado y ProximityPrompt "Hablar" (E o tocar) que abre el diálogo: saludo según nivel y especialización, temas para preguntar, función (Oren) y "Adiós"; se cierra al alejarse 16 studs o al abrir otro panel.

@@ -1025,7 +1025,7 @@ end
 World.CityDef = {
 	Center = CITY,
 	Radius = 125,
-	Spawn = CITY + Vector3.new(0, 0, 16),
+	Spawn = CITY,
 	PortalPlaza = PORTAL_PLAZA,
 	-- Acentos de las paletas de PLAN.md ("Ambiente por zona").
 	Portals = {
