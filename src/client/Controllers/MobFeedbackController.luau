@@ -16,8 +16,6 @@ local MobData = require(ReplicatedStorage.Shared.Data.Mobs)
 local MobMotions = require(ReplicatedStorage.Shared.Data.MobMotions)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Effects = require(script.Parent.Parent.Feedback.Effects)
-local Poser = require(script.Parent.Parent.Feedback.Poser)
-local Poses = require(ReplicatedStorage.Shared.Data.Poses)
 local Locale = require(ReplicatedStorage.Shared.Locale)
 local FeedbackController = require(script.Parent.FeedbackController)
 local MobGaitController = require(script.Parent.MobGaitController)
@@ -26,7 +24,10 @@ local TELEGRAPH_COLOR = Color3.fromRGB(255, 45, 35)
 -- Furia (pasiva): cartel y brillo rojo.
 local ENRAGE_COLOR = Color3.fromRGB(255, 80, 50)
 local BOSS_BAR_DISTANCE = 90
-local DEATH_FADE = 1
+-- Se desvanece después de caer: empieza a los DEATH_FADE_DELAY s y termina
+-- antes de que el servidor borre el cuerpo (DEATH_LINGER, 1,2 s).
+local DEATH_FADE_DELAY = 0.5
+local DEATH_FADE = 0.6
 
 local player = Players.LocalPlayer
 
@@ -205,16 +206,8 @@ local function onCast(mob: Model, data: { [string]: any })
 	if not attack or typeof(duration) ~= "number" then
 		return
 	end
-	-- Los mobs sin rig cargan con el cuerpo entero mientras dura la barra.
-	local motion = MobMotions.ForAttack(attack.Id, attack.Kind)
-	if motion then
-		MobGaitController.Play(mob, motion, duration)
-	end
-	local pose = attack.Pose and Poses[attack.Pose]
-	if pose and attack.Pose then
-		local strike = pose.Strike or pose.Duration
-		Poser.Play(mob, attack.Pose, strike / duration)
-	end
+	-- Carga el gesto mientras dura la barra: suelta al terminarla.
+	MobGaitController.Play(mob, MobMotions.ForAttack(attack.Id, attack.Kind), duration, attack.Pose)
 end
 
 -- Cartel corto sobre el mob (¡Enfurecido!, ¡Huye!).
@@ -260,7 +253,11 @@ local function fadeOut(mob: Model)
 	playOwn(mob, "DeathCue")
 	for _, part in mob:GetDescendants() do
 		if part:IsA("BasePart") and part ~= root then
-			TweenService:Create(part, TweenInfo.new(DEATH_FADE), { Transparency = 1 }):Play()
+			TweenService:Create(
+				part,
+				TweenInfo.new(DEATH_FADE, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, DEATH_FADE_DELAY),
+				{ Transparency = 1 }
+			):Play()
 		end
 	end
 end
@@ -292,15 +289,7 @@ local function onWarn(mob: Model, data: { [string]: any })
 		if attack.Cast then
 			return
 		end
-		local motion = MobMotions.ForAttack(attack.Id, kind)
-		if motion then
-			MobGaitController.Play(mob, motion, windUp)
-		end
-		local pose = attack.Pose and Poses[attack.Pose]
-		if pose and attack.Pose then
-			local strike = pose.Strike or pose.Duration
-			Poser.Play(mob, attack.Pose, if windUp > 0 then strike / windUp else 1)
-		end
+		MobGaitController.Play(mob, MobMotions.ForAttack(attack.Id, kind), windUp, attack.Pose)
 		return
 	end
 	if kind == "Swing" or kind == "Bolt" or kind == "Charge" then
@@ -344,14 +333,9 @@ local function onWarn(mob: Model, data: { [string]: any })
 		circleTelegraph(data.Origin, 4, windUp, support)
 	end
 	windUpGlow(mob, windUp, support or TELEGRAPH_COLOR)
-	local motion = MobMotions.ForAttack(attack.Id, kind)
-	if motion then
-		MobGaitController.Play(mob, motion, windUp)
-	end
-	local pose = attack.Pose and Poses[attack.Pose]
-	if pose and attack.Pose and not attack.Cast then
-		local strike = pose.Strike or pose.Duration
-		Poser.Play(mob, attack.Pose, if windUp > 0 then strike / windUp else 1)
+	-- Tras una barra, la pose del rig ya soltó con ella; el cuerpo sin rig vuelve a cargar.
+	if not attack.Cast or MobGaitController.HasGait(mob) then
+		MobGaitController.Play(mob, MobMotions.ForAttack(attack.Id, kind), windUp, attack.Pose)
 	end
 	if attack.WarnCue then
 		FeedbackController.PlayFrom(mob, attack.WarnCue, CFrame.lookAt(data.Origin, data.Origin + data.Direction))
@@ -517,6 +501,24 @@ function MobFeedbackController:Start()
 			showNotice(mob, Locale.T("Mob.Flees"), Color3.new(1, 1, 1))
 		elseif event == "Death" then
 			fadeOut(mob)
+		end
+	end)
+
+	-- Golpe recibido: el mob se echa atrás (sin cortar un ataque en curso).
+	Remotes.Event("CombatFeedback").OnClientEvent:Connect(function(batch: unknown)
+		if typeof(batch) ~= "table" then
+			return
+		end
+		for _, entry in batch :: { any } do
+			local target = entry.Target
+			if
+				typeof(target) == "Instance"
+				and target:IsA("Model")
+				and CollectionService:HasTag(target, "Enemy")
+				and not (entry.Heal or entry.Dodged or entry.Absorbed or entry.Tick)
+			then
+				MobGaitController.Play(target, "Hurt")
+			end
 		end
 	end)
 end

@@ -52,4 +52,22 @@ return function(t: any)
 		expect.equal(offset.Roll, 85)
 		expect.falsy(done)
 	end)
+
+	t.test("cada gesto tiene su pose de rig y las de ataque marcan el golpe", function()
+		for name, motion in MobMotions.Motions do
+			local poseId = MobMotions.RigPoses[name]
+			if name == "Wobble" then
+				continue -- sacos y vasijas: no tienen rig
+			end
+			local pose = poseId and Poses[poseId]
+			expect.truthy(pose)
+			if pose and #motion.Wind > 0 then
+				-- El golpe cae dentro de la pose, después de la preparación.
+				expect.truthy(pose.Strike and pose.Strike > 0 and pose.Strike < pose.Duration)
+			end
+			if pose and motion.Hold then
+				expect.truthy(pose.Hold)
+			end
+		end
+	end)
 end
