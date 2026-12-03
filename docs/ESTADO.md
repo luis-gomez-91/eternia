@@ -354,6 +354,7 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
 - [ ] Curva de poder, plantillas de mobs, [stats nuevas](PLAN.md#stats) y 7 ranuras en código (`Progression`, `Classes`, `Items`, `Mobs`, panel de equipo, equipo guardado) y volver a probar jefes y especializaciones
   - [x] 7 ranuras y stats nuevas en juego (3 dic 2026, rama `e2-progression`): `Data/Gear` bajo `Data/Items`, panel de equipo, equipo guardado convertido y combate (daño por stat principal, vida por Aguante, Armadura, Crítico y Celeridad en espera y carga). Probado en Studio y en el simulador de Galaxy A06
   - [x] Panel de equipo con el personaje en 3D, ranuras e íconos, y pestañas Personaje y Mochila en táctil (3 dic 2026; falta celular real)
+  - [ ] Hombreras como octava ranura y prueba de aspecto del equipo (casco y hombreras de placa, 2 escalones): código e íconos en la rama `shoulders-visible-gear`; faltan las mallas `PlateHelmet1/2` y `PlateShoulders1/2` en `ServerStorage.Gear`, probar en Studio y la moderación de 3 íconos
   - [ ] Ícono propio por tipo de equipo normal (hoy toman prestado el de una pieza de jefe)
   - [ ] Celeridad en canalizados y ataque básico; Intelecto sube el maná máximo; las habilidades de escudo piden escudo
   - [ ] Plantillas de mobs: reemplazar el puente `Progression.MobHealthScale`/`MobDamageScale`
@@ -642,3 +643,4 @@ Ninguna por ahora.
 | 3 dic 2026 | Los 20 sonidos pasaron la moderación. Merge del PR #88 (curva de XP nueva y equipo de 7 ranuras) |
 | 3 dic 2026 | Panel de equipo rehecho a pedido del dueño (rama `gear-panel-unused`): personaje en 3D que gira, ranuras con íconos, stats en Básicas y Combate, aviso "no suma" en lo puesto de otra clase y pestañas en táctil. Decidido: mientras no haya íconos por tipo, cada tipo usa el de una pieza de jefe y la rareza va en el borde. Probado en Studio (PC y Galaxy A06), 188/188 |
 | 3 dic 2026 | Merge del PR #92 (panel de equipo nuevo) |
+| 3 dic 2026 | El dueño quiere ver el equipo puesto: se cambia la regla de apariencias (por ranura, tipo y escalón; "Mi avatar" queda como opción) y se agregan las hombreras. Los totales de stats del set no cambian: se repartieron entre una pieza más |
