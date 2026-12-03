@@ -119,12 +119,24 @@ Cada zona es un mapa abierto, como las zonas de WoW (Elwynn, Páramos de Ponient
 - **Hitos que se ven de lejos:** al menos 3 por zona, visibles desde el pueblo (una torre, un molino, un obelisco, el volcán). Sirven para orientarse sin mapa y dan ganas de ir.
 - **Algo cada pocos pasos:** un punto de interés cada 80 a 100 studs (campamento, cueva, ruina, granja tomada, cofre, NPC, lago). Nunca más de 15 a 20 s caminando sin nada que ver ni hacer.
 - **Campamentos y espacio abierto:** los mobs hostiles viven en campamentos de 3 a 5 con espacio entre ellos, para poder elegir qué pelear; los neutrales andan sueltos en los campos, el bosque o las dunas.
-- **Alturas y rincones:** colinas, mesetas, cuevas y al menos un lugar alto con vista de toda la zona. En las zonas grandes parte del tamaño es vertical (subir la montaña de los Picos o el cráter del Volcán): se siente grande sin ocupar tanto terreno. Los cofres escondidos van en lugares que se ven pero cuesta llegar. Cada zona tiene **partes elevadas y hundidas** con mobs, encargos o cofres, no solo de adorno (la primera prueba es la Ciudad Enterrada: avenida y plaza elevadas, 4 barrios hundidos). Al armarlas:
-  - **Dos tipos de desnivel.** Hasta 7 studs es el **mismo piso**: se pelea de un nivel al otro (un tirador sobre una meseta baja le dispara al de abajo). Desde 10 studs es **otro piso**: los mobs, el objetivo fijado y los avisos no cruzan más de 8 de altura, así que lo de arriba o lo de abajo se pelea yendo allí, y un mob que pierde de vista al jugador por la altura vuelve a su lugar. Entre 8 y 9 no se usa (se confunde uno con otro).
-  - **Se entra y se sale por rampas** (de 15° a 20°: 6 studs en 20 o 10 en 30), con un ancho de 12 studs o más para que pasen un grupo y los mobs que persiguen. Un piso hundido tiene al menos una rampa; uno elevado, una por cada lado por donde llega un camino. Las paredes de los desniveles altos no se trepan con saltos (de 10 o más).
-  - **Lo subterráneo es poco profundo y abierto:** barrios hundidos, hondonadas, cuevas de una sala o un pasillo corto, de techo alto o abiertas arriba, para que la cámara del celular no choque. Nada de túneles de varios niveles. Todo queda por encima de `World.FallLimit` + 20.
-  - **Por datos:** las alturas son rectángulos del plano en la grilla del suelo (`Heights` del plano de la zona en `Data/World`); los puntos del plano ya quedan sobre el suelo de su lugar, los mobs aparecen sobre el suelo real y el escenario suelto no se pone en los desniveles. Se prueba en Play que se llega a cada piso caminando y en el simulador de móvil que la cámara se ve bien abajo.
-  - **Zonas ya armadas:** el Bosque Sombrío, el Oasis de Sal y el Mar de Dunas todavía no tienen pisos (pendientes en [ESTADO.md](ESTADO.md)); las zonas 3 a 5 los traen desde su plano.
+- **Alturas y rincones:** colinas, mesetas, cuevas y al menos un lugar alto con vista de toda la zona. Los cofres escondidos van en lugares que se ven pero cuesta llegar. El suelo de las zonas es **Terrain con forma**, no bloques: laderas, dunas, crestas y orillas irregulares, sin cajas ni rampas rectas. Las piezas grandes del relieve, al estilo de WoW:
+  - **Una montaña grande** (unos 1/5 de la zona, de 40 a 120 studs de alto según la zona): un camino sube dando vueltas, con 2 o 3 rellanos llanos donde hay campamentos, encargos y cofres, y la cima es el lugar alto de la zona.
+  - **Una hondonada grande** (del mismo orden): un cañón, una cuenca o un cráter de 20 studs o más de hondo, con 1 o 2 bajadas y su contenido adentro.
+  - **Cuál lleva cada zona** (no todas llevan las dos):
+
+    | Zona | Montaña | Hondonada |
+    |---|---|---|
+    | Bosque Sombrío | La Colina del Templo Verde: unos 40 studs, con los campamentos goblin en sus rellanos y el templo arriba (zona de aprendizaje: nada muy alto) | No |
+    | Arenas Rojas | La Meseta del Escorpión en el Mar de Dunas: rellano a 35 con dos fuertes de bandidos, cima a 70 con el nido del Escorpión Rey | La Ciudad Enterrada, 25 abajo, con la avenida que baja y la puerta de la Tumba al fondo |
+    | Picos Helados | La Cumbre Helada: la más alta del juego (unos 120), con el camino en espiral, el santuario de los chamanes y la Fortaleza de Escarcha arriba | No |
+    | Pantano Maldito | No | La Ciénaga Hundida: una cuenca con agua baja, raíces y el corazón del pantano en el fondo |
+    | Volcán Infernal | El volcán | El cráter en su cima: la hondonada está dentro de la montaña |
+
+  - **Pisos:** un desnivel de hasta 7 studs es el mismo piso (se pelea de arriba abajo); los rellanos, las cimas y los fondos están a 10 o más del suelo de alrededor, así que son otro piso: los mobs, el objetivo fijado y los avisos no cruzan más de 8 de altura y un mob que pierde al jugador por la altura vuelve a su lugar.
+  - **Se sube y se baja por los caminos:** suben menos de 30° y tienen 14 studs llanos de ancho. Las paredes de la montaña, la hondonada y los bordes son más empinadas que `World.MaxSlope` (50°, la pendiente más empinada que suben jugadores y mobs), así que no se trepan.
+  - **Lo subterráneo es abierto:** hondonadas, cuencas y cráteres a cielo abierto, o cuevas de una sala de techo alto, para que la cámara del celular no choque. Nada de túneles de varios niveles. Todo queda por encima de `World.FallLimit` + 20.
+  - **Por datos:** el relieve de cada zona es una función de su plano en `Data/World` (`GroundAt`: dunas o colinas suaves, la montaña, la hondonada, los caminos tallados, el agua y los bordes); `ArenaService` lo escribe en Terrain al arrancar y los puntos del plano ya quedan sobre ese suelo. Las pruebas comprueban que los caminos se suben, que las paredes no, y que fogatas, sitios, cofres y encargos quedan en lo llano. Se prueba en Play que se llega caminando a cada piso y en el simulador de móvil.
+  - **Hecho y pendiente:** las Arenas Rojas ya son así (2 dic 2026); el Bosque Sombrío sigue con suelo de bloques y sin su colina (pendiente en [ESTADO.md](ESTADO.md)); las zonas 3 a 5 lo traen desde su plano.
 - **Zona cerrada:** de una zona solo se sale por el portal o volviendo a la ciudad (H); no hay borde por donde saltar ni caer. La rodea un anillo continuo de paredes naturales altas (montañas, riscos, glaciares, árboles muertos gigantes, roca volcánica) de 70 studs o más, con las piezas encimadas para que no queden huecos ni se puedan trepar con saltos o esquives. El mar, la lava o el pantano profundo pueden verse por encima de esa pared o desde un lugar alto, pero nunca son el borde que se toca. Detrás va una pared invisible de seguridad que jugando normal no se toca (solo frena a quien encuentre cómo subir), y quien cae por debajo del mapa vuelve a su última fogata (`World.FallLimit`).
 - **Lejos de todo:** cada zona queda a más de 1.500 studs de la ciudad y de las otras zonas (`World.ZoneSpacing`, más que el radio de carga del place), así que desde una zona no se ve ni se carga otra.
 - **Agua de verdad:** ríos, lagos y charcas son cauces hundidos (unos 4 studs) con agua de Terrain, donde se nada y se va más lento; los arroyos chicos, agua baja de Terrain que se vadea. Nada de agua pintada sobre el suelo. Los mobs, fogatas, cofres y puntos de encargos quedan fuera del agua (salvo un cofre escondido a propósito), y lo comprueba una prueba.
@@ -164,8 +176,8 @@ Cada zona es un mapa abierto, como las zonas de WoW (Elwynn, Páramos de Ponient
 #### Arenas Rojas (10–20)
 
 ```
-   Nido del Escorpión Rey            [Puerta de la Tumba del Faraón Olvidado]
-   (hondonada al noroeste)                         |
+   Meseta del Escorpión              [Puerta de la Tumba del Faraón Olvidado]
+   (nido del Rey en la cima)                       |
                                     Ciudad Enterrada (18–20)
    Mar de Dunas (14–17)             avenida de columnas (fogata 3), obelisco gigante,
    dunas altas, mojones,            barrios hundidos, sellos de arena
@@ -180,11 +192,11 @@ Cada zona es un mapa abierto, como las zonas de WoW (Elwynn, Páramos de Ponient
 
 - **Pueblo:** el Oasis de Sal, con el pozo turquesa, las carpas de la caravana, la fogata y el Mercader Idris. La tormenta de arena con bandidos cae sobre la caravana.
 - **Oasis de Sal (10–13):** campos de sal al oeste, rocas con Escorpiones de Arena neutrales y arena suelta con Escarabajos; el campamento bandido y su torre de vigía al este; el escondite del Cabecilla Rashid en un cañón al sureste.
-- **Mar de Dunas (14–17):** al oeste y norte, dunas altas que sirven de cobertura contra los ballesteros, mojones de la ruta de caravanas, el oasis chico con la fogata y la Guía Safia, un cementerio con momias en el borde y el nido del Escorpión Rey en una hondonada al noroeste.
-- **Ciudad Enterrada (18–20):** al noreste, una avenida de columnas que asoma de la arena con la fogata y la Arqueóloga Neith, barrios hundidos con sacerdotes y los sellos de arena.
+- **Mar de Dunas (14–17):** al oeste y norte, dunas que sirven de cobertura contra los ballesteros, mojones de la ruta de caravanas, el oasis chico con la fogata y la Guía Safia, un cementerio con momias en el borde y la Meseta del Escorpión al noroeste: un camino sube a su rellano (dos fuertes de bandidos y ballesteros) y a su cima, con el nido del Escorpión Rey y la vista de toda la zona.
+- **Ciudad Enterrada (18–20):** al noreste, en una hondonada de 25 studs: la fogata y la Arqueóloga Neith en el borde, una avenida de columnas que baja al fondo, la plaza del obelisco gigante, barrios con momias y sacerdotes y los sellos de arena.
 - **Mazmorra:** la puerta de la Tumba del Faraón Olvidado, al fondo norte de la ciudad.
-- **Fogatas (4):** junto al pozo del Oasis, en el oasis chico del Mar de Dunas, al pie de la avenida de la Ciudad Enterrada y una más en el cementerio del borde, entre las dunas y la ciudad.
-- **Hitos:** el obelisco gigante de la Ciudad Enterrada, las palmeras del oasis y la torre de vigía bandida.
+- **Fogatas (4):** junto al pozo del Oasis, en el oasis chico del Mar de Dunas, en el borde de la hondonada de la Ciudad Enterrada (donde empieza la avenida) y una más en el cementerio del borde, entre las dunas y la ciudad.
+- **Hitos:** el obelisco gigante de la Ciudad Enterrada, la Meseta del Escorpión, las palmeras del oasis y la torre de vigía bandida.
 - **Bordes:** mesetas rojas altas alrededor, con un cañón al sureste.
 
 #### Picos Helados (20–30)

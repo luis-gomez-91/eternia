@@ -23,6 +23,9 @@
       }
     },
     "StarterPlayer": {
+      "$properties": {
+        "CharacterMaxSlopeAngle": 50
+      },
       "StarterPlayerScripts": {
         "Client": {
           "$path": "src/client"

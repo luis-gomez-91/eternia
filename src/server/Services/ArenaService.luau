@@ -799,6 +799,8 @@ local function buildGround(plan: Plan, look: Look)
 	end
 end
 
+local buildSafetyWalls: (plan: Plan, color: Color3) -> ()
+
 -- Bordes: un anillo continuo de paredes naturales altas (70 a 110 studs,
 -- encimadas para que no queden huecos ni se puedan trepar) que cierra la zona
 -- por los 4 lados, con la grieta de la puerta de la mazmorra (`door`, en el
@@ -839,7 +841,13 @@ local function buildBorders(plan: Plan, look: Look, seed: number, door: Vector3)
 	local back = plan.At(doorAt.X, -half + 15)
 	block("CrackBack", Vector3.new(64, 100, 30), CFrame.new(back.X, FLOOR_TOP + 48, back.Z), look.Rock).Material =
 		look.RockMaterial
-	-- Pared invisible de seguridad, por fuera de los bordes.
+	buildSafetyWalls(plan, look.Rock)
+end
+
+-- Pared invisible de seguridad, por fuera de los bordes de una zona: jugando
+-- normal no se toca.
+function buildSafetyWalls(plan: Plan, color: Color3)
+	local half = plan.Half
 	local height = 400
 	for _, side in { -1, 1 } do
 		for _, alongU in { true, false } do
@@ -848,7 +856,7 @@ local function buildBorders(plan: Plan, look: Look, seed: number, door: Vector3)
 				"ZoneLimit",
 				if alongU then Vector3.new(half * 2 + 4, height, 2) else Vector3.new(2, height, half * 2 + 4),
 				CFrame.new(at.X, height / 2 - 10, at.Z),
-				look.Rock
+				color
 			)
 			limit.Transparency = 1
 			limit.CanQuery = false
@@ -921,12 +929,12 @@ local function keepOut(plan: Plan, zoneId: string, places: { { any } }, paths: {
 				end
 			end
 		end
-		-- Lo suelto va en lo llano: ni en las partes altas o hundidas ni en su borde.
-		if plan.GroundAt then
-			for _, offset in
-				{ Vector2.zero, Vector2.new(14, 0), Vector2.new(-14, 0), Vector2.new(0, 14), Vector2.new(0, -14) }
-			do
-				if plan.GroundAt(point.X + offset.X, point.Y + offset.Y) ~= 0 then
+		-- Lo suelto va en lo llano, no en las laderas ni al borde de una pared.
+		local groundAt = plan.GroundAt
+		if groundAt then
+			local here = groundAt(point.X, point.Y)
+			for _, offset in { Vector2.new(10, 0), Vector2.new(-10, 0), Vector2.new(0, 10), Vector2.new(0, -10) } do
+				if math.abs(groundAt(point.X + offset.X, point.Y + offset.Y) - here) > 2.5 then
 					return false
 				end
 			end
@@ -1588,34 +1596,47 @@ end
 -- anillo de mesetas rojas con el cañón de Rashid al sureste.
 
 local rs = RS.At
-local RS_LOOK: Look = {
-	Ground = { SaltOasis = SAND_FLOOR, DuneSea = SAND_LIGHT, BuriedCity = SAND_CITY },
-	GroundMaterial = Enum.Material.Sand,
-	Rock = MESA,
-	RockDark = MESA_DARK,
-	RockMaterial = Enum.Material.Sandstone,
+-- Materiales del Terrain de las Arenas: el suelo de cada subárea, los
+-- caminos, las paredes de roca y los campos de sal. Terrain tiene un solo color
+-- por material para todo el place: las zonas siguientes usan otros materiales.
+local RS_TERRAIN = {
+	Ground = {
+		SaltOasis = Enum.Material.Sand,
+		DuneSea = Enum.Material.Limestone,
+		BuriedCity = Enum.Material.Pavement,
+	} :: { [string]: Enum.Material },
+	Path = Enum.Material.Ground,
+	Cliff = Enum.Material.Sandstone,
+	Salt = Enum.Material.Salt,
+}
+local RS_COLORS = {
+	{ Enum.Material.Sand, SAND_FLOOR },
+	{ Enum.Material.Limestone, SAND_LIGHT },
+	{ Enum.Material.Pavement, SAND_CITY },
+	{ Enum.Material.Ground, SAND_PATH },
+	{ Enum.Material.Sandstone, MESA },
+	{ Enum.Material.Salt, SALT },
 }
 
--- Caminos de arena apisonada. El principal une el pueblo, las 4 fogatas y la
--- puerta de la Tumba; los otros llevan a los campamentos, al cañón y al mirador.
+-- Caminos (pintados en el suelo). El principal une el pueblo, las 4 fogatas y
+-- la puerta de la Tumba; los otros llevan a los campamentos, al cañón y a la
+-- cima de la meseta (los tramos que suben o bajan son World.RedSands.Roads).
 local RS_PATHS = {
 	-- Pueblo → ruta de caravanas al oeste → oasis chico (fogata 2)
 	{ { 0, 48 }, { -40, 52 }, { -115, 62 }, { -178, 42 }, { -205, -30 } },
-	-- Oasis chico → norte → cementerio (fogata 4) → plaza del obelisco
-	{ { -205, -30 }, { -200, -130 }, { -185, -245 }, { -110, -240 }, { -70, -220 } },
-	{ { -70, -220 }, { 40, -212 }, { 132, -212 }, { 140, -230 } },
-	-- Oasis chico → nido del Escorpión Rey
-	{ { -200, -130 }, { -260, -250 }, { -285, -285 } },
-	-- Pueblo → fogata 3 al pie de la avenida, y por la avenida elevada a la puerta
-	{ { 0, 48 }, { 32, 30 }, { 90, -40 }, { 210, -95 }, { 210, -100 } },
-	{ { 210, -122 }, { 210, -340 } },
+	-- Oasis chico → pie de la meseta → rellano → cima
+	{ { -205, -30 }, { -150, -110 }, { -95, -165 }, { -150, -245 }, { -160, -215 } },
+	{ { -160, -215 }, { -205, -170 }, { -250, -190 }, { -258, -215 }, { -270, -250 } },
+	-- Pie de la meseta → fogata 4 del cementerio → bajada al barrio oeste → plaza
+	{ { -95, -165 }, { -60, -260 } },
+	{ { -60, -260 }, { 40, -212 }, { 125, -245 }, { 200, -258 } },
+	-- Pueblo → fogata 3 en el borde de la hondonada → avenida → puerta de la Tumba
+	{ { 0, 48 }, { 32, 30 }, { 90, -40 }, { 210, -80 }, { 230, -105 }, { 230, -360 } },
 	-- Pueblo → campamento bandido → torre de vigía
 	{ { 0, 48 }, { 100, 46 }, { 150, 46 } },
 	{ { 190, 40 }, { 245, 5 } },
 	-- Pueblo → cañón de Rashid
 	{ { 20, 60 }, { 150, 150 }, { 225, 225 }, { 290, 290 } },
-	-- Pueblo → meseta del mirador
-	{ { -20, 60 }, { -150, 170 }, { -222, 232 } },
 }
 
 -- Objeto de ZoneProps en un punto del plano de las Arenas.
@@ -1627,18 +1648,6 @@ local function rsProp(name: string, u: number, v: number, yaw: number?, scale: n
 		folder,
 		scale
 	)
-end
-
--- Duna: capas de 2 studs cada vez más chicas (se sube por escalones y cubre
--- de los virotes). `size` es el lado de la base.
-local function dune(x: number, z: number, size: number, height: number)
-	local layers = math.max(1, math.floor(height / 2))
-	for i = 0, layers - 1 do
-		local side = size * (1 - i / (layers + 0.5))
-		local layer = onFloor("Dune", Vector3.new(side, 2, side * 0.8), x, z, SAND_LIGHT, 17 + i * 5)
-		layer.CFrame += Vector3.new(0, i * 2, 0)
-		layer.Material = Enum.Material.Sand
-	end
 end
 
 local function palm(x: number, z: number, lean: number?)
@@ -1756,22 +1765,11 @@ local function redRock(at: Vector3, rng: Random)
 		Enum.Material.Sandstone
 end
 
--- Pileta hundida (el agua la arma el suelo): piedras en las esquinas, que
--- dejan los lados libres para salir nadando, y palmeras alrededor.
-local function pool(center: Vector3, half: number, palms: number)
-	for _, corner in { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } } do
-		onFloor(
-			"PoolStone",
-			Vector3.new(4, 1.6, 4),
-			center.X + corner[1] * (half + 1),
-			center.Z + corner[2] * (half + 1),
-			SANDSTONE
-		).Material =
-			Enum.Material.Sandstone
-	end
+-- Palmeras alrededor de una pileta (el agua y la orilla las arma el Terrain).
+local function pool(center: Vector3, radius: number, palms: number)
 	for i = 0, palms - 1 do
 		local angle = (i + 0.3) / palms * 2 * math.pi
-		local reach = half + 9 + (i % 2) * 5
+		local reach = radius + 9 + (i % 2) * 5
 		palm(center.X + math.sin(angle) * reach, center.Z + math.cos(angle) * reach, i * 7)
 	end
 end
@@ -1831,20 +1829,19 @@ end
 -- Los lugares de las Arenas que no tapa una duna, roca o columna suelta.
 local function rsKeepOut(): (Vector2) -> boolean
 	local places: { { any } } = {
-		{ RS.Well, 70 },
-		{ RS.SmallOasis, 45 },
+		{ RS.Well, 60 },
+		{ RS.SmallOasis, 40 },
 		{ RS.SaltFlats, 45 },
 		{ RS.BanditCamp, 30 },
 		{ RS.WatchTower, 22 },
-		{ RS.Lookout, 36 },
-		{ RS.Nest, 40 },
+		{ RS.Nest, 36 },
 		{ RS.Cemetery, 45 },
 		{ RS.GiantObelisk, 40 },
 		{ RS.Gate, 40 },
-		{ rs(-245, -155), 24 }, -- duna grande del cofre
-		{ rs(-355, -90), 24 }, -- recoveco de la cortina de arena
-		{ rs(290, -360), 22 }, -- sala sellada
-		{ rs(290, -225), 18 }, -- columna del cofre
+		{ RS.Hideout, 24 },
+		{ rs(-362, -60), 24 }, -- recoveco de la cortina de arena
+		{ rs(275, -348), 22 }, -- sala sellada
+		{ rs(280, -270), 18 }, -- columna del cofre
 		-- Casas del pueblo
 		{ rs(-70, 95), 14 },
 		{ rs(70, 95), 14 },
@@ -1853,22 +1850,109 @@ local function rsKeepOut(): (Vector2) -> boolean
 	for _, quarter in RS.Quarters do
 		table.insert(places, { quarter, 34 })
 	end
-	-- La avenida, de la fogata a la puerta.
-	for v = -110, -340, -30 do
+	-- La avenida, del borde a la puerta.
+	for v = -110, -350, -30 do
 		table.insert(places, { rs(RS.AvenueU, v), 32 })
 	end
-	-- El cañón entero.
-	local canyon = RS.Canyon
-	for t = 0, 1, 0.1 do
-		table.insert(places, { canyon.From:Lerp(canyon.To, t), canyon.Half + 14 })
+	local paths = table.clone(RS_PATHS)
+	for _, road in RS.Roads do
+		local path = {}
+		for _, point in road do
+			table.insert(path, { point[1], point[2] })
+		end
+		table.insert(paths, path)
 	end
-	return keepOut(RS, "RedSands", places, RS_PATHS)
+	return keepOut(RS, "RedSands", places, paths)
+end
+
+-- Suelo de las Arenas en Terrain (voxels de 4 studs) a partir de su relieve
+-- (World.RedSands.GroundAt): el material de cada columna sale de su subárea,
+-- de los caminos, de los campos de sal y de la pendiente (las paredes son roca);
+-- las piletas se llenan de agua. Se escribe por partes de 120 studs.
+local RS_VOXEL = 4
+local function buildRsTerrain()
+	local terrain = workspace.Terrain
+	for _, entry in RS_COLORS do
+		terrain:SetMaterialColor(entry[1], entry[2])
+	end
+	local half = RS.Half
+	local bottom, top = -44, 128
+	local layers = (top - bottom) / RS_VOXEL
+	local chunk = 30 -- voxels por lado de cada parte
+	local height = RS.GroundAt
+	local function nearPath(u: number, v: number): boolean
+		local point = Vector2.new(u, v)
+		for _, path in RS_PATHS do
+			for i = 2, #path do
+				local a = Vector2.new(path[i - 1][1], path[i - 1][2])
+				local b = Vector2.new(path[i][1], path[i][2])
+				local along = b - a
+				local t = math.clamp((point - a):Dot(along) / along:Dot(along), 0, 1)
+				if (point - (a + along * t)).Magnitude < 4.5 then
+					return true
+				end
+			end
+		end
+		return false
+	end
+	local salt = RS.SaltFlats - RS.Origin
+	local parts = 2 * half / (chunk * RS_VOXEL)
+	for cx = 0, parts - 1 do
+		for cz = 0, parts - 1 do
+			local minU, minV = -half + cx * chunk * RS_VOXEL, -half + cz * chunk * RS_VOXEL
+			local materials, occupancy = {}, {}
+			for i = 1, chunk do
+				materials[i], occupancy[i] = {}, {}
+				for j = 1, layers do
+					materials[i][j], occupancy[i][j] = {}, {}
+				end
+				for k = 1, chunk do
+					local u, v = minU + (i - 0.5) * RS_VOXEL, minV + (k - 0.5) * RS_VOXEL
+					local h = height(u, v)
+					local slope = math.max(
+						math.abs(height(u + 2, v) - height(u - 2, v)),
+						math.abs(height(u, v + 2) - height(u, v - 2))
+					) / 4
+					local world = RS.At(u, v)
+					local subarea = World.SubareaAt(world)
+					local saltEdge = 40 + 8 * math.noise(u / 9, v / 9, 0.4)
+					local surface = if slope > 1
+						then RS_TERRAIN.Cliff
+						elseif nearPath(u, v) then RS_TERRAIN.Path
+						elseif
+							(Vector2.new(u, v) - Vector2.new(salt.X, salt.Z)).Magnitude < saltEdge
+						then RS_TERRAIN.Salt
+						elseif subarea then RS_TERRAIN.Ground[subarea.Id]
+						else RS_TERRAIN.Cliff
+					local water = h <= RS.WaterBed + 0.5 and RS.InWater(world)
+					for j = 1, layers do
+						local y0 = bottom + (j - 1) * RS_VOXEL
+						local fill = math.clamp((h - y0) / RS_VOXEL, 0, 1)
+						if fill > 0 then
+							materials[i][j][k] = if h - y0 > 8 then RS_TERRAIN.Cliff else surface
+							occupancy[i][j][k] = fill
+						elseif water and y0 < FLOOR_TOP - 0.6 then
+							materials[i][j][k] = Enum.Material.Water
+							occupancy[i][j][k] = 1
+						else
+							materials[i][j][k] = Enum.Material.Air
+							occupancy[i][j][k] = 0
+						end
+					end
+				end
+			end
+			local corner = RS.Origin + Vector3.new(minU, bottom, minV)
+			local region = Region3.new(corner, corner + Vector3.new(chunk, layers, chunk) * RS_VOXEL)
+			terrain:WriteVoxels(region:ExpandToGrid(RS_VOXEL), RS_VOXEL, materials, occupancy)
+			task.wait()
+		end
+	end
 end
 
 -- Pueblo del Oasis de Sal: el pozo turquesa, las carpas y carretas de la
 -- caravana de Idris, puestos y casas de adobe.
 local function buildRsTown()
-	pool(RS.Well, RS.WellHalf, 9)
+	pool(RS.Well, 22, 9)
 	tent(rs(-40, -30).X, rs(-40, -30).Z, 30)
 	tent(rs(38, -34).X, rs(38, -34).Z, -30)
 	tent(rs(-56, 28).X, rs(-56, 28).Z, 80)
@@ -1888,15 +1972,10 @@ local function buildRsTown()
 	end
 end
 
--- Oasis de Sal (alrededor del pueblo): campos de sal, rocas con escorpiones,
--- el campamento bandido con su torre de vigía, el cañón de Rashid y la meseta
--- del mirador.
+-- Oasis de Sal (alrededor del pueblo): rocas con escorpiones, el campamento
+-- bandido con su torre de vigía y el escondite del cañón (los campos de sal y
+-- las crestas del cañón son del Terrain).
 local function buildRsOasis(clear: (Vector2) -> boolean)
-	-- Campos de sal: losas blancas bajas.
-	for i, at in { { -95, -25 }, { -120, -5 }, { -70, -50 }, { -125, -45 }, { -75, 0 } } do
-		local center = rs(at[1], at[2])
-		onFloor("SaltFlat", Vector3.new(24, 0.2, 16), center.X, center.Z, SALT, i * 23).CanCollide = false
-	end
 	-- Rocas donde anidan los escorpiones.
 	for _, at in { { -110, 150 }, { -60, 250 }, { 60, 250 } } do
 		for i = 0, 2 do
@@ -1935,60 +2014,11 @@ local function buildRsOasis(clear: (Vector2) -> boolean)
 		BANDIT_RED
 	)
 	flag.CanCollide = false
-	-- Cañón de Rashid: dos crestas de meseta que bajan hacia la esquina y su
-	-- escondite al fondo, con una carpa grande y cajas.
-	local canyon = RS.Canyon
-	local along = canyon.To - canyon.From
-	local across = Vector3.new(along.Z, 0, -along.X).Unit
-	local rng = Random.new(5)
-	for _, side in { -1, 1 } do
-		for t = 0, 1, 14 / along.Magnitude do
-			local at = canyon.From + along * t + across * side * (canyon.Half + 9)
-			local height = rng:NextNumber(40, 55)
-			block(
-				"CanyonWall",
-				Vector3.new(20, height, 20),
-				CFrame.new(at.X, floorY(at.X, at.Z) + height / 2 - 2, at.Z)
-					* CFrame.Angles(0, math.rad(45 + rng:NextNumber(-8, 8)), 0),
-				if rng:NextNumber() < 0.5 then MESA else MESA_DARK
-			).Material =
-				Enum.Material.Sandstone
-		end
-	end
+	-- Escondite de Rashid al fondo del cañón (las crestas son del Terrain).
 	local hideout = RS.Hideout
 	tent(hideout.X + 12, hideout.Z + 12, 225)
 	onFloor("Crate", Vector3.new(3, 3, 3), hideout.X - 8, hideout.Z + 10, WOOD_BROWN, 15)
 	onFloor("Crate", Vector3.new(3, 3, 3), hideout.X + 10, hideout.Z - 8, WOOD_BROWN, 50)
-	-- Meseta del mirador: roca de 10 studs con otra encima y rampas para subir.
-	local look = RS.Lookout
-	onFloor("LookoutMesa", Vector3.new(40, 10, 34), look.X, look.Z, MESA).Material = Enum.Material.Sandstone
-	onFloor("LookoutTop", Vector3.new(20, 20, 18), look.X + 6, look.Z - 4, MESA_DARK).Material = Enum.Material.Sandstone
-	wedge(
-		"LookoutRamp",
-		Vector3.new(10, 10, 18),
-		CFrame.new(look.X - 8, floorY(look.X - 8, look.Z + 26) + 5, look.Z + 26) * CFrame.Angles(0, math.rad(180), 0),
-		MESA
-	)
-	-- La segunda sube hacia +X, a lo alto de la roca de arriba.
-	wedge(
-		"LookoutRamp",
-		Vector3.new(8, 10, 12),
-		CFrame.new(look.X - 10, floorY(look.X - 10, look.Z - 4) + 15, look.Z - 4) * CFrame.Angles(0, math.rad(90), 0),
-		MESA
-	)
-	block(
-		"LookoutFlag",
-		Vector3.new(0.4, 8, 0.4),
-		CFrame.new(look.X + 12, floorY(look.X + 12, look.Z - 8) + 34, look.Z - 8),
-		TRUNK
-	)
-	block(
-		"LookoutBanner",
-		Vector3.new(0.2, 2.5, 4),
-		CFrame.new(look.X + 12, floorY(look.X + 12, look.Z - 6) + 36.5, look.Z - 6),
-		TURQUOISE
-	).CanCollide =
-		false
 	-- Mojón del fin de la ruta del camello (encargo de la caravana de sal).
 	milestone(-186, 36)
 	-- Una palmera caída junto al cofre, lejos del pozo.
@@ -2000,22 +2030,20 @@ local function buildRsOasis(clear: (Vector2) -> boolean)
 		TRUNK
 	)
 	scatter(RS, "SaltOasis", 36, 34, 41, clear, redRock)
-	scatter(RS, "SaltOasis", 14, 50, 43, clear, function(at: Vector3, rand: Random)
-		dune(at.X, at.Z, rand:NextNumber(20, 28), 4)
-	end)
 end
 
--- Mar de Dunas: dunas altas (cobertura contra los ballesteros), el oasis chico,
--- 4 campamentos, mojones, el esqueleto de camello, el nido del Escorpión Rey,
--- la cortina de arena y el cementerio del borde.
+-- Mar de Dunas: el oasis chico, los campamentos (dos en el rellano de la
+-- meseta), mojones, el esqueleto de camello, el nido del Escorpión Rey en la
+-- cima, la cortina de arena y el cementerio del borde. Las dunas y la meseta
+-- son del Terrain.
 local function buildRsDunes(clear: (Vector2) -> boolean)
-	pool(RS.SmallOasis, RS.SmallOasisHalf, 6)
+	pool(RS.SmallOasis, 17, 6)
 	local small = World.Subareas.DuneSea.Campfire
 	tent(small.X + 4, small.Z - 18, 190)
-	for _, at in { { -320, -10 }, { -120, -170 }, { -300, -150 }, { -170, -310 } } do
+	for _, at in { { -350, -5 }, { -50, -195 }, { -320, -140 }, { -160, -330 } } do
 		banditCamp(rs(at[1] + 10, at[2] - 6), at[1] % 360)
 	end
-	for _, at in { { -185, -248 }, { -60, -200 }, { -330, 15 } } do
+	for _, at in { { -330, -88 }, { -88, -160 }, { -330, 15 } } do
 		milestone(at[1], at[2])
 	end
 	-- Esqueleto de camello (huesos, sin calaveras) junto al cofre.
@@ -2030,10 +2058,7 @@ local function buildRsDunes(clear: (Vector2) -> boolean)
 		).CanCollide =
 			false
 	end
-	-- Duna grande con el cofre arriba (8 studs).
-	local top = rs(-245, -155)
-	dune(top.X, top.Z, 34, 8)
-	-- Nido del Escorpión Rey: anillo de rocas, hondonada oscura y huesos.
+	-- Nido del Escorpión Rey en la cima: hondonada oscura, anillo de rocas y huesos.
 	local nest = RS.Nest
 	local hollow = block(
 		"NestHollow",
@@ -2043,18 +2068,12 @@ local function buildRsDunes(clear: (Vector2) -> boolean)
 		Enum.PartType.Cylinder
 	)
 	hollow.CanCollide = false
-	for i = 0, 13 do
-		local angle = i / 14 * 2 * math.pi
-		-- Hueco de entrada hacia el camino (sureste).
-		if math.abs(math.atan2(math.sin(angle - 0.8), math.cos(angle - 0.8))) > 0.4 then
-			onFloor(
-				"NestRock",
-				Vector3.new(6, 4 + i % 3, 5),
-				nest.X + math.sin(angle) * 27,
-				nest.Z + math.cos(angle) * 27,
-				SANDSTONE_DARK,
-				i * 25
-			)
+	local rng = Random.new(17)
+	for i = 0, 11 do
+		local angle = i / 12 * 2 * math.pi
+		-- Hueco de entrada hacia el camino (noreste).
+		if math.abs(math.atan2(math.sin(angle - 2.6), math.cos(angle - 2.6))) > 0.5 then
+			redRock(nest + Vector3.new(math.sin(angle), 0, math.cos(angle)) * 28, rng)
 		end
 	end
 	for i = 0, 7 do
@@ -2073,11 +2092,11 @@ local function buildRsDunes(clear: (Vector2) -> boolean)
 	-- Recoveco contra las mesetas del oeste con el cofre tras la cortina de
 	-- arena, que se abre al encender las balizas.
 	for _, side in { -1, 1 } do
-		local wall = rs(-364, -90 + side * 12)
+		local wall = rs(-362, -60 + side * 12)
 		onFloor("AlcoveRock", Vector3.new(30, WALL_HEIGHT + 4, 3), wall.X, wall.Z, MESA_DARK).Material =
 			Enum.Material.Sandstone
 	end
-	local curtain = rs(-350, -90)
+	local curtain = rs(-348, -60)
 	sandCurtain(curtain.X, curtain.Z, 22, "RouteBeacons", 90)
 	-- Cementerio al borde de la ciudad: lápidas, sarcófagos de pie y un muro bajo.
 	local yard = RS.Cemetery
@@ -2099,23 +2118,21 @@ local function buildRsDunes(clear: (Vector2) -> boolean)
 		onFloor("YardWall", Vector3.new(1.5, 3, 40), yard.X + side * 34, yard.Z - 6, SANDSTONE_DARK)
 	end
 	-- Arcos rotos sobre la ruta.
-	rsProp("SandArch", -200, -100, 8, 1.2)
-	rsProp("SandArch", -150, -244, 80, 1.2)
-	scatter(RS, "DuneSea", 55, 34, 51, clear, function(at: Vector3, rand: Random)
-		dune(at.X, at.Z, rand:NextNumber(22, 38), 2 * rand:NextInteger(2, 4))
-	end)
-	scatter(RS, "DuneSea", 16, 40, 53, clear, redRock)
+	rsProp("SandArch", -178, -70, 35, 1.2)
+	rsProp("SandArch", -10, -238, 80, 1.2)
+	scatter(RS, "DuneSea", 40, 30, 53, clear, redRock)
 end
 
--- Ciudad Enterrada: la avenida de columnas, la plaza del obelisco gigante, los
--- 4 obeliscos de la historia, los barrios hundidos, la columna del cofre, la
--- sala sellada y la puerta de la Tumba en su grieta.
+-- Ciudad Enterrada, en el fondo de su hondonada: la avenida de columnas, la
+-- plaza del obelisco gigante, los 4 obeliscos de la historia, los barrios, la
+-- columna del cofre, la sala sellada y la puerta de la Tumba contra el borde.
 local function buildRsCity(clear: (Vector2) -> boolean)
 	local u = RS.AvenueU
 	local plaza = RS.GiantObelisk
-	-- Avenida de columnas: dos hileras, algunas caídas, con la plaza al medio.
-	for i = 0, 9 do
-		local v = -122 - i * 24
+	-- Avenida de columnas en el fondo: dos hileras, algunas caídas, con la plaza
+	-- al medio; la bajada desde el borde es del Terrain.
+	for i = 0, 6 do
+		local v = -205 - i * 24
 		if math.abs(v - (plaza.Z - RS.Origin.Z)) > 34 then
 			for _, side in { -1, 1 } do
 				local at = rs(u + side * 24, v)
@@ -2123,17 +2140,7 @@ local function buildRsCity(clear: (Vector2) -> boolean)
 			end
 		end
 	end
-	rsProp("SandArch", u, -128, 0, 1.5)
-	-- Rampas: a la avenida desde la fogata, a la plaza desde el oeste y el este,
-	-- y una por barrio hundido, del fondo al borde.
-	local north, south, east, west = Vector2.new(0, -1), Vector2.new(0, 1), Vector2.new(1, 0), Vector2.new(-1, 0)
-	ramp(u, -100, north, 40, 20, 0, 6)
-	ramp(140, -230, east, 30, 20, 0, 6)
-	ramp(280, -230, west, 30, 20, 0, 6)
-	ramp(105, -250, south, 12, 30, -10, 10)
-	ramp(310, -132, west, 12, 30, -10, 10)
-	ramp(330, -268, west, 12, 30, -10, 10)
-	ramp(110, -328, east, 12, 30, -10, 10)
+	rsProp("SandArch", u, -112, 0, 1.5)
 	-- Plaza con el obelisco gigante (el hito de la zona, se ve desde el pueblo).
 	disc("Plaza", plaza, 30, SANDSTONE)
 	onFloor("GiantObeliskBase", Vector3.new(14, 4, 14), plaza.X, plaza.Z, SANDSTONE_DARK)
@@ -2145,7 +2152,7 @@ local function buildRsCity(clear: (Vector2) -> boolean)
 	for _, point in Quests.ById.CityUnderTheSand.Objectives[1].Points :: { Vector3 } do
 		obelisk(point.X + (if point.X < plaza.X then -4 else 4), point.Z)
 	end
-	-- Barrios hundidos: dos casas de muros bajos de arenisca en cada uno.
+	-- Barrios: dos casas de muros bajos de arenisca en cada uno.
 	for q, quarter in RS.Quarters do
 		for h = 0, 1 do
 			local yaw = (q * 90 + h * 180) % 360
@@ -2159,7 +2166,7 @@ local function buildRsCity(clear: (Vector2) -> boolean)
 		end
 	end
 	-- Columna del cofre (14 studs) con otra caída apoyada que sirve de rampa.
-	local tall = rs(290, -225)
+	local tall = rs(280, -270)
 	onFloor("ChestColumn", Vector3.new(5, 14, 5), tall.X, tall.Z, SANDSTONE)
 	onFloor("ChestColumnCap", Vector3.new(6, 0.1, 6), tall.X, tall.Z, OLD_GOLD).CFrame += Vector3.new(0, 14, 0)
 	wedge(
@@ -2169,7 +2176,7 @@ local function buildRsCity(clear: (Vector2) -> boolean)
 		SANDSTONE
 	)
 	-- Sala sellada (cofre): tres muros y la cortina que se abre al romper los sellos.
-	local hall = rs(290, -360)
+	local hall = rs(275, -348)
 	onFloor("HallWall", Vector3.new(2, WALL_HEIGHT, 22), hall.X - 11, hall.Z, SANDSTONE_DARK)
 	onFloor("HallWall", Vector3.new(2, WALL_HEIGHT, 22), hall.X + 11, hall.Z, SANDSTONE_DARK)
 	onFloor("HallWall", Vector3.new(24, WALL_HEIGHT, 2), hall.X, hall.Z - 11, SANDSTONE_DARK)
@@ -2228,15 +2235,11 @@ local function buildRsCity(clear: (Vector2) -> boolean)
 			column(at.X, at.Z, rand:NextNumber(5, 10))
 		end
 	end)
-	scatter(RS, "BuriedCity", 8, 40, 63, clear, function(at: Vector3, rand: Random)
-		dune(at.X, at.Z, rand:NextNumber(20, 28), 4)
-	end)
 end
 
 local function buildRedSands()
-	buildGround(RS, RS_LOOK)
-	buildBorders(RS, RS_LOOK, 13, RS.Gate)
-	buildPaths(RS, RS_PATHS, SAND_PATH)
+	buildRsTerrain()
+	buildSafetyWalls(RS, MESA)
 	local clear = rsKeepOut()
 	buildRsTown()
 	buildRsOasis(clear)

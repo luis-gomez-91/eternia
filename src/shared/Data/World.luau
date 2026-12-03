@@ -106,6 +106,10 @@ World.City = "City"
 -- que el radio de carga del place (StreamingTargetRadius, 1.024), así desde
 -- una zona no se ve nada de otra (PLAN.md, "Mapas abiertos").
 World.ZoneSpacing = 1500
+-- Pendiente más empinada que se puede subir caminando (grados): la de los
+-- jugadores (StarterPlayer.CharacterMaxSlopeAngle en default.project.json) y
+-- la de los mobs (MobService). Las paredes del relieve son más empinadas.
+World.MaxSlope = 50
 -- Quien cae por debajo de esta altura vuelve a su punto de reaparición
 -- (WorldService): el seguro por si alguien sale del mapa.
 World.FallLimit = -50
@@ -201,88 +205,191 @@ end
 -- Bosque, con el Oasis de Sal en el medio. Mismas coordenadas que el Bosque
 -- (`u` al este y `v` al sur desde el centro, `RedSands.At`); lo que se camina
 -- llega a 380 studs del centro y el resto es el anillo de mesetas rojas que la
--- cierra, con el cañón de Rashid al sureste.
+-- cierra. El suelo es Terrain con forma (PLAN.md, "Alturas y rincones"): la
+-- arma `rsHeight` y ArenaService la escribe en voxels.
 local RS_ORIGIN = Vector3.new(0, 0, -2300)
 
--- Alturas del suelo de las Arenas (PLAN.md, "Alturas y rincones"):
--- rectángulos del plano { u1, v1, u2, v2, altura }, con los bordes en
--- múltiplos de 20 (la grilla del suelo). La avenida y la plaza del obelisco van
--- elevadas 6 studs (se pelea de un nivel al otro) y los barrios hundidos, 10
--- más abajo (otro piso: solo se entra y se sale por su rampa). Las rampas las
--- arma ArenaService.
-local RS_HEIGHTS = {
-	{ 180, -380, 240, -120, 6 }, -- avenida, de la fogata 3 a la puerta
-	{ 160, -280, 260, -180, 6 }, -- plaza del obelisco gigante
-	{ 60, -280, 120, -220, -10 }, -- barrio oeste
-	{ 280, -200, 360, -120, -10 }, -- barrio este
-	{ 300, -320, 360, -260, -10 }, -- barrio del noreste
-	{ 80, -380, 140, -320, -10 }, -- barrio del noroeste
+-- Relieve de las Arenas: dunas suaves, la Meseta del Escorpión (un tercio del
+-- Mar de Dunas, con un rellano a 35 studs y la cima a 70), la hondonada de la
+-- Ciudad Enterrada (25 studs abajo), las crestas del cañón de Rashid, los
+-- caminos que suben y bajan tallados en el relieve, las piletas y el anillo
+-- de mesetas del borde. Las paredes de la meseta, la hondonada, el cañón y el
+-- borde son más empinadas que World.MaxSlope: solo se sube o se baja por los
+-- caminos.
+local RS_MESA = { Center = Vector2.new(-270, -270), Radius = 175, Top = 85, Shelf = 35, Peak = 70 }
+local RS_BASIN = { Center = Vector2.new(230, -260), Radius = 138, Floor = -25 }
+local RS_CANYON = { From = Vector2.new(215, 215), To = Vector2.new(380, 380), Half = 24, Height = 46 }
+local RS_WATER_BED = -4
+-- Piletas: centro y radio (con un borde irregular de ±3).
+local RS_POOLS = { { Vector2.new(0, 0), 22 }, { Vector2.new(-250, -50), 17 } }
+-- Caminos que cambian de altura: puntos { u, v, altura }. Arriba van 14 studs
+-- llanos y a los lados bajan o suben 1:1 hasta el suelo.
+local RS_ROADS = {
+	-- Del pie de la meseta al rellano.
+	{ { -95, -165, 0 }, { -150, -245, 35 } },
+	-- Del rellano a la cima, por el lado norte.
+	{ { -160, -215, 35 }, { -205, -170, 55 }, { -250, -190, 70 }, { -258, -215, 70 } },
+	-- De la fogata 3 al fondo de la ciudad: la avenida que baja.
+	{ { 230, -105, 0 }, { 230, -200, -25 } },
+	-- Del cementerio al barrio oeste.
+	{ { 40, -212, 0 }, { 125, -245, -25 } },
+}
+-- Lugares que se dejan llanos (centro u, v y radio): pueblo, fogatas y
+-- campamentos sobre el suelo de la zona.
+local RS_FLAT = {
+	{ 0, 10, 95 },
+	{ -250, -50, 55 },
+	{ -205, -30, 25 },
+	{ -60, -260, 25 },
+	{ 210, -80, 25 },
+	{ 170, 50, 35 },
+	{ 262, -18, 20 },
+	{ -95, -25, 45 },
+	{ -350, -5, 30 },
+	{ -50, -195, 30 },
+	{ -25, -295, 45 },
+	{ -330, 50, 15 },
+	{ -362, -60, 25 },
 }
 
--- Altura del suelo de las Arenas en (u, v) del plano (0 fuera de los rectángulos).
-local function rsGround(u: number, v: number): number
-	for _, area in RS_HEIGHTS do
-		if u >= area[1] and u <= area[3] and v >= area[2] and v <= area[4] then
-			return area[5]
+local function smooth(edge0: number, edge1: number, x: number): number
+	local t = math.clamp((x - edge0) / (edge1 - edge0), 0, 1)
+	return t * t * (3 - 2 * t)
+end
+
+-- Radio de una forma con el borde irregular: `radius` ± `wobble` según el ángulo.
+local function wobbly(offset: Vector2, radius: number, wobble: number, seed: number): number
+	local angle = math.atan2(offset.Y, offset.X)
+	return radius + wobble * math.noise(math.cos(angle) * 1.8, math.sin(angle) * 1.8, seed)
+end
+
+-- Distancia de `p` al segmento `a`–`b` y cuánto avanzó por él (0 a 1).
+local function alongSegment(p: Vector2, a: Vector2, b: Vector2): (number, number)
+	local ab = b - a
+	local t = math.clamp((p - a):Dot(ab) / ab:Dot(ab), 0, 1)
+	return (p - (a + ab * t)).Magnitude, t
+end
+
+local function rsHeight(u: number, v: number): number
+	local p = Vector2.new(u, v)
+	-- Dunas: suaves en el Oasis, más altas al oeste; llanas en los lugares de RS_FLAT.
+	local flat = 1
+	for _, spot in RS_FLAT do
+		flat = math.min(flat, smooth(spot[3], spot[3] + 30, (p - Vector2.new(spot[1], spot[2])).Magnitude))
+	end
+	local amplitude = 1.2 + 3 * smooth(-120, -260, u)
+	local h = flat * amplitude * (math.noise(u / 70, v / 50, 1.7) + 0.5 * math.noise(u / 23, v / 31, 4.2))
+	-- Meseta: rellano y cima con paredes de roca.
+	local mesa = p - RS_MESA.Center
+	local r = mesa.Magnitude
+	local outer = wobbly(mesa, RS_MESA.Radius, 10, 3.1)
+	local top = wobbly(mesa, RS_MESA.Top, 8, 5.3)
+	if r < outer then
+		local level = if r < top - 10
+			then RS_MESA.Peak
+			elseif r < top then RS_MESA.Shelf + (RS_MESA.Peak - RS_MESA.Shelf) * (top - r) / 10
+			elseif r < outer - 12 then RS_MESA.Shelf
+			else RS_MESA.Shelf * (outer - r) / 12
+		h = math.max(h, level + 0.6 * math.noise(u / 17, v / 17, 2.2))
+	end
+	-- Hondonada de la Ciudad Enterrada.
+	local basin = p - RS_BASIN.Center
+	local rim = wobbly(basin, RS_BASIN.Radius, 10, 7.7)
+	if basin.Magnitude < rim then
+		local depth = if basin.Magnitude < rim - 12 then 1 else (rim - basin.Magnitude) / 12
+		h = math.min(h, RS_BASIN.Floor * depth + 0.5 * math.noise(u / 15, v / 15, 6.6))
+	end
+	-- Crestas del cañón de Rashid, a los dos lados del paso.
+	local d, t = alongSegment(p, RS_CANYON.From, RS_CANYON.To)
+	local side = d - RS_CANYON.Half
+	if side > 0 and side < 30 then
+		local bump = if side < 8 then side / 8 elseif side < 16 then 1 else (30 - side) / 14
+		local ridge = RS_CANYON.Height * bump * smooth(0, 0.12, t) + 4 * math.noise(u / 11, v / 11, 9.1)
+		h = math.max(h, ridge)
+	end
+	-- Caminos tallados: llevan su altura y a los lados se juntan con el suelo.
+	-- Cada camino toma la altura de su punto más cercano (así no quedan escalones
+	-- en las uniones de sus tramos).
+	for _, road in RS_ROADS do
+		local nearest, level = math.huge, 0
+		for i = 2, #road do
+			local a, b = road[i - 1], road[i]
+			local dist, along = alongSegment(p, Vector2.new(a[1], a[2]), Vector2.new(b[1], b[2]))
+			if dist < nearest then
+				nearest, level = dist, a[3] + (b[3] - a[3]) * along
+			end
+		end
+		if nearest < 7 + 40 then
+			local away = math.max(0, nearest - 7)
+			h = if level >= h then math.max(h, level - away) else math.min(h, level + away)
 		end
 	end
-	return 0
+	-- Piletas hundidas con agua.
+	for _, pool in RS_POOLS do
+		local offset = p - pool[1]
+		local edge = wobbly(offset, pool[2], 3, 8.8)
+		if offset.Magnitude < edge + 5 then
+			local bank = math.clamp((offset.Magnitude - edge) / 5, 0, 1)
+			h = math.min(h, RS_WATER_BED * (1 - bank))
+		end
+	end
+	-- Borde: el anillo de mesetas sube empinado desde lo que se camina.
+	local reach = math.max(math.abs(u), math.abs(v)) - 370
+	if reach > 0 then
+		h = math.max(h, math.min(reach * 4.5, 85 + 15 * math.noise(u / 40, v / 40, 3.3)))
+	end
+	return h
 end
 
 -- Punto del plano sobre el suelo de ese lugar, `y` studs más arriba.
 local function rs(u: number, v: number, y: number?): Vector3
-	return RS_ORIGIN + Vector3.new(u, rsGround(u, v) + (y or 0), v)
+	return RS_ORIGIN + Vector3.new(u, rsHeight(u, v) + (y or 0), v)
 end
 
 World.RedSands = {
 	Origin = RS_ORIGIN,
 	At = rs,
-	Heights = RS_HEIGHTS,
-	GroundAt = rsGround,
+	GroundAt = rsHeight,
 	Half = 420,
 	Walkable = 380,
-	-- Pozo turquesa del pueblo: una pileta cuadrada de 2 × WellHalf de lado,
-	-- hundida y con agua (se nada), con las carpas y las 3 carretas de la
-	-- caravana alrededor (lo que defiende el evento de zona).
+	Mesa = RS_MESA,
+	Basin = RS_BASIN,
+	Roads = RS_ROADS,
+	-- Pozo turquesa del pueblo (pileta hundida con agua, se nada), con las
+	-- carpas y las 3 carretas de la caravana alrededor (lo que defiende el
+	-- evento de zona).
 	Well = rs(0, 0),
-	WellHalf = 20,
 	Carts = { rs(-38, 18), rs(40, 16), rs(0, -42) },
 	-- Oasis chico del Mar de Dunas, con la fogata 2 y la Guía Safia al este.
-	SmallOasis = rs(-260, -60),
-	SmallOasisHalf = 20,
+	SmallOasis = rs(-250, -50),
 	-- Campos de sal al noroeste del pozo, campamento bandido al este y su torre
 	-- de vigía (un hito), y el cañón del sureste con el escondite de Rashid.
 	SaltFlats = rs(-95, -25),
 	BanditCamp = rs(170, 50),
 	WatchTower = rs(262, -18),
-	Canyon = { From = rs(215, 215), To = rs(365, 365), Half = 24 },
+	Canyon = { From = rs(215, 215), To = rs(380, 380), Half = RS_CANYON.Half },
 	Hideout = rs(305, 305),
-	-- Meseta del mirador al suroeste: el lugar alto con vista de la zona.
-	Lookout = rs(-250, 250),
-	-- Nido del Escorpión Rey (hondonada con huesos) al fondo noroeste y
-	-- cementerio del borde, entre las dunas y la ciudad.
-	Nest = rs(-300, -300),
+	-- Nido del Escorpión Rey en la cima de la meseta (el lugar alto con vista de
+	-- la zona) y cementerio del borde, entre las dunas y la ciudad.
+	Nest = rs(-270, -270),
 	Cemetery = rs(-25, -295),
-	-- Ciudad Enterrada: avenida elevada de columnas de norte a sur en u =
-	-- AvenueU, plaza elevada con el obelisco gigante (el hito de la zona), 4
-	-- barrios hundidos (RS_HEIGHTS) y la puerta de la Tumba en una grieta de las
-	-- mesetas del norte.
-	AvenueU = 210,
-	GiantObelisk = rs(210, -230),
-	Quarters = { rs(90, -250), rs(320, -160), rs(330, -290), rs(110, -350) },
-	Gate = rs(210, -366),
-	-- Profundidad de las piletas (el agua llega casi al suelo).
-	WaterBed = -4,
+	-- Ciudad Enterrada en el fondo de la hondonada: la avenida baja desde la
+	-- fogata 3 hasta la plaza del obelisco gigante (el hito de la zona) y sigue
+	-- hasta la puerta de la Tumba, contra el borde norte; 4 barrios alrededor.
+	AvenueU = 230,
+	GiantObelisk = rs(230, -260),
+	Quarters = { rs(150, -280), rs(310, -230), rs(295, -310), rs(175, -320) },
+	Gate = rs(230, -368),
+	WaterBed = RS_WATER_BED,
 }
 
 -- El punto cae en el agua de las Arenas (el pozo o el oasis chico), con
 -- `margin` studs de más.
 function World.RedSands.InWater(position: Vector3, margin: number?): boolean
-	local plan = World.RedSands
-	local extra = margin or 0
-	for _, pool in { { plan.Well, plan.WellHalf }, { plan.SmallOasis, plan.SmallOasisHalf } } do
-		local offset = position - pool[1]
-		if math.abs(offset.X) <= pool[2] + extra and math.abs(offset.Z) <= pool[2] + extra then
+	local p = Vector2.new(position.X - RS_ORIGIN.X, position.Z - RS_ORIGIN.Z)
+	for _, pool in RS_POOLS do
+		local offset = p - pool[1]
+		if offset.Magnitude <= wobbly(offset, pool[2], 3, 8.8) + (margin or 0) then
 			return true
 		end
 	end
@@ -549,39 +656,41 @@ local RedSands: ZoneDef = {
 			Campfire = rs(-205, -30),
 			Board = rs(-193, -36),
 			-- Fogata del cementerio, entre las dunas y la ciudad.
-			ExtraCampfires = { rs(-70, -220) },
+			ExtraCampfires = { rs(-60, -260) },
 			Spawns = join(
 				-- Campamento junto al oasis chico (oeste)
-				pack("Bandit", { 14, 14 }, -320, -10, 2, 7),
-				pack("BanditArcher", { 14, 14 }, -330, -24, 2, 12),
-				-- Campamento del centro
-				pack("Bandit", { 14, 14, 15 }, -120, -170, 3, 7),
-				pack("BanditArcher", { 14, 15 }, -125, -185, 2, 12),
-				pack("Scorpion", { 14, 14, 15 }, -80, -240, 3, 7),
-				-- Campamento del oeste
-				pack("Bandit", { 15, 15, 16 }, -300, -150, 3, 7),
-				pack("BanditArcher", { 15, 16 }, -305, -165, 2, 12),
-				pack("Scorpion", { 16, 16 }, -250, -220, 2, 6),
-				-- Campamento del norte
-				pack("Bandit", { 16, 16, 16 }, -170, -310, 3, 7),
-				pack("BanditArcher", { 16, 17 }, -175, -325, 2, 12),
-				-- Nido del Escorpión Rey (élite cada 10 min)
+				pack("Bandit", { 14, 14 }, -350, -5, 2, 7),
+				pack("BanditArcher", { 14, 14 }, -355, -18, 2, 9),
+				-- Campamento al pie de la meseta, junto a su camino
+				pack("Bandit", { 14, 14, 15 }, -50, -195, 3, 7),
+				pack("BanditArcher", { 14, 15 }, -55, -210, 2, 12),
+				pack("Scorpion", { 14, 14, 15 }, -110, -120, 3, 7),
+				-- Fuerte del rellano de la meseta (35 studs), al oeste
+				pack("Bandit", { 15, 15, 16 }, -320, -140, 3, 7),
+				pack("BanditArcher", { 15, 16 }, -330, -150, 2, 12),
+				-- Fuerte del rellano, al norte
+				pack("Bandit", { 16, 16, 16 }, -160, -330, 3, 7),
+				pack("BanditArcher", { 16, 17 }, -165, -345, 2, 12),
+				-- Cima de la meseta (70 studs): escorpiones y el nido del Escorpión
+				-- Rey (élite cada 10 min)
+				pack("Scorpion", { 16, 16 }, -290, -240, 2, 6),
 				{ { Mob = "ScorpionKing", Level = 16, Position = RSP.Nest } },
 				-- Cementerio al borde de la Ciudad Enterrada
 				pack("Mummy", { 16, 17, 17 }, -25, -295, 3, 8),
 				pack("Mummy", { 17, 17 }, 5, -335, 2, 6)
 			),
 			Chests = {
-				-- En lo alto de la duna grande (8 studs).
-				rsChest("DuneTop", -245, -155, 8, 220),
+				-- En la cima de la meseta.
+				rsChest("DuneTop", -240, -305, 0, 220),
 				rsChest("CamelBones", -330, 50, 0, 240),
-				rsChest("KingNest", -318, -318, 0, 280),
-				rsChest("SandCurtain", -362, -90, 0, 300, "RouteBeacons"),
+				rsChest("KingNest", -288, -288, 0, 280),
+				rsChest("SandCurtain", -362, -60, 0, 300, "RouteBeacons"),
 			},
 		},
 		{
-			-- Noreste: la avenida de columnas, la plaza del obelisco gigante,
-			-- los barrios hundidos y la puerta de la Tumba al fondo norte.
+			-- Noreste: la hondonada de la Ciudad Enterrada, con la avenida que baja
+			-- desde la fogata, la plaza del obelisco gigante, los barrios y la
+			-- puerta de la Tumba al fondo norte.
 			Id = "BuriedCity",
 			Zone = "RedSands",
 			MinLevel = 18,
@@ -593,36 +702,36 @@ local RedSands: ZoneDef = {
 				{ 150, -50 },
 				RS_JOIN,
 			}),
-			-- Al pie de la avenida.
-			Campfire = rs(210, -95),
-			Board = rs(198, -101),
+			-- En el borde de la hondonada, donde empieza la avenida.
+			Campfire = rs(210, -80),
+			Board = rs(198, -86),
 			Spawns = join(
-				-- Barrio este, el más cerca del pueblo
-				pack("Mummy", { 18, 19, 19 }, 320, -160, 3, 8),
-				pack("MummyPriest", { 18 }, 330, -150, 1, 0),
-				pack("Centurion", { 18 }, 345, -175, 1, 0),
+				-- Barrio este, el primero al bajar
+				pack("Mummy", { 18, 19, 19 }, 310, -230, 3, 8),
+				pack("MummyPriest", { 18 }, 320, -220, 1, 0),
+				pack("Centurion", { 18 }, 335, -245, 1, 0),
 				-- Barrio oeste
-				pack("Mummy", { 18, 18, 19 }, 90, -250, 3, 8),
-				pack("MummyPriest", { 19 }, 80, -240, 1, 0),
-				pack("Centurion", { 19 }, 65, -262, 1, 0),
+				pack("Mummy", { 18, 18, 19 }, 150, -280, 3, 8),
+				pack("MummyPriest", { 19 }, 140, -270, 1, 0),
+				pack("Centurion", { 19 }, 128, -292, 1, 0),
 				-- Barrio del noreste
-				pack("Mummy", { 19, 19, 19 }, 330, -290, 3, 8),
-				pack("MummyPriest", { 19, 20 }, 340, -280, 2, 6),
-				pack("Centurion", { 19 }, 352, -305, 1, 0),
+				pack("Mummy", { 19, 19, 19 }, 295, -310, 3, 8),
+				pack("MummyPriest", { 19, 20 }, 305, -300, 2, 6),
+				pack("Centurion", { 19 }, 317, -325, 1, 0),
 				-- Barrio del noroeste, junto a la puerta
-				pack("Mummy", { 19, 19, 19 }, 110, -350, 3, 8),
-				pack("MummyPriest", { 20 }, 120, -340, 1, 0),
+				pack("Mummy", { 19, 19, 19 }, 175, -320, 3, 8),
+				pack("MummyPriest", { 20 }, 185, -310, 1, 0),
 				-- Estatuas vivas en la avenida
-				pack("SandGuard", { 19 }, 198, -150, 1, 0),
-				pack("SandGuard", { 19 }, 222, -190, 1, 0),
-				pack("SandGuard", { 20 }, 198, -275, 1, 0),
-				pack("SandGuard", { 20 }, 222, -310, 1, 0)
+				pack("SandGuard", { 19 }, 218, -215, 1, 0),
+				pack("SandGuard", { 19 }, 242, -226, 1, 0),
+				pack("SandGuard", { 20 }, 218, -300, 1, 0),
+				pack("SandGuard", { 20 }, 242, -318, 1, 0)
 			),
 			Chests = {
 				-- En la cima de una columna, subiendo por otra caída (14 studs).
-				rsChest("ColumnTop", 290, -225, 14, 320),
-				rsChest("SunkenHouse", 104, -352, 0, 360),
-				rsChest("SealedHall", 290, -360, 0, 400, "BreakSeals"),
+				rsChest("ColumnTop", 280, -270, 14, 320),
+				rsChest("SunkenHouse", 170, -334, 0, 360),
+				rsChest("SealedHall", 275, -348, 0, 400, "BreakSeals"),
 			},
 		},
 	},

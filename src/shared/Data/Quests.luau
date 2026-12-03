@@ -375,7 +375,7 @@ Quests.List = {
 				Prop = "Altar",
 				-- Los 4 obeliscos de la avenida de la Ciudad Enterrada, 2 antes y 2
 				-- después de la plaza del obelisco gigante.
-				Points = { rs(165, -170), rs(255, -170), rs(165, -290), rs(255, -290) },
+				Points = { rs(195, -225), rs(265, -225), rs(195, -300), rs(265, -300) },
 			},
 		},
 		Xp = 7500,
@@ -488,8 +488,9 @@ Quests.List = {
 				Kind = "Altar",
 				Count = 4,
 				Channel = 3,
-				-- Balizas de la ruta de caravanas, repartidas por las dunas.
-				Points = { rs(-355, 45), rs(-80, -120), rs(-250, -255), rs(-360, -240) },
+				-- Balizas de la ruta de caravanas: dos en las dunas, una en el
+				-- rellano de la meseta y otra en su cima.
+				Points = { rs(-355, 45), rs(-20, -150), rs(-215, -140), rs(-230, -280) },
 			},
 		},
 		Xp = 4500,
@@ -504,9 +505,9 @@ Quests.List = {
 			{
 				Kind = "Escort",
 				Count = 1,
-				-- El camellero herido, de un mojón del norte hasta la fogata del
-				-- oasis chico.
-				Route = { rs(-180, -240), rs(-190, -185), rs(-198, -130), rs(-202, -80), rs(-204, -42) },
+				-- El camellero herido, de un mojón al pie de la meseta hasta la
+				-- fogata del oasis chico.
+				Route = { rs(-330, -80), rs(-320, -45), rs(-290, -25), rs(-250, 0), rs(-212, -22) },
 				Ambushes = {
 					[2] = { Mob = "Bandit", Level = 15, Count = 2 },
 					[3] = { Mob = "Scorpion", Level = 15, Count = 2 },
@@ -551,7 +552,7 @@ Quests.List = {
 				Prop = "Seal",
 				Wake = { Mob = "SandGuard", Level = 19, Count = 2 },
 				-- Sellos de arena en los barrios hundidos, contra los muros.
-				Points = { rs(72, -266), rs(338, -144), rs(350, -306), rs(92, -356) },
+				Points = { rs(135, -295), rs(330, -222), rs(300, -328), rs(160, -312) },
 			},
 		},
 		Xp = 4500,
