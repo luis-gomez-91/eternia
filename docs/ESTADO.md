@@ -597,3 +597,4 @@ Ninguna por ahora.
 | 3 dic 2026 | Merge del PR #76 (diseño del escalado, stats, armas y botín; solo documentos) a pedido del dueño |
 | 3 dic 2026 | Diseño, solo documentos: `fichas/objetos/OBJETOS.md` (materiales y 44 únicos de jefes de las zonas 1 y 2). Decisiones del dueño: únicos solo de jefes de mazmorra, sin protección contra la mala suerte y las mismas restricciones de clase en todas las rarezas. Los mobs del mundo no dan Legendario |
 | 3 dic 2026 | Diseño, solo documentos: monturas (todas +60%, trofeos de jefe de 0,5 a 1,5% que no se venden) y monetización: se vende apariencia, comodidad y tiempo, nunca poder (antes, solo cosmético y comodidad, sin XP). Pedido del dueño: que el juego pueda monetizar |
+| 3 dic 2026 | Merge del PR #78 (objetos, monturas y monetización; solo documentos) a pedido del dueño |
