@@ -1,6 +1,8 @@
 --!strict
--- Panel de inventario (tecla I por defecto o botón "Mochila"): a la izquierda las 7 ranuras
--- de equipo y las stats del personaje; a la derecha la mochila de 40 espacios.
+-- Panel de inventario (tecla I por defecto o botón "Mochila"): a la izquierda el
+-- personaje en 3D rodeado de las 7 ranuras de equipo, con las stats debajo; a la
+-- derecha la mochila de 40 espacios. En táctil son dos pestañas (Personaje y
+-- Mochila) y las stats van al costado del personaje.
 -- Al tocar un ítem se ve su detalle, comparado con lo que hay puesto en esa
 -- ranura, con el botón para equiparlo o quitarlo. El servidor decide: el panel
 -- solo pide (EquipItem, UnequipItem) y se redibuja con lo que llega por
@@ -16,6 +18,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
+local ItemIcons = require(ReplicatedStorage.Shared.Data.ItemIcons)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -37,19 +40,26 @@ local MIN_ROWS = if TOUCH then 3 else BAG_ROWS
 local SCROLL_BAR = if TOUCH then 6 else 0
 local BAG_WIDTH = COLUMNS * (CELL + CELL_GAP) - CELL_GAP
 local BAG_TOP = 44
--- Ranuras de equipo a la izquierda: en PC una columna; en táctil dos columnas
--- de botones altos (también de 44 px o más) y una columna más ancha.
-local LEFT_WIDTH = if TOUCH then 250 else 170
-local SLOT_COLUMNS = if TOUCH then 2 else 1
-local SLOT_WIDTH = (LEFT_WIDTH - (SLOT_COLUMNS - 1) * 8) / SLOT_COLUMNS
-local SLOT_HEIGHT = if TOUCH then 60 else 34
-local SLOT_STEP = SLOT_HEIGHT + (if TOUCH then 6 else 4)
-local BAG_LEFT = 16 + LEFT_WIDTH + 18
+-- El personaje con sus ranuras: casco, amuleto y pechera a la izquierda, guantes
+-- y botas a la derecha, y las manos debajo.
+local DOLL_WIDTH = 300
+local HEADER = 36
+local SLOT_STEP = CELL + 6
+local WEAPON_TOP = HEADER + 3 * SLOT_STEP
+local DOLL_HEIGHT = WEAPON_TOP + SLOT_STEP
+local STATS_HEIGHT = 96
+local BAG_LEFT = if TOUCH then 16 else 16 + DOLL_WIDTH + 18
 local PANEL_WIDTH = BAG_LEFT + BAG_WIDTH + SCROLL_BAR + 32
--- Las stats van debajo de las ranuras, en la misma columna (se desliza si el
--- panel es bajo).
-local STATS_HEIGHT = 100
-local STATS_TOP = math.ceil(#Items.SlotOrder / SLOT_COLUMNS) * SLOT_STEP + 4
+local TURN = 45 -- grados que gira el personaje por toque
+local SLOT_SPOTS: { [string]: UDim2 } = {
+	Helmet = UDim2.fromOffset(2, HEADER),
+	Amulet = UDim2.fromOffset(2, HEADER + SLOT_STEP),
+	Chest = UDim2.fromOffset(2, HEADER + 2 * SLOT_STEP),
+	Gloves = UDim2.fromOffset(DOLL_WIDTH - CELL - 2, HEADER),
+	Boots = UDim2.fromOffset(DOLL_WIDTH - CELL - 2, HEADER + SLOT_STEP),
+	MainHand = UDim2.fromOffset(DOLL_WIDTH / 2 - CELL - 3, WEAPON_TOP),
+	OffHand = UDim2.fromOffset(DOLL_WIDTH / 2 + 3, WEAPON_TOP),
+}
 local ACTION_HEIGHT = if TOUCH then 60 else 40
 local CLOSE_SIZE = if TOUCH then 44 else 32
 
@@ -72,6 +82,7 @@ local MUTED = Color3.fromRGB(160, 150, 140)
 local BETTER = Color3.fromRGB(110, 220, 120)
 local WORSE = Color3.fromRGB(255, 110, 100)
 local BLOCKED = Color3.fromRGB(255, 140, 120)
+local TITLE = Color3.fromRGB(230, 190, 90)
 local TOAST_HOLD = 3
 
 -- Lo que suma un ítem, en el orden en que se muestra. Las que son porcentaje.
@@ -156,12 +167,23 @@ local function shrinkToFit(l: TextLabel, minSize: number)
 	l.TextScaled = true
 end
 
+type Square = {
+	button: TextButton,
+	icon: ImageLabel,
+	text: TextLabel, -- sin ítem, el nombre de la ranura; con ítem, su nivel
+	note: TextLabel, -- "no suma"
+	stroke: UIStroke,
+}
+
 type Ui = {
 	gui: ScreenGui,
 	panel: Frame,
-	slots: { [string]: { button: TextButton, slotName: TextLabel, name: TextLabel, stroke: UIStroke } },
-	cells: { { button: TextButton, text: TextLabel, stroke: UIStroke } },
-	stats: TextLabel,
+	slots: { [string]: Square },
+	cells: { Square },
+	who: TextLabel,
+	basic: TextLabel,
+	combat: TextLabel,
+	viewport: ViewportFrame,
 	count: TextLabel,
 	detail: Frame,
 	detailName: TextLabel,
@@ -170,50 +192,97 @@ type Ui = {
 	action: TextButton,
 	toast: TextLabel,
 	toggle: TextButton,
+	fitContent: () -> (), -- táctil: el alto cambia con el detalle
 }
 
 local ui: Ui
+local turned = 0
+local portrait: Model? = nil
+
+local function turnPortrait()
+	if portrait then
+		-- La cámara mira hacia +Z: el personaje la mira de frente con giro 0.
+		portrait:PivotTo(CFrame.Angles(0, math.rad(turned), 0))
+	end
+end
+
+-- Copia el personaje, con lo que lleva puesto, dentro del recuadro 3D.
+local function drawPortrait()
+	if not ui or not ui.panel.Visible then
+		return
+	end
+	local world = ui.viewport:FindFirstChildOfClass("WorldModel") :: WorldModel
+	world:ClearAllChildren()
+	portrait = nil
+	local character = player.Character
+	if not character or not character:FindFirstChild("HumanoidRootPart") then
+		return
+	end
+	local archivable = character.Archivable
+	character.Archivable = true
+	local copy = character:Clone()
+	character.Archivable = archivable
+	for _, child in copy:GetDescendants() do
+		if child:IsA("LuaSourceContainer") or child:IsA("LayerCollector") or child:IsA("Sound") then
+			child:Destroy()
+		end
+	end
+	local root = copy:FindFirstChild("HumanoidRootPart") :: BasePart
+	copy.PrimaryPart = root
+	local humanoid = copy:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	end
+	copy.Parent = world
+	portrait = copy
+	turnPortrait()
+end
+
+local function paint(square: Square, item: Items.Item?, emptyText: string, dim: boolean)
+	square.note.Visible = false
+	if not item then
+		square.icon.Image = ""
+		square.text.Text = emptyText
+		square.text.TextColor3 = MUTED
+		square.text.Position = UDim2.fromScale(0, 0)
+		square.text.Size = UDim2.fromScale(1, 1)
+		square.stroke.Color = DARK
+		square.stroke.Transparency = 0.5
+		return
+	end
+	local color = Items.Rarities[item.Rarity].Color
+	square.icon.Image = ItemIcons.Of(item)
+	square.icon.ImageColor3 = if dim then Color3.fromRGB(110, 110, 110) else Color3.new(1, 1, 1)
+	square.text.Text = Locale.T("Hud.Level", { level = item.Level })
+	square.text.TextColor3 = if dim then MUTED else TEXT
+	square.text.Position = UDim2.new(0, 0, 1, -16)
+	square.text.Size = UDim2.new(1, 0, 0, 14)
+	square.stroke.Color = color
+	square.stroke.Transparency = if dim then 0.5 else 0
+end
 
 local function render()
 	if not ui then
 		return
 	end
 	-- Ranuras de equipo
-	for slot, entry in ui.slots do
+	for slot, square in ui.slots do
 		local item = equipped[slot]
-		if item then
-			local works = Items.FitsClass(item, classId())
-			-- El nivel va junto al nombre de la ranura, así el del ítem tiene la línea entera.
-			entry.slotName.Text = `{Items.SlotName(slot)} · {Locale.T("Hud.Level", { level = item.Level })}`
-			entry.name.Text = Items.NameOf(item)
-			entry.name.TextColor3 = if works then Items.Rarities[item.Rarity].Color else MUTED
-			entry.stroke.Color = Items.Rarities[item.Rarity].Color
-			entry.stroke.Transparency = if works then 0.1 else 0.6
-		else
-			entry.slotName.Text = Items.SlotName(slot)
-			entry.name.Text = Locale.T("Inventory.Empty")
-			entry.name.TextColor3 = MUTED
-			entry.stroke.Color = DARK
-			entry.stroke.Transparency = 0.5
+		local works = item ~= nil and Items.FitsClass(item, classId())
+		paint(square, item, Items.SlotName(slot :: Items.Slot), item ~= nil and not works)
+		if item and not works then
+			-- Quedó de otra clase: se avisa encima del ícono que no suma.
+			square.note.Visible = true
+			square.stroke.Color = WORSE
+			square.stroke.Transparency = 0
 		end
+		local isSelected = selected ~= nil and selected.kind == "Slot" and selected.id == slot
+		square.stroke.Thickness = if isSelected then 3 else 1.5
 	end
 	-- Mochila
 	for i, cell in ui.cells do
 		local item = inventory[i]
-		cell.button.Visible = true
-		if item then
-			local color = Items.Rarities[item.Rarity].Color
-			cell.text.Text = `{Items.SlotName(item.Slot)}\n{Locale.T("Hud.Level", { level = item.Level })}`
-			cell.text.TextColor3 = if blockReason(item) then MUTED else color
-			cell.stroke.Color = color
-			cell.stroke.Transparency = 0.1
-			cell.button.BackgroundColor3 = CELL_COLOR
-		else
-			cell.text.Text = ""
-			cell.stroke.Color = DARK
-			cell.stroke.Transparency = 0.6
-			cell.button.BackgroundColor3 = Color3.fromRGB(45, 40, 37)
-		end
+		paint(cell, item, "", item ~= nil and blockReason(item) ~= nil)
 		local isSelected = selected ~= nil and selected.kind == "Bag" and item ~= nil and item.Id == selected.id
 		cell.stroke.Thickness = if isSelected then 3 else 1.5
 	end
@@ -221,20 +290,34 @@ local function render()
 	ui.count.Text = Locale.T("Inventory.Count", { count = #inventory, max = Items.InventorySize })
 		.. "   "
 		.. Locale.T("Inventory.Gold", { gold = Locale.Number(if typeof(gold) == "number" then gold else 0) })
-	-- Stats del personaje
+	-- Quién es y sus stats
+	local who = { Locale.T("Hud.Level", { level = Progression.LevelOf(player) }) }
+	if classId() ~= "" then
+		table.insert(who, Locale.T(`Class.{classId()}`))
+	end
+	local spec = player:GetAttribute("Spec")
+	if typeof(spec) == "string" and spec ~= "" then
+		table.insert(who, Locale.T(`Spec.{spec}`))
+	end
+	ui.who.Text = `{player.DisplayName}\n<font color="#{MUTED:ToHex()}">{table.concat(who, " · ")}</font>`
 	local function attr(name: string): number
 		local v = player:GetAttribute(name)
 		return if typeof(v) == "number" then v else 0
 	end
-	ui.stats.Text = table.concat({
+	local function titled(key: string, lines: { string }): string
+		return `<font color="#{TITLE:ToHex()}">{Locale.T(key)}</font>\n{table.concat(lines, "\n")}`
+	end
+	ui.basic.Text = titled("Inventory.Basic", {
 		statText("Main", attr("StatMain")),
 		statText("Stamina", attr("StatStamina")),
 		`{Locale.T("Stat.Health")} {Locale.Number(math.floor(attr("StatHealth")))}`,
 		statText("Armor", attr("StatArmor")),
+	})
+	ui.combat.Text = titled("Inventory.Combat", {
 		statText("Crit", attr("StatCrit")),
 		statText("Haste", attr("StatHaste")),
 		`{Locale.T("Stat.Power")} {Locale.Number(attr("GearPower"))}`,
-	}, "\n")
+	})
 
 	-- Detalle
 	local item: Items.Item? = nil
@@ -249,6 +332,7 @@ local function render()
 		item = equipped[current.id]
 	end
 	ui.detail.Visible = item ~= nil
+	ui.fitContent()
 	if not item or not current then
 		selected = nil
 		return
@@ -312,6 +396,7 @@ local function setOpen(open: boolean)
 	ui.toggle.Visible = not open -- abierto, se cierra con la X
 	if open then
 		render()
+		drawPortrait()
 	end
 	-- Un panel a la vez: el atributo OpenPanel del jugador dice cuál está abierto,
 	-- y los demás se cierran y ocultan su botón (OptionsController hace lo mismo).
@@ -387,9 +472,11 @@ local function buildUi(): Ui
 	local scale = Instance.new("UIScale")
 	scale.Parent = panel
 
-	local title = label(panel, Locale.T("Inventory.Title"), 20)
-	title.Position = UDim2.fromOffset(16, 10)
-	title.Size = UDim2.fromOffset(200, 26)
+	if not TOUCH then
+		local title = label(panel, Locale.T("Inventory.Title"), 20)
+		title.Position = UDim2.fromOffset(16, 10)
+		title.Size = UDim2.fromOffset(200, 26)
+	end
 
 	local close = Instance.new("TextButton")
 	close.AnchorPoint = Vector2.new(1, 0)
@@ -408,73 +495,140 @@ local function buildUi(): Ui
 		setOpen(false)
 	end)
 
-	-- Ranuras de equipo y stats, a la izquierda.
-	local left = Instance.new("ScrollingFrame")
-	left.Name = "Equipment"
-	left.BackgroundTransparency = 1
-	left.BorderSizePixel = 0
-	left.Position = UDim2.fromOffset(15, BAG_TOP - 1)
-	left.CanvasSize = UDim2.fromOffset(0, STATS_TOP + STATS_HEIGHT + 2)
-	left.ScrollingDirection = Enum.ScrollingDirection.Y
-	left.ScrollBarThickness = 4
-	left.ScrollBarImageColor3 = MUTED
-	left.Parent = panel
-	local function sizeLeft()
-		left.Size = UDim2.fromOffset(LEFT_WIDTH + 8, panel.Size.Y.Offset - BAG_TOP - 8)
-	end
-	panel:GetPropertyChangedSignal("Size"):Connect(sizeLeft)
-	sizeLeft()
-	local slots = {}
-	for i, slot in Items.SlotOrder do
+	-- Un cuadro con ícono: una ranura de equipo o un espacio de la mochila.
+	local function square(parent: Instance, name: string): Square
 		local button = Instance.new("TextButton")
-		button.Name = `Slot{slot}`
+		button.Name = name
 		button.Text = ""
-		button.AutoButtonColor = true
-		local column = (i - 1) % SLOT_COLUMNS
-		local row = (i - 1) // SLOT_COLUMNS
-		button.Position = UDim2.fromOffset(1 + column * (SLOT_WIDTH + 8), 1 + row * SLOT_STEP)
-		button.Size = UDim2.fromOffset(SLOT_WIDTH, SLOT_HEIGHT)
+		button.Size = UDim2.fromOffset(CELL, CELL)
 		button.BackgroundColor3 = CELL_COLOR
-		button.Parent = left
+		button.Parent = parent
 		corner(button, 6)
 		local stroke = Instance.new("UIStroke")
 		stroke.Thickness = 1.5
 		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		stroke.Parent = button
-		local slotName = label(button, Items.SlotName(slot), if TOUCH then 13 else 11, MUTED)
-		slotName.Position = UDim2.fromOffset(8, if TOUCH then 8 else 2)
-		slotName.Size = UDim2.new(1, -12, 0, if TOUCH then 18 else 14)
-		-- En táctil la ranura es angosta (dos columnas): el nombre del ítem usa hasta
-		-- dos líneas; en PC entra en una.
-		local name = label(button, Locale.T("Inventory.Empty"), if TOUCH then 14 else 13)
-		name.Position = UDim2.fromOffset(8, if TOUCH then 26 else 16)
-		name.Size = UDim2.new(1, -12, 0, if TOUCH then 30 else 18)
-		name.TextTruncate = Enum.TextTruncate.AtEnd
-		name.TextWrapped = TOUCH
-		name.LineHeight = if TOUCH then 0.9 else 1
+		local icon = Instance.new("ImageLabel")
+		icon.BackgroundTransparency = 1
+		icon.Position = UDim2.fromOffset(2, 2)
+		icon.Size = UDim2.new(1, -4, 1, -4)
+		icon.Parent = button
+		corner(icon, 5)
+		local text = label(button, "", if TOUCH then 13 else 11)
+		shrinkToFit(text, 7)
+		text.TextXAlignment = Enum.TextXAlignment.Center
+		text.TextStrokeTransparency = 0.2
+		local note = label(button, Locale.T("Inventory.NoBonus"), 11, WORSE)
+		note.Size = UDim2.new(1, 0, 0, 16)
+		note.TextXAlignment = Enum.TextXAlignment.Center
+		note.TextStrokeTransparency = 0
+		shrinkToFit(note, 8)
+		note.Visible = false
+		return { button = button, icon = icon, text = text, note = note, stroke = stroke }
+	end
+
+	-- Personaje, ranuras y stats: a la izquierda en PC, en su pestaña en táctil.
+	local character = Instance.new("ScrollingFrame")
+	character.Name = "Equipment"
+	character.BackgroundTransparency = 1
+	character.BorderSizePixel = 0
+	character.Position = UDim2.fromOffset(15, BAG_TOP - 1)
+	character.CanvasSize = UDim2.fromOffset(0, if TOUCH then DOLL_HEIGHT + 4 else DOLL_HEIGHT + STATS_HEIGHT + 4)
+	character.ScrollingDirection = Enum.ScrollingDirection.Y
+	character.ScrollBarThickness = 4
+	character.ScrollBarImageColor3 = MUTED
+	character.Parent = panel
+
+	-- El personaje y sus ranuras van juntos, para achicarlos a la vez si no entran.
+	local doll = Instance.new("Frame")
+	doll.Name = "Doll"
+	doll.BackgroundTransparency = 1
+	doll.Size = UDim2.fromOffset(DOLL_WIDTH, DOLL_HEIGHT)
+	doll.Parent = character
+	local dollScale = Instance.new("UIScale")
+	dollScale.Parent = doll
+
+	local who = label(doll, "", 14)
+	who.RichText = true
+	who.TextXAlignment = Enum.TextXAlignment.Center
+	who.Size = UDim2.fromOffset(DOLL_WIDTH, HEADER - 4)
+	shrinkToFit(who, 9)
+
+	local viewport = Instance.new("ViewportFrame")
+	viewport.Position = UDim2.fromOffset(CELL + 10, HEADER)
+	viewport.Size = UDim2.fromOffset(DOLL_WIDTH - 2 * (CELL + 10), 3 * SLOT_STEP - 6)
+	viewport.BackgroundColor3 = DARK
+	viewport.Ambient = Color3.fromRGB(180, 175, 170)
+	viewport.LightColor = Color3.new(1, 1, 1)
+	viewport.LightDirection = Vector3.new(-0.4, -0.6, 0.7)
+	viewport.Parent = doll
+	corner(viewport, 8)
+	Instance.new("WorldModel").Parent = viewport
+	local camera = Instance.new("Camera")
+	camera.FieldOfView = 30
+	camera.CFrame = CFrame.lookAt(Vector3.new(0, 0.3, -13), Vector3.new(0, -0.1, 0))
+	camera.Parent = viewport
+	viewport.CurrentCamera = camera
+
+	for _, turn in { { "<", -TURN, 2 }, { ">", TURN, DOLL_WIDTH - CELL - 2 } } do
+		local button = Instance.new("TextButton")
+		button.Name = if turn[1] == "<" then "TurnLeft" else "TurnRight"
+		button.Text = turn[1] :: string
+		button.Position = UDim2.fromOffset(turn[3] :: number, WEAPON_TOP)
+		button.Size = UDim2.fromOffset(CELL, CELL)
+		button.BackgroundColor3 = DARK
+		button.Font = Enum.Font.GothamBlack
+		button.TextSize = 20
+		button.TextColor3 = TEXT
+		button.Parent = doll
+		corner(button, 8)
 		button.Activated:Connect(function()
+			turned += turn[2] :: number
+			FeedbackController.PlayUi("Click")
+			turnPortrait()
+		end)
+	end
+
+	local slots = {}
+	for _, slot in Items.SlotOrder do
+		local entry = square(doll, `Slot{slot}`)
+		entry.button.Position = SLOT_SPOTS[slot]
+		entry.button.Activated:Connect(function()
 			selected = if equipped[slot] then { kind = "Slot", id = slot } else nil
 			FeedbackController.PlayUi("Click")
 			render()
 		end)
-		slots[slot] = { button = button, slotName = slotName, name = name, stroke = stroke }
+		slots[slot] = entry
 	end
 
-	local stats = label(left, "", 13)
-	stats.Position = UDim2.fromOffset(1, STATS_TOP)
-	stats.Size = UDim2.fromOffset(LEFT_WIDTH, STATS_HEIGHT)
-	stats.TextYAlignment = Enum.TextYAlignment.Top
+	-- Stats en dos columnas: debajo del personaje en PC, al costado en táctil.
+	local function statsColumn(index: number): TextLabel
+		local l = label(character, "", 13)
+		l.RichText = true
+		l.TextYAlignment = Enum.TextYAlignment.Top
+		local width = if TOUCH then (BAG_WIDTH - DOLL_WIDTH - 24) / 2 else DOLL_WIDTH / 2 - 4
+		local left = if TOUCH then DOLL_WIDTH + 16 else 4
+		l.Position = UDim2.fromOffset(left + index * (width + 4), if TOUCH then HEADER else DOLL_HEIGHT + 4)
+		l.Size = UDim2.fromOffset(width, STATS_HEIGHT)
+		return l
+	end
+	local basic = statsColumn(0)
+	local combat = statsColumn(1)
 
 	-- Mochila, a la derecha.
 	local count = label(panel, "", 14, MUTED)
 	count.Position = UDim2.fromOffset(BAG_LEFT, 16)
 	count.Size = UDim2.fromOffset(BAG_WIDTH - CLOSE_SIZE - 8, 20)
+	if TOUCH then
+		count.Position = UDim2.fromOffset(BAG_LEFT + 260, 12)
+		count.Size = UDim2.fromOffset(BAG_WIDTH - 260 - CLOSE_SIZE - 8, 20)
+	end
 	local grid = Instance.new("ScrollingFrame")
 	grid.Name = "Bag"
 	grid.BackgroundTransparency = 1
 	grid.BorderSizePixel = 0
 	grid.Position = UDim2.fromOffset(BAG_LEFT, BAG_TOP)
-	grid.CanvasSize = UDim2.fromOffset(0, bagHeight(BAG_ROWS))
+	grid.CanvasSize = UDim2.fromOffset(0, bagHeight(BAG_ROWS) + 6)
 	grid.ScrollingDirection = Enum.ScrollingDirection.Y
 	grid.ScrollBarThickness = SCROLL_BAR
 	grid.ScrollBarImageColor3 = MUTED
@@ -484,30 +638,55 @@ local function buildUi(): Ui
 	layout.CellPadding = UDim2.fromOffset(CELL_GAP, CELL_GAP)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = grid
+	-- Margen para que el borde de las celdas de la orilla no se recorte.
+	local padding = Instance.new("UIPadding")
+	padding.PaddingLeft = UDim.new(0, 3)
+	padding.PaddingTop = UDim.new(0, 3)
+	padding.Parent = grid
 	local cells = {}
 	for i = 1, Items.InventorySize do
-		local button = Instance.new("TextButton")
-		button.Name = `Cell{i}`
-		button.Text = ""
-		button.LayoutOrder = i
-		button.BackgroundColor3 = CELL_COLOR
-		button.Parent = grid
-		corner(button, 6)
-		local stroke = Instance.new("UIStroke")
-		stroke.Thickness = 1.5
-		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		stroke.Parent = button
-		local text = label(button, "", if TOUCH then 13 else 11)
-		shrinkToFit(text, 7)
-		text.Size = UDim2.fromScale(1, 1)
-		text.TextXAlignment = Enum.TextXAlignment.Center
-		button.Activated:Connect(function()
+		local cell = square(grid, `Cell{i}`)
+		cell.button.LayoutOrder = i
+		cell.button.Activated:Connect(function()
 			local item = inventory[i]
 			selected = if item then { kind = "Bag", id = item.Id } else nil
 			FeedbackController.PlayUi("Click")
 			render()
 		end)
-		cells[i] = { button = button, text = text, stroke = stroke }
+		cells[i] = cell
+	end
+
+	-- En táctil el personaje y la mochila no entran juntos: dos pestañas.
+	if TOUCH then
+		local tabs: { [string]: TextButton } = {}
+		local function show(name: string)
+			character.Visible = name == "Character"
+			grid.Visible = name == "Bag"
+			count.Visible = name == "Bag"
+			for id, tab in tabs do
+				tab.BackgroundColor3 = if id == name then CELL_COLOR else DARK
+				tab.TextColor3 = if id == name then TEXT else MUTED
+			end
+		end
+		for index, name in { "Character", "Bag" } do
+			local tab = Instance.new("TextButton")
+			tab.Name = `Tab{name}`
+			tab.Text = Locale.T(`Inventory.Tab{name}`)
+			tab.Position = UDim2.fromOffset(16 + (index - 1) * 128, 4)
+			tab.Size = UDim2.fromOffset(120, 36)
+			tab.Font = Enum.Font.GothamBold
+			tab.TextSize = 15
+			tab.Parent = panel
+			corner(tab, 8)
+			tab.Activated:Connect(function()
+				FeedbackController.PlayUi("Click")
+				show(name)
+			end)
+			tabs[name] = tab
+		end
+		show("Bag")
+	else
+		character.Size = UDim2.fromOffset(DOLL_WIDTH + 8, panelHeight(BAG_ROWS) - BAG_TOP - 8)
 	end
 
 	-- Detalle del ítem elegido, abajo a la derecha.
@@ -563,9 +742,24 @@ local function buildUi(): Ui
 		selected = nil
 	end)
 
+	-- En táctil la mochila y el personaje usan todo el alto; con un ítem elegido
+	-- dejan lugar al detalle.
+	local function fitContent()
+		if not TOUCH then
+			return
+		end
+		local full = panel.Size.Y.Offset - BAG_TOP - 8
+		local height = if detail.Visible then full - 76 - 8 else full
+		grid.Size = UDim2.fromOffset(BAG_WIDTH + SCROLL_BAR + 4, height)
+		character.Size = UDim2.fromOffset(BAG_WIDTH + 8, height)
+		local value = math.min(1, full / (DOLL_HEIGHT + 4))
+		dollScale.Scale = value
+		character.CanvasSize = UDim2.fromOffset(0, math.floor((DOLL_HEIGHT + 4) * value))
+	end
+
 	-- Filas de la mochila a la vista: el alto del panel depende de ellas.
 	local function layoutRows(rows: number)
-		grid.Size = UDim2.fromOffset(BAG_WIDTH + SCROLL_BAR + 4, bagHeight(rows))
+		grid.Size = UDim2.fromOffset(BAG_WIDTH + SCROLL_BAR + 4, bagHeight(rows) + 6)
 		grid.ScrollingEnabled = rows < BAG_ROWS
 		detail.Position = UDim2.fromOffset(BAG_LEFT, detailTop(rows))
 		panel.Size = UDim2.fromOffset(PANEL_WIDTH, panelHeight(rows))
@@ -586,8 +780,8 @@ local function buildUi(): Ui
 			local height = (view.Y - 16) / value
 			layoutRows(BAG_ROWS)
 			panel.Size = UDim2.fromOffset(PANEL_WIDTH, height)
-			grid.Size = UDim2.fromOffset(BAG_WIDTH + SCROLL_BAR + 4, height - BAG_TOP - 8 - 76 - 12)
 			grid.ScrollingEnabled = true
+			fitContent()
 			detail.Position = UDim2.fromOffset(BAG_LEFT, height - 76 - 12)
 			return
 		end
@@ -632,7 +826,10 @@ local function buildUi(): Ui
 		panel = panel,
 		slots = slots,
 		cells = cells,
-		stats = stats,
+		who = who,
+		basic = basic,
+		combat = combat,
+		viewport = viewport,
 		count = count,
 		detail = detail,
 		detailName = detailName,
@@ -641,6 +838,7 @@ local function buildUi(): Ui
 		action = action,
 		toast = toast,
 		toggle = toggle,
+		fitContent = fitContent,
 	}
 end
 
@@ -693,9 +891,17 @@ function InventoryController:Start()
 		inventory = newInventory
 		equipped = newEquipped
 		render()
+		-- El cuerpo y el arma cambian en el servidor un instante después.
+		task.delay(0.3, drawPortrait)
 		for _, listener in changedListeners do
 			task.spawn(listener)
 		end
+	end)
+	player.CharacterAppearanceLoaded:Connect(function()
+		task.delay(0.5, drawPortrait)
+	end)
+	player:GetAttributeChangedSignal("Class"):Connect(function()
+		task.delay(0.5, drawPortrait)
 	end)
 	Remotes.Event("LootReceived").OnClientEvent:Connect(showLoot)
 	for _, name in
