@@ -437,6 +437,8 @@ Cada mob sale de **curva de su nivel × plantilla de su tipo** (débil, normal, 
 
 XP para pasar del nivel n al siguiente = XP de un mob común de ese nivel (15 + 4 × n) × los mobs que cuesta ese nivel (8 + 1,9 × (n − 1)): unos 8 mobs al principio y unos 100 al final, redondeado. Los encargos y las mazmorras dan la mayor parte (cerca del 60%), así que matando solo mobs se avanza, pero más lento. Es como WoW, pero bastante más rápido.
 
+**Los mobs por nivel son provisionales:** se ajustan después de medir en el juego cuánto se tarda de un mob al siguiente ([revisión](fichas/niveles.md#revisión-con-cálculos-3-dic-2026-sin-probar-en-el-juego)). Van en un solo lugar del código, y la XP de encargos y mazmorras se define como parte de la XP de su banda, para que un cambio no obligue a rehacerlas.
+
 La XP de un mob es personal: cada jugador que le hizo daño recibe la XP completa (campo `XP` de cada mob), sin repartirla. Un mob 5 o más niveles por debajo del jugador es gris y no da XP, y los ayudantes que llama un jefe tampoco dan.
 
 |   |   |   |   |
