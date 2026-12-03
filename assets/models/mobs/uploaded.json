@@ -82,5 +82,53 @@
     "meshyTaskId": "01a236a0-6a55-7657-85e6-0611f09c4c99",
     "triangulos": 4316,
     "moderacion": "Approved (2 dic 2026)"
+  },
+  "rigs": {
+    "nota": "Mallas cortadas con segment_mesh de Studio (3 dic 2026) para el rig de partes; las 33 Approved. Se arman en ServerStorage.MobModels.",
+    "wolf": {
+      "BackLeftLeg": 126222352165410,
+      "BackRightLeg": 139729954466484,
+      "Body": 80700821800477,
+      "FrontLeftLeg": 135117988117219,
+      "FrontRightLeg": 102430788982251,
+      "Head": 91540052811486,
+      "Tail": 77640136215200
+    },
+    "spider": {
+      "BackLeftLegs": 99447083669439,
+      "BackRightLegs": 92350068086163,
+      "Body": 130772150878492,
+      "FrontLeftLegs": 135347332281492,
+      "FrontRightLegs": 96937788528128
+    },
+    "scorpion": {
+      "Body": 139283328005877,
+      "LeftClaw": 137588431718643,
+      "LeftLegs": 140449763190709,
+      "RightClaw": 123805664722945,
+      "RightLegs": 125245036474555,
+      "Tail": 89738125645548
+    },
+    "scorpionKing": {
+      "Body": 88017493098850,
+      "LeftClaw": 114853277819070,
+      "LeftLegs": 98335911889041,
+      "RightClaw": 118027867958507,
+      "RightLegs": 87282215264269,
+      "Tail": 81333372028918
+    },
+    "scarab": {
+      "Body": 73076208602947,
+      "Head": 78700763798802,
+      "LeftLegs": 71449203100070,
+      "RightLegs": 129389813774092
+    },
+    "golem": {
+      "Body": 70696204316925,
+      "LeftArm": 102286303534061,
+      "LeftLeg": 110490609300519,
+      "RightArm": 73723652083957,
+      "RightLeg": 136151020423069
+    }
   }
 }

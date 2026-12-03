@@ -40,8 +40,11 @@ return function(t: any)
 		local lunge = MobMotions.Motions.Lunge
 		local start = MobMotions.Sample(lunge, 1, 0)
 		expect.equal(start.Pitch, 0)
-		local charged = MobMotions.Sample(lunge, 1, 1)
-		expect.equal(charged.Pitch, 20)
+		local charged = MobMotions.Sample(lunge, 1, 0.78)
+		expect.truthy(math.abs(charged.Pitch - 20) < 1e-6)
+		-- El golpe llega justo al terminar el aviso (cuando pega el servidor).
+		local hit = MobMotions.Sample(lunge, 1, 1)
+		expect.equal(hit.Pitch, -18)
 		local finish, done = MobMotions.Sample(lunge, 1, 2)
 		expect.equal(finish.Pitch, 0)
 		expect.truthy(done)

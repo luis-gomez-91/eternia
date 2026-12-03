@@ -1326,7 +1326,7 @@ Volumen estimado: unas 250 animaciones (unas 110 de clases, 60 de mobs y 90 de j
 
 ### Cómo se mueven los mobs
 
-Un mob se tiene que ver vivo como el Goblin Saqueador: camina con las piernas, golpea con el arma o el brazo y reacciona a los golpes. Mover la malla entera de una pieza (inclinarla, balancearla o hacerla "respirar", `Data/MobMotions`) es solo provisorio, hasta que el mob tenga su rig.
+Un mob se tiene que ver vivo como el Goblin Saqueador: camina con las piernas, golpea con el arma o el brazo y reacciona a los golpes. Mover la malla entera de una pieza (inclinarla, balancearla o hacerla "respirar", `Data/MobMotions`) es solo provisorio, hasta que el mob tenga su rig; en los de rig propio acompaña a las partes (`Data/CreatureRigs`).
 
 - **Todo mob con articulaciones.** Los de forma humana (bandidos, momias, sacerdotes, guardias, chamanes, el faraón, Krag, Gruñón) van en R15 con el auto setup de Studio, como los goblins. Los que no son humanos (lobos, arañas, escorpiones, escarabajos, gólems y los que vengan) llevan un rig propio: la malla cortada en partes (patas, cola, tenazas, cabeza, torso) unidas con Motor6D, con la herramienta de segmentar mallas del MCP de Studio o en Blender.
 - **Juego mínimo de animaciones por mob:** quieto, caminar o correr, golpe básico, cada ataque propio (con su preparación), recibir un golpe y morir. Los jefes suman el cambio de fase y su rugido o invocación. Las variantes que comparten malla (el Cabecilla con el Bandido, el Centurión con la Momia) comparten animaciones.
