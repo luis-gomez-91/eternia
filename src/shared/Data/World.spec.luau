@@ -345,4 +345,40 @@ return function(t: any)
 			10
 		)
 	end)
+
+	t.test("la Ciudad Enterrada tiene la avenida elevada y los barrios hundidos", function()
+		local plan = World.RedSands
+		local rs = plan.At
+		for _, area in plan.Heights do
+			-- Bordes en la grilla del suelo, dentro de la Ciudad y lejos de la caída.
+			for i = 1, 4 do
+				expect.equal(area[i] % 20, 0)
+			end
+			for _, corner in { rs(area[1] + 1, area[2] + 1), rs(area[3] - 1, area[4] - 1) } do
+				expect.equal(World.SubareaAt(corner).Id, "BuriedCity")
+			end
+			expect.truthy(area[5] > World.FallLimit + 20)
+			-- Hasta 7 studs se pelea de un nivel al otro; un barrio hundido es otro
+			-- piso (los mobs y el objetivo no cruzan más de 8 de altura).
+			expect.truthy(math.abs(area[5]) <= 7 or area[5] <= -10)
+		end
+		expect.equal(World.GroundHeight(plan.GiantObelisk), 6)
+		expect.equal(plan.Gate.Y, 6)
+		for _, quarter in plan.Quarters do
+			expect.equal(quarter.Y, -10)
+		end
+		expect.equal(World.GroundHeight(World.Subareas.BuriedCity.Campfire), 0)
+		expect.equal(World.GroundHeight(World.Shadowwood.Mill), 0)
+		-- Cada sitio, cofre y fogata está sobre el suelo de su lugar.
+		for _, subarea in World.Zones.RedSands.Subareas do
+			expect.equal(subarea.Campfire.Y, World.GroundHeight(subarea.Campfire))
+			for _, spawn in subarea.Spawns do
+				expect.equal(spawn.Position.Y, World.GroundHeight(spawn.Position))
+			end
+			for _, chest in subarea.Chests do
+				expect.truthy(chest.Position.Y >= World.GroundHeight(chest.Position))
+			end
+		end
+		expect.equal(World.Chests.SunkenHouse.Position.Y, -10)
+	end)
 end

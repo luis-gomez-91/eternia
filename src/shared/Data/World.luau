@@ -204,13 +204,41 @@ end
 -- cierra, con el cañón de Rashid al sureste.
 local RS_ORIGIN = Vector3.new(0, 0, -2300)
 
+-- Alturas del suelo de las Arenas (PLAN.md, "Alturas y rincones"):
+-- rectángulos del plano { u1, v1, u2, v2, altura }, con los bordes en
+-- múltiplos de 20 (la grilla del suelo). La avenida y la plaza del obelisco van
+-- elevadas 6 studs (se pelea de un nivel al otro) y los barrios hundidos, 10
+-- más abajo (otro piso: solo se entra y se sale por su rampa). Las rampas las
+-- arma ArenaService.
+local RS_HEIGHTS = {
+	{ 180, -380, 240, -120, 6 }, -- avenida, de la fogata 3 a la puerta
+	{ 160, -280, 260, -180, 6 }, -- plaza del obelisco gigante
+	{ 60, -280, 120, -220, -10 }, -- barrio oeste
+	{ 280, -200, 360, -120, -10 }, -- barrio este
+	{ 300, -320, 360, -260, -10 }, -- barrio del noreste
+	{ 80, -380, 140, -320, -10 }, -- barrio del noroeste
+}
+
+-- Altura del suelo de las Arenas en (u, v) del plano (0 fuera de los rectángulos).
+local function rsGround(u: number, v: number): number
+	for _, area in RS_HEIGHTS do
+		if u >= area[1] and u <= area[3] and v >= area[2] and v <= area[4] then
+			return area[5]
+		end
+	end
+	return 0
+end
+
+-- Punto del plano sobre el suelo de ese lugar, `y` studs más arriba.
 local function rs(u: number, v: number, y: number?): Vector3
-	return RS_ORIGIN + Vector3.new(u, y or 0, v)
+	return RS_ORIGIN + Vector3.new(u, rsGround(u, v) + (y or 0), v)
 end
 
 World.RedSands = {
 	Origin = RS_ORIGIN,
 	At = rs,
+	Heights = RS_HEIGHTS,
+	GroundAt = rsGround,
 	Half = 420,
 	Walkable = 380,
 	-- Pozo turquesa del pueblo: una pileta cuadrada de 2 × WellHalf de lado,
@@ -235,12 +263,13 @@ World.RedSands = {
 	-- cementerio del borde, entre las dunas y la ciudad.
 	Nest = rs(-300, -300),
 	Cemetery = rs(-25, -295),
-	-- Ciudad Enterrada: avenida de columnas de norte a sur en u = AvenueU,
-	-- plaza con el obelisco gigante (el hito de la zona), 4 barrios hundidos y
-	-- la puerta de la Tumba en una grieta de las mesetas del norte.
+	-- Ciudad Enterrada: avenida elevada de columnas de norte a sur en u =
+	-- AvenueU, plaza elevada con el obelisco gigante (el hito de la zona), 4
+	-- barrios hundidos (RS_HEIGHTS) y la puerta de la Tumba en una grieta de las
+	-- mesetas del norte.
 	AvenueU = 210,
 	GiantObelisk = rs(210, -230),
-	Quarters = { rs(90, -250), rs(320, -160), rs(330, -290), rs(110, -340) },
+	Quarters = { rs(90, -250), rs(320, -160), rs(330, -290), rs(110, -350) },
 	Gate = rs(210, -366),
 	-- Profundidad de las piletas (el agua llega casi al suelo).
 	WaterBed = -4,
@@ -581,8 +610,8 @@ local RedSands: ZoneDef = {
 				pack("MummyPriest", { 19, 20 }, 340, -280, 2, 6),
 				pack("Centurion", { 19 }, 352, -305, 1, 0),
 				-- Barrio del noroeste, junto a la puerta
-				pack("Mummy", { 19, 19, 19 }, 110, -340, 3, 8),
-				pack("MummyPriest", { 20 }, 120, -330, 1, 0),
+				pack("Mummy", { 19, 19, 19 }, 110, -350, 3, 8),
+				pack("MummyPriest", { 20 }, 120, -340, 1, 0),
 				-- Estatuas vivas en la avenida
 				pack("SandGuard", { 19 }, 198, -150, 1, 0),
 				pack("SandGuard", { 19 }, 222, -190, 1, 0),
@@ -703,6 +732,18 @@ local function insideRegion(region: { Vector2 }, x: number, z: number): boolean
 		j = i
 	end
 	return inside
+end
+
+-- Altura del suelo de la zona bajo `position` (las partes altas y hundidas de
+-- su plano; 0 en lo llano, en las zonas sin alturas y fuera de las zonas).
+function World.GroundHeight(position: Vector3): number
+	for _, plan in { World.RedSands } do
+		local offset = position - plan.Origin
+		if math.abs(offset.X) <= plan.Half and math.abs(offset.Z) <= plan.Half then
+			return plan.GroundAt(offset.X, offset.Z)
+		end
+	end
+	return 0
 end
 
 -- Subárea en la que cae `position` (vista de arriba), o nil si está fuera de
