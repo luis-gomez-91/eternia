@@ -35,7 +35,6 @@ local WALL_HEIGHT = 10
 
 local DARK = Color3.fromRGB(105, 105, 112)
 local LIGHT = Color3.fromRGB(185, 185, 190)
-local ARENA = Color3.fromRGB(120, 100, 95)
 -- Ciudadela: piedra blanca, dorado en los puntos de interés y azul en techos
 -- y agua (PLAN.md, "Ambiente por zona").
 local CITY_STONE = Color3.fromRGB(225, 222, 212)
@@ -58,12 +57,10 @@ local TEMPLE = Color3.fromRGB(140, 145, 130)
 local ROOT = Color3.fromRGB(140, 70, 200)
 local ROOT_DARK = Color3.fromRGB(45, 30, 55)
 local WEB = Color3.fromRGB(235, 235, 240)
-local BONE = Color3.fromRGB(225, 220, 200)
 local FIREFLY = Color3.fromRGB(240, 230, 120)
 -- Mapa abierto: prado del Claro, roca de los bordes, caminos y trigo.
 local FIELD = Color3.fromRGB(105, 135, 70)
 local ROCK = Color3.fromRGB(110, 108, 100)
-local ROCK_DARK = Color3.fromRGB(82, 80, 76)
 local PATH = Color3.fromRGB(160, 135, 95)
 local WHEAT = Color3.fromRGB(215, 185, 95)
 local SW = World.Shadowwood
@@ -83,15 +80,11 @@ local CANVAS = Color3.fromRGB(215, 195, 160)
 -- Mapa abierto de las Arenas: mesetas rojas de los bordes, caminos de arena
 -- apisonada y la bandera roja de los bandidos.
 local MESA = Color3.fromRGB(165, 78, 55)
-local MESA_DARK = Color3.fromRGB(128, 60, 44)
 local SAND_PATH = Color3.fromRGB(222, 186, 140)
-local BANDIT_RED = Color3.fromRGB(170, 40, 35)
 
--- Claro del Ogro (jefe de la historia 2 y del Ogro de la Prueba, BossTrial).
-local BOSS_RADIUS = 28
-
+-- Claro del Ogro (jefe de la historia 2 y del Ogro de la Prueba, BossTrial),
+-- cerrado por un anillo de roca del Terrain (World.Shadowwood).
 ArenaService.BossCenter = World.Shadowwood.OgreClearing
-ArenaService.BossRadius = BOSS_RADIUS
 
 -- Fogata de cada subárea, por Id (atributos "Zone" y "Subarea").
 ArenaService.Campfires = {} :: { [string]: SpawnLocation }
@@ -215,35 +208,6 @@ local function buildBoard(subarea: World.SubareaDef)
 	end
 	plank:SetAttribute("Subarea", subarea.Id)
 	CollectionService:AddTag(plank, "QuestBoard")
-end
-
--- Arena del jefe en `center`: disco y anillo de muros con la entrada mirando
--- hacia `entry` (por donde llega el camino).
-local function buildBossArena(center: Vector3, entry: Vector3)
-	local floor = block(
-		"BossFloor",
-		Vector3.new(0.2, BOSS_RADIUS * 2, BOSS_RADIUS * 2),
-		CFrame.new(center + Vector3.new(0, FLOOR_TOP + 0.1, 0)) * CFrame.Angles(0, 0, math.rad(90)),
-		ARENA,
-		Enum.PartType.Cylinder
-	)
-	floor.CanCollide = false
-
-	local toEntry = entry - center
-	local entryAngle = math.atan2(toEntry.X, toEntry.Z)
-	local segments = 28
-	local wallRadius = BOSS_RADIUS + 1
-	local segmentLength = 2 * math.pi * wallRadius / segments + 0.3
-	for i = 0, segments - 1 do
-		local angle = (i + 0.5) / segments * 2 * math.pi
-		-- Ángulo 0 = +Z: se dejan 3 segmentos libres para la entrada.
-		local fromFront = math.abs(math.atan2(math.sin(angle - entryAngle), math.cos(angle - entryAngle)))
-		if fromFront > math.rad(20) then
-			local position = center + Vector3.new(math.sin(angle) * wallRadius, 0, math.cos(angle) * wallRadius)
-			local cframe = CFrame.lookAt(position, center) * CFrame.new(0, FLOOR_TOP + 4, 0)
-			block("ArenaWall", Vector3.new(segmentLength, 8, 2), cframe, DARK)
-		end
-	end
 end
 
 -- Distancia libre desde `from` en la dirección `direction` (horizontal) hasta
@@ -610,7 +574,7 @@ end
 
 -- Modelo de ServerStorage.ClaroProps apoyado en el suelo en (x, z), o nil si
 -- el place no lo tiene (entonces va la versión en bloques).
-local function prop(name: string, x: number, z: number, yaw: number?, base: number?): Model?
+local function prop(name: string, x: number, z: number, yaw: number?): Model?
 	local props = ServerStorage:FindFirstChild("ClaroProps")
 	local template = props and props:FindFirstChild(name)
 	if not template or not template:IsA("Model") then
@@ -624,9 +588,26 @@ local function prop(name: string, x: number, z: number, yaw: number?, base: numb
 	end
 	local box, size = model:GetBoundingBox()
 	local lift = model:GetPivot().Position.Y - (box.Position.Y - size.Y / 2)
-	model:PivotTo(CFrame.new(x, (base or FLOOR_TOP) + lift, z) * CFrame.Angles(0, math.rad(yaw or 0), 0))
+	model:PivotTo(CFrame.new(x, floorY(x, z) + lift, z) * CFrame.Angles(0, math.rad(yaw or 0), 0))
 	model.Parent = folder
 	return model
+end
+
+-- Objeto de ZoneProps apoyado en el suelo en (x, z) del mundo, girado `yaw`
+-- grados; `scale` lo agranda o achica. Nil si el place no lo tiene.
+local function place(name: string, x: number, z: number, yaw: number?, scale: number?): Model?
+	return ZoneProps.Place(
+		name,
+		CFrame.new(x, floorY(x, z), z) * CFrame.Angles(0, math.rad(yaw or (x * 7 + z * 3) % 360), 0),
+		folder,
+		scale
+	)
+end
+
+-- Igual, pero con `height` studs de alto (para lo que se pisa o se salta).
+local function placeTall(name: string, x: number, z: number, yaw: number, height: number): Model?
+	local size = ZoneProps.Size(name)
+	return if size then place(name, x, z, yaw, height / size.Y) else nil
 end
 
 -- Árbol: el pino o el árbol redondo de los props, o tronco y copa en bloques.
@@ -636,7 +617,8 @@ local function tree(x: number, z: number, kind: string?)
 		return
 	end
 	onFloor("Trunk", Vector3.new(2.5, 16, 2.5), x, z, TRUNK)
-	local crown = block("Canopy", Vector3.new(10, 10, 10), CFrame.new(x, FLOOR_TOP + 18, z), CANOPY, Enum.PartType.Ball)
+	local crown =
+		block("Canopy", Vector3.new(10, 10, 10), CFrame.new(x, floorY(x, z) + 18, z), CANOPY, Enum.PartType.Ball)
 	crown.CanCollide = false
 end
 
@@ -668,14 +650,14 @@ local function buildMill()
 		block(
 			"MillRoof",
 			Vector3.new(11, 3, 11),
-			CFrame.new(mill.X, FLOOR_TOP + 17.5, mill.Z),
+			CFrame.new(mill.X, mill.Y + FLOOR_TOP + 17.5, mill.Z),
 			Color3.fromRGB(150, 70, 50)
 		)
 		for i = 0, 3 do
 			block(
 				"MillBlade",
 				Vector3.new(1.2, 14, 0.4),
-				CFrame.new(mill.X - 5.4, FLOOR_TOP + 14, mill.Z) * CFrame.Angles(math.rad(i * 90 + 20), 0, 0),
+				CFrame.new(mill.X - 5.4, mill.Y + FLOOR_TOP + 14, mill.Z) * CFrame.Angles(math.rad(i * 90 + 20), 0, 0),
 				Color3.fromRGB(230, 225, 210)
 			).CanCollide =
 				false
@@ -685,173 +667,182 @@ end
 
 -- Mapas abiertos ------------------------------------------------------------
 -- Lo común a las zonas abiertas y cerradas (World.Shadowwood, World.RedSands;
--- reglas en PLAN.md, "Mapas abiertos"): el suelo de cada subárea con su color,
--- el agua hundida, el anillo de bordes altos, los caminos y lo que no puede
--- tapar el escenario suelto. Los puntos van en coordenadas del plano de la
--- zona (u al este, v al sur, desde su centro; `plan.At` los pasa al mundo).
+-- reglas en PLAN.md, "Mapas abiertos"): el suelo de Terrain con su relieve,
+-- sus materiales y su agua, los caminos en curva y lo que no puede tapar el
+-- escenario suelto. Los puntos van en coordenadas del plano de la zona (u al
+-- este, v al sur, desde su centro; `plan.At` los pasa al mundo).
 
 type Plan = {
 	Origin: Vector3,
 	At: (u: number, v: number, y: number?) -> Vector3,
+	GroundAt: (u: number, v: number) -> number,
 	Half: number, -- medio lado de la zona, con los bordes
 	Walkable: number, -- medio lado de lo que se camina
 	WaterBed: number,
 	InWater: (position: Vector3, margin: number?) -> boolean,
-	-- Altura del suelo en (u, v) del plano, si la zona tiene partes altas o hundidas.
-	GroundAt: ((u: number, v: number) -> number)?,
+	Roads: { { { number } } }, -- caminos que suben o bajan: puntos { u, v, altura }
 }
 
--- Colores y materiales de una zona: el suelo de cada subárea y la roca de los bordes.
+-- Materiales del Terrain de una zona. Terrain tiene un solo color por material
+-- para todo el place, así que cada zona usa los suyos.
 type Look = {
-	Ground: { [string]: Color3 },
-	GroundMaterial: Enum.Material,
-	Rock: Color3,
-	RockDark: Color3,
-	RockMaterial: Enum.Material,
+	Colors: { { any } }, -- { material, color }
+	Ground: { [string]: Enum.Material }, -- el suelo de cada subárea
+	Path: Enum.Material,
+	Cliff: Enum.Material, -- paredes, bordes y lo de abajo
+	Bed: Enum.Material, -- el fondo del agua
+	-- Material de un lugar especial (campos de sal, la plaza del templo), o nil.
+	Paint: ((u: number, v: number) -> Enum.Material?)?,
+	-- Agua de más, fuera de plan.InWater (el arroyo que se salta).
+	Water: ((u: number, v: number) -> boolean)?,
+	Bottom: number, -- de dónde a dónde se escribe (múltiplos de 4)
+	Top: number,
 }
 
-local GROUND_CELL = 20
--- Grosor del suelo bajo lo más hundido de la zona: tapa los costados de los
--- cauces, las piletas y las partes hundidas.
-local GROUND_DEPTH = 6
+local VOXEL = 4
 
--- Pedazo de suelo plano y fino (camino, agua, campo) de `a` a `b` en el plano.
-local function strip(plan: Plan, name: string, a: Vector2, b: Vector2, width: number, color: Color3, lift: number): Part
-	local from, to = plan.At(a.X, a.Y), plan.At(b.X, b.Y)
-	local length = (to - from).Magnitude
-	local mid = (from + to) / 2
-	local part = block(
-		name,
-		Vector3.new(width, 0.2, length + width),
-		CFrame.lookAt(mid, to) + Vector3.new(0, FLOOR_TOP + lift, 0),
-		color
-	)
-	part.CanCollide = false
-	part.CanQuery = false
-	return part
+-- Esquina (u, v) de la grilla de voxels de una zona: la de Terrain va cada 4
+-- studs desde el 0 del mundo, así que se corre hasta caer en ella.
+local function gridStart(plan: Plan): (number, number)
+	local function snap(origin: number): number
+		return math.floor((origin - plan.Half) / VOXEL) * VOXEL - origin
+	end
+	return snap(plan.Origin.X), snap(plan.Origin.Z)
 end
 
--- Suelo: filas de GROUND_CELL studs que juntan las celdas seguidas de la misma
--- subárea y la misma altura, así el color muestra la forma de cada una. Fuera
--- de las subáreas (los bordes) va roca. Las celdas con agua (plan.InWater)
--- quedan hundidas hasta plan.WaterBed y se llenan con agua de Terrain, donde se
--- nada. Las partes altas y hundidas (plan.GroundAt) suben o bajan su celda;
--- todas las celdas llegan hasta el mismo fondo, así sus costados tapan los
--- desniveles.
-local function buildGround(plan: Plan, look: Look)
-	local half = plan.Half
-	local bed = plan.WaterBed
+-- Caminos de una zona como líneas en curva (World.Curve), con los que suben o
+-- bajan (plan.Roads) al final: se pintan en el suelo y no los tapa nada.
+local function curvedPaths(plan: Plan, paths: { { { number } } }): { { Vector2 } }
+	local lines = {}
+	local all = table.clone(paths)
+	for _, road in plan.Roads do
+		table.insert(all, road)
+	end
+	for _, path in all do
+		local line = {}
+		for _, point in World.Curve(path, 4) do
+			table.insert(line, Vector2.new(point[1], point[2]))
+		end
+		table.insert(lines, line)
+	end
+	return lines
+end
+
+-- Qué columnas de voxels son camino: de 6 a 10 studs de ancho, con el borde irregular.
+local function pathMask(plan: Plan, lines: { { Vector2 } }): { [number]: boolean }
+	local size = 2 * plan.Half / VOXEL + 1
+	local u0, v0 = gridStart(plan)
+	local mask = {}
+	for _, line in lines do
+		for i = 2, #line do
+			local a, b = line[i - 1], line[i]
+			local min, max = a:Min(b) - Vector2.one * 6, a:Max(b) + Vector2.one * 6
+			for ci = math.max(0, math.floor((min.X - u0) / VOXEL)), math.min(size, math.ceil((max.X - u0) / VOXEL)) do
+				for ck = math.max(0, math.floor((min.Y - v0) / VOXEL)), math.min(size, math.ceil((max.Y - v0) / VOXEL)) do
+					local u, v = u0 + (ci + 0.5) * VOXEL, v0 + (ck + 0.5) * VOXEL
+					local p = Vector2.new(u, v)
+					local ab = b - a
+					local t = math.clamp((p - a):Dot(ab) / ab:Dot(ab), 0, 1)
+					if (p - (a + ab * t)).Magnitude < 4 + 1.6 * math.noise(u / 9, v / 9, 2.8) then
+						mask[ci * 10000 + ck] = true
+					end
+				end
+			end
+		end
+	end
+	return mask
+end
+
+-- Suelo de una zona en Terrain (voxels de 4 studs) a partir de su relieve
+-- (plan.GroundAt): el material de cada columna sale de su subárea (con el
+-- borde corrido por ruido, así el cambio entre subáreas no sigue la línea del
+-- polígono), de los caminos, de los lugares pintados y de la pendiente (las
+-- paredes son roca); el río, el lago y las piletas se llenan de agua. Se
+-- escribe por partes de 100 studs.
+local function buildTerrain(plan: Plan, look: Look, lines: { { Vector2 } })
 	local terrain = workspace.Terrain
-	local water = Color3.new(0, 0, 1) -- marca de celda con agua (no se pinta)
-	local lowest = bed
-	for u = -half, half - GROUND_CELL, GROUND_CELL do
-		for v = -half, half - GROUND_CELL, GROUND_CELL do
-			if plan.GroundAt then
-				lowest = math.min(lowest, plan.GroundAt(u + GROUND_CELL / 2, v + GROUND_CELL / 2))
-			end
+	for _, entry in look.Colors do
+		terrain:SetMaterialColor(entry[1], entry[2])
+	end
+	local chunk = 25 -- voxels por lado de cada parte
+	local parts = math.ceil((2 * plan.Half / VOXEL + 1) / chunk)
+	local u0, v0 = gridStart(plan)
+	local size = parts * chunk
+	local layers = (look.Top - look.Bottom) / VOXEL
+	local mask = pathMask(plan, lines)
+	-- Alturas de todas las columnas (y una más por lado, para la pendiente).
+	local heights = {}
+	for i = -1, size do
+		heights[i] = {}
+		for k = -1, size do
+			heights[i][k] = plan.GroundAt(u0 + (i + 0.5) * VOXEL, v0 + (k + 0.5) * VOXEL)
+		end
+		if i % 20 == 0 then
+			task.wait()
 		end
 	end
-	local bottom = FLOOR_TOP + lowest - GROUND_DEPTH
-	for v = -half, half - GROUND_CELL, GROUND_CELL do
-		local runStart, runColor, runHeight = -half, nil :: Color3?, 0
-		local function flush(uEnd: number)
-			if not runColor then
-				return
+	for cx = 0, parts - 1 do
+		for cz = 0, parts - 1 do
+			local materials, occupancy = {}, {}
+			for i = 1, chunk do
+				materials[i], occupancy[i] = {}, {}
+				for j = 1, layers do
+					materials[i][j], occupancy[i][j] = {}, {}
+				end
+				local ci = cx * chunk + i - 1
+				for k = 1, chunk do
+					local ck = cz * chunk + k - 1
+					local u, v = u0 + (ci + 0.5) * VOXEL, v0 + (ck + 0.5) * VOXEL
+					local h = heights[ci][ck]
+					local slope = math.max(
+						math.abs(heights[ci + 1][ck] - heights[ci - 1][ck]),
+						math.abs(heights[ci][ck + 1] - heights[ci][ck - 1])
+					) / (2 * VOXEL)
+					local world = plan.Origin + Vector3.new(u, 0, v)
+					-- El borde entre subáreas, corrido de 15 a 20 studs por ruido.
+					local ju = u + 26 * math.noise(u / 45, v / 45, 11.3) + 8 * math.noise(u / 11, v / 11, 3.3)
+					local jv = v + 26 * math.noise(u / 45, v / 45, 17.9) + 8 * math.noise(u / 11, v / 11, 5.1)
+					local subarea = World.SubareaAt(plan.Origin + Vector3.new(ju, 0, jv))
+					local surface = if slope > 1
+						then look.Cliff
+						elseif h < -1 then look.Bed
+						elseif mask[ci * 10000 + ck] then look.Path
+						else (look.Paint and look.Paint(u, v)) or (subarea and look.Ground[subarea.Id]) or look.Cliff
+					local water = (h <= plan.WaterBed + 0.5 and plan.InWater(world))
+						or (look.Water ~= nil and look.Water(u, v))
+					for j = 1, layers do
+						local y0 = look.Bottom + (j - 1) * VOXEL
+						local fill = math.clamp((h - y0) / VOXEL, 0, 1)
+						if fill > 0 then
+							materials[i][j][k] = if h - y0 > 8 then look.Cliff else surface
+							occupancy[i][j][k] = fill
+						elseif water and y0 < FLOOR_TOP - 0.6 then
+							materials[i][j][k] = Enum.Material.Water
+							occupancy[i][j][k] = 1
+						else
+							materials[i][j][k] = Enum.Material.Air
+							occupancy[i][j][k] = 0
+						end
+					end
+				end
 			end
-			local center = plan.At((runStart + uEnd) / 2, v + GROUND_CELL / 2)
-			local width = uEnd - runStart
-			if runColor == water then
-				local floor = block(
-					"WaterBed",
-					Vector3.new(width, bed - bottom, GROUND_CELL),
-					CFrame.new(center.X, (bed + bottom) / 2, center.Z),
-					look.RockDark
-				)
-				floor.Material = Enum.Material.Mud
-				terrain:FillBlock(
-					CFrame.new(center.X, (bed + FLOOR_TOP - 0.6) / 2, center.Z),
-					Vector3.new(width, FLOOR_TOP - 0.6 - bed, GROUND_CELL),
-					Enum.Material.Water
-				)
-			else
-				local top = FLOOR_TOP + runHeight
-				local ground = block(
-					"Ground",
-					Vector3.new(width, top - bottom, GROUND_CELL),
-					CFrame.new(center.X, (top + bottom) / 2, center.Z),
-					runColor
-				)
-				ground.Material = if runColor == look.Rock then look.RockMaterial else look.GroundMaterial
-			end
+			local corner = plan.Origin + Vector3.new(u0 + cx * chunk * VOXEL, look.Bottom, v0 + cz * chunk * VOXEL)
+			local region = Region3.new(corner, corner + Vector3.new(chunk, layers, chunk) * VOXEL)
+			terrain:WriteVoxels(region:ExpandToGrid(VOXEL), VOXEL, materials, occupancy)
+			task.wait()
 		end
-		for u = -half, half - GROUND_CELL, GROUND_CELL do
-			local cu, cv = u + GROUND_CELL / 2, v + GROUND_CELL / 2
-			local cell = plan.At(cu, cv)
-			local subarea = World.SubareaAt(cell)
-			local color = if plan.InWater(cell) then water elseif subarea then look.Ground[subarea.Id] else look.Rock
-			local height = if plan.GroundAt then plan.GroundAt(cu, cv) else 0
-			if color ~= runColor or height ~= runHeight then
-				flush(u)
-				runStart, runColor, runHeight = u, color, height
-			end
-		end
-		flush(half)
 	end
-end
-
-local buildSafetyWalls: (plan: Plan, color: Color3) -> ()
-
--- Bordes: un anillo continuo de paredes naturales altas (70 a 110 studs,
--- encimadas para que no queden huecos ni se puedan trepar) que cierra la zona
--- por los 4 lados, con la grieta de la puerta de la mazmorra (`door`, en el
--- borde norte). Detrás, una pared invisible por si alguien encuentra cómo
--- subir: jugando normal no se toca. Solo se sale por el portal o volviendo a
--- la ciudad.
-local function buildBorders(plan: Plan, look: Look, seed: number, door: Vector3)
-	local rng = Random.new(seed)
-	local half = plan.Half
-	local function wall(u: number, v: number)
-		local height = rng:NextNumber(70, 110)
-		local at = plan.At(u, v)
-		local peak = block(
-			"Mountain",
-			Vector3.new(rng:NextNumber(38, 46), height, rng:NextNumber(38, 46)),
-			CFrame.new(at.X, FLOOR_TOP + height / 2 - 2, at.Z) * CFrame.Angles(0, math.rad(rng:NextNumber(-12, 12)), 0),
-			if rng:NextNumber() < 0.5 then look.Rock else look.RockDark
-		)
-		peak.Material = look.RockMaterial
-	end
-	local doorAt = door - plan.Origin
-	local inset = half - 20
-	for i = -half, half, 24 do
-		-- Norte, salvo la grieta de la puerta.
-		if math.abs(i - doorAt.X) > 24 then
-			wall(i, -inset)
-		end
-		wall(i, inset)
-		wall(-inset, i)
-		wall(inset, i)
-	end
-	-- Grieta de la puerta: paredes a los lados y roca detrás, tan altas como los bordes.
-	for _, side in { -1, 1 } do
-		local at = plan.At(doorAt.X + side * 17, doorAt.Z - 16)
-		block("CrackWall", Vector3.new(10, 90, 32), CFrame.new(at.X, FLOOR_TOP + 43, at.Z), look.RockDark).Material =
-			look.RockMaterial
-	end
-	local back = plan.At(doorAt.X, -half + 15)
-	block("CrackBack", Vector3.new(64, 100, 30), CFrame.new(back.X, FLOOR_TOP + 48, back.Z), look.Rock).Material =
-		look.RockMaterial
-	buildSafetyWalls(plan, look.Rock)
 end
 
 -- Pared invisible de seguridad, por fuera de los bordes de una zona: jugando
 -- normal no se toca.
-function buildSafetyWalls(plan: Plan, color: Color3)
+local function buildSafetyWalls(plan: Plan, color: Color3)
 	local half = plan.Half
 	local height = 400
 	for _, side in { -1, 1 } do
 		for _, alongU in { true, false } do
-			local at = if alongU then plan.At(0, side * (half + 1)) else plan.At(side * (half + 1), 0)
+			local at = plan.Origin
+				+ (if alongU then Vector3.new(0, 0, side * (half + 1)) else Vector3.new(side * (half + 1), 0, 0))
 			local limit = block(
 				"ZoneLimit",
 				if alongU then Vector3.new(half * 2 + 4, height, 2) else Vector3.new(2, height, half * 2 + 4),
@@ -865,21 +856,10 @@ function buildSafetyWalls(plan: Plan, color: Color3)
 	end
 end
 
--- Caminos (se pueden dejar: todo se camina campo a través), cada uno una
--- lista de puntos del plano.
-local function buildPaths(plan: Plan, paths: { { { number } } }, color: Color3)
-	for _, path in paths do
-		for i = 2, #path do
-			local a, b = path[i - 1], path[i]
-			strip(plan, "Path", Vector2.new(a[1], a[2]), Vector2.new(b[1], b[2]), 9, color, 0.02)
-		end
-	end
-end
-
 -- Lo que no puede tapar el escenario suelto de la zona `zoneId`: fogatas,
--- sitios de mobs, cofres, puntos de encargos, caminos, agua y los lugares de
--- `places` (punto y radio). Devuelve si un punto del plano está libre.
-local function keepOut(plan: Plan, zoneId: string, places: { { any } }, paths: { { { number } } }): (Vector2) -> boolean
+-- sitios de mobs, cofres, puntos de encargos, caminos, agua, pendientes y los
+-- lugares de `places` (punto y radio). Devuelve si un punto del plano está libre.
+local function keepOut(plan: Plan, zoneId: string, places: { { any } }, lines: { { Vector2 } }): (Vector2) -> boolean
 	local circles: { { number } } = {}
 	local function keep(point: Vector3, radius: number)
 		local local3 = point - plan.Origin
@@ -909,8 +889,8 @@ local function keepOut(plan: Plan, zoneId: string, places: { { any } }, paths: {
 			end
 		end
 	end
-	for _, place in places do
-		keep(place[1], place[2])
+	for _, spot in places do
+		keep(spot[1], spot[2])
 	end
 	return function(point: Vector2): boolean
 		for _, circle in circles do
@@ -918,10 +898,9 @@ local function keepOut(plan: Plan, zoneId: string, places: { { any } }, paths: {
 				return false
 			end
 		end
-		for _, path in paths do
-			for i = 2, #path do
-				local a = Vector2.new(path[i - 1][1], path[i - 1][2])
-				local b = Vector2.new(path[i][1], path[i][2])
+		for _, line in lines do
+			for i = 2, #line do
+				local a, b = line[i - 1], line[i]
 				local along = b - a
 				local t = math.clamp((point - a):Dot(along) / along:Dot(along), 0, 1)
 				if (point - (a + along * t)).Magnitude < 10 then
@@ -930,23 +909,19 @@ local function keepOut(plan: Plan, zoneId: string, places: { { any } }, paths: {
 			end
 		end
 		-- Lo suelto va en lo llano, no en las laderas ni al borde de una pared.
-		local groundAt = plan.GroundAt
-		if groundAt then
-			local here = groundAt(point.X, point.Y)
-			for _, offset in { Vector2.new(10, 0), Vector2.new(-10, 0), Vector2.new(0, 10), Vector2.new(0, -10) } do
-				if math.abs(groundAt(point.X + offset.X, point.Y + offset.Y) - here) > 2.5 then
-					return false
-				end
+		local here = plan.GroundAt(point.X, point.Y)
+		for _, offset in { Vector2.new(10, 0), Vector2.new(-10, 0), Vector2.new(0, 10), Vector2.new(0, -10) } do
+			if math.abs(plan.GroundAt(point.X + offset.X, point.Y + offset.Y) - here) > 2.5 then
+				return false
 			end
 		end
-		-- El agua (las celdas hundidas llegan hasta media celda más allá).
-		return not plan.InWater(plan.At(point.X, point.Y), GROUND_CELL / 2 + 4)
+		return not plan.InWater(plan.At(point.X, point.Y), 14)
 	end
 end
 
--- `count` cosas sueltas (árboles, dunas, rocas) en una subárea, separadas al
--- menos `spacing` studs, sin tapar nada de `clear`. Siempre las mismas
--- (semilla fija); `put` arma cada una en un punto del mundo.
+-- `count` cosas sueltas (árboles, rocas) en una subárea, separadas al menos
+-- `spacing` studs, sin tapar nada de `clear`. Siempre las mismas (semilla
+-- fija); `put` arma cada una en un punto del mundo.
 local function scatter(
 	plan: Plan,
 	subareaId: string,
@@ -987,46 +962,88 @@ end
 
 local sw = SW.At
 local SW_LOOK: Look = {
-	Ground = { MillClearing = FIELD, DeepForest = FOREST_FLOOR, TempleRuins = RUINS_FLOOR },
-	GroundMaterial = Enum.Material.Grass,
-	Rock = ROCK,
-	RockDark = ROCK_DARK,
-	RockMaterial = Enum.Material.Slate,
+	Colors = {
+		{ Enum.Material.Grass, FIELD },
+		{ Enum.Material.LeafyGrass, FOREST_FLOOR },
+		{ Enum.Material.Rock, RUINS_FLOOR },
+		{ Enum.Material.Ground, PATH },
+		{ Enum.Material.Slate, ROCK },
+		{ Enum.Material.Cobblestone, TEMPLE },
+	},
+	Ground = {
+		MillClearing = Enum.Material.Grass,
+		DeepForest = Enum.Material.LeafyGrass,
+		TempleRuins = Enum.Material.Rock,
+	},
+	Path = Enum.Material.Ground,
+	Cliff = Enum.Material.Slate,
+	Bed = Enum.Material.Slate,
+	-- La plaza empedrada del templo en la cima, y la tierra pisada del claro
+	-- del Ogro y de la guarida.
+	Paint = function(u: number, v: number): Enum.Material?
+		local p = Vector2.new(u, v)
+		local ragged = 4 * math.noise(u / 8, v / 8, 7.7)
+		local temple = SW.Temple - SW.Origin
+		if (p - Vector2.new(temple.X, temple.Z)).Magnitude < 26 + ragged then
+			return Enum.Material.Cobblestone
+		end
+		for _, spot in { { SW.OgreClearing, 22 }, { SW.Den, 14 } } do
+			local center = spot[1] - SW.Origin
+			if (p - Vector2.new(center.X, center.Z)).Magnitude < spot[2] + ragged then
+				return Enum.Material.Ground
+			end
+		end
+		return nil
+	end,
+	Water = function(u: number, v: number): boolean
+		return SW.InStream(u, v)
+	end,
+	Bottom = -12,
+	Top = 104,
 }
 
 -- Caminos de tierra (se pueden dejar: todo se camina campo a través). El
--- principal une el pueblo, las fogatas y la puerta de la mazmorra.
+-- principal une el pueblo, las fogatas y la puerta de la mazmorra; los que
+-- suben la colina y al mirador son World.Shadowwood.Roads.
 local SW_PATHS = {
-	-- Pueblo → claro de las luciérnagas → cueva → árbol gigante → guarida
-	{ { 0, 50 }, { -60, 38 }, { -150, 20 }, { -165, -50 }, { -158, -98 } },
-	{ { -175, -140 }, { -205, -180 }, { -248, -238 } },
-	-- Pueblo → puente → fogata de las Ruinas → escalinata, y por el este a la puerta
-	{ { 0, 50 }, { 40, 5 }, { 100, -36 }, { 120, -44 } },
-	{ { 120, -76 }, { 120, -100 }, { 180, -150 }, { 180, -186 } },
-	{ { 180, -150 }, { 262, -195 }, { 262, -275 }, { 180, -284 } },
-	-- Pueblo → claro del Ogro
-	{ { 0, 50 }, { -80, 140 }, { -178, 205 } },
+	-- Pueblo → claro de las luciérnagas → boca de la cueva
+	{ { 0, 50 }, { -60, 38 }, { -150, 20 }, { -165, -50 }, { -160, -96 } },
+	-- → árbol gigante → guarida
+	{ { -165, -50 }, { -200, -95 }, { -205, -150 }, { -200, -172 }, { -240, -235 } },
+	-- Pueblo → puente → fogata de las Ruinas → pie de la colina
+	{ { 0, 50 }, { 40, 5 }, { 100, -30 }, { 120, -46 } },
+	{ { 120, -72 }, { 120, -100 }, { 118, -118 } },
+	-- Por los rellanos hasta la cima
+	{ { 112, -160 }, { 120, -172 }, { 130, -175 } },
+	{ { 232, -156 }, { 246, -172 }, { 248, -190 } },
+	{ { 205, -232 }, { 190, -236 } },
+	-- Fogata de las Ruinas → aserradero
+	{ { 120, -100 }, { 200, -110 }, { 290, -140 }, { 290, -235 } },
+	-- Pueblo → claro del Ogro, y al mirador
+	{ { 0, 50 }, { -80, 140 }, { -120, 170 }, { -170, 205 } },
+	{ { -55, 112 }, { -62, 150 }, { -60, 175 } },
 	-- Pueblo → campos → campamento goblin
 	{ { 0, 50 }, { 90, 115 }, { 172, 186 } },
 }
 
--- Lugares del Bosque que no tapa un árbol (además de sitios, cofres y caminos).
-local function swKeepOut(): (Vector2) -> boolean
+-- Lugares del Bosque que no tapa un árbol (además de sitios, cofres, caminos y laderas).
+local function swKeepOut(lines: { { Vector2 } }): (Vector2) -> boolean
 	local places: { { any } } = {
 		{ SW.Mill, 60 },
 		{ SW.OgreClearing, 40 },
 		{ SW.Webs, 30 },
 		{ SW.SpiderCave, 30 },
-		{ SW.Lake, SW.LakeRadius + 8 },
-		{ SW.GiantTree, 26 },
+		{ SW.Lake, 44 },
+		{ SW.GiantTree, 30 },
 		{ SW.Den, 30 },
 		{ SW.Lookout, 24 },
-		{ SW.DungeonDoor, 30 },
-		{ SW.RootChamber, 18 },
+		{ SW.Temple, 45 },
+		{ SW.DungeonDoor, 20 },
+		{ SW.RootChamber, 20 },
 		{ SW.GoblinCamp, 30 },
 		{ SW.GoblinPost, 22 },
-		{ SW.Bridge, 22 },
-		{ SW.Temple, 85 },
+		{ SW.Bridge, 24 },
+		{ sw(-283, -75), 30 }, -- el arroyo
 		-- Campos de trigo, huerto y casas del pueblo.
 		{ sw(140, 30), 42 },
 		{ sw(166, 124), 38 },
@@ -1038,7 +1055,7 @@ local function swKeepOut(): (Vector2) -> boolean
 	for _, camp in SW.RuinCamps do
 		table.insert(places, { camp, 26 })
 	end
-	return keepOut(SW, "Shadowwood", places, SW_PATHS)
+	return keepOut(SW, "Shadowwood", places, lines)
 end
 
 -- Árboles sueltos en una subárea del Bosque.
@@ -1055,66 +1072,68 @@ local function scatterTrees(
 	end)
 end
 
--- Objeto de ZoneProps en un punto del plano.
+-- Objeto de ZoneProps en un punto del plano del Bosque.
 local function swProp(name: string, u: number, v: number, yaw: number?, scale: number?): Model?
 	local at = sw(u, v)
-	return ZoneProps.Place(
-		name,
-		CFrame.new(at.X, FLOOR_TOP, at.Z) * CFrame.Angles(0, math.rad(yaw or (u * 7 + v * 3) % 360), 0),
-		folder,
-		scale
-	)
+	return place(name, at.X, at.Z, yaw or (u * 7 + v * 3) % 360, scale)
 end
 
 -- Campamento goblin: carpa, cajas, barril, tótem y una empalizada a medias.
+-- Se abre hacia `facing` (grados: 0 = sur, +v; 90 = este, +u), por donde
+-- llegan los caminos; la carpa y la empalizada quedan atrás.
 local function goblinCamp(center: Vector3, facing: number)
-	local x, z = center.X, center.Z
-	if not prop("Tent", x - 10, z - 8, facing) then
-		onFloor("Tent", Vector3.new(6, 5, 6), x - 10, z - 8, CANVAS)
+	local look = CFrame.new(center.X, 0, center.Z) * CFrame.Angles(0, math.rad(facing), 0)
+	local function at(x: number, z: number): Vector3
+		return (look * CFrame.new(x, 0, z)).Position
 	end
-	if not prop("Crate", x + 9, z + 4) then
-		onFloor("Crate", Vector3.new(3, 3, 3), x + 9, z + 4, LIGHT)
+	local tentAt, crateAt, barrelAt, totemAt = at(-8, -10), at(9, -4), at(-9, 6), at(12, -12)
+	if not prop("Tent", tentAt.X, tentAt.Z, facing) then
+		onFloor("Tent", Vector3.new(6, 5, 6), tentAt.X, tentAt.Z, CANVAS)
 	end
-	if not prop("Barrel", x + 6, z - 9) then
-		onFloor("Barrel", Vector3.new(3, 3.6, 3), x + 6, z - 9, TRUNK)
+	if not prop("Crate", crateAt.X, crateAt.Z) then
+		onFloor("Crate", Vector3.new(3, 3, 3), crateAt.X, crateAt.Z, LIGHT)
+	end
+	if not prop("Barrel", barrelAt.X, barrelAt.Z) then
+		onFloor("Barrel", Vector3.new(3, 3.6, 3), barrelAt.X, barrelAt.Z, TRUNK)
 	end
 	campfireLogs(center + Vector3.new(0, -1, 0))
-	ZoneProps.Place(
-		"GoblinTotem",
-		CFrame.new(x + 12, FLOOR_TOP, z - 12) * CFrame.Angles(0, math.rad(facing), 0),
-		folder
-	)
+	place("GoblinTotem", totemAt.X, totemAt.Z, facing)
 	for i = 0, 2 do
 		local angle = math.rad(facing + 140 + i * 40)
-		ZoneProps.Place(
-			"Palisade",
-			CFrame.new(x + math.sin(angle) * 17, FLOOR_TOP, z + math.cos(angle) * 17) * CFrame.Angles(0, angle, 0),
-			folder
-		)
+		place("Palisade", center.X + math.sin(angle) * 17, center.Z + math.cos(angle) * 17, math.deg(angle))
 	end
 end
 
--- Campo de trigo: espigas que se atraviesan, con los mobs entre ellas.
+-- Campo de trigo: matas de trigo (que se atraviesan) en una mancha de borde
+-- irregular, con los mobs entre ellas, y dos fardos de paja al costado.
 local function wheatField(u: number, v: number, width: number, depth: number)
-	local at = sw(u, v)
-	local field = onFloor("Wheat", Vector3.new(width, 1.6, depth), at.X, at.Z, WHEAT)
-	field.Material = Enum.Material.Grass
-	field.CanCollide = false
-	field.CanQuery = false
+	if not ZoneProps.Has("WheatPatch") then
+		local at = sw(u, v)
+		local field = onFloor("Wheat", Vector3.new(width, 1.6, depth), at.X, at.Z, WHEAT)
+		field.Material = Enum.Material.Grass
+		field.CanCollide = false
+		field.CanQuery = false
+		return
+	end
+	local rng = Random.new(u * 31 + v)
+	for du = -width / 2, width / 2, 5.5 do
+		for dv = -depth / 2, depth / 2, 5.5 do
+			local pu, pv = du + rng:NextNumber(-2, 2), dv + rng:NextNumber(-2, 2)
+			-- Mancha ovalada con el borde mordido por ruido.
+			local reach = (pu / (width / 2)) ^ 2 + (pv / (depth / 2)) ^ 2
+			if reach < 0.85 + 0.35 * math.noise((u + pu) / 14, (v + pv) / 14, 5.5) then
+				swProp("WheatPatch", u + pu, v + pv, rng:NextNumber(0, 360), rng:NextNumber(0.85, 1.15))
+			end
+		end
+	end
 	for i = 0, 1 do
-		local stack = sw(u + width / 2 + 4, v - depth / 4 + i * depth / 2)
-		block(
-			"HayBale",
-			Vector3.new(3, 4, 4),
-			CFrame.new(stack.X, FLOOR_TOP + 2, stack.Z) * CFrame.Angles(0, 0, math.rad(90)),
-			WHEAT,
-			Enum.PartType.Cylinder
-		)
+		swProp("HayBale", u + width / 2 + 5, v - depth / 4 + i * depth / 2, i * 70 + 20)
 	end
 end
 
 -- Claro del Molino: el pueblo con el molino, casas y huerto; campos de trigo,
--- el mirador, el campamento y el puesto goblin y el claro del Ogro.
+-- el mirador, el campamento y el puesto goblin y el claro del Ogro (los peñones
+-- y el anillo de roca son del Terrain).
 local function buildSwClearing(clear: (Vector2) -> boolean)
 	buildMill()
 	swProp("House", -10, 100, 160)
@@ -1127,45 +1146,14 @@ local function buildSwClearing(clear: (Vector2) -> boolean)
 	wheatField(140, 30, 64, 46)
 	wheatField(166, 124, 56, 44)
 	wheatField(22, 145, 46, 38)
-	-- Mirador: un peñón con rampas para subir y ver toda la zona.
+	-- Estandarte en lo alto del mirador.
 	local look = SW.Lookout
-	onFloor("LookoutRock", Vector3.new(28, 8, 24), look.X, look.Z, ROCK).Material = Enum.Material.Slate
-	onFloor("LookoutTop", Vector3.new(16, 16, 14), look.X + 4, look.Z - 2, ROCK_DARK).Material = Enum.Material.Slate
-	for _, ramp in
-		{
-			-- Las cuñas suben hacia su +Z: esta, girada, sube hacia el norte, al peñón.
-			{
-				Vector3.new(8, 8, 14),
-				CFrame.new(look.X - 6, FLOOR_TOP + 4, look.Z + 19) * CFrame.Angles(0, math.rad(180), 0),
-			},
-			-- La segunda sube hacia +X, a lo alto del peñón.
-			{
-				Vector3.new(6, 8, 10),
-				CFrame.new(look.X - 9, FLOOR_TOP + 12, look.Z - 2) * CFrame.Angles(0, math.rad(90), 0),
-			},
-		}
-	do
-		local wedge = Instance.new("WedgePart")
-		wedge.Name = "LookoutRamp"
-		wedge.Size = ramp[1]
-		wedge.CFrame = ramp[2]
-		wedge.Color = ROCK
-		wedge.Material = Enum.Material.Slate
-		wedge.Anchored = true
-		wedge.Parent = folder
-	end
-	block("LookoutFlag", Vector3.new(0.4, 8, 0.4), CFrame.new(look.X + 8, FLOOR_TOP + 20, look.Z - 6), TRUNK)
-	block("LookoutBanner", Vector3.new(0.2, 2.5, 4), CFrame.new(look.X + 8, FLOOR_TOP + 22.5, look.Z - 4), CITY_GOLD).CanCollide =
-		false
-	goblinCamp(SW.GoblinCamp, 220)
+	place("Banner", look.X + 4, look.Z - 4, 200)
+	goblinCamp(SW.GoblinCamp, 225)
 	local post = SW.GoblinPost
-	ZoneProps.Place("Banner", CFrame.new(post.X + 10, FLOOR_TOP, post.Z) * CFrame.Angles(0, math.rad(-90), 0), folder)
+	place("Banner", post.X + 10, post.Z, -90)
 	for i = 0, 2 do
-		ZoneProps.Place(
-			"Palisade",
-			CFrame.new(post.X - 12, FLOOR_TOP, post.Z - 10 + i * 10) * CFrame.Angles(0, math.rad(90), 0),
-			folder
-		)
+		place("Palisade", post.X - 12, post.Z - 10 + i * 10, 90)
 	end
 	if not prop("Crate", post.X + 4, post.Z + 12) then
 		onFloor("Crate", Vector3.new(3, 3, 3), post.X + 4, post.Z + 12, LIGHT)
@@ -1175,10 +1163,10 @@ local function buildSwClearing(clear: (Vector2) -> boolean)
 		local point = sw(at[1], at[2])
 		tree(point.X, point.Z, "Pine")
 	end
-	buildBossArena(SW.OgreClearing, sw(-120, 170))
+	-- Pinos por fuera del anillo de roca del claro del Ogro.
 	for i = 0, 11 do
 		local angle = i / 12 * 2 * math.pi
-		local point = SW.OgreClearing + Vector3.new(math.sin(angle), 0, math.cos(angle)) * 44
+		local point = SW.OgreClearing + Vector3.new(math.sin(angle), 0, math.cos(angle)) * 46
 		if math.abs(math.atan2(math.sin(angle - 2.2), math.cos(angle - 2.2))) > 0.5 then
 			tree(point.X, point.Z, "Pine")
 		end
@@ -1193,36 +1181,38 @@ local function buildSwClearing(clear: (Vector2) -> boolean)
 	end
 end
 
--- Río: el cauce y el agua los arma el suelo (buildGround). Aquí, las rocas
--- donde nace y las de las orillas, y el puente de piedra de orilla a orilla:
--- un tablero apenas sobre el suelo con barandas y dos pilares en el agua (el
--- cofre queda en el fondo, debajo del tablero).
+-- Río: el cauce y el agua son del Terrain. Aquí, las rocas donde nace y las de
+-- las orillas, y el puente de piedra de orilla a orilla (el cofre queda en el
+-- fondo, debajo): el modelo se ve y unas paredes invisibles hacen de tablero y
+-- barandas, a ras del suelo de las orillas (el modelo baja BRIDGE_SINK para que
+-- su tablero quede a esa altura).
+local BRIDGE_SINK = -0.7
 local function buildSwRiver()
 	local bridge = SW.Bridge
-	local span = SW.RiverHalf * 2 + 14
-	block("BridgeDeck", Vector3.new(12, 1, span), CFrame.new(bridge.X, FLOOR_TOP + 0.5, bridge.Z), TEMPLE).Material =
-		Enum.Material.Cobblestone
-	for _, side in { -1, 1 } do
-		block(
-			"BridgeRail",
-			Vector3.new(1, 2.5, span),
-			CFrame.new(bridge.X + side * 5.5, FLOOR_TOP + 2.25, bridge.Z),
-			TEMPLE
-		).Material =
-			Enum.Material.Cobblestone
-		for _, along in { -1, 1 } do
-			onFloor("BridgePost", Vector3.new(1.6, 4, 1.6), bridge.X + side * 5.5, bridge.Z + along * span / 2, TEMPLE)
+	local u = bridge.X - SW.Origin.X
+	-- El tablero cruza el río en perpendicular a su curso en ese punto.
+	local slope = SW.RiverV(u + 1) - SW.RiverV(u - 1)
+	local base = Vector3.new(bridge.X, FLOOR_TOP, bridge.Z)
+	local look = CFrame.lookAt(base, base + Vector3.new(-slope, 0, 2))
+	local span = 42
+	-- Tres tramos del modelo (largo en su X) seguidos de orilla a orilla.
+	local size = ZoneProps.Size("StoneBridge")
+	if size then
+		for i = -1, 1 do
+			local piece = look * CFrame.new(0, BRIDGE_SINK, i * span / 3) * CFrame.Angles(0, math.rad(90), 0)
+			ZoneProps.Place("StoneBridge", piece, folder, span / 3 / size.X)
 		end
-		local pier = block(
-			"BridgePier",
-			Vector3.new(12, -SW.WaterBed, 2.5),
-			CFrame.new(bridge.X, SW.WaterBed / 2, bridge.Z + side * 5),
-			TEMPLE
-		)
-		pier.Material = Enum.Material.Cobblestone
+	end
+	local deck = block("BridgeDeck", Vector3.new(10, 1, span), look * CFrame.new(0, 0.5, 0), TEMPLE)
+	deck.Material = Enum.Material.Cobblestone
+	deck.Transparency = if size then 1 else 0
+	for _, side in { -1, 1 } do
+		local rail = block("BridgeRail", Vector3.new(1, 2.5, span), look * CFrame.new(side * 4.5, 2.25, 0), TEMPLE)
+		rail.Material = Enum.Material.Cobblestone
+		rail.Transparency = if size then 1 else 0
 	end
 	-- Rocas donde nace el río y en las orillas.
-	for _, at in { { -40, -60 }, { -38, -47 }, { -38, -73 }, { 60, -80 }, { 200, -80 }, { 260, -38 }, { 10, -40 } } do
+	for _, at in { { -42, -62 }, { -38, -47 }, { -38, -75 }, { 60, -80 }, { 200, -86 }, { 260, -38 }, { 10, -40 } } do
 		local point = sw(at[1], at[2])
 		boulder(point.X, point.Z, at[1])
 	end
@@ -1230,34 +1220,35 @@ end
 
 -- Bosque Profundo: telarañas (cubren de los escupitajos), la cueva de las
 -- arañas, el lago neblinoso, el árbol gigante, el claro de las luciérnagas con
--- la fogata, la guarida de Colmillo Gris, un tronco caído y un arroyo escondido.
+-- la fogata, la guarida de Colmillo Gris y un tronco caído (la cueva, la
+-- guarida, el lago y el arroyo escondido son del Terrain).
 local function buildSwForest(clear: (Vector2) -> boolean)
-	-- Árbol gigante: el hito del bosque, se ve desde el pueblo.
+	-- Árbol gigante: el hito del bosque, se ve desde el pueblo. El modelo se
+	-- atraviesa; su tronco choca.
 	local giant = SW.GiantTree
-	block(
-		"GiantTrunk",
-		Vector3.new(80, 14, 14),
-		CFrame.new(giant.X, FLOOR_TOP + 40, giant.Z) * CFrame.Angles(0, 0, math.rad(90)),
-		TRUNK,
-		Enum.PartType.Cylinder
-	)
-	for i, crown in { Vector3.new(0, 82, 0), Vector3.new(-16, 72, 10), Vector3.new(14, 70, -12) } do
-		local ball =
-			block("GiantCanopy", Vector3.one * (54 - i * 8), CFrame.new(giant + crown), CANOPY, Enum.PartType.Ball)
-		ball.CanCollide = false
-		ball.Material = Enum.Material.Grass
-	end
-	for i = 0, 4 do
-		local angle = i * 2 * math.pi / 5
-		local root = block(
-			"GiantRoot",
-			Vector3.new(4, 4, 18),
-			CFrame.new(giant + Vector3.new(math.sin(angle) * 10, FLOOR_TOP + 1.5, math.cos(angle) * 10))
-				* CFrame.Angles(0, angle, 0)
-				* CFrame.Angles(math.rad(-12), 0, 0),
-			TRUNK
+	if place("GiantTree", giant.X, giant.Z, 30) then
+		local trunk = block(
+			"GiantTrunk",
+			Vector3.new(60, 12, 12),
+			CFrame.new(giant.X, giant.Y + 30, giant.Z) * CFrame.Angles(0, 0, math.rad(90)),
+			TRUNK,
+			Enum.PartType.Cylinder
 		)
-		root.CanCollide = false
+		trunk.Transparency = 1
+	else
+		block(
+			"GiantTrunk",
+			Vector3.new(80, 14, 14),
+			CFrame.new(giant.X, giant.Y + 40, giant.Z) * CFrame.Angles(0, 0, math.rad(90)),
+			TRUNK,
+			Enum.PartType.Cylinder
+		)
+		for i, crown in { Vector3.new(0, 82, 0), Vector3.new(-16, 72, 10), Vector3.new(14, 70, -12) } do
+			local ball =
+				block("GiantCanopy", Vector3.one * (54 - i * 8), CFrame.new(giant + crown), CANOPY, Enum.PartType.Ball)
+			ball.CanCollide = false
+			ball.Material = Enum.Material.Grass
+		end
 	end
 
 	-- Telarañas entre los troncos: paredes finas que cortan la línea del escupitajo.
@@ -1266,14 +1257,7 @@ local function buildSwForest(clear: (Vector2) -> boolean)
 		local part = onFloor("Web", Vector3.new(9, 8, 0.3), at.X, at.Z, WEB, web[3])
 		part.Transparency = 0.45
 		part.Material = Enum.Material.Fabric
-		if
-			ZoneProps.Place(
-				"Cobweb",
-				CFrame.new(at.X, FLOOR_TOP, at.Z) * CFrame.Angles(0, math.rad(web[3]), 0),
-				folder,
-				0.6
-			)
-		then
+		if place("Cobweb", at.X, at.Z, web[3], 0.6) then
 			part.Transparency = 1
 		end
 	end
@@ -1282,39 +1266,20 @@ local function buildSwForest(clear: (Vector2) -> boolean)
 	local curtain = onFloor("WebCurtain", Vector3.new(0.3, 9, 16), curtainAt.X, curtainAt.Z, WEB)
 	curtain.Transparency = 0.35
 	curtain.CanCollide = false
-	if
-		ZoneProps.Place(
-			"Cobweb",
-			CFrame.new(curtainAt.X, FLOOR_TOP, curtainAt.Z) * CFrame.Angles(0, math.rad(90), 0),
-			folder,
-			1
-		)
-	then
+	if place("Cobweb", curtainAt.X, curtainAt.Z, 90, 1) then
 		curtain.Transparency = 1
 	end
 
-	-- Cueva de las arañas: herradura de rocas abierta al sur, con techo atrás.
-	local cave = SW.SpiderCave
-	for i = 0, 11 do
-		local angle = i / 12 * 2 * math.pi
-		if math.abs(math.atan2(math.sin(angle), math.cos(angle))) > math.rad(40) then
-			local at = cave + Vector3.new(math.sin(angle), 0, math.cos(angle)) * 22
-			onFloor("CaveRock", Vector3.new(12, 12, 9), at.X, at.Z, ROCK_DARK, math.deg(angle)).Material =
-				Enum.Material.Slate
-		end
-	end
-	block("CaveRoof", Vector3.new(40, 3, 24), CFrame.new(cave.X, FLOOR_TOP + 13.5, cave.Z - 10), ROCK_DARK).Material =
-		Enum.Material.Slate
-	for _, at in { { -176, -130 }, { -146, -136 }, { -290, -140 }, { -268, -118 } } do
+	-- Sacos de huevos en la cueva y en el nido del fondo.
+	for _, at in { { -170, -130 }, { -150, -134 }, { -164, -112 }, { -290, -140 }, { -268, -118 } } do
 		swProp("EggSacs", at[1], at[2])
 	end
 
-	-- Lago neblinoso (hundido con su agua en buildGround), rocas en la
-	-- orilla y su niebla.
+	-- Lago neblinoso (hundido con su agua en el Terrain), rocas en la orilla y su niebla.
 	local lake = SW.Lake
 	for i = 0, 6 do
 		local angle = i / 7 * 2 * math.pi + 0.4
-		local shore = lake + Vector3.new(math.sin(angle), 0, math.cos(angle)) * (SW.LakeRadius + 12)
+		local shore = lake + Vector3.new(math.sin(angle), 0, math.cos(angle)) * 48
 		boulder(shore.X, shore.Z, i * 50)
 	end
 	for i = 0, 4 do
@@ -1322,7 +1287,7 @@ local function buildSwForest(clear: (Vector2) -> boolean)
 		local mist = block(
 			"Mist",
 			Vector3.new(26, 6, 26),
-			CFrame.new(lake + Vector3.new(math.sin(angle) * 14, 3, math.cos(angle) * 14)),
+			CFrame.new(lake.X + math.sin(angle) * 14, FLOOR_TOP + 3, lake.Z + math.cos(angle) * 14),
 			Color3.fromRGB(225, 230, 235),
 			Enum.PartType.Ball
 		)
@@ -1331,14 +1296,6 @@ local function buildSwForest(clear: (Vector2) -> boolean)
 		mist.CanQuery = false
 		mist.CastShadow = false
 	end
-	-- Arroyo escondido que baja de las montañas al lago (cofre en la orilla).
-	-- Agua baja de Terrain sobre el suelo: se vadea.
-	local from, to = sw(-305, -100), sw(-262, -50)
-	workspace.Terrain:FillBlock(
-		CFrame.lookAt((from + to) / 2, to) + Vector3.new(0, FLOOR_TOP + 0.4, 0),
-		Vector3.new(6, 1.4, (to - from).Magnitude),
-		Enum.Material.Water
-	)
 
 	-- Luciérnagas sobre el claro de la fogata.
 	local fire = World.Subareas.DeepForest.Campfire
@@ -1355,42 +1312,28 @@ local function buildSwForest(clear: (Vector2) -> boolean)
 		bug.CanCollide = false
 	end
 
-	-- Guarida de Colmillo Gris: anillo de rocas con la entrada hacia el bosque,
-	-- huesos y raíces negras.
+	-- Guarida de Colmillo Gris (el anillo de roca es del Terrain): huesos y raíces negras.
 	local den = SW.Den
-	for i = 0, 9 do
-		local angle = i / 10 * 2 * math.pi
-		if math.abs(math.atan2(math.sin(angle - math.rad(60)), math.cos(angle - math.rad(60)))) > math.rad(30) then
-			boulder(den.X + math.sin(angle) * 19, den.Z + math.cos(angle) * 19, i * 40)
-		end
+	for i, at in { { -6, 4 }, { 7, -5 }, { 1, 9 } } do
+		place("Bones", den.X + at[1], den.Z + at[2], i * 70)
 	end
-	for i = 1, 6 do
-		onFloor("Bone", Vector3.new(0.5, 0.5, 2.2), den.X + (i * 7 % 13) - 6, den.Z + (i * 5 % 11) - 5, BONE, i * 50)
-	end
-	for _, at in { { -8, 4 }, { 6, -7 }, { 2, 10 } } do
-		local root = onFloor("DenRoot", Vector3.new(1, 1, 9), den.X + at[1], den.Z + at[2], ROOT_DARK, at[1] * 20)
-		root.CanCollide = false
+	for _, at in { { -9, -8 }, { 10, 6 } } do
+		place("RootKnot", den.X + at[1], den.Z + at[2])
 	end
 
-	-- Tronco caído con rampa (cofre arriba).
-	local trunk = World.Chests.FallenTrunk.Position
-	block(
-		"FallenTrunk",
-		Vector3.new(26, 4, 4),
-		CFrame.new(trunk.X, FLOOR_TOP + 2, trunk.Z)
-			* CFrame.Angles(0, math.rad(90), 0)
-			* CFrame.Angles(math.rad(90), 0, 0),
-		TRUNK,
-		Enum.PartType.Cylinder
-	)
-	local ramp = Instance.new("WedgePart")
-	ramp.Name = "TrunkRamp"
-	ramp.Size = Vector3.new(4, 4, 8)
-	-- Las cuñas suben hacia su +Z: girada, sube hacia el norte, a la punta del tronco.
-	ramp.CFrame = CFrame.new(trunk.X, FLOOR_TOP + 2, trunk.Z + 17) * CFrame.Angles(0, math.rad(180), 0)
-	ramp.Color = TRUNK
-	ramp.Anchored = true
-	ramp.Parent = folder
+	-- Tronco caído (el cofre va arriba, a 4 studs: se sube de un salto).
+	local trunkAt = World.Chests.FallenTrunk.Position
+	if not placeTall("MossyLog", trunkAt.X, trunkAt.Z, 90, 4) then
+		block(
+			"FallenTrunk",
+			Vector3.new(26, 4, 4),
+			CFrame.new(trunkAt.X, floorY(trunkAt.X, trunkAt.Z) + 2, trunkAt.Z)
+				* CFrame.Angles(0, math.rad(90), 0)
+				* CFrame.Angles(math.rad(90), 0, 0),
+			TRUNK,
+			Enum.PartType.Cylinder
+		)
+	end
 
 	for _, at in { { -60, -120 }, { -250, 30 }, { -130, -210 }, { -280, -200 }, { -60, -280 } } do
 		swProp("DeadTree", at[1], at[2])
@@ -1401,149 +1344,137 @@ local function buildSwForest(clear: (Vector2) -> boolean)
 	for _, at in { { -140, 0 }, { -175, 45 }, { -215, -150 }, { -100, -130 }, { -270, 60 }, { -150, -240 } } do
 		swProp("GlowMushrooms", at[1], at[2])
 	end
-	for _, at in { { -110, -200 }, { -245, -270 }, { -200, -130 } } do
+	for _, at in { { -110, -200 }, { -245, -280 }, { -200, -130 } } do
 		swProp("RootKnot", at[1], at[2])
 	end
 	scatterTrees("DeepForest", 170, 15, { "Pine", "Pine", "TreeRound" }, 11, clear)
 end
 
--- Ruinas del Templo Verde: la colina del templo con la escalinata, las
--- columnas y el cristal morado, 3 campamentos goblin (el C es un aserradero),
--- la sala de raíces y la puerta de la Guarida de Raíz Negra (DungeonService).
+-- Hilera de piezas de muro en ruinas (modelo de ZoneProps, de `height` studs
+-- de alto) a lo largo de `length` studs, centrada en `at` y girada `yaw`.
+-- Devuelve si el place tiene el modelo.
+local function wallRow(name: string, at: Vector3, yaw: number, length: number, height: number): boolean
+	local size = ZoneProps.Size(name)
+	if not size then
+		return false
+	end
+	local scale = height / size.Y
+	local count = math.max(1, math.ceil(length / (size.X * scale) - 0.2))
+	local look = CFrame.new(at.X, 0, at.Z) * CFrame.Angles(0, math.rad(yaw), 0)
+	for i = 1, count do
+		local piece = look * CFrame.new((i - (count + 1) / 2) * length / count, 0, 0)
+		place(name, piece.X, piece.Z, yaw + (i % 2) * 180, scale)
+	end
+	return true
+end
+
+-- Muro en ruinas con una pared invisible de `length` × `height` detrás, para
+-- que no se salte por su parte más baja (salas de cofres con encargo).
+local function ruinWall(name: string, at: Vector3, yaw: number, length: number, height: number)
+	local look = CFrame.new(at.X, floorY(at.X, at.Z), at.Z) * CFrame.Angles(0, math.rad(yaw), 0)
+	local shown = wallRow(name, at, yaw, length, height)
+	local wall = block("RuinWall", Vector3.new(length, height, 2), look * CFrame.new(0, height / 2, 0), DARK)
+	wall.Transparency = if shown then 1 else 0
+end
+
+-- Ruinas del Templo Verde: el templo en la cima de la colina (columnas, el
+-- cristal morado y la puerta de la Guarida de Raíz Negra, DungeonService), los
+-- campamentos goblin en los rellanos (el C es el aserradero, al pie) y la sala
+-- de raíces. La colina, sus rellanos y su camino son del Terrain.
 local function buildSwRuins(clear: (Vector2) -> boolean)
 	local temple = SW.Temple
-	local size = SW.TempleSize
-	local top = SW.TempleTop
-	block(
-		"TemplePlatform",
-		Vector3.new(size.X, top, size.Y),
-		CFrame.new(temple.X, FLOOR_TOP + top / 2, temple.Z),
-		TEMPLE
-	).Material =
-		Enum.Material.Cobblestone
-	local front = temple.Z + size.Y / 2
-	local stairs = Instance.new("WedgePart")
-	stairs.Name = "TempleStairs"
-	stairs.Size = Vector3.new(24, top, 10)
-	-- Girada para que suba hacia el norte, a la plataforma.
-	stairs.CFrame = CFrame.new(temple.X, FLOOR_TOP + top / 2, front + 5) * CFrame.Angles(0, math.rad(180), 0)
-	stairs.Color = TEMPLE
-	stairs.Material = Enum.Material.Cobblestone
-	stairs.Anchored = true
-	stairs.Parent = folder
-	-- Columnas al borde de la colina (algunas caídas).
-	for i = 0, 9 do
-		local along = (i % 5) / 4
-		local x = temple.X - size.X / 2 + 4 + along * (size.X - 8)
-		local z = if i < 5 then front - 4 else temple.Z - size.Y / 2 + 4
-		if i ~= 2 and i ~= 7 then
-			block("TempleColumn", Vector3.new(3, 12, 3), CFrame.new(x, FLOOR_TOP + top + 6, z), TEMPLE)
+	-- Columnas alrededor de la plaza de la cima, con huecos hacia el camino
+	-- (sureste) y hacia la puerta (norte); algunas caídas.
+	for i = 0, 11 do
+		local angle = i / 12 * 2 * math.pi
+		local direction = Vector2.new(math.sin(angle), math.cos(angle))
+		local toRoad = Vector2.new(0.97, 0.25)
+		if direction:Dot(toRoad) < 0.85 and direction.Y > -0.85 then
+			local x, z = temple.X + direction.X * 30, temple.Z + direction.Y * 30
+			if i % 4 == 1 then
+				local column = place("MossColumn", x, z, math.deg(angle))
+				if column then
+					column:PivotTo(column:GetPivot() * CFrame.new(0, -2, 0) * CFrame.Angles(0, 0, math.rad(80)))
+				end
+			else
+				place("MossColumn", x, z, math.deg(angle))
+			end
 		end
 	end
-	-- Cristal morado sobre la colina: el hito de las Ruinas.
-	local crystalAt = temple + Vector3.new(0, 0, -size.Y / 2 + 12)
-	block("CrystalBase", Vector3.new(10, 6, 10), CFrame.new(crystalAt.X, FLOOR_TOP + top + 3, crystalAt.Z), TEMPLE)
+	-- Cristal morado en el medio de la plaza: el hito de las Ruinas.
+	local crystal = place("Crystals", temple.X, temple.Z, 20, 4)
 	local glow = Instance.new("PointLight")
 	glow.Color = ROOT
 	glow.Range = 40
 	glow.Brightness = 2
-	for i, shard in { { 0, 34, 0 }, { -4, 20, 18 }, { 4, 16, -20 } } do
-		local crystal = block(
-			"Crystal",
-			Vector3.new(5 - i, shard[2], 5 - i),
-			CFrame.new(crystalAt + Vector3.new(shard[1], FLOOR_TOP + top + 6 + shard[2] / 2, 0))
-				* CFrame.Angles(0, math.rad(45), math.rad(shard[3])),
-			ROOT
-		)
-		crystal.Material = Enum.Material.Neon
-		crystal.CanCollide = false
-		if i == 1 then
-			glow.Parent = crystal
+	if crystal then
+		glow.Parent = crystal.PrimaryPart or crystal:FindFirstChildWhichIsA("BasePart")
+	else
+		for i, shard in { { 0, 34, 0 }, { -4, 20, 18 }, { 4, 16, -20 } } do
+			local piece = block(
+				"Crystal",
+				Vector3.new(5 - i, shard[2], 5 - i),
+				CFrame.new(temple + Vector3.new(shard[1], FLOOR_TOP + shard[2] / 2, 0))
+					* CFrame.Angles(0, math.rad(45), math.rad(shard[3])),
+				ROOT
+			)
+			piece.Material = Enum.Material.Neon
+			piece.CanCollide = false
+			if i == 1 then
+				glow.Parent = piece
+			end
 		end
+	end
+	for _, at in { { 160, -222 }, { 204, -250 } } do
+		swProp("RuneStone", at[1], at[2])
 	end
 
-	-- Escalinata rota junto a la fogata, después del puente, y el arco.
-	local fire = World.Subareas.TempleRuins.Campfire
-	for i = 0, 2 do
-		onFloor("BrokenStep", Vector3.new(10 - i * 2, 1 + i, 3), fire.X - 16, fire.Z - 6 - i * 3, TEMPLE)
-	end
+	-- Arco junto a la fogata, después del puente, y columnas sueltas al pie.
 	swProp("RuinArch", 120, -88, 0)
-	for _, at in
-		{
-			{ 60, -195 },
-			{ 95, -130 },
-			{ 230, -150 },
-			{ 300, -160 },
-			{ 40, -270 },
-			{ 140, -300 },
-			{ 285, -290 },
-			{ 200, -100 },
-		}
-	do
-		local point = sw(at[1], at[2])
-		if
-			not ZoneProps.Place(
-				"MossColumn",
-				CFrame.new(point.X, FLOOR_TOP, point.Z) * CFrame.Angles(0, math.rad((at[1] * 13) % 360), 0),
-				folder
-			)
-		then
-			onFloor("Column", Vector3.new(3, 14, 3), point.X, point.Z, TEMPLE)
-		end
+	for _, at in { { 60, -195 }, { 95, -130 }, { 300, -160 }, { 40, -270 }, { 285, -290 }, { 200, -100 } } do
+		swProp("MossColumn", at[1], at[2], (at[1] * 13) % 360)
 	end
 	for _, at in { { 80, -100 }, { 160, -140 }, { 240, -240 }, { 30, -180 } } do
 		swProp("RuneStone", at[1], at[2])
 	end
-	for _, at in { { 150, -296 }, { 214, -298 }, { 90, -240 }, { 300, -100 } } do
+	for _, at in { { 90, -240 }, { 300, -100 }, { 150, -290 } } do
 		swProp("RootKnot", at[1], at[2])
 	end
 	-- Columna caída sobre el cofre.
 	local fallen = World.Chests.FallenColumn.Position
-	block(
-		"FallenColumn",
-		Vector3.new(16, 3, 3),
-		CFrame.new(fallen.X + 6, FLOOR_TOP + 4.6, fallen.Z) * CFrame.Angles(0, math.rad(15), math.rad(-14)),
-		TEMPLE,
-		Enum.PartType.Cylinder
-	)
-
-	-- Campamentos goblin en las laderas; el C es el aserradero.
-	goblinCamp(SW.RuinCamps[1], 60)
-	goblinCamp(SW.RuinCamps[2], -60)
-	local mill = SW.RuinCamps[3]
-	for i = 0, 2 do
-		block(
-			"SawLog",
-			Vector3.new(18, 3, 3),
-			CFrame.new(mill.X - 12, FLOOR_TOP + 1.5 + i * 2.6, mill.Z + 12 - i * 1.5)
-				* CFrame.Angles(0, math.rad(90), 0),
-			TRUNK,
-			Enum.PartType.Cylinder
-		)
+	local lying = place("MossColumn", fallen.X + 6, fallen.Z, 15)
+	if lying then
+		lying:PivotTo(lying:GetPivot() * CFrame.new(0, 1, 0) * CFrame.Angles(0, 0, math.rad(76)))
 	end
-	onFloor("SawTable", Vector3.new(14, 3, 5), mill.X + 4, mill.Z + 14, WOOD_BROWN)
-	local saw = block(
-		"SawBlade",
-		Vector3.new(0.4, 6, 6),
-		CFrame.new(mill.X + 4, FLOOR_TOP + 4.5, mill.Z + 14),
-		LIGHT,
-		Enum.PartType.Cylinder
-	)
-	saw.CanCollide = false
+
+	-- Campamentos goblin en los rellanos; el C, el aserradero, al pie.
+	goblinCamp(SW.RuinCamps[1], 45)
+	goblinCamp(SW.RuinCamps[2], 225)
+	local mill = SW.RuinCamps[3]
+	place("LogPile", mill.X - 12, mill.Z + 12, 0)
+	place("SawTable", mill.X + 4, mill.Z + 14, 0)
 	campfireLogs(mill + Vector3.new(0, -1, 0))
 	for i = 0, 3 do
 		local stump = sw(270 + (i % 2) * 18, -215 - math.floor(i / 2) * 60)
-		onFloor("Stump", Vector3.new(4, 2, 4), stump.X, stump.Z, TRUNK)
+		place("Stump", stump.X, stump.Z, i * 50)
 	end
 
-	-- Puerta de la Guarida de Raíz Negra, en la grieta al pie de las montañas.
+	-- Puerta de la Guarida de Raíz Negra, al fondo de la plaza de la cima: el
+	-- arco de raíces (modelo, se atraviesa) con la puerta en el medio.
 	local doorAt = SW.DungeonDoor
-	for _, dx in { -8, 8 } do
-		block("DoorPost", Vector3.new(3, 16, 3), CFrame.new(doorAt.X + dx, FLOOR_TOP + 8, doorAt.Z), TEMPLE)
+	local gate = place("RootGate", doorAt.X, doorAt.Z - 4, 180)
+	if not gate then
+		for _, dx in { -8, 8 } do
+			onFloor("DoorPost", Vector3.new(3, 16, 3), doorAt.X + dx, doorAt.Z, TEMPLE)
+		end
+		block("DoorLintel", Vector3.new(19, 3, 3), CFrame.new(doorAt.X, doorAt.Y + FLOOR_TOP + 17.5, doorAt.Z), TEMPLE)
 	end
-	block("DoorLintel", Vector3.new(19, 3, 3), CFrame.new(doorAt.X, FLOOR_TOP + 17.5, doorAt.Z), TEMPLE)
-	local door =
-		block("DungeonDoor", Vector3.new(13, 15, 1), CFrame.new(doorAt.X, FLOOR_TOP + 7.5, doorAt.Z), ROOT_DARK)
+	local door = block(
+		"DungeonDoor",
+		Vector3.new(13, 15, 1),
+		CFrame.new(doorAt.X, doorAt.Y + FLOOR_TOP + 7.5, doorAt.Z),
+		ROOT_DARK
+	)
 	door:SetAttribute("Dungeon", "BlackrootDen")
 	CollectionService:AddTag(door, "DungeonDoor")
 	ArenaService.DungeonDoors.BlackrootDen = door
@@ -1551,27 +1482,33 @@ local function buildSwRuins(clear: (Vector2) -> boolean)
 		local vein = block(
 			"DoorRoot",
 			Vector3.new(0.6, 13, 0.3),
-			CFrame.new(doorAt.X - 4 + i * 4, FLOOR_TOP + 7.5, doorAt.Z + 0.7)
+			CFrame.new(doorAt.X - 4 + i * 4, doorAt.Y + FLOOR_TOP + 7.5, doorAt.Z + 0.7)
 				* CFrame.Angles(0, 0, math.rad(-15 + i * 15)),
 			ROOT
 		)
 		vein.Material = Enum.Material.Neon
 		vein.CanCollide = false
 	end
-	swProp("RootPillar", 152, -282, 30, 0.6)
 	-- Cartel de la puerta (CityController: el nombre).
-	local marker =
-		block("PlaceMarker", Vector3.new(1, 6, 1), CFrame.new(doorAt.X - 12, FLOOR_TOP + 3, doorAt.Z + 6), TEMPLE)
+	local marker = block(
+		"PlaceMarker",
+		Vector3.new(1, 6, 1),
+		CFrame.new(doorAt.X - 12, doorAt.Y + FLOOR_TOP + 3, doorAt.Z + 6),
+		TEMPLE
+	)
+	marker.Transparency = 1
+	marker.CanCollide = false
 	marker:SetAttribute("Place", "BlackrootGate")
 	marker:SetAttribute("Open", true)
 	CollectionService:AddTag(marker, "CityPlace")
 
-	-- Sala de raíces: tres muros y una cortina de raíces al sur que el cliente
-	-- abre a quien ya purificó las raíces (etiqueta "RootCurtain", encargo PurifyRoots).
+	-- Sala de raíces: tres muros en ruinas y una cortina de raíces al sur que
+	-- el cliente abre a quien ya purificó las raíces (etiqueta "RootCurtain",
+	-- encargo PurifyRoots).
 	local chamber = SW.RootChamber
-	onFloor("ChamberWall", Vector3.new(2, WALL_HEIGHT, 20), chamber.X - 10, chamber.Z, DARK)
-	onFloor("ChamberWall", Vector3.new(2, WALL_HEIGHT, 20), chamber.X + 10, chamber.Z, DARK)
-	onFloor("ChamberWall", Vector3.new(22, WALL_HEIGHT, 2), chamber.X, chamber.Z - 10, DARK)
+	ruinWall("StoneWall", chamber + Vector3.new(-10, 0, 0), 90, 20, WALL_HEIGHT)
+	ruinWall("StoneWall", chamber + Vector3.new(10, 0, 0), 90, 20, WALL_HEIGHT)
+	ruinWall("StoneWall", chamber + Vector3.new(0, 0, -10), 0, 22, WALL_HEIGHT)
 	local rootCurtain = onFloor("RootCurtain", Vector3.new(19, WALL_HEIGHT, 1.5), chamber.X, chamber.Z + 10, ROOT_DARK)
 	rootCurtain:SetAttribute("Quest", "PurifyRoots")
 	CollectionService:AddTag(rootCurtain, "RootCurtain")
@@ -1580,11 +1517,11 @@ local function buildSwRuins(clear: (Vector2) -> boolean)
 end
 
 local function buildShadowwood()
-	buildGround(SW, SW_LOOK)
-	buildBorders(SW, SW_LOOK, 7, SW.DungeonDoor)
-	buildPaths(SW, SW_PATHS, PATH)
+	local lines = curvedPaths(SW, SW_PATHS)
+	buildTerrain(SW, SW_LOOK, lines)
+	buildSafetyWalls(SW, ROCK)
 	buildSwRiver()
-	local clear = swKeepOut()
+	local clear = swKeepOut(lines)
 	buildSwClearing(clear)
 	buildSwForest(clear)
 	buildSwRuins(clear)
@@ -1596,26 +1533,33 @@ end
 -- anillo de mesetas rojas con el cañón de Rashid al sureste.
 
 local rs = RS.At
--- Materiales del Terrain de las Arenas: el suelo de cada subárea, los
--- caminos, las paredes de roca y los campos de sal. Terrain tiene un solo color
--- por material para todo el place: las zonas siguientes usan otros materiales.
-local RS_TERRAIN = {
+local RS_SALT = RS.SaltFlats - RS.Origin
+local RS_LOOK: Look = {
+	Colors = {
+		{ Enum.Material.Sand, SAND_FLOOR },
+		{ Enum.Material.Limestone, SAND_LIGHT },
+		{ Enum.Material.Pavement, SAND_CITY },
+		{ Enum.Material.Concrete, SAND_PATH },
+		{ Enum.Material.Sandstone, MESA },
+		{ Enum.Material.Salt, SALT },
+	},
 	Ground = {
 		SaltOasis = Enum.Material.Sand,
 		DuneSea = Enum.Material.Limestone,
 		BuriedCity = Enum.Material.Pavement,
-	} :: { [string]: Enum.Material },
-	Path = Enum.Material.Ground,
+	},
+	Path = Enum.Material.Concrete,
 	Cliff = Enum.Material.Sandstone,
-	Salt = Enum.Material.Salt,
-}
-local RS_COLORS = {
-	{ Enum.Material.Sand, SAND_FLOOR },
-	{ Enum.Material.Limestone, SAND_LIGHT },
-	{ Enum.Material.Pavement, SAND_CITY },
-	{ Enum.Material.Ground, SAND_PATH },
-	{ Enum.Material.Sandstone, MESA },
-	{ Enum.Material.Salt, SALT },
+	Bed = Enum.Material.Sand,
+	-- Campos de sal al noroeste del pozo, de borde irregular.
+	Paint = function(u: number, v: number): Enum.Material?
+		local edge = 40 + 8 * math.noise(u / 9, v / 9, 0.4)
+		return if (Vector2.new(u, v) - Vector2.new(RS_SALT.X, RS_SALT.Z)).Magnitude < edge
+			then Enum.Material.Salt
+			else nil
+	end,
+	Bottom = -44,
+	Top = 128,
 }
 
 -- Caminos (pintados en el suelo). El principal une el pueblo, las 4 fogatas y
@@ -1625,13 +1569,16 @@ local RS_PATHS = {
 	-- Pueblo → ruta de caravanas al oeste → oasis chico (fogata 2)
 	{ { 0, 48 }, { -40, 52 }, { -115, 62 }, { -178, 42 }, { -205, -30 } },
 	-- Oasis chico → pie de la meseta → rellano → cima
-	{ { -205, -30 }, { -150, -110 }, { -95, -165 }, { -150, -245 }, { -160, -215 } },
-	{ { -160, -215 }, { -205, -170 }, { -250, -190 }, { -258, -215 }, { -270, -250 } },
+	{ { -205, -30 }, { -150, -110 }, { -95, -165 } },
+	{ { -150, -245 }, { -160, -215 } },
+	{ { -258, -215 }, { -270, -250 } },
 	-- Pie de la meseta → fogata 4 del cementerio → bajada al barrio oeste → plaza
 	{ { -95, -165 }, { -60, -260 } },
-	{ { -60, -260 }, { 40, -212 }, { 125, -245 }, { 200, -258 } },
+	{ { -60, -260 }, { 40, -212 } },
+	{ { 125, -245 }, { 200, -258 } },
 	-- Pueblo → fogata 3 en el borde de la hondonada → avenida → puerta de la Tumba
-	{ { 0, 48 }, { 32, 30 }, { 90, -40 }, { 210, -80 }, { 230, -105 }, { 230, -360 } },
+	{ { 0, 48 }, { 32, 30 }, { 90, -40 }, { 210, -80 }, { 230, -105 } },
+	{ { 230, -200 }, { 230, -360 } },
 	-- Pueblo → campamento bandido → torre de vigía
 	{ { 0, 48 }, { 100, 46 }, { 150, 46 } },
 	{ { 190, 40 }, { 245, 5 } },
@@ -1642,23 +1589,12 @@ local RS_PATHS = {
 -- Objeto de ZoneProps en un punto del plano de las Arenas.
 local function rsProp(name: string, u: number, v: number, yaw: number?, scale: number?): Model?
 	local at = rs(u, v)
-	return ZoneProps.Place(
-		name,
-		CFrame.new(at.X, floorY(at.X, at.Z), at.Z) * CFrame.Angles(0, math.rad(yaw or (u * 7 + v * 3) % 360), 0),
-		folder,
-		scale
-	)
+	return place(name, at.X, at.Z, yaw or (u * 7 + v * 3) % 360, scale)
 end
 
 local function palm(x: number, z: number, lean: number?)
 	-- Palmera generada (ZoneProps); sin ella, la de bloques.
-	if
-		ZoneProps.Place(
-			"OasisPalm",
-			CFrame.new(x, floorY(x, z), z) * CFrame.Angles(0, math.rad((lean or 0) * 24), 0),
-			folder
-		)
-	then
+	if place("OasisPalm", x, z, (lean or 0) * 24) then
 		return
 	end
 	onFloor("PalmTrunk", Vector3.new(1.6, 11, 1.6), x, z, TRUNK, lean)
@@ -1676,11 +1612,11 @@ local function palm(x: number, z: number, lean: number?)
 end
 
 local function tent(x: number, z: number, yaw: number)
-	local look = CFrame.new(x, floorY(x, z), z) * CFrame.Angles(0, math.rad(yaw), 0)
 	-- Carpa generada (ZoneProps); sin ella, la de bloques.
-	if ZoneProps.Place("BanditTent", look, folder) then
+	if place("BanditTent", x, z, yaw) then
 		return
 	end
+	local look = CFrame.new(x, floorY(x, z), z) * CFrame.Angles(0, math.rad(yaw), 0)
 	block("TentBase", Vector3.new(9, 0.4, 9), look * CFrame.new(0, 0.2, 0), SAND_CITY)
 	for _, side in { -1, 1 } do
 		local panel = block(
@@ -1694,35 +1630,29 @@ local function tent(x: number, z: number, yaw: number)
 	block("TentBack", Vector3.new(7, 4.5, 0.3), look * CFrame.new(0, 2.5, 4.4), CANVAS).CanCollide = false
 end
 
--- Carreta de la caravana (objetivo del evento): caja de madera con sacos.
+-- Carreta de la caravana (objetivo del evento): la carreta generada o una caja
+-- de madera con sacos.
 local function wagon(position: Vector3, yaw: number)
+	if place("Wagon", position.X, position.Z, yaw) then
+		return
+	end
 	local look = CFrame.new(position.X, floorY(position.X, position.Z), position.Z) * CFrame.Angles(0, math.rad(yaw), 0)
 	block("WagonBed", Vector3.new(5, 1.6, 8), look * CFrame.new(0, 2.2, 0), WOOD_BROWN)
 	block("WagonSacks", Vector3.new(4.2, 1.8, 5.5), look * CFrame.new(0, 3.9, 0), CANVAS)
-	for _, x in { -2.8, 2.8 } do
-		for _, z in { -2.4, 2.4 } do
-			local wheel = block(
-				"WagonWheel",
-				Vector3.new(0.6, 2.6, 2.6),
-				look * CFrame.new(x, 1.3, z),
-				TRUNK,
-				Enum.PartType.Cylinder
-			)
-			wheel.CanCollide = false
-		end
-	end
-	block("WagonTongue", Vector3.new(0.5, 0.5, 4), look * CFrame.new(0, 1.4, 6), TRUNK).CanCollide = false
 end
 
+-- Columna de arenisca de `height` studs, o caída.
 local function column(x: number, z: number, height: number, fallen: boolean?)
 	if fallen then
-		block(
-			"FallenColumn",
-			Vector3.new(height, 3, 3),
-			CFrame.new(x, floorY(x, z) + 1.5, z) * CFrame.Angles(0, math.rad((x * 7 + z) % 180), 0),
-			SANDSTONE
-		)
-	else
+		if not place("FallenColumn", x, z, (x * 7 + z) % 180) then
+			block(
+				"FallenColumn",
+				Vector3.new(height, 3, 3),
+				CFrame.new(x, floorY(x, z) + 1.5, z) * CFrame.Angles(0, math.rad((x * 7 + z) % 180), 0),
+				SANDSTONE
+			)
+		end
+	elseif not placeTall("SandColumn", x, z, (x * 13) % 360, height) then
 		onFloor("Column", Vector3.new(3, height, 3), x, z, SANDSTONE)
 		onFloor("ColumnCap", Vector3.new(4, 1, 4), x, z, OLD_GOLD).CFrame += Vector3.new(0, height, 0)
 	end
@@ -1731,7 +1661,7 @@ end
 -- Obelisco de la avenida (el farol del encargo va junto a él).
 local function obelisk(x: number, z: number)
 	-- Obelisco generado (ZoneProps, a 1,6 veces su tamaño); sin él, el de bloques.
-	if ZoneProps.Place("Obelisk", CFrame.new(x, floorY(x, z), z), folder, 1.6) then
+	if place("Obelisk", x, z, 0, 1.6) then
 		return
 	end
 	onFloor("ObeliskBase", Vector3.new(6, 2, 6), x, z, SANDSTONE_DARK)
@@ -1751,13 +1681,7 @@ end
 
 -- Roca de arenisca roja suelta (las generadas de ZoneProps o un bloque).
 local function redRock(at: Vector3, rng: Random)
-	if rng:NextNumber() < 0.5 and ZoneProps.Has("RedSpire") then
-		ZoneProps.Place(
-			"RedSpire",
-			CFrame.new(at.X, floorY(at.X, at.Z), at.Z) * CFrame.Angles(0, math.rad(rng:NextNumber(0, 360)), 0),
-			folder,
-			rng:NextNumber(1, 1.5)
-		)
+	if place("RedSpire", at.X, at.Z, rng:NextNumber(0, 360), rng:NextNumber(0.7, 1.5)) then
 		return
 	end
 	local size = Vector3.new(rng:NextNumber(5, 10), rng:NextNumber(3, 7), rng:NextNumber(5, 9))
@@ -1774,6 +1698,13 @@ local function pool(center: Vector3, radius: number, palms: number)
 	end
 end
 
+-- Cajas de un campamento: las generadas o un bloque.
+local function crates(x: number, z: number, yaw: number)
+	if not place("LootCrates", x, z, yaw) then
+		onFloor("Crate", Vector3.new(3, 3, 3), x, z, WOOD_BROWN, yaw)
+	end
+end
+
 -- Campamento de bandidos: carpas alrededor de una fogata, cajas y empalizada.
 local function banditCamp(center: Vector3, facing: number)
 	campfireLogs(center + Vector3.new(0, -1, 0))
@@ -1781,53 +1712,23 @@ local function banditCamp(center: Vector3, facing: number)
 		local angle = math.rad(facing + 120 + i * 120)
 		tent(center.X + math.sin(angle) * 14, center.Z + math.cos(angle) * 14, facing + i * 120)
 	end
-	onFloor("Crate", Vector3.new(3, 3, 3), center.X + 9, center.Z - 6, WOOD_BROWN, facing)
-	onFloor("Crate", Vector3.new(3, 3, 3), center.X + 11, center.Z - 3, WOOD_BROWN, facing + 30)
+	crates(center.X + 10, center.Z - 5, facing)
 	for i = 0, 2 do
 		local angle = math.rad(facing + 150 + i * 30)
-		ZoneProps.Place(
-			"Palisade",
-			CFrame.new(
-				center.X + math.sin(angle) * 20,
-				floorY(center.X + math.sin(angle) * 20, center.Z + math.cos(angle) * 20),
-				center.Z + math.cos(angle) * 20
-			) * CFrame.Angles(0, angle, 0),
-			folder
-		)
+		place("Palisade", center.X + math.sin(angle) * 20, center.Z + math.cos(angle) * 20, math.deg(angle))
 	end
 end
 
 -- Mojón de la ruta de caravanas.
 local function milestone(u: number, v: number)
 	local at = rs(u, v)
-	onFloor("Milestone", Vector3.new(2, 7, 2), at.X, at.Z, SANDSTONE)
-	onFloor("MilestoneCap", Vector3.new(2.6, 1, 2.6), at.X, at.Z, TURQUOISE).CFrame += Vector3.new(0, 7, 0)
+	if not prop("Waystone", at.X, at.Z, u) then
+		onFloor("Milestone", Vector3.new(2, 7, 2), at.X, at.Z, SANDSTONE)
+	end
 end
 
-local function wedge(name: string, size: Vector3, cframe: CFrame, color: Color3)
-	local part = Instance.new("WedgePart")
-	part.Name = name
-	part.Size = size
-	part.CFrame = cframe
-	part.Color = color
-	part.Material = Enum.Material.Sandstone
-	part.Anchored = true
-	part.Parent = folder
-end
-
--- Rampa de un nivel a otro: empieza abajo en (u, v) del plano, a `low` studs
--- de altura, y sube `rise` en `length` studs hacia `toward` (dirección en el
--- plano), con `width` de ancho.
-local function ramp(u: number, v: number, toward: Vector2, width: number, length: number, low: number, rise: number)
-	local direction = Vector3.new(toward.X, 0, toward.Y).Unit
-	local foot = RS.Origin + Vector3.new(u, FLOOR_TOP + low + rise / 2, v)
-	local center = foot + direction * length / 2
-	-- Una cuña sube hacia su +Z: se la mira al revés de `toward`.
-	wedge("Ramp", Vector3.new(width, rise, length), CFrame.lookAt(center, center - direction), SANDSTONE)
-end
-
--- Los lugares de las Arenas que no tapa una duna, roca o columna suelta.
-local function rsKeepOut(): (Vector2) -> boolean
+-- Los lugares de las Arenas que no tapa una roca o columna suelta.
+local function rsKeepOut(lines: { { Vector2 } }): (Vector2) -> boolean
 	local places: { { any } } = {
 		{ RS.Well, 60 },
 		{ RS.SmallOasis, 40 },
@@ -1839,9 +1740,9 @@ local function rsKeepOut(): (Vector2) -> boolean
 		{ RS.GiantObelisk, 40 },
 		{ RS.Gate, 40 },
 		{ RS.Hideout, 24 },
-		{ rs(-362, -60), 24 }, -- recoveco de la cortina de arena
+		{ RS.Alcove, 24 },
 		{ rs(275, -348), 22 }, -- sala sellada
-		{ rs(280, -270), 18 }, -- columna del cofre
+		{ rs(285, -262), 20 }, -- columnas del cofre
 		-- Casas del pueblo
 		{ rs(-70, 95), 14 },
 		{ rs(70, 95), 14 },
@@ -1854,108 +1755,17 @@ local function rsKeepOut(): (Vector2) -> boolean
 	for v = -110, -350, -30 do
 		table.insert(places, { rs(RS.AvenueU, v), 32 })
 	end
-	local paths = table.clone(RS_PATHS)
-	for _, road in RS.Roads do
-		local path = {}
-		for _, point in road do
-			table.insert(path, { point[1], point[2] })
-		end
-		table.insert(paths, path)
-	end
-	return keepOut(RS, "RedSands", places, paths)
-end
-
--- Suelo de las Arenas en Terrain (voxels de 4 studs) a partir de su relieve
--- (World.RedSands.GroundAt): el material de cada columna sale de su subárea,
--- de los caminos, de los campos de sal y de la pendiente (las paredes son roca);
--- las piletas se llenan de agua. Se escribe por partes de 120 studs.
-local RS_VOXEL = 4
-local function buildRsTerrain()
-	local terrain = workspace.Terrain
-	for _, entry in RS_COLORS do
-		terrain:SetMaterialColor(entry[1], entry[2])
-	end
-	local half = RS.Half
-	local bottom, top = -44, 128
-	local layers = (top - bottom) / RS_VOXEL
-	local chunk = 30 -- voxels por lado de cada parte
-	local height = RS.GroundAt
-	local function nearPath(u: number, v: number): boolean
-		local point = Vector2.new(u, v)
-		for _, path in RS_PATHS do
-			for i = 2, #path do
-				local a = Vector2.new(path[i - 1][1], path[i - 1][2])
-				local b = Vector2.new(path[i][1], path[i][2])
-				local along = b - a
-				local t = math.clamp((point - a):Dot(along) / along:Dot(along), 0, 1)
-				if (point - (a + along * t)).Magnitude < 4.5 then
-					return true
-				end
-			end
-		end
-		return false
-	end
-	local salt = RS.SaltFlats - RS.Origin
-	local parts = 2 * half / (chunk * RS_VOXEL)
-	for cx = 0, parts - 1 do
-		for cz = 0, parts - 1 do
-			local minU, minV = -half + cx * chunk * RS_VOXEL, -half + cz * chunk * RS_VOXEL
-			local materials, occupancy = {}, {}
-			for i = 1, chunk do
-				materials[i], occupancy[i] = {}, {}
-				for j = 1, layers do
-					materials[i][j], occupancy[i][j] = {}, {}
-				end
-				for k = 1, chunk do
-					local u, v = minU + (i - 0.5) * RS_VOXEL, minV + (k - 0.5) * RS_VOXEL
-					local h = height(u, v)
-					local slope = math.max(
-						math.abs(height(u + 2, v) - height(u - 2, v)),
-						math.abs(height(u, v + 2) - height(u, v - 2))
-					) / 4
-					local world = RS.At(u, v)
-					local subarea = World.SubareaAt(world)
-					local saltEdge = 40 + 8 * math.noise(u / 9, v / 9, 0.4)
-					local surface = if slope > 1
-						then RS_TERRAIN.Cliff
-						elseif nearPath(u, v) then RS_TERRAIN.Path
-						elseif
-							(Vector2.new(u, v) - Vector2.new(salt.X, salt.Z)).Magnitude < saltEdge
-						then RS_TERRAIN.Salt
-						elseif subarea then RS_TERRAIN.Ground[subarea.Id]
-						else RS_TERRAIN.Cliff
-					local water = h <= RS.WaterBed + 0.5 and RS.InWater(world)
-					for j = 1, layers do
-						local y0 = bottom + (j - 1) * RS_VOXEL
-						local fill = math.clamp((h - y0) / RS_VOXEL, 0, 1)
-						if fill > 0 then
-							materials[i][j][k] = if h - y0 > 8 then RS_TERRAIN.Cliff else surface
-							occupancy[i][j][k] = fill
-						elseif water and y0 < FLOOR_TOP - 0.6 then
-							materials[i][j][k] = Enum.Material.Water
-							occupancy[i][j][k] = 1
-						else
-							materials[i][j][k] = Enum.Material.Air
-							occupancy[i][j][k] = 0
-						end
-					end
-				end
-			end
-			local corner = RS.Origin + Vector3.new(minU, bottom, minV)
-			local region = Region3.new(corner, corner + Vector3.new(chunk, layers, chunk) * RS_VOXEL)
-			terrain:WriteVoxels(region:ExpandToGrid(RS_VOXEL), RS_VOXEL, materials, occupancy)
-			task.wait()
-		end
-	end
+	return keepOut(RS, "RedSands", places, lines)
 end
 
 -- Pueblo del Oasis de Sal: el pozo turquesa, las carpas y carretas de la
 -- caravana de Idris, puestos y casas de adobe.
 local function buildRsTown()
 	pool(RS.Well, 22, 9)
-	tent(rs(-40, -30).X, rs(-40, -30).Z, 30)
-	tent(rs(38, -34).X, rs(38, -34).Z, -30)
-	tent(rs(-56, 28).X, rs(-56, 28).Z, 80)
+	for _, at in { { -40, -30, 30 }, { 38, -34, -30 }, { -56, 28, 80 } } do
+		local point = rs(at[1], at[2])
+		tent(point.X, point.Z, at[3])
+	end
 	for i, cart in RS.Carts do
 		wagon(cart, 80 + i * 40)
 	end
@@ -1963,12 +1773,14 @@ local function buildRsTown()
 	rsProp("MarketStall", -48, 72, 160)
 	rsProp("Signpost", 16, 62, 20)
 	for _, at in { { -70, 95, 10 }, { 70, 95, -10 }, { -20, 112, 0 } } do
-		local center = rs(at[1], at[2])
-		local look = CFrame.new(center.X, floorY(center.X, center.Z), center.Z) * CFrame.Angles(0, math.rad(at[3]), 0)
-		block("AdobeHouse", Vector3.new(14, 8, 12), look * CFrame.new(0, 4, 0), SANDSTONE).Material =
-			Enum.Material.Sandstone
-		block("AdobeRoof", Vector3.new(15, 0.8, 13), look * CFrame.new(0, 8.4, 0), SANDSTONE_DARK)
-		block("AdobeDoor", Vector3.new(3, 5, 0.3), look * CFrame.new(0, 2.5, -6.1), WOOD_BROWN).CanCollide = false
+		if not rsProp("AdobeHouse", at[1], at[2], at[3] + 180) then
+			local center = rs(at[1], at[2])
+			local look = CFrame.new(center.X, floorY(center.X, center.Z), center.Z)
+				* CFrame.Angles(0, math.rad(at[3]), 0)
+			block("AdobeHouse", Vector3.new(14, 8, 12), look * CFrame.new(0, 4, 0), SANDSTONE).Material =
+				Enum.Material.Sandstone
+			block("AdobeRoof", Vector3.new(15, 0.8, 13), look * CFrame.new(0, 8.4, 0), SANDSTONE_DARK)
+		end
 	end
 end
 
@@ -1977,97 +1789,67 @@ end
 -- las crestas del cañón son del Terrain).
 local function buildRsOasis(clear: (Vector2) -> boolean)
 	-- Rocas donde anidan los escorpiones.
+	local rng = Random.new(5)
 	for _, at in { { -110, 150 }, { -60, 250 }, { 60, 250 } } do
 		for i = 0, 2 do
 			local angle = i / 3 * 2 * math.pi + at[1]
-			local point = rs(at[1] + math.sin(angle) * 16, at[2] + math.cos(angle) * 16)
-			onFloor("ScorpionRock", Vector3.new(8, 5, 7), point.X, point.Z, SANDSTONE_DARK, i * 40).Material =
-				Enum.Material.Sandstone
+			redRock(rs(at[1] + math.sin(angle) * 16, at[2] + math.cos(angle) * 16), rng)
 		end
 	end
 	banditCamp(RS.BanditCamp, 250)
-	-- Torre de vigía bandida (un hito): 4 postes, plataforma, baranda y techo.
+	-- Torre de vigía bandida (un hito).
 	local tower = RS.WatchTower
-	for _, corner in { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } } do
-		onFloor("TowerPost", Vector3.new(1.6, 32, 1.6), tower.X + corner[1] * 5, tower.Z + corner[2] * 5, TRUNK)
-	end
-	block("TowerDeck", Vector3.new(13, 1, 13), CFrame.new(tower.X, floorY(tower.X, tower.Z) + 28, tower.Z), WOOD_BROWN)
-	block("TowerRoof", Vector3.new(15, 1, 15), CFrame.new(tower.X, floorY(tower.X, tower.Z) + 34, tower.Z), CANVAS)
-	for _, side in { -1, 1 } do
+	if not place("WatchTower", tower.X, tower.Z, 20) then
+		for _, corner in { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } } do
+			onFloor("TowerPost", Vector3.new(1.6, 32, 1.6), tower.X + corner[1] * 5, tower.Z + corner[2] * 5, TRUNK)
+		end
 		block(
-			"TowerRail",
-			Vector3.new(13, 2, 0.5),
-			CFrame.new(tower.X, floorY(tower.X, tower.Z + side * 6.3) + 29.5, tower.Z + side * 6.3),
-			WOOD_BROWN
-		)
-		block(
-			"TowerRail",
-			Vector3.new(0.5, 2, 13),
-			CFrame.new(tower.X + side * 6.3, floorY(tower.X + side * 6.3, tower.Z) + 29.5, tower.Z),
+			"TowerDeck",
+			Vector3.new(13, 1, 13),
+			CFrame.new(tower.X, floorY(tower.X, tower.Z) + 28, tower.Z),
 			WOOD_BROWN
 		)
 	end
-	local flag = block(
-		"TowerFlag",
-		Vector3.new(0.2, 3, 5),
-		CFrame.new(tower.X, floorY(tower.X, tower.Z + 2.5) + 37.5, tower.Z + 2.5),
-		BANDIT_RED
-	)
-	flag.CanCollide = false
 	-- Escondite de Rashid al fondo del cañón (las crestas son del Terrain).
 	local hideout = RS.Hideout
 	tent(hideout.X + 12, hideout.Z + 12, 225)
-	onFloor("Crate", Vector3.new(3, 3, 3), hideout.X - 8, hideout.Z + 10, WOOD_BROWN, 15)
-	onFloor("Crate", Vector3.new(3, 3, 3), hideout.X + 10, hideout.Z - 8, WOOD_BROWN, 50)
+	crates(hideout.X - 8, hideout.Z + 10, 15)
+	crates(hideout.X + 10, hideout.Z - 8, 50)
 	-- Mojón del fin de la ruta del camello (encargo de la caravana de sal).
 	milestone(-186, 36)
 	-- Una palmera caída junto al cofre, lejos del pozo.
-	block(
-		"FallenPalm",
-		Vector3.new(1.6, 1.6, 12),
-		CFrame.new(rs(60, -66).X, floorY(rs(60, -66).X, rs(60, -66).Z) + 0.8, rs(60, -66).Z)
-			* CFrame.Angles(0, math.rad(60), 0),
-		TRUNK
-	)
+	local fallen = rs(60, -66)
+	if not place("MossyLog", fallen.X, fallen.Z, 60, 0.8) then
+		block(
+			"FallenPalm",
+			Vector3.new(1.6, 1.6, 12),
+			CFrame.new(fallen.X, floorY(fallen.X, fallen.Z) + 0.8, fallen.Z) * CFrame.Angles(0, math.rad(60), 0),
+			TRUNK
+		)
+	end
 	scatter(RS, "SaltOasis", 36, 34, 41, clear, redRock)
 end
 
 -- Mar de Dunas: el oasis chico, los campamentos (dos en el rellano de la
 -- meseta), mojones, el esqueleto de camello, el nido del Escorpión Rey en la
--- cima, la cortina de arena y el cementerio del borde. Las dunas y la meseta
--- son del Terrain.
+-- cima, la cortina de arena del recoveco y el cementerio del borde. Las
+-- dunas, la meseta y las paredes del recoveco son del Terrain.
 local function buildRsDunes(clear: (Vector2) -> boolean)
 	pool(RS.SmallOasis, 17, 6)
 	local small = World.Subareas.DuneSea.Campfire
 	tent(small.X + 4, small.Z - 18, 190)
 	for _, at in { { -350, -5 }, { -50, -195 }, { -320, -140 }, { -160, -330 } } do
-		banditCamp(rs(at[1] + 10, at[2] - 6), at[1] % 360)
+		local center = rs(at[1] + 10, at[2] - 6)
+		banditCamp(center, at[1] % 360)
 	end
 	for _, at in { { -330, -88 }, { -88, -160 }, { -330, 15 } } do
 		milestone(at[1], at[2])
 	end
 	-- Esqueleto de camello (huesos, sin calaveras) junto al cofre.
 	local bones = rs(-336, 44)
-	for i = 0, 5 do
-		block(
-			"CamelBone",
-			Vector3.new(0.5, 0.5, 5),
-			CFrame.new(bones.X + i * 0.8, floorY(bones.X + i * 0.8, bones.Z + i * 1.1) + 0.5, bones.Z + i * 1.1)
-				* CFrame.Angles(0.2, math.rad(i * 28), 0),
-			BONE
-		).CanCollide =
-			false
-	end
-	-- Nido del Escorpión Rey en la cima: hondonada oscura, anillo de rocas y huesos.
+	place("Bones", bones.X, bones.Z, 30, 1.4)
+	-- Nido del Escorpión Rey en la cima: anillo de rocas y huesos.
 	local nest = RS.Nest
-	local hollow = block(
-		"NestHollow",
-		Vector3.new(0.3, 50, 50),
-		CFrame.new(nest.X, floorY(nest.X, nest.Z) + 0.15, nest.Z) * CFrame.Angles(0, 0, math.rad(90)),
-		Color3.fromRGB(120, 70, 55),
-		Enum.PartType.Cylinder
-	)
-	hollow.CanCollide = false
 	local rng = Random.new(17)
 	for i = 0, 11 do
 		local angle = i / 12 * 2 * math.pi
@@ -2076,46 +1858,26 @@ local function buildRsDunes(clear: (Vector2) -> boolean)
 			redRock(nest + Vector3.new(math.sin(angle), 0, math.cos(angle)) * 28, rng)
 		end
 	end
-	for i = 0, 7 do
-		block(
-			"NestBone",
-			Vector3.new(0.6, 0.6, 6),
-			CFrame.new(
-				nest.X - 10 + i * 3,
-				floorY(nest.X - 10 + i * 3, nest.Z - 8 + (i % 3) * 6) + 0.5,
-				nest.Z - 8 + (i % 3) * 6
-			) * CFrame.Angles(0.25, math.rad(i * 41), 0),
-			BONE
-		).CanCollide =
-			false
+	for i, at in { { -8, -6 }, { 6, 4 }, { -2, 10 } } do
+		place("Bones", nest.X + at[1], nest.Z + at[2], i * 80)
 	end
-	-- Recoveco contra las mesetas del oeste con el cofre tras la cortina de
-	-- arena, que se abre al encender las balizas.
-	for _, side in { -1, 1 } do
-		local wall = rs(-362, -60 + side * 12)
-		onFloor("AlcoveRock", Vector3.new(30, WALL_HEIGHT + 4, 3), wall.X, wall.Z, MESA_DARK).Material =
-			Enum.Material.Sandstone
-	end
-	local curtain = rs(-348, -60)
-	sandCurtain(curtain.X, curtain.Z, 22, "RouteBeacons", 90)
+	-- Cortina de arena que tapa el recoveco hasta encender las balizas.
+	local curtain = rs(-346, -60)
+	sandCurtain(curtain.X, curtain.Z, 24, "RouteBeacons", 90)
 	-- Cementerio al borde de la ciudad: lápidas, sarcófagos de pie y un muro bajo.
 	local yard = RS.Cemetery
 	for i = 0, 7 do
 		local at = yard + Vector3.new(-18 + (i % 4) * 12, 0, -8 + math.floor(i / 4) * 16)
-		onFloor("Tomb", Vector3.new(3, 4, 1), at.X, at.Z, SANDSTONE, (i * 13) % 30)
+		if not place("Gravestone", at.X, at.Z, (i * 13) % 30 - 15) then
+			onFloor("Tomb", Vector3.new(3, 4, 1), at.X, at.Z, SANDSTONE, (i * 13) % 30)
+		end
 	end
-	ZoneProps.Place(
-		"Sarcophagus",
-		CFrame.new(yard.X - 26, floorY(yard.X - 26, yard.Z + 14), yard.Z + 14) * CFrame.Angles(0, math.rad(200), 0),
-		folder
-	)
-	ZoneProps.Place(
-		"Sarcophagus",
-		CFrame.new(yard.X + 26, floorY(yard.X + 26, yard.Z + 16), yard.Z + 16) * CFrame.Angles(0, math.rad(160), 0),
-		folder
-	)
+	place("Sarcophagus", yard.X - 26, yard.Z + 14, 200)
+	place("Sarcophagus", yard.X + 26, yard.Z + 16, 160)
 	for _, side in { -1, 1 } do
-		onFloor("YardWall", Vector3.new(1.5, 3, 40), yard.X + side * 34, yard.Z - 6, SANDSTONE_DARK)
+		if not wallRow("SandWall", yard + Vector3.new(side * 34, 0, -6), 90, 36, 3.5) then
+			onFloor("YardWall", Vector3.new(1.5, 3, 36), yard.X + side * 34, yard.Z - 6, SANDSTONE_DARK)
+		end
 	end
 	-- Arcos rotos sobre la ruta.
 	rsProp("SandArch", -178, -70, 35, 1.2)
@@ -2124,8 +1886,8 @@ local function buildRsDunes(clear: (Vector2) -> boolean)
 end
 
 -- Ciudad Enterrada, en el fondo de su hondonada: la avenida de columnas, la
--- plaza del obelisco gigante, los 4 obeliscos de la historia, los barrios, la
--- columna del cofre, la sala sellada y la puerta de la Tumba contra el borde.
+-- plaza del obelisco gigante, los 4 obeliscos de la historia, los barrios, las
+-- columnas del cofre, la sala sellada y la puerta de la Tumba contra el borde.
 local function buildRsCity(clear: (Vector2) -> boolean)
 	local u = RS.AvenueU
 	local plaza = RS.GiantObelisk
@@ -2141,106 +1903,98 @@ local function buildRsCity(clear: (Vector2) -> boolean)
 		end
 	end
 	rsProp("SandArch", u, -112, 0, 1.5)
-	-- Plaza con el obelisco gigante (el hito de la zona, se ve desde el pueblo).
-	disc("Plaza", plaza, 30, SANDSTONE)
-	onFloor("GiantObeliskBase", Vector3.new(14, 4, 14), plaza.X, plaza.Z, SANDSTONE_DARK)
-	onFloor("GiantObelisk", Vector3.new(7, 64, 7), plaza.X, plaza.Z, SANDSTONE).CFrame += Vector3.new(0, 4, 0)
-	local tip = onFloor("GiantObeliskTip", Vector3.new(7, 6, 7), plaza.X, plaza.Z, TURQUOISE)
-	tip.CFrame += Vector3.new(0, 68, 0)
-	tip.Material = Enum.Material.Neon
+	-- Obelisco gigante en la plaza (el hito de la zona, se ve desde el pueblo).
+	-- El modelo es más rechoncho que una aguja: se estira solo en alto (9 × 64).
+	local giant = place("Obelisk", plaza.X, plaza.Z, 0, 1)
+	if giant then
+		local base = floorY(plaza.X, plaza.Z)
+		local _, before = giant:GetBoundingBox()
+		local stretch = Vector3.new(9 / before.X, 64 / before.Y, 9 / before.Z)
+		for _, part in giant:GetDescendants() do
+			if part:IsA("BasePart") then
+				part.Size *= stretch
+				part.Position = giant:GetPivot().Position + (part.Position - giant:GetPivot().Position) * stretch
+			end
+		end
+		local box, size = giant:GetBoundingBox()
+		giant:PivotTo(giant:GetPivot() + Vector3.new(0, base - (box.Position.Y - size.Y / 2), 0))
+	else
+		onFloor("GiantObelisk", Vector3.new(7, 64, 7), plaza.X, plaza.Z, SANDSTONE)
+		local tip = onFloor("GiantObeliskTip", Vector3.new(7, 6, 7), plaza.X, plaza.Z, TURQUOISE)
+		tip.CFrame += Vector3.new(0, 64, 0)
+		tip.Material = Enum.Material.Neon
+	end
 	-- Los 4 obeliscos de la historia 3, un poco más afuera que su farol.
 	for _, point in Quests.ById.CityUnderTheSand.Objectives[1].Points :: { Vector3 } do
 		obelisk(point.X + (if point.X < plaza.X then -4 else 4), point.Z)
 	end
-	-- Barrios: dos casas de muros bajos de arenisca en cada uno.
+	-- Barrios: dos casas en ruinas en cada uno (muros rotos en L y una columna caída).
 	for q, quarter in RS.Quarters do
 		for h = 0, 1 do
 			local yaw = (q * 90 + h * 180) % 360
-			local look = CFrame.new(quarter.X, floorY(quarter.X, quarter.Z), quarter.Z)
-				* CFrame.Angles(0, math.rad(yaw), 0)
-				* CFrame.new(0, 0, 16)
-			block("HouseWallA", Vector3.new(20, 5, 1.5), look * CFrame.new(0, 2.5, 9), SANDSTONE_DARK)
-			block("HouseWallB", Vector3.new(1.5, 5, 18), look * CFrame.new(-10, 2.5, 0), SANDSTONE_DARK)
-			block("HouseWallC", Vector3.new(1.5, 3, 10), look * CFrame.new(10, 1.5, 4), SANDSTONE_DARK)
-			block("HouseFloor", Vector3.new(20, 0.3, 18), look * CFrame.new(0, 0.15, 0), SANDSTONE).CanCollide = false
+			local look = CFrame.new(quarter.X, 0, quarter.Z) * CFrame.Angles(0, math.rad(yaw), 0) * CFrame.new(0, 0, 16)
+			local back, side = look * CFrame.new(0, 0, 9), look * CFrame.new(-10, 0, 0)
+			if not wallRow("SandWall", back.Position, yaw, 20, 6) then
+				onFloor("HouseWall", Vector3.new(20, 5, 1.5), back.X, back.Z, SANDSTONE_DARK, yaw)
+			end
+			wallRow("SandWall", side.Position, yaw + 90, 12, 5)
+			local rubble = look * CFrame.new(8, 0, 2)
+			column(rubble.X, rubble.Z, 8, true)
 		end
 	end
-	-- Columna del cofre (14 studs) con otra caída apoyada que sirve de rampa.
-	local tall = rs(280, -270)
-	onFloor("ChestColumn", Vector3.new(5, 14, 5), tall.X, tall.Z, SANDSTONE)
-	onFloor("ChestColumnCap", Vector3.new(6, 0.1, 6), tall.X, tall.Z, OLD_GOLD).CFrame += Vector3.new(0, 14, 0)
-	wedge(
-		"LeaningColumn",
-		Vector3.new(3, 14, 22),
-		CFrame.new(tall.X, floorY(tall.X, tall.Z + 13.5) + 7, tall.Z + 13.5) * CFrame.Angles(0, math.rad(180), 0),
-		SANDSTONE
-	)
-	-- Sala sellada (cofre): tres muros y la cortina que se abre al romper los sellos.
+	-- Columnas del cofre: tres tocones cada vez más altos que se suben de un
+	-- salto hasta la columna de 14 studs con el cofre arriba.
+	for i, at in { { 280, -270, 14 }, { 285, -263, 10.5 }, { 290, -256, 7 }, { 295, -249, 3.5 } } do
+		local point = rs(at[1], at[2])
+		if not placeTall("SandColumn", point.X, point.Z, i * 40, at[3]) then
+			onFloor("ChestColumn", Vector3.new(5, at[3], 5), point.X, point.Z, SANDSTONE)
+		end
+	end
+	-- Sala sellada (cofre): tres muros en ruinas y la cortina que se abre al
+	-- romper los sellos.
 	local hall = rs(275, -348)
-	onFloor("HallWall", Vector3.new(2, WALL_HEIGHT, 22), hall.X - 11, hall.Z, SANDSTONE_DARK)
-	onFloor("HallWall", Vector3.new(2, WALL_HEIGHT, 22), hall.X + 11, hall.Z, SANDSTONE_DARK)
-	onFloor("HallWall", Vector3.new(24, WALL_HEIGHT, 2), hall.X, hall.Z - 11, SANDSTONE_DARK)
+	ruinWall("SandWall", hall + Vector3.new(-11, 0, 0), 90, 22, WALL_HEIGHT)
+	ruinWall("SandWall", hall + Vector3.new(11, 0, 0), 90, 22, WALL_HEIGHT)
+	ruinWall("SandWall", hall + Vector3.new(0, 0, -11), 0, 24, WALL_HEIGHT)
 	sandCurtain(hall.X, hall.Z + 11, 22, "BreakSeals")
-	-- Escalinata y puerta de la Tumba del Faraón Olvidado, en la grieta del norte.
+	-- Puerta de la Tumba del Faraón Olvidado, en la grieta del norte: el
+	-- portal generado (se atraviesa) con la puerta en el medio.
 	local gate = RS.Gate
 	local x, doorZ = gate.X, gate.Z
-	block("TombPlatform", Vector3.new(30, 4, 20), CFrame.new(x, floorY(x, doorZ + 6) + 2, doorZ + 6), SANDSTONE)
-	-- Escalones de la avenida a la plataforma de la puerta.
-	ramp(x - RS.Origin.X, doorZ - RS.Origin.Z + 26, Vector2.new(0, -1), 22, 10, World.GroundHeight(gate), 4)
-	for _, dx in { -9, 9 } do
-		block("DoorPost", Vector3.new(3.5, 18, 3.5), CFrame.new(x + dx, floorY(x + dx, doorZ) + 13, doorZ), SANDSTONE)
+	local base = floorY(x, doorZ)
+	local frame = place("TombGate", x, doorZ - 1, 0)
+	if not frame then
+		for _, dx in { -9, 9 } do
+			block("DoorPost", Vector3.new(3.5, 18, 3.5), CFrame.new(x + dx, base + 9, doorZ), SANDSTONE)
+		end
+		block("DoorLintel", Vector3.new(22, 3.5, 3.5), CFrame.new(x, base + 19, doorZ), OLD_GOLD)
 	end
-	block("DoorLintel", Vector3.new(22, 3.5, 3.5), CFrame.new(x, floorY(x, doorZ) + 23, doorZ), OLD_GOLD)
-	local door = block(
-		"DungeonDoor",
-		Vector3.new(14, 16, 1),
-		CFrame.new(x, floorY(x, doorZ) + 12, doorZ),
-		Color3.fromRGB(70, 55, 45)
-	)
+	local door =
+		block("DungeonDoor", Vector3.new(14, 16, 1), CFrame.new(x, base + 8, doorZ), Color3.fromRGB(70, 55, 45))
+	door.Transparency = if frame then 1 else 0
 	door:SetAttribute("Dungeon", "ForgottenTomb")
 	CollectionService:AddTag(door, "DungeonDoor")
 	ArenaService.DungeonDoors.ForgottenTomb = door
-	for i = 0, 2 do
-		local glyph = block(
-			"DoorGlyph",
-			Vector3.new(0.6, 12, 0.3),
-			CFrame.new(x - 4 + i * 4, floorY(x - 4 + i * 4, doorZ + 0.7) + 12, doorZ + 0.7),
-			TURQUOISE
-		)
-		glyph.Material = Enum.Material.Neon
-		glyph.CanCollide = false
-	end
 	for _, side in { -1, 1 } do
-		ZoneProps.Place(
-			"JackalStatue",
-			CFrame.new(x + side * 14, floorY(x + side * 14, doorZ + 10) + 4, doorZ + 10)
-				* CFrame.Angles(0, math.rad(180 - side * 25), 0),
-			folder
-		)
+		place("JackalStatue", x + side * 16, doorZ + 10, 180 - side * 25)
 	end
-	local marker = block(
-		"PlaceMarker",
-		Vector3.new(1, 6, 1),
-		CFrame.new(x - 14, floorY(x - 14, doorZ + 22) + 7, doorZ + 22),
-		SANDSTONE
-	)
+	local marker = block("PlaceMarker", Vector3.new(1, 6, 1), CFrame.new(x - 14, base + 3, doorZ + 22), SANDSTONE)
+	marker.Transparency = 1
+	marker.CanCollide = false
 	marker:SetAttribute("Place", "ForgottenTombGate")
 	marker:SetAttribute("Open", true)
 	CollectionService:AddTag(marker, "CityPlace")
 	-- Columnas caídas y escombros sueltos por los barrios.
 	scatter(RS, "BuriedCity", 26, 26, 61, clear, function(at: Vector3, rand: Random)
-		if rand:NextNumber() < 0.6 then
-			column(at.X, at.Z, rand:NextNumber(8, 14), true)
-		else
-			column(at.X, at.Z, rand:NextNumber(5, 10))
-		end
+		column(at.X, at.Z, rand:NextNumber(5, 10), rand:NextNumber() < 0.6)
 	end)
 end
 
 local function buildRedSands()
-	buildRsTerrain()
+	local lines = curvedPaths(RS, RS_PATHS)
+	buildTerrain(RS, RS_LOOK, lines)
 	buildSafetyWalls(RS, MESA)
-	local clear = rsKeepOut()
+	local clear = rsKeepOut(lines)
 	buildRsTown()
 	buildRsOasis(clear)
 	buildRsDunes(clear)

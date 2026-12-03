@@ -136,8 +136,8 @@ Quests.List = {
 				Count = 4,
 				Channel = 3,
 				Prop = "Altar",
-				-- Los 4 altares sobre la colina del templo.
-				Points = { sw(150, -212, 4), sw(210, -212, 4), sw(150, -252, 4), sw(210, -252, 4) },
+				-- Los 4 altares en la cima de la Colina del Templo Verde.
+				Points = { sw(165, -225), sw(200, -222), sw(164, -252), sw(198, -254) },
 			},
 		},
 		Xp = 1500,
@@ -312,8 +312,8 @@ Quests.List = {
 				Channel = 5,
 				Prop = "Root",
 				Wake = { Mob = "MossGuardian", Level = 9, Count = 2 },
-				-- Raíces negras entre los campamentos de las laderas.
-				Points = { sw(60, -110), sw(230, -88), sw(300, -190), sw(60, -212) },
+				-- Raíces negras al pie de la colina, entre los campamentos.
+				Points = { sw(60, -110), sw(230, -100), sw(296, -190), sw(60, -212) },
 			},
 		},
 		Xp = 1000,
@@ -490,7 +490,7 @@ Quests.List = {
 				Channel = 3,
 				-- Balizas de la ruta de caravanas: dos en las dunas, una en el
 				-- rellano de la meseta y otra en su cima.
-				Points = { rs(-355, 45), rs(-20, -150), rs(-215, -140), rs(-230, -280) },
+				Points = { rs(-355, 45), rs(-20, -150), rs(-228, -128), rs(-230, -280) },
 			},
 		},
 		Xp = 4500,

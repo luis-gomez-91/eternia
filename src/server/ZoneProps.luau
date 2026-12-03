@@ -35,6 +35,22 @@ local SOLID = {
 	TombPillar = true,
 	JackalStatue = true,
 	CanopicJar = true,
+	-- Escenario de la pasada visual de las zonas 1 y 2 (3 dic 2026): casas,
+	-- columnas, muros, carreta, lápidas, troncos y el aserradero. El puente, el
+	-- árbol gigante, el trigo, los huesos y los portales de las mazmorras se
+	-- atraviesan (ArenaService les pone paredes invisibles donde hace falta).
+	AdobeHouse = true,
+	SandColumn = true,
+	FallenColumn = true,
+	SandWall = true,
+	StoneWall = true,
+	Wagon = true,
+	Gravestone = true,
+	HayBale = true,
+	MossyLog = true,
+	LogPile = true,
+	SawTable = true,
+	Stump = true,
 }
 
 local ZoneProps = {}
@@ -43,6 +59,17 @@ function ZoneProps.Has(name: string): boolean
 	local folder = ServerStorage:FindFirstChild("ZoneProps")
 	local template = folder and folder:FindFirstChild(name)
 	return template ~= nil and template:IsA("Model")
+end
+
+-- Tamaño de juego del modelo (su caja), o nil si el place no lo tiene.
+function ZoneProps.Size(name: string): Vector3?
+	local folder = ServerStorage:FindFirstChild("ZoneProps")
+	local template = folder and folder:FindFirstChild(name)
+	if not template or not template:IsA("Model") then
+		return nil
+	end
+	local _, size = template:GetBoundingBox()
+	return size
 end
 
 -- Modelo apoyado en el suelo: `cframe` es el centro de su base (el frente del

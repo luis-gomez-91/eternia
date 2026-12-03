@@ -114,143 +114,11 @@ World.MaxSlope = 50
 -- (WorldService): el seguro por si alguien sale del mapa.
 World.FallLimit = -50
 
--- Plano del Bosque Sombrío (fichas/zonas/bosque-sombrio.md, "Mapa"): un mapa
--- abierto de 700 studs por lado, lejos de la ciudad, con el Molino de Hilda en
--- el medio. Los puntos se escriben en coordenadas del plano: `u` hacia el
--- este (+X) y `v` hacia el sur (+Z), desde el centro de la zona; lo que se
--- camina llega a 310 studs del centro y el resto es el anillo de montañas que
--- la cierra (solo se sale por el portal o volviendo a la ciudad).
-local SW_ORIGIN = Vector3.new(-2000, 0, -400)
-
-local function sw(u: number, v: number, y: number?): Vector3
-	return SW_ORIGIN + Vector3.new(u, y or 0, v)
-end
-
--- Polígono del plano de una zona (en orden, sin repetir el primero, en
--- coordenadas u, v desde `origin`) a coordenadas del mundo.
-local function planRegion(origin: Vector3, points: { { number } }): { Vector2 }
-	local region = {}
-	for _, point in points do
-		table.insert(region, Vector2.new(origin.X + point[1], origin.Z + point[2]))
-	end
-	return region
-end
-
-local function swRegion(points: { { number } }): { Vector2 }
-	return planRegion(SW_ORIGIN, points)
-end
-
-World.Shadowwood = {
-	Origin = SW_ORIGIN,
-	At = sw,
-	Half = 350, -- medio lado de la zona, con los bordes
-	Walkable = 310, -- medio lado de lo que se camina
-	-- Molino de Hilda: el pueblo, adonde llega el portal. Lo atacan los
-	-- goblins del evento de zona (ZoneEvents).
-	Mill = sw(30, 20),
-	-- Claro del suroeste con el Ogro del Claro (jefe de la historia 2).
-	OgreClearing = sw(-200, 225),
-	-- Río de oeste a este entre el Claro y las Ruinas: un cauce hundido con
-	-- agua donde se nada (de v = RiverV - RiverHalf a RiverV + RiverHalf), que
-	-- nace en unas rocas en u = RiverFrom y se mete en las montañas del este.
-	-- El puente de piedra del camino a las Ruinas lo cruza.
-	RiverV = -60,
-	RiverHalf = 10,
-	RiverFrom = -30,
-	Bridge = sw(120, -60),
-	-- Lago neblinoso y árbol gigante del Bosque Profundo.
-	Lake = sw(-245, -30),
-	LakeRadius = 34,
-	GiantTree = sw(-230, -195),
-	-- Guarida de Colmillo Gris (hondonada) al fondo noroeste.
-	Den = sw(-262, -262),
-	-- Cueva de las arañas y cortina de telarañas.
-	SpiderCave = sw(-160, -122),
-	Webs = sw(-220, 92),
-	-- Peñón del mirador al sur del pueblo, junto a los acantilados: el lugar
-	-- alto con vista de la zona (fuera del camino de las oleadas del evento).
-	Lookout = sw(-40, 205),
-	-- Colina del templo: plataforma de 120 × 80 a 4 studs, escalinata al sur,
-	-- el cristal morado encima y la puerta de la Guarida de Raíz Negra detrás,
-	-- al pie de las montañas.
-	Temple = sw(180, -232),
-	TempleSize = Vector2.new(120, 80),
-	TempleTop = 4,
-	DungeonDoor = sw(180, -296),
-	-- Campamentos goblin de las Ruinas (el C es el aserradero del borde este)
-	-- y del Claro.
-	RuinCamps = { sw(50, -160), sw(270, -120), sw(285, -250) },
-	GoblinCamp = sw(190, 200),
-	GoblinPost = sw(250, 60),
-	RootChamber = sw(60, -290),
-}
-
--- Profundidad del cauce del río y del lago (el agua llega casi al suelo).
-World.Shadowwood.WaterBed = -4
-
--- El punto cae en el agua del Bosque (río o lago), con `margin` studs de más.
-function World.Shadowwood.InWater(position: Vector3, margin: number?): boolean
-	local plan = World.Shadowwood
-	local extra = margin or 0
-	local u, v = position.X - SW_ORIGIN.X, position.Z - SW_ORIGIN.Z
-	local inRiver = math.abs(v - plan.RiverV) <= plan.RiverHalf + extra
-		and u >= plan.RiverFrom - extra
-		and u <= plan.Walkable + extra
-	local inLake = ((position - plan.Lake) * Vector3.new(1, 0, 1)).Magnitude <= plan.LakeRadius + extra
-	return inRiver or inLake
-end
-
--- Plano de las Arenas Rojas (fichas/zonas/arenas-rojas.md, "Mapa"): un mapa
--- abierto de 840 studs por lado al norte de la ciudad, lejos de ella y del
--- Bosque, con el Oasis de Sal en el medio. Mismas coordenadas que el Bosque
--- (`u` al este y `v` al sur desde el centro, `RedSands.At`); lo que se camina
--- llega a 380 studs del centro y el resto es el anillo de mesetas rojas que la
--- cierra. El suelo es Terrain con forma (PLAN.md, "Alturas y rincones"): la
--- arma `rsHeight` y ArenaService la escribe en voxels.
-local RS_ORIGIN = Vector3.new(0, 0, -2300)
-
--- Relieve de las Arenas: dunas suaves, la Meseta del Escorpión (un tercio del
--- Mar de Dunas, con un rellano a 35 studs y la cima a 70), la hondonada de la
--- Ciudad Enterrada (25 studs abajo), las crestas del cañón de Rashid, los
--- caminos que suben y bajan tallados en el relieve, las piletas y el anillo
--- de mesetas del borde. Las paredes de la meseta, la hondonada, el cañón y el
--- borde son más empinadas que World.MaxSlope: solo se sube o se baja por los
--- caminos.
-local RS_MESA = { Center = Vector2.new(-270, -270), Radius = 175, Top = 85, Shelf = 35, Peak = 70 }
-local RS_BASIN = { Center = Vector2.new(230, -260), Radius = 138, Floor = -25 }
-local RS_CANYON = { From = Vector2.new(215, 215), To = Vector2.new(380, 380), Half = 24, Height = 46 }
-local RS_WATER_BED = -4
--- Piletas: centro y radio (con un borde irregular de ±3).
-local RS_POOLS = { { Vector2.new(0, 0), 22 }, { Vector2.new(-250, -50), 17 } }
--- Caminos que cambian de altura: puntos { u, v, altura }. Arriba van 14 studs
--- llanos y a los lados bajan o suben 1:1 hasta el suelo.
-local RS_ROADS = {
-	-- Del pie de la meseta al rellano.
-	{ { -95, -165, 0 }, { -150, -245, 35 } },
-	-- Del rellano a la cima, por el lado norte.
-	{ { -160, -215, 35 }, { -205, -170, 55 }, { -250, -190, 70 }, { -258, -215, 70 } },
-	-- De la fogata 3 al fondo de la ciudad: la avenida que baja.
-	{ { 230, -105, 0 }, { 230, -200, -25 } },
-	-- Del cementerio al barrio oeste.
-	{ { 40, -212, 0 }, { 125, -245, -25 } },
-}
--- Lugares que se dejan llanos (centro u, v y radio): pueblo, fogatas y
--- campamentos sobre el suelo de la zona.
-local RS_FLAT = {
-	{ 0, 10, 95 },
-	{ -250, -50, 55 },
-	{ -205, -30, 25 },
-	{ -60, -260, 25 },
-	{ 210, -80, 25 },
-	{ 170, 50, 35 },
-	{ 262, -18, 20 },
-	{ -95, -25, 45 },
-	{ -350, -5, 30 },
-	{ -50, -195, 30 },
-	{ -25, -295, 45 },
-	{ -330, 50, 15 },
-	{ -362, -60, 25 },
-}
+-- Relieve de las zonas (PLAN.md, "Alturas y rincones") ----------------------
+-- El suelo de cada zona es una función de su plano, `GroundAt(u, v)`: la altura
+-- del suelo en ese punto, con las colinas, la montaña, la hondonada, los caminos
+-- tallados, el agua y los bordes. ArenaService la escribe en Terrain al arrancar
+-- y los puntos del plano (`At`) ya quedan sobre ese suelo. Las piezas comunes:
 
 local function smooth(edge0: number, edge1: number, x: number): number
 	local t = math.clamp((x - edge0) / (edge1 - edge0), 0, 1)
@@ -270,15 +138,411 @@ local function alongSegment(p: Vector2, a: Vector2, b: Vector2): (number, number
 	return (p - (a + ab * t)).Magnitude, t
 end
 
+-- Curva suave (Catmull-Rom) que pasa por los puntos { u, v, ... }, con un punto
+-- cada `step` studs más o menos (los valores de más, como la altura de un
+-- camino, se interpolan igual). Los caminos se dibujan y se tallan por ella:
+-- no hacen esquinas en cada punto (PLAN.md, "Caminos en curva").
+function World.Curve(points: { { number } }, step: number): { { number } }
+	local out = {}
+	local n = #points
+	for i = 1, n - 1 do
+		local p0, p1, p2, p3 = points[math.max(i - 1, 1)], points[i], points[i + 1], points[math.min(i + 2, n)]
+		local length = math.sqrt((p2[1] - p1[1]) ^ 2 + (p2[2] - p1[2]) ^ 2)
+		local steps = math.max(1, math.ceil(length / step))
+		for s = 0, steps - 1 do
+			local t = s / steps
+			local t2, t3 = t * t, t * t * t
+			local point = {}
+			for c = 1, #p1 do
+				point[c] = 0.5
+					* (
+						2 * p1[c]
+						+ (p2[c] - p0[c]) * t
+						+ (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2
+						+ (3 * p1[c] - p0[c] - 3 * p2[c] + p3[c]) * t3
+					)
+			end
+			table.insert(out, point)
+		end
+	end
+	table.insert(out, table.clone(points[n]))
+	return out
+end
+
+-- Caminos que cambian de altura (puntos { u, v, altura }), ya en curva y con
+-- su caja en el plano para descartarlos rápido.
+type Road = { Points: { { number } }, Min: Vector2, Max: Vector2 }
+local ROAD_FLAT = 7 -- medio ancho llano de arriba (14 studs)
+-- Pendiente de los lados de un camino (alto por ancho): más empinada que
+-- World.MaxSlope, así a un rellano se sube por el camino y no por su costado.
+local ROAD_STEEP = 1.5
+local ROAD_SIDE = 30 -- hasta dónde se juntan sus lados con el suelo
+
+local function makeRoads(list: { { { number } } }): { Road }
+	local roads = {}
+	for _, points in list do
+		local curve = World.Curve(points, 6)
+		local min, max = Vector2.new(math.huge, math.huge), Vector2.new(-math.huge, -math.huge)
+		for _, point in curve do
+			min = min:Min(Vector2.new(point[1], point[2]))
+			max = max:Max(Vector2.new(point[1], point[2]))
+		end
+		local reach = Vector2.one * (ROAD_FLAT + ROAD_SIDE)
+		table.insert(roads, { Points = curve, Min = min - reach, Max = max + reach })
+	end
+	return roads
+end
+
+-- Caminos tallados: llevan su altura y a los lados (con ROAD_STEEP) se juntan
+-- con el suelo. Cada camino toma la altura de su punto más cercano (así no quedan
+-- escalones en las uniones de sus tramos).
+local function carveRoads(p: Vector2, h: number, roads: { Road }): number
+	for _, road in roads do
+		if p.X >= road.Min.X and p.Y >= road.Min.Y and p.X <= road.Max.X and p.Y <= road.Max.Y then
+			local nearest, level = math.huge, 0
+			local points = road.Points
+			for i = 2, #points do
+				local a, b = points[i - 1], points[i]
+				local dist, along = alongSegment(p, Vector2.new(a[1], a[2]), Vector2.new(b[1], b[2]))
+				if dist < nearest then
+					nearest, level = dist, a[3] + (b[3] - a[3]) * along
+				end
+			end
+			if nearest < ROAD_FLAT + ROAD_SIDE then
+				local away = math.max(0, nearest - ROAD_FLAT) * ROAD_STEEP
+				h = if level >= h then math.max(h, level - away) else math.min(h, level + away)
+			end
+		end
+	end
+	return h
+end
+
+-- Meseta de borde irregular: llana a `level` y con paredes de roca (`steep`
+-- studs de alto por cada stud de ancho) alrededor.
+type Plateau = { Center: Vector2, Radius: number, Level: number, Steep: number, Seed: number }
+
+local function plateau(p: Vector2, h: number, shape: Plateau): number
+	local offset = p - shape.Center
+	local edge = wobbly(offset, shape.Radius, 3, shape.Seed)
+	local r = offset.Magnitude
+	if r < edge then
+		return math.max(h, shape.Level)
+	end
+	local fall = shape.Level - (r - edge) * shape.Steep
+	return if fall > h then fall else h
+end
+
+-- Anillo de roca (una cueva a cielo abierto, una guarida, el claro del jefe):
+-- paredes de `height` studs entre `inner` y `outer`, con una abertura de
+-- `gapHalf` radianes hacia `gap` (dirección en el plano).
+type Ring = { Center: Vector2, Inner: number, Outer: number, Height: number, Gap: Vector2, GapHalf: number }
+
+local function rockRing(p: Vector2, h: number, ring: Ring): number
+	local offset = p - ring.Center
+	local r = offset.Magnitude
+	if r > ring.Outer + 1 or r < ring.Inner - 1 then
+		return h
+	end
+	local direction = if r > 0 then offset / r else Vector2.zero
+	if direction:Dot(ring.Gap.Unit) > math.cos(ring.GapHalf) then
+		return h
+	end
+	local rise = math.min(r - ring.Inner + 1, ring.Outer + 1 - r) * 4
+	local top = ring.Height + 3 * math.noise(p.X / 7, p.Y / 7, 1.9)
+	return math.max(h, math.min(rise, top))
+end
+
+-- Bordes: el anillo de montañas sube empinado desde lo que se camina. El borde
+-- de abajo va en curva (entre `walk` y `walk` + 12, nunca más adentro).
+local function borderHeight(u: number, v: number, h: number, walk: number, top: number): number
+	local start = walk + 12 * math.clamp(math.noise(u / 90, v / 90, 6.1) + 0.5, 0, 1)
+	local reach = math.max(math.abs(u), math.abs(v)) - start
+	if reach > 0 then
+		return math.max(h, math.min(reach * 3.5, top + 15 * math.noise(u / 40, v / 40, 3.3)))
+	end
+	return h
+end
+
+-- Lomas suaves: llanas en los lugares de `flat` ({ u, v, radio }).
+local function hills(p: Vector2, amplitude: number, flat: { { number } }): number
+	local level = 1
+	for _, spot in flat do
+		level = math.min(level, smooth(spot[3], spot[3] + 30, (p - Vector2.new(spot[1], spot[2])).Magnitude))
+	end
+	return level * amplitude * (math.noise(p.X / 70, p.Y / 50, 1.7) + 0.5 * math.noise(p.X / 23, p.Y / 31, 4.2))
+end
+
+-- Plano del Bosque Sombrío (fichas/zonas/bosque-sombrio.md, "Mapa"): un mapa
+-- abierto de 700 studs por lado, lejos de la ciudad, con el Molino de Hilda en
+-- el medio. Los puntos se escriben en coordenadas del plano: `u` hacia el
+-- este (+X) y `v` hacia el sur (+Z), desde el centro de la zona; lo que se
+-- camina llega a unos 310 studs del centro y el resto es el anillo de montañas
+-- que la cierra (solo se sale por el portal o volviendo a la ciudad).
+local SW_ORIGIN = Vector3.new(-2000, 0, -400)
+local SW_WATER_BED = -4
+
+-- Relieve del Bosque: lomas suaves (más altas en el Bosque Profundo), el río
+-- en curva y el lago hundidos, el arroyo escondido, la Colina del Templo Verde
+-- (dos rellanos con los campamentos goblin, a 13 y 26 studs, y la cima con el
+-- templo a 40, con su camino que sube dando vueltas), el peñón del mirador,
+-- los anillos de roca de la cueva de las arañas, la guarida de Colmillo Gris y
+-- el claro del Ogro, y el anillo de montañas del borde.
+local SW_RIVER = { V = -60, Half = 10, From = -30 }
+local SW_LAKE = { Center = Vector2.new(-245, -30), Radius = 34 }
+local SW_STREAM = { From = Vector2.new(-305, -100), To = Vector2.new(-262, -50), Half = 3 }
+local SW_HILL: { Plateau } = {
+	-- Rellano oeste (campamento A).
+	{ Center = Vector2.new(110, -190), Radius = 34, Level = 13, Steep = 2.5, Seed = 1.1 },
+	-- Rellano este (campamento B).
+	{ Center = Vector2.new(252, -168), Radius = 32, Level = 26, Steep = 2.5, Seed = 2.3 },
+	-- Cima con el templo.
+	{ Center = Vector2.new(182, -238), Radius = 38, Level = 40, Steep = 2.5, Seed = 3.7 },
+	-- Peñascos detrás del templo (la silueta de la montaña; no se suben).
+	{ Center = Vector2.new(148, -270), Radius = 9, Level = 58, Steep = 4, Seed = 4.9 },
+	{ Center = Vector2.new(218, -276), Radius = 8, Level = 52, Steep = 4, Seed = 5.6 },
+	-- Peñón del mirador, al sur del pueblo.
+	{ Center = Vector2.new(-40, 205), Radius = 14, Level = 12, Steep = 2.5, Seed = 6.2 },
+}
+local SW_RINGS: { Ring } = {
+	-- Cueva de las arañas: abierta al sur.
+	{
+		Center = Vector2.new(-160, -122),
+		Inner = 19,
+		Outer = 27,
+		Height = 16,
+		Gap = Vector2.new(0, 1),
+		GapHalf = math.rad(38),
+	},
+	-- Guarida de Colmillo Gris: abierta hacia el bosque (sureste).
+	{
+		Center = Vector2.new(-262, -262),
+		Inner = 21,
+		Outer = 28,
+		Height = 12,
+		Gap = Vector2.new(0.87, 0.5),
+		GapHalf = math.rad(35),
+	},
+	-- Claro del Ogro: abierto hacia el camino del pueblo.
+	{
+		Center = Vector2.new(-200, 225),
+		Inner = 30,
+		Outer = 37,
+		Height = 10,
+		Gap = Vector2.new(80, -55),
+		GapHalf = math.rad(22),
+	},
+}
+-- Caminos que suben: a los rellanos y a la cima de la colina, y al mirador.
+local SW_ROAD_POINTS = {
+	{ { 118, -118, 0 }, { 112, -160, 13 } },
+	{ { 130, -175, 13 }, { 165, -160, 17 }, { 205, -150, 22 }, { 232, -156, 26 } },
+	{ { 248, -190, 26 }, { 225, -222, 33 }, { 205, -232, 40 } },
+	{ { -60, 175, 0 }, { -42, 200, 12 } },
+}
+local SW_ROADS = makeRoads(SW_ROAD_POINTS)
+-- Lugares que se dejan llanos (centro u, v y radio).
+local SW_FLAT = {
+	{ 15, 50, 75 }, -- el pueblo
+	{ -150, 20, 28 },
+	{ 120, -100, 24 },
+	{ 190, 200, 32 },
+	{ 250, 60, 24 },
+	{ -200, 225, 40 },
+	{ -220, 92, 30 },
+	{ -160, -122, 30 },
+	{ -262, -262, 30 },
+	{ 140, 30, 42 },
+	{ 166, 124, 40 },
+	{ 22, 145, 34 },
+	{ 60, -292, 20 },
+	{ 285, -250, 28 },
+	{ -230, -195, 25 },
+	{ 30, -245, 15 },
+	{ -100, -240, 18 },
+}
+
+local function swRiverV(u: number): number
+	return SW_RIVER.V + 7 * math.sin(u / 50 + 0.6)
+end
+
+-- Distancia (con signo) de (u, v) a la orilla del río o del lago: negativa adentro.
+local function swWaterDistance(u: number, v: number): number
+	local river
+	if u >= SW_RIVER.From then
+		river = math.abs(v - swRiverV(u))
+	else
+		river = (Vector2.new(u, v) - Vector2.new(SW_RIVER.From, swRiverV(SW_RIVER.From))).Magnitude
+	end
+	river -= SW_RIVER.Half + 2 * math.noise(u / 20, 0.5, 4.4)
+	local offset = Vector2.new(u, v) - SW_LAKE.Center
+	local lake = offset.Magnitude - wobbly(offset, SW_LAKE.Radius, 4, 1.3)
+	return math.min(river, lake)
+end
+
+-- El arroyo escondido que baja de las montañas al lago (angosto, se salta).
+local function swInStream(u: number, v: number): boolean
+	return (alongSegment(Vector2.new(u, v), SW_STREAM.From, SW_STREAM.To)) < SW_STREAM.Half
+end
+
+local function swHeight(u: number, v: number): number
+	local p = Vector2.new(u, v)
+	local amplitude = 2.5 + 3 * smooth(-60, -220, u)
+	local h = hills(p, amplitude, SW_FLAT)
+	for _, shape in SW_HILL do
+		h = plateau(p, h, shape)
+	end
+	for _, ring in SW_RINGS do
+		h = rockRing(p, h, ring)
+	end
+	h = carveRoads(p, h, SW_ROADS)
+	-- Río, lago y arroyo hundidos, con la orilla en bajada.
+	local water = swWaterDistance(u, v)
+	if water < 5 then
+		h = math.min(h, SW_WATER_BED * (1 - math.clamp(water / 5, 0, 1)))
+	end
+	local stream = alongSegment(p, SW_STREAM.From, SW_STREAM.To)
+	if stream < SW_STREAM.Half + 3 then
+		h = math.min(h, SW_WATER_BED * (1 - math.clamp((stream - SW_STREAM.Half) / 3, 0, 1)))
+	end
+	return borderHeight(u, v, h, 310, 85)
+end
+
+local function sw(u: number, v: number, y: number?): Vector3
+	return SW_ORIGIN + Vector3.new(u, swHeight(u, v) + (y or 0), v)
+end
+
+-- Polígono del plano de una zona (en orden, sin repetir el primero, en
+-- coordenadas u, v desde `origin`) a coordenadas del mundo.
+local function planRegion(origin: Vector3, points: { { number } }): { Vector2 }
+	local region = {}
+	for _, point in points do
+		table.insert(region, Vector2.new(origin.X + point[1], origin.Z + point[2]))
+	end
+	return region
+end
+
+local function swRegion(points: { { number } }): { Vector2 }
+	return planRegion(SW_ORIGIN, points)
+end
+
+-- Rasgos del relieve en los datos de una zona, para las pruebas: las formas
+-- altas o hundidas (centro y alcance) cuyas paredes no se suben.
+type Peak = { Center: Vector2, Reach: number }
+
+World.Shadowwood = {
+	Origin = SW_ORIGIN,
+	At = sw,
+	GroundAt = swHeight,
+	Half = 350, -- medio lado de la zona, con los bordes
+	Walkable = 310, -- medio lado de lo que se camina
+	WaterBed = SW_WATER_BED,
+	Roads = SW_ROAD_POINTS,
+	Hill = SW_HILL,
+	Peaks = {
+		{ Center = SW_HILL[3].Center, Reach = 70 },
+		{ Center = SW_HILL[6].Center, Reach = 40 },
+	} :: { Peak },
+	InStream = swInStream,
+	-- Molino de Hilda: el pueblo, adonde llega el portal. Lo atacan los
+	-- goblins del evento de zona (ZoneEvents).
+	Mill = sw(30, 20),
+	-- Claro del suroeste con el Ogro del Claro (jefe de la historia 2), cerrado
+	-- por un anillo de roca abierto hacia el camino.
+	OgreClearing = sw(-200, 225),
+	-- Río de oeste a este entre el Claro y las Ruinas: un cauce hundido en curva
+	-- con agua donde se nada, que nace en unas rocas en u = RiverFrom y se mete
+	-- en las montañas del este. El puente de piedra del camino a las Ruinas lo cruza.
+	RiverV = swRiverV,
+	RiverFrom = SW_RIVER.From,
+	Bridge = sw(120, swRiverV(120)),
+	-- Lago neblinoso y árbol gigante del Bosque Profundo.
+	Lake = sw(SW_LAKE.Center.X, SW_LAKE.Center.Y),
+	GiantTree = sw(-230, -195),
+	-- Guarida de Colmillo Gris (anillo de roca) al fondo noroeste.
+	Den = sw(-262, -262),
+	-- Cueva de las arañas (anillo de roca abierto al sur) y cortina de telarañas.
+	SpiderCave = sw(-160, -122),
+	Webs = sw(-220, 92),
+	Stream = SW_STREAM,
+	-- Peñón del mirador al sur del pueblo, junto a los acantilados.
+	Lookout = sw(-40, 205),
+	-- La Colina del Templo Verde: el templo en la cima (el lugar alto con vista
+	-- de la zona), con el cristal morado y la puerta de la Guarida de Raíz Negra.
+	Temple = sw(182, -238),
+	DungeonDoor = sw(182, -264),
+	-- Campamentos goblin de las Ruinas: A y B en los rellanos de la colina y C,
+	-- el aserradero del borde este, al pie; el del Claro y su puesto de vigía.
+	RuinCamps = { sw(108, -192), sw(254, -166), sw(285, -250) },
+	GoblinCamp = sw(190, 200),
+	GoblinPost = sw(250, 60),
+	RootChamber = sw(60, -292),
+}
+
+-- El punto cae en el agua del Bosque (río o lago), con `margin` studs de más.
+function World.Shadowwood.InWater(position: Vector3, margin: number?): boolean
+	return swWaterDistance(position.X - SW_ORIGIN.X, position.Z - SW_ORIGIN.Z) <= (margin or 0)
+end
+
+-- Plano de las Arenas Rojas (fichas/zonas/arenas-rojas.md, "Mapa"): un mapa
+-- abierto de 840 studs por lado al norte de la ciudad, lejos de ella y del
+-- Bosque, con el Oasis de Sal en el medio. Mismas coordenadas que el Bosque
+-- (`u` al este y `v` al sur desde el centro, `RedSands.At`); lo que se camina
+-- llega a unos 375 studs del centro y el resto es el anillo de mesetas rojas
+-- que la cierra.
+local RS_ORIGIN = Vector3.new(0, 0, -2300)
+
+-- Relieve de las Arenas: dunas suaves, la Meseta del Escorpión (un tercio del
+-- Mar de Dunas, con un rellano a 35 studs y la cima a 70), la hondonada de la
+-- Ciudad Enterrada (25 studs abajo), las crestas del cañón de Rashid, el
+-- recoveco de la cortina de arena, los caminos que suben y bajan tallados en
+-- el relieve, las piletas y el anillo de mesetas del borde. Las paredes de la
+-- meseta, la hondonada, el cañón y el borde son más empinadas que
+-- World.MaxSlope: solo se sube o se baja por los caminos.
+local RS_MESA = { Center = Vector2.new(-270, -270), Radius = 175, Top = 85, Shelf = 35, Peak = 70 }
+local RS_BASIN = { Center = Vector2.new(230, -260), Radius = 138, Floor = -25 }
+local RS_CANYON = { From = Vector2.new(215, 215), To = Vector2.new(380, 380), Half = 24, Height = 46 }
+-- Las dos paredes del recoveco contra las mesetas del oeste (cofre de la cortina).
+local RS_ALCOVE = {
+	{ Vector2.new(-380, -73), Vector2.new(-342, -73) },
+	{ Vector2.new(-380, -47), Vector2.new(-342, -47) },
+}
+local RS_WATER_BED = -4
+-- Piletas: centro y radio (con un borde irregular de ±3).
+local RS_POOLS = { { Vector2.new(0, 0), 22 }, { Vector2.new(-250, -50), 17 } }
+-- Caminos que cambian de altura: puntos { u, v, altura }.
+local RS_ROAD_POINTS = {
+	-- Del pie de la meseta al rellano.
+	{ { -95, -165, 0 }, { -150, -245, 35 } },
+	-- Del rellano a la cima, por el lado norte.
+	{ { -160, -215, 35 }, { -205, -170, 55 }, { -250, -190, 70 }, { -258, -215, 70 } },
+	-- De la fogata 3 al fondo de la ciudad: la avenida que baja.
+	{ { 230, -105, 0 }, { 230, -200, -25 } },
+	-- Del cementerio al barrio oeste.
+	{ { 40, -212, 0 }, { 125, -245, -25 } },
+}
+local RS_ROADS = makeRoads(RS_ROAD_POINTS)
+-- Lugares que se dejan llanos (centro u, v y radio): pueblo, fogatas y
+-- campamentos sobre el suelo de la zona.
+local RS_FLAT = {
+	{ 0, 10, 95 },
+	{ -250, -50, 55 },
+	{ -205, -30, 25 },
+	{ -60, -260, 25 },
+	{ 210, -80, 25 },
+	{ 170, 50, 35 },
+	{ 262, -18, 20 },
+	{ -95, -25, 45 },
+	{ -350, -5, 30 },
+	{ -50, -195, 30 },
+	{ -25, -295, 45 },
+	{ -330, 50, 15 },
+	{ -362, -60, 25 },
+}
+
 local function rsHeight(u: number, v: number): number
 	local p = Vector2.new(u, v)
 	-- Dunas: suaves en el Oasis, más altas al oeste; llanas en los lugares de RS_FLAT.
-	local flat = 1
-	for _, spot in RS_FLAT do
-		flat = math.min(flat, smooth(spot[3], spot[3] + 30, (p - Vector2.new(spot[1], spot[2])).Magnitude))
-	end
-	local amplitude = 1.2 + 3 * smooth(-120, -260, u)
-	local h = flat * amplitude * (math.noise(u / 70, v / 50, 1.7) + 0.5 * math.noise(u / 23, v / 31, 4.2))
+	local h = hills(p, 1.2 + 3 * smooth(-120, -260, u), RS_FLAT)
 	-- Meseta: rellano y cima con paredes de roca.
 	local mesa = p - RS_MESA.Center
 	local r = mesa.Magnitude
@@ -307,23 +571,14 @@ local function rsHeight(u: number, v: number): number
 		local ridge = RS_CANYON.Height * bump * smooth(0, 0.12, t) + 4 * math.noise(u / 11, v / 11, 9.1)
 		h = math.max(h, ridge)
 	end
-	-- Caminos tallados: llevan su altura y a los lados se juntan con el suelo.
-	-- Cada camino toma la altura de su punto más cercano (así no quedan escalones
-	-- en las uniones de sus tramos).
-	for _, road in RS_ROADS do
-		local nearest, level = math.huge, 0
-		for i = 2, #road do
-			local a, b = road[i - 1], road[i]
-			local dist, along = alongSegment(p, Vector2.new(a[1], a[2]), Vector2.new(b[1], b[2]))
-			if dist < nearest then
-				nearest, level = dist, a[3] + (b[3] - a[3]) * along
-			end
-		end
-		if nearest < 7 + 40 then
-			local away = math.max(0, nearest - 7)
-			h = if level >= h then math.max(h, level - away) else math.min(h, level + away)
+	-- Paredes del recoveco: crestas angostas de 16 studs.
+	for _, wall in RS_ALCOVE do
+		local dist = alongSegment(p, wall[1], wall[2])
+		if dist < 5 then
+			h = math.max(h, math.min((5 - dist) * 5, 16 + 2 * math.noise(u / 6, v / 6, 7.3)))
 		end
 	end
+	h = carveRoads(p, h, RS_ROADS)
 	-- Piletas hundidas con agua.
 	for _, pool in RS_POOLS do
 		local offset = p - pool[1]
@@ -333,12 +588,7 @@ local function rsHeight(u: number, v: number): number
 			h = math.min(h, RS_WATER_BED * (1 - bank))
 		end
 	end
-	-- Borde: el anillo de mesetas sube empinado desde lo que se camina.
-	local reach = math.max(math.abs(u), math.abs(v)) - 370
-	if reach > 0 then
-		h = math.max(h, math.min(reach * 4.5, 85 + 15 * math.noise(u / 40, v / 40, 3.3)))
-	end
-	return h
+	return borderHeight(u, v, h, 372, 85)
 end
 
 -- Punto del plano sobre el suelo de ese lugar, `y` studs más arriba.
@@ -354,7 +604,11 @@ World.RedSands = {
 	Walkable = 380,
 	Mesa = RS_MESA,
 	Basin = RS_BASIN,
-	Roads = RS_ROADS,
+	Roads = RS_ROAD_POINTS,
+	Peaks = {
+		{ Center = RS_MESA.Center, Reach = RS_MESA.Radius + 20 },
+		{ Center = RS_BASIN.Center, Reach = RS_BASIN.Radius + 20 },
+	} :: { Peak },
 	-- Pozo turquesa del pueblo (pileta hundida con agua, se nada), con las
 	-- carpas y las 3 carretas de la caravana alrededor (lo que defiende el
 	-- evento de zona).
@@ -373,6 +627,8 @@ World.RedSands = {
 	-- la zona) y cementerio del borde, entre las dunas y la ciudad.
 	Nest = rs(-270, -270),
 	Cemetery = rs(-25, -295),
+	-- Recoveco de la cortina de arena, entre dos paredes de roca.
+	Alcove = rs(-362, -60),
 	-- Ciudad Enterrada en el fondo de la hondonada: la avenida baja desde la
 	-- fogata 3 hasta la plaza del obelisco gigante (el hito de la zona) y sigue
 	-- hasta la puerta de la Tumba, contra el borde norte; 4 barrios alrededor.
@@ -453,7 +709,7 @@ local Shadowwood: ZoneDef = {
 			},
 			Chests = {
 				swChest("MillBack", 42, 8, 0, 50),
-				swChest("UnderBridge", 125, -60, -4, 60),
+				swChest("UnderBridge", 125, swRiverV(125), 0, 60),
 				swChest("GoblinCamp", 210, 218, 0, 70),
 			},
 		},
@@ -499,13 +755,14 @@ local Shadowwood: ZoneDef = {
 			Chests = {
 				swChest("FallenTrunk", -100, -240, 4, 80),
 				swChest("WebCurtain", -258, 114, 0, 90),
-				swChest("GreyFangDen", -275, -276, 0, 100),
+				swChest("GreyFangDen", -268, -270, 0, 100),
 				swChest("HiddenStream", -288, -62, 0, 110),
 			},
 		},
 		{
-			-- Noreste, pasando el río: la colina del templo con sus columnas,
-			-- campamentos goblin en las laderas y la puerta de la mazmorra.
+			-- Noreste, pasando el río: la Colina del Templo Verde con los
+			-- campamentos goblin en sus rellanos, el templo y la puerta de la
+			-- mazmorra en la cima y el aserradero al pie.
 			Id = "TempleRuins",
 			Zone = "Shadowwood",
 			MinLevel = 8,
@@ -520,30 +777,31 @@ local Shadowwood: ZoneDef = {
 			Campfire = sw(120, -100),
 			Board = sw(132, -106),
 			Spawns = {
-				-- Campamento A (oeste)
-				swSpawn("GoblinRaider", 8, 45, -152),
-				swSpawn("GoblinRaider", 8, 58, -155),
-				swSpawn("GoblinShaman", 8, 44, -168),
-				swSpawn("GoblinForeman", 10, 56, -170),
-				-- Campamento B (este)
-				swSpawn("GoblinRaider", 9, 264, -112),
-				swSpawn("GoblinRaider", 9, 278, -114),
-				swSpawn("GoblinShaman", 9, 266, -128),
-				swSpawn("GoblinForeman", 10, 278, -130),
+				-- Campamento A, en el rellano oeste de la colina (13 studs)
+				swSpawn("GoblinRaider", 8, 100, -184),
+				swSpawn("GoblinRaider", 8, 116, -184),
+				swSpawn("GoblinShaman", 8, 100, -200),
+				swSpawn("GoblinForeman", 10, 116, -200),
+				-- Campamento B, en el rellano este (26 studs)
+				swSpawn("GoblinRaider", 9, 246, -158),
+				swSpawn("GoblinRaider", 9, 262, -158),
+				swSpawn("GoblinShaman", 9, 248, -174),
+				swSpawn("GoblinForeman", 10, 262, -174),
 				-- Campamento C: el aserradero del borde este
 				swSpawn("GoblinRaider", 9, 278, -242),
 				swSpawn("GoblinShaman", 10, 292, -244),
 				swSpawn("GoblinShaman", 9, 280, -258),
 				swSpawn("GoblinForeman", 10, 292, -258),
-				-- Guardianes de Musgo dormidos entre las columnas
-				swSpawn("MossGuardian", 9, 110, -180),
-				swSpawn("MossGuardian", 9, 250, -180),
-				swSpawn("MossGuardian", 10, 180, -170),
+				-- Guardianes de Musgo dormidos entre las columnas: al pie de la
+				-- colina y dos en la cima, junto al templo
+				swSpawn("MossGuardian", 9, 55, -165),
+				swSpawn("MossGuardian", 9, 150, -128),
+				swSpawn("MossGuardian", 10, 168, -240),
+				swSpawn("MossGuardian", 10, 197, -232),
 				swSpawn("MossGuardian", 10, 110, -285),
-				swSpawn("MossGuardian", 10, 250, -285),
 			},
 			Chests = {
-				swChest("StairTop", 180, -198, 4, 120),
+				swChest("StairTop", 205, -255, 0, 120),
 				swChest("FallenColumn", 30, -245, 0, 130),
 				swChest("RootChamber", 60, -292, 0, 150, "PurifyRoots"),
 			},
@@ -846,7 +1104,7 @@ end
 -- Altura del suelo de la zona bajo `position` (las partes altas y hundidas de
 -- su plano; 0 en lo llano, en las zonas sin alturas y fuera de las zonas).
 function World.GroundHeight(position: Vector3): number
-	for _, plan in { World.RedSands } do
+	for _, plan in { World.Shadowwood, World.RedSands } do
 		local offset = position - plan.Origin
 		if math.abs(offset.X) <= plan.Half and math.abs(offset.Z) <= plan.Half then
 			return plan.GroundAt(offset.X, offset.Z)

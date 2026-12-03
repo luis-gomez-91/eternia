@@ -3,6 +3,7 @@
 -- mundo estén bien armados.
 
 local Mobs = require(script.Parent.Mobs)
+local Quests = require(script.Parent.Quests)
 local World = require(script.Parent.World)
 
 return function(t: any)
@@ -370,84 +371,127 @@ return function(t: any)
 		expect.equal(World.GroundHeight(World.Shadowwood.Mill), 0)
 	end)
 
-	t.test("a la meseta y a la hondonada se llega por sus caminos y no por las paredes", function()
-		local plan = World.RedSands
+	t.test("el Bosque tiene la Colina del Templo Verde con sus rellanos y su cima", function()
+		local plan = World.Shadowwood
+		local function near(value: number, target: number)
+			expect.truthy(math.abs(value - target) <= 2)
+		end
+		-- Templo, puerta, altares y guardianes de la cima a 40; campamentos A y B
+		-- en los rellanos a 13 y 26; el aserradero (C) al pie.
+		near(plan.Temple.Y, 40)
+		near(plan.DungeonDoor.Y, 40)
+		near(World.Chests.StairTop.Position.Y, 40)
+		for _, point in Quests.ById.BlackRoots.Objectives[1].Points :: { Vector3 } do
+			near(point.Y, 40)
+		end
+		near(plan.RuinCamps[1].Y, 13)
+		near(plan.RuinCamps[2].Y, 26)
+		near(plan.RuinCamps[3].Y, 0)
+		-- Pisos distintos: a 10 o más del suelo y entre sí.
+		expect.truthy(13 >= 10 and 26 - 13 >= 10 and 40 - 26 >= 10)
+		-- El pueblo, las fogatas y el claro del Ogro, en lo llano a ras del suelo.
+		near(World.Subareas.MillClearing.Campfire.Y, 0)
+		near(World.Subareas.TempleRuins.Campfire.Y, 0)
+		near(plan.OgreClearing.Y, 0)
+		-- El mirador, otro piso; el río y el lago, hundidos y lejos de la caída.
+		expect.truthy(plan.Lookout.Y >= 10)
+		near(plan.Bridge.Y, plan.WaterBed)
+		near(plan.Lake.Y, plan.WaterBed)
+		expect.truthy(plan.WaterBed - 1 > World.FallLimit + 20)
+	end)
+
+	t.test("a las alturas y a las hondonadas se llega por sus caminos y no por las paredes", function()
 		local walkable = math.tan(math.rad(World.MaxSlope))
-		-- Los caminos suben o bajan menos de 30°.
-		for _, road in plan.Roads do
-			for i = 2, #road do
-				local a, b = Vector2.new(road[i - 1][1], road[i - 1][2]), Vector2.new(road[i][1], road[i][2])
-				local steps = math.ceil((b - a).Magnitude / 2)
-				for n = 1, steps do
-					local p0, p1 = a:Lerp(b, (n - 1) / steps), a:Lerp(b, n / steps)
-					local rise = math.abs(plan.GroundAt(p1.X, p1.Y) - plan.GroundAt(p0.X, p0.Y))
-					expect.truthy(rise / (p1 - p0).Magnitude <= math.tan(math.rad(30)))
-				end
-			end
-		end
-		-- Lejos de los caminos, salir derecho de la cima o del fondo choca con una
-		-- pared más empinada que lo que se sube.
-		local function hasWall(center: Vector2, angle: number, reach: number): boolean
-			local direction = Vector2.new(math.cos(angle), math.sin(angle))
-			for d = 0, reach, 2 do
-				local p0, p1 = center + direction * d, center + direction * (d + 2)
-				if math.abs(plan.GroundAt(p1.X, p1.Y) - plan.GroundAt(p0.X, p0.Y)) / 2 > walkable then
-					return true
-				end
-			end
-			return false
-		end
-		local function nearRoad(center: Vector2, angle: number, reach: number): boolean
-			local direction = Vector2.new(math.cos(angle), math.sin(angle))
-			for d = 0, reach, 4 do
-				local point = center + direction * d
-				for _, road in plan.Roads do
-					for i = 2, #road do
-						local a, b = Vector2.new(road[i - 1][1], road[i - 1][2]), Vector2.new(road[i][1], road[i][2])
-						local along = b - a
-						local t = math.clamp((point - a):Dot(along) / along:Dot(along), 0, 1)
-						if (point - (a + along * t)).Magnitude < 50 then
-							return true
-						end
+		local checked = 0
+		for _, plan in { World.Shadowwood, World.RedSands } :: { any } do
+			-- Los caminos (en curva, como se tallan) suben o bajan menos de 30°.
+			for _, road in plan.Roads do
+				local curve = World.Curve(road, 2)
+				for i = 2, #curve do
+					local p0, p1 = Vector2.new(curve[i - 1][1], curve[i - 1][2]), Vector2.new(curve[i][1], curve[i][2])
+					local run = (p1 - p0).Magnitude
+					if run > 0.5 then
+						local rise = math.abs(plan.GroundAt(p1.X, p1.Y) - plan.GroundAt(p0.X, p0.Y))
+						expect.truthy(rise / run <= math.tan(math.rad(30)))
 					end
 				end
 			end
-			return false
-		end
-		local checked = 0
-		for _, shape in { { plan.Mesa.Center, plan.Mesa.Radius + 20 }, { plan.Basin.Center, plan.Basin.Radius + 20 } } do
-			for degrees = 0, 345, 15 do
-				local angle = math.rad(degrees)
-				if not nearRoad(shape[1], angle, shape[2]) then
-					checked += 1
-					expect.truthy(hasWall(shape[1], angle, shape[2]))
+			-- Lejos de los caminos, salir derecho de una altura o de un fondo choca
+			-- con una pared más empinada que lo que se sube.
+			local function hasWall(center: Vector2, angle: number, reach: number): boolean
+				local direction = Vector2.new(math.cos(angle), math.sin(angle))
+				for d = 0, reach, 2 do
+					local p0, p1 = center + direction * d, center + direction * (d + 2)
+					if math.abs(plan.GroundAt(p1.X, p1.Y) - plan.GroundAt(p0.X, p0.Y)) / 2 > walkable then
+						return true
+					end
+				end
+				return false
+			end
+			local function nearRoad(center: Vector2, angle: number, reach: number): boolean
+				local direction = Vector2.new(math.cos(angle), math.sin(angle))
+				for d = 0, reach, 4 do
+					local point = center + direction * d
+					for _, road in plan.Roads do
+						for i = 2, #road do
+							local a, b =
+								Vector2.new(road[i - 1][1], road[i - 1][2]), Vector2.new(road[i][1], road[i][2])
+							local along = b - a
+							local k = math.clamp((point - a):Dot(along) / along:Dot(along), 0, 1)
+							if (point - (a + along * k)).Magnitude < 50 then
+								return true
+							end
+						end
+					end
+				end
+				return false
+			end
+			for _, peak in plan.Peaks do
+				for degrees = 0, 345, 15 do
+					local angle = math.rad(degrees)
+					if not nearRoad(peak.Center, angle, peak.Reach) then
+						checked += 1
+						expect.truthy(hasWall(peak.Center, angle, peak.Reach))
+					end
 				end
 			end
 		end
-		expect.truthy(checked >= 20)
+		expect.truthy(checked >= 25)
 	end)
 
-	t.test("fogatas, tablones, sitios, cofres y puntos de encargos de las Arenas están en lo llano", function()
-		local plan = World.RedSands
-		local function level(point: Vector3)
-			local u, v = point.X - plan.Origin.X, point.Z - plan.Origin.Z
-			local here = plan.GroundAt(u, v)
-			for _, offset in { Vector2.new(4, 0), Vector2.new(-4, 0), Vector2.new(0, 4), Vector2.new(0, -4) } do
-				expect.truthy(math.abs(plan.GroundAt(u + offset.X, v + offset.Y) - here) <= 2.5)
+	t.test("fogatas, tablones, sitios, cofres y puntos de encargos están en lo llano", function()
+		for zoneId, plan in { Shadowwood = World.Shadowwood, RedSands = World.RedSands } :: { [string]: any } do
+			local function level(point: Vector3)
+				local u, v = point.X - plan.Origin.X, point.Z - plan.Origin.Z
+				local here = plan.GroundAt(u, v)
+				for _, offset in { Vector2.new(4, 0), Vector2.new(-4, 0), Vector2.new(0, 4), Vector2.new(0, -4) } do
+					expect.truthy(math.abs(plan.GroundAt(u + offset.X, v + offset.Y) - here) <= 2.5)
+				end
 			end
-		end
-		for _, subarea in World.Zones.RedSands.Subareas do
-			level(subarea.Campfire)
-			level(subarea.Board)
-			for _, campfire in subarea.ExtraCampfires or {} do
-				level(campfire)
+			for _, subarea in World.Zones[zoneId].Subareas do
+				level(subarea.Campfire)
+				level(subarea.Board)
+				for _, campfire in subarea.ExtraCampfires or {} do
+					level(campfire)
+				end
+				for _, spawn in subarea.Spawns do
+					level(spawn.Position)
+					expect.truthy(math.abs(spawn.Position.Y - World.GroundHeight(spawn.Position)) < 0.01)
+				end
+				for _, chest in subarea.Chests do
+					if chest.Id ~= "UnderBridge" then
+						level(chest.Position)
+					end
+				end
 			end
-			for _, spawn in subarea.Spawns do
-				level(spawn.Position)
-				expect.truthy(math.abs(spawn.Position.Y - World.GroundHeight(spawn.Position)) < 0.01)
-			end
-			for _, chest in subarea.Chests do
-				level(chest.Position)
+			for _, def in Quests.List do
+				if World.Subareas[def.Subarea].Zone == zoneId then
+					for _, objective in def.Objectives do
+						for _, point in objective.Points or {} do
+							level(point)
+						end
+					end
+				end
 			end
 		end
 	end)
