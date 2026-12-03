@@ -92,7 +92,7 @@ Personajes R15 compatibles con las animaciones del rig, en dos modos que elige e
 
 ## Animación
 
-Las animaciones comunican el combate, no solo decoran. Cada ataque tiene **anticipación** (postura de aviso junto con la zona roja), **golpe** claro y **recuperación** (la ventana para pegarle), y es más larga cuanto más fuerte es el ataque. Los enemigos pesados se mueven más lento; los jefes, pesados y deliberados. Las habilidades usan los colores de su clase. Los tiempos están en el [anexo](GUIA-VISUAL-TECNICA.md#animación).
+Aviso de lo que no hace daño: escudo dorado, curación que se puede cortar verde e invocación morada; el rojo queda solo para el peligro. Las animaciones comunican el combate, no solo decoran. Cada ataque tiene **anticipación** (postura de aviso junto con la zona roja), **golpe** claro y **recuperación** (la ventana para pegarle), y es más larga cuanto más fuerte es el ataque. Los enemigos pesados se mueven más lento; los jefes, pesados y deliberados. Las habilidades usan los colores de su clase. Los tiempos están en el [anexo](GUIA-VISUAL-TECNICA.md#animación).
 
 ## Efectos visuales
 

@@ -1,12 +1,16 @@
 --!strict
--- Paso de los mobs con cuerpo de una sola malla (lobo, araña, gólem, goblins grandes): no tienen
+-- Paso y gestos de los mobs con cuerpo sin rig (lobo, araña, gólem, goblins grandes): no tienen
 -- rig R15, así que no hay animación que reproducir. El cuerpo cuelga de la raíz
 -- por un Motor6D "BodyMotor" y aquí se le mueve el Transform cada frame:
--- al caminar sube y baja y se balancea según la velocidad, y quieto respira.
+-- al caminar sube y baja y se balancea según la velocidad, quieto respira, y
+-- encima van los gestos de aviso, ataque y muerte (Data/MobMotions, `Play`).
 -- Todo visual; el cuerpo lo arma el servidor (server/Mobs/Bodies, atributo `Gait`).
 
 local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+
+local MobMotions = require(ReplicatedStorage.Shared.Data.MobMotions)
 
 -- Por tipo de paso: pasos por stud recorrido, alto del rebote (fracción del
 -- tamaño del cuerpo), balanceo de lado y cabeceo (radianes) y respiración.
@@ -15,6 +19,8 @@ local GAITS = {
 	Spider = { stride = 1.3, bob = 0.025, roll = 0.04, pitch = 0.02, breath = 0.01 },
 	Biped = { stride = 0.7, bob = 0.03, roll = 0.06, pitch = 0.04, breath = 0.012 },
 	Heavy = { stride = 0.45, bob = 0.03, roll = 0.07, pitch = 0.02, breath = 0.01 },
+	-- Saco, raíz o vasija: no camina.
+	Still = { stride = 0, bob = 0, roll = 0, pitch = 0, breath = 0.008 },
 }
 local MOVING_SPEED = 0.5
 local BREATH_SPEED = 2
@@ -23,7 +29,7 @@ type Walker = {
 	model: Model,
 	root: BasePart,
 	motor: Motor6D,
-	base: CFrame,
+	motion: { def: MobMotions.Motion, windUp: number, start: number }?,
 	height: number,
 	gait: typeof(GAITS.Quad),
 	phase: number,
@@ -52,7 +58,7 @@ local function add(model: Model)
 		model = model,
 		root = root,
 		motor = motor,
-		base = CFrame.identity,
+		motion = nil,
 		height = model:GetExtentsSize().Y,
 		gait = gait,
 		phase = 0,
@@ -61,6 +67,26 @@ local function add(model: Model)
 	model.Destroying:Once(function()
 		walkers[model] = nil
 	end)
+end
+
+-- Gesto encima del paso. `windUp` es lo que dura el aviso del ataque. Sin
+-- BodyMotor (goblins R15) no hace nada. La muerte no se reemplaza.
+function MobGaitController.Play(model: Model, motionName: string, windUp: number?)
+	add(model)
+	local walker = walkers[model]
+	local def = MobMotions.Motions[motionName]
+	if not walker or not def or (walker.motion and walker.motion.def.Hold) then
+		return
+	end
+	walker.motion = { def = def, windUp = windUp or 0, start = os.clock() }
+end
+
+-- Corta el gesto (canalización interrumpida).
+function MobGaitController.Stop(model: Model)
+	local walker = walkers[model]
+	if walker and walker.motion and not walker.motion.def.Hold then
+		walker.motion = nil
+	end
 end
 
 function MobGaitController.Start(_self: any)
@@ -91,7 +117,22 @@ function MobGaitController.Start(_self: any)
 			else
 				lift = math.sin(now * BREATH_SPEED + walker.offset) * gait.breath * walker.height
 			end
-			walker.motor.Transform = CFrame.new(0, lift, 0) * CFrame.Angles(pitch, 0, roll)
+			local pose = CFrame.new(0, lift, 0) * CFrame.Angles(pitch, 0, roll)
+			local motion = walker.motion
+			if motion then
+				local offset, done = MobMotions.Sample(motion.def, motion.windUp, now - motion.start)
+				if motion.def.Hold then
+					pose = CFrame.identity -- muerto: ya no respira
+				end
+				pose = CFrame.new(0, offset.Y * walker.height, offset.Z * walker.height)
+					* CFrame.Angles(0, math.rad(offset.Yaw), 0)
+					* CFrame.Angles(math.rad(offset.Pitch), 0, math.rad(offset.Roll))
+					* pose
+				if done then
+					walker.motion = nil
+				end
+			end
+			walker.motor.Transform = pose
 		end
 	end)
 end

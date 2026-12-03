@@ -70,6 +70,32 @@ local Poses: { [string]: PoseDef } = {
 		},
 	},
 
+	-- Clavar el estandarte: lo alza con las dos manos y lo hunde.
+	GoblinPlant = {
+		Duration = 1.55,
+		Strike = 1.2,
+		Keys = {
+			{
+				Time = 0.8,
+				Joints = {
+					Waist = { 14, 0, 0 },
+					RightShoulder = { 165, 0, 12 },
+					LeftShoulder = { 160, 0, -12 },
+					RightElbow = { 25, 0, 0 },
+					LeftElbow = { 25, 0, 0 },
+				},
+			},
+			{
+				Time = 1.3,
+				Joints = {
+					Waist = { -35, 0, 0 },
+					RightShoulder = { 35, 0, -5 },
+					LeftShoulder = { 35, 0, 5 },
+				},
+			},
+		},
+	},
+
 	-- Tajo de derecha a izquierda
 	WarriorSlashRight = {
 		Duration = 0.42,

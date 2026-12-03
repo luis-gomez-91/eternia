@@ -805,6 +805,7 @@ local Attacks: { [string]: AttackDef } = {
 		Range = 40,
 		Summon = { Mob = "WarBanner", Count = 1, MatchLevel = true },
 		Cue = "PlantBanner",
+		Pose = "GoblinPlant",
 	},
 
 	-- Arenas Rojas (fichas/zonas/arenas-rojas.md y fichas/mobs): daño de cada

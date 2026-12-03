@@ -1247,6 +1247,10 @@ local function startAttack(mob: Mob, attack: AttackDef, targetRoot: BasePart?)
 		end
 		data.Origin = mob.root.Position
 		data.Direction = mob.root.CFrame.LookVector * FLAT
+		if attack.WindUp > 0 then
+			data.WindUp = attack.WindUp
+			cue(mob, "Warn", data)
+		end
 	end
 
 	task.spawn(function()
