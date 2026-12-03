@@ -1,27 +1,138 @@
 {
   "_comment": "Íconos de los objetos únicos (docs/fichas/objetos/OBJETOS.md). python3 -I assets/icons/generate_icons.py all --prompts assets/icons/items/prompts.json --count 3",
-  "style": "Hand-painted fantasy RPG item icon. Square, full bleed: the painting fills the whole square edge to edge, no border, no frame, no text, no letters, no UI. One single large central motif that fills most of the square and stays readable when shrunk to 44 pixels. Painterly digital illustration with strong dramatic lighting: a bright glowing focal point and edges falling off into deep shadow, soft vignette. High contrast between the motif and the background, rich saturated colors, visible brush strokes. Original design. Family-friendly for Roblox moderation: no blood, no red liquid, no drips or splatter, no wounds, no gore, no skulls, no corpses; red or crimson only as light, fire or glow. Shows a single piece of equipment alone, with no character wearing it. All items belong to one set, 'the Hunter': grey wolf fur, dark brown leather, rusty iron trap teeth, rough rope, one thin black twisted root, olive green and amber accents; background dark forest green.",
+  "style": "Hand-painted fantasy RPG item icon. Square, full bleed: the painting fills the whole square edge to edge, no border, no frame, no text, no letters, no UI. One single large central motif that fills most of the square and stays readable when shrunk to 44 pixels. Painterly digital illustration with strong dramatic lighting: a bright glowing focal point and edges falling off into deep shadow, soft vignette. High contrast between the motif and the background, rich saturated colors, visible brush strokes. Original design. Family-friendly for Roblox moderation: no blood, no red liquid, no drips or splatter, no wounds, no gore, no skulls, no corpses; red or crimson only as light, fire or glow. Shows a single piece of equipment alone, with no character wearing it.",
   "abilities": {
     "HunterPlateHelm": {
-      "prompt": "A heavy iron helmet with a grey wolf fur collar, two stylized wolf ears and iron trap teeth around the brim."
+      "prompt": "Set: All items belong to one set, 'the Hunter': grey wolf fur, dark brown leather, rusty iron trap teeth, rough rope, one thin black twisted root, olive green and amber accents; background dark forest green. Item: A heavy iron helmet with a grey wolf fur collar, two stylized wolf ears and iron trap teeth around the brim."
     },
     "HunterLeatherHood": {
-      "prompt": "A brown leather hood trimmed with grey fur, with two pointed wolf ears, tied with rope."
+      "prompt": "Set: All items belong to one set, 'the Hunter': grey wolf fur, dark brown leather, rusty iron trap teeth, rough rope, one thin black twisted root, olive green and amber accents; background dark forest green. Item: A brown leather hood trimmed with grey fur, with two pointed wolf ears, tied with rope."
     },
     "HunterClothHat": {
-      "prompt": "A wide pointed olive cloth hat with a grey fur band, a feather and a thin black root wrapped around it."
+      "prompt": "Set: All items belong to one set, 'the Hunter': grey wolf fur, dark brown leather, rusty iron trap teeth, rough rope, one thin black twisted root, olive green and amber accents; background dark forest green. Item: A wide pointed olive cloth hat with a grey fur band, a feather and a thin black root wrapped around it."
     },
     "HunterPlateGauntlets": {
-      "prompt": "A pair of bulky iron gauntlets with grey fur cuffs and rows of blunt trap teeth on the knuckles."
+      "prompt": "Set: All items belong to one set, 'the Hunter': grey wolf fur, dark brown leather, rusty iron trap teeth, rough rope, one thin black twisted root, olive green and amber accents; background dark forest green. Item: A pair of bulky iron gauntlets with grey fur cuffs and rows of blunt trap teeth on the knuckles."
     },
     "HunterLeatherGloves": {
-      "prompt": "A pair of brown leather hunting gloves with grey fur cuffs and rope wraps."
+      "prompt": "Set: All items belong to one set, 'the Hunter': grey wolf fur, dark brown leather, rusty iron trap teeth, rough rope, one thin black twisted root, olive green and amber accents; background dark forest green. Item: A pair of brown leather hunting gloves with grey fur cuffs and rope wraps."
     },
     "HunterClothMitts": {
-      "prompt": "A pair of soft olive cloth mittens with grey fur cuffs and a black root thread stitched on them."
+      "prompt": "Set: All items belong to one set, 'the Hunter': grey wolf fur, dark brown leather, rusty iron trap teeth, rough rope, one thin black twisted root, olive green and amber accents; background dark forest green. Item: A pair of soft olive cloth mittens with grey fur cuffs and a black root thread stitched on them."
     },
     "HunterPendant": {
-      "prompt": "A pendant made of a large amber stone held by a small iron trap ring, on a rough cord."
+      "prompt": "Set: All items belong to one set, 'the Hunter': grey wolf fur, dark brown leather, rusty iron trap teeth, rough rope, one thin black twisted root, olive green and amber accents; background dark forest green. Item: A pendant made of a large amber stone held by a small iron trap ring, on a rough cord."
+    },
+    "SpiderPlateBoots": {
+      "prompt": "Set: all items belong to one set, 'the Spider Mother': black and deep violet chitin, silver-white web silk, small amber-green gems; background dark violet. Item: a pair of heavy plate boots, decorated in the style of the set."
+    },
+    "SpiderLeatherBoots": {
+      "prompt": "Set: all items belong to one set, 'the Spider Mother': black and deep violet chitin, silver-white web silk, small amber-green gems; background dark violet. Item: a pair of supple leather boots, decorated in the style of the set."
+    },
+    "SpiderClothSandals": {
+      "prompt": "Set: all items belong to one set, 'the Spider Mother': black and deep violet chitin, silver-white web silk, small amber-green gems; background dark violet. Item: a pair of light cloth sandals, decorated in the style of the set."
+    },
+    "SpiderShield": {
+      "prompt": "Set: all items belong to one set, 'the Spider Mother': black and deep violet chitin, silver-white web silk, small amber-green gems; background dark violet. Item: a shield, decorated in the style of the set."
+    },
+    "SpiderBook": {
+      "prompt": "Set: all items belong to one set, 'the Spider Mother': black and deep violet chitin, silver-white web silk, small amber-green gems; background dark violet. Item: a closed magic book, decorated in the style of the set."
+    },
+    "SpiderDagger": {
+      "prompt": "Set: all items belong to one set, 'the Spider Mother': black and deep violet chitin, silver-white web silk, small amber-green gems; background dark violet. Item: a clean shiny dagger, decorated in the style of the set."
+    },
+    "SpiderWand": {
+      "prompt": "Set: all items belong to one set, 'the Spider Mother': black and deep violet chitin, silver-white web silk, small amber-green gems; background dark violet. Item: a short magic wand, decorated in the style of the set."
+    },
+    "KragPlateChest": {
+      "prompt": "Set: all items belong to one set, 'the Goblin King': dark iron, tarnished gold crown shapes, olive green hide, thick black twisted roots and glowing purple crystals; background deep purple. Item: a plate breastplate, empty, decorated in the style of the set."
+    },
+    "KragLeatherChest": {
+      "prompt": "Set: all items belong to one set, 'the Goblin King': dark iron, tarnished gold crown shapes, olive green hide, thick black twisted roots and glowing purple crystals; background deep purple. Item: a leather jerkin, empty, decorated in the style of the set."
+    },
+    "KragClothRobe": {
+      "prompt": "Set: all items belong to one set, 'the Goblin King': dark iron, tarnished gold crown shapes, olive green hide, thick black twisted roots and glowing purple crystals; background deep purple. Item: a long cloth robe, empty, decorated in the style of the set."
+    },
+    "KragMace": {
+      "prompt": "Set: all items belong to one set, 'the Goblin King': dark iron, tarnished gold crown shapes, olive green hide, thick black twisted roots and glowing purple crystals; background deep purple. Item: a one-handed mace, decorated in the style of the set."
+    },
+    "KragGreatsword": {
+      "prompt": "Set: all items belong to one set, 'the Goblin King': dark iron, tarnished gold crown shapes, olive green hide, thick black twisted roots and glowing purple crystals; background deep purple. Item: a large two-handed sword, clean blade, decorated in the style of the set."
+    },
+    "KragBow": {
+      "prompt": "Set: all items belong to one set, 'the Goblin King': dark iron, tarnished gold crown shapes, olive green hide, thick black twisted roots and glowing purple crystals; background deep purple. Item: a bow without arrows, decorated in the style of the set."
+    },
+    "KragStaff": {
+      "prompt": "Set: all items belong to one set, 'the Goblin King': dark iron, tarnished gold crown shapes, olive green hide, thick black twisted roots and glowing purple crystals; background deep purple. Item: a long magic staff, decorated in the style of the set."
+    },
+    "KragSeal": {
+      "prompt": "Set: all items belong to one set, 'the Goblin King': dark iron, tarnished gold crown shapes, olive green hide, thick black twisted roots and glowing purple crystals; background deep purple. Item: an amulet shaped like a seal medallion on a cord, decorated in the style of the set."
+    },
+    "SandGuardPlateHelm": {
+      "prompt": "Set: all items belong to one set, 'the Sand Guardian': carved terracotta sandstone, aged bronze, turquoise inlays, cream linen straps; background warm dark rust. Item: a heavy plate helmet, empty, with no face inside, decorated in the style of the set."
+    },
+    "SandGuardLeatherHood": {
+      "prompt": "Set: all items belong to one set, 'the Sand Guardian': carved terracotta sandstone, aged bronze, turquoise inlays, cream linen straps; background warm dark rust. Item: an empty leather hood, decorated in the style of the set."
+    },
+    "SandGuardClothHat": {
+      "prompt": "Set: all items belong to one set, 'the Sand Guardian': carved terracotta sandstone, aged bronze, turquoise inlays, cream linen straps; background warm dark rust. Item: a cloth hat, decorated in the style of the set."
+    },
+    "SandGuardPlateGauntlets": {
+      "prompt": "Set: all items belong to one set, 'the Sand Guardian': carved terracotta sandstone, aged bronze, turquoise inlays, cream linen straps; background warm dark rust. Item: a pair of plate gauntlets, decorated in the style of the set."
+    },
+    "SandGuardLeatherGloves": {
+      "prompt": "Set: all items belong to one set, 'the Sand Guardian': carved terracotta sandstone, aged bronze, turquoise inlays, cream linen straps; background warm dark rust. Item: a pair of leather gloves, decorated in the style of the set."
+    },
+    "SandGuardClothMitts": {
+      "prompt": "Set: all items belong to one set, 'the Sand Guardian': carved terracotta sandstone, aged bronze, turquoise inlays, cream linen straps; background warm dark rust. Item: a pair of cloth mittens, decorated in the style of the set."
+    },
+    "SandGuardPendant": {
+      "prompt": "Set: all items belong to one set, 'the Sand Guardian': carved terracotta sandstone, aged bronze, turquoise inlays, cream linen straps; background warm dark rust. Item: a pendant on a cord, decorated in the style of the set."
+    },
+    "PriestessPlateBoots": {
+      "prompt": "Set: all items belong to one set, 'the Priestess': cream linen wraps, pale gold, lapis blue and turquoise, soft golden glow; background dark teal. Item: a pair of heavy plate boots, decorated in the style of the set."
+    },
+    "PriestessLeatherBoots": {
+      "prompt": "Set: all items belong to one set, 'the Priestess': cream linen wraps, pale gold, lapis blue and turquoise, soft golden glow; background dark teal. Item: a pair of supple leather boots, decorated in the style of the set."
+    },
+    "PriestessClothSandals": {
+      "prompt": "Set: all items belong to one set, 'the Priestess': cream linen wraps, pale gold, lapis blue and turquoise, soft golden glow; background dark teal. Item: a pair of light cloth sandals, decorated in the style of the set."
+    },
+    "PriestessShield": {
+      "prompt": "Set: all items belong to one set, 'the Priestess': cream linen wraps, pale gold, lapis blue and turquoise, soft golden glow; background dark teal. Item: a shield, decorated in the style of the set."
+    },
+    "PriestessBook": {
+      "prompt": "Set: all items belong to one set, 'the Priestess': cream linen wraps, pale gold, lapis blue and turquoise, soft golden glow; background dark teal. Item: a closed magic book, decorated in the style of the set."
+    },
+    "PriestessDagger": {
+      "prompt": "Set: all items belong to one set, 'the Priestess': cream linen wraps, pale gold, lapis blue and turquoise, soft golden glow; background dark teal. Item: a clean shiny dagger, decorated in the style of the set."
+    },
+    "PriestessWand": {
+      "prompt": "Set: all items belong to one set, 'the Priestess': cream linen wraps, pale gold, lapis blue and turquoise, soft golden glow; background dark teal. Item: a short magic wand, decorated in the style of the set."
+    },
+    "PharaohPlateChest": {
+      "prompt": "Set: all items belong to one set, 'the Pharaoh': polished old gold, blue and gold stripes, turquoise gems, a radiant sun disc emblem; background deep royal blue. Item: a plate breastplate, empty, decorated in the style of the set."
+    },
+    "PharaohLeatherChest": {
+      "prompt": "Set: all items belong to one set, 'the Pharaoh': polished old gold, blue and gold stripes, turquoise gems, a radiant sun disc emblem; background deep royal blue. Item: a leather jerkin, empty, decorated in the style of the set."
+    },
+    "PharaohClothRobe": {
+      "prompt": "Set: all items belong to one set, 'the Pharaoh': polished old gold, blue and gold stripes, turquoise gems, a radiant sun disc emblem; background deep royal blue. Item: a long cloth robe, empty, decorated in the style of the set."
+    },
+    "PharaohMace": {
+      "prompt": "Set: all items belong to one set, 'the Pharaoh': polished old gold, blue and gold stripes, turquoise gems, a radiant sun disc emblem; background deep royal blue. Item: a one-handed mace, decorated in the style of the set."
+    },
+    "PharaohGreatsword": {
+      "prompt": "Set: all items belong to one set, 'the Pharaoh': polished old gold, blue and gold stripes, turquoise gems, a radiant sun disc emblem; background deep royal blue. Item: a large two-handed sword, clean blade, decorated in the style of the set."
+    },
+    "PharaohBow": {
+      "prompt": "Set: all items belong to one set, 'the Pharaoh': polished old gold, blue and gold stripes, turquoise gems, a radiant sun disc emblem; background deep royal blue. Item: a bow without arrows, decorated in the style of the set."
+    },
+    "PharaohStaff": {
+      "prompt": "Set: all items belong to one set, 'the Pharaoh': polished old gold, blue and gold stripes, turquoise gems, a radiant sun disc emblem; background deep royal blue. Item: a long magic staff, decorated in the style of the set."
+    },
+    "PharaohSeal": {
+      "prompt": "Set: all items belong to one set, 'the Pharaoh': polished old gold, blue and gold stripes, turquoise gems, a radiant sun disc emblem; background deep royal blue. Item: an amulet shaped like a seal medallion on a cord, decorated in the style of the set."
     }
   }
 }
