@@ -4,7 +4,7 @@ Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.
 
 **Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (fichas de los Picos Helados)
 
-**Próxima sesión:** "Con red que permita Roblox: prueba en el simulador de móvil la Ciudadela reestructurada (PR #73), revisa docs/fichas/niveles.md y programa el bloque E2 de la fase 3. Sin ella: escribe el documento de mecánicas nuevas de las zonas 3 a 5 (qué se repite y en qué orden programarlas) y define los efectos de las armas de los jefes finales. Las decisiones de diseño las tomas tú. Cierra con cerrar-cambio."
+**Próxima sesión:** "Con red que permita Roblox: sube los 44 íconos de objetos y revisa la moderación, prueba en el simulador de móvil la Ciudadela reestructurada (PR #73) y programa el bloque E2 de la fase 3 (revisa antes docs/fichas/niveles.md). Las decisiones de diseño las tomas tú. Cierra con cerrar-cambio."
 
 ## Fases
 
@@ -361,7 +361,7 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
 - [ ] Armas, paso 2: dos armas del Warrior y secundarias de los hechiceros
 - [ ] Armas, paso 3: ballesta y demás variantes
 - [x] Catálogo de objetos de las zonas 1 y 2 ([OBJETOS.md](fichas/objetos/OBJETOS.md))
-- [ ] Únicos de jefes de la Guarida y la Tumba en código (44), con las Insignias para comprarlos, íconos y modelos de armas; definir antes el efecto de las armas de Krag y del Faraón
+- [ ] Únicos de jefes de la Guarida y la Tumba en código (44), con las Insignias para comprarlos, íconos y modelos de armas; efectos de las armas de Krag y del Faraón ya definidos en [OBJETOS.md](fichas/objetos/OBJETOS.md#efectos-de-las-armas-de-krag)
   - [x] Íconos de los 7 objetos de Gruñón (3 dic 2026, `assets/icons/items/`, sin subir a Roblox): fijan el estilo
   - [x] Íconos de los otros 37 (3 dic 2026), una sola opción cada uno
   - [ ] Subir los 44 íconos a Roblox (desde una red que lo permita), registrarlos en `assets/icons/uploaded.json` y revisar la moderación
@@ -374,6 +374,7 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
   - [x] Picos Helados: 22 objetos únicos de sus jefes ([OBJETOS.md](fichas/objetos/OBJETOS.md#fortaleza-de-escarcha))
   - [x] Pantano Maldito completo (3 dic 2026): [zona](fichas/zonas/pantano-maldito.md), [Catedral Hundida](fichas/mazmorras/catedral-hundida.md), 3 jefes, 7 mobs, 3 NPCs y 22 únicos
   - [x] Volcán Infernal completo (3 dic 2026): [zona](fichas/zonas/volcan-infernal.md), [Guarida del Dragón](fichas/mazmorras/guarida-del-dragon.md), 3 jefes, 7 mobs, 3 NPCs y 22 únicos
+- [x] Documento de [mecánicas nuevas](fichas/mecanicas.md) de las zonas 3 a 5, con su orden
 - [ ] 19. Las 3 zonas (ya como mapas abiertos, con el plano de [PLAN.md](PLAN.md#mapas-abiertos)) y sus 3 mazmorras en caja gris (el arte final es de las Fases 4 y 5); si se atrasa más de un mes, recorte de reserva al nivel 40
 - [ ] 20. Prueba para cerrar la fase: se llega del nivel 1 al 50 y se matan los 15 jefes
 - [x] Ciudadela reestructurada: aparición en el centro de una plaza despejada, avenidas, jardines, mar y acantilado de Terrain, castillo al norte y rampas en el muelle ([ficha](fichas/zonas/ciudadela.md#notas-de-prueba))
@@ -621,3 +622,4 @@ Ninguna por ahora.
 | 3 dic 2026 | Íconos de los 7 objetos de Gruñón (21 candidatos, 289 imágenes en total). Tope del script subido de 290 a 400, autorizado por el dueño. Nada subido a Roblox (la red lo bloquea) |
 | 3 dic 2026 | Íconos de los 37 objetos restantes de las zonas 1 y 2, una opción cada uno a pedido del dueño (326 imágenes en total). Nada subido a Roblox |
 | 3 dic 2026 | Fichas del Volcán Infernal (solo documentos); con ellas queda hecha la tarea 18. Números sin probar |
+| 3 dic 2026 | Merge del PR #86 (Volcán Infernal). Documento de mecánicas de las zonas 3 a 5 y efectos de las 8 armas de Krag y del Faraón (solo documentos, sin probar) |

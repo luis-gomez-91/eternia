@@ -83,6 +83,17 @@ Los únicos objetos con nombre propio. Cada mazmorra tiene 22, repartidos para c
 |Bastón del Rey Goblin|Dos manos, bastón|
 |Sello del Rey Goblin|Amuleto|
 
+#### Efectos de las armas de Krag
+
+Números de partida. Un efecto por arma; no se acumula consigo mismo y no actúa en el PvP.
+
+|Arma|Efecto|
+|---|---|
+|Maza del Rey Goblin|Cada 5.º golpe básico da un escudo del 5% de tu vida por 6 s|
+|Mandoble del Rey Goblin|Contra un enemigo por debajo del 30% de vida, +8% de daño|
+|Arco del Rey Goblin|Cada 6.º disparo básico enraíza 1 s (a los jefes no)|
+|Bastón del Rey Goblin|10% al lanzar una activa: la siguiente cuesta la mitad|
+
 ### Tumba del Faraón Olvidado
 
 #### Guardián de Arena (7)
@@ -121,6 +132,19 @@ Los únicos objetos con nombre propio. Cada mazmorra tiene 22, repartidos para c
 |Arco del Faraón|Dos manos, arco|
 |Bastón del Faraón|Dos manos, bastón|
 |Sello del Faraón|Amuleto|
+
+#### Efectos de las armas del Faraón
+
+Con las mismas reglas que las de Krag.
+
+|Arma|Efecto|
+|---|---|
+|Maza del Faraón|Al curarte o curar con una activa, 10% de que la curación deje un escudo igual a su 20%|
+|Mandoble del Faraón|Cada activa que golpea suma 2% de daño por 6 s, hasta 3 veces|
+|Arco del Faraón|Contra un enemigo con escudo, +20% de daño|
+|Bastón del Faraón|Interrumpir un hechizo devuelve 10% del maná|
+
+Los efectos de las armas de las zonas 3 a 5 se definen al programar sus zonas.
 
 ### Fortaleza de Escarcha
 
