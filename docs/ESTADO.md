@@ -352,6 +352,8 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
 - [x] Tabla de los niveles 1 a 50 en borrador ([fichas/niveles.md](fichas/niveles.md))
 - [ ] Revisar la tabla de niveles antes de programar
 - [ ] Curva de poder, plantillas de mobs, [stats nuevas](PLAN.md#stats) y 7 ranuras en código (`Progression`, `Classes`, `Items`, `Mobs`, panel de equipo, equipo guardado) y volver a probar jefes y especializaciones
+  - [ ] Reglas de las 7 ranuras y stats nuevas en `Data/Gear` (rama `e2-progression`, sin usar todavía en el juego; pruebas con el CLI de Luau). Falta reemplazar `Data/Items`, el panel de equipo y la conversión del equipo guardado, con Studio
+  - [ ] Dar número al Crítico y la Celeridad propios de cada tipo de arma (hoy el plan dice «según el arma»)
 - [ ] Diferencia de nivel en el daño y XP según el color ([reglas](PLAN.md#reglas-de-dificultad))
 - [ ] Medir en el juego el tiempo entre un mob y el siguiente y ajustar los mobs por nivel y las horas por banda ([revisión](fichas/niveles.md#revisión-con-cálculos-3-dic-2026-sin-probar-en-el-juego): con 15 s salen unas 11 h solo con mobs, contra 20 a 25 del plan)
 - [ ] XP nueva por nivel y recalcular la de encargos, mazmorras, eventos y tutorial (y las fichas que la dicen)
@@ -626,3 +628,4 @@ Ninguna por ahora.
 | 3 dic 2026 | Merge del PR #86 (Volcán Infernal). Documento de mecánicas de las zonas 3 a 5 y efectos de las 8 armas de Krag y del Faraón (solo documentos, sin probar) |
 | 3 dic 2026 | E2, primer paso en rama sin unir: XP nueva y funciones de curva de poder y diferencia de nivel. Las pruebas encontraron un redondeo mal en 6 filas de la tabla de niveles (corregido en la rama) |
 | 3 dic 2026 | Recompensas de XP recalculadas para la curva nueva en la rama `e2-progression`. Solo corrieron las pruebas de Progression; las de encargos, mazmorras y eventos piden Studio |
+| 3 dic 2026 | `Data/Gear` en la rama `e2-progression`: 7 ranuras, stats nuevas y conversión del arma guardada. Decidido: la armadura del set se reparte 40% pechera y 20% casco, guantes y botas; tope 60% |

@@ -995,7 +995,7 @@ Los valores de las pasivas son los del rango 5. Malignidad y Tormento suman tamb
 - Nivel 1 sin equipo: 10 de stat principal; Aguante 12 en Warrior y Paladín, 10 en Ranger y 9 en Mage, Sacerdote y Brujo; Crítico 5% y Celeridad 0%.
 - La stat principal, el Aguante y la Armadura crecen con la [curva de poder](#curva-de-poder), la del personaje y la de las piezas. Crítico y Celeridad son porcentajes y no crecen con el nivel.
 - El daño de una habilidad es el suyo de nivel 1 × stat principal ÷ 10.
-- La Armadura se mide contra tu nivel: con el set Común completo de tu nivel quita 25% del daño en placa, 15% en cuero y 8% en tela, y el escudo suma 10 puntos más.
+- La Armadura se mide contra tu nivel: con el set Común completo de tu nivel quita 25% del daño en placa, 15% en cuero y 8% en tela, y el escudo suma 10 puntos más. La armadura del set se reparte 40% en la pechera y 20% en casco, guantes y botas; una pieza de menor nivel quita menos, y el total no pasa de 60%.
 
 El **Poder de equipo** es un número que resume todo el equipo. Sirve para saber si estás listo para una mazmorra y para el buscador de grupo. No hay reparto manual de stats. Los números por nivel están en la [tabla de niveles](fichas/niveles.md).
 

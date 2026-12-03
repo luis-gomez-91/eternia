@@ -1,0 +1,128 @@
+--!strict
+-- Reglas nuevas de equipo y stats: 7 ranuras (PLAN.md, "Stats" y "Piezas de
+-- equipo"). Todavía no las usa el juego: Data/Items sigue mandando hasta probar
+-- el cambio en Studio (panel de equipo y equipo ya guardado).
+-- Sin tipos de Roblox ni textos, para poder probarlo fuera de Studio.
+
+local Progression = require(script.Parent.Progression)
+
+export type Slot = "MainHand" | "OffHand" | "Helmet" | "Chest" | "Gloves" | "Boots" | "Amulet"
+export type Rarity = "Common" | "Rare" | "Epic" | "Legendary"
+export type Armor = "Plate" | "Leather" | "Cloth"
+
+export type Piece = {
+	Slot: Slot,
+	Rarity: Rarity,
+	Level: number,
+	TwoHand: boolean?, -- arma de dos manos: va en MainHand y bloquea OffHand
+	Shield: boolean?,
+}
+
+export type Stats = {
+	Main: number, -- Fuerza, Agilidad o Intelecto, según la clase
+	Stamina: number,
+	Health: number,
+	Armor: number, -- fracción del daño que quita contra un mob de tu nivel
+	Crit: number, -- %
+	Haste: number, -- %
+}
+
+local Gear = {}
+
+Gear.SlotOrder = { "MainHand", "OffHand", "Helmet", "Chest", "Gloves", "Boots", "Amulet" } :: { Slot }
+
+-- Pieza Común de nivel 1. El Crítico y la Celeridad propios de cada tipo de arma
+-- todavía no tienen número en el plan.
+local SLOTS: { [Slot]: { Main: number, Stamina: number, Crit: number, Haste: number } } = {
+	MainHand = { Main = 1.5, Stamina = 0, Crit = 0, Haste = 0 },
+	OffHand = { Main = 0.5, Stamina = 0, Crit = 0, Haste = 0 },
+	Helmet = { Main = 0.4, Stamina = 1, Crit = 0, Haste = 0 },
+	Chest = { Main = 0.6, Stamina = 1.5, Crit = 0, Haste = 0 },
+	Gloves = { Main = 0.4, Stamina = 0.5, Crit = 2, Haste = 0 },
+	Boots = { Main = 0.2, Stamina = 0.5, Crit = 0, Haste = 2 },
+	Amulet = { Main = 0.8, Stamina = 0, Crit = 1, Haste = 1 },
+}
+
+Gear.RarityMultiplier = { Common = 1, Rare = 1.2, Epic = 1.45, Legendary = 1.75 } :: { [Rarity]: number }
+
+Gear.BaseMain = 10
+Gear.BaseStamina = { Plate = 12, Leather = 10, Cloth = 9 } :: { [Armor]: number }
+Gear.HealthPerStamina = 10
+Gear.BaseCrit = 5
+Gear.CritCap = 50
+Gear.HasteCap = 30
+
+-- Reducción del set Común completo de tu nivel, cómo se reparte entre las piezas
+-- y lo que suma el escudo.
+Gear.SetArmor = { Plate = 0.25, Leather = 0.15, Cloth = 0.08 } :: { [Armor]: number }
+Gear.ArmorShare = { Helmet = 0.2, Chest = 0.4, Gloves = 0.2, Boots = 0.2 } :: { [string]: number }
+Gear.ShieldArmor = 0.1
+Gear.ArmorCap = 0.6
+
+local function round1(value: number): number
+	return math.floor(value * 10 + 0.5) / 10
+end
+
+-- Stats del personaje con su nivel, su tipo de armadura y lo puesto.
+function Gear.TotalStats(level: number, armor: Armor, equipped: { Piece }): Stats
+	local scale = Progression.PowerScale(level)
+	local main = Gear.BaseMain * scale
+	local stamina = Gear.BaseStamina[armor] * scale
+	local reduction, crit, haste = 0, Gear.BaseCrit, 0
+
+	local twoHand = false
+	for _, piece in equipped do
+		if piece.Slot == "MainHand" and piece.TwoHand then
+			twoHand = true
+		end
+	end
+
+	for _, piece in equipped do
+		if piece.Slot == "OffHand" and twoHand then
+			continue
+		end
+		local base = SLOTS[piece.Slot]
+		local rarity = Gear.RarityMultiplier[piece.Rarity]
+		local grown = Progression.PowerScale(piece.Level) * rarity
+		local mainValue = base.Main
+		if piece.Slot == "MainHand" and piece.TwoHand then
+			mainValue += SLOTS.OffHand.Main -- mismo presupuesto que las dos manos
+		end
+		main += mainValue * grown
+		stamina += base.Stamina * grown
+		crit += base.Crit * rarity
+		haste += base.Haste * rarity
+		-- Armadura contra tu nivel: una pieza atrasada quita menos.
+		local relative = grown / scale
+		reduction += Gear.SetArmor[armor] * (Gear.ArmorShare[piece.Slot] or 0) * relative
+		if piece.Shield then
+			reduction += Gear.ShieldArmor * relative
+		end
+	end
+
+	return {
+		Main = round1(main),
+		Stamina = round1(stamina),
+		Health = math.floor(stamina * Gear.HealthPerStamina + 0.5),
+		Armor = math.min(reduction, Gear.ArmorCap),
+		Crit = math.min(round1(crit), Gear.CritCap),
+		Haste = math.min(round1(haste), Gear.HasteCap),
+	}
+end
+
+-- El daño de una habilidad es el suyo de nivel 1 por esto (PLAN.md, "Stats").
+function Gear.DamageScale(stats: Stats): number
+	return stats.Main / Gear.BaseMain
+end
+
+-- Equipo ya guardado: conserva ranura, rareza y nivel; el arma pasa a la mano
+-- principal. Devuelve una copia y no pierde los demás campos.
+function Gear.Migrate(item: { [string]: any }): { [string]: any }
+	local copy = table.clone(item)
+	if copy.Slot == "Weapon" then
+		copy.Slot = "MainHand"
+	end
+	return copy
+end
+
+return Gear
