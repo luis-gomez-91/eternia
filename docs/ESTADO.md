@@ -559,3 +559,4 @@ Ninguna por ahora.
 | 2 dic 2026 | Plan: regla nueva para que no se vean bloques ni líneas rectas en las zonas (escenario con modelos, mezcla irregular entre materiales, caminos en curva), a pedido del dueño. Pendiente aplicarla en las Arenas Rojas junto con la pasada del Bosque |
 | 2 dic 2026 | Merge del PR #66 (regla sin bloques ni líneas rectas) |
 | 2 dic 2026 | Plan: nueva sección [Cómo se mueven los mobs](PLAN.md#cómo-se-mueven-los-mobs), a pedido del dueño: todo mob con articulaciones (R15 los de forma humana, rig propio de partes los demás), juego mínimo de animaciones sincronizado con el daño, y el movimiento de malla entera solo como provisorio. Corregido el paso 4 del flujo de arte, que decía que todos los mobs iban a R15. Tarea nueva en la fase 3 para los mobs de las zonas 1 y 2 |
+| 2 dic 2026 | Merge del PR #67 (cómo se mueven los mobs, en el plan) |
