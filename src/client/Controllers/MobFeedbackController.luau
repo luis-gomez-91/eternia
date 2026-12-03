@@ -23,8 +23,8 @@ local FeedbackController = require(script.Parent.FeedbackController)
 local MobGaitController = require(script.Parent.MobGaitController)
 
 local TELEGRAPH_COLOR = Color3.fromRGB(255, 45, 35)
--- Barra de un hechizo con barra (al estilo WoW): naranja, se interrumpe.
-local CAST_COLOR = Color3.fromRGB(255, 150, 40)
+-- Furia (pasiva): cartel y brillo rojo.
+local ENRAGE_COLOR = Color3.fromRGB(255, 80, 50)
 local BOSS_BAR_DISTANCE = 90
 local DEATH_FADE = 1
 
@@ -172,9 +172,6 @@ local function exclaim(mob: Model)
 	Debris:AddItem(gui, 1.05)
 end
 
--- Barra sobre el mob que canaliza: hay que pegarle para cortarlo.
-local castBars: { [Model]: BillboardGui } = {}
-
 local function overhead(mob: Model, text: string, color: Color3): BillboardGui?
 	local root = mob.PrimaryPart
 	if not root then
@@ -200,49 +197,14 @@ local function overhead(mob: Model, text: string, color: Color3): BillboardGui?
 	return gui
 end
 
-local function clearCastBar(mob: Model)
-	local gui = castBars[mob]
-	if gui then
-		castBars[mob] = nil
-		gui:Destroy()
-	end
-end
-
-local function castBar(mob: Model, duration: number, color: Color3)
-	clearCastBar(mob)
-	local gui = overhead(mob, Locale.T("Cast.Interrupt"), color)
-	if not gui then
-		return
-	end
-	local back = Instance.new("Frame")
-	back.Position = UDim2.fromOffset(25, 22)
-	back.Size = UDim2.fromOffset(100, 6)
-	back.BackgroundColor3 = Color3.fromRGB(25, 20, 20)
-	back.BorderSizePixel = 0
-	back.Parent = gui
-	local fill = Instance.new("Frame")
-	fill.BackgroundColor3 = color
-	fill.BorderSizePixel = 0
-	fill.Size = UDim2.fromScale(0, 1)
-	fill.Parent = back
-	linear(fill, duration, { Size = UDim2.fromScale(1, 1) })
-	castBars[mob] = gui
-	-- Por si muere o lo aturden antes de terminar.
-	task.delay(duration + 0.3, function()
-		if castBars[mob] == gui then
-			clearCastBar(mob)
-		end
-	end)
-end
-
--- Hechizo con barra: la barra naranja y el gesto de lanzar mientras dura.
+-- Hechizo con barra: el gesto de lanzar mientras dura (la barra la dibuja la
+-- placa de vida, EnemyUIController, con los atributos Cast* del mob).
 local function onCast(mob: Model, data: { [string]: any })
 	local attack = MobData.Attacks[data.Attack]
 	local duration = data.Duration
 	if not attack or typeof(duration) ~= "number" then
 		return
 	end
-	castBar(mob, duration, CAST_COLOR)
 	-- Los mobs sin rig cargan con el cuerpo entero mientras dura la barra.
 	local motion = MobMotions.ForAttack(attack.Id, attack.Kind)
 	if motion then
@@ -255,8 +217,15 @@ local function onCast(mob: Model, data: { [string]: any })
 	end
 end
 
+-- Cartel corto sobre el mob (¡Enfurecido!, ¡Huye!).
+local function showNotice(mob: Model, text: string, color: Color3)
+	local gui = overhead(mob, text, color)
+	if gui then
+		Debris:AddItem(gui, 1.4)
+	end
+end
+
 local function onInterrupted(mob: Model, fizzle: boolean)
-	clearCastBar(mob)
 	MobGaitController.Stop(mob)
 	if fizzle then
 		-- Se fue de su alcance: sin cartel.
@@ -287,7 +256,6 @@ end
 
 local function fadeOut(mob: Model)
 	local root = mob.PrimaryPart
-	clearCastBar(mob)
 	MobGaitController.Play(mob, "Death")
 	playOwn(mob, "DeathCue")
 	for _, part in mob:GetDescendants() do
@@ -374,9 +342,6 @@ local function onWarn(mob: Model, data: { [string]: any })
 	if support then
 		-- Aro en el suelo: dónde va a salir la ayuda (no es zona de daño).
 		circleTelegraph(data.Origin, 4, windUp, support)
-		if kind == "Channel" then
-			castBar(mob, windUp, support)
-		end
 	end
 	windUpGlow(mob, windUp, support or TELEGRAPH_COLOR)
 	local motion = MobMotions.ForAttack(attack.Id, kind)
@@ -409,7 +374,7 @@ local function onRelease(mob: Model, data: { [string]: any })
 		-- La espina sigue al jugador hasta pegarle.
 		local target = data.Target
 		if typeof(target) == "Instance" and target:IsA("Model") then
-			FeedbackController.PlayFrom(mob, attack.Cue, origin, nil, target)
+			FeedbackController.PlayFrom(mob, attack.Cue, origin, nil, target, attack.Speed)
 		end
 		return
 	end
@@ -419,7 +384,6 @@ end
 -- Cambio de fase: la señal de la fase (por defecto el rugido) y, si es un
 -- jefe, el aviso de que se enfurece (el élite solo aúlla).
 local function onPhase(mob: Model, data: { [string]: any })
-	clearCastBar(mob)
 	MobGaitController.Play(mob, "Roar", 0.5)
 	local root = mob.PrimaryPart
 	if root then
@@ -546,8 +510,11 @@ function MobFeedbackController:Start()
 			onCast(mob, payload)
 		elseif event == "Interrupted" then
 			onInterrupted(mob, payload.Fizzle == true)
-		elseif event == "Healed" then
-			clearCastBar(mob)
+		elseif event == "Enrage" then
+			showNotice(mob, Locale.T("Mob.Enraged"), ENRAGE_COLOR)
+			windUpGlow(mob, 0.6, ENRAGE_COLOR)
+		elseif event == "Flee" then
+			showNotice(mob, Locale.T("Mob.Flees"), Color3.new(1, 1, 1))
 		elseif event == "Death" then
 			fadeOut(mob)
 		end

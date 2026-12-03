@@ -958,3 +958,12 @@ Mob.Pharaoh,Pharaoh Ankhamon,Glosario: jefe final de la Tumba del Faraón,,Fara�
 Mob.StoneAnkh,Stone Ankh,Glosario: estatua que cura a Ankhamon,,Ankh de piedra
 Mob.Canope,Canopic Jar,Glosario: vasija con escudo que suelta escarabajos,,Canope
 Mob.Cocoon,Cocoon,Glosario: capullo de la Madre Araña que envuelve a un jugador,,Capullo
+Mob.Enraged,Enraged!,Sobre un mob que se enfurece con poca vida,,¡Enfurecido!
+Mob.Flees,Flees!,Sobre un mob que huye a pedir ayuda,,¡Huye!
+MobSpell.ShamanThorn,Black Thorn,Hechizo del Chamán Goblin (barra),,Espina negra
+MobSpell.ShamanTotem,Root Totem,Hechizo del Chamán Goblin (barra),,Tótem de raíz
+MobSpell.ShamanFireRain,Fire Rain,Hechizo del Chamán Goblin (barra),,Lluvia de fuego
+MobSpell.ArcherHeavy,Heavy Bolt,Hechizo del Ballestero Bandido (barra),,Virote pesado
+MobSpell.PriestLight,Healing Light,Curación canalizada del Sacerdote Vendado,,Luz curativa
+MobSpell.AnkhLight,Light of the Ankh,Curación canalizada de la Sacerdotisa,,Luz de ankh
+MobSpell.AnkhLightFast,Light of the Ankh,Curación canalizada de la Sacerdotisa,,Luz de ankh

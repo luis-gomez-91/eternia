@@ -168,6 +168,11 @@ type Mob = {
 	-- Curación canalizada en curso: el daño que lleva y cuánto la corta.
 	channel: { token: number, damage: number, limit: number, lockout: number }?,
 	cast: { token: number, lockout: number }?, -- hechizo con barra en curso
+	-- Actitud y pasivas (BESTIARIO.md): neutral solo en el mundo abierto.
+	neutral: boolean,
+	enraged: boolean, -- Furia encendida en esta pelea
+	fled: boolean, -- ya huyó en esta pelea
+	fleeUntil: number?, -- huyendo hasta esta hora (os.clock)
 	-- Ayudantes que lo curan mientras viven (PhaseDef.Healers).
 	healers: { def: MobData.HealersDef, slots: { { mob: Mob?, offset: Vector3 } }, firstDeath: number? }?,
 	-- Vínculo de ankh: una momia unida a él que le da DamageReduction.
@@ -207,6 +212,16 @@ local function cue(mob: Mob, event: string, data: { [string]: any }?)
 	cueRemote:FireAllClients(mob.model, event, data)
 end
 
+-- Barra de hechizo o de curación canalizada en la placa del mob (el cliente la
+-- dibuja con estos atributos, también para quien llega a mitad). Sin
+-- `attackId`, la quita.
+local function showCast(mob: Mob, attackId: string?, duration: number?)
+	local now = workspace:GetServerTimeNow()
+	mob.model:SetAttribute("CastAttack", attackId)
+	mob.model:SetAttribute("CastStart", if attackId then now else nil)
+	mob.model:SetAttribute("CastEnd", if attackId and duration then now + duration else nil)
+end
+
 local function currentPhase(mob: Mob): MobData.PhaseDef?
 	local phases = mob.def.Phases
 	return if phases then phases[mob.phase] else nil
@@ -230,7 +245,11 @@ local function setSpeed(mob: Mob, base: number)
 	local phase = currentPhase(mob)
 	-- Ralentizado o congelado (Combat/Status) se mueve más lento o nada.
 	local status = Status.SpeedFactor(mob.model)
-	mob.humanoid.WalkSpeed = base * (if phase and phase.SpeedMultiplier then phase.SpeedMultiplier else 1) * status
+	local fury = if mob.enraged then 1 + MobData.PassiveRules.Enrage.Speed else 1
+	mob.humanoid.WalkSpeed = base
+		* (if phase and phase.SpeedMultiplier then phase.SpeedMultiplier else 1)
+		* status
+		* fury
 end
 
 local function stop(mob: Mob)
@@ -313,6 +332,10 @@ end
 
 -- El jugador vivo más cerca del mob, dentro de su distancia de detección.
 local function findTarget(mob: Mob): Player?
+	-- Neutral: no busca a nadie; pelea solo con quien le pega (y su grupo).
+	if mob.neutral then
+		return nil
+	end
 	local best: Player? = nil
 	local bestDistance = mob.def.AggroRange
 	local position = mob.root.Position
@@ -332,6 +355,10 @@ end
 -- Multiplicador de amenaza del jugador (tanks: Data/Threat).
 local function threatMultiplier(player: Player): number
 	return Loadout.ThreatMultiplier(player)
+end
+
+local function hasPassive(mob: Mob, passive: MobData.MobPassive): boolean
+	return table.find(mob.def.Passives or {}, passive) ~= nil
 end
 
 local function aggro(mob: Mob, player: Player)
@@ -354,11 +381,15 @@ local function aggro(mob: Mob, player: Player)
 	end
 	setSpeed(mob, mob.def.WalkSpeed)
 	cue(mob, "Aggro")
-	-- Los del mismo campamento se suman.
+	-- Los del mismo campamento se suman. Un neutral solo trae a los de su
+	-- especie si tiene Manada; hostiles y neutrales no se mezclan.
+	local pack = hasPassive(mob, "Pack")
 	for _, other in mobs do
 		if
 			other ~= mob
 			and other.state == "Idle"
+			and other.neutral == mob.neutral
+			and (not mob.neutral or (pack and other.def.Id == mob.def.Id))
 			and flatDistance(other.root.Position, mob.root.Position) <= mob.def.LinkRange
 		then
 			aggro(other, player)
@@ -436,6 +467,14 @@ local function startReturn(mob: Mob)
 	mob.shield = nil
 	mob.stunUntil = nil
 	mob.channel = nil
+	mob.fleeUntil = nil
+	mob.fled = false
+	mob.cast = nil
+	showCast(mob, nil)
+	if mob.enraged then
+		mob.enraged = false
+		mob.model:SetAttribute("Enraged", nil)
+	end
 	mob.healers = nil
 	mob.link = nil
 	clearAbsorb(mob)
@@ -499,7 +538,8 @@ local function damageOf(mob: Mob, attack: AttackDef): number
 			and boostUntil > os.clock()
 		then 1 + boost
 		else 1
-	return attack.Damage * mob.damageScale * Status.DamageFactor(mob.model) * factor
+	local fury = if mob.enraged then 1 + MobData.PassiveRules.Enrage.Damage else 1
+	return attack.Damage * mob.damageScale * Status.DamageFactor(mob.model) * factor * fury
 end
 
 -- Proyectil recto: daña al primer jugador que cruza y se detiene. `damage` se
@@ -799,6 +839,7 @@ local function interrupt(mob: Mob)
 	mob.token += 1
 	mob.channel = nil
 	mob.cast = nil
+	showCast(mob, nil)
 	mob.humanoid.AutoRotate = true
 	mob.state = "Chase"
 	stop(mob)
@@ -876,6 +917,45 @@ local function cutChannel(mob: Mob)
 	cue(mob, "Interrupted")
 end
 
+-- Pasivas que se encienden con la vida (BESTIARIO.md): Furia y Huida, una
+-- vez por pelea.
+local function checkPassives(mob: Mob, attacker: Player?)
+	if mob.state ~= "Chase" and mob.state ~= "Attack" then
+		return
+	end
+	local health = mob.model:GetAttribute("Health")
+	if typeof(health) ~= "number" or health <= 0 then
+		return
+	end
+	local fraction = health / mob.maxHealth
+	local rules = MobData.PassiveRules
+	if not mob.enraged and fraction <= rules.Enrage.Below and hasPassive(mob, "Enrage") then
+		mob.enraged = true
+		mob.model:SetAttribute("Enraged", true)
+		cue(mob, "Enrage")
+	end
+	if not mob.fled and fraction <= rules.Flee.Below and hasPassive(mob, "Flee") then
+		mob.fled = true
+		interrupt(mob)
+		mob.fleeUntil = os.clock() + rules.Flee.Duration
+		cue(mob, "Flee")
+		-- Avisa a los de su campamento, que se suman a la pelea.
+		local target = mob.target or attacker
+		if target then
+			for _, other in mobs do
+				if
+					other ~= mob
+					and other.state == "Idle"
+					and other.neutral == mob.neutral
+					and flatDistance(other.root.Position, mob.root.Position) <= rules.Flee.Call
+				then
+					aggro(other, target)
+				end
+			end
+		end
+	end
+end
+
 -- Corta el hechizo con barra: no lanza otro con barra durante su `Lockout`
 -- (sigue persiguiendo y pegando de cerca).
 local function cutCast(mob: Mob): boolean
@@ -897,6 +977,7 @@ end
 local function finishChannel(mob: Mob, attack: AttackDef)
 	local spec = attack.Channel :: MobData.ChannelDef
 	mob.channel = nil
+	showCast(mob, nil)
 	if spec.Self then
 		healMob(mob, spec.Self)
 	end
@@ -1326,6 +1407,7 @@ local function aim(mob: Mob, attack: AttackDef, targetRoot: BasePart?, token: nu
 		if channel then
 			mob.channel =
 				{ token = token, damage = 0, limit = mob.maxHealth * channel.Interrupt, lockout = channel.Lockout }
+			showCast(mob, attack.Id, attack.WindUp)
 		end
 	elseif attack.Kind == "Summon" then
 		-- Sin zona roja; el cliente igual oye y ve la señal al soltarlo.
@@ -1356,6 +1438,7 @@ local function startAttack(mob: Mob, attack: AttackDef, targetRoot: BasePart?)
 	if castTime then
 		-- Barra de lanzamiento: sin zona; el ataque se apunta al terminarla.
 		mob.cast = { token = token, lockout = attack.Lockout or CAST_LOCKOUT }
+		showCast(mob, attack.Id, castTime)
 		if targetRoot then
 			face(mob, targetRoot.Position)
 		end
@@ -1379,6 +1462,7 @@ local function startAttack(mob: Mob, attack: AttackDef, targetRoot: BasePart?)
 				end
 			end
 			mob.cast = nil
+			showCast(mob, nil)
 			local target = mob.target
 			local root = target and aliveRoot(target)
 			if attack.Kind ~= "Summon" and not (root and canLand(mob, attack, root)) then
@@ -1572,6 +1656,20 @@ local function updateChase(mob: Mob, now: number)
 		stop(mob)
 		return
 	end
+	-- Huida: corre lejos de su objetivo sin atacar.
+	local fleeUntil = mob.fleeUntil
+	if fleeUntil then
+		local fleeFrom = mob.target and aliveRoot(mob.target)
+		if now < fleeUntil and fleeFrom then
+			local away = (mob.root.Position - fleeFrom.Position) * FLAT
+			if away.Magnitude > 1e-3 then
+				setSpeed(mob, mob.def.WalkSpeed)
+				mob.humanoid:MoveTo(mob.root.Position + away.Unit * 8)
+			end
+			return
+		end
+		mob.fleeUntil = nil
+	end
 	local target = mob.target
 	local targetRoot = target and aliveRoot(target)
 	local position = mob.root.Position
@@ -1708,6 +1806,7 @@ end
 local function onDeath(mob: Mob)
 	finishLog(mob, "muerto")
 	mob.state = "Dead"
+	showCast(mob, nil)
 	HazardService.ClearGroup(mob.model)
 	-- Al final del cuadro: el que dio el golpe final ya quedó anotado.
 	task.defer(awardRewards, mob)
@@ -1793,7 +1892,15 @@ spawnMob = function(
 		lastCheckAt = os.clock(),
 		hard = scaling ~= nil and scaling.Hard == true,
 		players = if scaling and scaling.Players then scaling.Players else 1,
+		neutral = def.Neutral == true and scaling == nil,
+		enraged = false,
+		fled = false,
 	}
+	-- Barra amarilla en el cliente; Piel dura la lee DamageService.
+	model:SetAttribute("Neutral", mob.neutral)
+	if table.find(def.Passives or {}, "Tough") then
+		model:SetAttribute("Toughness", MobData.PassiveRules.Tough.Reduction)
+	end
 	mob.humanoid.WalkSpeed = def.PatrolSpeed
 	if def.SpawnShield then
 		giveShield(mob, def.SpawnShield)
@@ -2134,6 +2241,9 @@ function MobService:Start()
 			if channel.damage >= channel.limit then
 				cutChannel(mob)
 			end
+		end
+		if mob then
+			checkPassives(mob, source)
 		end
 	end)
 

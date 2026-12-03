@@ -2135,6 +2135,17 @@ local Cues: { [string]: Cue } = {
 		},
 		Sound = sound("SpiderSpit", 0.5, 0.06, { Pitch = 0.8 }),
 	},
+	-- Chispa de raíz: el golpe básico del chamán, más chica que la espina.
+	ShamanBolt = {
+		Projectile = {
+			Shape = "Orb",
+			Color = ROOT_GLOW,
+			Size = 0.4,
+			Speed = MobAttacks.ShamanBolt.Speed :: number,
+			Impact = { Effects = { { Kind = "Burst", Color = ROOT_GLOW, Size = 1.6, Duration = 0.2 } } },
+		},
+		Sound = sound("SpiderSpit", 0.35, 0.08, { Pitch = 1.1 }),
+	},
 	ShamanTotem = {
 		Effects = { { Kind = "Ring", Color = ROOT_GLOW, Duration = 0.5, Size = 20, Ground = true } },
 		Sound = sound("OgreStomp", 0.45, 0.05, { Pitch = 1.6 }),

@@ -1,0 +1,134 @@
+# Bestiario: cómo pelea cada mob
+
+**Estado:** Aprobado (por Claude, 2 dic 2026) · Reglas en [PLAN.md](../../PLAN.md#reglas-de-dificultad) · Datos en `src/shared/Data/Mobs.luau`
+
+Este documento fija **cómo pelea** cada mob de cada zona: su tipo, su actitud, su golpe básico, sus activas y sus pasivas. La ficha de cada mob guarda el resto (aspecto, botín, sonidos, vida por nivel) y toma sus números de ataque de aquí. Las zonas 3 a 5 son un borrador: sus fichas se escriben en la tarea 18 y pueden cambiar nombres, pero no las reglas.
+
+## Reglas
+
+### Actitud (color de la barra de vida)
+
+| Barra | Actitud | Qué hace |
+|---|---|---|
+| Roja | Hostil | Te ataca si entras en su zona de detección (`AggroRange`) y llama a los de su campamento que estén cerca (`LinkRange`). |
+| Amarilla | Neutral | Te ignora hasta que le pegas. Entonces pelea como un hostil y, si tiene la pasiva Manada, se suman los de su especie que estén cerca. Un neutral nunca se suma a la pelea de un hostil, ni al revés. |
+
+En las mazmorras todos son hostiles: la actitud neutral vale solo en el mundo abierto.
+
+El color de la barra dice solo la actitud. El nivel sigue en el color del número y del nombre ([GUIA-VISUAL.md](../../GUIA-VISUAL.md#enemigos)).
+
+Reparto: casi todos los enemigos "de verdad" (goblins, bandidos, momias, enanos, no-muertos, demonios) son hostiles. Animales, bichos y guardianes dormidos son neutrales. Al principio de cada zona hay más neutrales; hacia el fondo, más hostiles.
+
+### Tipos
+
+Cada mob común es de un tipo, que fija su golpe básico. El golpe básico no lleva zona roja: pega si estás a su alcance cuando sale (cuerpo a cuerpo) o si te alcanza el proyectil, que te sigue (a distancia). No se esquiva; se evita alejándose, rompiendo la línea de visión o controlando al mob.
+
+| Tipo | Golpe básico | Cada cuánto | Alcance | Daño por golpe (base) | Se mueve |
+|---|---|---|---|---|---|
+| Bruto | Golpe de arma | 2 s | 4 studs | 1× | Persigue |
+| Rápido | Mordida o zarpazo | 1,5 s | 3,5 studs | 0,75× | Persigue rápido |
+| Pesado | Golpe lento y fuerte | 3 s | 5 studs | 1,5× | Persigue despacio |
+| Tirador | Disparo (flecha, escupitajo, cuchillo) | 2,5 s | 25 a 35 studs | 1× | Se aleja a 14 studs; de cerca, un golpe flojo |
+| Lanzador | Proyectil mágico, sin barra | 3 s | 25 a 30 studs | 1× | Se aleja a 14 studs; de cerca, un golpe flojo |
+| Apoyo | Golpe flojo o ninguno | — | — | 0,5× | Cura, escuda o pone tótems y estandartes |
+| Objeto | Ninguno | — | — | — | No se mueve (tótem, saco, canope, ankh, tambor) |
+
+"Daño por golpe (base)" es la proporción frente a un Bruto del mismo nivel: así el daño por segundo de todos los tipos que pelean queda parecido y lo que cambia es el ritmo. Los jefes y élites tienen su golpe básico del tipo que les toque, más sus mecánicas.
+
+### Activas
+
+De 0 a 2 por mob común (los jefes, las que pida su ficha). Cada activa es de una de estas clases:
+
+- **Con barra (se interrumpe):** barra naranja sobre el mob con el nombre del hechizo. Se corta con la activa de clase que interrumpe o congelándolo; cortado, no lanza hechizos durante 4 s. Si la barra termina y sigues a su alcance y a la vista, pega aunque te muevas.
+- **Con zona roja (se esquiva):** el aviso en el suelo de siempre (embestidas, golpes en área, lluvias en marcas, charcos). Para lo que pega fuerte o deja algo en el suelo.
+- **De apoyo:** escudo, curación canalizada (verde, también se interrumpe), invocación o tótem.
+
+Un mob común tiene como mucho una activa con barra: los que lanzan hechizos tienen que destacar para que se sepa a quién atacar primero.
+
+### Pasivas
+
+De 0 a 2 por mob. No se aprietan: cambian cómo pelea.
+
+| Pasiva | Qué hace | Estado |
+|---|---|---|
+| Manada | (Neutral) Al pegarle a uno, se suman los de su especie que estén a su `LinkRange`. | En juego |
+| Huida | Bajo el 20% de vida huye 3 s y avisa a los de su campamento a 25 studs, que se suman a la pelea. Una vez por pelea. | En juego |
+| Furia | Bajo el 30% de vida pega 30% más y camina 30% más rápido (brillo rojo y "¡Enfurecido!"). Una vez por pelea. | En juego |
+| Piel dura | Recibe 25% menos de daño. | En juego |
+| Estallido | Al morir deja un charco que daña (elementales, sacos). | Por hacer (zonas 3 a 5) |
+| Se levanta | Al morir, una vez, se levanta con 30% de vida a los 3 s si nadie golpea el cuerpo (no-muertos). | Por hacer (zona 4) |
+| Veneno | Su golpe básico deja un daño en el tiempo (sapos, arañas grandes). | Por hacer (zona 4) |
+
+## Bosque Sombrío (niveles 1 a 10)
+
+Lo básico: golpes básicos, un solo lanzador con barras y manadas neutrales para aprender a no juntar de más.
+
+| Mob | Subárea | Tipo | Actitud | Golpe básico | Activas | Pasivas |
+|---|---|---|---|---|---|---|
+| Goblin de abordaje (tutorial) | Barco | Bruto | Hostil | Garrotazo, 5 cada 3 s | — | — |
+| Goblin Saqueador | Claro, Ruinas | Bruto | Hostil | Garrotazo, 6 cada 2 s | — | Huida |
+| Araña Escupidora | Claro, Bosque Profundo | Tirador | Hostil | Escupitajo de veneno, 9 cada 2,5 s (30 studs); de cerca mordida 7 cada 3 s | — | — |
+| Lobo Gris | Claro, Bosque Profundo | Rápido | Neutral | Mordida, 6 cada 1,5 s | Embestida (zona roja, 18, cada 6 s) | Manada |
+| Chamán Goblin | Ruinas | Lanzador | Hostil | Chispa de raíz, 8 cada 3 s (26 studs); de cerca bastonazo 6 cada 1,8 s | Espina negra (barra 1,6 s, 16 y ralentiza, cada 8 s) · Tótem de raíz (barra 2 s, cada 15 s) · Lluvia de fuego (barra 1,5 s y zona roja, 16, cada 13 s) | — |
+| Guardián de Musgo | Bosque Profundo | Pesado | Neutral | Puñetazo, 22 cada 3 s | Temblor (zona roja, cada 9 s) | Piel dura |
+| Capataz Goblin | Ruinas | Pesado | Hostil | Garrote, 20 cada 3 s | — | Furia |
+| Portaestandarte (evento) | Molino | Pesado | Hostil | Garrote, 20 cada 3 s | Estandarte de guerra (apoyo, cada 25 s) | — |
+| Colmillo Gris (élite) | Bosque Profundo | Rápido | Hostil | Mordida, 12 cada 1,5 s | Triple embestida (zona roja) · Aullido (fases) | — |
+
+Guarida de Raíz Negra (mazmorra): Cría de Araña (rápido, revienta), Raíz viva y Saco de huevos (objetos), y los jefes Gruñón, Madre Araña y Krag con sus fichas.
+
+## Arenas Rojas (niveles 10 a 20)
+
+Más tiradores y el primer lanzador que cura: hay que elegir objetivo e interrumpir.
+
+| Mob | Subárea | Tipo | Actitud | Golpe básico | Activas | Pasivas |
+|---|---|---|---|---|---|---|
+| Escorpión de Arena | Oasis de Sal | Bruto | Neutral | Tenaza, 18 cada 2 s | Aguijón (zona roja, 28 y ralentiza, cada 6 s) | — |
+| Escarabajo Cavador | Oasis de Sal, Dunas | Rápido | Neutral | Mordida, 11 cada 1,5 s | Embestida (zona roja, cada 6 s) | Manada |
+| Bandido del Desierto | Dunas | Bruto | Hostil | Tajo, 16 cada 2 s | Cuchillo lanzado (zona roja, cada 7 s) | Huida |
+| Ballestero Bandido | Dunas | Tirador | Hostil | Virote, 30 cada 2,5 s (35 studs) | Virote pesado (barra 1,5 s, 55, cada 10 s) | — |
+| Momia Vendada | Ciudad Enterrada | Pesado | Hostil | Puñetazo, 39 cada 3 s | Palmada (zona roja, cada 9 s) | — |
+| Escorpión Rey (élite) | Oasis de Sal | Pesado | Hostil | Tenazas, 52 cada 3,5 s | Aguijón (zona roja) | — |
+| Cabecilla Rashid (guarida de bandidos) | Dunas | Bruto | Hostil | Tajo, 42 cada 3 s | Látigo (zona roja) · Silbato (invoca) | — |
+| Tamborilero Bandido (evento) | Dunas | Bruto | Hostil | Tajo, 16 cada 2 s | Tambor de guerra (apoyo) | — |
+
+Tumba del Faraón Olvidado (mazmorra): Sacerdote Vendado (lanzador: rayo 34 cada 3 s, Luz de curación canalizada, escudo a un aliado), Centurión, Guardia de Arena, canopes y ankhs, y los jefes con sus fichas.
+
+## Picos Helados (niveles 20 a 30, borrador)
+
+Escudos y control: enanos que protegen a sus lanzadores, y el frío que ralentiza.
+
+| Mob | Subárea | Tipo | Actitud | Golpe básico | Activas | Pasivas |
+|---|---|---|---|---|---|---|
+| Lobo de Hielo | Campamento Enano | Rápido | Neutral | Mordida que enfría (ralentiza 10%) | Aullido helado (zona roja alrededor) | Manada |
+| Enano Corrupto | Campamento Enano, Paso | Bruto | Hostil | Hachazo | Escudo de piedra (apoyo a sí mismo) | Piel dura |
+| Ballestero Enano | Paso del Viento | Tirador | Hostil | Virote | Virote congelante (barra, congela 2 s) | — |
+| Yeti Joven | Paso del Viento | Pesado | Neutral | Zarpazo | Bola de nieve (zona roja, empuja) | Furia |
+| Chamán de Escarcha | Cumbre Helada | Lanzador | Hostil | Esquirla de hielo | Ventisca (barra y zona roja en marcas) · Escudo de hielo a un aliado | — |
+| Yeti Ancestral (élite) | Cumbre Helada | Pesado | Hostil | Zarpazo | Avalancha (zona roja) · Rugido (fases) | Furia |
+
+## Pantano Maldito (niveles 30 a 40, borrador)
+
+No-muertos que se levantan, venenos y brujas que hay que interrumpir.
+
+| Mob | Subárea | Tipo | Actitud | Golpe básico | Activas | Pasivas |
+|---|---|---|---|---|---|---|
+| Sapo Gigante | Aldea Hundida | Rápido | Neutral | Lengüetazo | Salto (zona roja) | Veneno |
+| Ahogado | Aldea Hundida, Ciénaga | Pesado | Hostil | Golpe | — | Se levanta |
+| Esqueleto Arquero | Ciénaga de los Muertos | Tirador | Hostil | Flecha | Lluvia de flechas (zona roja en marcas) | — |
+| Fuego Fatuo | Ciénaga de los Muertos | Apoyo | Hostil | — | Curación canalizada a no-muertos (se interrumpe) | Huida |
+| Bruja del Pantano | Cementerio Antiguo | Lanzador | Hostil | Rayo de maldición | Maldición (barra, menos daño por 8 s) · Llamar sapos (invoca) | — |
+| Bruja Mor'gana (élite) | Cementerio Antiguo | Lanzador | Hostil | Rayo de maldición | Luna de sangre (barra larga) · Charcos de veneno (zona roja) | — |
+
+## Volcán Infernal (niveles 40 a 50, borrador)
+
+Todo junto: grupos rápidos, lanzadores con barras largas y suelo que arde.
+
+| Mob | Subárea | Tipo | Actitud | Golpe básico | Activas | Pasivas |
+|---|---|---|---|---|---|---|
+| Diablillo | Faldas de Ceniza | Rápido | Hostil | Zarpazo | — | Huida |
+| Elemental de Magma | Faldas de Ceniza, Forja | Pesado | Neutral | Puñetazo de lava | Erupción (zona roja alrededor) | Estallido |
+| Dracónido Guerrero | Forja Demoníaca | Bruto | Hostil | Espadazo | Aliento de fuego (zona roja en cono) | Furia |
+| Brujo Demoníaco | Forja Demoníaca | Apoyo | Hostil | Rayo de sombra | Escudo a un aliado · Llamar diablillos (invoca) | — |
+| Dracónido Piromante | Cráter del Dragón | Lanzador | Hostil | Bola de fuego pequeña | Bola de fuego (barra 2 s, fuerte) · Lluvia de fuego (barra y zona roja en marcas) | — |
+| Señor de Lava (élite) | Cráter del Dragón | Pesado | Hostil | Puñetazo de lava | Ríos de lava (zona roja) · Llamar elementales | Piel dura |

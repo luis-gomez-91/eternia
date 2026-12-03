@@ -1,9 +1,12 @@
 --!strict
--- Lo que se ve de los enemigos (tag "Enemy"): barra de vida, números de daño flotantes y un destello al recibir un golpe. Sobre los
--- jugadores: números verdes de curación, rojos de daño recibido y "Esquivado".
--- Solo el objetivo fijado muestra nombre y vida en números; los demás llevan una
--- barra fina, para que no se tapen cuando hay varios juntos, y solo si están
--- peleando o heridos: fuera de combate el escenario se ve limpio.
+-- Lo que se ve de los enemigos (tag "Enemy"): placa de vida, números de daño
+-- flotantes y un destello al recibir un golpe. Sobre los jugadores: números
+-- verdes de curación, rojos de daño recibido y "Esquivado".
+-- La barra es roja si el mob es hostil y amarilla si es neutral; un rastro
+-- claro muestra lo que se acaba de perder y debajo sale la barra de su hechizo.
+-- Solo el objetivo fijado muestra nombre, nivel y vida en números; los demás
+-- llevan una barra fina, para que no se tapen cuando hay varios juntos, y solo
+-- si están peleando, heridos o lanzando: fuera de combate el escenario se ve limpio.
 -- Todo es visual; la vida real la decide el servidor en los atributos.
 
 local CollectionService = game:GetService("CollectionService")
@@ -17,13 +20,40 @@ local Locale = require(ReplicatedStorage.Shared.Locale)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local TargetController = require(script.Parent.TargetController)
 
-local BAR_WIDTH = 120
-local COMPACT_WIDTH = 70
-local COMPACT_HEIGHT = 6
-local NUMBER_LIFETIME = 0.8
+local MobData = require(ReplicatedStorage.Shared.Data.Mobs)
 
--- Color del nombre según el nivel del enemigo y el del jugador
--- (Progression.Difficulty, GUIA-VISUAL.md "Niveles de enemigos").
+-- Placa del objetivo (nombre, nivel, barra con números y barra de hechizo) y
+-- placa compacta del resto (solo las barras). Medidas en píxeles.
+local FULL_WIDTH = 160
+local COMPACT_WIDTH = 80
+local NAME_HEIGHT = 18
+local FULL_BAR = 14
+local COMPACT_BAR = 7
+local FULL_CAST = 12
+local COMPACT_CAST = 5
+local GAP = 3
+local BADGE = 20
+local NUMBER_LIFETIME = 0.8
+-- El rastro claro baja hasta la vida nueva después de esta pausa.
+local TRAIL_DELAY = 0.35
+local TRAIL_TIME = 0.4
+
+-- Color de la barra según la actitud (docs/fichas/mobs/BESTIARIO.md): roja si
+-- ataca al verte, amarilla si solo pelea cuando le pegas.
+local HOSTILE_COLOR = Color3.fromRGB(205, 48, 44)
+local NEUTRAL_COLOR = Color3.fromRGB(232, 186, 38)
+local TRAIL_COLOR = Color3.fromRGB(255, 235, 215)
+local BAR_BACK = Color3.fromRGB(24, 20, 20)
+local OUTLINE = Color3.fromRGB(10, 8, 8)
+local ELITE_OUTLINE = Color3.fromRGB(255, 200, 80)
+local ENRAGED_OUTLINE = Color3.fromRGB(255, 70, 45)
+-- Barra de hechizo: naranja si se interrumpe con una activa, verde si es una
+-- curación canalizada (se corta pegándole).
+local CAST_COLOR = Color3.fromRGB(255, 150, 40)
+local CHANNEL_COLOR = Color3.fromRGB(120, 230, 140)
+
+-- Color del nivel según el del enemigo y el del jugador
+-- (Progression.Difficulty, GUIA-VISUAL.md "Enemigos").
 local DIFFICULTY_COLORS: { [Progression.Difficulty]: Color3 } = {
 	Gray = Color3.fromRGB(180, 180, 180),
 	Green = Color3.fromRGB(140, 210, 75),
@@ -46,24 +76,92 @@ local EnemyUIController = {}
 type Plate = {
 	gui: BillboardGui,
 	nameLabel: TextLabel,
-	back: Frame,
+	badge: Frame,
+	badgeStroke: UIStroke,
+	levelLabel: TextLabel,
+	bar: Frame,
+	barStroke: UIStroke,
+	fill: Frame,
 	hpText: TextLabel,
+	cast: Frame,
+	castFill: Frame,
+	castText: TextLabel,
 	full: boolean?,
+	casting: boolean?,
 }
 
 local plates: { [Model]: Plate } = {}
 
--- Completa (nombre, barra y números) o compacta (solo una barra fina).
-local function setFull(plate: Plate, full: boolean)
-	if plate.full == full then
+local function corner(parent: Instance, radius: number)
+	local ui = Instance.new("UICorner")
+	ui.CornerRadius = UDim.new(0, radius)
+	ui.Parent = parent
+end
+
+local function stroke(parent: Instance, color: Color3, thickness: number): UIStroke
+	local ui = Instance.new("UIStroke")
+	ui.Color = color
+	ui.Thickness = thickness
+	ui.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	ui.Parent = parent
+	return ui
+end
+
+-- Barra con fondo, contorno y esquinas redondeadas.
+local function barFrame(parent: Instance, name: string): (Frame, UIStroke)
+	local frame = Instance.new("Frame")
+	frame.Name = name
+	frame.AnchorPoint = Vector2.new(0.5, 0)
+	frame.BackgroundColor3 = BAR_BACK
+	frame.BorderSizePixel = 0
+	frame.ClipsDescendants = true
+	corner(frame, 4)
+	local outline = stroke(frame, OUTLINE, 1.5)
+	frame.Parent = parent
+	return frame, outline
+end
+
+-- Relleno con brillo arriba (degradado claro a oscuro).
+local function barFill(parent: Instance, color: Color3, z: number): Frame
+	local fill = Instance.new("Frame")
+	fill.BackgroundColor3 = color
+	fill.BorderSizePixel = 0
+	fill.Size = UDim2.fromScale(1, 1)
+	fill.ZIndex = z
+	corner(fill, 4)
+	local gradient = Instance.new("UIGradient")
+	gradient.Rotation = 90
+	gradient.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(170, 170, 170))
+	gradient.Parent = fill
+	fill.Parent = parent
+	return fill
+end
+
+-- Acomoda la placa completa (objetivo) o compacta (el resto) y la barra de
+-- hechizo si está lanzando.
+local function layout(plate: Plate, full: boolean, casting: boolean)
+	if plate.full == full and plate.casting == casting then
 		return
 	end
 	plate.full = full
-	plate.gui.Size = if full then UDim2.fromOffset(BAR_WIDTH, 34) else UDim2.fromOffset(COMPACT_WIDTH, COMPACT_HEIGHT)
+	plate.casting = casting
+	local width = if full then FULL_WIDTH else COMPACT_WIDTH
+	local barHeight = if full then FULL_BAR else COMPACT_BAR
+	local castHeight = if full then FULL_CAST else COMPACT_CAST
+	local top = if full then NAME_HEIGHT + GAP else 0
 	plate.nameLabel.Visible = full
+	plate.badge.Visible = full
 	plate.hpText.Visible = full
-	plate.back.Position = if full then UDim2.fromOffset(0, 18) else UDim2.fromOffset(0, 0)
-	plate.back.Size = if full then UDim2.new(1, 0, 0, 14) else UDim2.fromScale(1, 1)
+	plate.castText.Visible = full
+	plate.bar.Position = UDim2.new(0.5, 0, 0, top)
+	plate.bar.Size = UDim2.fromOffset(width, barHeight)
+	plate.cast.Visible = casting
+	plate.cast.Position = UDim2.new(0.5, 0, 0, top + barHeight + GAP)
+	plate.cast.Size = UDim2.fromOffset(width, castHeight)
+	local height = top + barHeight + (if casting then GAP + castHeight else 0)
+	-- Margen a los dos lados para que la ficha del nivel quepa a la izquierda
+	-- y la barra quede centrada sobre el mob.
+	plate.gui.Size = UDim2.fromOffset(width + (BADGE + 8) * 2, height)
 end
 
 -- Distancia desde el centro de la parte principal hasta encima del modelo.
@@ -85,32 +183,30 @@ local function attachHealthBar(model: Model)
 	local gui = Instance.new("BillboardGui")
 	gui.Name = model.Name .. "_Health"
 	gui.Adornee = primary
-	gui.Size = UDim2.fromOffset(BAR_WIDTH, 34)
 	gui.StudsOffsetWorldSpace = Vector3.new(0, topOffset(model, primary) + 1.5, 0)
 	gui.MaxDistance = 80
 	gui.LightInfluence = 0
 
+	local elite = model:GetAttribute("Elite") == true
 	local nameLabel = Instance.new("TextLabel")
 	nameLabel.BackgroundTransparency = 1
-	nameLabel.Size = UDim2.new(1, 0, 0, 16)
+	nameLabel.Size = UDim2.new(1, 0, 0, NAME_HEIGHT)
 	nameLabel.Font = Enum.Font.GothamBold
 	nameLabel.TextSize = 14
-	nameLabel.TextColor3 = Color3.new(1, 1, 1) -- lo cambia el color de dificultad
-	nameLabel.TextStrokeTransparency = 0.5
-	nameLabel.Text = Locale.EnemyName(model)
+	nameLabel.TextColor3 = if elite then ELITE_OUTLINE else Color3.new(1, 1, 1)
+	nameLabel.TextStrokeTransparency = 0.4
+	nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
+	nameLabel.Text = Locale.EnemyName(model, false)
 	nameLabel.Parent = gui
 
-	local back = Instance.new("Frame")
-	back.Position = UDim2.fromOffset(0, 18)
-	back.Size = UDim2.new(1, 0, 0, 14)
-	back.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-	back.BorderSizePixel = 0
-	back.Parent = gui
-
-	local fill = Instance.new("Frame")
-	fill.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
-	fill.BorderSizePixel = 0
-	fill.Parent = back
+	local bar, barStroke = barFrame(gui, "Health")
+	if elite then
+		barStroke.Color = ELITE_OUTLINE
+	end
+	-- Rastro claro: lo que se acaba de perder, que baja un momento después.
+	local trail = barFill(bar, TRAIL_COLOR, 1)
+	trail.BackgroundTransparency = 0.25
+	local fill = barFill(bar, if model:GetAttribute("Neutral") == true then NEUTRAL_COLOR else HOSTILE_COLOR, 2)
 
 	-- Escudo que absorbe (dorado, delgado, sobre la barra).
 	local absorbBar = Instance.new("Frame")
@@ -120,7 +216,7 @@ local function attachHealthBar(model: Model)
 	absorbBar.BorderSizePixel = 0
 	absorbBar.Size = UDim2.fromScale(0, 0.4)
 	absorbBar.ZIndex = 3
-	absorbBar.Parent = back
+	absorbBar.Parent = bar
 
 	local hpText = Instance.new("TextLabel")
 	hpText.BackgroundTransparency = 1
@@ -128,17 +224,68 @@ local function attachHealthBar(model: Model)
 	hpText.Font = Enum.Font.GothamBold
 	hpText.TextSize = 11
 	hpText.TextColor3 = Color3.new(1, 1, 1)
-	hpText.ZIndex = 2
-	hpText.Parent = back
+	hpText.TextStrokeTransparency = 0.5
+	hpText.ZIndex = 4
+	hpText.Parent = bar
 
+	-- Nivel en una ficha a la izquierda de la barra, con el color de dificultad.
+	local badge = Instance.new("Frame")
+	badge.AnchorPoint = Vector2.new(1, 0.5)
+	badge.Position = UDim2.new(0, -4, 0.5, 0)
+	badge.Size = UDim2.fromOffset(BADGE, BADGE)
+	badge.BackgroundColor3 = BAR_BACK
+	badge.BorderSizePixel = 0
+	corner(badge, BADGE // 2)
+	local badgeStroke = stroke(badge, Color3.new(1, 1, 1), 1.5)
+	badge.Parent = bar
+	bar.ClipsDescendants = false
+	local levelLabel = Instance.new("TextLabel")
+	levelLabel.BackgroundTransparency = 1
+	levelLabel.Size = UDim2.fromScale(1, 1)
+	levelLabel.Font = Enum.Font.GothamBlack
+	levelLabel.TextSize = 11
+	levelLabel.Parent = badge
+
+	local cast = barFrame(gui, "Cast")
+	cast.Visible = false
+	local castFill = barFill(cast, CAST_COLOR, 2)
+	castFill.Size = UDim2.fromScale(0, 1)
+	local castText = Instance.new("TextLabel")
+	castText.BackgroundTransparency = 1
+	castText.Size = UDim2.fromScale(1, 1)
+	castText.Font = Enum.Font.GothamBold
+	castText.TextSize = 10
+	castText.TextColor3 = Color3.new(1, 1, 1)
+	castText.TextStrokeTransparency = 0.3
+	castText.TextTruncate = Enum.TextTruncate.AtEnd
+	castText.ZIndex = 3
+	castText.Parent = cast
+
+	local shown = 1
+	local trailTween: Tween? = nil
 	local function refresh()
 		local health = model:GetAttribute("Health")
 		local maxHealth = model:GetAttribute("MaxHealth")
 		if typeof(health) ~= "number" or typeof(maxHealth) ~= "number" or maxHealth <= 0 then
 			return
 		end
-		fill.Size = UDim2.fromScale(math.clamp(health / maxHealth, 0, 1), 1)
+		local fraction = math.clamp(health / maxHealth, 0, 1)
+		fill.Size = UDim2.fromScale(fraction, 1)
 		hpText.Text = `{Locale.Number(math.ceil(health))} / {Locale.Number(maxHealth)}`
+		if trailTween then
+			trailTween:Cancel()
+		end
+		if fraction < shown then
+			trailTween = TweenService:Create(
+				trail,
+				TweenInfo.new(TRAIL_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, TRAIL_DELAY),
+				{ Size = UDim2.fromScale(fraction, 1) }
+			);
+			(trailTween :: Tween):Play()
+		else
+			trail.Size = UDim2.fromScale(fraction, 1)
+		end
+		shown = fraction
 	end
 	local function refreshAbsorb()
 		local hp = model:GetAttribute("ShieldHP")
@@ -148,14 +295,49 @@ local function attachHealthBar(model: Model)
 			0.4
 		)
 	end
+	local function refreshCast()
+		local attackId = model:GetAttribute("CastAttack")
+		local attack = if typeof(attackId) == "string" then MobData.Attacks[attackId] else nil
+		if not attack then
+			return
+		end
+		castFill.BackgroundColor3 = if attack.Kind == "Channel" then CHANNEL_COLOR else CAST_COLOR
+		local key = `MobSpell.{attack.Id}`
+		castText.Text = if Locale.Has(key) then Locale.T(key) else Locale.T("Cast.Interrupt")
+	end
+	local function refreshFury()
+		barStroke.Color = if model:GetAttribute("Enraged") == true
+			then ENRAGED_OUTLINE
+			elseif elite then ELITE_OUTLINE
+			else OUTLINE
+	end
 	refresh()
 	refreshAbsorb()
+	refreshCast()
 	model:GetAttributeChangedSignal("Health"):Connect(refresh)
 	model:GetAttributeChangedSignal("MaxHealth"):Connect(refresh)
 	model:GetAttributeChangedSignal("ShieldHP"):Connect(refreshAbsorb)
+	model:GetAttributeChangedSignal("CastAttack"):Connect(refreshCast)
+	model:GetAttributeChangedSignal("Enraged"):Connect(refreshFury)
+	model:GetAttributeChangedSignal("Neutral"):Connect(function()
+		fill.BackgroundColor3 = if model:GetAttribute("Neutral") == true then NEUTRAL_COLOR else HOSTILE_COLOR
+	end)
 
-	local plate: Plate = { gui = gui, nameLabel = nameLabel, back = back, hpText = hpText }
-	setFull(plate, TargetController.Get() == model)
+	local plate: Plate = {
+		gui = gui,
+		nameLabel = nameLabel,
+		badge = badge,
+		badgeStroke = badgeStroke,
+		levelLabel = levelLabel,
+		bar = bar,
+		barStroke = barStroke,
+		fill = fill,
+		hpText = hpText,
+		cast = cast,
+		castFill = castFill,
+		castText = castText,
+	}
+	layout(plate, TargetController.Get() == model, false)
 	plates[model] = plate
 
 	gui.Parent = screenFolder
@@ -245,17 +427,29 @@ function EnemyUIController:Start()
 
 	RunService.Heartbeat:Connect(function()
 		local target = TargetController.Get()
+		local now = workspace:GetServerTimeNow()
+		local myLevel = Progression.LevelOf(player)
 		for model, plate in plates do
 			local isTarget = model == target
-			setFull(plate, isTarget)
+			-- Hechizo en curso: la barra se llena hasta que sale.
+			local castStart = model:GetAttribute("CastStart")
+			local castEnd = model:GetAttribute("CastEnd")
+			local casting = typeof(castStart) == "number" and typeof(castEnd) == "number" and castEnd > castStart
+			if casting then
+				local progress = (now - (castStart :: number)) / ((castEnd :: number) - (castStart :: number))
+				plate.castFill.Size = UDim2.fromScale(math.clamp(progress, 0, 1), 1)
+			end
+			layout(plate, isTarget, casting)
 			local health = model:GetAttribute("Health")
 			local maxHealth = model:GetAttribute("MaxHealth")
 			local hurt = typeof(health) == "number" and typeof(maxHealth) == "number" and health < maxHealth
-			plate.gui.Enabled = isTarget or hurt or model:GetAttribute("InCombat") == true
+			plate.gui.Enabled = isTarget or hurt or casting or model:GetAttribute("InCombat") == true
 			local level = model:GetAttribute("Level")
-			if plate.gui.Enabled and typeof(level) == "number" then
-				plate.nameLabel.TextColor3 =
-					DIFFICULTY_COLORS[Progression.Difficulty(level, Progression.LevelOf(player))]
+			if plate.gui.Enabled and isTarget and typeof(level) == "number" then
+				local color = DIFFICULTY_COLORS[Progression.Difficulty(level, myLevel)]
+				plate.levelLabel.Text = tostring(level)
+				plate.levelLabel.TextColor3 = color
+				plate.badgeStroke.Color = color
 			end
 		end
 	end)

@@ -228,13 +228,15 @@ end
 -- Señal de un mob o jefe desde un punto y dirección que manda el servidor (el
 -- modelo puede no haber girado todavía en este cliente). `projectileDistance`
 -- acorta el proyectil hasta donde choca con el escenario; con `target`, el
--- proyectil lo sigue hasta llegar (los hechizos que no se esquivan).
+-- proyectil lo sigue hasta llegar (los que no se esquivan) a `projectileSpeed`
+-- (la del ataque, para que llegue cuando pega).
 function FeedbackController.PlayFrom(
 	caster: Model,
 	cueId: string,
 	origin: CFrame,
 	projectileDistance: number?,
-	target: Model?
+	target: Model?,
+	projectileSpeed: number?
 )
 	local cue = Feedback.Cues[cueId]
 	if not cue then
@@ -242,9 +244,10 @@ function FeedbackController.PlayFrom(
 		return
 	end
 	local root = caster:FindFirstChild("HumanoidRootPart")
-	if cue.Projectile and projectileDistance then
+	if cue.Projectile and (projectileDistance or projectileSpeed) then
 		local projectile = table.clone(cue.Projectile)
-		projectile.Distance = projectileDistance
+		projectile.Distance = projectileDistance or projectile.Distance
+		projectile.Speed = projectileSpeed or projectile.Speed
 		local copy = table.clone(cue)
 		copy.Projectile = projectile
 		cue = copy

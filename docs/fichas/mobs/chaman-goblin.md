@@ -16,13 +16,14 @@ Goblin de la misma familia que el Saqueador (verde oliva, orejas largas, ojos á
 - **Vuelve a su sitio cuando:** se aleja más de 45 studs o no queda nadie cerca.
 
 ## Ataques
-Al estilo WoW ([PLAN.md](../../PLAN.md#reglas-de-dificultad)): los hechizos llevan barra naranja "¡Interrúmpelo!" sobre el chamán y se cortan con la activa que interrumpe de cada clase o congelándolo; cortado, no lanza hechizos durante 4 s.
+Lanzador hostil del [Bestiario](BESTIARIO.md#bosque-sombrío-niveles-1-a-10). Al estilo WoW ([PLAN.md](../../PLAN.md#reglas-de-dificultad)): los hechizos llevan barra naranja "¡Interrúmpelo!" sobre el chamán y se cortan con la activa que interrumpe de cada clase o congelándolo; cortado, no lanza hechizos durante 4 s.
 
 | Ataque | Aviso | Qué hace | Daño (nivel 8) | Espera |
 |---|---|---|---|---|
+| Chispa de raíz (golpe básico de lanzador) | Ninguno (gesto de 0,3 s) | Chispa que sigue al objetivo hasta 26 studs | 8 | 3 s |
 | Bastonazo | Ninguno (gesto de 0,3 s) | Si el jugador está pegado a él (4 studs), le pega | 6 | 1,8 s |
 | Tótem de raíz | Barra de 2 s, levanta los brazos | Pone un tótem (60 de vida en nivel 8, se rompe de 2 o 3 golpes) que cura 4% de la vida máxima por segundo a los goblins dentro de su aro morado de radio 10 durante 8 s | — | 15 s |
-| Espina negra | Barra de 1,6 s, estira el brazo | Espina que sigue al objetivo y le pega siempre; lo ralentiza 30% durante 2 s. No sale si al terminar la barra el objetivo se alejó (más de 32 studs) o hay una pared en medio | 13 | 3 s |
+| Espina negra | Barra de 1,6 s, estira el brazo | Espina que sigue al objetivo y le pega siempre; lo ralentiza 30% durante 2 s. No sale si al terminar la barra el objetivo se alejó (más de 32 studs) o hay una pared en medio | 16 | 8 s |
 | Lluvia de fuego | Barra de 1,5 s, bastón arriba; después 5 círculos rojos de radio 4 durante 1,1 s (uno bajo cada jugador y 4 al azar a 10 studs del objetivo) | Columnas de fuego en cada círculo | 16 | 13 s |
 
 El aro del tótem es morado (color de la zona), no verde menta, para no confundirse con la curación de los jugadores.
@@ -31,9 +32,9 @@ El aro del tótem es morado (color de la zona), no verde menta, para no confundi
 +12% por nivel. XP: 15 + 4 × nivel.
 | Nivel | Vida | Daño (espina) |
 |---|---|---|
-| 1 | 75 | 6 |
-| 8 | 165 | 13 |
-| 10 | 210 | 16 |
+| 1 | 75 | 7 |
+| 8 | 165 | 16 |
+| 10 | 210 | 20 |
 
 ## Qué suelta
 - Botín de mob suelto (`MOB_LOOT`).
