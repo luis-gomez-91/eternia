@@ -21,6 +21,11 @@ Inventory.ToggleKey,Bag ({key}),"Botón para abrir el inventario (PC, con su tec
 Inventory.Title,Gear,Título del panel,,Equipo
 Inventory.Count,Bag {count}/{max},Espacios usados,,Mochila {count}/{max}
 Inventory.Empty,Empty,Ranura sin ítem,,Vacío
+Inventory.Basic,Basic,Título de stats,,Básicas
+Inventory.Combat,Combat,Título de stats,,Combate
+Inventory.TabCharacter,Character,Pestaña en móvil,,Personaje
+Inventory.TabBag,Bag,Pestaña en móvil,,Mochila
+Inventory.NoBonus,no bonus,Pieza puesta que la clase actual no usa,,no suma
 Inventory.Equip,Equip,Botón,,Equipar
 Inventory.Swap,Swap,Botón: reemplaza lo puesto,,Cambiar
 Inventory.Unequip,Unequip,Botón,,Quitar

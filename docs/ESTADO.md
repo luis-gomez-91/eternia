@@ -2,7 +2,7 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (equipo de 7 ranuras en juego; íconos y sonidos subidos)
+**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (panel de equipo con personaje en 3D e íconos)
 
 **Próxima sesión:** "Programa la diferencia de nivel en el daño y la XP según el color, y las plantillas de mobs (reemplazan el puente de Progression). Mide cuánto se tarda en subir de nivel y vuelve a probar jefes y especializaciones con las stats nuevas. Las decisiones de diseño las tomas tú. Cierra con cerrar-cambio."
 
@@ -353,6 +353,8 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
 - [ ] Revisar la tabla de niveles antes de programar
 - [ ] Curva de poder, plantillas de mobs, [stats nuevas](PLAN.md#stats) y 7 ranuras en código (`Progression`, `Classes`, `Items`, `Mobs`, panel de equipo, equipo guardado) y volver a probar jefes y especializaciones
   - [x] 7 ranuras y stats nuevas en juego (3 dic 2026, rama `e2-progression`): `Data/Gear` bajo `Data/Items`, panel de equipo, equipo guardado convertido y combate (daño por stat principal, vida por Aguante, Armadura, Crítico y Celeridad en espera y carga). Probado en Studio y en el simulador de Galaxy A06
+  - [x] Panel de equipo con el personaje en 3D, ranuras e íconos, y pestañas Personaje y Mochila en táctil (3 dic 2026; falta celular real)
+  - [ ] Ícono propio por tipo de equipo normal (hoy toman prestado el de una pieza de jefe)
   - [ ] Celeridad en canalizados y ataque básico; Intelecto sube el maná máximo; las habilidades de escudo piden escudo
   - [ ] Plantillas de mobs: reemplazar el puente `Progression.MobHealthScale`/`MobDamageScale`
   - [ ] Volver a probar jefes y especializaciones con las stats nuevas
@@ -370,7 +372,7 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
 - [ ] Únicos de jefes de la Guarida y la Tumba en código (44), con las Insignias para comprarlos, íconos y modelos de armas; efectos de las armas de Krag y del Faraón ya definidos en [OBJETOS.md](fichas/objetos/OBJETOS.md#efectos-de-las-armas-de-krag)
   - [x] Íconos de los 7 objetos de Gruñón (3 dic 2026, `assets/icons/items/`, sin subir a Roblox): fijan el estilo
   - [x] Íconos de los otros 37 (3 dic 2026), una sola opción cada uno
-  - [x] Subir los 44 íconos a Roblox, registrarlos en `assets/icons/uploaded.json` y revisar la moderación (3 dic 2026, los 44 Approved; todavía no los usa el código)
+  - [x] Subir los 44 íconos a Roblox, registrarlos en `assets/icons/uploaded.json` y revisar la moderación (3 dic 2026, los 44 Approved; el panel de equipo usa uno por tipo, `Data/ItemIcons`)
 - [x] 20 sonidos nuevos (voces de 4 clases y Mage) subidos, conectados y aprobados por la moderación (3 dic 2026)
 
 **F. Zonas 3 a 5** (en paralelo con la beta)
@@ -638,3 +640,4 @@ Ninguna por ahora.
 | 3 dic 2026 | `Data/Gear` conectado al juego. Decidido: puente de vida y daño de mobs mientras no haya plantillas; escudo solo para Warrior y Paladín y los demás con arma de dos manos; las curaciones por fracción de vida cuentan solo lo que el equipo suma sobre la curva; los peligros de mazmorra y los objetivos de evento usan el mismo puente. Pruebas 188/188; probado en PC y en el simulador de Galaxy A06; el perfil real quedó como estaba (con el arma guardada ya convertida) |
 | 3 dic 2026 | Subidos los 44 íconos (Approved) y los 20 sonidos (1 Approved, 19 en revisión). Los sonidos no se escucharon: se revisaron por medidas, y ManaBarrier y FrostNova se regeneraron por salir bajos. Ciudadela reestructurada probada en el simulador de móvil |
 | 3 dic 2026 | Los 20 sonidos pasaron la moderación. Merge del PR #88 (curva de XP nueva y equipo de 7 ranuras) |
+| 3 dic 2026 | Panel de equipo rehecho a pedido del dueño (rama `gear-panel-unused`): personaje en 3D que gira, ranuras con íconos, stats en Básicas y Combate, aviso "no suma" en lo puesto de otra clase y pestañas en táctil. Decidido: mientras no haya íconos por tipo, cada tipo usa el de una pieza de jefe y la rareza va en el borde. Probado en Studio (PC y Galaxy A06), 188/188 |

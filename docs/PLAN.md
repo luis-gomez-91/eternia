@@ -1055,6 +1055,7 @@ Valores de una pieza Común de nivel 1 (la rareza los multiplica):
 |Legendario|Naranja|+75% y un efecto único|+10|Jefes de mazmorra difícil y de Sellos|
 
 - **Nivel de ítem:** cada pieza tiene un nivel igual al de la zona donde cayó (mientras no haya zonas, el del mob), sin pasar el del jugador; solo se puede equipar con ese nivel o más.
+- **Panel de equipo:** el personaje en 3D rodeado de las 7 ranuras, stats en Básicas y Combate, y la mochila al lado; en táctil, pestañas Personaje y Mochila. Cada ítem se ve como ícono, con el borde del color de su rareza; lo puesto que la clase no usa se marca "no suma".
 - **Stats:** las de la [tabla de piezas](#piezas-de-equipo) × rareza, y las que no son porcentaje × 1,08^(nivel de ítem − 1). Los números viven en `Data/Gear`.
 - **Clase y equipo:** cada arma y secundaria dice qué clases la usan; las armaduras son de un tipo (placa: Warrior y Paladín; cuero: Ranger; tela: Mage, Sacerdote y Brujo) y cada clase usa solo el suyo; el amuleto sirve a todas. La placa sale con Fuerza o Intelecto. Al cambiar de clase, lo puesto que no le sirve queda en su ranura pero no suma.
 - **Equipo ya guardado:** conserva ranura, rareza y nivel (las stats se calculan de los datos); el arma pasa a la mano principal con el tipo que hoy se ve en su clase.
