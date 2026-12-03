@@ -91,7 +91,7 @@ Tablón en las fogatas del pueblo, el refugio y el santuario, 4 por subárea. Re
 4. **El fuego que abre** (nivel 27, Eira): juntar el colmillo del Yeti Ancestral y 3 brasas (en los braseros del santuario) para derretir el sello; escena corta de la Reina en su trono y Borin a su lado. 4.300 XP. Abre la Fortaleza de Escarcha (nivel 27, élite derrotado).
 
 ## XP del 20 al 30
-Hacen falta 60.122 XP ([tabla de niveles](../niveles.md#por-nivel): 19.007 en el Campamento, 25.567 en el Paso y 15.548 en la Cumbre).
+Hacen falta 60.123 XP ([tabla de niveles](../niveles.md#por-nivel): 19.007 en el Campamento, 25.568 en el Paso y 15.548 en la Cumbre).
 
 | Fuente | XP | Parte |
 |---|---|---|

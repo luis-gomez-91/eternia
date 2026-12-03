@@ -62,7 +62,7 @@ Cada 30 min, dura 5. La luna se agranda y 3 oleadas de Ahogados y Sapos atacan e
 4. **Tres campanadas** (37, Beno): el farol de Mor'gana y las campanas hundidas abren la Catedral (nivel 37, élite derrotada).
 
 ## XP del 30 al 40
-110.252 XP con la [tabla actual](../niveles.md#por-nivel), que es provisional. Reparto como porcentaje de la banda:
+110.253 XP con la [tabla actual](../niveles.md#por-nivel), que es provisional. Reparto como porcentaje de la banda:
 
 | Fuente | Parte |
 |---|---|

@@ -59,7 +59,7 @@ Cada 30 min, dura 5. Llueven rocas sobre las Faldas (marcas en el suelo), 3 olea
 4. **La puerta de brasa** (47, Anwen): el corazón del Señor de Lava y las runas abren la Guarida (nivel 47, élite derrotado).
 
 ## XP del 40 al 50
-175.581 XP con la [tabla actual](../niveles.md#por-nivel), provisional. Como porcentaje de la banda:
+175.583 XP con la [tabla actual](../niveles.md#por-nivel), provisional. Como porcentaje de la banda:
 
 | Fuente | Parte |
 |---|---|
