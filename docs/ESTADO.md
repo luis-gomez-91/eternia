@@ -607,3 +607,4 @@ Ninguna por ahora.
 | 3 dic 2026 | Fichas de la Fortaleza de Escarcha, Capitán Borin, Gólem de Hielo y Reina de Escarcha (tarea 18, solo documentos). Mecánica: Frío acumulable y Bloque de hielo. Vida y daño de partida, sin probar |
 | 3 dic 2026 | Fichas de los 7 mobs y 3 NPCs de los Picos Helados y materiales de la zona 3 (tarea 18, solo documentos); números sin probar |
 | 3 dic 2026 | 22 objetos únicos de la Fortaleza de Escarcha; con esto quedan completas las fichas de los Picos Helados |
+| 3 dic 2026 | Merge del PR #80 (fichas de los Picos Helados; solo documentos) |
