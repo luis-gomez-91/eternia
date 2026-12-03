@@ -25,13 +25,13 @@ No se hace a mano: sale de ranura × tipo × rareza × nivel. El nombre es el ti
 
 El principal cambia de calidad en cada zona; el escaso es el mismo de la familia en todas. Se apilan y no ocupan la mochila. Sirven para el herrero.
 
-|Familia|Principal zona 1|Principal zona 2|Principal zona 3|Escaso|
-|---|---|---|---|---|
-|Bestias|Piel áspera|Piel curtida|Piel de escarcha|Colmillo|
-|Bichos|Quitina blanda|Quitina dura|—|Veneno|
-|Goblins y bandidos|Tela basta|Tela fina|Tela gruesa (enanos corruptos)|Chatarra|
-|No muertos|Vendas raídas|Vendas selladas|—|Polvo antiguo|
-|Piedra y plantas|Fragmento musgoso|Fragmento de arenisca|Fragmento de hielo|Núcleo|
+|Familia|Principal zona 1|Principal zona 2|Principal zona 3|Principal zona 4|Escaso|
+|---|---|---|---|---|---|
+|Bestias|Piel áspera|Piel curtida|Piel de escarcha|Piel de pantano|Colmillo|
+|Bichos|Quitina blanda|Quitina dura|—|—|Veneno|
+|Goblins y bandidos|Tela basta|Tela fina|Tela gruesa (enanos corruptos)|Tela embrujada (brujas)|Chatarra|
+|No muertos|Vendas raídas|Vendas selladas|—|Trapos empapados|Polvo antiguo|
+|Piedra y plantas|Fragmento musgoso|Fragmento de arenisca|Fragmento de hielo|—|Núcleo|
 
 ## Únicos de jefes
 
@@ -161,7 +161,46 @@ Los únicos objetos con nombre propio. Cada mazmorra tiene 22, repartidos para c
 |Bastón de la Reina de Escarcha|Dos manos, bastón|
 |Sello de la Reina de Escarcha|Amuleto|
 
-Las mazmorras de las zonas 4 y 5 siguen la misma matriz al escribir sus fichas.
+### Catedral Hundida
+
+#### Abominación (7)
+
+|Objeto|Tipo|
+|---|---|
+|Yelmo de la Abominación|Casco, placa|
+|Capucha de la Abominación|Casco, cuero|
+|Sombrero de la Abominación|Casco, tela|
+|Guanteletes de la Abominación|Guantes, placa|
+|Guantes de la Abominación|Guantes, cuero|
+|Mitones de la Abominación|Guantes, tela|
+|Colgante de la Abominación|Amuleto|
+
+#### Nigromante Vael (7)
+
+|Objeto|Tipo|
+|---|---|
+|Escarpes de Vael|Botas, placa|
+|Botas de Vael|Botas, cuero|
+|Sandalias de Vael|Botas, tela|
+|Escudo de Vael|Secundaria, escudo|
+|Libro de Vael|Secundaria, libro|
+|Daga de Vael|Una mano, daga|
+|Varita de Vael|Una mano, varita|
+
+#### El Lich (8)
+
+|Objeto|Tipo|
+|---|---|
+|Coraza del Lich|Pechera, placa|
+|Jubón del Lich|Pechera, cuero|
+|Túnica del Lich|Pechera, tela|
+|Maza del Lich|Una mano, maza|
+|Mandoble del Lich|Dos manos, espada|
+|Arco del Lich|Dos manos, arco|
+|Bastón del Lich|Dos manos, bastón|
+|Sello del Lich|Amuleto|
+
+La mazmorra de la zona 5 sigue la misma matriz al escribir sus fichas.
 
 ## Monturas
 

@@ -43,7 +43,7 @@ Si el escudo de la fase 2 no se rompe en 25 s, se reabsorbe y lo cura 10%; si lo
 
 ## Recompensas
 - Normal: cofre personal con 1 o 2 piezas (Rara, a veces Épica), oro, 10 insignias y a veces una pieza de la apariencia **Custodio de Ankhamon** en su color base.
-- Difícil: piezas Raras y Épicas, a veces Legendaria; 20 insignias; la apariencia en otro color; 1% de la montura **Escarabajo Dorado**; título "Vencedor de la Tumba del Faraón Olvidado".
+- Difícil: piezas Raras y Épicas, a veces Legendaria; 20 insignias; la apariencia en otro color; 1,5% de la montura **Escarabajo Dorado**; título "Vencedor de la Tumba del Faraón Olvidado".
 - Primera vez: cierra la historia de las Arenas Rojas (el Sol eterno se apaga y la sala queda a oscuras con un haz de luz natural).
 
 ## Sonidos

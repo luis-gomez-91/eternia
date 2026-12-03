@@ -4,7 +4,7 @@ Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.
 
 **Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (fichas de los Picos Helados)
 
-**Próxima sesión:** "Con red que permita Roblox: prueba en el simulador de móvil la Ciudadela reestructurada (PR #73), revisa docs/fichas/niveles.md y programa el bloque E2 de la fase 3. Sin ella: sigue la tarea 18 con las fichas del Pantano Maldito (zona, Catedral Hundida, jefes, mobs, NPCs y únicos). Las decisiones de diseño las tomas tú. Cierra con cerrar-cambio."
+**Próxima sesión:** "Con red que permita Roblox: prueba en el simulador de móvil la Ciudadela reestructurada (PR #73), revisa docs/fichas/niveles.md y programa el bloque E2 de la fase 3. Sin ella: sigue la tarea 18 con las fichas del Volcán Infernal (zona, Guarida del Dragón, jefes, mobs, NPCs y únicos). Las decisiones de diseño las tomas tú. Cierra con cerrar-cambio."
 
 ## Fases
 
@@ -369,7 +369,8 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
   - [x] Fortaleza de Escarcha y sus 3 jefes (3 dic 2026): [ficha](fichas/mazmorras/fortaleza-de-escarcha.md)
   - [x] Picos Helados: 7 mobs y 3 NPCs (3 dic 2026); materiales de la zona 3 en [OBJETOS.md](fichas/objetos/OBJETOS.md#materiales)
   - [x] Picos Helados: 22 objetos únicos de sus jefes ([OBJETOS.md](fichas/objetos/OBJETOS.md#fortaleza-de-escarcha))
-  - [ ] Pantano Maldito y Volcán Infernal
+  - [x] Pantano Maldito completo (3 dic 2026): [zona](fichas/zonas/pantano-maldito.md), [Catedral Hundida](fichas/mazmorras/catedral-hundida.md), 3 jefes, 7 mobs, 3 NPCs y 22 únicos
+  - [ ] Volcán Infernal completo
 - [ ] 19. Las 3 zonas (ya como mapas abiertos, con el plano de [PLAN.md](PLAN.md#mapas-abiertos)) y sus 3 mazmorras en caja gris (el arte final es de las Fases 4 y 5); si se atrasa más de un mes, recorte de reserva al nivel 40
 - [ ] 20. Prueba para cerrar la fase: se llega del nivel 1 al 50 y se matan los 15 jefes
 - [x] Ciudadela reestructurada: aparición en el centro de una plaza despejada, avenidas, jardines, mar y acantilado de Terrain, castillo al norte y rampas en el muelle ([ficha](fichas/zonas/ciudadela.md#notas-de-prueba))
@@ -610,3 +611,5 @@ Ninguna por ahora.
 | 3 dic 2026 | 22 objetos únicos de la Fortaleza de Escarcha; con esto quedan completas las fichas de los Picos Helados |
 | 3 dic 2026 | Merge del PR #80 (fichas de los Picos Helados; solo documentos) |
 | 3 dic 2026 | Revisión de la tabla de niveles con cálculos: el combate cuadra; la curva de XP puede quedar corta. Se deja provisional hasta medir en el juego (solo documentos) |
+| 3 dic 2026 | Merge del PR #82 (curva de XP provisional). Fichas completas del Pantano Maldito (solo documentos); XP en porcentajes y sin calaveras en los no muertos (moderación) |
+| 3 dic 2026 | Corregido: el Escarabajo Dorado cae 1,5% (como en PLAN.md) en las fichas de la Tumba y del Faraón, que decían 1% |

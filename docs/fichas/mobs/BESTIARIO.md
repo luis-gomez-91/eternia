@@ -120,6 +120,7 @@ No-muertos que se levantan, venenos y brujas que hay que interrumpir.
 | Fuego Fatuo | Ciénaga de los Muertos | Apoyo | Hostil | — | Curación canalizada a no-muertos (se interrumpe) | Huida |
 | Bruja del Pantano | Cementerio Antiguo | Lanzador | Hostil | Rayo de maldición | Maldición (barra, menos daño por 8 s) · Llamar sapos (invoca) | — |
 | Bruja Mor'gana (élite) | Cementerio Antiguo | Lanzador | Hostil | Rayo de maldición | Luna de sangre (barra larga) · Charcos de veneno (zona roja) | — |
+| Coloso de Fango (evento) | Aldea Hundida | Pesado | Hostil | Manotazo | Ola de barro (zona roja) | Piel dura |
 
 ## Volcán Infernal (niveles 40 a 50, borrador)
 
