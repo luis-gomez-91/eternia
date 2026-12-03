@@ -2,7 +2,7 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (diseño de stats, armas, botín y enciclopedia de mobs; tabla de niveles)
+**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (monturas y regla nueva de monetización)
 
 **Próxima sesión:** "Prueba en el simulador de móvil la Ciudadela reestructurada (PR #73). Después revisa docs/fichas/niveles.md y empieza a programar el bloque E2 de la fase 3 en ESTADO.md (curva de poder, stats nuevas y 7 ranuras). Las decisiones de diseño las tomas tú. Cierra con cerrar-cambio."
 
@@ -359,6 +359,8 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
 - [ ] [Armas](PLAN.md#armas), paso 1: Warrior con arma y escudo y con mandoble
 - [ ] Armas, paso 2: dos armas del Warrior y secundarias de los hechiceros
 - [ ] Armas, paso 3: ballesta y demás variantes
+- [x] Catálogo de objetos de las zonas 1 y 2 ([OBJETOS.md](fichas/objetos/OBJETOS.md))
+- [ ] Únicos de jefes de la Guarida y la Tumba en código (44), con las Insignias para comprarlos, íconos y modelos de armas; definir antes el efecto de las armas de Krag y del Faraón
 
 **F. Zonas 3 a 5** (en paralelo con la beta)
 - [ ] 18. Fichas de los Picos Helados, el Pantano Maldito y el Volcán Infernal, sus mazmorras, sus 9 jefes y sus NPCs
@@ -368,7 +370,9 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
 
 ## Anotadas para la Fase 4
 
-- [ ] Materiales y herrero, objetos únicos con protección contra la mala suerte, [enciclopedia de mobs](PLAN.md#enciclopedia-de-mobs) y venta automática de Comunes ([botín por mob](PLAN.md#botín-por-mob))
+- [ ] Materiales y herrero, [enciclopedia de mobs](PLAN.md#enciclopedia-de-mobs) y venta automática de Comunes ([botín por mob](PLAN.md#botín-por-mob))
+- [ ] [Monturas](PLAN.md#monturas): 3 para la beta (caballo, Lobo de Raíz Negra, Escarabajo Dorado) y el resto en la Fase 4
+- [ ] [Monetización](PLAN.md#monetización) nueva (en la Fase 6): aceleradores, paquete de materiales, pase VIP y comodidades, y revisar antes las normas vigentes de Roblox
 
 ## Decisiones pendientes
 
@@ -591,3 +595,5 @@ Ninguna por ahora.
 | 3 dic 2026 | Diseño, solo en documentos (el código no cambió): curva de poder única de 8% por nivel con plantillas de mobs, diferencia de nivel de 7%, XP nueva (20 a 25 horas hasta el 50), rangos de mobs Normal, Raro, Épico y Legendario con rasgos, y botín por mob con probabilidad por objeto. Pedido del dueño: como WoW pero con progreso menos lento. Tareas en el bloque E2 de la fase 3 y en la Fase 4 |
 | 3 dic 2026 | Diseño, solo en documentos: stats por clase (Fuerza, Agilidad, Intelecto, Aguante, Armadura, Crítico, Celeridad), 7 ranuras con armas de una mano, dos manos y secundaria, botín por mob de las zonas 1 y 2 en el Bestiario, enciclopedia de mobs y tabla de niveles 1 a 50 en borrador. El equipo vuelve a dar números que crecen con la curva, no porcentajes |
 | 3 dic 2026 | Merge del PR #76 (diseño del escalado, stats, armas y botín; solo documentos) a pedido del dueño |
+| 3 dic 2026 | Diseño, solo documentos: `fichas/objetos/OBJETOS.md` (materiales y 44 únicos de jefes de las zonas 1 y 2). Decisiones del dueño: únicos solo de jefes de mazmorra, sin protección contra la mala suerte y las mismas restricciones de clase en todas las rarezas. Los mobs del mundo no dan Legendario |
+| 3 dic 2026 | Diseño, solo documentos: monturas (todas +60%, trofeos de jefe de 0,5 a 1,5% que no se venden) y monetización: se vende apariencia, comodidad y tiempo, nunca poder (antes, solo cosmético y comodidad, sin XP). Pedido del dueño: que el juego pueda monetizar |

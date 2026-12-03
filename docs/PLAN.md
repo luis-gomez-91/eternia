@@ -16,7 +16,7 @@ Eternia es un RPG de acción en Roblox para jugadores de 10 a 25 años: una ciud
 - **Identidad de clase:** 6 clases y 18 especializaciones con roles claros (tank, sanador, daño, soporte).
 - **Loot que motiva:** cada sesión de 10 a 20 minutos da algo que mejora al personaje.
 - **Jugar con amigos:** grupos de 4 para mazmorras y PvP por equipos.
-- **Justo y seguro:** monetización solo cosmética, sin comercio entre jugadores, pensado para menores.
+- **Justo y seguro:** se vende apariencia, comodidad y tiempo, nunca poder; sin comercio entre jugadores, pensado para menores.
 
 **Alcance:** 6 clases, 5 zonas, 5 mazmorras con 3 jefes cada una, modo difícil, Sellos de Eternia, PvP de Captura del Estandarte y Arena, herrero, monturas cosméticas y temporadas de 8 semanas. Lanzamiento estimado en unos 12 meses de desarrollo.
 
@@ -43,7 +43,7 @@ Cada portal lleva a una zona y cada zona termina en su mazmorra; PvP, Sellos y e
 |Plaza de eventos|Portales temporales de evento y jefe de temporada|Variable|
 |Salón de la fama|Rankings, mejores tiempos de Sellos, top de PvP|1|
 |Establo y vestidor|Monturas, mascotas, apariencias (transmog)|1|
-|Tienda de Robux|Solo cosméticos|1|
+|Tienda de Robux|Apariencia, comodidad y aceleradores|1|
 |Zona de práctica|Muñecos de entrenamiento para probar builds|1|
 
 ### Reglas de los portales
@@ -300,8 +300,8 @@ Los mobs tienen rareza, con el mismo lenguaje de colores que el [equipo](#rareza
 |---|---|---|---|---|---|---|
 |Normal (gris)|La mayoría|×1|×1|×1|Nada|Poco, casi siempre Común|
 |Raro (azul)|Al reaparecer, 1 de cada 15|×2|×1,2|×3|1 rasgo|Raro probable|
-|Épico (morado)|Con temporizador, 1 por zona|×5|×1,4|×8|2 rasgos y un ataque avisado en el suelo|Raro seguro, Épico posible|
-|Legendario (naranja)|Muy de vez en cuando, con aviso a toda la zona|×15|×1,6|×20|Mecánicas propias; pide grupo|Épico seguro, Legendario posible|
+|Épico (morado)|Con temporizador, 1 por zona|×5|×1,4|×8|2 rasgos y un ataque avisado en el suelo|Épico posible, mejores materiales|
+|Legendario (naranja)|Muy de vez en cuando, con aviso a toda la zona|×15|×1,6|×20|Mecánicas propias; pide grupo|Épico seguro y los mejores materiales|
 
 - **Rasgos:** se combinan sobre cualquier mob, sin modelos nuevos: veloz, enfurecido, escudo, llama ayudantes, veneno, explota al morir y las pasivas del [Bestiario](fichas/mobs/BESTIARIO.md) (Manada, Huida, Furia, Piel dura).
 - **Cómo se reconocen:** nombre y borde de la placa del color de su rango, un poco más grandes (×1,15 a ×1,4) y con un aura suave desde Épico. El color de dificultad queda solo en el número de nivel.
@@ -354,7 +354,7 @@ Hay una mazmorra por zona, para 1 a 4 jugadores, con 3 jefes cada una: 2 interme
 |Materiales del herrero|Básicos|Avanzados|Raros|
 |Insignias|10|20|30 a 60|
 |Apariencia de la mazmorra (set en tela, cuero y placa)|Set base|Set con otro color|Set brillante de temporada|
-|Montura del jefe final|No|1% por muerte|2% en sello +10 o más|
+|Montura del jefe final|No|0,5 a 1,5% ([tabla](#monturas))|2% en sello +10 o más|
 |Título|No|"Vencedor de" + mazmorra|"Maestro de Sellos"|
 
 - **Primera victoria del día** en cada mazmorra: XP y oro doble.
@@ -1047,19 +1047,20 @@ Valores de una pieza Común de nivel 1 (la rareza los multiplica):
 |Común|Gris|Base|+4|Mobs, encargos|
 |Raro|Azul|+20%|+6|Mobs, élites, mazmorra normal|
 |Épico|Morado|+45%|+8|Mazmorra normal y difícil, Sellos|
-|Legendario|Naranja|+75% y un efecto único|+10|Mazmorra difícil, Sellos, eventos|
+|Legendario|Naranja|+75% y un efecto único|+10|Jefes de mazmorra difícil y de Sellos|
 
 - **Nivel de ítem:** cada pieza tiene un nivel igual al de la zona donde cayó (mientras no haya zonas, el del mob), sin pasar el del jugador; solo se puede equipar con ese nivel o más.
 - **Stats:** las de la [tabla de piezas](#piezas-de-equipo) × rareza, y las que no son porcentaje × 1,08^(nivel de ítem − 1). Los números viven en `Data/Items`.
 - **Clase y equipo:** cada arma y secundaria dice qué clases la usan; las armaduras son de un tipo (placa: Warrior y Paladín; cuero: Ranger; tela: Mage, Sacerdote y Brujo) y cada clase usa solo el suyo; el amuleto sirve a todas. La placa sale con Fuerza o Intelecto. Al cambiar de clase, lo puesto que no le sirve queda en su ranura pero no suma.
 - **Equipo ya guardado:** conserva ranura, rareza y nivel (las stats se calculan de los datos); el arma pasa a la mano principal con el tipo que hoy se ve en su clase.
+- **Restricciones iguales en todas las rarezas:** Común, Raro, Épico y Legendario siguen la misma regla de clase, armadura y arma; la rareza solo cambia números (y el efecto del Legendario). El equipo normal existe en todas las combinaciones. Los objetos están en [OBJETOS.md](fichas/objetos/OBJETOS.md).
 - **Efectos legendarios:** cambian cómo funciona una habilidad (por ejemplo, Torbellino atrae enemigos). Hay 2 por especialización y 1 por clase, 42 en total al lanzamiento.
 - **Loot personal:** cada jugador que le pegó al enemigo sortea su propio botín, que llega directo a su mochila con un aviso (si está llena, se pierde y también se avisa). El loot cae para tu clase el 80% de las veces.
 - **Inventario:** 40 espacios; banco personal de 60 en la ciudad. Botón de "vender todo lo gris" y de "desmontar lo peor".
 
 ### Botín por mob
 
-Cada mob tiene su lista de objetos y **cada uno se sortea por separado**: pueden caer varios o ninguno. La lista se arma con 3 capas (la común por rango, los materiales de su familia y, en algunos, un objeto propio) y la de cada mob está en el [Bestiario](fichas/mobs/BESTIARIO.md#botín). Ejemplo (lobo):
+Cada mob tiene su lista de objetos y **cada uno se sortea por separado**: pueden caer varios o ninguno. La lista de un mob se arma con 2 capas (la común por rango y los materiales de su familia) y está en el [Bestiario](fichas/mobs/BESTIARIO.md#botín). Ejemplo (lobo):
 
 |Objeto|Normal|Raro|Épico|
 |---|---|---|---|
@@ -1068,10 +1069,12 @@ Cada mob tiene su lista de objetos y **cada uno se sortea por separado**: pueden
 |Equipo Común|6%|25%|0%|
 |Equipo Raro|1%|30%|100%|
 |Equipo Épico|0%|2%|20%|
-|Colmillo de la Manada (único)|0,2%|2%|10%|
+|Colmillo (material escaso)|8%|30%|70%|
 
-- **Mala suerte:** cada vez que un objeto único no cae, su probabilidad sube un 10% de la base; vuelve a la base cuando cae.
-- **Objetos únicos:** unos pocos por zona, con nombre propio, que solo suelta un mob.
+- **Objetos únicos (con nombre propio):** solo los sueltan los jefes de mazmorra ([OBJETOS.md](fichas/objetos/OBJETOS.md#únicos-de-jefes)). No hay protección contra la mala suerte; para eso están las Insignias.
+- **Élites con nombre:** pieza Rara segura la primera muerte del día y más materiales escasos.
+- **Mobs del mundo:** nunca dan equipo Legendario.
+- **Para más adelante:** trofeos de aspecto (mascotas, títulos, apariencias) en élites y rangos altos, sin poder.
 - **Que se note:** haz de luz del color de la rareza y, desde Épico, un sonido propio.
 - **Materiales:** sirven para el herrero, así ninguna muerte queda vacía.
 - **Venta automática de Comunes:** opción del jugador, porque la mochila es de 40.
@@ -1131,7 +1134,7 @@ Hay 4 monedas y ninguna se puede intercambiar entre jugadores. No hay casa de su
 |Oro|Mobs, encargos, mazmorras, vender ítems|Herrero, pociones, monturas básicas, transferir mejoras|Sin tope|
 |Insignias|Mazmorras y Sellos|Piezas exactas en el vendedor de mazmorras|2.000|
 |Honor|Partidas de PvP|Apariencias, armas cosméticas y emotes de PvP|5.000; ganancia diaria con tope|
-|Cristales|Robux, pase de temporada, algunos logros|Solo cosméticos de la tienda|Sin tope|
+|Cristales|Robux, pase de temporada, algunos logros|Cosméticos de la tienda|Sin tope|
 
 ### Sumideros de oro
 
@@ -1233,20 +1236,27 @@ Todas las monturas van a la misma velocidad: la diferencia es solo de apariencia
 
 ### Monturas
 
-- **Primera montura:** en el nivel 10, se compra con oro al establero; da +60% de velocidad.
+- **Todas dan lo mismo: +60% de velocidad.** La diferencia es solo de apariencia.
+- **Primera montura:** en el nivel 10, en el establero, con oro (o con Cristales).
 - **Al recibir daño** el jugador se baja de la montura; subir toma 1 segundo.
 - **Monturas voladoras:** no están al lanzamiento; se pueden evaluar en una expansión.
+- **Trofeos:** las de jefes, Sellos, Arena y logros no se venden nunca. La tienda tiene monturas propias.
+- **Sorteo de jefe:** personal, sin protección contra la mala suerte; la ya obtenida no vuelve a salir y conseguirla se avisa a todo el servidor. Los mobs del mundo no dan monturas.
+- **Para la beta, 3:** caballo del establero, Lobo de Raíz Negra (reusa el lobo) y Escarabajo Dorado (reusa el escarabajo). El resto, en la Fase 4.
 
-|   |   |   |
+|Montura|Cómo se consigue|Probabilidad|
 |---|---|---|
-|Fuente|Ejemplo de montura|Cómo se consigue|
-|Establero (oro)|Caballo, lobo, carnero|Comprar con oro desde nivel 10; varios colores|
-|Jefe final en difícil|Lobo de Raíz Negra, Escarabajo Dorado, Oso de Escarcha, Araña Espectral, Cría de Dragón|1% por muerte|
-|Sellos de Eternia|Montura de temporada|Completar un sello +10 a tiempo en la temporada|
-|PvP|Grifo de Guerra de temporada|Top 100 de Arena en la temporada|
-|Logros|Caballo de Eternia|Completar las 5 mazmorras en difícil|
-|Eventos|Calabaza con patas, reno, etc.|Evento de temporada|
-|Tienda|Monturas brillantes o fantásticas|Cristales; misma velocidad que las demás|
+|Caballo, lobo, carnero (varios colores)|Establero desde nivel 10|Segura|
+|Lobo de Raíz Negra|Rey Goblin Krag, difícil|1,5%|
+|Escarabajo Dorado|Faraón Ankhamon, difícil|1,5%|
+|Oso de Escarcha|Reina de Escarcha, difícil|1%|
+|Araña Espectral|El Lich, difícil|1%|
+|Cría de Dragón|Ignaroth, difícil|0,5%|
+|Montura de temporada|Sello +10 a tiempo en la temporada|Segura|
+|Grifo de Guerra de temporada|Top 100 de Arena|Segura|
+|Caballo de Eternia|Las 5 mazmorras en difícil|Segura|
+|Calabaza con patas, reno, etc.|Evento de temporada|Segura al completarlo|
+|Monturas brillantes o fantásticas|Tienda, con Cristales|Segura|
 
 ### Mascotas
 
@@ -1272,13 +1282,13 @@ Una pestaña muestra todas las monturas, mascotas, apariencias y títulos, con l
 
 ## Eventos, temporadas y retención
 
-El juego se renueva en temporadas de 8 semanas, cada una con un modificador de Sellos, una temporada de PvP, un pase cosmético y un evento con portal propio en la ciudad.
+El juego se renueva en temporadas de 8 semanas, cada una con un modificador de Sellos, una temporada de PvP, un pase de temporada y un evento con portal propio en la ciudad.
 
 ### Qué trae cada temporada
 
 - **Afijo de temporada** para los Sellos y reinicio del ranking.
 - **Temporada de PvP** con reinicio suave del MMR y recompensas nuevas.
-- **Pase de temporada** con pista gratis y pista de pago (solo cosméticos).
+- **Pase de temporada** con pista gratis y pista de pago (cosméticos y algunos aceleradores; nada que dé poder).
 - **Evento de 2 semanas** con portal temporal, jefe de evento y tienda de evento.
 - **Contenido nuevo** según la temporada: una especialización rebalanceada, un mapa de PvP o una subárea nueva.
 
@@ -1310,16 +1320,20 @@ Usar las notificaciones de experiencia de Roblox solo para eventos y cosas que e
 
 ## Monetización
 
-Todo lo que se vende es cosmético o de comodidad; nunca stats, equipo, materiales del herrero ni XP. Los precios en Robux son una referencia inicial y se ajustan con datos.
+Se puede vender **apariencia, comodidad y tiempo; nunca poder que no se consiga jugando**. No se vende equipo, únicos de jefes, mejoras del herrero, más probabilidad de botín o de montura, ni nada al azar. Los aceleradores no actúan en el PvP, y el juego sin pagar se siente completo: la dificultad y la XP no se frenan para vender. Los precios en Robux son una referencia inicial y se ajustan con datos.
 
 |   |   |   |   |
 |---|---|---|---|
 |Producto|Tipo en Roblox|Precio de referencia|Qué da|
 |Paquetes de Cristales|Developer product|80 a 1.700 Robux|Moneda para la tienda cosmética|
-|Pase de temporada|Developer product por temporada|400 Robux|Pista de pago: apariencias, montura, aura, emotes, Cristales de vuelta|
+|Pase de temporada|Developer product por temporada|400 Robux|Pista de pago: apariencias, montura, aura, emotes, aceleradores y Cristales de vuelta|
 |Inventario +40|Gamepass|150 Robux|Más espacio en la mochila|
 |Banco +60|Gamepass|150 Robux|Más espacio en el banco|
 |Paquete de bienvenida|Developer product, una vez por cuenta|200 Robux|Montura, mascota y apariencia de inicio|
+|Acelerador de XP u oro|Developer product|Por fijar|+50% por un rato; no actúa en PvP|
+|Paquete de materiales|Developer product|Por fijar|Materiales del herrero de las zonas ya alcanzadas, cantidad fija a la vista|
+|Pase VIP|Gamepass|Por fijar|Algo más de XP y oro, y nombre distintivo|
+|Comodidad|Gamepass|Por fijar|Venta automática mejorada, cambiar de apariencia fuera de la ciudad, viaje entre fogatas más rápido|
 |Servidores privados|Función de Roblox|100 Robux al mes|Jugar con amigos en un servidor propio|
 
 ### Tienda cosmética
@@ -1739,7 +1753,7 @@ Las fichas viven en [fichas/](fichas/), y cada una enlaza a su concepto visual y
 ### Fase 4 — Progresión y economía (mes 7 a 8)
 
 - Rarezas, efectos legendarios, herrero completo, materiales.
-- Objetos únicos con protección contra la mala suerte, [enciclopedia de mobs](#enciclopedia-de-mobs) y venta automática de Comunes.
+- [Enciclopedia de mobs](#enciclopedia-de-mobs) y venta automática de Comunes.
 - Monedas, vendedores, monturas, mascotas, vestidor (Mi avatar o set), apariencias y colecciones.
 - **Terminado cuando:** la analítica de la beta muestra que el oro ganado y gastado se equilibran.
 
