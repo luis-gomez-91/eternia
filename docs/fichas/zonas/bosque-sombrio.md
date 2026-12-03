@@ -12,6 +12,8 @@ La primera zona: un bosque viejo donde unas raíces negras salen del templo en r
 - **Iluminación y clima:** niebla baja que espesa hacia las Ruinas, rayos de luz entre los árboles; luciérnagas que se encienden de noche (ciclo de día y noche de 20 min, provisorio).
 
 ## Mapa
+> **Cambia:** la zona pasa a ser un mapa abierto con el Molino de Hilda como pueblo en el centro ([PLAN.md](../../PLAN.md#bosque-sombrío-110)). Lo que sigue es el recorrido de hoy, hasta que se rehaga.
+
 Recorrido en línea con algo de ancho para explorar: la entrada desde el portal de la Ciudadela está en el Claro y la puerta de la mazmorra al fondo de las Ruinas. Cada subárea tiene su fogata y su tablón de encargos.
 
 ```

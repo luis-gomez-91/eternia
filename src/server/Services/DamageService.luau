@@ -111,6 +111,11 @@ function DamageService.Apply(
 	if typeof(reduction) == "number" then
 		amount *= 1 - reduction
 	end
+	-- Piel dura (pasiva de mob, BESTIARIO.md).
+	local toughness = target:GetAttribute("Toughness")
+	if typeof(toughness) == "number" then
+		amount *= 1 - toughness
+	end
 	-- Escudo que absorbe (sacerdotes, Guardián de Arena): se gasta antes que la vida.
 	local shieldHp = target:GetAttribute("ShieldHP")
 	if typeof(shieldHp) == "number" and shieldHp > 0 then

@@ -207,6 +207,9 @@ export type ActiveDef = {
 	-- Brujo (PLAN.md, "Brujo: sus 3 ramas").
 	Weaken: WeakenDef?, -- Strike/Area: el enemigo golpeado hace menos daño
 	Pet: string?, -- Summon: qué compañero llama (server/Combat/Pets: "Imp", "Guardian", "Colossus")
+	-- Interrumpe (al estilo WoW): corta el hechizo con barra o la curación
+	-- canalizada del enemigo que golpea (MobService.Interrupt). Una por clase.
+	Interrupt: boolean?,
 	Rank5: Rank5Def?, -- efecto extra en el rango 5
 }
 
@@ -317,6 +320,7 @@ local Actives: { [string]: ActiveDef } = {
 	},
 	Charge = {
 		Id = "Charge",
+		Interrupt = true,
 		Cue = "Charge",
 		Icon = "rbxassetid://127130803326420",
 		Kind = "Charge",
@@ -482,6 +486,7 @@ local Actives: { [string]: ActiveDef } = {
 	-- Paladín
 	HolyStrike = {
 		Id = "HolyStrike",
+		Interrupt = true,
 		Cue = "HolyStrike",
 		Icon = "rbxassetid://72535989943506",
 		Kind = "Strike",
@@ -695,6 +700,7 @@ local Actives: { [string]: ActiveDef } = {
 	-- Ranger
 	PowerShot = {
 		Id = "PowerShot",
+		Interrupt = true,
 		Cue = "PowerShot",
 		Icon = "rbxassetid://79066903599955",
 		Kind = "Strike",
@@ -934,6 +940,7 @@ local Actives: { [string]: ActiveDef } = {
 	-- Mage
 	ArcaneOrb = {
 		Id = "ArcaneOrb",
+		Interrupt = true,
 		Cue = "ArcaneOrb",
 		Icon = "rbxassetid://100348224842789",
 		Kind = "Line",
@@ -1156,6 +1163,7 @@ local Actives: { [string]: ActiveDef } = {
 	-- Sacerdote
 	Smite = {
 		Id = "Smite",
+		Interrupt = true,
 		Cue = "Smite",
 		Icon = "rbxassetid://111874713537447",
 		Kind = "Strike",
@@ -1392,6 +1400,7 @@ local Actives: { [string]: ActiveDef } = {
 	},
 	ShadowBlast = {
 		Id = "ShadowBlast",
+		Interrupt = true,
 		Cue = "ShadowBlast",
 		Icon = "rbxassetid://96003169501636",
 		Kind = "Area",

@@ -22,7 +22,7 @@ Eternia es un RPG de acción en Roblox para jugadores de 10 a 25 años: una ciud
 
 ## Estructura del mundo
 
-El mundo es una ciudad central, Ciudadela de Eternia, con portales a 5 zonas semiabiertas. Cada portal se enciende al llegar al nivel de la zona; no hay mundo abierto continuo.
+El mundo es una ciudad central, Ciudadela de Eternia, con portales a 5 zonas abiertas (ver [Mapas abiertos](#mapas-abiertos)). Cada portal se enciende al llegar al nivel de la zona; las zonas no se tocan entre sí: se va de una a otra por la ciudad.
 
 [embed: node/205f4143-525f]
 
@@ -58,7 +58,7 @@ Cada portal lleva a una zona y cada zona termina en su mazmorra; PvP, Sellos y e
 
 El jugador aparece en un barco que llega a la Ciudadela. Elige clase, aprende a moverse, atacar, esquivar y usar 2 habilidades contra 3 mobs. Un guía lo lleva por la ciudad (herrero, tablero, portal) y lo deja en el portal del Bosque Sombrío. Duración máxima: 3 minutos, y se puede saltar.
 
-- En el barco de la Capitana Mara, paso a paso: elegir clase (6 tarjetas con sus roles), moverse, matar un goblin de abordaje con el ataque básico, esquivar el golpe del segundo (con aviso más lento que el normal) y usar una activa y la definitiva (el tutorial llena la barra) contra el segundo y el tercero. Los goblins de abordaje tienen poca vida y no dan XP ni botín.
+- En el barco de la Capitana Mara, paso a paso: elegir clase (6 tarjetas con sus roles), moverse, matar un goblin de abordaje con el ataque básico, esquivar (el paso se cumple al usar el esquive) y usar una activa y la definitiva (el tutorial llena la barra) contra el segundo y el tercero. Los goblins de abordaje tienen poca vida y no dan XP ni botín.
 - Con los 3 goblins el barco llega al muelle y Mara camina delante del jugador hasta el herrero, el tablón de mazmorras y el portal del Bosque Sombrío; cada parada se marca con un aro dorado y cuenta al llegar el jugador.
 - Terminarlo da 300 XP (del 1 al 2); saltarlo (botón siempre visible) lleva a la plaza central sin XP. Un jugador que sale a la mitad lo empieza de nuevo al volver. Los que ya jugaban antes del tutorial no lo ven.
 
@@ -93,8 +93,167 @@ Cada zona cubre 10 niveles, tiene 3 subáreas de dificultad creciente y termina 
 - **Élite raro:** aparece cada 10 minutos en un punto fijo; da loot raro asegurado la primera vez al día. Derrotarlo una vez es requisito para la mazmorra.
 - **Evento de zona:** cada 30 minutos, dura 5 minutos; todos los jugadores de la zona pelean juntos y reciben un cofre según su participación.
 - **Cofres escondidos:** 10 por zona, cada uno una sola vez por cuenta; dan oro, cosméticos y puntos de colección.
-- **Puntos de descanso:** una fogata por subárea que recupera vida fuera de combate (10% de la vida máxima por segundo a menos de 12 studs) y sirve de punto de reaparición: pasa a serlo al acercarse a ella.
+- **Puntos de descanso:** al menos una fogata por subárea (más en las zonas grandes, ver [Mapas abiertos](#mapas-abiertos)) que recupera vida fuera de combate (10% de la vida máxima por segundo a menos de 12 studs) y sirve de punto de reaparición: pasa a serlo al acercarse a ella. Desde una fogata se puede viajar a las otras fogatas de la zona que ya se descubrieron.
 - **Puerta de la mazmorra:** al fondo; se abre con nivel mínimo, misión de historia completa y élite derrotado.
+
+### Mapas abiertos
+
+Cada zona es un mapa abierto, como las zonas de WoW (Elwynn, Páramos de Poniente, Bosque del Ocaso), no un pasillo: se llega a un pueblo en el medio y desde ahí se sale hacia varios lados. Los nombres, temas, mobs y NPCs son los de cada zona; lo que cambia es cómo se reparten en el mapa.
+
+**Reglas para armar cada zona:**
+
+- **Tamaño: más nivel, más grande.** Las zonas crecen poco a poco con el nivel, porque en las altas se pasan más horas (la [curva de XP](#curva-de-xp) pide más por nivel), la montura llega en el nivel 10 (+60% de velocidad) y así el mundo "se abre" con el jugador; el Bosque es chico para que nadie se pierda mientras aprende. El tope es de unos 1.100 studs por lado: más grande, con 30 jugadores por servidor y en el celular, se siente vacío y pesa. Más grande nunca es más vacío: la regla de un punto de interés cada 80 a 100 studs se mantiene, así que cada zona pide más contenido, no solo más terreno.
+
+  | Zona | Lado | Cruzarla en línea recta | Fogatas |
+  |---|---|---|---|
+  | Bosque Sombrío (1–10) | unos 700 studs | unos 45 s a pie (16 studs/s) | 3 |
+  | Arenas Rojas (10–20) | unos 850 studs | unos 35 s en montura (25,6 studs/s) | 4 |
+  | Picos Helados (20–30) | unos 950 studs | unos 37 s en montura | 4 |
+  | Pantano Maldito (30–40) | unos 1.000 studs | unos 39 s en montura | 4 |
+  | Volcán Infernal (40–50) | unos 1.100 studs | unos 43 s en montura | 5 |
+
+  Con caminos que dan vueltas, alturas y peleas en el medio, cruzar una zona lleva en la práctica de 1 a 2 minutos.
+- **Pueblo en el centro:** el portal desde la Ciudadela llega al pueblo de la zona, con la primera fogata, el tablón de encargos y el NPC que presenta la zona. Es el lugar del evento de zona.
+- **Subáreas alrededor, no en fila:** la subárea de entrada rodea el pueblo; las otras dos quedan hacia lados distintos y se tocan entre sí, así se puede pasar de una a otra sin volver al centro. La dificultad sube al alejarse del pueblo y la puerta de la mazmorra queda en el borde más lejano.
+- **Caminos opcionales:** un camino principal une el pueblo, las fogatas y la puerta de la mazmorra, pero todo se puede recorrer campo a través (bosque, dunas, nieve, agua baja).
+- **Hitos que se ven de lejos:** al menos 3 por zona, visibles desde el pueblo (una torre, un molino, un obelisco, el volcán). Sirven para orientarse sin mapa y dan ganas de ir.
+- **Algo cada pocos pasos:** un punto de interés cada 80 a 100 studs (campamento, cueva, ruina, granja tomada, cofre, NPC, lago). Nunca más de 15 a 20 s caminando sin nada que ver ni hacer.
+- **Campamentos y espacio abierto:** los mobs hostiles viven en campamentos de 3 a 5 con espacio entre ellos, para poder elegir qué pelear; los neutrales andan sueltos en los campos, el bosque o las dunas.
+- **Alturas y rincones:** colinas, mesetas, cuevas y al menos un lugar alto con vista de toda la zona. En las zonas grandes parte del tamaño es vertical (subir la montaña de los Picos o el cráter del Volcán): se siente grande sin ocupar tanto terreno. Los cofres escondidos van en lugares que se ven pero cuesta llegar.
+- **Bordes naturales:** montañas, acantilados, mar, ríos de lava o pantano profundo; nunca paredes invisibles.
+- **Viaje:** una fogata en la entrada de cada subárea y, en las zonas grandes, más (ver la tabla), para no cruzar todo cada vez que se muere o se entrega un encargo; desde cualquiera se viaja a las ya descubiertas de la zona. H vuelve a la ciudad.
+- **Rendimiento:** la zona carga por partes (`StreamingEnabled`), con un presupuesto de piezas por zona y modelos simples para lo que se ve de lejos, para que ande en celulares ([GUIA-VISUAL-TECNICA.md](GUIA-VISUAL-TECNICA.md#presupuestos-orientativos)).
+
+**Mapa de cada zona** (norte arriba; el portal llega siempre al pueblo):
+
+#### Bosque Sombrío (1–10)
+
+```
+            [Montañas]          [Puerta de la Guarida de Raíz Negra]
+   Guarida de Colmillo Gris              |
+      (hondonada escondida)     Ruinas del Templo Verde (8–10)
+                                 colina con columnas, escalinata (fogata 3),
+   Bosque Profundo (4–7)         campamentos goblin en las laderas,
+   árbol gigante, telarañas,     Guardianes de Musgo dormidos, aserradero goblin
+   cueva de arañas, lago
+   neblinoso, claro de las   ~~~~~~~~ río con puente de piedra ~~~~~~~~
+   luciérnagas (fogata 2)
+                     Claro del Molino (1–3)
+          Ogro del Claro ── MOLINO DE HILDA (pueblo, fogata 1, portal) ── campos de trigo
+          (claro al suroeste)          huerto            campamento goblin (sureste)
+                              [Acantilados y mar al sur]
+```
+
+- **Pueblo:** el Molino de Hilda, con la granja, el huerto, la fogata, el tablón y la Molinera Hilda. La invasión goblin viene del bosque hacia él.
+- **Claro del Molino (1–3):** campos abiertos alrededor del pueblo con Lobos Grises neutrales; el campamento goblin que saquea el grano al sureste, en el borde del bosque; el Ogro del Claro en un claro al suroeste. Un río cruza de oeste a este con un puente de piedra.
+- **Bosque Profundo (4–7):** al oeste y noroeste, árboles altos y niebla; telarañas entre los troncos, una cueva de arañas, un lago neblinoso y el claro de las luciérnagas con la fogata y la Exploradora Nara. La guarida de Colmillo Gris es una hondonada escondida al fondo noroeste.
+- **Ruinas del Templo Verde (8–10):** al noreste, en una colina que se ve desde el molino; escalinata con la fogata y el Ermitaño Tobías, altares, campamentos de chamanes en las laderas, Guardianes de Musgo dormidos entre las columnas y un aserradero goblin en el borde este.
+- **Mazmorra:** la puerta de la Guarida de Raíz Negra, al norte detrás de las ruinas, en una grieta con raíces negras.
+- **Fogatas (3):** en el Molino de Hilda, en el claro de las luciérnagas y al pie de la escalinata de las ruinas.
+- **Hitos:** las aspas del molino, el árbol gigante del bosque y el cristal morado sobre la colina del templo.
+- **Bordes:** montañas al norte y al oeste, el cañón del río al este y acantilados con el mar al sur.
+
+#### Arenas Rojas (10–20)
+
+```
+   Nido del Escorpión Rey            [Puerta de la Tumba del Faraón Olvidado]
+   (hondonada al noroeste)                         |
+                                    Ciudad Enterrada (18–20)
+   Mar de Dunas (14–17)             avenida de columnas (fogata 3), obelisco gigante,
+   dunas altas, mojones,            barrios hundidos, sellos de arena
+   oasis chico (fogata 2),
+   cementerio al borde, esqueleto de camello
+                       Oasis de Sal (10–13)
+     campos de sal ── OASIS DE SAL (pueblo, pozo, caravana, fogata 1, portal) ── campamento bandido
+     (oeste)                       rocas con escorpiones           torre de vigía bandida
+                                         escondite de Rashid (cañón al sureste)
+                                [Mesetas rojas alrededor]
+```
+
+- **Pueblo:** el Oasis de Sal, con el pozo turquesa, las carpas de la caravana, la fogata y el Mercader Idris. La tormenta de arena con bandidos cae sobre la caravana.
+- **Oasis de Sal (10–13):** campos de sal al oeste, rocas con Escorpiones de Arena neutrales y arena suelta con Escarabajos; el campamento bandido y su torre de vigía al este; el escondite del Cabecilla Rashid en un cañón al sureste.
+- **Mar de Dunas (14–17):** al oeste y norte, dunas altas que sirven de cobertura contra los ballesteros, mojones de la ruta de caravanas, el oasis chico con la fogata y la Guía Safia, un cementerio con momias en el borde y el nido del Escorpión Rey en una hondonada al noroeste.
+- **Ciudad Enterrada (18–20):** al noreste, una avenida de columnas que asoma de la arena con la fogata y la Arqueóloga Neith, barrios hundidos con sacerdotes y los sellos de arena.
+- **Mazmorra:** la puerta de la Tumba del Faraón Olvidado, al fondo norte de la ciudad.
+- **Fogatas (4):** junto al pozo del Oasis, en el oasis chico del Mar de Dunas, al pie de la avenida de la Ciudad Enterrada y una más en el cementerio del borde, entre las dunas y la ciudad.
+- **Hitos:** el obelisco gigante de la Ciudad Enterrada, las palmeras del oasis y la torre de vigía bandida.
+- **Bordes:** mesetas rojas y acantilados alrededor, con un cañón al sureste.
+
+#### Picos Helados (20–30)
+
+```
+                    [Fortaleza de Escarcha, en la cima norte]
+                                     |
+   Paso del Viento (24–27)   Cumbre Helada (28–30)
+   desfiladero con ventisca,  senderos en espiral hacia arriba,
+   puestos de ballesteros,    santuario de los chamanes de escarcha,
+   cuevas de hielo azul,      cueva del Yeti Ancestral tras una cascada congelada,
+   refugio de montaña         mirador con la aurora
+   (fogata 2)
+                     Campamento Enano (20–23)
+     lago congelado ── CAMPAMENTO ENANO (pueblo, forja, fogata 1, portal) ── mina tomada
+     (lobos de hielo)            pinares              por enanos corruptos (este)
+                                   puente colgante
+                          [Glaciares y precipicios alrededor]
+```
+
+- **Pueblo:** el Campamento Enano de los enanos leales, en un valle al sur, con la forja, la fogata y el tablón. La avalancha y los gigantes bajan de la montaña hacia él.
+- **Campamento Enano (20–23):** pinares y un lago congelado con Lobos de Hielo neutrales al oeste; la mina tomada por enanos corruptos al este; un puente colgante sobre un barranco.
+- **Paso del Viento (24–27):** al oeste y noroeste, un desfiladero ancho con ventisca, puestos de ballesteros enanos, cuevas de hielo azul con Yetis Jóvenes neutrales y un refugio de montaña con la fogata.
+- **Cumbre Helada (28–30):** al noreste y arriba, se sube por senderos en espiral; santuario de los chamanes de escarcha, un mirador con la aurora y la cueva del Yeti Ancestral detrás de una cascada congelada.
+- **Mazmorra:** la Fortaleza de Escarcha, en la cima norte, que se ve desde toda la zona.
+- **Fogatas (4):** en el Campamento Enano, en el refugio de montaña del Paso del Viento, a la entrada de la mina tomada y en el santuario de la Cumbre Helada.
+- **Hitos:** la fortaleza en la cima, la aurora sobre la cumbre y la chimenea de la forja enana.
+- **Bordes:** glaciares y precipicios.
+
+#### Pantano Maldito (30–40)
+
+```
+   Cabaña de Mor'gana              [Catedral Hundida: la torre asoma del agua]
+   (pantano profundo, noroeste)                    |
+                                  Cementerio Antiguo (38–40)
+   Ciénaga de los Muertos (34–37)  loma bajo la luna roja, mausoleos,
+   niebla, árboles muertos,        criptas abiertas (fogata 3)
+   islotes unidos por troncos,
+   barco hundido, fuegos fatuos (fogata 2 en un islote)
+                     Aldea Hundida (30–33)
+     juncales ── REFUGIO DEL BARQUERO (pueblo sobre pilotes, fogata 1, portal) ── molino de agua roto
+     (sapos)            pasarelas de madera, casas hundidas con ahogados
+                           [Pantano profundo alrededor]
+```
+
+- **Pueblo:** el Refugio del Barquero, casas sobre pilotes unidas por pasarelas en medio de la Aldea Hundida, con la fogata y el tablón. La Luna de sangre levanta a los muertos alrededor del refugio.
+- **Aldea Hundida (30–33):** pasarelas de madera, casas hundidas con Ahogados, juncales con Sapos Gigantes neutrales al oeste y un molino de agua roto al este.
+- **Ciénaga de los Muertos (34–37):** al oeste y noroeste, niebla densa, árboles muertos, islotes unidos por troncos, un barco hundido, fuegos fatuos y un islote con la fogata.
+- **Cementerio Antiguo (38–40):** al noreste, una loma bajo la luna roja con mausoleos y criptas abiertas; la cabaña de la Bruja Mor'gana está escondida en el pantano profundo del noroeste.
+- **Mazmorra:** la Catedral Hundida, al fondo norte; su torre asoma del agua y se ve desde todo el pantano.
+- **Fogatas (4):** en el Refugio del Barquero, en el islote de la Ciénaga, al pie de la loma del Cementerio y en el barco hundido.
+- **Hitos:** la torre de la catedral, la luna roja y el molino de agua roto.
+- **Bordes:** pantano profundo (agua que no se puede cruzar) y bosque muerto cerrado.
+
+#### Volcán Infernal (40–50)
+
+```
+                       [Guarida del Dragón, dentro del cráter]
+                                     |
+   Forja Demoníaca (44–47)    Cráter del Dragón (48–50)
+   fortaleza con forjas,      borde del cráter, puentes de basalto,
+   pozos de lava, cueva       altar de los piromantes,
+   fresca (fogata 2)          isla de lava del Señor de Lava
+                     Faldas de Ceniza (40–43)
+     géiseres ── BASTIÓN DE LA CENIZA (pueblo, fogata 1, portal) ── campos de obsidiana
+     (oeste)          ríos de lava con puentes          (elementales de magma)
+                           [Mar de lava y acantilados alrededor]
+```
+
+- **Pueblo:** el Bastión de la Ceniza, un puesto de la Ciudadela en las faldas del volcán, con la fogata y el tablón. La Erupción hace llover rocas y lava sobre las faldas.
+- **Faldas de Ceniza (40–43):** campos de obsidiana con Elementales de Magma neutrales, géiseres al oeste, ríos de lava con puentes de basalto y grupos de Diablillos.
+- **Forja Demoníaca (44–47):** al oeste y noroeste, una fortaleza demoníaca con forjas y pozos de lava, Dracónidos Guerreros y Brujos Demoníacos, y una cueva fresca con la fogata.
+- **Cráter del Dragón (48–50):** al norte y arriba, el borde del cráter con puentes de basalto, el altar de los Dracónidos Piromantes y la isla de lava del Señor de Lava.
+- **Mazmorra:** la Guarida del Dragón, dentro del cráter.
+- **Fogatas (5):** en el Bastión de la Ceniza, junto a los géiseres, en la cueva fresca de la Forja Demoníaca, a la mitad de la subida al cráter y en el borde del Cráter del Dragón.
+- **Hitos:** el volcán humeante, que se ve desde toda la zona; la fortaleza de la forja y los ríos de lava que brillan de noche.
+- **Bordes:** mar de lava y acantilados.
 
 ### Reglas de dificultad
 
@@ -102,6 +261,9 @@ Cada zona cubre 10 niveles, tiene 3 subáreas de dificultad creciente y termina 
 - Cada sitio de mobs tiene su nivel dentro de la banda de su subárea; la vida y el daño suben 12% por nivel, compuesto, desde el nivel base del mob, y la XP sigue 15 + 4 × nivel en los mobs comunes (los datos están en `Data/World` y `Data/Mobs`).
 - Morir en una zona no quita nada: reapareces en la última fogata con 10 segundos de espera.
 - Los mobs reaparecen en 30 a 60 segundos; el loot es personal, nadie roba muertes.
+- **Actitud:** los mobs hostiles (barra de vida roja) te atacan al verte; los neutrales (barra amarilla) solo cuando les pegas, y con la pasiva Manada se suman los de su especie. En las mazmorras todos son hostiles. Animales, bichos y guardianes dormidos son neutrales, sobre todo al principio de cada zona.
+- **Cómo pelea cada mob** (tipo, golpe básico, activas y pasivas, de las 5 zonas) está en el [Bestiario](fichas/mobs/BESTIARIO.md). Los tipos fijan el ritmo del golpe básico: bruto cada 2 s, rápido 1,5 s, pesado 3 s, tirador 2,5 s y lanzador 3 s. No todos tienen activas: muchos son golpe básico y una pasiva.
+- **Ataques de los enemigos, al estilo WoW**: el golpe básico no se avisa en el suelo; de cuerpo a cuerpo pega si sigues a su alcance y a distancia (flecha, escupitajo, chispa) el proyectil te sigue (se evita alejándose, rompiendo la línea de visión o controlando al mob, no esquivando). Los hechizos muestran una barra sobre el mob y se cortan con la activa de clase que interrumpe (una por clase: Embestida, Golpe sagrado, Disparo potente, Orbe arcano, Castigo y Explosión de sombra) o congelándolo; cortado, no lanza hechizos durante 4 s. Si la barra termina y sigues a su alcance y a la vista, el hechizo te pega aunque te muevas. La zona roja queda para las mecánicas que se esquivan: golpes grandes de jefes, lluvias en marcas, embestidas y charcos.
 
 ## Mazmorras y jefes
 
@@ -281,7 +443,7 @@ Casi todo es instantáneo, porque el combate pide moverse y esquivar las zonas r
 - **Moverse:** mientras se carga o se canaliza, el personaje se mueve al 50% de su velocidad.
 - **Esquivar cancela.** Una carga cancelada no gasta recurso ni empieza la espera. Un canalizado se cobra al empezar, así que cortarlo pierde lo que faltaba.
 - **El objetivo cuenta:** si el objetivo fijado muere o se sale de alcance durante la carga, se cancela sin gastar nada.
-- **Recibir daño no interrumpe.** Interrumpir queda solo para mecánicas especiales de jefes, que avisan antes.
+- **Recibir daño no interrumpe** las cargas de los jugadores. Los hechizos de los enemigos se cortan con las activas que interrumpen (ver [Reglas de dificultad](#reglas-de-dificultad)).
 - **Pagan el riesgo:** pegan o curan bastante más que una instantánea del mismo costo. El número exacto se ajusta en la Fase 2 con el muñeco.
 - **Se ve:** barra de carga sobre el personaje y sobre el botón, y un brillo que los demás también ven (en PvP se puede anticipar).
 - **Nunca llevan carga:** el ataque básico, las 3 habilidades de clase (así los niveles 1 a 9 son simples), los desplazamientos, las defensivas, las de tank y las definitivas.

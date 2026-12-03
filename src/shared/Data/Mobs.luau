@@ -2,12 +2,18 @@
 -- Mobs y jefes como datos. Ver las fichas en docs/fichas/mobs y docs/fichas/jefes.
 -- Fase 0: los 3 mobs de la subárea de prueba y el jefe de prueba de 2 fases.
 --
--- Cada ataque se avisa en el suelo con una zona roja durante `WindUp` segundos
--- y el daño se decide al terminar el aviso, en el lugar marcado: si el jugador
--- sale de la zona o esquiva (invulnerable), no recibe daño.
+-- Al estilo WoW: el golpe básico de cuerpo a cuerpo (Melee) no se avisa en el
+-- suelo y pega si el jugador sigue a su alcance; los hechizos (`Cast`) muestran
+-- su barra y se interrumpen. Lo demás se avisa en el suelo con una zona roja
+-- durante `WindUp` segundos y el daño se decide al terminar el aviso, en el
+-- lugar marcado: si el jugador sale de la zona o esquiva (invulnerable), no
+-- recibe daño.
 --
 -- Nombres provisorios (decisión pendiente: nombres finales).
 
+-- Melee: golpe de cuerpo a cuerpo al estilo WoW, sin zona roja: pega a su
+-- objetivo si sigue a su alcance cuando sale el golpe (`WindUp` es solo el
+-- gesto, corto). Se evita alejándose o controlando al mob, no esquivando.
 -- Swing: golpe frontal en un rectángulo. Bolt: proyectil recto que choca con el
 -- primero que cruza o con una pared. Charge: el mob embiste en línea recta y daña
 -- a todos los que atraviesa. Slam: círculo alrededor del mob. Barrage: círculos
@@ -21,7 +27,8 @@ local Items = require(script.Parent.Items)
 -- que cruza la sala con un hueco. Mark: marca a jugadores y al terminar cae
 -- una explosión donde estén (Maldición del faraón, Sentencia, Presa marcada).
 export type AttackKind =
-	"Swing"
+	"Melee"
+	| "Swing"
 	| "Bolt"
 	| "Charge"
 	| "Slam"
@@ -77,6 +84,13 @@ export type AttackDef = {
 	Kind: AttackKind,
 	Damage: number,
 	WindUp: number, -- segundos de aviso antes del golpe
+	-- Hechizo con barra de lanzamiento (al estilo WoW): `Cast` segundos con la
+	-- barra encima del mob, sin zona roja; después sigue como siempre (aviso de
+	-- `WindUp` y golpe). Se corta con una habilidad que interrumpe
+	-- (Data/Abilities, `Interrupt`) o congelándolo; cortado, no lanza hechizos
+	-- con barra durante `Lockout` segundos (CAST_LOCKOUT por defecto).
+	Cast: number?,
+	Lockout: number?,
 	Recovery: number, -- segundos quieto después del golpe (la ventana para pegarle)
 	Cooldown: number,
 	Range: number, -- distancia máxima (desde el borde del objetivo) para empezar el ataque
@@ -125,6 +139,12 @@ export type AttackDef = {
 	-- segundos (no se mueve; se rompe pegándole).
 	Cocoon: { Health: number, Duration: number }?,
 	Pierce: boolean?, -- Bolt: atraviesa y daña a todos los de la línea
+	-- Bolt: sigue al objetivo y le pega siempre (al estilo WoW); se evita
+	-- interrumpiendo la barra o saliendo del alcance o de la vista al terminarla.
+	Homing: boolean?,
+	-- Barrage: los `Extra` círculos caen alrededor del objetivo (a `Spread`
+	-- studs) en vez de alrededor del sitio del mob.
+	AroundTarget: boolean?,
 	-- Bolt: nube que queda en el punto donde termina (el aguijón del Escorpión Rey).
 	Cloud: { Radius: number, Life: number, Dps: number, Color: Color3? }?,
 	-- Barrage: de cada círculo sale un mob al soltarlo (la Plaga de escarabajos).
@@ -184,6 +204,20 @@ export type AuraDef = {
 	Duration: number?,
 }
 
+-- Pasivas de los mobs (docs/fichas/mobs/BESTIARIO.md): no se aprietan, cambian
+-- cómo pelea. Pack: siendo neutral, al pegarle a uno se suman los de su especie
+-- a su LinkRange. Flee: bajo `Below` de vida huye `Duration` s y suma a la
+-- pelea a los de su campamento a `Call` studs. Enrage: bajo `Below` de vida
+-- pega `Damage` más y camina `Speed` más rápido. Tough: recibe `Reduction`
+-- menos de daño. Flee y Enrage, una vez por pelea.
+export type MobPassive = "Pack" | "Flee" | "Enrage" | "Tough"
+
+local PassiveRules = {
+	Flee = { Below = 0.2, Duration = 3, Call = 25 },
+	Enrage = { Below = 0.3, Damage = 0.3, Speed = 0.3 },
+	Tough = { Reduction = 0.25 },
+}
+
 export type MobDef = {
 	Id: string, -- su nombre sale de la tabla de textos: clave Mob.<Id>
 	-- Nivel base: la vida, el daño y la XP de esta tabla son los de este nivel.
@@ -225,48 +259,48 @@ export type MobDef = {
 	-- de `Loot`.
 	Elite: boolean?,
 	DailyLoot: Items.LootTable?,
+	-- Actitud (BESTIARIO.md): neutral (barra amarilla) no ataca hasta que le
+	-- pegan; sin esto, hostil (barra roja). En las mazmorras todos son hostiles.
+	Neutral: boolean?,
+	Passives: { MobPassive }?,
 }
 
 local Attacks: { [string]: AttackDef } = {
-	-- Goblin Saqueador: garrotazo corto y rápido, avisado.
+	-- Goblin Saqueador: garrotazo corto y rápido.
 	GoblinClub = {
 		Id = "GoblinClub",
-		Kind = "Swing",
-		Damage = 8,
-		WindUp = 0.7,
+		Kind = "Melee",
+		Damage = 6,
+		WindUp = 0.3,
 		Recovery = 0.9,
-		Cooldown = 2.6,
+		Cooldown = 2,
 		Range = 4,
-		Length = 6.5,
-		Width = 5,
 		Impact = "Melee",
 		Cue = "GoblinClub",
 		Pose = "GoblinClub",
 	},
-	-- Goblin de abordaje (tutorial): el mismo garrotazo, más lento de avisar y
-	-- más flojo, para aprender a esquivarlo.
+	-- Goblin de abordaje (tutorial): el mismo garrotazo, más lento y más flojo.
 	DeckGoblinClub = {
 		Id = "DeckGoblinClub",
-		Kind = "Swing",
+		Kind = "Melee",
 		Damage = 5,
-		WindUp = 1.2,
+		WindUp = 0.3,
 		Recovery = 1,
 		Cooldown = 3,
 		Range = 4,
-		Length = 6.5,
-		Width = 5,
 		Impact = "Melee",
 		Cue = "GoblinClub",
 		Pose = "GoblinClub",
 	},
-	-- Araña Escupidora: escupitajo de veneno en línea recta.
+	-- Araña Escupidora (tiradora): escupitajo de veneno que sigue al objetivo.
 	SpiderSpit = {
 		Id = "SpiderSpit",
 		Kind = "Bolt",
+		Homing = true,
 		Damage = 9,
-		WindUp = 0.9,
+		WindUp = 0.3,
 		Recovery = 0.6,
-		Cooldown = 2.6,
+		Cooldown = 2.5,
 		Range = 30,
 		Length = 40,
 		Width = 2.5,
@@ -277,14 +311,12 @@ local Attacks: { [string]: AttackDef } = {
 	-- Araña Escupidora: mordida si el jugador se le pega.
 	SpiderBite = {
 		Id = "SpiderBite",
-		Kind = "Swing",
+		Kind = "Melee",
 		Damage = 7,
-		WindUp = 0.5,
+		WindUp = 0.3,
 		Recovery = 0.8,
 		Cooldown = 3,
 		Range = 3,
-		Length = 5,
-		Width = 4,
 		Impact = "Venom",
 		Cue = "SpiderBite",
 	},
@@ -308,14 +340,12 @@ local Attacks: { [string]: AttackDef } = {
 	-- Lobo Gris: mordida de cerca entre embestidas.
 	WolfBite = {
 		Id = "WolfBite",
-		Kind = "Swing",
-		Damage = 8,
-		WindUp = 0.55,
+		Kind = "Melee",
+		Damage = 6,
+		WindUp = 0.3,
 		Recovery = 0.8,
-		Cooldown = 2,
+		Cooldown = 1.5,
 		Range = 3.5,
-		Length = 6,
-		Width = 4.5,
 		Impact = "Melee",
 		Cue = "WolfBite",
 	},
@@ -373,45 +403,96 @@ local Attacks: { [string]: AttackDef } = {
 		Summon = { Mob = "GoblinRaider", Count = 2 },
 	},
 
-	-- Chamán Goblin: pone un tótem que cura a los goblins y lanza espinas.
+	-- Chamán Goblin (prueba del combate al estilo WoW): bastonazo sin aviso si
+	-- se le pegan, espina que no se esquiva (hay que interrumpir la barra), un
+	-- tótem que también se interrumpe y una lluvia de fuego que cae en marcas.
+	ShamanStaff = {
+		Id = "ShamanStaff",
+		Kind = "Melee",
+		Damage = 6,
+		WindUp = 0.3,
+		Recovery = 0.4,
+		Cooldown = 1.8,
+		Range = 4,
+		Impact = "Melee",
+		Cue = "GoblinClub",
+		Pose = "GoblinClub",
+	},
+	-- Golpe básico del chamán (lanzador): chispa sin barra que sigue al objetivo.
+	ShamanBolt = {
+		Id = "ShamanBolt",
+		Kind = "Bolt",
+		Damage = 8,
+		WindUp = 0.3,
+		Recovery = 0.3,
+		Cooldown = 3,
+		Range = 26,
+		Length = 34,
+		Width = 1.5,
+		Speed = 50,
+		Homing = true,
+		Impact = "Venom",
+		Cue = "ShamanBolt",
+		Pose = "CastPush",
+	},
 	ShamanTotem = {
 		Id = "ShamanTotem",
 		Kind = "Summon",
 		Damage = 0,
-		WindUp = 1,
+		WindUp = 0,
+		Cast = 2,
 		Recovery = 0.5,
-		Cooldown = 12,
+		Cooldown = 15,
 		Range = 30,
 		Summon = { Mob = "RootTotem", Count = 1, MatchLevel = true },
 		Cue = "ShamanTotem",
+		Pose = "CastRaise",
 	},
 	ShamanThorn = {
 		Id = "ShamanThorn",
 		Kind = "Bolt",
-		Damage = 9,
-		WindUp = 0.8,
-		Recovery = 0.6,
-		Cooldown = 3.5,
-		Range = 24,
-		Length = 30,
+		Damage = 16,
+		WindUp = 0,
+		Cast = 1.6,
+		Recovery = 0.3,
+		Cooldown = 8,
+		Range = 26,
+		Length = 34,
 		Width = 2,
 		Speed = 50,
+		Homing = true,
 		Slow = { Amount = 0.3, Duration = 2 },
 		Impact = "Venom",
 		Cue = "ShamanThorn",
+		Pose = "CastPush",
+	},
+	ShamanFireRain = {
+		Id = "ShamanFireRain",
+		Kind = "Barrage",
+		Damage = 16,
+		WindUp = 1.1,
+		Cast = 1.5,
+		Recovery = 0.4,
+		Cooldown = 13,
+		Range = 26,
+		Radius = 4,
+		Extra = 4,
+		Spread = 10,
+		AroundTarget = true,
+		Impact = "Fire",
+		Cue = "ShamanFireRain",
+		Pose = "CastOverhead",
 	},
 
-	-- Guardián de Musgo: golpes lentos, fuertes y muy avisados.
+	-- Guardián de Musgo: puñetazos fuertes y un temblor muy avisado.
 	GuardianPunch = {
 		Id = "GuardianPunch",
-		Kind = "Swing",
+		Kind = "Melee",
 		Damage = 22,
-		WindUp = 1.1,
+		WindUp = 0.3,
 		Recovery = 1.5,
 		Cooldown = 3,
 		Range = 5,
-		Length = 8,
-		Width = 6,
 		Impact = "Heavy",
 		Cue = "GuardianPunch",
 	},
@@ -450,14 +531,12 @@ local Attacks: { [string]: AttackDef } = {
 	},
 	FangBite = {
 		Id = "FangBite",
-		Kind = "Swing",
-		Damage = 16,
-		WindUp = 0.55,
+		Kind = "Melee",
+		Damage = 12,
+		WindUp = 0.3,
 		Recovery = 0.8,
-		Cooldown = 2,
+		Cooldown = 1.5,
 		Range = 4,
-		Length = 7,
-		Width = 5,
 		Impact = "Melee",
 		Cue = "FangBite",
 	},
@@ -543,14 +622,12 @@ local Attacks: { [string]: AttackDef } = {
 	},
 	GrunonKnife = {
 		Id = "GrunonKnife",
-		Kind = "Swing",
+		Kind = "Melee",
 		Damage = 14,
-		WindUp = 0.7,
+		WindUp = 0.3,
 		Recovery = 0.8,
 		Cooldown = 2.5,
 		Range = 4,
-		Length = 7,
-		Width = 5,
 		Impact = "Melee",
 		Cue = "FangBite",
 		Pose = "GoblinClub",
@@ -782,14 +859,12 @@ local Attacks: { [string]: AttackDef } = {
 	-- Capataz goblin: garrotazo más grande que el del Saqueador.
 	ForemanClub = {
 		Id = "ForemanClub",
-		Kind = "Swing",
+		Kind = "Melee",
 		Damage = 20,
-		WindUp = 0.9,
+		WindUp = 0.3,
 		Recovery = 1,
 		Cooldown = 3,
 		Range = 5,
-		Length = 8,
-		Width = 6.5,
 		Impact = "Heavy",
 		Cue = "ForemanClub",
 		Pose = "GoblinClub",
@@ -813,14 +888,12 @@ local Attacks: { [string]: AttackDef } = {
 	-- Escorpión de Arena: pinzazo corto y aguijón que ralentiza.
 	ScorpionClaw = {
 		Id = "ScorpionClaw",
-		Kind = "Swing",
-		Damage = 22,
-		WindUp = 0.8,
+		Kind = "Melee",
+		Damage = 18,
+		WindUp = 0.3,
 		Recovery = 0.8,
-		Cooldown = 2.5,
+		Cooldown = 2,
 		Range = 4,
-		Length = 5,
-		Width = 4,
 		Impact = "Melee",
 		Cue = "ScorpionPinch",
 	},
@@ -841,14 +914,12 @@ local Attacks: { [string]: AttackDef } = {
 	-- Bandido del Desierto: tajo ancho y cuchillo si se le aleja.
 	BanditSlash = {
 		Id = "BanditSlash",
-		Kind = "Swing",
-		Damage = 24,
-		WindUp = 0.9,
+		Kind = "Melee",
+		Damage = 16,
+		WindUp = 0.3,
 		Recovery = 0.9,
-		Cooldown = 3,
+		Cooldown = 2,
 		Range = 6,
-		Length = 7,
-		Width = 6,
 		Impact = "Melee",
 		Cue = "BanditBlade",
 		Pose = "GoblinClub",
@@ -868,14 +939,16 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Melee",
 		Cue = "ShamanThorn",
 	},
-	-- Ballestero Bandido: virote y virote pesado, que atraviesa.
+	-- Ballestero Bandido (tirador): virote que sigue al objetivo y virote pesado
+	-- con barra (se interrumpe).
 	ArcherBolt = {
 		Id = "ArcherBolt",
 		Kind = "Bolt",
-		Damage = 36,
-		WindUp = 1.1,
+		Homing = true,
+		Damage = 30,
+		WindUp = 0.3,
 		Recovery = 0.6,
-		Cooldown = 3,
+		Cooldown = 2.5,
 		Range = 35,
 		Length = 35,
 		Width = 2,
@@ -886,8 +959,10 @@ local Attacks: { [string]: AttackDef } = {
 	ArcherHeavy = {
 		Id = "ArcherHeavy",
 		Kind = "Bolt",
+		Homing = true,
+		Cast = 1.5,
 		Damage = 55,
-		WindUp = 1.6,
+		WindUp = 0,
 		Recovery = 0.8,
 		Cooldown = 10,
 		Range = 35,
@@ -918,28 +993,24 @@ local Attacks: { [string]: AttackDef } = {
 	},
 	BeetleBite = {
 		Id = "BeetleBite",
-		Kind = "Swing",
-		Damage = 18,
-		WindUp = 0.7,
+		Kind = "Melee",
+		Damage = 11,
+		WindUp = 0.3,
 		Recovery = 0.8,
-		Cooldown = 2.5,
+		Cooldown = 1.5,
 		Range = 3.5,
-		Length = 4,
-		Width = 3.5,
 		Impact = "Melee",
 		Cue = "WolfBite",
 	},
 	-- Momia Vendada: puñetazo lento y aplauso de arena que empuja.
 	MummyPunch = {
 		Id = "MummyPunch",
-		Kind = "Swing",
-		Damage = 45,
-		WindUp = 1.3,
+		Kind = "Melee",
+		Damage = 39,
+		WindUp = 0.3,
 		Recovery = 1.2,
-		Cooldown = 3.5,
+		Cooldown = 3,
 		Range = 5,
-		Length = 6,
-		Width = 5,
 		Impact = "Heavy",
 		Cue = "MummyFist",
 	},
@@ -984,10 +1055,11 @@ local Attacks: { [string]: AttackDef } = {
 	PriestBolt = {
 		Id = "PriestBolt",
 		Kind = "Bolt",
-		Damage = 40,
-		WindUp = 0.9,
+		Homing = true,
+		Damage = 34,
+		WindUp = 0.3,
 		Recovery = 0.6,
-		Cooldown = 3.5,
+		Cooldown = 3,
 		Range = 24,
 		Length = 24,
 		Width = 2,
@@ -1320,14 +1392,12 @@ local Attacks: { [string]: AttackDef } = {
 	-- Escorpión Rey (élite): tenazas, aguijón con nube y se entierra a media vida.
 	KingClaws = {
 		Id = "KingClaws",
-		Kind = "Swing",
+		Kind = "Melee",
 		Damage = 52,
-		WindUp = 1.2,
+		WindUp = 0.3,
 		Recovery = 1.1,
 		Cooldown = 3.5,
 		Range = 7,
-		Length = 9,
-		Width = 13,
 		Impact = "Heavy",
 		Cue = "OgreSmash",
 	},
@@ -1374,14 +1444,12 @@ local Attacks: { [string]: AttackDef } = {
 	},
 	RashidSlash = {
 		Id = "RashidSlash",
-		Kind = "Swing",
+		Kind = "Melee",
 		Damage = 42,
-		WindUp = 0.9,
+		WindUp = 0.3,
 		Recovery = 0.9,
 		Cooldown = 3,
 		Range = 6,
-		Length = 7,
-		Width = 6,
 		Impact = "Melee",
 		Cue = "GoblinClub",
 	},
@@ -1411,14 +1479,12 @@ local Attacks: { [string]: AttackDef } = {
 	-- Centurión Vendado (encargo 12): la momia con nombre, de puñetazo más rápido.
 	CenturionPunch = {
 		Id = "CenturionPunch",
-		Kind = "Swing",
+		Kind = "Melee",
 		Damage = 56,
-		WindUp = 1,
+		WindUp = 0.3,
 		Recovery = 1,
 		Cooldown = 3,
 		Range = 5,
-		Length = 7,
-		Width = 6,
 		Impact = "Heavy",
 		Cue = "GuardianPunch",
 	},
@@ -1473,6 +1539,7 @@ local Mobs: { [string]: MobDef } = {
 		AggroCue = "GoblinAggro",
 		DeathCue = "GoblinDeath",
 		Attacks = { "GoblinClub" },
+		Passives = { "Flee" },
 	},
 	VenomSpider = {
 		Id = "VenomSpider",
@@ -1512,6 +1579,8 @@ local Mobs: { [string]: MobDef } = {
 		AggroCue = "WolfGrowl",
 		DeathCue = "WolfDeath",
 		Attacks = { "WolfCharge", "WolfBite" },
+		Neutral = true,
+		Passives = { "Pack" },
 	},
 
 	-- Chamán Goblin (fichas/mobs/chaman-goblin.md): se queda atrás curando.
@@ -1534,7 +1603,7 @@ local Mobs: { [string]: MobDef } = {
 		RespawnTime = 30,
 		AggroCue = "ShamanAggro",
 		DeathCue = "GoblinDeath",
-		Attacks = { "ShamanTotem", "ShamanThorn" },
+		Attacks = { "ShamanTotem", "ShamanFireRain", "ShamanThorn", "ShamanStaff", "ShamanBolt" },
 	},
 	-- Tótem de raíz del chamán: no ataca; se rompe de 2 o 3 golpes.
 	RootTotem = {
@@ -1577,6 +1646,8 @@ local Mobs: { [string]: MobDef } = {
 		AggroCue = "GuardianWake",
 		DeathCue = "GuardianDeath",
 		Attacks = { "GuardianQuake", "GuardianPunch" },
+		Neutral = true,
+		Passives = { "Tough" },
 	},
 	-- Guarida de Raíz Negra: jefes y adds (fichas/jefes y fichas/mobs). Nivel
 	-- base = el que tienen en la mazmorra, con la vida de su ficha.
@@ -1798,6 +1869,7 @@ local Mobs: { [string]: MobDef } = {
 		AggroCue = "ForemanAggro",
 		DeathCue = "GoblinDeath",
 		Attacks = { "ForemanClub" },
+		Passives = { "Enrage" },
 	},
 	-- Portaestandarte (evento de zona): Saqueador de élite con el estandarte.
 	GoblinStandardBearer = {
@@ -1863,6 +1935,7 @@ local Mobs: { [string]: MobDef } = {
 		AggroCue = "ScorpionAggro",
 		DeathCue = "ScorpionDeath",
 		Attacks = { "ScorpionSting", "ScorpionClaw" },
+		Neutral = true,
 	},
 	Bandit = {
 		Id = "Bandit",
@@ -1883,6 +1956,7 @@ local Mobs: { [string]: MobDef } = {
 		AggroCue = "BanditAggro",
 		DeathCue = "BanditDeath",
 		Attacks = { "BanditKnife", "BanditSlash" },
+		Passives = { "Flee" },
 	},
 	BanditArcher = {
 		Id = "BanditArcher",
@@ -1923,6 +1997,8 @@ local Mobs: { [string]: MobDef } = {
 		AggroCue = "BeetleAggro",
 		DeathCue = "BeetleDeath",
 		Attacks = { "BeetleCharge", "BeetleBite" },
+		Neutral = true,
+		Passives = { "Pack" },
 	},
 	Mummy = {
 		Id = "Mummy",
@@ -2359,6 +2435,7 @@ for id, attack in Attacks do
 	assert(attack.Summon == nil or Mobs[attack.Summon.Mob], `{id}: llama a un mob desconocido`)
 	table.freeze(attack)
 end
+local KNOWN_PASSIVES = { Pack = true, Flee = true, Enrage = true, Tough = true }
 for id, mob in Mobs do
 	assert(mob.Id == id, `Mob {id} con Id distinto`)
 	for _, cueId in { mob.AggroCue, mob.DeathCue } do
@@ -2366,6 +2443,9 @@ for id, mob in Mobs do
 	end
 	for _, attackId in mob.Attacks do
 		assert(Attacks[attackId], `{id}: ataque desconocido {attackId}`)
+	end
+	for _, passive in mob.Passives or {} do
+		assert(KNOWN_PASSIVES[passive], `{id}: pasiva desconocida {passive}`)
 	end
 	for _, phase in mob.Phases or {} do
 		for _, attackId in phase.Attacks do
@@ -2379,4 +2459,5 @@ end
 return table.freeze({
 	Mobs = table.freeze(Mobs),
 	Attacks = table.freeze(Attacks),
+	PassiveRules = table.freeze(PassiveRules),
 })

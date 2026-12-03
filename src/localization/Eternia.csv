@@ -213,7 +213,7 @@ Skills.Passives,Passives,Sección de la pantalla de habilidades,,Pasivas
 Skills.Rank,Rank {rank}/{max},Rango de una habilidad,,Rango {rank}/{max}
 Skills.Locked,Lv {level},Habilidad bloqueada: nivel en que se desbloquea,,Nv {level}
 Skills.Raise,+,Botón para subir un rango (corto),,+
-Ability.ArcaneOrb.Desc,Launches an orb that passes through every enemy in a line.,Descripción de habilidad,,Lanza un orbe que atraviesa a todos los enemigos en línea.
+Ability.ArcaneOrb.Desc,Launches an orb that passes through every enemy in a line and interrupts their spells.,Descripción de habilidad,,Lanza un orbe que atraviesa a todos los enemigos en línea e interrumpe sus hechizos.
 Ability.ArcaneOrb.Rank5,Rank 5: a wider orb.,Efecto extra en el rango 5,,Rango 5: un orbe más ancho.
 Ability.Blink.Desc,Teleports you forward.,Descripción de habilidad,,Te teletransporta hacia adelante.
 Ability.Blink.Rank5,Rank 5: goes a third farther.,Efecto extra en el rango 5,,Rango 5: llega un tercio más lejos.
@@ -262,7 +262,7 @@ Ability.Singularity,Singularity,Definitiva del Mage Arcano,,Singularidad
 Ability.Singularity.Desc,Opens a rift that pulls enemies to its center and damages them for 2 seconds (bosses are not pulled).,Descripción de habilidad,,Abre una grieta que atrae a los enemigos a su centro y los daña durante 2 segundos (a los jefes no los mueve).
 Ability.Cleave.Desc,A wide swing that hits every enemy in front of you.,Descripción de habilidad,,Un golpe amplio que daña a todos los enemigos que tienes al frente.
 Ability.BattleShout.Desc,20% more damage for 8 seconds and 30 Energy at once.,Descripción de habilidad,,Un 20% más de daño durante 8 segundos y 30 de Energía al instante.
-Ability.Charge.Desc,Rush to the enemy and hit it.,Descripción de habilidad,,Corres hasta el enemigo y lo golpeas.
+Ability.Charge.Desc,Rush to the enemy and hit it. Interrupts its spell.,Descripción de habilidad,,Corres hasta el enemigo y lo golpeas. Interrumpe su hechizo.
 Ability.Whirlwind.Desc,You spin 4 times and hit every enemy around you.,Descripción de habilidad,,Giras 4 veces y golpeas a todos los enemigos a tu alrededor.
 Ability.Whirlwind.Rank5,Rank 5: 5 spins instead of 4.,Efecto extra en el rango 5,,Rango 5: 5 giros en vez de 4.
 Ability.MortalStrike,Mortal strike,Habilidad del Warrior de Armas,,Golpe mortal
@@ -334,7 +334,7 @@ Volume.SFX,Effects,Grupo de volumen,,Efectos
 Volume.Music,Music,Grupo de volumen,,Música
 Volume.Ambience,Ambience,Grupo de volumen,,Ambiente
 Volume.Voice,Voices,Grupo de volumen,,Voces
-Ability.HolyStrike.Desc,A heavy blow wreathed in light on your target.,Descripción de habilidad,,Un golpe fuerte envuelto en luz sobre tu objetivo.
+Ability.HolyStrike.Desc,A heavy blow wreathed in light on your target. Interrupts its spell.,Descripción de habilidad,,Un golpe fuerte envuelto en luz sobre tu objetivo. Interrumpe su hechizo.
 Ability.Consecration.Desc,"Hallows the ground around you, damaging enemies on it for 6 seconds.",Descripción de habilidad,,Consagra el suelo a tu alrededor y daña a los enemigos que lo pisan durante 6 segundos.
 Ability.HealingLight.Desc,Heals you and nearby allies for 25% of their health.,Descripción de habilidad,,Te cura a ti y a tus aliados cercanos un 25% de su vida.
 Ability.DawnHammer.Desc,Slams the ground with light: damages everyone around you and heals nearby allies.,Descripción de habilidad,,Golpea el suelo con luz: daña a todos a tu alrededor y cura a tus aliados cercanos.
@@ -395,7 +395,7 @@ Ability.Zeal,Zeal,Pasiva del Paladín de Castigo,,Fervor
 Ability.Zeal.Desc,Each Verdict gives you {percent}% more damage for 5 seconds.,Descripción de pasiva (valor del rango actual),,Cada Veredicto te da un {percent}% más de daño durante 5 segundos.
 Ability.CrusaderLight,Crusader's light,Pasiva del Paladín de Castigo,,Luz del cruzado
 Ability.CrusaderLight.Desc,Your critical hits heal you for {percent}% of your health.,Descripción de pasiva (valor del rango actual),,Tus críticos te curan el {percent}% de tu vida.
-Ability.PowerShot.Desc,A fully drawn arrow that hits your target hard.,Descripción de habilidad,,Una flecha bien tensada que golpea fuerte a tu objetivo.
+Ability.PowerShot.Desc,A fully drawn arrow that hits your target hard. Interrupts its spell.,Descripción de habilidad,,Una flecha bien tensada que golpea fuerte a tu objetivo. Interrumpe su hechizo.
 Ability.ArrowRain.Desc,Arrows rain on the target's area in 3 waves.,Descripción de habilidad,,Llueven flechas sobre el área del objetivo en 3 oleadas.
 Ability.Disengage.Desc,"You leap backwards, away from danger.",Descripción de habilidad,,"Saltas hacia atrás, lejos del peligro."
 Ability.Volley.Desc,A huge volley of arrows on the target's area.,Descripción de habilidad,,Una gran andanada de flechas sobre el área del objetivo.
@@ -456,7 +456,7 @@ Ability.SharpTraps,Sharp traps,Pasiva del Ranger Trampero,,Trampas afiladas
 Ability.SharpTraps.Desc,"Frost trap, Poison bomb and Net deal {percent}% more damage.",Descripción de pasiva (valor del rango actual),,"Trampa de hielo, Bomba de veneno y Red hacen un {percent}% más de daño."
 Ability.ToxicHarvest,Toxic harvest,Pasiva del Ranger Trampero,,Cosecha tóxica
 Ability.ToxicHarvest.Desc,Each tick of your poison gives you {energy} Energy.,Descripción de pasiva (valor del rango actual),,Cada pulso de tu veneno te da {energy} de Energía.
-Ability.Smite.Desc,Calls down a beam of light on your target.,Descripción de habilidad,,Haces caer un rayo de luz sobre tu objetivo.
+Ability.Smite.Desc,Calls down a beam of light on your target. Interrupts its spell.,Descripción de habilidad,,Haces caer un rayo de luz sobre tu objetivo. Interrumpe su hechizo.
 Ability.Heal.Desc,Heals you and nearby allies for 30% of their health.,Descripción de habilidad,,Te cura a ti y a tus aliados cercanos un 30% de su vida.
 Ability.HolyNova.Desc,A burst of light around you that damages enemies and heals you and nearby allies a little.,Descripción de habilidad,,Un estallido de luz a tu alrededor que daña a los enemigos y te cura un poco a ti y a tus aliados cercanos.
 Ability.DivineHymn.Desc,A hymn of light: damages enemies around you and heals you and every ally within 30 studs for 50% of their health.,Descripción de habilidad,,Un himno de luz: daña a los enemigos a tu alrededor y te cura a ti y a todos tus aliados a menos de 30 studs un 50% de su vida.
@@ -517,7 +517,7 @@ Ability.VampiricEmbrace,Vampiric embrace,Pasiva del Sacerdote de Sombra,,Abrazo 
 Ability.VampiricEmbrace.Desc,{percent}% of your shadow damage heals you and allies within 20 studs.,Descripción de pasiva (valor del rango actual),,El {percent}% de tu daño de sombra te cura a ti y a tus aliados a menos de 20 studs.
 Ability.Corruption.Desc,Corrupts your target: it takes shadow damage every second for 6 seconds.,Descripción de habilidad,,Corrompes a tu objetivo: recibe daño de sombra cada segundo durante 6 segundos.
 Ability.DrainLife.Desc,"Drains your target's life for 2 seconds, healing you for half the damage.",Descripción de habilidad,,Drenas la vida de tu objetivo durante 2 segundos y te curas la mitad del daño.
-Ability.ShadowBlast.Desc,A blast of shadow that damages every enemy in the target's area.,Descripción de habilidad,,Una explosión de sombra que daña a todos los enemigos en el área del objetivo.
+Ability.ShadowBlast.Desc,A blast of shadow that damages every enemy in the target's area and interrupts their spells.,Descripción de habilidad,,Una explosión de sombra que daña a todos los enemigos en el área del objetivo e interrumpe sus hechizos.
 Ability.ShadowPact.Desc,A pact with the shadows: a huge hit on your target that heals you for half the damage and keeps hurting it for 4 seconds.,Descripción de habilidad,,Un pacto con las sombras: un golpe enorme a tu objetivo que te cura la mitad del daño y lo sigue dañando 4 segundos.
 Ability.CurseOfWeakness,Curse of weakness,Habilidad del Brujo de Maldiciones,,Maldición de debilidad
 Ability.CurseOfWeakness.Desc,Curses your target: it deals 20% less damage and takes shadow damage every second for 12 seconds.,Descripción de habilidad,,Maldices a tu objetivo: hace un 20% menos de daño y recibe daño de sombra cada segundo durante 12 segundos.
@@ -958,3 +958,12 @@ Mob.Pharaoh,Pharaoh Ankhamon,Glosario: jefe final de la Tumba del Faraón,,Fara�
 Mob.StoneAnkh,Stone Ankh,Glosario: estatua que cura a Ankhamon,,Ankh de piedra
 Mob.Canope,Canopic Jar,Glosario: vasija con escudo que suelta escarabajos,,Canope
 Mob.Cocoon,Cocoon,Glosario: capullo de la Madre Araña que envuelve a un jugador,,Capullo
+Mob.Enraged,Enraged!,Sobre un mob que se enfurece con poca vida,,¡Enfurecido!
+Mob.Flees,Flees!,Sobre un mob que huye a pedir ayuda,,¡Huye!
+MobSpell.ShamanThorn,Black Thorn,Hechizo del Chamán Goblin (barra),,Espina negra
+MobSpell.ShamanTotem,Root Totem,Hechizo del Chamán Goblin (barra),,Tótem de raíz
+MobSpell.ShamanFireRain,Fire Rain,Hechizo del Chamán Goblin (barra),,Lluvia de fuego
+MobSpell.ArcherHeavy,Heavy Bolt,Hechizo del Ballestero Bandido (barra),,Virote pesado
+MobSpell.PriestLight,Healing Light,Curación canalizada del Sacerdote Vendado,,Luz curativa
+MobSpell.AnkhLight,Light of the Ankh,Curación canalizada de la Sacerdotisa,,Luz de ankh
+MobSpell.AnkhLightFast,Light of the Ankh,Curación canalizada de la Sacerdotisa,,Luz de ankh

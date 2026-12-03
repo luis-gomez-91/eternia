@@ -128,6 +128,7 @@ MobMotions.Motions = Motions
 
 -- Movimiento por tipo de ataque; `ByAttack` manda sobre el tipo.
 MobMotions.ByKind = {
+	Melee = "Lunge",
 	Swing = "Lunge",
 	Bolt = "Spit",
 	Charge = "Pounce",
