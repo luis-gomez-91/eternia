@@ -1,7 +1,7 @@
 # Zona: Arenas Rojas
 
 **Estado:** Aprobada (por Claude, 2 dic 2026) · **Fase:** 3 · **Niveles:** 10–20
-**Concepto visual:** pendiente (rincón del Oasis de Sal, antes del arte final: tarea 15 y 16 de [ESTADO.md](../../ESTADO.md)) · **Caja gris:** pendiente (tarea 14)
+**Concepto visual:** pendiente (rincón del Oasis de Sal, antes del arte final: tarea 15 y 16 de [ESTADO.md](../../ESTADO.md)) · **Caja gris:** mapa abierto (2 dic 2026): las 3 subáreas como regiones en `Data/World` (`SaltOasis`, `DuneSea`, `BuriedCity`, plano en `World.RedSands`) y su geometría en `ArenaService` (`buildRedSands`); evento en `Data/ZoneEvents`
 
 ## Idea
 La segunda zona: un desierto de dunas rojas donde las tormentas desentierran de a poco una ciudad antigua, la capital del Faraón Ankhamon, y con ella a sus guardias vendados. Mientras tanto, los bandidos asaltan las caravanas que cruzan entre oasis. Enseña lo siguiente en orden: pelear contra grupos que mezclan cuerpo a cuerpo y distancia (bandidos y ballesteros), cuidarse de lo que sale de la arena (escarabajos, escorpiones), romper los **escudos** que se ponen los enemigos (sacerdotes vendados) y cortar las **curaciones** del que está detrás. Es la preparación de la mecánica de la Tumba.
@@ -12,21 +12,31 @@ La segunda zona: un desierto de dunas rojas donde las tormentas desentierran de 
 - **Iluminación y clima:** sol alto y calima que espesa hacia la Ciudad Enterrada; tormentas de arena (la del evento cubre el Oasis con niebla naranja y ráfagas); de noche el desierto se enfría a azul y las ruinas brillan en turquesa (ciclo de 20 min, provisorio).
 
 ## Mapa
-> **Cambia:** la zona pasa a ser un mapa abierto con el Oasis de Sal como pueblo en el centro ([PLAN.md](../../PLAN.md#arenas-rojas-1020)). Lo que sigue es el recorrido de hoy, hasta que se rehaga.
-
-Recorrido en línea con ancho para explorar. Se llega por el portal de nivel 10 de la Ciudadela a la fogata del Oasis de Sal; la puerta de la Tumba está al fondo de la Ciudad Enterrada. Cada subárea tiene su fogata y su tablón.
+Mapa abierto de 840 studs por lado ([PLAN.md](../../PLAN.md#mapas-abiertos)), al norte de la Ciudadela y lejos de ella y del Bosque (centro en x = 0, z = -2300; `World.RedSands`). Es cerrado: solo se sale por el portal o con H. Se camina hasta 380 studs del centro; el resto es el anillo de mesetas. El portal llega a la fogata del pueblo. Coordenadas del plano: `u` al este y `v` al sur desde el centro (`World.RedSands.At(u, v)`); norte arriba.
 
 ```
-[Portal a la Ciudadela]
-        |
-  Oasis de Sal (10–13) ── pozo turquesa, carpas de la caravana, fogata 1, campamento bandido
-        |
-  Mar de Dunas (14–17) ── dunas, mojones, oasis medio (fogata 2), nido del Escorpión Rey
-        |
-  Ciudad Enterrada (18–20) ── avenida de columnas, barrios hundidos, obeliscos (fogata 3)
-        |
-  [Puerta de la Tumba del Faraón Olvidado]
+ v=-380 ▄▄▄▄▄▄▄▄▄▄▄▄▄▄ mesetas rojas ▄▄▄▄▄▄▄▄▄▄▄ grieta: PUERTA DE LA TUMBA (210,-366) ▄▄▄
+   ▄ nido del Escorpión Rey (-300,-300)    |   barrio NO (110,-340)   sala sellada (290,-360)  ▄
+   ▄   campamento N (-170,-310)  cementerio (-25,-295)        |      barrio NE (330,-290)     ▄
+   ▄  balizas    MAR DE DUNAS (14–17)  fogata 4 (-70,-220)  PLAZA: OBELISCO GIGANTE (210,-230) ▄
+   ▄  camp. O (-300,-150)  duna del cofre    barrio O (90,-250)  avenida  columna del cofre    ▄
+   ▄  cortina (-362,-90)   camp. centro (-120,-170)  CIUDAD ENTERRADA (18–20)  barrio E (320,-160)▄
+   ▄  OASIS CHICO: fogata 2 + Safia (-205,-30)       fogata 3 + Neith (210,-95)               ▄
+   ▄  camp. (-320,-10)  campos de sal (-95,-25)   OASIS DE SAL: POZO (0,0), carretas  torre (262,-18)▄
+   ▄  esqueleto de camello (-330,50)       fogata 1 + Idris (0,48)   campamento bandido (170,50) ▄
+   ▄           rocas con escorpiones (-110,150)    OASIS DE SAL (10–13)                       ▄
+   ▄  meseta del mirador (-250,250)  escorpiones (-60,250)  (60,250)   cañón de Rashid (305,305)▄
+ v=+380 ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ mesetas rojas al sur ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+      u=-380                               u=0                                   u=+380
 ```
+
+- **Subáreas** (polígonos en `Region` de `Data/World`; `World.SubareaAt` dice en cuál cae un punto): el Oasis rodea el pueblo y ocupa todo el sur; el Mar de Dunas, el oeste y el noroeste; la Ciudad Enterrada, el noreste. Dunas y Ciudad se tocan al norte (u ≈ 0 a 60), así se pasa de una a otra sin volver al pueblo. El suelo de cada una tiene su color: rojo óxido, ocre claro y arena de la ciudad.
+- **Caminos** (de arena apisonada, opcionales): el principal une pueblo → oasis chico (por la ruta de caravanas del oeste) → cementerio → plaza del obelisco, y pueblo → fogata 3 → avenida → puerta de la Tumba; otros van al campamento bandido y la torre, al cañón de Rashid, a la meseta del mirador y al nido.
+- **Hitos que se ven desde el pueblo:** el obelisco gigante de la plaza (68 studs, punta turquesa), las palmeras del pozo y la torre de vigía bandida (34 studs, bandera roja). **Lugar alto:** la meseta del mirador al suroeste (30 studs, con rampas).
+- **Bordes:** un anillo continuo de mesetas rojas de 70 a 110 studs, con la grieta de la puerta de la Tumba al norte; el cañón de Rashid son dos crestas de 40 a 55 studs que bajan hacia la esquina sureste. Por fuera, una pared invisible de seguridad; quien cae por debajo de y = -50 vuelve a su fogata.
+- **Agua:** el pozo del pueblo y el oasis chico son piletas cuadradas de 40 studs, hundidas 4 con agua de Terrain (se nada), con piedras solo en las esquinas para salir por los lados y palmeras alrededor.
+- **Fogatas (4):** junto al pozo (adonde llega el portal), en el oasis chico, al pie de la avenida y en el cementerio del borde (`ExtraCampfires` del Mar de Dunas, sin tablón).
+- **Puntos de interés:** pueblo (pozo, 3 carpas de la caravana, 3 carretas, 2 puestos, 3 casas de adobe, poste), campos de sal, 3 grupos de rocas con escorpiones, campamento bandido, torre de vigía, cañón con el escondite, meseta del mirador, mojón de la ruta; oasis chico, 4 campamentos de bandidos y ballesteros, mojones, esqueleto de camello, duna del cofre, nido, recoveco de la cortina de arena, arcos rotos y cementerio; avenida de columnas con su arco, plaza del obelisco, 4 obeliscos de la historia, 4 barrios hundidos, columna del cofre (se sube por otra caída), sala sellada y la puerta. Entre medio, dunas, rocas rojas y columnas caídas sueltas.
 
 | Subárea | Niveles | Qué hay | Tiempo |
 |---|---|---|---|
@@ -37,7 +47,7 @@ Recorrido en línea con ancho para explorar. Se llega por el portal de nivel 10 
 El total es de unas 4 horas con la mazmorra ([PLAN.md](../../PLAN.md#curva-de-xp)).
 
 ## Mobs
-Vida y daño suben 12% por nivel, compuesto, desde el nivel base de cada mob en `Data/Mobs`. XP por mob: 15 + 4 × nivel (55 en el nivel 10, 95 en el 20; `Progression.MobXp`). Los sitios y sus niveles irán en `Data/World` (tarea 14). Cada sitio mezcla 3 o 4 mobs.
+Vida y daño suben 12% por nivel, compuesto, desde el nivel base de cada mob en `Data/Mobs`. XP por mob: 15 + 4 × nivel (55 en el nivel 10, 95 en el 20; `Progression.MobXp`). Los sitios y sus niveles están en `Data/World`. Cada sitio mezcla 3 o 4 mobs.
 
 | Mob | Subárea | Nivel | Ficha |
 |---|---|---|---|
@@ -104,7 +114,7 @@ Llega al nivel 14 al salir del Oasis, al 18 en el Mar de Dunas y al 20 con la Ci
 
 ## Cofres escondidos (10) y fogatas
 - **Cofres:** 3 en el Oasis (bajo una palmera caída, detrás de las carpas, en el campamento bandido), 4 en el Mar de Dunas (en lo alto de una duna, en un esqueleto de camello, en el nido del Escorpión Rey, tras una cortina de arena que se abre al encender las balizas) y 3 en la Ciudad Enterrada (en la cima de una columna, bajo una casa hundida, en una sala sellada que se abre al romper los sellos). Cada uno una vez por cuenta: 150 a 400 de oro y puntos de colección; 2 de ellos (la cortina de arena y la sala sellada) dan además un cosmético.
-- **Fogatas (una por subárea):** junto al pozo del Oasis (donde se llega desde el portal), en el oasis chico del Mar de Dunas y al pie de la avenida de la Ciudad Enterrada. Recuperan vida fuera de combate, son el punto de reaparición (10 s de espera) y tienen al lado el tablón de encargos.
+- **Fogatas (4):** junto al pozo del Oasis (donde se llega desde el portal), en el oasis chico del Mar de Dunas, al pie de la avenida de la Ciudad Enterrada y en el cementerio del borde, entre las dunas y la ciudad. Recuperan vida fuera de combate y son el punto de reaparición (10 s de espera); las 3 primeras tienen al lado el tablón de encargos.
 
 ## NPCs
 | NPC | Dónde | Función | Ficha |
@@ -121,5 +131,6 @@ Ver [AUDIO.md](../../AUDIO.md).
 - **En juego (2 dic 2026):** música y fondo continuo propios de ElevenLabs (`Data/Music`, clave `RedSands`), en lugar de las fuentes de Roblox y APM de arriba. El resto de los detalles, la capa de combate y los temas propios, por generar.
 
 ## Notas de prueba
-- Ficha escrita el 2 dic 2026 (tarea 13) sin caja gris. Pendiente en la tarea 14: los sitios y niveles en `Data/World`, `World.Redsands` con el plano, los encargos, las historias y los NPCs en `Data/Quests` y `Data/Npcs`, las claves de texto, y el evento en `Data/ZoneEvents` (ráfagas y tambor son mecánicas nuevas para el motor).
+- Mapa abierto (2 dic 2026): de 3 franjas en fila a 180 studs de la ciudad a un mapa abierto y cerrado de 840 × 840 al norte (centro en z = -2300). Los sitios, cofres, braseros, balizas, sellos, obeliscos, escoltas y el evento pasaron al plano nuevo con los mismos mobs y niveles. Cambios decididos al armarlo: 9 escorpiones en el Oasis (3 rocas, para el encargo de 8), un campamento más en las Dunas junto al oasis chico (8 ballesteros en total, para el encargo de 10), un cuarto barrio hundido al noroeste de la ciudad, la torre de vigía como hito, la fogata 4 en el cementerio y el pozo y el oasis chico como piletas cuadradas de agua de verdad. La caravana de sal va del pozo al mojón del borde oeste; el camellero, de un mojón del norte a la fogata del oasis chico. Las ráfagas de la tormenta cruzan 240 studs (antes 190) por el pueblo más ancho; los bandidos salen al oeste, este y sur del pueblo. Probado en Play (PC, 1 jugador): las 4 fogatas, la puerta en su grieta, el cañón con Rashid y la tormenta (los bandidos llegan a las carretas). Falta recorrerla del 10 al 20 y en el simulador de móvil
+- Ficha escrita el 2 dic 2026 (tarea 13) sin caja gris. Pendiente en la tarea 14 (hecho): los sitios y niveles en `Data/World`, `World.RedSands` con el plano, los encargos, las historias y los NPCs en `Data/Quests` y `Data/Npcs`, las claves de texto, y el evento en `Data/ZoneEvents` (ráfagas y tambor son mecánicas nuevas para el motor).
 - La XP de los mobs sigue la regla de la zona 1: unos 70 en promedio; los 350 mobs son más que los 110 del Bosque porque la banda dura el doble de horas. Revisarlo con el recorrido del 10 al 20.

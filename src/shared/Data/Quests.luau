@@ -30,6 +30,8 @@ local World = require(script.Parent.World)
 
 -- Punto del plano del Bosque Sombrío (World.Shadowwood.At).
 local sw = World.Shadowwood.At
+-- Punto del plano de las Arenas Rojas (World.RedSands.At).
+local rs = World.RedSands.At
 
 export type Kind = "Story" | "Task"
 
@@ -371,13 +373,9 @@ Quests.List = {
 				Count = 4,
 				Channel = 3,
 				Prop = "Altar",
-				-- Los 4 obeliscos de la avenida de la Ciudad Enterrada.
-				Points = {
-					Vector3.new(355, 0, -790),
-					Vector3.new(445, 0, -790),
-					Vector3.new(355, 0, -940),
-					Vector3.new(445, 0, -940),
-				},
+				-- Los 4 obeliscos de la avenida de la Ciudad Enterrada, 2 antes y 2
+				-- después de la plaza del obelisco gigante.
+				Points = { rs(165, -170), rs(255, -170), rs(165, -290), rs(255, -290) },
 			},
 		},
 		Xp = 7500,
@@ -429,14 +427,9 @@ Quests.List = {
 			{
 				Kind = "Escort",
 				Count = 1,
-				-- El camello de Idris, del pozo al mojón del Mar de Dunas.
-				Route = {
-					Vector3.new(400, 0, -105),
-					Vector3.new(400, 0, -160),
-					Vector3.new(400, 0, -215),
-					Vector3.new(400, 0, -270),
-					Vector3.new(400, 0, -322),
-				},
+				-- El camello de Idris, del pozo al mojón del borde del Mar de Dunas
+				-- por el camino del oeste.
+				Route = { rs(-30, 45), rs(-75, 55), rs(-115, 62), rs(-150, 55), rs(-178, 42) },
 				Ambushes = {
 					[3] = { Mob = "Bandit", Level = 12, Count = 2 },
 					[4] = { Mob = "Bandit", Level = 13, Count = 3 },
@@ -457,11 +450,7 @@ Quests.List = {
 				Count = 3,
 				Channel = 3,
 				-- Braseros de señal en el Oasis, lejos de los campamentos.
-				Points = {
-					Vector3.new(335, 0, -88),
-					Vector3.new(468, 0, -118),
-					Vector3.new(400, 0, -290),
-				},
+				Points = { rs(60, 140), rs(120, -20), rs(-200, 150) },
 			},
 		},
 		Xp = 3000,
@@ -499,13 +488,8 @@ Quests.List = {
 				Kind = "Altar",
 				Count = 4,
 				Channel = 3,
-				-- Balizas a lo largo de la ruta, tras las dunas.
-				Points = {
-					Vector3.new(335, 0, -405),
-					Vector3.new(468, 0, -430),
-					Vector3.new(335, 0, -570),
-					Vector3.new(468, 0, -565),
-				},
+				-- Balizas de la ruta de caravanas, repartidas por las dunas.
+				Points = { rs(-355, 45), rs(-80, -120), rs(-250, -255), rs(-360, -240) },
 			},
 		},
 		Xp = 4500,
@@ -520,14 +504,9 @@ Quests.List = {
 			{
 				Kind = "Escort",
 				Count = 1,
-				-- El camellero herido, de un mojón al sur hasta la fogata del oasis chico.
-				Route = {
-					Vector3.new(360, 0, -500),
-					Vector3.new(372, 0, -460),
-					Vector3.new(385, 0, -425),
-					Vector3.new(392, 0, -392),
-					Vector3.new(397, 0, -372),
-				},
+				-- El camellero herido, de un mojón del norte hasta la fogata del
+				-- oasis chico.
+				Route = { rs(-180, -240), rs(-190, -185), rs(-198, -130), rs(-202, -80), rs(-204, -42) },
 				Ambushes = {
 					[2] = { Mob = "Bandit", Level = 15, Count = 2 },
 					[3] = { Mob = "Scorpion", Level = 15, Count = 2 },
@@ -572,12 +551,7 @@ Quests.List = {
 				Prop = "Seal",
 				Wake = { Mob = "SandGuard", Level = 19, Count = 2 },
 				-- Sellos de arena en los barrios hundidos, contra los muros.
-				Points = {
-					Vector3.new(318, 0, -830),
-					Vector3.new(482, 0, -850),
-					Vector3.new(318, 0, -975),
-					Vector3.new(482, 0, -1000),
-				},
+				Points = { rs(72, -266), rs(338, -144), rs(350, -306), rs(92, -356) },
 			},
 		},
 		Xp = 4500,

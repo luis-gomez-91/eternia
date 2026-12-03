@@ -5,11 +5,12 @@
 -- de cada uno. La geometría en caja gris la arma ArenaService; los jugadores
 -- (fogatas, portal, volver a la ciudad) los maneja WorldService.
 --
--- Cada subárea tiene su forma vista de arriba (`Region`). El Bosque Sombrío
--- (fichas/zonas/bosque-sombrio.md) es un mapa abierto con el Molino de Hilda
--- en el medio y sus 3 subáreas alrededor (World.Shadowwood); las Arenas Rojas
--- siguen en franjas hacia -Z hasta que se rehagan. Cada subárea tiene sus
--- cofres escondidos (una vez por cuenta, ZoneService). La Ciudadela (CityDef) es la de la tarea 4: los portales de
+-- Cada subárea tiene su forma vista de arriba (`Region`). Cada zona es un mapa
+-- abierto y cerrado con su pueblo en el medio y sus 3 subáreas alrededor: el
+-- Bosque Sombrío (fichas/zonas/bosque-sombrio.md, World.Shadowwood) con el
+-- Molino de Hilda y las Arenas Rojas (fichas/zonas/arenas-rojas.md,
+-- World.RedSands) con el Oasis de Sal. Cada subárea tiene sus cofres
+-- escondidos (una vez por cuenta, ZoneService). La Ciudadela (CityDef) es la de la tarea 4: los portales de
 -- las zonas que todavía no existen quedan apagados. Los nombres salen de la
 -- tabla de textos: Zone.<Id>, Subarea.<Id> y Place.<Id>.
 
@@ -39,6 +40,9 @@ export type SubareaDef = {
 	Region: { Vector2 },
 	Campfire: Vector3, -- centro de la fogata, sobre el suelo
 	Board: Vector3, -- tablón de encargos (Data/Quests), junto a la fogata
+	-- Fogatas de más, sin tablón (las zonas grandes tienen más fogatas que
+	-- subáreas, PLAN.md "Mapas abiertos"): reaparición y curación como la otra.
+	ExtraCampfires: { Vector3 }?,
 	Spawns: { SpawnDef },
 	Chests: { ChestDef },
 }
@@ -98,14 +102,6 @@ World.CampfireHeal = 0.1
 -- Valor del atributo "Zone" del jugador mientras está en la ciudad.
 World.City = "City"
 
-local function spawn(mob: string, level: number, x: number, z: number): SpawnDef
-	return { Mob = mob, Level = level, Position = Vector3.new(x, 0, z) }
-end
-
-local function chest(id: string, x: number, y: number, z: number, gold: number, requires: string?): ChestDef
-	return { Id = id, Position = Vector3.new(x, y, z), Gold = gold, Requires = requires }
-end
-
 -- Separación mínima entre las zonas y con la ciudad (de borde a borde): más
 -- que el radio de carga del place (StreamingTargetRadius, 1.024), así desde
 -- una zona no se ve nada de otra (PLAN.md, "Mapas abiertos").
@@ -126,13 +122,18 @@ local function sw(u: number, v: number, y: number?): Vector3
 	return SW_ORIGIN + Vector3.new(u, y or 0, v)
 end
 
--- Polígono del plano (en orden, sin repetir el primero) a coordenadas del mundo.
-local function swRegion(points: { { number } }): { Vector2 }
+-- Polígono del plano de una zona (en orden, sin repetir el primero, en
+-- coordenadas u, v desde `origin`) a coordenadas del mundo.
+local function planRegion(origin: Vector3, points: { { number } }): { Vector2 }
 	local region = {}
 	for _, point in points do
-		table.insert(region, Vector2.new(SW_ORIGIN.X + point[1], SW_ORIGIN.Z + point[2]))
+		table.insert(region, Vector2.new(origin.X + point[1], origin.Z + point[2]))
 	end
 	return region
+end
+
+local function swRegion(points: { { number } }): { Vector2 }
+	return planRegion(SW_ORIGIN, points)
 end
 
 World.Shadowwood = {
@@ -195,27 +196,69 @@ function World.Shadowwood.InWater(position: Vector3, margin: number?): boolean
 	return inRiver or inLake
 end
 
--- Plano de las Arenas Rojas (vista de arriba; el portal llega a la fogata del
--- Oasis de Sal). Está al este del Bosque Sombrío, centrada en x = 400, y
--- avanza hacia -Z igual que el Bosque. La geometría la arma ArenaService.
+-- Plano de las Arenas Rojas (fichas/zonas/arenas-rojas.md, "Mapa"): un mapa
+-- abierto de 840 studs por lado al norte de la ciudad, lejos de ella y del
+-- Bosque, con el Oasis de Sal en el medio. Mismas coordenadas que el Bosque
+-- (`u` al este y `v` al sur desde el centro, `RedSands.At`); lo que se camina
+-- llega a 380 studs del centro y el resto es el anillo de mesetas rojas que la
+-- cierra, con el cañón de Rashid al sureste.
+local RS_ORIGIN = Vector3.new(0, 0, -2300)
+
+local function rs(u: number, v: number, y: number?): Vector3
+	return RS_ORIGIN + Vector3.new(u, y or 0, v)
+end
+
 World.RedSands = {
-	X = 400, -- eje de la zona
-	HalfWidth = 95,
-	-- Oasis de Sal: de z = -50 a -330. Mar de Dunas: hasta -700. Ciudad
-	-- Enterrada: hasta -1060, con la puerta de la Tumba al fondo.
-	DunesStart = -330,
-	CityStart = -700,
-	CityEnd = -1060,
-	-- Pozo turquesa y carpas de la caravana (las 3 carretas del evento).
-	Well = Vector3.new(415, 0, -92),
-	Carts = { Vector3.new(372, 0, -100), Vector3.new(398, 0, -118), Vector3.new(436, 0, -104) },
-	-- Nido del Escorpión Rey (hondonada con huesos).
-	Nest = Vector3.new(358, 0, -588),
-	-- Escondite del Cabecilla Rashid, al borde del Oasis.
-	Hideout = Vector3.new(425, 0, -305),
-	-- Avenida de columnas de la Ciudad Enterrada y la puerta de la Tumba.
-	Gate = Vector3.new(400, 0, -1050),
+	Origin = RS_ORIGIN,
+	At = rs,
+	Half = 420,
+	Walkable = 380,
+	-- Pozo turquesa del pueblo: una pileta cuadrada de 2 × WellHalf de lado,
+	-- hundida y con agua (se nada), con las carpas y las 3 carretas de la
+	-- caravana alrededor (lo que defiende el evento de zona).
+	Well = rs(0, 0),
+	WellHalf = 20,
+	Carts = { rs(-38, 18), rs(40, 16), rs(0, -42) },
+	-- Oasis chico del Mar de Dunas, con la fogata 2 y la Guía Safia al este.
+	SmallOasis = rs(-260, -60),
+	SmallOasisHalf = 20,
+	-- Campos de sal al noroeste del pozo, campamento bandido al este y su torre
+	-- de vigía (un hito), y el cañón del sureste con el escondite de Rashid.
+	SaltFlats = rs(-95, -25),
+	BanditCamp = rs(170, 50),
+	WatchTower = rs(262, -18),
+	Canyon = { From = rs(215, 215), To = rs(365, 365), Half = 24 },
+	Hideout = rs(305, 305),
+	-- Meseta del mirador al suroeste: el lugar alto con vista de la zona.
+	Lookout = rs(-250, 250),
+	-- Nido del Escorpión Rey (hondonada con huesos) al fondo noroeste y
+	-- cementerio del borde, entre las dunas y la ciudad.
+	Nest = rs(-300, -300),
+	Cemetery = rs(-25, -295),
+	-- Ciudad Enterrada: avenida de columnas de norte a sur en u = AvenueU,
+	-- plaza con el obelisco gigante (el hito de la zona), 4 barrios hundidos y
+	-- la puerta de la Tumba en una grieta de las mesetas del norte.
+	AvenueU = 210,
+	GiantObelisk = rs(210, -230),
+	Quarters = { rs(90, -250), rs(320, -160), rs(330, -290), rs(110, -340) },
+	Gate = rs(210, -366),
+	-- Profundidad de las piletas (el agua llega casi al suelo).
+	WaterBed = -4,
 }
+
+-- El punto cae en el agua de las Arenas (el pozo o el oasis chico), con
+-- `margin` studs de más.
+function World.RedSands.InWater(position: Vector3, margin: number?): boolean
+	local plan = World.RedSands
+	local extra = margin or 0
+	for _, pool in { { plan.Well, plan.WellHalf }, { plan.SmallOasis, plan.SmallOasisHalf } } do
+		local offset = position - pool[1]
+		if math.abs(offset.X) <= pool[2] + extra and math.abs(offset.Z) <= pool[2] + extra then
+			return true
+		end
+	end
+	return false
+end
 
 local function swSpawn(mob: string, level: number, u: number, v: number): SpawnDef
 	return { Mob = mob, Level = level, Position = sw(u, v) }
@@ -372,31 +415,26 @@ local Shadowwood: ZoneDef = {
 	},
 }
 
-local RS = World.RedSands
+local RSP = World.RedSands
 
--- Franja de las Arenas Rojas de z = `front` a `back`, de borde a borde.
-local function rsBand(front: number, back: number): { Vector2 }
-	local west, east = RS.X - RS.HalfWidth, RS.X + RS.HalfWidth
-	return { Vector2.new(west, front), Vector2.new(east, front), Vector2.new(east, back), Vector2.new(west, back) }
+local function rsRegion(points: { { number } }): { Vector2 }
+	return planRegion(RS_ORIGIN, points)
 end
 
--- `count` mobs en círculo de `radius` studs alrededor de (cx, cz), cada uno
--- en `levels[i]` (el último se repite).
-local function pack(
-	mob: string,
-	levels: { number },
-	cx: number,
-	cz: number,
-	count: number,
-	radius: number
-): { SpawnDef }
+local function rsChest(id: string, u: number, v: number, y: number, gold: number, requires: string?): ChestDef
+	return { Id = id, Position = rs(u, v, y), Gold = gold, Requires = requires }
+end
+
+-- `count` mobs en círculo de `radius` studs alrededor de (u, v) del plano,
+-- cada uno en `levels[i]` (el último se repite).
+local function pack(mob: string, levels: { number }, u: number, v: number, count: number, radius: number): { SpawnDef }
 	local list = {}
 	for i = 1, count do
-		local angle = (i / count) * 2 * math.pi + cz * 0.01
+		local angle = (i / count) * 2 * math.pi + v * 0.01
 		local level = levels[math.min(i, #levels)]
-		local x = if count == 1 then cx else cx + math.sin(angle) * radius
-		local z = if count == 1 then cz else cz + math.cos(angle) * radius
-		table.insert(list, spawn(mob, level, math.round(x), math.round(z)))
+		local du = if count == 1 then 0 else math.round(math.sin(angle) * radius)
+		local dv = if count == 1 then 0 else math.round(math.cos(angle) * radius)
+		table.insert(list, { Mob = mob, Level = level, Position = rs(u + du, v + dv) })
 	end
 	return list
 end
@@ -409,104 +447,153 @@ local function join(...: { SpawnDef }): { SpawnDef }
 	return result
 end
 
+-- Bordes entre las subáreas (en el plano): el Oasis rodea el pueblo y ocupa el
+-- sur; el Mar de Dunas, el oeste y el noroeste; la Ciudad Enterrada, el
+-- noreste. Dunas y Ciudad se tocan al norte (de RS_JOIN a RS_NORTH).
+local RS_WEST = { -380, 70 } -- borde oeste entre el Oasis y las Dunas
+local RS_JOIN = { -10, -130 } -- donde se juntan las 3
+local RS_NORTH = { 60, -380 } -- borde norte entre las Dunas y la Ciudad
+local RS_EAST = { 380, -50 } -- borde este entre el Oasis y la Ciudad
+
 local RedSands: ZoneDef = {
 	Id = "RedSands",
 	MinLevel = 10,
 	MaxLevel = 20,
 	Subareas = {
 		{
+			-- El pueblo y todo el sur: campos de sal, rocas con escorpiones, el
+			-- campamento bandido con su torre al este y el cañón del sureste.
 			Id = "SaltOasis",
 			Zone = "RedSands",
 			MinLevel = 10,
 			MaxLevel = 13,
-			-- Desde la entrada (el portal llega al pozo, antes del muro del frente).
-			Region = rsBand(-40, RS.DunesStart),
-			-- Junto al pozo, donde se llega desde el portal.
-			Campfire = Vector3.new(400, 0, -70),
-			Board = Vector3.new(386, 0, -74),
+			Region = rsRegion({
+				{ -380, 380 },
+				RS_WEST,
+				{ -190, 50 },
+				{ -150, -90 },
+				RS_JOIN,
+				{ 150, -50 },
+				RS_EAST,
+				{ 380, 380 },
+			}),
+			-- Al sur del pozo: adonde llega el portal.
+			Campfire = rs(0, 48),
+			Board = rs(-12, 44),
 			Spawns = join(
-				-- Escorpiones entre las rocas, al oeste del pozo
-				pack("Scorpion", { 10, 10, 11 }, 345, -150, 3, 7),
-				pack("Scorpion", { 11, 12, 12 }, 340, -215, 3, 7),
-				-- Campamento bandido al este
-				pack("Bandit", { 10, 10, 11, 11 }, 455, -190, 4, 8),
-				pack("Bandit", { 12, 12, 13, 13 }, 450, -255, 4, 8),
-				-- Escarabajos en los campos de sal
-				pack("Beetle", { 11, 12, 13 }, 385, -235, 3, 8),
-				pack("Beetle", { 12, 13 }, 470, -140, 2, 5),
-				-- Escondite de Rashid, jefe de la historia 2
-				pack("BanditChief", { 15 }, RS.Hideout.X, RS.Hideout.Z, 1, 0),
-				pack("Bandit", { 13, 13 }, RS.Hideout.X, RS.Hideout.Z + 8, 2, 12)
+				-- Rocas con escorpiones al sur y al suroeste
+				pack("Scorpion", { 10, 10, 11 }, -110, 150, 3, 7),
+				pack("Scorpion", { 11, 12, 12 }, -60, 250, 3, 7),
+				pack("Scorpion", { 11, 11, 12 }, 60, 250, 3, 7),
+				-- Campamento bandido al este y su torre de vigía
+				pack("Bandit", { 10, 10, 11, 11 }, 170, 50, 4, 8),
+				pack("Bandit", { 12, 12, 13, 13 }, 255, 8, 4, 9),
+				-- Escarabajos en los campos de sal y en la arena suelta del sur
+				pack("Beetle", { 11, 12, 13 }, -95, -25, 3, 8),
+				pack("Beetle", { 12, 13 }, 130, 170, 2, 5),
+				-- Escondite de Rashid, jefe de la historia 2, en el cañón
+				pack("BanditChief", { 15 }, 305, 305, 1, 0),
+				pack("Bandit", { 13, 13 }, 293, 293, 2, 10)
 			),
 			Chests = {
-				chest("FallenPalm", 352, 0, -100, 150),
-				chest("BehindTents", 372, 0, -60, 160),
-				chest("BanditStash", 470, 0, -215, 180),
+				rsChest("FallenPalm", 55, -60, 0, 150),
+				rsChest("BehindTents", -58, -48, 0, 160),
+				rsChest("BanditStash", 195, 70, 0, 180),
 			},
 		},
 		{
+			-- Oeste y noroeste: dunas altas, campamentos de bandidos y
+			-- ballesteros, el oasis chico, el nido y el cementerio del borde.
 			Id = "DuneSea",
 			Zone = "RedSands",
 			MinLevel = 14,
 			MaxLevel = 17,
-			Region = rsBand(RS.DunesStart, RS.CityStart),
-			-- Oasis chico del Mar de Dunas.
-			Campfire = Vector3.new(400, 0, -365),
-			Board = Vector3.new(414, 0, -371),
+			Region = rsRegion({
+				{ -380, -380 },
+				RS_NORTH,
+				RS_JOIN,
+				{ -150, -90 },
+				{ -190, 50 },
+				RS_WEST,
+			}),
+			-- Oasis chico, al este de su pileta.
+			Campfire = rs(-205, -30),
+			Board = rs(-193, -36),
+			-- Fogata del cementerio, entre las dunas y la ciudad.
+			ExtraCampfires = { rs(-70, -220) },
 			Spawns = join(
-				pack("Bandit", { 14, 14, 15 }, 345, -430, 3, 7),
-				pack("BanditArcher", { 14, 15 }, 340, -445, 2, 12),
-				pack("Scorpion", { 14, 14, 15 }, 450, -450, 3, 7),
-				pack("Bandit", { 15, 15, 16 }, 372, -525, 3, 7),
-				pack("BanditArcher", { 15, 16 }, 390, -545, 2, 12),
+				-- Campamento junto al oasis chico (oeste)
+				pack("Bandit", { 14, 14 }, -320, -10, 2, 7),
+				pack("BanditArcher", { 14, 14 }, -330, -24, 2, 12),
+				-- Campamento del centro
+				pack("Bandit", { 14, 14, 15 }, -120, -170, 3, 7),
+				pack("BanditArcher", { 14, 15 }, -125, -185, 2, 12),
+				pack("Scorpion", { 14, 14, 15 }, -80, -240, 3, 7),
+				-- Campamento del oeste
+				pack("Bandit", { 15, 15, 16 }, -300, -150, 3, 7),
+				pack("BanditArcher", { 15, 16 }, -305, -165, 2, 12),
+				pack("Scorpion", { 16, 16 }, -250, -220, 2, 6),
+				-- Campamento del norte
+				pack("Bandit", { 16, 16, 16 }, -170, -310, 3, 7),
+				pack("BanditArcher", { 16, 17 }, -175, -325, 2, 12),
 				-- Nido del Escorpión Rey (élite cada 10 min)
-				pack("ScorpionKing", { 16 }, RS.Nest.X, RS.Nest.Z, 1, 0),
-				pack("Bandit", { 16, 16, 16 }, 455, -600, 3, 7),
-				pack("BanditArcher", { 16, 17 }, 465, -620, 2, 12),
-				pack("Scorpion", { 16, 16 }, 395, -645, 2, 6),
+				{ { Mob = "ScorpionKing", Level = 16, Position = RSP.Nest } },
 				-- Cementerio al borde de la Ciudad Enterrada
-				pack("Mummy", { 16, 17, 17 }, 455, -680, 3, 7)
+				pack("Mummy", { 16, 17, 17 }, -25, -295, 3, 8),
+				pack("Mummy", { 17, 17 }, 5, -335, 2, 6)
 			),
 			Chests = {
-				chest("DuneTop", 455, 8, -470, 220),
-				chest("CamelBones", 340, 0, -400, 240),
-				chest("KingNest", 344, 0, -578, 280),
-				chest("SandCurtain", 462, 0, -382, 300, "RouteBeacons"),
+				-- En lo alto de la duna grande (8 studs).
+				rsChest("DuneTop", -245, -155, 8, 220),
+				rsChest("CamelBones", -330, 50, 0, 240),
+				rsChest("KingNest", -318, -318, 0, 280),
+				rsChest("SandCurtain", -362, -90, 0, 300, "RouteBeacons"),
 			},
 		},
 		{
+			-- Noreste: la avenida de columnas, la plaza del obelisco gigante,
+			-- los barrios hundidos y la puerta de la Tumba al fondo norte.
 			Id = "BuriedCity",
 			Zone = "RedSands",
 			MinLevel = 18,
 			MaxLevel = 20,
-			Region = rsBand(RS.CityStart, RS.CityEnd),
+			Region = rsRegion({
+				RS_NORTH,
+				{ 380, -380 },
+				RS_EAST,
+				{ 150, -50 },
+				RS_JOIN,
+			}),
 			-- Al pie de la avenida.
-			Campfire = Vector3.new(400, 0, -735),
-			Board = Vector3.new(386, 0, -741),
+			Campfire = rs(210, -95),
+			Board = rs(198, -101),
 			Spawns = join(
-				-- Casas hundidas: 3 momias con un sacerdote
-				pack("Mummy", { 18, 18, 19 }, 350, -780, 3, 7),
-				pack("MummyPriest", { 18 }, 350, -795, 1, 0),
-				pack("Mummy", { 18, 19, 19 }, 450, -800, 3, 7),
-				pack("MummyPriest", { 19 }, 450, -815, 1, 0),
-				pack("Mummy", { 19, 19, 19 }, 345, -895, 3, 7),
-				pack("MummyPriest", { 19, 20 }, 345, -910, 2, 6),
-				pack("Mummy", { 19, 19, 19 }, 455, -930, 3, 7),
-				pack("MummyPriest", { 20 }, 455, -945, 1, 0),
-				-- Estatuas vivas junto a la avenida
-				pack("SandGuard", { 19 }, 372, -850, 1, 0),
-				pack("SandGuard", { 19 }, 428, -870, 1, 0),
-				pack("SandGuard", { 20 }, 372, -975, 1, 0),
-				pack("SandGuard", { 20 }, 428, -990, 1, 0),
-				-- Un Centurión por barrio (encargo 12)
-				pack("Centurion", { 18 }, 322, -800, 1, 0),
-				pack("Centurion", { 19 }, 478, -905, 1, 0),
-				pack("Centurion", { 19 }, 322, -1000, 1, 0)
+				-- Barrio este, el más cerca del pueblo
+				pack("Mummy", { 18, 19, 19 }, 320, -160, 3, 8),
+				pack("MummyPriest", { 18 }, 330, -150, 1, 0),
+				pack("Centurion", { 18 }, 345, -175, 1, 0),
+				-- Barrio oeste
+				pack("Mummy", { 18, 18, 19 }, 90, -250, 3, 8),
+				pack("MummyPriest", { 19 }, 80, -240, 1, 0),
+				pack("Centurion", { 19 }, 65, -262, 1, 0),
+				-- Barrio del noreste
+				pack("Mummy", { 19, 19, 19 }, 330, -290, 3, 8),
+				pack("MummyPriest", { 19, 20 }, 340, -280, 2, 6),
+				pack("Centurion", { 19 }, 352, -305, 1, 0),
+				-- Barrio del noroeste, junto a la puerta
+				pack("Mummy", { 19, 19, 19 }, 110, -340, 3, 8),
+				pack("MummyPriest", { 20 }, 120, -330, 1, 0),
+				-- Estatuas vivas en la avenida
+				pack("SandGuard", { 19 }, 198, -150, 1, 0),
+				pack("SandGuard", { 19 }, 222, -190, 1, 0),
+				pack("SandGuard", { 20 }, 198, -275, 1, 0),
+				pack("SandGuard", { 20 }, 222, -310, 1, 0)
 			),
 			Chests = {
-				chest("ColumnTop", 400, 14, -905, 320),
-				chest("SunkenHouse", 335, 0, -950, 360),
-				chest("SealedHall", 466, 0, -1025, 400, "BreakSeals"),
+				-- En la cima de una columna, subiendo por otra caída (14 studs).
+				rsChest("ColumnTop", 290, -225, 14, 320),
+				rsChest("SunkenHouse", 104, -352, 0, 360),
+				rsChest("SealedHall", 290, -360, 0, 400, "BreakSeals"),
 			},
 		},
 	},
