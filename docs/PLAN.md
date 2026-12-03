@@ -115,12 +115,15 @@ Cada zona es un mapa abierto, como las zonas de WoW (Elwynn, Páramos de Ponient
   Con caminos que dan vueltas, alturas y peleas en el medio, cruzar una zona lleva en la práctica de 1 a 2 minutos.
 - **Pueblo en el centro:** el portal desde la Ciudadela llega al pueblo de la zona, con la primera fogata, el tablón de encargos y el NPC que presenta la zona. Es el lugar del evento de zona.
 - **Subáreas alrededor, no en fila:** la subárea de entrada rodea el pueblo; las otras dos quedan hacia lados distintos y se tocan entre sí, así se puede pasar de una a otra sin volver al centro. La dificultad sube al alejarse del pueblo y la puerta de la mazmorra queda en el borde más lejano.
-- **Caminos opcionales:** un camino principal une el pueblo, las fogatas y la puerta de la mazmorra, pero todo se puede recorrer campo a través (bosque, dunas, nieve, agua baja).
+- **Caminos opcionales:** un camino principal une el pueblo, las fogatas y la puerta de la mazmorra, pero todo se puede recorrer campo a través (bosque, dunas, nieve; los ríos se cruzan nadando o por un vado).
 - **Hitos que se ven de lejos:** al menos 3 por zona, visibles desde el pueblo (una torre, un molino, un obelisco, el volcán). Sirven para orientarse sin mapa y dan ganas de ir.
 - **Algo cada pocos pasos:** un punto de interés cada 80 a 100 studs (campamento, cueva, ruina, granja tomada, cofre, NPC, lago). Nunca más de 15 a 20 s caminando sin nada que ver ni hacer.
 - **Campamentos y espacio abierto:** los mobs hostiles viven en campamentos de 3 a 5 con espacio entre ellos, para poder elegir qué pelear; los neutrales andan sueltos en los campos, el bosque o las dunas.
 - **Alturas y rincones:** colinas, mesetas, cuevas y al menos un lugar alto con vista de toda la zona. En las zonas grandes parte del tamaño es vertical (subir la montaña de los Picos o el cráter del Volcán): se siente grande sin ocupar tanto terreno. Los cofres escondidos van en lugares que se ven pero cuesta llegar.
-- **Bordes naturales:** montañas, acantilados, mar, ríos de lava o pantano profundo; nunca paredes invisibles.
+- **Zona cerrada:** de una zona solo se sale por el portal o volviendo a la ciudad (H); no hay borde por donde saltar ni caer. La rodea un anillo continuo de paredes naturales altas (montañas, riscos, glaciares, árboles muertos gigantes, roca volcánica) de 70 studs o más, con las piezas encimadas para que no queden huecos ni se puedan trepar con saltos o esquives. El mar, la lava o el pantano profundo pueden verse por encima de esa pared o desde un lugar alto, pero nunca son el borde que se toca. Detrás va una pared invisible de seguridad que jugando normal no se toca (solo frena a quien encuentre cómo subir), y quien cae por debajo del mapa vuelve a su última fogata (`World.FallLimit`).
+- **Lejos de todo:** cada zona queda a más de 1.500 studs de la ciudad y de las otras zonas (`World.ZoneSpacing`, más que el radio de carga del place), así que desde una zona no se ve ni se carga otra.
+- **Agua de verdad:** ríos, lagos y charcas son cauces hundidos (unos 4 studs) con agua de Terrain, donde se nada y se va más lento; los arroyos chicos, agua baja de Terrain que se vadea. Nada de agua pintada sobre el suelo. Los mobs, fogatas, cofres y puntos de encargos quedan fuera del agua (salvo un cofre escondido a propósito), y lo comprueba una prueba.
+- **Puentes:** van de orilla a orilla, con el tablero casi al nivel del suelo (sin rampas sueltas), barandas y pilares en el agua; el camino llega hasta cada punta.
 - **Viaje:** una fogata en la entrada de cada subárea y, en las zonas grandes, más (ver la tabla), para no cruzar todo cada vez que se muere o se entrega un encargo; desde cualquiera se viaja a las ya descubiertas de la zona. H vuelve a la ciudad.
 - **Rendimiento:** la zona carga por partes (`StreamingEnabled`), con un presupuesto de piezas por zona y modelos simples para lo que se ve de lejos, para que ande en celulares ([GUIA-VISUAL-TECNICA.md](GUIA-VISUAL-TECNICA.md#presupuestos-orientativos)).
 
@@ -141,7 +144,7 @@ Cada zona es un mapa abierto, como las zonas de WoW (Elwynn, Páramos de Ponient
                      Claro del Molino (1–3)
           Ogro del Claro ── MOLINO DE HILDA (pueblo, fogata 1, portal) ── campos de trigo
           (claro al suroeste)          huerto            campamento goblin (sureste)
-                              [Acantilados y mar al sur]
+                              [Riscos altos al sur]
 ```
 
 - **Pueblo:** el Molino de Hilda, con la granja, el huerto, la fogata, el tablón y la Molinera Hilda. La invasión goblin viene del bosque hacia él.
@@ -151,7 +154,7 @@ Cada zona es un mapa abierto, como las zonas de WoW (Elwynn, Páramos de Ponient
 - **Mazmorra:** la puerta de la Guarida de Raíz Negra, al norte detrás de las ruinas, en una grieta con raíces negras.
 - **Fogatas (3):** en el Molino de Hilda, en el claro de las luciérnagas y al pie de la escalinata de las ruinas.
 - **Hitos:** las aspas del molino, el árbol gigante del bosque y el cristal morado sobre la colina del templo.
-- **Bordes:** montañas al norte y al oeste, el cañón del río al este y acantilados con el mar al sur.
+- **Bordes:** un anillo de montañas altas: al norte y al oeste, al este donde el río se mete en el cañón y riscos al sur.
 
 #### Arenas Rojas (10–20)
 
@@ -177,7 +180,7 @@ Cada zona es un mapa abierto, como las zonas de WoW (Elwynn, Páramos de Ponient
 - **Mazmorra:** la puerta de la Tumba del Faraón Olvidado, al fondo norte de la ciudad.
 - **Fogatas (4):** junto al pozo del Oasis, en el oasis chico del Mar de Dunas, al pie de la avenida de la Ciudad Enterrada y una más en el cementerio del borde, entre las dunas y la ciudad.
 - **Hitos:** el obelisco gigante de la Ciudad Enterrada, las palmeras del oasis y la torre de vigía bandida.
-- **Bordes:** mesetas rojas y acantilados alrededor, con un cañón al sureste.
+- **Bordes:** mesetas rojas altas alrededor, con un cañón al sureste.
 
 #### Picos Helados (20–30)
 
@@ -204,7 +207,7 @@ Cada zona es un mapa abierto, como las zonas de WoW (Elwynn, Páramos de Ponient
 - **Mazmorra:** la Fortaleza de Escarcha, en la cima norte, que se ve desde toda la zona.
 - **Fogatas (4):** en el Campamento Enano, en el refugio de montaña del Paso del Viento, a la entrada de la mina tomada y en el santuario de la Cumbre Helada.
 - **Hitos:** la fortaleza en la cima, la aurora sobre la cumbre y la chimenea de la forja enana.
-- **Bordes:** glaciares y precipicios.
+- **Bordes:** glaciares y paredes de roca y hielo; los precipicios quedan dentro, con baranda de roca, y nunca dan al vacío.
 
 #### Pantano Maldito (30–40)
 
@@ -229,7 +232,7 @@ Cada zona es un mapa abierto, como las zonas de WoW (Elwynn, Páramos de Ponient
 - **Mazmorra:** la Catedral Hundida, al fondo norte; su torre asoma del agua y se ve desde todo el pantano.
 - **Fogatas (4):** en el Refugio del Barquero, en el islote de la Ciénaga, al pie de la loma del Cementerio y en el barco hundido.
 - **Hitos:** la torre de la catedral, la luna roja y el molino de agua roto.
-- **Bordes:** pantano profundo (agua que no se puede cruzar) y bosque muerto cerrado.
+- **Bordes:** bosque muerto cerrado de árboles gigantes y riscos; el pantano profundo se ve detrás pero no se llega a él.
 
 #### Volcán Infernal (40–50)
 
@@ -253,7 +256,7 @@ Cada zona es un mapa abierto, como las zonas de WoW (Elwynn, Páramos de Ponient
 - **Mazmorra:** la Guarida del Dragón, dentro del cráter.
 - **Fogatas (5):** en el Bastión de la Ceniza, junto a los géiseres, en la cueva fresca de la Forja Demoníaca, a la mitad de la subida al cráter y en el borde del Cráter del Dragón.
 - **Hitos:** el volcán humeante, que se ve desde toda la zona; la fortaleza de la forja y los ríos de lava que brillan de noche.
-- **Bordes:** mar de lava y acantilados.
+- **Bordes:** paredes de roca volcánica; el mar de lava se ve por encima o desde el cráter, sin poder caer en él.
 
 ### Reglas de dificultad
 

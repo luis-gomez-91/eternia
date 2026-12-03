@@ -656,7 +656,8 @@ local SW_PATHS = {
 	{ { 0, 50 }, { -60, 38 }, { -150, 20 }, { -165, -50 }, { -158, -98 } },
 	{ { -175, -140 }, { -205, -180 }, { -248, -238 } },
 	-- Pueblo → puente → fogata de las Ruinas → escalinata, y por el este a la puerta
-	{ { 0, 50 }, { 40, 5 }, { 100, -40 }, { 120, -70 }, { 120, -100 }, { 180, -150 }, { 180, -186 } },
+	{ { 0, 50 }, { 40, 5 }, { 100, -36 }, { 120, -44 } },
+	{ { 120, -76 }, { 120, -100 }, { 180, -150 }, { 180, -186 } },
 	{ { 180, -150 }, { 262, -195 }, { 262, -275 }, { 180, -284 } },
 	-- Pueblo → claro del Ogro
 	{ { 0, 50 }, { -80, 140 }, { -178, 205 } },
@@ -680,28 +681,52 @@ local function strip(name: string, a: Vector2, b: Vector2, width: number, color:
 	return part
 end
 
+-- Grosor del suelo: tapa los costados del cauce del río y del lago.
+local GROUND_DEPTH = 6
+
 -- Suelo: filas de GROUND_CELL studs que juntan las celdas seguidas de la misma
 -- subárea, así el color muestra la forma de cada una. Fuera de las subáreas
--- (los bordes) va roca. Al sur, el suelo termina en el acantilado.
+-- (los bordes) va roca. Las celdas del río y del lago quedan hundidas hasta
+-- SW.WaterBed y se llenan con agua de Terrain, donde se nada.
 local function buildSwGround()
-	local half, edge = SW.Half, SW.Walkable
-	for v = -half, edge - GROUND_CELL, GROUND_CELL do
+	local half = SW.Half
+	local bed = SW.WaterBed
+	local terrain = workspace.Terrain
+	for v = -half, half - GROUND_CELL, GROUND_CELL do
 		local runStart, runColor = -half, nil :: Color3?
 		local function flush(uEnd: number)
-			if runColor then
-				local center = sw((runStart + uEnd) / 2, v + GROUND_CELL / 2)
+			if not runColor then
+				return
+			end
+			local center = sw((runStart + uEnd) / 2, v + GROUND_CELL / 2)
+			local width = uEnd - runStart
+			if runColor == WATER then
+				local floor = block(
+					"WaterBed",
+					Vector3.new(width, 2, GROUND_CELL),
+					CFrame.new(center.X, bed - 1, center.Z),
+					ROCK_DARK
+				)
+				floor.Material = Enum.Material.Mud
+				terrain:FillBlock(
+					CFrame.new(center.X, (bed + FLOOR_TOP - 0.6) / 2, center.Z),
+					Vector3.new(width, FLOOR_TOP - 0.6 - bed, GROUND_CELL),
+					Enum.Material.Water
+				)
+			else
 				local ground = block(
 					"Ground",
-					Vector3.new(uEnd - runStart, 1, GROUND_CELL),
-					CFrame.new(center.X, FLOOR_TOP - 0.5, center.Z),
+					Vector3.new(width, GROUND_DEPTH, GROUND_CELL),
+					CFrame.new(center.X, FLOOR_TOP - GROUND_DEPTH / 2, center.Z),
 					runColor
 				)
 				ground.Material = if runColor == ROCK then Enum.Material.Slate else Enum.Material.Grass
 			end
 		end
 		for u = -half, half - GROUND_CELL, GROUND_CELL do
-			local subarea = World.SubareaAt(sw(u + GROUND_CELL / 2, v + GROUND_CELL / 2))
-			local color = if subarea then GROUND_COLORS[subarea.Id] else ROCK
+			local cell = sw(u + GROUND_CELL / 2, v + GROUND_CELL / 2)
+			local subarea = World.SubareaAt(cell)
+			local color = if SW.InWater(cell) then WATER elseif subarea then GROUND_COLORS[subarea.Id] else ROCK
 			if color ~= runColor then
 				flush(u)
 				runStart, runColor = u, color
@@ -711,63 +736,61 @@ local function buildSwGround()
 	end
 end
 
--- Bordes naturales: montañas al norte y al oeste (con la grieta de la puerta
--- de la mazmorra), la pared del cañón al este y el acantilado con el mar al sur.
+-- Bordes: un anillo continuo de montañas altas (70 a 110 studs, encimadas
+-- para que no queden huecos ni se puedan trepar) que cierra la zona por los 4
+-- lados, con la grieta de la puerta de la mazmorra al norte. Detrás, una pared
+-- invisible por si alguien encuentra cómo subir: jugando normal no se toca.
+-- Solo se sale por el portal o volviendo a la ciudad.
 local function buildSwBorders()
 	local rng = Random.new(7)
-	local half, edge = SW.Half, SW.Walkable
+	local half = SW.Half
 	local function mountain(u: number, v: number)
-		local height = rng:NextNumber(38, 72)
+		local height = rng:NextNumber(70, 110)
 		local at = sw(u, v)
 		local peak = block(
 			"Mountain",
-			Vector3.new(rng:NextNumber(36, 44), height, rng:NextNumber(36, 44)),
-			CFrame.new(at.X, FLOOR_TOP + height / 2 - 2, at.Z) * CFrame.Angles(0, rng:NextNumber(0, math.pi), 0),
+			Vector3.new(rng:NextNumber(38, 46), height, rng:NextNumber(38, 46)),
+			CFrame.new(at.X, FLOOR_TOP + height / 2 - 2, at.Z) * CFrame.Angles(0, math.rad(rng:NextNumber(-12, 12)), 0),
 			if rng:NextNumber() < 0.5 then ROCK else ROCK_DARK
 		)
 		peak.Material = Enum.Material.Slate
 	end
 	local door = SW.DungeonDoor - SW.Origin
-	for i = -half, edge, 28 do
+	local inset = half - 20
+	for i = -half, half, 24 do
 		-- Norte, salvo la grieta de la puerta.
-		if math.abs(i - door.X) > 26 then
-			mountain(i, -half + 20)
+		if math.abs(i - door.X) > 24 then
+			mountain(i, -inset)
 		end
-		mountain(-half + 20, i)
+		mountain(i, inset)
+		mountain(-inset, i)
+		mountain(inset, i)
 	end
-	-- Grieta de la puerta: dos paredes de roca que la encierran.
+	-- Grieta de la puerta: paredes a los lados y roca detrás, tan altas como las montañas.
 	for _, side in { -1, 1 } do
-		local at = sw(door.X + side * 17, door.Z - 14)
-		block("CrackWall", Vector3.new(10, 34, 34), CFrame.new(at.X, FLOOR_TOP + 15, at.Z), ROCK_DARK).Material =
+		local at = sw(door.X + side * 17, door.Z - 16)
+		block("CrackWall", Vector3.new(10, 90, 32), CFrame.new(at.X, FLOOR_TOP + 43, at.Z), ROCK_DARK).Material =
 			Enum.Material.Slate
 	end
-	-- Cañón del este.
-	for v = -half, edge, 26 do
-		local height = rng:NextNumber(24, 34)
-		local at = sw(half - 18, v)
-		block("CanyonWall", Vector3.new(36, height, 30), CFrame.new(at.X, FLOOR_TOP + height / 2, at.Z), ROCK).Material =
-			Enum.Material.Slate
-	end
-	-- Acantilado: rocas bajas al borde, la pared que cae y el mar abajo.
-	for u = -half + 30, half - 30, 16 do
-		local at = sw(u + rng:NextNumber(-3, 3), edge - 4)
-		onFloor(
-			"CliffRock",
-			Vector3.new(rng:NextNumber(10, 16), rng:NextNumber(3, 6), rng:NextNumber(5, 8)),
-			at.X,
-			at.Z,
-			ROCK,
-			rng:NextNumber(-20, 20)
-		).Material =
-			Enum.Material.Slate
-	end
-	local cliff = sw(0, edge + 2)
-	block("CliffFace", Vector3.new(half * 2, 30, 4), CFrame.new(cliff.X, FLOOR_TOP - 15, cliff.Z), ROCK_DARK).Material =
+	local back = sw(door.X, -half + 15)
+	block("CrackBack", Vector3.new(64, 100, 30), CFrame.new(back.X, FLOOR_TOP + 48, back.Z), ROCK).Material =
 		Enum.Material.Slate
-	local sea = sw(0, edge + 200)
-	local water = block("Sea", Vector3.new(half * 2 + 400, 1, 400), CFrame.new(sea.X, -24, sea.Z), SEA)
-	water.Material = Enum.Material.Glass
-	water.Transparency = 0.1
+	-- Pared invisible de seguridad, por fuera de las montañas.
+	local height = 400
+	for _, side in { -1, 1 } do
+		for _, alongU in { true, false } do
+			local at = if alongU then sw(0, side * (half + 1)) else sw(side * (half + 1), 0)
+			local limit = block(
+				"ZoneLimit",
+				if alongU then Vector3.new(half * 2 + 4, height, 2) else Vector3.new(2, height, half * 2 + 4),
+				CFrame.new(at.X, height / 2 - 10, at.Z),
+				ROCK
+			)
+			limit.Transparency = 1
+			limit.CanQuery = false
+			limit.CastShadow = false
+		end
+	end
 end
 
 local function buildSwPaths()
@@ -855,8 +878,8 @@ local function swKeepOut(): (Vector2) -> boolean
 				end
 			end
 		end
-		-- El río.
-		return math.abs(point.Y - SW.RiverV) > 14 or point.X < SW.RiverFrom - 10
+		-- El río y el lago (las celdas hundidas llegan hasta media celda más allá).
+		return not SW.InWater(sw(point.X, point.Y), GROUND_CELL / 2 + 4)
 	end
 end
 
@@ -1030,42 +1053,36 @@ local function buildSwClearing(clear: (Vector2) -> boolean)
 	end
 end
 
--- Río de oeste a este (agua baja, se vadea) con el arroyo que baja del lago y
--- el puente de piedra arqueado (el cofre queda debajo).
+-- Río: el cauce y el agua los arma el suelo (buildSwGround). Aquí, las rocas
+-- donde nace y las de las orillas, y el puente de piedra de orilla a orilla:
+-- un tablero apenas sobre el suelo con barandas y dos pilares en el agua (el
+-- cofre queda en el fondo, debajo del tablero).
 local function buildSwRiver()
-	local lake = SW.Lake - SW.Origin
-	local stream = {
-		Vector2.new(lake.X + SW.LakeRadius - 4, lake.Z - 8),
-		Vector2.new(-120, -55),
-		Vector2.new(SW.RiverFrom, SW.RiverV),
-	}
-	for i = 2, #stream do
-		strip("Stream", stream[i - 1], stream[i], 8, WATER, 0.06).Material = Enum.Material.Glass
-	end
-	strip("River", Vector2.new(SW.RiverFrom, SW.RiverV), Vector2.new(SW.Walkable + 10, SW.RiverV), 18, WATER, 0.06).Material =
-		Enum.Material.Glass
 	local bridge = SW.Bridge
-	block("BridgeDeck", Vector3.new(12, 1, 20), CFrame.new(bridge.X, FLOOR_TOP + 4, bridge.Z), TEMPLE).Material =
+	local span = SW.RiverHalf * 2 + 14
+	block("BridgeDeck", Vector3.new(12, 1, span), CFrame.new(bridge.X, FLOOR_TOP + 0.5, bridge.Z), TEMPLE).Material =
 		Enum.Material.Cobblestone
 	for _, side in { -1, 1 } do
-		local wedge = Instance.new("WedgePart")
-		wedge.Name = "BridgeRamp"
-		wedge.Size = Vector3.new(12, 4.5, 9)
-		-- El lado alto de la cuña mira al puente.
-		wedge.CFrame = CFrame.new(bridge.X, FLOOR_TOP + 2.25, bridge.Z + side * 14.5)
-			* CFrame.Angles(0, if side > 0 then 0 else math.pi, 0)
-		wedge.Color = TEMPLE
-		wedge.Material = Enum.Material.Cobblestone
-		wedge.Anchored = true
-		wedge.Parent = folder
 		block(
 			"BridgeRail",
-			Vector3.new(1, 1.5, 20),
-			CFrame.new(bridge.X + side * 5.5, FLOOR_TOP + 5.25, bridge.Z),
+			Vector3.new(1, 2.5, span),
+			CFrame.new(bridge.X + side * 5.5, FLOOR_TOP + 2.25, bridge.Z),
+			TEMPLE
+		).Material =
+			Enum.Material.Cobblestone
+		for _, along in { -1, 1 } do
+			onFloor("BridgePost", Vector3.new(1.6, 4, 1.6), bridge.X + side * 5.5, bridge.Z + along * span / 2, TEMPLE)
+		end
+		local pier = block(
+			"BridgePier",
+			Vector3.new(12, -SW.WaterBed, 2.5),
+			CFrame.new(bridge.X, SW.WaterBed / 2, bridge.Z + side * 5),
 			TEMPLE
 		)
+		pier.Material = Enum.Material.Cobblestone
 	end
-	for _, at in { { 60, -82 }, { 200, -58 }, { 260, -84 }, { 10, -60 } } do
+	-- Rocas donde nace el río y en las orillas.
+	for _, at in { { -40, -60 }, { -38, -47 }, { -38, -73 }, { 60, -80 }, { 200, -80 }, { 260, -38 }, { 10, -40 } } do
 		local point = sw(at[1], at[2])
 		boulder(point.X, point.Z, at[1])
 	end
@@ -1152,17 +1169,14 @@ local function buildSwForest(clear: (Vector2) -> boolean)
 		swProp("EggSacs", at[1], at[2])
 	end
 
-	-- Lago neblinoso y su niebla.
+	-- Lago neblinoso (hundido con su agua en buildSwGround), rocas en la
+	-- orilla y su niebla.
 	local lake = SW.Lake
-	local water = block(
-		"Lake",
-		Vector3.new(0.2, SW.LakeRadius * 2, SW.LakeRadius * 2),
-		CFrame.new(lake + Vector3.new(0, FLOOR_TOP + 0.08, 0)) * CFrame.Angles(0, 0, math.rad(90)),
-		WATER,
-		Enum.PartType.Cylinder
-	)
-	water.Material = Enum.Material.Glass
-	water.CanCollide = false
+	for i = 0, 6 do
+		local angle = i / 7 * 2 * math.pi + 0.4
+		local shore = lake + Vector3.new(math.sin(angle), 0, math.cos(angle)) * (SW.LakeRadius + 12)
+		boulder(shore.X, shore.Z, i * 50)
+	end
 	for i = 0, 4 do
 		local angle = i * 1.3
 		local mist = block(
@@ -1178,8 +1192,13 @@ local function buildSwForest(clear: (Vector2) -> boolean)
 		mist.CastShadow = false
 	end
 	-- Arroyo escondido que baja de las montañas al lago (cofre en la orilla).
-	strip("HiddenStream", Vector2.new(-305, -100), Vector2.new(-262, -50), 6, WATER, 0.07).Material =
-		Enum.Material.Glass
+	-- Agua baja de Terrain sobre el suelo: se vadea.
+	local from, to = sw(-305, -100), sw(-262, -50)
+	workspace.Terrain:FillBlock(
+		CFrame.lookAt((from + to) / 2, to) + Vector3.new(0, FLOOR_TOP + 0.4, 0),
+		Vector3.new(6, 1.4, (to - from).Magnitude),
+		Enum.Material.Water
+	)
 
 	-- Luciérnagas sobre el claro de la fogata.
 	local fire = World.Subareas.DeepForest.Campfire

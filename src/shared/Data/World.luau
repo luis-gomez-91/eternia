@@ -106,13 +106,21 @@ local function chest(id: string, x: number, y: number, z: number, gold: number, 
 	return { Id = id, Position = Vector3.new(x, y, z), Gold = gold, Requires = requires }
 end
 
+-- Separación mínima entre las zonas y con la ciudad (de borde a borde): más
+-- que el radio de carga del place (StreamingTargetRadius, 1.024), así desde
+-- una zona no se ve nada de otra (PLAN.md, "Mapas abiertos").
+World.ZoneSpacing = 1500
+-- Quien cae por debajo de esta altura vuelve a su punto de reaparición
+-- (WorldService): el seguro por si alguien sale del mapa.
+World.FallLimit = -50
+
 -- Plano del Bosque Sombrío (fichas/zonas/bosque-sombrio.md, "Mapa"): un mapa
--- abierto de 700 studs por lado al oeste de la ciudad, con el Molino de Hilda
--- en el medio. Los puntos se escriben en coordenadas del plano: `u` hacia el
+-- abierto de 700 studs por lado, lejos de la ciudad, con el Molino de Hilda en
+-- el medio. Los puntos se escriben en coordenadas del plano: `u` hacia el
 -- este (+X) y `v` hacia el sur (+Z), desde el centro de la zona; lo que se
--- camina llega a 310 studs del centro y el resto son los bordes (montañas al
--- norte y al oeste, el cañón del río al este y los acantilados al sur).
-local SW_ORIGIN = Vector3.new(-420, 0, -370)
+-- camina llega a 310 studs del centro y el resto es el anillo de montañas que
+-- la cierra (solo se sale por el portal o volviendo a la ciudad).
+local SW_ORIGIN = Vector3.new(-2000, 0, -400)
 
 local function sw(u: number, v: number, y: number?): Vector3
 	return SW_ORIGIN + Vector3.new(u, y or 0, v)
@@ -137,11 +145,14 @@ World.Shadowwood = {
 	Mill = sw(30, 20),
 	-- Claro del suroeste con el Ogro del Claro (jefe de la historia 2).
 	OgreClearing = sw(-200, 225),
-	-- Río de oeste a este entre el Claro y las Ruinas (agua baja, se vadea),
-	-- con el puente de piedra del camino a las Ruinas.
-	RiverV = -70,
-	RiverFrom = -25,
-	Bridge = sw(120, -70),
+	-- Río de oeste a este entre el Claro y las Ruinas: un cauce hundido con
+	-- agua donde se nada (de v = RiverV - RiverHalf a RiverV + RiverHalf), que
+	-- nace en unas rocas en u = RiverFrom y se mete en las montañas del este.
+	-- El puente de piedra del camino a las Ruinas lo cruza.
+	RiverV = -60,
+	RiverHalf = 10,
+	RiverFrom = -30,
+	Bridge = sw(120, -60),
 	-- Lago neblinoso y árbol gigante del Bosque Profundo.
 	Lake = sw(-245, -30),
 	LakeRadius = 34,
@@ -168,6 +179,21 @@ World.Shadowwood = {
 	GoblinPost = sw(250, 60),
 	RootChamber = sw(60, -290),
 }
+
+-- Profundidad del cauce del río y del lago (el agua llega casi al suelo).
+World.Shadowwood.WaterBed = -4
+
+-- El punto cae en el agua del Bosque (río o lago), con `margin` studs de más.
+function World.Shadowwood.InWater(position: Vector3, margin: number?): boolean
+	local plan = World.Shadowwood
+	local extra = margin or 0
+	local u, v = position.X - SW_ORIGIN.X, position.Z - SW_ORIGIN.Z
+	local inRiver = math.abs(v - plan.RiverV) <= plan.RiverHalf + extra
+		and u >= plan.RiverFrom - extra
+		and u <= plan.Walkable + extra
+	local inLake = ((position - plan.Lake) * Vector3.new(1, 0, 1)).Magnitude <= plan.LakeRadius + extra
+	return inRiver or inLake
+end
 
 -- Plano de las Arenas Rojas (vista de arriba; el portal llega a la fogata del
 -- Oasis de Sal). Está al este del Bosque Sombrío, centrada en x = 400, y
@@ -248,7 +274,7 @@ local Shadowwood: ZoneDef = {
 			},
 			Chests = {
 				swChest("MillBack", 42, 8, 0, 50),
-				swChest("UnderBridge", 126, -63, 0, 60),
+				swChest("UnderBridge", 125, -60, -4, 60),
 				swChest("GoblinCamp", 210, 218, 0, 70),
 			},
 		},
