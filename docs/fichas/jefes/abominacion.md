@@ -1,7 +1,7 @@
 # Jefe: Abominación
 
 **Estado:** Aprobada (por Claude, 3 dic 2026) · **Fase:** 3 · **Mazmorra:** [Catedral Hundida](../mazmorras/catedral-hundida.md) · **Posición:** 1
-**Concepto visual:** pendiente · **Caja gris:** pendiente
+**Concepto visual:** [abominacion.jpg](../../../assets/concepts/bosses/abominacion.jpg) · **Caja gris:** pendiente
 
 ## Idea
 Lo que el agua juntó bajo la catedral. Enseña a matar los ayudantes antes de que lleguen.

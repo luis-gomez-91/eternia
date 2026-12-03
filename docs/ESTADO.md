@@ -198,7 +198,7 @@ Estados: ⚪ Pendiente · 🟡 En curso · 🟢 Terminada
 
 ### Pasan de la Fase 2
 - [x] Sonido del Demonio colosal (Brujo, 90140946142514) y de la Estampida (Ranger, 104651652210496): ambos Approved en Open Cloud (2 dic 2026), y los PR pendientes se unieron a `main`. Antes: confirmar que la moderación los aprueba; si los rechaza, rehacerlos y subirlos de nuevo. Al 1 dic 2026 la Estampida ya está aprobada y el Demonio colosal sigue en revisión (vuelto a consultar en la sesión de las mazmorras), y por eso los PR #37 (Brujo), #38 (cierre de la Fase 2), #39 (plan de la Fase 3), #40 (mundo por zonas), #41 (Ciudadela), #42 (reglas de la ciudad y NPCs), #43 (encargos, historia y oro), #44 (grupos), #45 (Bosque Sombrío en caja gris), #46 (tutorial) y el de las mazmorras siguen sin merge
-- [ ] Voces de las demás clases (Paladín, Ranger, Sacerdote y Brujo), como las de Warrior y Mage ([AUDIO.md](AUDIO.md))
+- [ ] (Generadas el 3 dic 2026; falta escucharlas, subirlas y conectarlas) Voces de las demás clases (Paladín, Ranger, Sacerdote y Brujo), como las de Warrior y Mage ([AUDIO.md](AUDIO.md))
 - [x] Primer mob de piedra que use ImpactStone (ya subido): el Guardián de Musgo de las Ruinas del Templo Verde ([ficha](fichas/mobs/guardian-de-musgo.md)), con `Surface = "Stone"` (tarea 8)
 - [ ] Vuelo corto de Fénix (hoy da el bono de daño y revive, sin volar): con las animaciones
 - [ ] Sonidos propios de Barrera de maná, Muro de llamas y Fénix, y de Escarcha y Arcano ([AUDIO.md](AUDIO.md)); hoy usan sonidos del Mage cambiados de tono
@@ -629,3 +629,5 @@ Ninguna por ahora.
 | 3 dic 2026 | E2, primer paso en rama sin unir: XP nueva y funciones de curva de poder y diferencia de nivel. Las pruebas encontraron un redondeo mal en 6 filas de la tabla de niveles (corregido en la rama) |
 | 3 dic 2026 | Recompensas de XP recalculadas para la curva nueva en la rama `e2-progression`. Solo corrieron las pruebas de Progression; las de encargos, mazmorras y eventos piden Studio |
 | 3 dic 2026 | `Data/Gear` en la rama `e2-progression`: 7 ranuras, stats nuevas y conversión del arma guardada. Decidido: la armadura del set se reparte 40% pechera y 20% casco, guantes y botas; tope 60% |
+| 3 dic 2026 | 20 sonidos generados con ElevenLabs (voces de 4 clases y 12 del Mage), una variante cada uno. Sin escuchar ni subir |
+| 3 dic 2026 | Merge del PR #89 (sonidos y conceptos); los conceptos se enlazaron a sus fichas después |

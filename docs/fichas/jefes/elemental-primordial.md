@@ -1,7 +1,7 @@
 # Jefe: Elemental Primordial
 
 **Estado:** Aprobada (por Claude, 3 dic 2026) · **Fase:** 3 · **Mazmorra:** [Guarida del Dragón](../mazmorras/guarida-del-dragon.md) · **Posición:** 2
-**Concepto visual:** pendiente · **Caja gris:** pendiente
+**Concepto visual:** [elemental-primordial.jpg](../../../assets/concepts/bosses/elemental-primordial.jpg) · **Caja gris:** pendiente
 
 ## Idea
 La lava viva. Enseña a cubrirse.

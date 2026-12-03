@@ -1,7 +1,7 @@
 # Jefe: Reina de Escarcha
 
 **Estado:** Aprobada (por Claude, 3 dic 2026) · **Fase:** 3 · **Mazmorra:** [Fortaleza de Escarcha](../mazmorras/fortaleza-de-escarcha.md) · **Posición:** final
-**Concepto visual:** pendiente · **Caja gris:** pendiente
+**Concepto visual:** [reina-de-escarcha.jpg](../../../assets/concepts/bosses/reina-de-escarcha.jpg) · **Caja gris:** pendiente
 
 ## Idea
 La dueña de las esquirlas que corrompieron a los enanos. Pelea en 3 fases bajo la aurora, y todo lo aprendido se junta.
