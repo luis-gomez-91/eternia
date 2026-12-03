@@ -641,3 +641,4 @@ Ninguna por ahora.
 | 3 dic 2026 | Subidos los 44 íconos (Approved) y los 20 sonidos (1 Approved, 19 en revisión). Los sonidos no se escucharon: se revisaron por medidas, y ManaBarrier y FrostNova se regeneraron por salir bajos. Ciudadela reestructurada probada en el simulador de móvil |
 | 3 dic 2026 | Los 20 sonidos pasaron la moderación. Merge del PR #88 (curva de XP nueva y equipo de 7 ranuras) |
 | 3 dic 2026 | Panel de equipo rehecho a pedido del dueño (rama `gear-panel-unused`): personaje en 3D que gira, ranuras con íconos, stats en Básicas y Combate, aviso "no suma" en lo puesto de otra clase y pestañas en táctil. Decidido: mientras no haya íconos por tipo, cada tipo usa el de una pieza de jefe y la rareza va en el borde. Probado en Studio (PC y Galaxy A06), 188/188 |
+| 3 dic 2026 | Merge del PR #92 (panel de equipo nuevo) |
