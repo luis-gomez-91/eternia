@@ -1,7 +1,7 @@
 # Zona: Bosque Sombrío
 
 **Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Niveles:** 1–10
-**Concepto visual:** rincón del Claro del Molino aprobado (`Workspace.ClaroConcepto`, [assets/concepts/](../../../assets/concepts/)); falta el del Bosque Profundo y las Ruinas · **Caja gris:** hecha (1 dic 2026): las 3 subáreas en `Data/World` (`MillClearing`, `DeepForest`, `TempleRuins`, plano en `World.Shadowwood`) y su geometría en `ArenaService`; evento en `Data/ZoneEvents`
+**Concepto visual:** rincón del Claro del Molino aprobado (`Workspace.ClaroConcepto`, [assets/concepts/](../../../assets/concepts/)); falta el del Bosque Profundo y las Ruinas · **Caja gris:** mapa abierto (2 dic 2026): las 3 subáreas como regiones en `Data/World` (`MillClearing`, `DeepForest`, `TempleRuins`, plano en `World.Shadowwood`) y su geometría en `ArenaService`; evento en `Data/ZoneEvents`
 
 ## Idea
 La primera zona: un bosque viejo donde unas raíces negras salen del templo en ruinas y los goblins del Rey Krag las usan para crecer. El jugador entra por un claro tranquilo con un molino y baja hacia la niebla y las ruinas. Enseña lo básico en orden: leer avisos (lobos), cubrirse de lo que dispara (arañas), matar primero al que cura (chamanes) y pegarle a un enemigo duro en sus ventanas (guardianes de musgo).
@@ -12,27 +12,36 @@ La primera zona: un bosque viejo donde unas raíces negras salen del templo en r
 - **Iluminación y clima:** niebla baja que espesa hacia las Ruinas, rayos de luz entre los árboles; luciérnagas que se encienden de noche (ciclo de día y noche de 20 min, provisorio).
 
 ## Mapa
-> **Cambia:** la zona pasa a ser un mapa abierto con el Molino de Hilda como pueblo en el centro ([PLAN.md](../../PLAN.md#bosque-sombrío-110)). Lo que sigue es el recorrido de hoy, hasta que se rehaga.
-
-Recorrido en línea con algo de ancho para explorar: la entrada desde el portal de la Ciudadela está en el Claro y la puerta de la mazmorra al fondo de las Ruinas. Cada subárea tiene su fogata y su tablón de encargos.
+Mapa abierto de 700 studs por lado ([PLAN.md](../../PLAN.md#mapas-abiertos)), al oeste de la Ciudadela (centro en x = -420, z = -370; `World.Shadowwood`). Se camina hasta 310 studs del centro; el resto son los bordes. El portal llega a la fogata del pueblo. Coordenadas del plano: `u` al este y `v` al sur desde el centro (`World.Shadowwood.At(u, v)`); norte arriba.
 
 ```
-[Portal a la Ciudadela]
-        |
-  Claro del Molino (1–3) ── molino, campos, fogata 1, Ogro del Claro al borde
-        |
-  Bosque Profundo (4–7) ── telarañas, claro de las luciérnagas (fogata 2), guarida de Colmillo Gris
-        |
-  Ruinas del Templo Verde (8–10) ── escalinata (fogata 3), altares, raíces negras
-        |
-  [Puerta de la Guarida de Raíz Negra]
+ v=-350 ▲▲▲▲▲▲▲▲▲▲ montañas ▲▲▲▲▲▲▲▲▲▲▲ grieta: PUERTA DE RAÍZ NEGRA (180,-296) ▲▲▲▲
+   ▲  Guarida de Colmillo Gris (-262,-262)  |   sala de raíces (60,-290)              ║
+   ▲       árbol gigante (-230,-195)        |       COLINA DEL TEMPLO (180,-232)      ║
+   ▲   nido   ·   manada (-85,-172)         |   campamento A     cristal, 4 altares   ║ cañón
+   ▲ (-277,-130)  cueva de arañas (-160,-122)  (50,-160)        aserradero C (285,-250)
+   ▲            BOSQUE PROFUNDO (4–7)       |   RUINAS DEL TEMPLO VERDE (8–10)  B (270,-120)
+   ▲  lago neblinoso (-245,-30)             |  fogata 3 + Tobías (120,-100)           ║
+   ▲  arroyo ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ río ~~~~~ puente (120,-70) ~~~~~~~~~~~~~~~~ ║
+   ▲  fogata 2 + Nara (-150,20)    MOLINO DE HILDA (pueblo): fogata 1, portal (0,50)  ║
+   ▲  telarañas (-220,92)          molino (30,20), casas, huerto     trigo   puesto goblin
+   ▲                               CLARO DEL MOLINO (1–3)            trigo    (250,60)
+   ▲  claro del Ogro (-200,225)    mirador (-40,205)          campamento goblin (190,200)
+ v=+310 ~~~~~~~~~~~~~~~~~~~~ acantilados y mar al sur ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      u=-350                               u=0                                 u=+350
 ```
+
+- **Subáreas** (polígonos en `Region` de `Data/World`; `World.SubareaAt` dice en cuál cae un punto): el Claro rodea el pueblo hasta el cañón y los acantilados y entra al suroeste con el claro del Ogro; el Bosque Profundo ocupa el oeste y el noroeste; las Ruinas, el noreste pasando el río. Bosque y Ruinas se tocan al norte (u ≈ 0), así se pasa de una a otra sin volver al pueblo. El suelo de cada una tiene su color.
+- **Caminos** (de tierra, opcionales): pueblo → fogata 2 → cueva → árbol gigante → guarida; pueblo → puente → fogata 3 → escalinata, y por el este de la colina hasta la puerta; pueblo → claro del Ogro; pueblo → campos → campamento goblin.
+- **Hitos que se ven desde el pueblo:** las aspas del molino, el árbol gigante (80 studs) y el cristal morado sobre la colina del templo. **Lugar alto:** el peñón del mirador al sur del pueblo (16 studs, con rampas y bandera).
+- **Bordes:** montañas al norte y al oeste, la pared del cañón al este y rocas bajas sobre el acantilado al sur, con el mar abajo. Sin paredes invisibles.
+- **Puntos de interés:** pueblo (molino, 2 casas, huerto, poste), 3 campos de trigo, mirador, puesto y campamento goblin, claro del Ogro, río y puente; claro de las luciérnagas, telarañas con cortina, cueva de arañas con techo, lago con niebla, arroyo escondido, árbol gigante, tronco caído, nido y guarida; escalinata rota y arco tras el puente, 3 campamentos (el C es un aserradero), colina con columnas y cristal, sala de raíces y la grieta de la puerta.
 
 | Subárea | Niveles | Qué hay | Tiempo |
 |---|---|---|---|
-| Claro del Molino | 1–3 | Molino, campos y cerca rota; lobos en los campos y un campamento goblin que saquea el grano. Al borde del bosque, el Ogro del Claro (misión de historia 2). Lugar del evento de zona | 20 min |
+| Claro del Molino | 1–3 | El pueblo con el molino, campos de trigo con lobos, un campamento goblin que saquea el grano y su puesto de vigía; en un claro al suroeste, el Ogro del Claro (misión de historia 2). Lugar del evento de zona | 20 min |
 | Bosque Profundo | 4–7 | Árboles altos, telarañas entre troncos (cobertura contra las arañas), claro de las luciérnagas y la guarida del élite | 40 min |
-| Ruinas del Templo Verde | 8–10 | Columnas caídas, escalinata, 4 altares y raíces negras que brillan en morado; campamento de los chamanes y la puerta de la mazmorra | 60 min con la mazmorra |
+| Ruinas del Templo Verde | 8–10 | Colina del templo con columnas, cristal morado y 4 altares; raíces negras; 3 campamentos goblin en las laderas (uno es un aserradero) y la puerta de la mazmorra en una grieta al norte | 60 min con la mazmorra |
 
 ## Mobs
 Vida y daño suben 12% por nivel, compuesto, desde el nivel base de cada mob en `Data/Mobs` (`Progression.MobScale`; hecho en la tarea 3 del plan). XP por mob: 15 + 4 × nivel, redondeado (23 en nivel 2, 51 en nivel 9; `Progression.MobXp`). Los sitios y sus niveles están en `Data/World`.
@@ -98,7 +107,7 @@ Llega al nivel 4 al salir del Claro, al 7 en el Bosque Profundo y al 10 con la m
 
 ## Cofres escondidos (10) y fogatas
 - **Cofres:** 3 en el Claro (detrás del molino, bajo el puente, en el campamento goblin), 4 en el Bosque Profundo (en lo alto de un tronco caído, tras una cortina de telarañas, en la guarida de Colmillo Gris, junto a un arroyo escondido) y 3 en las Ruinas (en la cima de la escalinata, bajo una columna caída, en una sala tapada por raíces que se abre al purificarlas). Cada uno una vez por cuenta: 50 a 150 de oro y puntos de colección; 2 de ellos (telarañas y sala de raíces) dan además un cosmético.
-- **Fogatas (una por subárea):** junto al molino (también donde se llega desde el portal), en el claro de las luciérnagas y al pie de la escalinata. Recuperan vida fuera de combate, son el punto de reaparición (10 s de espera) y tienen al lado el tablón de encargos.
+- **Fogatas (una por subárea):** en el pueblo junto al molino (donde llega el portal), en el claro de las luciérnagas, a la entrada del bosque, y al cruzar el puente, al pie de la escalinata rota de las Ruinas. Recuperan vida fuera de combate, son el punto de reaparición (10 s de espera) y tienen al lado el tablón de encargos.
 
 ## NPCs
 | NPC | Dónde | Función | Ficha |
@@ -115,6 +124,7 @@ Ver [AUDIO.md](../../AUDIO.md).
 - **En juego (2 dic 2026):** música y fondo continuo propios de ElevenLabs (`Data/Music`, clave `Shadowwood`), en lugar de las fuentes de Roblox y APM de arriba. El resto de los detalles, la capa de combate y los temas propios, por generar.
 
 ## Notas de prueba
+- Mapa abierto (2 dic 2026): los sitios, cofres, faroles, raíces, altares, escoltas y el evento pasaron al plano nuevo con los mismos mobs y niveles. Cambios decididos al armarlo: el Claro suma lobos (7, en los campos de trigo, para el encargo de 6) y un puesto goblin junto al cañón; el Bosque suma un nido de 2 arañas al fondo; la carreta de harina va de la granja del este a la fogata del pueblo; el explorador perdido sale de detrás de las telarañas; las raíces de purificar quedan en las laderas, entre los campamentos; los goblins del evento salen del borde del bosque, al oeste del pueblo. El mirador iba junto al río, pero las oleadas se trababan en su rampa y pasó al sur del pueblo. Probado en Play: los mobs aparecen en su subárea, las 4 primeras oleadas llegan al molino y se llega caminando de la fogata de las Ruinas a la puerta de la mazmorra
 - Caja gris (tarea 8, 1 dic 2026). Diferencias y números decididos al armarla:
   - Fogatas: la del Bosque Profundo está junto a la entrada desde el Claro (es el claro de las luciérnagas) y la de las Ruinas junto a la entrada, al pie de una escalinata rota; la plataforma del templo (4 studs de alto) queda al fondo con los 4 altares y la puerta de la mazmorra, cerrada con su cartel hasta las mazmorras.
   - El Claro ya no tiene arañas (eran de la Fase 0): 5 goblins (campamento y un puesto entre pilares) y 4 lobos. El molino está junto a la fogata, con Hilda en su puerta; el puente del cofre cruza un arroyo en los campos.

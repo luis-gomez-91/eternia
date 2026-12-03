@@ -104,15 +104,10 @@ return function(t: any)
 		end
 	end)
 
-	t.test("faroles, altares, raíces y escoltas quedan dentro de los muros", function()
+	t.test("faroles, altares, raíces y escoltas quedan dentro de su subárea", function()
 		local function inside(subarea: string, point: Vector3)
-			if World.Subareas[subarea].Zone == "RedSands" then
-				expect.truthy(math.abs(point.X - World.RedSands.X) < World.RedSands.HalfWidth - 2)
-				expect.truthy(point.Z < 0 and point.Z > World.RedSands.CityEnd)
-			else
-				expect.truthy(math.abs(point.X) < World.Shadowwood.HalfWidth - 2)
-				expect.truthy(point.Z < 0 and point.Z > World.Shadowwood.RuinsEnd)
-			end
+			local found = World.SubareaAt(point)
+			expect.equal(found and found.Id, subarea)
 		end
 		for _, def in Quests.List do
 			for _, objective in def.Objectives do

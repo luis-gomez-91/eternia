@@ -105,8 +105,12 @@ ZoneEvents.List = {
 		TargetHealth = 2000,
 		SiegeRange = 12,
 		SiegeDamage = 4,
-		-- Borde del bosque al oeste del molino.
-		Spawns = { Vector3.new(-62, 0, 6), Vector3.new(-66, 0, -14), Vector3.new(-60, 0, 24) },
+		-- Borde del Bosque Profundo, al oeste del pueblo.
+		Spawns = {
+			World.Shadowwood.At(-100, 0),
+			World.Shadowwood.At(-105, 30),
+			World.Shadowwood.At(-95, -30),
+		},
 		Waves = {
 			{ At = 0, Mobs = { { Mob = "GoblinRaider", Count = 4 } } },
 			{ At = 70, Mobs = { { Mob = "GoblinRaider", Count = 3 }, { Mob = "GoblinShaman", Count = 2 } } },

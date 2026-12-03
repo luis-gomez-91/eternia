@@ -5,11 +5,11 @@
 -- de cada uno. La geometría en caja gris la arma ArenaService; los jugadores
 -- (fogatas, portal, volver a la ciudad) los maneja WorldService.
 --
--- El Bosque Sombrío (fichas/zonas/bosque-sombrio.md) tiene sus 3 subáreas en
--- caja gris (tarea 8 de la Fase 3): el Claro del Molino (la subárea de prueba
--- de la Fase 0), el Bosque Profundo y las Ruinas del Templo Verde, en línea
--- hacia -Z. Cada subárea tiene sus cofres escondidos (una vez por cuenta,
--- ZoneService). La Ciudadela (CityDef) es la de la tarea 4: los portales de
+-- Cada subárea tiene su forma vista de arriba (`Region`). El Bosque Sombrío
+-- (fichas/zonas/bosque-sombrio.md) es un mapa abierto con el Molino de Hilda
+-- en el medio y sus 3 subáreas alrededor (World.Shadowwood); las Arenas Rojas
+-- siguen en franjas hacia -Z hasta que se rehagan. Cada subárea tiene sus
+-- cofres escondidos (una vez por cuenta, ZoneService). La Ciudadela (CityDef) es la de la tarea 4: los portales de
 -- las zonas que todavía no existen quedan apagados. Los nombres salen de la
 -- tabla de textos: Zone.<Id>, Subarea.<Id> y Place.<Id>.
 
@@ -34,6 +34,9 @@ export type SubareaDef = {
 	Zone: string,
 	MinLevel: number,
 	MaxLevel: number,
+	-- Forma de la subárea vista de arriba: polígono de puntos (x, z) del mundo,
+	-- en orden. Las subáreas de una zona no se pisan (World.SubareaAt).
+	Region: { Vector2 },
 	Campfire: Vector3, -- centro de la fogata, sobre el suelo
 	Board: Vector3, -- tablón de encargos (Data/Quests), junto a la fogata
 	Spawns: { SpawnDef },
@@ -103,27 +106,67 @@ local function chest(id: string, x: number, y: number, z: number, gold: number, 
 	return { Id = id, Position = Vector3.new(x, y, z), Gold = gold, Requires = requires }
 end
 
--- Plano del Bosque Sombrío (vista de arriba; el portal llega a la fogata del
--- Claro, en z = -8). La geometría la arma ArenaService con estos números.
+-- Plano del Bosque Sombrío (fichas/zonas/bosque-sombrio.md, "Mapa"): un mapa
+-- abierto de 700 studs por lado al oeste de la ciudad, con el Molino de Hilda
+-- en el medio. Los puntos se escriben en coordenadas del plano: `u` hacia el
+-- este (+X) y `v` hacia el sur (+Z), desde el centro de la zona; lo que se
+-- camina llega a 310 studs del centro y el resto son los bordes (montañas al
+-- norte y al oeste, el cañón del río al este y los acantilados al sur).
+local SW_ORIGIN = Vector3.new(-420, 0, -370)
+
+local function sw(u: number, v: number, y: number?): Vector3
+	return SW_ORIGIN + Vector3.new(u, y or 0, v)
+end
+
+-- Polígono del plano (en orden, sin repetir el primero) a coordenadas del mundo.
+local function swRegion(points: { { number } }): { Vector2 }
+	local region = {}
+	for _, point in points do
+		table.insert(region, Vector2.new(SW_ORIGIN.X + point[1], SW_ORIGIN.Z + point[2]))
+	end
+	return region
+end
+
 World.Shadowwood = {
-	-- Molino del Claro: lo atacan los goblins del evento de zona (ZoneEvents).
-	Mill = Vector3.new(32, 0, -22),
-	-- Claro del Molino: muros en x = ±71, de z = -49 a -271; arena del Ogro en z = -235.
-	-- Bosque Profundo: de z = -271 a -531; Ruinas: de z = -531 a -831.
-	DeepForestStart = -271,
-	RuinsStart = -531,
-	RuinsEnd = -831,
-	HalfWidth = 71,
-	-- Paso entre subáreas: hueco de 14 studs en el muro del fondo, en esta x.
-	GateToDeepForest = -50,
-	GateToRuins = 50,
-	-- Plataforma del templo (4 studs de alto) con los altares y la puerta de
-	-- la Guarida de Raíz Negra al fondo.
+	Origin = SW_ORIGIN,
+	At = sw,
+	Half = 350, -- medio lado de la zona, con los bordes
+	Walkable = 310, -- medio lado de lo que se camina
+	-- Molino de Hilda: el pueblo, adonde llega el portal. Lo atacan los
+	-- goblins del evento de zona (ZoneEvents).
+	Mill = sw(30, 20),
+	-- Claro del suroeste con el Ogro del Claro (jefe de la historia 2).
+	OgreClearing = sw(-200, 225),
+	-- Río de oeste a este entre el Claro y las Ruinas (agua baja, se vadea),
+	-- con el puente de piedra del camino a las Ruinas.
+	RiverV = -70,
+	RiverFrom = -25,
+	Bridge = sw(120, -70),
+	-- Lago neblinoso y árbol gigante del Bosque Profundo.
+	Lake = sw(-245, -30),
+	LakeRadius = 34,
+	GiantTree = sw(-230, -195),
+	-- Guarida de Colmillo Gris (hondonada) al fondo noroeste.
+	Den = sw(-262, -262),
+	-- Cueva de las arañas y cortina de telarañas.
+	SpiderCave = sw(-160, -122),
+	Webs = sw(-220, 92),
+	-- Peñón del mirador al sur del pueblo, junto a los acantilados: el lugar
+	-- alto con vista de la zona (fuera del camino de las oleadas del evento).
+	Lookout = sw(-40, 205),
+	-- Colina del templo: plataforma de 120 × 80 a 4 studs, escalinata al sur,
+	-- el cristal morado encima y la puerta de la Guarida de Raíz Negra detrás,
+	-- al pie de las montañas.
+	Temple = sw(180, -232),
+	TempleSize = Vector2.new(120, 80),
 	TempleTop = 4,
-	TempleFront = -765,
-	TempleHalfWidth = 40,
-	-- Guarida de Colmillo Gris (hondonada) en el Bosque Profundo.
-	Den = Vector3.new(-45, 0, -490),
+	DungeonDoor = sw(180, -296),
+	-- Campamentos goblin de las Ruinas (el C es el aserradero del borde este)
+	-- y del Claro.
+	RuinCamps = { sw(50, -160), sw(270, -120), sw(285, -250) },
+	GoblinCamp = sw(190, 200),
+	GoblinPost = sw(250, 60),
+	RootChamber = sw(60, -290),
 }
 
 -- Plano de las Arenas Rojas (vista de arriba; el portal llega a la fogata del
@@ -148,116 +191,168 @@ World.RedSands = {
 	Gate = Vector3.new(400, 0, -1050),
 }
 
+local function swSpawn(mob: string, level: number, u: number, v: number): SpawnDef
+	return { Mob = mob, Level = level, Position = sw(u, v) }
+end
+
+local function swChest(id: string, u: number, v: number, y: number, gold: number, requires: string?): ChestDef
+	return { Id = id, Position = sw(u, v, y), Gold = gold, Requires = requires }
+end
+
+local SWP = World.Shadowwood
+
 local Shadowwood: ZoneDef = {
 	Id = "Shadowwood",
 	MinLevel = 1,
 	MaxLevel = 10,
 	Subareas = {
 		{
-			-- Subárea de prueba de la Fase 0 (ver el plano en ArenaService).
+			-- Campos alrededor del pueblo, del bosque al cañón y hasta los
+			-- acantilados; el Ogro en su claro del suroeste.
 			Id = "MillClearing",
 			Zone = "Shadowwood",
 			MinLevel = 1,
 			MaxLevel = 3,
-			Campfire = Vector3.new(0, 0, -8),
-			Board = Vector3.new(-10, 0, -12),
+			Region = swRegion({
+				{ -310, 150 },
+				{ -110, 120 },
+				{ -90, -20 },
+				{ -20, -70 },
+				{ 310, -70 },
+				{ 310, 310 },
+				{ -310, 310 },
+			}),
+			-- En el pueblo, junto al molino: adonde llega el portal.
+			Campfire = sw(0, 50),
+			Board = sw(-12, 44),
 			Spawns = {
-				-- Campamento goblin que saquea el grano
-				spawn("GoblinRaider", 2, -32, -86),
-				spawn("GoblinRaider", 2, -25, -93),
-				spawn("GoblinRaider", 3, -35, -96),
-				-- Puesto goblin entre los pilares
-				spawn("GoblinRaider", 3, 34, -116),
-				spawn("GoblinRaider", 3, 38, -126),
-				-- Lobos en los campos
-				spawn("GreyWolf", 1, -33, -168),
-				spawn("GreyWolf", 1, -20, -160),
-				spawn("GreyWolf", 2, -25, -175),
-				spawn("GreyWolf", 2, -40, -182),
-				-- Jefe de la misión de historia 2, al borde del bosque
-				spawn("ClearingOgre", 5, 0, -235),
+				-- Campamento goblin que saquea el grano (sureste)
+				swSpawn("GoblinRaider", 2, 182, 192),
+				swSpawn("GoblinRaider", 2, 198, 194),
+				swSpawn("GoblinRaider", 3, 184, 208),
+				swSpawn("GoblinRaider", 3, 200, 210),
+				-- Puesto de vigía goblin junto al cañón
+				swSpawn("GoblinRaider", 3, 244, 54),
+				swSpawn("GoblinRaider", 3, 256, 58),
+				swSpawn("GoblinRaider", 3, 250, 70),
+				-- Lobos sueltos en los campos de trigo
+				swSpawn("GreyWolf", 1, 125, 25),
+				swSpawn("GreyWolf", 1, 138, 35),
+				swSpawn("GreyWolf", 1, 130, 45),
+				swSpawn("GreyWolf", 2, 160, 120),
+				swSpawn("GreyWolf", 2, 172, 128),
+				swSpawn("GreyWolf", 2, 15, 140),
+				swSpawn("GreyWolf", 2, 28, 150),
+				-- Jefe de la historia 2, en su claro del suroeste
+				{ Mob = "ClearingOgre", Level = 5, Position = SWP.OgreClearing },
 			},
 			Chests = {
-				chest("MillBack", 42, 0, -22, 50),
-				chest("UnderBridge", 58, 0, -140, 60),
-				chest("GoblinCamp", -50, 0, -97, 70),
+				swChest("MillBack", 42, 8, 0, 50),
+				swChest("UnderBridge", 126, -63, 0, 60),
+				swChest("GoblinCamp", 210, 218, 0, 70),
 			},
 		},
 		{
+			-- Oeste y noroeste: árboles altos, niebla, telarañas y el lago.
 			Id = "DeepForest",
 			Zone = "Shadowwood",
 			MinLevel = 4,
 			MaxLevel = 7,
-			-- Claro de las luciérnagas, junto a la entrada desde el Claro.
-			Campfire = Vector3.new(-40, 0, -300),
-			Board = Vector3.new(-52, 0, -306),
+			Region = swRegion({
+				{ -310, -310 },
+				{ 10, -310 },
+				{ -20, -70 },
+				{ -90, -20 },
+				{ -110, 120 },
+				{ -310, 150 },
+			}),
+			-- Claro de las luciérnagas, a la entrada del bosque desde el pueblo.
+			Campfire = sw(-150, 20),
+			Board = sw(-162, 14),
 			Spawns = {
-				-- Telarañas
-				spawn("VenomSpider", 4, 30, -330),
-				spawn("VenomSpider", 4, 42, -340),
-				spawn("VenomSpider", 5, 34, -352),
+				-- Telarañas entre los troncos
+				swSpawn("VenomSpider", 4, -214, 84),
+				swSpawn("VenomSpider", 4, -228, 96),
+				swSpawn("VenomSpider", 5, -210, 102),
+				-- Cueva de las arañas
+				swSpawn("VenomSpider", 5, -160, -112),
+				swSpawn("VenomSpider", 6, -170, -126),
+				swSpawn("VenomSpider", 6, -150, -128),
+				-- Nido del fondo, junto a las montañas
+				swSpawn("VenomSpider", 6, -282, -125),
+				swSpawn("VenomSpider", 6, -272, -138),
 				-- Manada
-				spawn("GreyWolf", 5, -40, -390),
-				spawn("GreyWolf", 5, -28, -400),
-				spawn("GreyWolf", 6, -45, -408),
-				-- Nido del fondo
-				spawn("VenomSpider", 5, 30, -425),
-				spawn("VenomSpider", 6, 44, -432),
-				spawn("VenomSpider", 6, 34, -446),
+				swSpawn("GreyWolf", 5, -80, -165),
+				swSpawn("GreyWolf", 5, -92, -172),
+				swSpawn("GreyWolf", 6, -84, -182),
 				-- Lobos junto al tronco caído
-				spawn("GreyWolf", 6, 20, -495),
-				spawn("GreyWolf", 6, 32, -505),
+				swSpawn("GreyWolf", 6, -122, -255),
+				swSpawn("GreyWolf", 6, -134, -262),
 				-- Élite raro en su guarida (cada 10 min)
-				{ Mob = "GreyFang", Level = 7, Position = World.Shadowwood.Den },
+				{ Mob = "GreyFang", Level = 7, Position = SWP.Den },
 			},
 			Chests = {
-				chest("FallenTrunk", 58, 4, -500, 80),
-				chest("WebCurtain", 62, 0, -352, 90),
-				chest("GreyFangDen", -57, 0, -500, 100),
-				chest("HiddenStream", -64, 0, -445, 110),
+				swChest("FallenTrunk", -100, -240, 4, 80),
+				swChest("WebCurtain", -258, 114, 0, 90),
+				swChest("GreyFangDen", -275, -276, 0, 100),
+				swChest("HiddenStream", -288, -62, 0, 110),
 			},
 		},
 		{
+			-- Noreste, pasando el río: la colina del templo con sus columnas,
+			-- campamentos goblin en las laderas y la puerta de la mazmorra.
 			Id = "TempleRuins",
 			Zone = "Shadowwood",
 			MinLevel = 8,
 			MaxLevel = 10,
-			-- Al pie de la escalinata de la entrada.
-			Campfire = Vector3.new(45, 0, -560),
-			Board = Vector3.new(57, 0, -566),
+			Region = swRegion({
+				{ 10, -310 },
+				{ 310, -310 },
+				{ 310, -70 },
+				{ -20, -70 },
+			}),
+			-- Al cruzar el puente, al pie de la escalinata rota.
+			Campfire = sw(120, -100),
+			Board = sw(132, -106),
 			Spawns = {
-				-- Campamento A
-				spawn("GoblinRaider", 8, -45, -595),
-				spawn("GoblinRaider", 8, -35, -604),
-				spawn("GoblinShaman", 8, -50, -612),
-				spawn("GoblinForeman", 10, -38, -616),
-				-- Campamento B
-				spawn("GoblinRaider", 9, 35, -660),
-				spawn("GoblinRaider", 9, 45, -667),
-				spawn("GoblinShaman", 9, 52, -676),
-				spawn("GoblinForeman", 10, 40, -680),
-				-- Campamento C
-				spawn("GoblinRaider", 9, -45, -720),
-				spawn("GoblinShaman", 10, -52, -734),
-				spawn("GoblinShaman", 9, -30, -735),
-				spawn("GoblinForeman", 10, -40, -742),
-				-- Guardianes de Musgo (estatuas en el camino y junto al templo)
-				spawn("MossGuardian", 9, 10, -625),
-				spawn("MossGuardian", 9, -5, -690),
-				spawn("MossGuardian", 10, 15, -718),
-				spawn("MossGuardian", 10, -14, -755),
-				spawn("MossGuardian", 10, 14, -755),
+				-- Campamento A (oeste)
+				swSpawn("GoblinRaider", 8, 45, -152),
+				swSpawn("GoblinRaider", 8, 58, -155),
+				swSpawn("GoblinShaman", 8, 44, -168),
+				swSpawn("GoblinForeman", 10, 56, -170),
+				-- Campamento B (este)
+				swSpawn("GoblinRaider", 9, 264, -112),
+				swSpawn("GoblinRaider", 9, 278, -114),
+				swSpawn("GoblinShaman", 9, 266, -128),
+				swSpawn("GoblinForeman", 10, 278, -130),
+				-- Campamento C: el aserradero del borde este
+				swSpawn("GoblinRaider", 9, 278, -242),
+				swSpawn("GoblinShaman", 10, 292, -244),
+				swSpawn("GoblinShaman", 9, 280, -258),
+				swSpawn("GoblinForeman", 10, 292, -258),
+				-- Guardianes de Musgo dormidos entre las columnas
+				swSpawn("MossGuardian", 9, 110, -180),
+				swSpawn("MossGuardian", 9, 250, -180),
+				swSpawn("MossGuardian", 10, 180, -170),
+				swSpawn("MossGuardian", 10, 110, -285),
+				swSpawn("MossGuardian", 10, 250, -285),
 			},
 			Chests = {
-				chest("StairTop", 0, 4, -772, 120),
-				chest("FallenColumn", -60, 0, -778, 130),
-				chest("RootChamber", 60, 0, -805, 150, "PurifyRoots"),
+				swChest("StairTop", 180, -198, 4, 120),
+				swChest("FallenColumn", 30, -245, 0, 130),
+				swChest("RootChamber", 60, -292, 0, 150, "PurifyRoots"),
 			},
 		},
 	},
 }
 
 local RS = World.RedSands
+
+-- Franja de las Arenas Rojas de z = `front` a `back`, de borde a borde.
+local function rsBand(front: number, back: number): { Vector2 }
+	local west, east = RS.X - RS.HalfWidth, RS.X + RS.HalfWidth
+	return { Vector2.new(west, front), Vector2.new(east, front), Vector2.new(east, back), Vector2.new(west, back) }
+end
 
 -- `count` mobs en círculo de `radius` studs alrededor de (cx, cz), cada uno
 -- en `levels[i]` (el último se repite).
@@ -298,6 +393,8 @@ local RedSands: ZoneDef = {
 			Zone = "RedSands",
 			MinLevel = 10,
 			MaxLevel = 13,
+			-- Desde la entrada (el portal llega al pozo, antes del muro del frente).
+			Region = rsBand(-40, RS.DunesStart),
 			-- Junto al pozo, donde se llega desde el portal.
 			Campfire = Vector3.new(400, 0, -70),
 			Board = Vector3.new(386, 0, -74),
@@ -326,6 +423,7 @@ local RedSands: ZoneDef = {
 			Zone = "RedSands",
 			MinLevel = 14,
 			MaxLevel = 17,
+			Region = rsBand(RS.DunesStart, RS.CityStart),
 			-- Oasis chico del Mar de Dunas.
 			Campfire = Vector3.new(400, 0, -365),
 			Board = Vector3.new(414, 0, -371),
@@ -355,6 +453,7 @@ local RedSands: ZoneDef = {
 			Zone = "RedSands",
 			MinLevel = 18,
 			MaxLevel = 20,
+			Region = rsBand(RS.CityStart, RS.CityEnd),
 			-- Al pie de la avenida.
 			Campfire = Vector3.new(400, 0, -735),
 			Board = Vector3.new(386, 0, -741),
@@ -477,6 +576,31 @@ for zoneId, zone in World.Zones do
 			World.SubareaOfChest[chestDef.Id] = subarea.Id
 		end
 	end
+end
+
+-- El punto (x, z) está dentro del polígono (regla del rayo par-impar).
+local function insideRegion(region: { Vector2 }, x: number, z: number): boolean
+	local inside = false
+	local j = #region
+	for i = 1, #region do
+		local a, b = region[i], region[j]
+		if (a.Y > z) ~= (b.Y > z) and x < (b.X - a.X) * (z - a.Y) / (b.Y - a.Y) + a.X then
+			inside = not inside
+		end
+		j = i
+	end
+	return inside
+end
+
+-- Subárea en la que cae `position` (vista de arriba), o nil si está fuera de
+-- todas (la ciudad, los bordes de una zona).
+function World.SubareaAt(position: Vector3): SubareaDef?
+	for _, subarea in World.Subareas do
+		if insideRegion(subarea.Region, position.X, position.Z) then
+			return subarea
+		end
+	end
+	return nil
 end
 
 -- Primera subárea de la zona: donde se llega por el portal.

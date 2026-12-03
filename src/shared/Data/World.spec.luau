@@ -146,36 +146,57 @@ return function(t: any)
 	end)
 
 	t.test("fogatas, tablones, sitios y cofres quedan dentro de su subárea", function()
-		local sw = World.Shadowwood
-		local bounds = {
-			MillClearing = { -49, sw.DeepForestStart },
-			DeepForest = { sw.DeepForestStart, sw.RuinsStart },
-			TempleRuins = { sw.RuinsStart, sw.RuinsEnd },
-		}
-		local function inside(id: string, point: Vector3)
-			local range = bounds[id]
-			expect.truthy(math.abs(point.X) < sw.HalfWidth - 2)
-			expect.truthy(point.Z < range[1] and point.Z > range[2])
-		end
 		for id, subarea in World.Subareas do
-			-- Las Arenas Rojas tienen su propio plano (más abajo).
-			if subarea.Zone ~= "Shadowwood" then
-				continue
+			local function inside(point: Vector3)
+				local found = World.SubareaAt(point)
+				expect.equal(found and found.Id, id)
 			end
-			-- La fogata del Claro queda fuera de los muros, donde llega el portal.
-			if id ~= "MillClearing" then
-				inside(id, subarea.Campfire)
-				inside(id, subarea.Board)
-			end
+			inside(subarea.Campfire)
+			inside(subarea.Board)
 			for _, spawn in subarea.Spawns do
-				inside(id, spawn.Position)
+				inside(spawn.Position)
 			end
 			for _, chest in subarea.Chests do
-				if chest.Id ~= "MillBack" then
-					inside(id, chest.Position)
-				end
+				inside(chest.Position)
 			end
 		end
+	end)
+
+	t.test("el Bosque Sombrío es un mapa abierto con el molino en el medio", function()
+		local plan = World.Shadowwood
+		local sw = plan.At
+		-- El pueblo y el molino son del Claro, cerca del centro.
+		expect.equal(World.SubareaAt(plan.Mill).Id, "MillClearing")
+		expect.truthy(((plan.Mill - plan.Origin) * Vector3.new(1, 0, 1)).Magnitude < 60)
+		-- Las otras dos subáreas quedan a lados distintos (oeste y noreste) y se
+		-- tocan entre sí al norte.
+		expect.equal(World.SubareaAt(sw(-200, 0)).Id, "DeepForest")
+		expect.equal(World.SubareaAt(sw(200, -200)).Id, "TempleRuins")
+		expect.equal(World.SubareaAt(sw(-5, -250)).Id, "DeepForest")
+		expect.equal(World.SubareaAt(sw(15, -250)).Id, "TempleRuins")
+		-- Todo lo que se camina es de alguna subárea; fuera de los bordes, de ninguna.
+		for u = -300, 300, 25 do
+			for v = -300, 300, 25 do
+				local found = World.SubareaAt(sw(u, v))
+				expect.truthy(found ~= nil and found.Zone == "Shadowwood")
+			end
+		end
+		expect.equal(World.SubareaAt(sw(0, 340)), nil)
+		expect.equal(World.SubareaAt(World.CityDef.Center), nil)
+		-- La dificultad sube al alejarse: la puerta de la mazmorra, en las Ruinas.
+		expect.equal(World.SubareaAt(plan.DungeonDoor).Id, "TempleRuins")
+		expect.equal(World.SubareaAt(plan.Den).Id, "DeepForest")
+		expect.equal(World.SubareaAt(plan.OgreClearing).Id, "MillClearing")
+	end)
+
+	t.test("las zonas no se pisan entre sí ni con la ciudad", function()
+		local plan = World.Shadowwood
+		local west, east = plan.Origin.X - plan.Half, plan.Origin.X + plan.Half
+		local north, south = plan.Origin.Z - plan.Half, plan.Origin.Z + plan.Half
+		expect.truthy(east < World.RedSands.X - World.RedSands.HalfWidth)
+		local city = World.CityDef
+		expect.truthy(south < city.Center.Z - city.Radius or east < city.Center.X - city.Radius)
+		expect.truthy(west < east and north < south)
 	end)
 
 	t.test("hay 10 cofres escondidos por zona con su oro y su encargo, si piden uno", function()
