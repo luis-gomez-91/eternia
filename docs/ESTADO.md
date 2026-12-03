@@ -4,7 +4,7 @@ Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.
 
 **Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (fichas de los Picos Helados)
 
-**Próxima sesión:** "Con red que permita Roblox: sube los 44 íconos de objetos y revisa la moderación, prueba en el simulador de móvil la Ciudadela reestructurada (PR #73) y programa el bloque E2 de la fase 3 (revisa antes docs/fichas/niveles.md). Las decisiones de diseño las tomas tú. Cierra con cerrar-cambio."
+**Próxima sesión:** "Con red que permita Roblox: en la rama e2-progression (PR #88, abierto) trae main, corre las pruebas en Studio, prueba la XP nueva y conecta Data/Gear (panel de equipo, equipo guardado y combate). Escucha los 20 sonidos nuevos, súbelos junto con los 44 íconos y revisa la moderación. Prueba en el simulador de móvil la Ciudadela reestructurada (PR #73). Las decisiones de diseño las tomas tú. Cierra con cerrar-cambio."
 
 ## Fases
 
