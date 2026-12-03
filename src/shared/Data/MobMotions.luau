@@ -1,7 +1,8 @@
 --!strict
 -- Movimientos de cuerpo entero de los mobs sin rig (los de una sola malla o de
 -- piezas): el cliente los aplica al Motor6D "BodyMotor" encima del paso
--- (MobGaitController). Los goblins con rig R15 usan Data/Poses.
+-- (MobGaitController). Los mobs con rig R15 hacen el mismo gesto con su pose
+-- de Data/Poses (`RigPoses`), salvo que el ataque nombre la suya (`Pose`).
 --
 -- Un movimiento tiene dos tramos: el aviso (`Wind`, con T de 0 a 1 sobre el
 -- WindUp del ataque, que termina en la postura cargada) y el golpe (`After`,
@@ -23,6 +24,7 @@ export type Motion = {
 	After: { Key },
 	Shake: number?, -- grados
 	Hold: boolean?, -- se queda en la última clave (muerte)
+	Soft: boolean?, -- no corta un gesto en curso (golpe recibido, sobresalto)
 }
 
 export type Offset = {
@@ -113,6 +115,13 @@ local Motions: { [string]: Motion } = {
 	Alert = {
 		Wind = {},
 		After = { { T = 0.12, Y = 0.12, Pitch = 12 }, { T = 0.35 } },
+		Soft = true,
+	},
+	-- Golpe recibido: se echa atrás un instante.
+	Hurt = {
+		Wind = {},
+		After = { { T = 0.06, Z = 0.04, Pitch = 7 }, { T = 0.25 } },
+		Soft = true,
 	},
 	-- Se vuelca de costado y se queda.
 	Death = {
@@ -156,6 +165,25 @@ MobMotions.ByAttack = {
 	CanopeHatch = "Wobble",
 	RootLash = "Wobble",
 	BroodBurst = "Wobble",
+}
+
+-- La misma idea en los mobs de forma humana (rig R15): la pose de cada gesto.
+MobMotions.RigPoses = {
+	Lunge = "GoblinClub",
+	Swipe = "MobSlash",
+	Sting = "GoblinClub",
+	Spit = "MobCast",
+	Pounce = "MobCharge",
+	Smash = "MobSlam",
+	Throw = "MobThrow",
+	Roar = "MobCall",
+	Brace = "MobBrace",
+	Pray = "MobPray",
+	Sweep = "MobSweep",
+	Curse = "MobPray",
+	Alert = "MobAlert",
+	Hurt = "MobHurt",
+	Death = "MobDeath",
 }
 
 function MobMotions.ForAttack(attackId: string, kind: string): string?

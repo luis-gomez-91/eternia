@@ -5,8 +5,10 @@
 --
 -- Cada clave dice, en un momento, cuánto gira cada articulación en grados {X, Y, Z}.
 -- Entre claves se interpola suave; antes de la primera y después de la última
--- se vuelve a 0. Ejes en el espacio de la articulación:
---   X: hombros y codos hacia adelante y arriba; cintura y cuello hacia atrás.
+-- se vuelve a 0 (o se queda en la última, con `Hold`). Ejes en el espacio de la articulación:
+--   X: hombros, codos y caderas hacia adelante y arriba; cintura, cuello y
+--   raíz (Root, el cuerpo entero sobre la cadera) hacia atrás; rodillas hacia
+--   atrás con X negativo.
 --   Y: cintura y cuello giran a la izquierda.
 --   Z: brazo derecho hacia afuera (el izquierdo hacia afuera con Z negativo).
 
@@ -15,14 +17,19 @@ export type Angles = { number } -- {X, Y, Z} en grados
 export type Key = {
 	Time: number,
 	Joints: { [string]: Angles },
+	-- Cuánto baja el cuerpo entero (fracción de la altura de la cadera), para
+	-- caer al suelo al morir.
+	Sink: number?,
 }
 
 export type PoseDef = {
 	Duration: number,
 	Keys: { Key },
 	-- Momento del golpe. En los ataques de mobs, la pose se acelera o frena para
-	-- que este momento caiga al final del aviso.
+	-- que este momento caiga al final del aviso; después sigue a ritmo normal.
 	Strike: number?,
+	-- Se queda en la última clave (muerte).
+	Hold: boolean?,
 }
 
 local Poses: { [string]: PoseDef } = {
@@ -647,6 +654,475 @@ local Poses: { [string]: PoseDef } = {
 					RightShoulder = { 50, 0, 30 },
 					LeftShoulder = { 50, 0, -30 },
 				},
+			},
+		},
+	},
+	-- Mobs de forma humana (rig R15): un gesto por tipo de movimiento
+	-- (Data/MobMotions.RigPoses). Hasta `Strike` es la preparación, que se
+	-- estira a lo que dura el aviso; el golpe cae en `Strike`.
+
+	-- Tajo de lado (cimitarra, cetro, cuchillo): gira el torso atrás con el
+	-- arma abierta y cruza de derecha a izquierda.
+	MobSlash = {
+		Duration = 1.05,
+		Strike = 0.6,
+		Keys = {
+			{
+				Time = 0.5,
+				Joints = {
+					Waist = { 5, -35, 0 },
+					RightShoulder = { 95, 0, 70 },
+					RightElbow = { 35, 0, 0 },
+					LeftShoulder = { 30, 0, -20 },
+				},
+			},
+			{
+				Time = 0.6,
+				Joints = {
+					Waist = { 0, -40, 0 },
+					RightShoulder = { 100, 0, 75 },
+					RightElbow = { 30, 0, 0 },
+					LeftShoulder = { 30, 0, -20 },
+				},
+			},
+			{
+				Time = 0.72,
+				Joints = {
+					Waist = { -12, 35, 0 },
+					RightShoulder = { 85, 0, -35 },
+					RightElbow = { 5, 0, 0 },
+					LeftShoulder = { 15, 0, -30 },
+				},
+			},
+			{
+				Time = 0.85,
+				Joints = {
+					Waist = { -8, 28, 0 },
+					RightShoulder = { 70, 0, -30 },
+					RightElbow = { 10, 0, 0 },
+				},
+			},
+		},
+	},
+
+	-- Hechizo o disparo al frente: lleva la mano atrás junto al hombro y la
+	-- empuja con la otra al lado.
+	MobCast = {
+		Duration = 1,
+		Strike = 0.6,
+		Keys = {
+			{
+				Time = 0.5,
+				Joints = {
+					Waist = { 8, -15, 0 },
+					RightShoulder = { 70, 0, 35 },
+					RightElbow = { 100, 0, 0 },
+					LeftShoulder = { 50, 0, -15 },
+					LeftElbow = { 40, 0, 0 },
+					Neck = { -5, 0, 0 },
+				},
+			},
+			{
+				Time = 0.6,
+				Joints = {
+					Waist = { 10, -18, 0 },
+					RightShoulder = { 75, 0, 38 },
+					RightElbow = { 105, 0, 0 },
+					LeftShoulder = { 55, 0, -15 },
+					LeftElbow = { 40, 0, 0 },
+				},
+			},
+			{
+				Time = 0.7,
+				Joints = {
+					Waist = { -12, 12, 0 },
+					RightShoulder = { 95, 0, -8 },
+					RightElbow = { 0, 0, 0 },
+					LeftShoulder = { 30, 0, -20 },
+				},
+			},
+			{
+				Time = 0.85,
+				Joints = {
+					Waist = { -8, 8, 0 },
+					RightShoulder = { 85, 0, -5 },
+					RightElbow = { 5, 0, 0 },
+				},
+			},
+		},
+	},
+
+	-- Golpe al suelo: alza los dos brazos sobre la cabeza y cae con el cuerpo
+	-- encima, doblando las rodillas.
+	MobSlam = {
+		Duration = 1.2,
+		Strike = 0.6,
+		Keys = {
+			{
+				Time = 0.5,
+				Joints = {
+					Waist = { 18, 0, 0 },
+					Neck = { 10, 0, 0 },
+					RightShoulder = { 165, 0, 15 },
+					LeftShoulder = { 165, 0, -15 },
+					RightElbow = { 30, 0, 0 },
+					LeftElbow = { 30, 0, 0 },
+				},
+			},
+			{
+				Time = 0.6,
+				Joints = {
+					Waist = { 22, 0, 0 },
+					Neck = { 12, 0, 0 },
+					RightShoulder = { 175, 0, 15 },
+					LeftShoulder = { 175, 0, -15 },
+					RightElbow = { 25, 0, 0 },
+					LeftElbow = { 25, 0, 0 },
+				},
+			},
+			{
+				Time = 0.7,
+				Joints = {
+					Waist = { -35, 0, 0 },
+					Neck = { -10, 0, 0 },
+					RightShoulder = { 45, 0, 10 },
+					LeftShoulder = { 45, 0, -10 },
+					RightElbow = { 10, 0, 0 },
+					LeftElbow = { 10, 0, 0 },
+					RightHip = { 30, 0, 0 },
+					LeftHip = { 30, 0, 0 },
+					RightKnee = { -40, 0, 0 },
+					LeftKnee = { -40, 0, 0 },
+				},
+				Sink = 0.15,
+			},
+			{
+				Time = 0.95,
+				Joints = {
+					Waist = { -30, 0, 0 },
+					RightShoulder = { 40, 0, 10 },
+					LeftShoulder = { 40, 0, -10 },
+					RightHip = { 25, 0, 0 },
+					LeftHip = { 25, 0, 0 },
+					RightKnee = { -35, 0, 0 },
+					LeftKnee = { -35, 0, 0 },
+				},
+				Sink = 0.12,
+			},
+		},
+	},
+
+	-- Lanzar varias cosas (cepos, rocas, orbes): brazo derecho atrás y arriba,
+	-- y suelta hacia adelante.
+	MobThrow = {
+		Duration = 1,
+		Strike = 0.6,
+		Keys = {
+			{
+				Time = 0.5,
+				Joints = {
+					Waist = { 12, -25, 0 },
+					RightShoulder = { 160, 0, 30 },
+					RightElbow = { 70, 0, 0 },
+					LeftShoulder = { 60, 0, -20 },
+				},
+			},
+			{
+				Time = 0.6,
+				Joints = {
+					Waist = { 14, -28, 0 },
+					RightShoulder = { 165, 0, 32 },
+					RightElbow = { 75, 0, 0 },
+					LeftShoulder = { 60, 0, -20 },
+				},
+			},
+			{
+				Time = 0.72,
+				Joints = {
+					Waist = { -18, 20, 0 },
+					RightShoulder = { 80, 0, -10 },
+					RightElbow = { 5, 0, 0 },
+					LeftShoulder = { 20, 0, -15 },
+				},
+			},
+		},
+	},
+
+	-- Llamada, rugido o invocación: abre los brazos hacia arriba y echa la
+	-- cabeza atrás.
+	MobCall = {
+		Duration = 1.3,
+		Strike = 0.5,
+		Keys = {
+			{
+				Time = 0.4,
+				Joints = {
+					Waist = { 15, 0, 0 },
+					Neck = { 25, 0, 0 },
+					RightShoulder = { 140, 0, 50 },
+					LeftShoulder = { 140, 0, -50 },
+					RightElbow = { 30, 0, 0 },
+					LeftElbow = { 30, 0, 0 },
+				},
+			},
+			{
+				Time = 0.5,
+				Joints = {
+					Waist = { 18, 0, 0 },
+					Neck = { 30, 0, 0 },
+					RightShoulder = { 150, 0, 55 },
+					LeftShoulder = { 150, 0, -55 },
+					RightElbow = { 20, 0, 0 },
+					LeftElbow = { 20, 0, 0 },
+				},
+			},
+			{
+				Time = 1,
+				Joints = {
+					Waist = { 16, 0, 0 },
+					Neck = { 25, 0, 0 },
+					RightShoulder = { 145, 0, 55 },
+					LeftShoulder = { 145, 0, -55 },
+					RightElbow = { 20, 0, 0 },
+					LeftElbow = { 20, 0, 0 },
+				},
+			},
+		},
+	},
+
+	-- Escudo: cruza los brazos delante y se encoge.
+	MobBrace = {
+		Duration = 1.1,
+		Strike = 0.5,
+		Keys = {
+			{
+				Time = 0.4,
+				Joints = {
+					Waist = { -15, 0, 0 },
+					Neck = { -10, 0, 0 },
+					RightShoulder = { 80, 0, -40 },
+					LeftShoulder = { 80, 0, 40 },
+					RightElbow = { 90, 0, 0 },
+					LeftElbow = { 90, 0, 0 },
+					RightHip = { 15, 0, 0 },
+					LeftHip = { 15, 0, 0 },
+					RightKnee = { -25, 0, 0 },
+					LeftKnee = { -25, 0, 0 },
+				},
+				Sink = 0.08,
+			},
+			{
+				Time = 0.8,
+				Joints = {
+					Waist = { -12, 0, 0 },
+					RightShoulder = { 75, 0, -35 },
+					LeftShoulder = { 75, 0, 35 },
+					RightElbow = { 85, 0, 0 },
+					LeftElbow = { 85, 0, 0 },
+				},
+			},
+		},
+	},
+
+	-- Rezo o maldición: las dos manos al frente y arriba mientras dura la barra,
+	-- y bajan de golpe al soltarlo.
+	MobPray = {
+		Duration = 1.1,
+		Strike = 0.7,
+		Keys = {
+			{
+				Time = 0.2,
+				Joints = {
+					Waist = { 10, 0, 0 },
+					Neck = { 15, 0, 0 },
+					RightShoulder = { 120, 0, 15 },
+					LeftShoulder = { 120, 0, -15 },
+					RightElbow = { 25, 0, 0 },
+					LeftElbow = { 25, 0, 0 },
+				},
+			},
+			{
+				Time = 0.7,
+				Joints = {
+					Waist = { 14, 0, 0 },
+					Neck = { 20, 0, 0 },
+					RightShoulder = { 135, 0, 20 },
+					LeftShoulder = { 135, 0, -20 },
+					RightElbow = { 20, 0, 0 },
+					LeftElbow = { 20, 0, 0 },
+				},
+			},
+			{
+				Time = 0.82,
+				Joints = {
+					Waist = { -15, 0, 0 },
+					Neck = { -5, 0, 0 },
+					RightShoulder = { 80, 0, -10 },
+					LeftShoulder = { 80, 0, 10 },
+				},
+			},
+		},
+	},
+
+	-- Barrido ancho que cruza la sala: los dos brazos de un lado al otro.
+	MobSweep = {
+		Duration = 1.2,
+		Strike = 0.6,
+		Keys = {
+			{
+				Time = 0.5,
+				Joints = {
+					Waist = { 5, -50, 0 },
+					RightShoulder = { 90, 0, 80 },
+					LeftShoulder = { 90, 0, 10 },
+					RightElbow = { 20, 0, 0 },
+					LeftElbow = { 40, 0, 0 },
+				},
+			},
+			{
+				Time = 0.6,
+				Joints = {
+					Waist = { 5, -55, 0 },
+					RightShoulder = { 92, 0, 85 },
+					LeftShoulder = { 92, 0, 10 },
+					RightElbow = { 20, 0, 0 },
+					LeftElbow = { 40, 0, 0 },
+				},
+			},
+			{
+				Time = 0.78,
+				Joints = {
+					Waist = { -10, 50, 0 },
+					RightShoulder = { 90, 0, -20 },
+					LeftShoulder = { 90, 0, -80 },
+					RightElbow = { 40, 0, 0 },
+					LeftElbow = { 20, 0, 0 },
+				},
+			},
+		},
+	},
+
+	-- Embestida: se agacha con los brazos atrás y sale echado hacia adelante.
+	MobCharge = {
+		Duration = 1,
+		Strike = 0.5,
+		Keys = {
+			{
+				Time = 0.45,
+				Joints = {
+					Waist = { -25, 0, 0 },
+					Neck = { 15, 0, 0 },
+					RightShoulder = { -35, 0, 15 },
+					LeftShoulder = { -35, 0, -15 },
+					RightHip = { 30, 0, 0 },
+					LeftHip = { 30, 0, 0 },
+					RightKnee = { -40, 0, 0 },
+					LeftKnee = { -40, 0, 0 },
+				},
+				Sink = 0.15,
+			},
+			{
+				Time = 0.5,
+				Joints = {
+					Waist = { -28, 0, 0 },
+					Neck = { 15, 0, 0 },
+					RightShoulder = { -40, 0, 15 },
+					LeftShoulder = { -40, 0, -15 },
+					RightHip = { 30, 0, 0 },
+					LeftHip = { 30, 0, 0 },
+					RightKnee = { -40, 0, 0 },
+					LeftKnee = { -40, 0, 0 },
+				},
+				Sink = 0.15,
+			},
+			{
+				Time = 0.75,
+				Joints = {
+					Waist = { -20, 0, 0 },
+					Neck = { 10, 0, 0 },
+					RightShoulder = { 60, 0, 10 },
+					LeftShoulder = { 60, 0, -10 },
+				},
+			},
+		},
+	},
+
+	-- Golpe recibido: se echa atrás un instante.
+	MobHurt = {
+		Duration = 0.35,
+		Keys = {
+			{
+				Time = 0.07,
+				Joints = {
+					Waist = { 14, 6, 0 },
+					Neck = { 14, 0, 0 },
+					RightShoulder = { 20, 0, 20 },
+					LeftShoulder = { 20, 0, -20 },
+				},
+			},
+		},
+	},
+
+	-- Detecta al jugador: se yergue y alza la cabeza.
+	MobAlert = {
+		Duration = 0.5,
+		Keys = {
+			{
+				Time = 0.12,
+				Joints = {
+					Waist = { 10, 0, 0 },
+					Neck = { 18, 0, 0 },
+					RightShoulder = { 25, 0, 20 },
+					LeftShoulder = { 25, 0, -20 },
+				},
+			},
+		},
+	},
+
+	-- Muerte: se dobla de rodillas y cae hacia adelante; se queda en el suelo
+	-- mientras se desvanece.
+	MobDeath = {
+		Duration = 0.9,
+		Hold = true,
+		Keys = {
+			{
+				Time = 0.12,
+				Joints = {
+					Waist = { 20, 0, 0 },
+					Neck = { 25, 0, 0 },
+					RightShoulder = { 30, 0, 30 },
+					LeftShoulder = { 30, 0, -30 },
+				},
+			},
+			{
+				Time = 0.45,
+				Joints = {
+					Root = { -10, 0, 0 },
+					Waist = { -20, 0, 0 },
+					Neck = { -10, 0, 0 },
+					RightShoulder = { 10, 0, 15 },
+					LeftShoulder = { 10, 0, -15 },
+					RightHip = { 80, 0, 0 },
+					LeftHip = { 80, 0, 0 },
+					RightKnee = { -100, 0, 0 },
+					LeftKnee = { -100, 0, 0 },
+				},
+				Sink = 0.45,
+			},
+			{
+				Time = 0.9,
+				Joints = {
+					Root = { -75, 0, 0 },
+					Waist = { -10, 0, 0 },
+					Neck = { 20, 0, 0 },
+					RightShoulder = { 160, 0, 20 },
+					LeftShoulder = { 160, 0, -20 },
+					RightHip = { 40, 0, 0 },
+					LeftHip = { 40, 0, 0 },
+					RightKnee = { -50, 0, 0 },
+					LeftKnee = { -50, 0, 0 },
+				},
+				Sink = 0.7,
 			},
 		},
 	},

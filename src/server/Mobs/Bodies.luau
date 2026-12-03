@@ -22,6 +22,8 @@ type PartDef = {
 	Material: Enum.Material?,
 }
 
+type Animations = { Idle: string, Walk: string, Run: string }
+
 type BodyDef = {
 	Base: string?, -- toma raíz, piezas, modelo y animaciones de este cuerpo
 	Scale: number?,
@@ -32,7 +34,7 @@ type BodyDef = {
 	-- Modelo R15 en ServerStorage.MobModels (con HumanoidRootPart y Humanoid)
 	-- y sus animaciones. Reemplaza a `Parts`.
 	Model: string?,
-	Animations: { Idle: string, Walk: string }?,
+	Animations: Animations?,
 	-- Cuerpo sin rig (lobo, araña, gólem): el modelo trae un Motor6D "BodyMotor"
 	-- (a las cajas se les arma uno) y el cliente lo mueve para el paso y los
 	-- gestos (MobGaitController).
@@ -53,10 +55,17 @@ end
 local ServerStorage = game:GetService("ServerStorage")
 
 -- Animaciones R15 de Roblox (sirven en cualquier juego).
-local R15_IDLE = "rbxassetid://507766388"
-local R15_WALK = "rbxassetid://507777826"
--- Velocidad a la que la animación de caminar se ve a ritmo normal.
-local WALK_ANIM_SPEED = 10
+local R15: Animations = {
+	Idle = "rbxassetid://507766388",
+	Walk = "rbxassetid://507777826",
+	Run = "rbxassetid://507767714",
+}
+-- Velocidad (studs/s) a la que caminar y correr se ven a ritmo normal en un
+-- cuerpo con la cadera a REF_HIP studs, como el Animate de Roblox: un cuerpo
+-- más alto da pasos más largos, así que su animación va más lenta y no patina.
+local WALK_ANIM_SPEED = 6.4
+local RUN_ANIM_SPEED = 12.8
+local REF_HIP = 2
 
 local BALL = Enum.PartType.Ball
 local NEON = Enum.Material.Neon
@@ -140,12 +149,15 @@ local function concat(...: { PartDef }): { PartDef }
 	return result
 end
 
+-- Los de forma humana (goblins, Chamán, Gruñón, Krag, bandidos, momias,
+-- sacerdotes, guardias y el Faraón) son R15 del auto setup de Studio y llevan
+-- `Animations`; sus gestos son poses (Data/Poses). Los demás son una malla con `Gait`.
 local Defs: { [string]: BodyDef } = {
 	Goblin = {
 		RootSize = Vector3.new(2, 2, 1),
 		HipHeight = 1.2,
 		Model = "Goblin", -- concepto 3D (Meshy + auto setup R15), ver assets/models/goblin
-		Animations = { Idle = R15_IDLE, Walk = R15_WALK },
+		Animations = R15,
 		Parts = {
 			p("LeftLeg", Vector3.new(0.6, 1.3, 0.6), CFrame.new(-0.45, 0.65, 0), LEATHER),
 			p("RightLeg", Vector3.new(0.6, 1.3, 0.6), CFrame.new(0.45, 0.65, 0), LEATHER),
@@ -302,7 +314,7 @@ local Defs: { [string]: BodyDef } = {
 		RootSize = Vector3.new(2, 2, 1.2),
 		HipHeight = 1.4,
 		Model = "GoblinShaman", -- assets/models/mobs/shaman
-		Animations = { Idle = R15_IDLE, Walk = R15_WALK },
+		Animations = R15,
 	},
 	-- Capataz goblin: más grande, con casco y hombrera de hierro.
 	GoblinForeman = {
@@ -344,7 +356,7 @@ local Defs: { [string]: BodyDef } = {
 		RootSize = Vector3.new(3.4, 4, 2),
 		HipHeight = 3.2,
 		Model = "GoblinHunter", -- assets/models/mobs/grunon
-		Gait = "Biped",
+		Animations = R15,
 	},
 	-- Madre Araña: tres veces la Araña Escupidora, con raíces moradas en el abdomen.
 	BroodMother = {
@@ -390,7 +402,7 @@ local Defs: { [string]: BodyDef } = {
 		RootSize = Vector3.new(5, 5, 3),
 		HipHeight = 3.6,
 		Model = "GoblinKing", -- assets/models/mobs/krag
-		Gait = "Heavy",
+		Animations = R15,
 	},
 
 	-- Escorpión de Arena: caparazón ocre con puntas oscuras, tenazas y cola con aguijón.
@@ -429,7 +441,7 @@ local Defs: { [string]: BodyDef } = {
 		RootSize = Vector3.new(2, 2, 1),
 		HipHeight = 1.4,
 		Model = "Bandit", -- assets/models/mobs/bandit
-		Gait = "Biped",
+		Animations = R15,
 		Parts = {
 			p("LeftLeg", Vector3.new(0.7, 1.5, 0.7), CFrame.new(-0.5, 0.75, 0), LEATHER),
 			p("RightLeg", Vector3.new(0.7, 1.5, 0.7), CFrame.new(0.5, 0.75, 0), LEATHER),
@@ -516,7 +528,7 @@ local Defs: { [string]: BodyDef } = {
 		RootSize = Vector3.new(2.2, 3, 1.4),
 		HipHeight = 2.2,
 		Model = "Mummy", -- assets/models/mobs/mummy
-		Gait = "Biped",
+		Animations = R15,
 		Parts = {
 			p("LeftLeg", Vector3.new(0.9, 2.4, 0.9), CFrame.new(-0.6, 1.2, 0), BANDAGE),
 			p("RightLeg", Vector3.new(0.9, 2.4, 0.9), CFrame.new(0.6, 1.2, 0), BANDAGE),
@@ -551,7 +563,7 @@ local Defs: { [string]: BodyDef } = {
 		RootSize = Vector3.new(2, 3, 1.2),
 		HipHeight = 2,
 		Model = "Priest", -- assets/models/mobs/priest
-		Gait = "Biped",
+		Animations = R15,
 		Parts = {
 			p("LeftLeg", Vector3.new(0.7, 2.2, 0.7), CFrame.new(-0.45, 1.1, 0), BANDAGE),
 			p("RightLeg", Vector3.new(0.7, 2.2, 0.7), CFrame.new(0.45, 1.1, 0), BANDAGE),
@@ -582,7 +594,7 @@ local Defs: { [string]: BodyDef } = {
 		RootSize = Vector3.new(3.4, 4, 2.4),
 		HipHeight = 2.6,
 		Model = "SandGuard", -- assets/models/mobs/sandguard
-		Gait = "Heavy",
+		Animations = R15,
 		Parts = {
 			p("LeftLeg", Vector3.new(1.6, 2.7, 1.6), CFrame.new(-1, 1.35, 0), SANDSTONE),
 			p("RightLeg", Vector3.new(1.6, 2.7, 1.6), CFrame.new(1, 1.35, 0), SANDSTONE),
@@ -611,7 +623,7 @@ local Defs: { [string]: BodyDef } = {
 		RootSize = Vector3.new(2, 3, 1.2),
 		HipHeight = 2,
 		Model = "AnkhamonPriest",
-		Gait = "Biped",
+		Animations = R15,
 	},
 	MummyPriestess = {
 		Base = "Priest",
@@ -623,7 +635,7 @@ local Defs: { [string]: BodyDef } = {
 		RootSize = Vector3.new(4.2, 5.7, 2.7),
 		HipHeight = 4.2,
 		Model = "Pharaoh", -- assets/models/mobs/pharaoh
-		Gait = "Heavy",
+		Animations = R15,
 	},
 	-- Ankh de piedra: estatua baja con un ankh de oro encima.
 	StoneAnkh = {
@@ -742,9 +754,9 @@ local function setupHumanoid(humanoid: Humanoid)
 	end
 end
 
--- Quieto o caminando según la velocidad. Se reproduce en el servidor y llega
--- sola a los clientes por el Animator.
-local function animate(humanoid: Humanoid, animations: { Idle: string, Walk: string })
+-- Quieto, caminando o corriendo según la velocidad. Se reproduce en el servidor
+-- y llega sola a los clientes por el Animator.
+local function animate(humanoid: Humanoid, animations: Animations)
 	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator")
 	animator.Parent = humanoid
 	local function load(id: string): AnimationTrack
@@ -756,17 +768,23 @@ local function animate(humanoid: Humanoid, animations: { Idle: string, Walk: str
 	end
 	local idle = load(animations.Idle)
 	local walk = load(animations.Walk)
+	local run = load(animations.Run)
+	local current = idle
 	idle:Play()
 	humanoid.Running:Connect(function(speed: number)
+		-- La cadera se lee cada vez: el cuerpo se escala después de armarlo.
+		local relative = speed / (math.max(humanoid.HipHeight, 0.5) / REF_HIP)
+		local nextTrack = idle
 		if speed > 0.5 then
-			walk:AdjustSpeed(speed / WALK_ANIM_SPEED)
-			if not walk.IsPlaying then
-				walk:Play(0.2)
-				idle:Stop(0.2)
-			end
-		elseif walk.IsPlaying then
-			walk:Stop(0.2)
-			idle:Play(0.2)
+			nextTrack = if relative > (WALK_ANIM_SPEED + RUN_ANIM_SPEED) / 2 then run else walk
+		end
+		if nextTrack ~= current then
+			current:Stop(0.2)
+			nextTrack:Play(0.2)
+			current = nextTrack
+		end
+		if nextTrack ~= idle then
+			nextTrack:AdjustSpeed(relative / (if nextTrack == run then RUN_ANIM_SPEED else WALK_ANIM_SPEED))
 		end
 	end)
 end
