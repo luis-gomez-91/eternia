@@ -206,8 +206,8 @@ local function onCast(mob: Model, data: { [string]: any })
 	if not attack or typeof(duration) ~= "number" then
 		return
 	end
-	-- Carga el gesto mientras dura la barra: suelta al terminarla.
-	MobGaitController.Play(mob, MobMotions.ForAttack(attack.Id, attack.Kind), duration, attack.Pose)
+	-- Un solo gesto para la barra y el aviso: el golpe cae cuando pega el servidor.
+	MobGaitController.Play(mob, MobMotions.ForAttack(attack.Id, attack.Kind), duration + attack.WindUp, attack.Pose)
 end
 
 -- Cartel corto sobre el mob (¡Enfurecido!, ¡Huye!).
@@ -333,8 +333,8 @@ local function onWarn(mob: Model, data: { [string]: any })
 		circleTelegraph(data.Origin, 4, windUp, support)
 	end
 	windUpGlow(mob, windUp, support or TELEGRAPH_COLOR)
-	-- Tras una barra, la pose del rig ya soltó con ella; el cuerpo sin rig vuelve a cargar.
-	if not attack.Cast or MobGaitController.HasGait(mob) then
+	-- Tras una barra el gesto ya viene corriendo (onCast).
+	if not attack.Cast then
 		MobGaitController.Play(mob, MobMotions.ForAttack(attack.Id, kind), windUp, attack.Pose)
 	end
 	if attack.WarnCue then

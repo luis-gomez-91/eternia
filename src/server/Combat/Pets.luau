@@ -16,6 +16,7 @@
 -- El atributo HasPet del jugador le dice al cliente que tiene la bestia (para
 -- la Orden de ataque).
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -129,15 +130,15 @@ local function dressBeast(model: Model, root: BasePart)
 	if head and head:IsA("BasePart") then
 		local collar = Instance.new("Part")
 		collar.Name = "Collar"
-		collar.Size = Vector3.new(1.7, 0.35, 0.5)
-		collar.CFrame = head.CFrame * CFrame.new(0, -0.55, 0.75)
+		collar.Size = Vector3.new(head.Size.X * 1.1, head.Size.Y * 0.55, 0.25)
+		collar.CFrame = head.CFrame * CFrame.new(0, -head.Size.Y * 0.2, head.Size.Z * 0.5)
 		collar.Color = Classes.Ranger.Color
 		collar.Material = Enum.Material.SmoothPlastic
 		collar.CanCollide = false
 		collar.CanTouch = false
 		collar.Massless = true
 		local weld = Instance.new("WeldConstraint")
-		weld.Part0 = root
+		weld.Part0 = head
 		weld.Part1 = collar
 		weld.Parent = collar
 		collar.Parent = model
@@ -156,6 +157,7 @@ local function build(player: Player, kind: Kind, at: CFrame): Pet
 	model:SetAttribute("Owner", player.UserId)
 	model:SetAttribute("PetKind", kind)
 	model:ScaleTo(def.Scale)
+	CollectionService:AddTag(model, "Creature") -- el cliente le mueve el paso
 	model.Parent = getFolder()
 	-- Para que lo mueva el servidor (si no, el cliente más cercano lo "posee").
 	body.root:SetNetworkOwner(nil)
