@@ -123,3 +123,7 @@ Los únicos objetos con nombre propio. Cada mazmorra tiene 22, repartidos para c
 |Sello del Faraón|Amuleto|
 
 Las mazmorras de las zonas 3 a 5 siguen la misma matriz al escribir sus fichas.
+
+## Monturas
+
+No son equipo: no dan stats y todas corren igual. Cuáles hay, quién las da y con qué probabilidad está en [PLAN.md](../../PLAN.md#monturas).
