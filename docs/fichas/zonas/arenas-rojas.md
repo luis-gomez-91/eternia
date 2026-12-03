@@ -12,6 +12,8 @@ La segunda zona: un desierto de dunas rojas donde las tormentas desentierran de 
 - **Iluminación y clima:** sol alto y calima que espesa hacia la Ciudad Enterrada; tormentas de arena (la del evento cubre el Oasis con niebla naranja y ráfagas); de noche el desierto se enfría a azul y las ruinas brillan en turquesa (ciclo de 20 min, provisorio).
 
 ## Mapa
+> **Cambia:** la zona pasa a ser un mapa abierto con el Oasis de Sal como pueblo en el centro ([PLAN.md](../../PLAN.md#arenas-rojas-1020)). Lo que sigue es el recorrido de hoy, hasta que se rehaga.
+
 Recorrido en línea con ancho para explorar. Se llega por el portal de nivel 10 de la Ciudadela a la fogata del Oasis de Sal; la puerta de la Tumba está al fondo de la Ciudad Enterrada. Cada subárea tiene su fogata y su tablón.
 
 ```
