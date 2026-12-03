@@ -20,6 +20,7 @@ type PartDef = {
 	Color: Color3,
 	Shape: Enum.PartType?,
 	Material: Enum.Material?,
+	On: string?, -- pieza del modelo a la que se pega (si falta, al cuerpo)
 }
 
 type Animations = { Idle: string, Walk: string, Run: string }
@@ -40,6 +41,12 @@ type BodyDef = {
 	-- gestos (MobGaitController).
 	Gait: string?,
 }
+
+-- Pieza de más pegada a una parte del rig (una pata): se mueve con ella.
+local function on(part: string, def: PartDef): PartDef
+	def.On = part
+	return def
+end
 
 local function p(
 	name: string,
@@ -151,7 +158,8 @@ end
 
 -- Los de forma humana (goblins, Chamán, Gruñón, Krag, bandidos, momias,
 -- sacerdotes, guardias y el Faraón) son R15 del auto setup de Studio y llevan
--- `Animations`; sus gestos son poses (Data/Poses). Los demás son una malla con `Gait`.
+-- `Animations`; sus gestos son poses (Data/Poses). Los demás llevan `Gait`: los
+-- animales y el gólem son la malla cortada en partes con Motor6D (Data/CreatureRigs).
 local Defs: { [string]: BodyDef } = {
 	Goblin = {
 		RootSize = Vector3.new(2, 2, 1),
@@ -340,14 +348,17 @@ local Defs: { [string]: BodyDef } = {
 		Base = "Wolf",
 		Scale = 2,
 		Extras = {
-			p("RootsA", Vector3.new(0.3, 1.2, 0.3), CFrame.new(0.45, 0.9, 1.15), ROOT, nil, NEON),
-			p(
-				"RootsB",
-				Vector3.new(0.3, 0.9, 0.3),
-				CFrame.new(0.2, 1.7, 1.0) * CFrame.Angles(0, 0, 0.5),
-				ROOT,
-				nil,
-				NEON
+			on("BackRightLeg", p("RootsA", Vector3.new(0.3, 1.2, 0.3), CFrame.new(0.45, 0.9, 1.15), ROOT, nil, NEON)),
+			on(
+				"BackRightLeg",
+				p(
+					"RootsB",
+					Vector3.new(0.3, 0.9, 0.3),
+					CFrame.new(0.2, 1.7, 1.0) * CFrame.Angles(0, 0, 0.5),
+					ROOT,
+					nil,
+					NEON
+				)
 			),
 		},
 	},
@@ -410,7 +421,7 @@ local Defs: { [string]: BodyDef } = {
 		RootSize = Vector3.new(2.4, 1.4, 3),
 		HipHeight = 0.5,
 		Model = "Scorpion", -- assets/models/mobs/scorpion
-		Gait = "Spider",
+		Gait = "Scorpion",
 		Parts = concat({
 			p("Body", Vector3.new(2.2, 1.1, 3), CFrame.new(0, 1.1, 0), OCHRE),
 			p("Head", Vector3.new(1.4, 0.9, 1), CFrame.new(0, 1.1, -1.8), SAND_RED),
@@ -428,7 +439,7 @@ local Defs: { [string]: BodyDef } = {
 		RootSize = Vector3.new(7.2, 4.2, 9),
 		HipHeight = 1.5,
 		Model = "ScorpionKing", -- malla de la generación de Studio (2 dic 2026)
-		Gait = "Spider",
+		Gait = "Scorpion",
 		-- Respaldo si falta el modelo: el escorpión común a 3 veces su tamaño.
 		Parts = {
 			p("Body", Vector3.new(6.6, 3.3, 9), CFrame.new(0, 3.3, 0), OCHRE),
@@ -512,7 +523,7 @@ local Defs: { [string]: BodyDef } = {
 		RootSize = Vector3.new(2.4, 1.6, 3),
 		HipHeight = 0.5,
 		Model = "Scarab", -- malla de la generación de Studio (2 dic 2026)
-		Gait = "Spider",
+		Gait = "Scarab",
 		Parts = concat({
 			p("Shell", Vector3.new(2.6, 1.6, 3.4), CFrame.new(0, 1.3, 0.2), SCARAB_SHELL, BALL),
 			p("Rim", Vector3.new(2.7, 0.2, 3.5), CFrame.new(0, 0.8, 0.2), GOLD),
@@ -664,7 +675,7 @@ local Defs: { [string]: BodyDef } = {
 		RootSize = Vector3.new(3, 3, 2),
 		HipHeight = 2.5,
 		Model = "Golem", -- malla de Meshy (assets/models/mobs/golem)
-		Gait = "Heavy",
+		Gait = "Golem",
 		Parts = {
 			p("LeftLeg", Vector3.new(1.6, 2.7, 1.6), CFrame.new(-1, 1.35, 0), STONE_DARK),
 			p("RightLeg", Vector3.new(1.6, 2.7, 1.6), CFrame.new(1, 1.35, 0), STONE_DARK),
@@ -930,7 +941,8 @@ function Bodies.Build(bodyId: string, ground: CFrame): Body
 	local motor = body.model:FindFirstChild("BodyMotor", true)
 	local base = if motor and motor:IsA("Motor6D") and motor.Part1 then motor.Part1 else body.root
 	for _, partDef in own.Extras or {} do
-		attach(body.model, base, ground, partDef)
+		local limb = partDef.On and body.model:FindFirstChild(partDef.On)
+		attach(body.model, if limb and limb:IsA("BasePart") then limb else base, ground, partDef)
 	end
 	local scale = own.Scale
 	if scale and scale ~= 1 then

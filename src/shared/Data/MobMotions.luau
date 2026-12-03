@@ -1,12 +1,13 @@
 --!strict
--- Movimientos de cuerpo entero de los mobs sin rig (los de una sola malla o de
--- piezas): el cliente los aplica al Motor6D "BodyMotor" encima del paso
+-- Movimientos de cuerpo entero de los mobs sin rig R15 (los de rig propio, de una
+-- malla o de piezas; las partes se mueven además con Data/CreatureRigs): el cliente los aplica al Motor6D "BodyMotor" encima del paso
 -- (MobGaitController). Los mobs con rig R15 hacen el mismo gesto con su pose
 -- de Data/Poses (`RigPoses`), salvo que el ataque nombre la suya (`Pose`).
 --
 -- Un movimiento tiene dos tramos: el aviso (`Wind`, con T de 0 a 1 sobre el
--- WindUp del ataque, que termina en la postura cargada) y el golpe (`After`,
--- con T en segundos desde que pega). Y y Z son fracciones del alto del cuerpo
+-- WindUp del ataque, que termina en la postura del golpe) y lo que sigue
+-- (`After`, con T en segundos desde que el servidor hace el daño). La embestida
+-- es la excepción: pega mientras corre, así que sale al empezar `After`. Y y Z son fracciones del alto del cuerpo
 -- (el frente es -Z); Pitch, Roll y Yaw en grados (Pitch positivo levanta el
 -- frente). `Shake` es un temblor lateral que crece durante el aviso.
 
@@ -38,23 +39,23 @@ export type Offset = {
 local Motions: { [string]: Motion } = {
 	-- Golpe frontal: se echa atrás y se lanza hacia adelante.
 	Lunge = {
-		Wind = { { T = 0.7, Z = 0.1, Pitch = 16 }, { T = 1, Z = 0.14, Pitch = 20 } },
-		After = { { T = 0.1, Z = -0.22, Pitch = -18 }, { T = 0.3, Z = -0.18, Pitch = -12 }, { T = 0.55 } },
+		Wind = { { T = 0.78, Z = 0.14, Pitch = 20 }, { T = 1, Z = -0.22, Pitch = -18 } },
+		After = { { T = 0.12, Z = -0.18, Pitch = -12 }, { T = 0.4 } },
 	},
 	-- Barrido de tenazas o brazos: gira a un lado y cruza al otro.
 	Swipe = {
-		Wind = { { T = 0.75, Yaw = -40, Roll = 8 }, { T = 1, Yaw = -46, Roll = 10 } },
-		After = { { T = 0.12, Z = -0.1, Yaw = 42, Roll = -8 }, { T = 0.35, Yaw = 34 }, { T = 0.6 } },
+		Wind = { { T = 0.78, Yaw = -40, Roll = 8 }, { T = 1, Z = -0.1, Yaw = 30, Roll = -8 } },
+		After = { { T = 0.12, Yaw = 34 }, { T = 0.45 } },
 	},
 	-- Aguijón: agacha el frente (la cola sube) y azota.
 	Sting = {
-		Wind = { { T = 0.8, Y = -0.02, Pitch = -14 }, { T = 1, Y = 0.04, Z = 0.1, Pitch = -26 } },
-		After = { { T = 0.1, Z = -0.2, Pitch = 12 }, { T = 0.5 } },
+		Wind = { { T = 0.8, Y = 0.04, Z = 0.1, Pitch = -22 }, { T = 1, Z = -0.2, Pitch = 12 } },
+		After = { { T = 0.12, Z = -0.16, Pitch = 10 }, { T = 0.45 } },
 	},
 	-- Proyectil: se levanta y suelta de golpe.
 	Spit = {
-		Wind = { { T = 0.8, Z = 0.08, Pitch = 18 }, { T = 1, Z = 0.1, Pitch = 22 } },
-		After = { { T = 0.08, Z = -0.12, Pitch = -12 }, { T = 0.45 } },
+		Wind = { { T = 0.8, Z = 0.1, Pitch = 22 }, { T = 1, Z = -0.12, Pitch = -12 } },
+		After = { { T = 0.45 } },
 	},
 	-- Embestida: se agazapa y sale inclinado hacia adelante.
 	Pounce = {
@@ -64,13 +65,17 @@ local Motions: { [string]: Motion } = {
 	},
 	-- Golpe al suelo: se alza y cae con todo el cuerpo.
 	Smash = {
-		Wind = { { T = 0.7, Y = 0.18, Pitch = 18 }, { T = 1, Y = 0.22, Pitch = 22 } },
-		After = { { T = 0.1, Y = -0.08, Pitch = -16 }, { T = 0.35, Y = -0.05, Pitch = -10 }, { T = 0.65 } },
+		Wind = { { T = 0.8, Y = 0.22, Pitch = 22 }, { T = 1, Y = -0.08, Pitch = -16 } },
+		After = { { T = 0.25, Y = -0.05, Pitch = -10 }, { T = 0.6 } },
 	},
 	-- Lanza varias cosas al aire (rocas, charcos, cepos).
 	Throw = {
-		Wind = { { T = 0.35, Y = -0.05 }, { T = 1, Y = 0.1, Pitch = 20, Yaw = -18 } },
-		After = { { T = 0.12, Pitch = -12, Yaw = 20 }, { T = 0.5 } },
+		Wind = {
+			{ T = 0.35, Y = -0.05 },
+			{ T = 0.8, Y = 0.1, Pitch = 20, Yaw = -18 },
+			{ T = 1, Pitch = -12, Yaw = 20 },
+		},
+		After = { { T = 0.5 } },
 	},
 	-- Llamada o rugido: crece hacia arriba y tiembla.
 	Roar = {
