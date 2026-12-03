@@ -6,6 +6,8 @@ Combat.Dodged,Dodged,Número flotante al esquivar,,Esquivado
 Combat.Absorbed,Absorbed,Número flotante cuando un escudo absorbe todo el golpe,,Absorbido
 Enemy.NameLevel,{name} · Lv. {level},Nombre del enemigo con su nivel,,{name} · Nv. {level}
 Boss.Enraged,{name} is enraged!,Aviso al cambiar de fase,,¡{name} se enfurece!
+Cast.Interrupt,Interrupt it!,Sobre un mob que canaliza una curación,,¡Interrúmpelo!
+Cast.Interrupted,Interrupted!,Sobre un mob al cortarle la curación,,¡Interrumpido!
 Mobile.Attack,Attack,Botón táctil,,Atacar
 Mobile.Jump,Jump,Botón táctil,,Saltar
 Mobile.Dodge,Dodge,Botón táctil,,Esquivar

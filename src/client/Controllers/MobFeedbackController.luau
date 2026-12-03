@@ -1,8 +1,9 @@
 --!strict
 -- Lo que se ve y se oye de los mobs y jefes (remoto MobCue): un "!" al detectar,
 -- la zona roja en el suelo mientras avisan un ataque (se llena hasta que pega),
--- el ataque al soltarlo, el rugido al cambiar de fase y el cuerpo que se
--- desvanece al morir. También la barra del jefe arriba de la pantalla.
+-- el gesto del cuerpo, el aviso de escudos, curaciones e invocaciones (sin rojo:
+-- no hacen daño), el ataque al soltarlo, el rugido al cambiar de fase y el
+-- cuerpo que cae y se desvanece al morir. También la barra del jefe.
 -- Todo es visual: dónde y cuándo pega lo decide el servidor (MobService).
 
 local CollectionService = game:GetService("CollectionService")
@@ -12,12 +13,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local MobData = require(ReplicatedStorage.Shared.Data.Mobs)
+local MobMotions = require(ReplicatedStorage.Shared.Data.MobMotions)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Effects = require(script.Parent.Parent.Feedback.Effects)
 local Poser = require(script.Parent.Parent.Feedback.Poser)
 local Poses = require(ReplicatedStorage.Shared.Data.Poses)
 local Locale = require(ReplicatedStorage.Shared.Locale)
 local FeedbackController = require(script.Parent.FeedbackController)
+local MobGaitController = require(script.Parent.MobGaitController)
 
 local TELEGRAPH_COLOR = Color3.fromRGB(255, 45, 35)
 local BOSS_BAR_DISTANCE = 90
@@ -29,6 +32,12 @@ local folder = Instance.new("Folder")
 folder.Name = "MobTelegraphs"
 
 local SAFE_COLOR = Color3.fromRGB(90, 220, 200)
+-- Avisos de lo que no hace daño: escudo dorado, curación verde, llamada morada.
+local SUPPORT_COLORS: { [string]: Color3 } = {
+	Shield = Color3.fromRGB(255, 205, 70),
+	Channel = Color3.fromRGB(90, 230, 120),
+	Summon = Color3.fromRGB(165, 100, 230),
+}
 
 local MobFeedbackController = {}
 
@@ -116,11 +125,11 @@ local function circleTelegraph(center: Vector3, radius: number, duration: number
 	finish({ outline, fill }, duration)
 end
 
--- El mob brilla en rojo mientras avisa.
-local function windUpGlow(mob: Model, duration: number)
+-- El mob brilla mientras avisa (rojo si el ataque hace daño).
+local function windUpGlow(mob: Model, duration: number, color: Color3)
 	local highlight = Instance.new("Highlight")
-	highlight.FillColor = TELEGRAPH_COLOR
-	highlight.OutlineColor = TELEGRAPH_COLOR
+	highlight.FillColor = color
+	highlight.OutlineColor = color
 	highlight.FillTransparency = 0.8
 	highlight.OutlineTransparency = 0.3
 	highlight.DepthMode = Enum.HighlightDepthMode.Occluded
@@ -161,6 +170,79 @@ local function exclaim(mob: Model)
 	Debris:AddItem(gui, 1.05)
 end
 
+-- Barra sobre el mob que canaliza: hay que pegarle para cortarlo.
+local castBars: { [Model]: BillboardGui } = {}
+
+local function overhead(mob: Model, text: string, color: Color3): BillboardGui?
+	local root = mob.PrimaryPart
+	if not root then
+		return nil
+	end
+	-- A media altura del cuerpo: arriba están el nombre y la barra del jefe.
+	local gui = Instance.new("BillboardGui")
+	gui.Adornee = root
+	gui.Size = UDim2.fromOffset(150, 30)
+	gui.AlwaysOnTop = true
+	gui.LightInfluence = 0
+	gui.MaxDistance = BOSS_BAR_DISTANCE
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.new(1, 0, 0, 20)
+	label.Font = Enum.Font.GothamBlack
+	label.TextSize = 16
+	label.TextColor3 = color
+	label.TextStrokeTransparency = 0.2
+	label.Text = text
+	label.Parent = gui
+	gui.Parent = folder
+	return gui
+end
+
+local function clearCastBar(mob: Model)
+	local gui = castBars[mob]
+	if gui then
+		castBars[mob] = nil
+		gui:Destroy()
+	end
+end
+
+local function castBar(mob: Model, duration: number)
+	clearCastBar(mob)
+	local color = SUPPORT_COLORS.Channel
+	local gui = overhead(mob, Locale.T("Cast.Interrupt"), color)
+	if not gui then
+		return
+	end
+	local back = Instance.new("Frame")
+	back.Position = UDim2.fromOffset(25, 22)
+	back.Size = UDim2.fromOffset(100, 6)
+	back.BackgroundColor3 = Color3.fromRGB(25, 20, 20)
+	back.BorderSizePixel = 0
+	back.Parent = gui
+	local fill = Instance.new("Frame")
+	fill.BackgroundColor3 = color
+	fill.BorderSizePixel = 0
+	fill.Size = UDim2.fromScale(0, 1)
+	fill.Parent = back
+	linear(fill, duration, { Size = UDim2.fromScale(1, 1) })
+	castBars[mob] = gui
+	-- Por si muere o lo aturden antes de terminar.
+	task.delay(duration + 0.3, function()
+		if castBars[mob] == gui then
+			clearCastBar(mob)
+		end
+	end)
+end
+
+local function onInterrupted(mob: Model)
+	clearCastBar(mob)
+	MobGaitController.Stop(mob)
+	local gui = overhead(mob, Locale.T("Cast.Interrupted"), Color3.new(1, 1, 1))
+	if gui then
+		Debris:AddItem(gui, 1.2)
+	end
+end
+
 -- Señal propia del mob (detectar, morir) según su ficha en Data/Mobs.
 local function playOwn(mob: Model, field: "AggroCue" | "DeathCue")
 	local id = mob:GetAttribute("MobId")
@@ -180,6 +262,8 @@ end
 
 local function fadeOut(mob: Model)
 	local root = mob.PrimaryPart
+	clearCastBar(mob)
+	MobGaitController.Play(mob, "Death")
 	playOwn(mob, "DeathCue")
 	for _, part in mob:GetDescendants() do
 		if part:IsA("BasePart") and part ~= root then
@@ -244,7 +328,19 @@ local function onWarn(mob: Model, data: { [string]: any })
 			end
 		end
 	end
-	windUpGlow(mob, windUp)
+	local support = SUPPORT_COLORS[kind]
+	if support then
+		-- Aro en el suelo: dónde va a salir la ayuda (no es zona de daño).
+		circleTelegraph(data.Origin, 4, windUp, support)
+		if kind == "Channel" then
+			castBar(mob, windUp)
+		end
+	end
+	windUpGlow(mob, windUp, support or TELEGRAPH_COLOR)
+	local motion = MobMotions.ForAttack(attack.Id, kind)
+	if motion then
+		MobGaitController.Play(mob, motion, windUp)
+	end
 	local pose = attack.Pose and Poses[attack.Pose]
 	if pose and attack.Pose then
 		local strike = pose.Strike or pose.Duration
@@ -273,6 +369,8 @@ end
 -- Cambio de fase: la señal de la fase (por defecto el rugido) y, si es un
 -- jefe, el aviso de que se enfurece (el élite solo aúlla).
 local function onPhase(mob: Model, data: { [string]: any })
+	clearCastBar(mob)
+	MobGaitController.Play(mob, "Roar", 0.5)
 	local root = mob.PrimaryPart
 	if root then
 		local cueId = if typeof(data.Cue) == "string" then data.Cue else "OgreRoar"
@@ -386,6 +484,7 @@ function MobFeedbackController:Start()
 		local payload = if typeof(data) == "table" then data :: { [string]: any } else {}
 		if event == "Aggro" then
 			exclaim(mob)
+			MobGaitController.Play(mob, "Alert")
 			playOwn(mob, "AggroCue")
 		elseif event == "Warn" then
 			onWarn(mob, payload)
@@ -393,6 +492,10 @@ function MobFeedbackController:Start()
 			onRelease(mob, payload)
 		elseif event == "Phase" then
 			onPhase(mob, payload)
+		elseif event == "Interrupted" then
+			onInterrupted(mob)
+		elseif event == "Healed" then
+			clearCastBar(mob)
 		elseif event == "Death" then
 			fadeOut(mob)
 		end

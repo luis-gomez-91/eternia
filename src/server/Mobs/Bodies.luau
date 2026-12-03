@@ -33,8 +33,9 @@ type BodyDef = {
 	-- y sus animaciones. Reemplaza a `Parts`.
 	Model: string?,
 	Animations: { Idle: string, Walk: string }?,
-	-- Cuerpo de una sola malla sin rig (lobo, araña, gólem): el modelo trae un
-	-- Motor6D "BodyMotor" y el cliente lo mueve para el paso (MobGaitController).
+	-- Cuerpo sin rig (lobo, araña, gólem): el modelo trae un Motor6D "BodyMotor"
+	-- (a las cajas se les arma uno) y el cliente lo mueve para el paso y los
+	-- gestos (MobGaitController).
 	Gait: string?,
 }
 
@@ -363,6 +364,7 @@ local Defs: { [string]: BodyDef } = {
 		RootSize = Vector3.new(3, 3, 3),
 		HipHeight = 0.5,
 		Model = "EggSac", -- la malla de los sacos de la Guarida (ZoneProps.EggSacs)
+		Gait = "Still",
 		Parts = {
 			p("Sac", Vector3.new(4, 4.4, 4), CFrame.new(0, 2.2, 0), CLOTH, BALL),
 			p("Glow", Vector3.new(2, 2.4, 2), CFrame.new(0, 2.4, 0), VENOM, BALL, NEON),
@@ -374,6 +376,7 @@ local Defs: { [string]: BodyDef } = {
 		RootSize = Vector3.new(3, 3, 3),
 		HipHeight = 0.5,
 		Model = "RootPillar", -- la raíz de ZoneProps.RootPillar a 9 studs
+		Gait = "Still",
 		Parts = {
 			p("Trunk", Vector3.new(2.6, 6, 2.6), CFrame.new(0, 3, 0), ROOT_DARK),
 			p("Knot", Vector3.new(3.6, 2, 3.6), CFrame.new(0, 1, 0), ROOT_DARK, BALL),
@@ -635,6 +638,7 @@ local Defs: { [string]: BodyDef } = {
 		RootSize = Vector3.new(2, 3, 2),
 		HipHeight = 0.5,
 		Model = "Canope", -- malla de la generación de Studio (2 dic 2026)
+		Gait = "Still",
 		Parts = {
 			p("Jar", Vector3.new(2.2, 3, 2.2), CFrame.new(0, 1.5, 0), OCHRE, BALL),
 			p("Lid", Vector3.new(1.4, 1.2, 1.6), CFrame.new(0, 3.4, 0), SANDSTONE),
@@ -687,6 +691,7 @@ local Defs: { [string]: BodyDef } = {
 	Ogre = {
 		RootSize = Vector3.new(4, 4, 3),
 		HipHeight = 2.6,
+		Gait = "Heavy",
 		Parts = {
 			p("LeftLeg", Vector3.new(1.6, 3, 1.6), CFrame.new(-1.2, 1.5, 0), OGRE_CLOTH),
 			p("RightLeg", Vector3.new(1.6, 3, 1.6), CFrame.new(1.2, 1.5, 0), OGRE_CLOTH),
@@ -803,8 +808,8 @@ local function buildFromModel(def: BodyDef, template: Model, ground: CFrame): Bo
 	return { model = model, root = root, humanoid = humanoid }
 end
 
--- Pega una pieza a la raíz, parada respecto a `ground`.
-local function attach(model: Model, root: BasePart, ground: CFrame, partDef: PartDef)
+-- Pega una pieza a `base` (la raíz o el cuerpo que se mueve), parada respecto a `ground`.
+local function attach(model: Model, base: BasePart, ground: CFrame, partDef: PartDef)
 	local part = Instance.new("Part")
 	part.Name = partDef.Name
 	part.Size = partDef.Size
@@ -818,7 +823,7 @@ local function attach(model: Model, root: BasePart, ground: CFrame, partDef: Par
 	part.TopSurface = Enum.SurfaceType.Smooth
 	part.BottomSurface = Enum.SurfaceType.Smooth
 	local weld = Instance.new("WeldConstraint")
-	weld.Part0 = root
+	weld.Part0 = base
 	weld.Part1 = part
 	weld.Parent = part
 	part.Parent = model
@@ -839,8 +844,30 @@ local function buildFromParts(def: BodyDef, ground: CFrame): Body
 	root.BottomSurface = Enum.SurfaceType.Smooth
 	root.Parent = model
 
+	-- Con `Gait`, las piezas cuelgan de un núcleo invisible que el cliente mueve.
+	local base = root
+	if def.Gait then
+		local core = Instance.new("Part")
+		core.Name = "Body"
+		core.Size = Vector3.one
+		core.CFrame = root.CFrame
+		core.Transparency = 1
+		core.CanCollide = false
+		core.CanTouch = false
+		core.CanQuery = false
+		core.Massless = true
+		core.Parent = model
+		local motor = Instance.new("Motor6D")
+		motor.Name = "BodyMotor"
+		motor.Part0 = root
+		motor.Part1 = core
+		motor.Parent = root
+		model:SetAttribute("Gait", def.Gait)
+		base = core
+	end
+
 	for _, partDef in def.Parts or {} do
-		attach(model, root, ground, partDef)
+		attach(model, base, ground, partDef)
 	end
 
 	local humanoid = Instance.new("Humanoid")
@@ -879,8 +906,11 @@ function Bodies.Build(bodyId: string, ground: CFrame): Body
 		assert(def and not def.Base, `{bodyId}: cuerpo base inválido`)
 	end
 	local body = buildBase(def, ground)
+	-- Las piezas de más siguen al cuerpo si este se mueve.
+	local motor = body.model:FindFirstChild("BodyMotor", true)
+	local base = if motor and motor:IsA("Motor6D") and motor.Part1 then motor.Part1 else body.root
 	for _, partDef in own.Extras or {} do
-		attach(body.model, body.root, ground, partDef)
+		attach(body.model, base, ground, partDef)
 	end
 	local scale = own.Scale
 	if scale and scale ~= 1 then
