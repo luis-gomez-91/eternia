@@ -363,7 +363,8 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
 - [x] Catálogo de objetos de las zonas 1 y 2 ([OBJETOS.md](fichas/objetos/OBJETOS.md))
 - [ ] Únicos de jefes de la Guarida y la Tumba en código (44), con las Insignias para comprarlos, íconos y modelos de armas; definir antes el efecto de las armas de Krag y del Faraón
   - [x] Íconos de los 7 objetos de Gruñón (3 dic 2026, `assets/icons/items/`, sin subir a Roblox): fijan el estilo
-  - [ ] Íconos de los otros 37 y subir los 44
+  - [x] Íconos de los otros 37 (3 dic 2026), una sola opción cada uno
+  - [ ] Subir los 44 íconos a Roblox (desde una red que lo permita), registrarlos en `assets/icons/uploaded.json` y revisar la moderación
 
 **F. Zonas 3 a 5** (en paralelo con la beta)
 - [ ] 18. Fichas de los Picos Helados, el Pantano Maldito y el Volcán Infernal, sus mazmorras, sus 9 jefes y sus NPCs
@@ -618,3 +619,4 @@ Ninguna por ahora.
 | 3 dic 2026 | Corregido: el Escarabajo Dorado cae 1,5% (como en PLAN.md) en las fichas de la Tumba y del Faraón, que decían 1% |
 | 3 dic 2026 | Conceptos 2D de las monturas de la beta con Gemini (6 candidatos, 3 elegidos; nada subido a Roblox). Quedan 22 imágenes del tope de 290 del script |
 | 3 dic 2026 | Íconos de los 7 objetos de Gruñón (21 candidatos, 289 imágenes en total). Tope del script subido de 290 a 400, autorizado por el dueño. Nada subido a Roblox (la red lo bloquea) |
+| 3 dic 2026 | Íconos de los 37 objetos restantes de las zonas 1 y 2, una opción cada uno a pedido del dueño (326 imágenes en total). Nada subido a Roblox |
