@@ -93,7 +93,7 @@ Cada zona cubre 10 niveles, tiene 3 subáreas de dificultad creciente y termina 
 - **Élite raro:** aparece cada 10 minutos en un punto fijo; da loot raro asegurado la primera vez al día. Derrotarlo una vez es requisito para la mazmorra.
 - **Evento de zona:** cada 30 minutos, dura 5 minutos; todos los jugadores de la zona pelean juntos y reciben un cofre según su participación.
 - **Cofres escondidos:** 10 por zona, cada uno una sola vez por cuenta; dan oro, cosméticos y puntos de colección.
-- **Puntos de descanso:** una fogata por subárea que recupera vida fuera de combate (10% de la vida máxima por segundo a menos de 12 studs) y sirve de punto de reaparición: pasa a serlo al acercarse a ella. Desde una fogata se puede viajar a las otras fogatas de la zona que ya se descubrieron.
+- **Puntos de descanso:** al menos una fogata por subárea (más en las zonas grandes, ver [Mapas abiertos](#mapas-abiertos)) que recupera vida fuera de combate (10% de la vida máxima por segundo a menos de 12 studs) y sirve de punto de reaparición: pasa a serlo al acercarse a ella. Desde una fogata se puede viajar a las otras fogatas de la zona que ya se descubrieron.
 - **Puerta de la mazmorra:** al fondo; se abre con nivel mínimo, misión de historia completa y élite derrotado.
 
 ### Mapas abiertos
@@ -102,16 +102,26 @@ Cada zona es un mapa abierto, como las zonas de WoW (Elwynn, Páramos de Ponient
 
 **Reglas para armar cada zona:**
 
-- **Tamaño:** de 700 a 900 studs por lado. Cruzarla a pie de punta a punta lleva de 60 a 90 s.
+- **Tamaño: más nivel, más grande.** Las zonas crecen poco a poco con el nivel, porque en las altas se pasan más horas (la [curva de XP](#curva-de-xp) pide más por nivel), la montura llega en el nivel 10 (+60% de velocidad) y así el mundo "se abre" con el jugador; el Bosque es chico para que nadie se pierda mientras aprende. El tope es de unos 1.100 studs por lado: más grande, con 30 jugadores por servidor y en el celular, se siente vacío y pesa. Más grande nunca es más vacío: la regla de un punto de interés cada 80 a 100 studs se mantiene, así que cada zona pide más contenido, no solo más terreno.
+
+  | Zona | Lado | Cruzarla en línea recta | Fogatas |
+  |---|---|---|---|
+  | Bosque Sombrío (1–10) | unos 700 studs | unos 45 s a pie (16 studs/s) | 3 |
+  | Arenas Rojas (10–20) | unos 850 studs | unos 35 s en montura (25,6 studs/s) | 4 |
+  | Picos Helados (20–30) | unos 950 studs | unos 37 s en montura | 4 |
+  | Pantano Maldito (30–40) | unos 1.000 studs | unos 39 s en montura | 4 |
+  | Volcán Infernal (40–50) | unos 1.100 studs | unos 43 s en montura | 5 |
+
+  Con caminos que dan vueltas, alturas y peleas en el medio, cruzar una zona lleva en la práctica de 1 a 2 minutos.
 - **Pueblo en el centro:** el portal desde la Ciudadela llega al pueblo de la zona, con la primera fogata, el tablón de encargos y el NPC que presenta la zona. Es el lugar del evento de zona.
 - **Subáreas alrededor, no en fila:** la subárea de entrada rodea el pueblo; las otras dos quedan hacia lados distintos y se tocan entre sí, así se puede pasar de una a otra sin volver al centro. La dificultad sube al alejarse del pueblo y la puerta de la mazmorra queda en el borde más lejano.
 - **Caminos opcionales:** un camino principal une el pueblo, las fogatas y la puerta de la mazmorra, pero todo se puede recorrer campo a través (bosque, dunas, nieve, agua baja).
 - **Hitos que se ven de lejos:** al menos 3 por zona, visibles desde el pueblo (una torre, un molino, un obelisco, el volcán). Sirven para orientarse sin mapa y dan ganas de ir.
 - **Algo cada pocos pasos:** un punto de interés cada 80 a 100 studs (campamento, cueva, ruina, granja tomada, cofre, NPC, lago). Nunca más de 15 a 20 s caminando sin nada que ver ni hacer.
 - **Campamentos y espacio abierto:** los mobs hostiles viven en campamentos de 3 a 5 con espacio entre ellos, para poder elegir qué pelear; los neutrales andan sueltos en los campos, el bosque o las dunas.
-- **Alturas y rincones:** colinas, mesetas, cuevas y al menos un lugar alto con vista de toda la zona. Los cofres escondidos van en lugares que se ven pero cuesta llegar.
+- **Alturas y rincones:** colinas, mesetas, cuevas y al menos un lugar alto con vista de toda la zona. En las zonas grandes parte del tamaño es vertical (subir la montaña de los Picos o el cráter del Volcán): se siente grande sin ocupar tanto terreno. Los cofres escondidos van en lugares que se ven pero cuesta llegar.
 - **Bordes naturales:** montañas, acantilados, mar, ríos de lava o pantano profundo; nunca paredes invisibles.
-- **Viaje:** fogatas en la entrada de cada subárea; desde cualquiera se viaja a las ya descubiertas de la zona. H vuelve a la ciudad.
+- **Viaje:** una fogata en la entrada de cada subárea y, en las zonas grandes, más (ver la tabla), para no cruzar todo cada vez que se muere o se entrega un encargo; desde cualquiera se viaja a las ya descubiertas de la zona. H vuelve a la ciudad.
 - **Rendimiento:** la zona carga por partes (`StreamingEnabled`), con un presupuesto de piezas por zona y modelos simples para lo que se ve de lejos, para que ande en celulares ([GUIA-VISUAL-TECNICA.md](GUIA-VISUAL-TECNICA.md#presupuestos-orientativos)).
 
 **Mapa de cada zona** (norte arriba; el portal llega siempre al pueblo):
@@ -139,6 +149,7 @@ Cada zona es un mapa abierto, como las zonas de WoW (Elwynn, Páramos de Ponient
 - **Bosque Profundo (4–7):** al oeste y noroeste, árboles altos y niebla; telarañas entre los troncos, una cueva de arañas, un lago neblinoso y el claro de las luciérnagas con la fogata y la Exploradora Nara. La guarida de Colmillo Gris es una hondonada escondida al fondo noroeste.
 - **Ruinas del Templo Verde (8–10):** al noreste, en una colina que se ve desde el molino; escalinata con la fogata y el Ermitaño Tobías, altares, campamentos de chamanes en las laderas, Guardianes de Musgo dormidos entre las columnas y un aserradero goblin en el borde este.
 - **Mazmorra:** la puerta de la Guarida de Raíz Negra, al norte detrás de las ruinas, en una grieta con raíces negras.
+- **Fogatas (3):** en el Molino de Hilda, en el claro de las luciérnagas y al pie de la escalinata de las ruinas.
 - **Hitos:** las aspas del molino, el árbol gigante del bosque y el cristal morado sobre la colina del templo.
 - **Bordes:** montañas al norte y al oeste, el cañón del río al este y acantilados con el mar al sur.
 
@@ -164,6 +175,7 @@ Cada zona es un mapa abierto, como las zonas de WoW (Elwynn, Páramos de Ponient
 - **Mar de Dunas (14–17):** al oeste y norte, dunas altas que sirven de cobertura contra los ballesteros, mojones de la ruta de caravanas, el oasis chico con la fogata y la Guía Safia, un cementerio con momias en el borde y el nido del Escorpión Rey en una hondonada al noroeste.
 - **Ciudad Enterrada (18–20):** al noreste, una avenida de columnas que asoma de la arena con la fogata y la Arqueóloga Neith, barrios hundidos con sacerdotes y los sellos de arena.
 - **Mazmorra:** la puerta de la Tumba del Faraón Olvidado, al fondo norte de la ciudad.
+- **Fogatas (4):** junto al pozo del Oasis, en el oasis chico del Mar de Dunas, al pie de la avenida de la Ciudad Enterrada y una más en el cementerio del borde, entre las dunas y la ciudad.
 - **Hitos:** el obelisco gigante de la Ciudad Enterrada, las palmeras del oasis y la torre de vigía bandida.
 - **Bordes:** mesetas rojas y acantilados alrededor, con un cañón al sureste.
 
@@ -190,6 +202,7 @@ Cada zona es un mapa abierto, como las zonas de WoW (Elwynn, Páramos de Ponient
 - **Paso del Viento (24–27):** al oeste y noroeste, un desfiladero ancho con ventisca, puestos de ballesteros enanos, cuevas de hielo azul con Yetis Jóvenes neutrales y un refugio de montaña con la fogata.
 - **Cumbre Helada (28–30):** al noreste y arriba, se sube por senderos en espiral; santuario de los chamanes de escarcha, un mirador con la aurora y la cueva del Yeti Ancestral detrás de una cascada congelada.
 - **Mazmorra:** la Fortaleza de Escarcha, en la cima norte, que se ve desde toda la zona.
+- **Fogatas (4):** en el Campamento Enano, en el refugio de montaña del Paso del Viento, a la entrada de la mina tomada y en el santuario de la Cumbre Helada.
 - **Hitos:** la fortaleza en la cima, la aurora sobre la cumbre y la chimenea de la forja enana.
 - **Bordes:** glaciares y precipicios.
 
@@ -214,6 +227,7 @@ Cada zona es un mapa abierto, como las zonas de WoW (Elwynn, Páramos de Ponient
 - **Ciénaga de los Muertos (34–37):** al oeste y noroeste, niebla densa, árboles muertos, islotes unidos por troncos, un barco hundido, fuegos fatuos y un islote con la fogata.
 - **Cementerio Antiguo (38–40):** al noreste, una loma bajo la luna roja con mausoleos y criptas abiertas; la cabaña de la Bruja Mor'gana está escondida en el pantano profundo del noroeste.
 - **Mazmorra:** la Catedral Hundida, al fondo norte; su torre asoma del agua y se ve desde todo el pantano.
+- **Fogatas (4):** en el Refugio del Barquero, en el islote de la Ciénaga, al pie de la loma del Cementerio y en el barco hundido.
 - **Hitos:** la torre de la catedral, la luna roja y el molino de agua roto.
 - **Bordes:** pantano profundo (agua que no se puede cruzar) y bosque muerto cerrado.
 
@@ -237,6 +251,7 @@ Cada zona es un mapa abierto, como las zonas de WoW (Elwynn, Páramos de Ponient
 - **Forja Demoníaca (44–47):** al oeste y noroeste, una fortaleza demoníaca con forjas y pozos de lava, Dracónidos Guerreros y Brujos Demoníacos, y una cueva fresca con la fogata.
 - **Cráter del Dragón (48–50):** al norte y arriba, el borde del cráter con puentes de basalto, el altar de los Dracónidos Piromantes y la isla de lava del Señor de Lava.
 - **Mazmorra:** la Guarida del Dragón, dentro del cráter.
+- **Fogatas (5):** en el Bastión de la Ceniza, junto a los géiseres, en la cueva fresca de la Forja Demoníaca, a la mitad de la subida al cráter y en el borde del Cráter del Dragón.
 - **Hitos:** el volcán humeante, que se ve desde toda la zona; la fortaleza de la forja y los ríos de lava que brillan de noche.
 - **Bordes:** mar de lava y acantilados.
 
