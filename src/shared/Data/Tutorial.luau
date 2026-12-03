@@ -46,7 +46,7 @@ Tutorial.OnShip = { Class = true, Move = true, Attack = true, Dodge = true, Abil
 
 -- Atributo "Zone" del jugador mientras está en el barco (se pelea como en una zona).
 Tutorial.Zone = "Tutorial"
-Tutorial.XP = 300 -- al terminarlo (ficha del Bosque Sombrío, "XP del 1 al 10"); saltarlo no da nada
+Tutorial.XP = 80 -- al terminarlo (ficha del Bosque Sombrío, "XP del 1 al 10"); saltarlo no da nada
 Tutorial.MaxSeconds = 180 -- duración objetivo (se mide en las pruebas, no corta nada)
 Tutorial.MoveDistance = 10
 Tutorial.Goblins = 3

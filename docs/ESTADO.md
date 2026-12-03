@@ -355,7 +355,7 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
 - [ ] Diferencia de nivel en el daño y XP según el color ([reglas](PLAN.md#reglas-de-dificultad))
 - [ ] Medir en el juego el tiempo entre un mob y el siguiente y ajustar los mobs por nivel y las horas por banda ([revisión](fichas/niveles.md#revisión-con-cálculos-3-dic-2026-sin-probar-en-el-juego): con 15 s salen unas 11 h solo con mobs, contra 20 a 25 del plan)
 - [ ] XP nueva por nivel y recalcular la de encargos, mazmorras, eventos y tutorial (y las fichas que la dicen)
-  - [ ] Fórmula de XP, curva de poder y diferencia de nivel en `Progression` (rama `e2-progression`, PR abierto: pruebas corridas con el CLI de Luau, falta Studio). Las funciones de poder y de diferencia todavía no se usan en el combate; no unir hasta recalcular las recompensas
+  - [ ] Fórmula de XP, curva de poder y diferencia de nivel en `Progression` (rama `e2-progression`, PR abierto: pruebas corridas con el CLI de Luau, falta Studio). Las funciones de poder y de diferencia todavía no se usan en el combate; recompensas de zonas 1 y 2 recalculadas (encargos, historia, eventos, tutorial y jefes de las Arenas); unir después de probar en Studio y medir que no se suba demasiado rápido ni lento
 - [ ] [Rangos y rasgos de los mobs](PLAN.md#rangos-de-los-mobs), con su placa y su tamaño
 - [ ] [Botín por mob](PLAN.md#botín-por-mob): una lista por mob con probabilidad por objeto y por rango ([Bestiario](fichas/mobs/BESTIARIO.md#botín)), materiales y contador de muertes por mob
 - [ ] [Armas](PLAN.md#armas), paso 1: Warrior con arma y escudo y con mandoble
@@ -625,3 +625,4 @@ Ninguna por ahora.
 | 3 dic 2026 | Fichas del Volcán Infernal (solo documentos); con ellas queda hecha la tarea 18. Números sin probar |
 | 3 dic 2026 | Merge del PR #86 (Volcán Infernal). Documento de mecánicas de las zonas 3 a 5 y efectos de las 8 armas de Krag y del Faraón (solo documentos, sin probar) |
 | 3 dic 2026 | E2, primer paso en rama sin unir: XP nueva y funciones de curva de poder y diferencia de nivel. Las pruebas encontraron un redondeo mal en 6 filas de la tabla de niveles (corregido en la rama) |
+| 3 dic 2026 | Recompensas de XP recalculadas para la curva nueva en la rama `e2-progression`. Solo corrieron las pruebas de Progression; las de encargos, mazmorras y eventos piden Studio |

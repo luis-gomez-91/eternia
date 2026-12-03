@@ -89,9 +89,9 @@ ZoneEvents.List = {
 		Points = { Damage = 1, Heal = 1, BannerHit = 40 },
 		BannerMob = "WarDrum",
 		Rewards = {
-			Bronze = { Xp = 1000, Gold = 60, ItemChance = 0 },
-			Silver = { Xp = 2000, Gold = 120, ItemChance = 0.25 },
-			Gold = { Xp = 3500, Gold = 200, ItemChance = 0.5 },
+			Bronze = { Xp = 200, Gold = 60, ItemChance = 0 },
+			Silver = { Xp = 400, Gold = 120, ItemChance = 0.25 },
+			Gold = { Xp = 700, Gold = 200, ItemChance = 0.5 },
 		},
 	},
 	{
@@ -128,9 +128,9 @@ ZoneEvents.List = {
 		Points = { Damage = 1, Heal = 1, BannerHit = 40 },
 		BannerMob = "WarBanner",
 		Rewards = {
-			Bronze = { Xp = 150, Gold = 20, ItemChance = 0 },
-			Silver = { Xp = 300, Gold = 40, ItemChance = 0.25 },
-			Gold = { Xp = 500, Gold = 70, ItemChance = 0.5 },
+			Bronze = { Xp = 40, Gold = 20, ItemChance = 0 },
+			Silver = { Xp = 80, Gold = 40, ItemChance = 0.25 },
+			Gold = { Xp = 140, Gold = 70, ItemChance = 0.5 },
 		},
 	},
 } :: { EventDef }

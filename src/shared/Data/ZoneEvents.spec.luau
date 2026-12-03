@@ -43,7 +43,7 @@ return function(t: any)
 		-- La recompensa sube con la medalla.
 		local r = invasion.Rewards
 		expect.truthy(r.Bronze.Xp < r.Silver.Xp and r.Silver.Xp < r.Gold.Xp)
-		expect.equal(r.Gold.Xp, 500)
+		expect.equal(r.Gold.Xp, 140)
 	end)
 
 	t.test("los goblins salen al nivel del mejor jugador, entre 3 y 10", function()
@@ -69,9 +69,9 @@ return function(t: any)
 		expect.equal(storm.Gust and storm.Gust.Interval, 20)
 		expect.equal(storm.Gust and storm.Gust.Width, 8)
 		expect.equal(storm.Gust and storm.Gust.Damage, 30)
-		expect.equal(storm.Rewards.Bronze.Xp, 1000)
-		expect.equal(storm.Rewards.Silver.Xp, 2000)
-		expect.equal(storm.Rewards.Gold.Xp, 3500)
+		expect.equal(storm.Rewards.Bronze.Xp, 200)
+		expect.equal(storm.Rewards.Silver.Xp, 400)
+		expect.equal(storm.Rewards.Gold.Xp, 700)
 		-- Con la tercera oleada llega el Cabecilla del Tambor, que planta el tambor.
 		local last = storm.Waves[3].Mobs
 		expect.equal(last[#last].Mob, "BanditDrummer")

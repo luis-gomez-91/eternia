@@ -50,15 +50,15 @@ return function(t: any)
 		expect.equal(hilda[1].Id, "SmokeAtTheMill")
 		expect.equal(hilda[2].Id, "TheRoadWarden")
 		-- La recompensa de XP de la ficha del Bosque Sombrío.
-		expect.equal(Quests.ById.SmokeAtTheMill.Xp, 200)
-		expect.equal(Quests.ById.TheRoadWarden.Xp, 800)
+		expect.equal(Quests.ById.SmokeAtTheMill.Xp, 60)
+		expect.equal(Quests.ById.TheRoadWarden.Xp, 220)
 		for _, def in Quests.ForBoard("MillClearing") do
-			expect.equal(def.Xp, 150)
+			expect.equal(def.Xp, 40)
 		end
 	end)
 
 	t.test("el Bosque Sombrío tiene los 12 encargos y las 4 historias de su ficha", function()
-		local xp = { MillClearing = 150, DeepForest = 650, TempleRuins = 1000 }
+		local xp = { MillClearing = 40, DeepForest = 180, TempleRuins = 280 }
 		local tasks = 0
 		for subarea, reward in xp do
 			local board = Quests.ForBoard(subarea)
@@ -72,7 +72,7 @@ return function(t: any)
 		expect.equal(tasks, 12)
 		-- La historia en cadena: Hilda, Nara y Tobías.
 		local chain = { "SmokeAtTheMill", "TheRoadWarden", "BlackRoots", "BlackrootGate" }
-		local storyXp = { 200, 800, 1500, 2000 }
+		local storyXp = { 60, 220, 410, 550 }
 		for i, id in chain do
 			local def = Quests.ById[id]
 			expect.equal(def.Kind, "Story")
@@ -310,7 +310,7 @@ return function(t: any)
 	end)
 
 	t.test("las Arenas Rojas tienen los 12 encargos y las 4 historias de su ficha", function()
-		local xp = { SaltOasis = 3000, DuneSea = 4500, BuriedCity = 4500 }
+		local xp = { SaltOasis = 600, DuneSea = 900, BuriedCity = 900 }
 		local tasks = 0
 		for subarea, reward in xp do
 			local board = Quests.ForBoard(subarea)
@@ -321,9 +321,9 @@ return function(t: any)
 			end
 		end
 		expect.equal(tasks, 12)
-		-- 48.000 XP de encargos y 25.500 de historia (con Rashid), como el reparto de la ficha.
+		-- 9.600 XP de encargos y 5.070 de historia, como el reparto de la ficha.
 		local chain = { "ThirstAtTheOasis", "TheRoadCloser", "CityUnderTheSand", "KeyOfAnkhamon" }
-		local storyXp = { 3500, 5500, 7500, 9000 }
+		local storyXp = { 700, 1090, 1490, 1790 }
 		local total = 0
 		for i, id in chain do
 			local def = Quests.ById[id]
@@ -334,7 +334,7 @@ return function(t: any)
 				expect.equal(def.Requires, chain[i - 1])
 			end
 		end
-		expect.equal(total, 25500)
+		expect.equal(total, 5070)
 		expect.equal(Quests.ById.TheRoadCloser.TurnIn, "GuideSafia")
 		expect.equal(Quests.ById.CityUnderTheSand.Giver, "GuideSafia")
 		expect.equal(Quests.ById.CityUnderTheSand.TurnIn, "ArchaeologistNeith")
