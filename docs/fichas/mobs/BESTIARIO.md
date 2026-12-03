@@ -1,4 +1,4 @@
-# Bestiario: cómo pelea cada mob
+# Bestiario: cómo pelea y qué da cada mob
 
 **Estado:** Aprobado (por Claude, 2 dic 2026) · Reglas en [PLAN.md](../../PLAN.md#reglas-de-dificultad) · Datos en `src/shared/Data/Mobs.luau`
 
@@ -132,3 +132,57 @@ Todo junto: grupos rápidos, lanzadores con barras largas y suelo que arde.
 | Brujo Demoníaco | Forja Demoníaca | Apoyo | Hostil | Rayo de sombra | Escudo a un aliado · Llamar diablillos (invoca) | — |
 | Dracónido Piromante | Cráter del Dragón | Lanzador | Hostil | Bola de fuego pequeña | Bola de fuego (barra 2 s, fuerte) · Lluvia de fuego (barra y zona roja en marcas) | — |
 | Señor de Lava (élite) | Cráter del Dragón | Pesado | Hostil | Puñetazo de lava | Ríos de lava (zona roja) · Llamar elementales | Piel dura |
+
+## Botín
+
+Manda sobre el botín de las fichas. Reglas en [PLAN.md](../../PLAN.md#botín-por-mob); números de partida, a ajustar probando. Cada línea se sortea por separado. Los objetos de encargo van aparte y solo caen con el encargo.
+
+### Capa común (todos los mobs)
+
+|Objeto|Normal|Raro|Épico|Legendario|
+|---|---|---|---|---|
+|Oro|60%|100%|100%|100%|
+|Equipo Común|6%|25%|0%|0%|
+|Equipo Raro|1%|30%|100%|100%|
+|Equipo Épico|0%|2%|20%|100%|
+|Equipo Legendario|0%|0%|0%|5%|
+
+Élites con nombre: la columna Épico. Jefes: su cofre y su ficha. Invocaciones y objetos (tótems, sacos, crías) y goblins del tutorial: nada.
+
+### Materiales por familia
+
+|Familia|Material principal|Material escaso|
+|---|---|---|
+|Bestias|Piel|Colmillo|
+|Bichos|Quitina|Veneno|
+|Goblins y bandidos|Tela|Chatarra|
+|No muertos|Vendas|Polvo antiguo|
+|Piedra y plantas|Fragmento|Núcleo|
+
+Probabilidad (principal / escaso): mob Normal 35% / 8%; Raro 80% / 30%; Épico y élite con nombre 100% / 70%; Legendario 100% / 100%.
+
+### Por mob (zonas 1 y 2)
+
+La columna de materiales usa las probabilidades de su rango. El objeto único dice su probabilidad base en Normal · Raro · Épico (los élites con nombre, una sola).
+
+|Mob|Familia|Objeto único|Probabilidad|
+|---|---|---|---|
+|Goblin Saqueador|Goblins y bandidos|—|—|
+|Araña Escupidora|Bichos|—|—|
+|Lobo Gris|Bestias|Colmillo de la Manada (amuleto)|0,2% · 2% · 10%|
+|Chamán Goblin|Goblins y bandidos|—|—|
+|Guardián de Musgo|Piedra y plantas|Corazón de Musgo (secundaria)|0,5% · 4% · 15%|
+|Capataz Goblin|Goblins y bandidos|—|—|
+|Portaestandarte|Goblins y bandidos|—|—|
+|Colmillo Gris (élite)|Bestias|Capa de colmillos (pechera)|8%|
+|Escorpión de Arena|Bichos|—|—|
+|Escarabajo Cavador|Bichos|Caparazón dorado (secundaria)|0,2% · 2% · 10%|
+|Bandido del Desierto|Goblins y bandidos|—|—|
+|Ballestero Bandido|Goblins y bandidos|—|—|
+|Momia Vendada|No muertos|Brazal del olvido (guantes)|0,3% · 3% · 12%|
+|Escorpión Rey (élite)|Bichos|Aguijón del Rey (arma)|8%|
+|Cabecilla Rashid|Goblins y bandidos|Látigo de Rashid (arma)|8%|
+|Tamborilero Bandido|Goblins y bandidos|—|—|
+
+Centurión, Sacerdote Vendado y Guardia de Arena (Tumba): No muertos, sin único. Cada único toma una forma que la clase del jugador pueda usar (armadura de su tipo o arma de su clase). Las zonas 3 a 5 se completan con sus fichas.
+

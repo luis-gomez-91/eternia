@@ -60,7 +60,7 @@ El jugador aparece en un barco que llega a la Ciudadela. Elige clase, aprende a 
 
 - En el barco de la Capitana Mara, paso a paso: elegir clase (6 tarjetas con sus roles), moverse, matar un goblin de abordaje con el ataque básico, esquivar (el paso se cumple al usar el esquive) y usar una activa y la definitiva (el tutorial llena la barra) contra el segundo y el tercero. Los goblins de abordaje tienen poca vida y no dan XP ni botín.
 - Con los 3 goblins el barco llega al muelle y Mara camina delante del jugador hasta el herrero, el tablón de mazmorras y el portal del Bosque Sombrío; cada parada se marca con un aro dorado y cuenta al llegar el jugador.
-- Terminarlo da 300 XP (del 1 al 2); saltarlo (botón siempre visible) lleva a la plaza central sin XP. Un jugador que sale a la mitad lo empieza de nuevo al volver. Los que ya jugaban antes del tutorial no lo ven.
+- Terminarlo da la XP justa para pasar del 1 al 2; saltarlo (botón siempre visible) lleva a la plaza central sin XP. Un jugador que sale a la mitad lo empieza de nuevo al volver. Los que ya jugaban antes del tutorial no lo ven.
 
 ## Las 5 zonas
 
@@ -283,12 +283,30 @@ Cada zona es un mapa abierto, como las zonas de WoW (Elwynn, Páramos de Ponient
 ### Reglas de dificultad
 
 - Mobs con nivel visible y color: gris (5 o más niveles abajo, sin XP), verde (3 o 4 abajo), amarillo (hasta 2 de diferencia), naranja (3 o 4 arriba), rojo (5 o más niveles arriba). Colores en [GUIA-VISUAL.md](GUIA-VISUAL.md#enemigos).
-- Cada sitio de mobs tiene su nivel dentro de la banda de su subárea; la vida y el daño suben 12% por nivel, compuesto, desde el nivel base del mob, y la XP sigue 15 + 4 × nivel en los mobs comunes (los datos están en `Data/World` y `Data/Mobs`).
+- Cada sitio de mobs tiene su nivel dentro de la banda de su subárea; la vida y el daño salen de la [curva de poder](#curva-de-poder) y la plantilla del mob, y la XP de un mob común es 15 + 4 × nivel (los datos están en `Data/World` y `Data/Mobs`).
+- **Diferencia de nivel:** por cada nivel que el mob te lleva, le haces 7% menos de daño y te hace 7% más; por cada nivel que le llevas, al revés. Cuenta hasta 10 niveles de diferencia. En las mazmorras, los Sellos y el PvP no se aplica.
+- **XP según la diferencia:** rojo +20%, naranja +10%, amarillo la normal, verde −30% y gris nada.
 - Morir en una zona no quita nada: reapareces en la última fogata con 10 segundos de espera.
 - Los mobs reaparecen en 30 a 60 segundos; el loot es personal, nadie roba muertes.
 - **Actitud:** los mobs hostiles (barra de vida roja) te atacan al verte; los neutrales (barra amarilla) solo cuando les pegas, y con la pasiva Manada se suman los de su especie. En las mazmorras todos son hostiles. Animales, bichos y guardianes dormidos son neutrales, sobre todo al principio de cada zona.
 - **Cómo pelea cada mob** (tipo, golpe básico, activas y pasivas, de las 5 zonas) está en el [Bestiario](fichas/mobs/BESTIARIO.md). Los tipos fijan el ritmo del golpe básico: bruto cada 2 s, rápido 1,5 s, pesado 3 s, tirador 2,5 s y lanzador 3 s. No todos tienen activas: muchos son golpe básico y una pasiva.
 - **Ataques de los enemigos, al estilo WoW**: el golpe básico no se avisa en el suelo; de cuerpo a cuerpo pega si sigues a su alcance y a distancia (flecha, escupitajo, chispa) el proyectil te sigue (se evita alejándose, rompiendo la línea de visión o controlando al mob, no esquivando). Los hechizos muestran una barra sobre el mob y se cortan con la activa de clase que interrumpe (una por clase: Embestida, Golpe sagrado, Disparo potente, Orbe arcano, Castigo y Explosión de sombra) o congelándolo; cortado, no lanza hechizos durante 4 s. Si la barra termina y sigues a su alcance y a la vista, el hechizo te pega aunque te muevas. La zona roja queda para las mecánicas que se esquivan: golpes grandes de jefes, lluvias en marcas, embestidas y charcos.
+
+### Rangos de los mobs
+
+Los mobs tienen rareza, con el mismo lenguaje de colores que el [equipo](#rarezas). El rango cambia cómo pelea el mob, no solo cuánta vida tiene.
+
+|Rango|Cuándo aparece|Vida|Daño|XP|Qué cambia|Botín|
+|---|---|---|---|---|---|---|
+|Normal (gris)|La mayoría|×1|×1|×1|Nada|Poco, casi siempre Común|
+|Raro (azul)|Al reaparecer, 1 de cada 15|×2|×1,2|×3|1 rasgo|Raro probable|
+|Épico (morado)|Con temporizador, 1 por zona|×5|×1,4|×8|2 rasgos y un ataque avisado en el suelo|Raro seguro, Épico posible|
+|Legendario (naranja)|Muy de vez en cuando, con aviso a toda la zona|×15|×1,6|×20|Mecánicas propias; pide grupo|Épico seguro, Legendario posible|
+
+- **Rasgos:** se combinan sobre cualquier mob, sin modelos nuevos: veloz, enfurecido, escudo, llama ayudantes, veneno, explota al morir y las pasivas del [Bestiario](fichas/mobs/BESTIARIO.md) (Manada, Huida, Furia, Piel dura).
+- **Cómo se reconocen:** nombre y borde de la placa del color de su rango, un poco más grandes (×1,15 a ×1,4) y con un aura suave desde Épico. El color de dificultad queda solo en el número de nivel.
+- **Aparte:** los élites con nombre de cada zona y los jefes son peleas diseñadas y no tienen rango.
+- La XP y el botín son personales para todos los que le pegaron.
 
 ## Mazmorras y jefes
 
@@ -360,12 +378,12 @@ Las 6 clases están desde el lanzamiento y cada una elige 1 de 3 especializacion
 |   |   |   |   |   |   |
 |---|---|---|---|---|---|
 |Clase|Recurso|Roles posibles|Armas|Armadura|Ataque básico|
-|Warrior|Energía|Tank, daño|Espadas, hachas, escudo|Placas|Combo de 3 golpes cuerpo a cuerpo|
-|Paladín|Energía|Tank, sanador, daño|Mazas, martillos, escudo|Placas|Golpe con maza que carga Luz|
+|Warrior|Energía|Tank, daño|Espadas, hachas, mazas; escudo|Placa|Combo de 3 golpes cuerpo a cuerpo|
+|Paladín|Energía|Tank, sanador, daño|Mazas, espadas, martillos; escudo|Placa|Golpe con maza que carga Luz|
 |Ranger|Energía|Daño|Arcos, ballestas|Cuero|Disparo rápido a distancia|
-|Mage|Maná|Daño|Bastones, varitas|Tela|Proyectil mágico|
-|Sacerdote|Maná|Sanador, daño|Bastones, orbes|Tela|Rayo de luz|
-|Brujo|Maná|Daño, soporte|Varitas, grimorios|Tela|Descarga de sombra|
+|Mage|Maná|Daño|Bastones, varitas, dagas; libro u orbe|Tela|Proyectil mágico|
+|Sacerdote|Maná|Sanador, daño|Bastones, mazas, varitas; libro|Tela|Rayo de luz|
+|Brujo|Maná|Daño, soporte|Bastones, dagas, varitas; libro u orbe|Tela|Descarga de sombra|
 
 La Energía se regenera rápido y se gasta en golpes; el Maná es una reserva más grande que se recupera despacio y con pociones. Solo hay estos 2 recursos para que todo sea fácil de entender.
 
@@ -402,22 +420,33 @@ La Energía se regenera rápido y se gasta en golpes; el Maná es una reserva m�
 
 ## Niveles y habilidades
 
-El nivel máximo es 50 y llegar toma unas 30 horas de juego. Cada especialización tiene 6 habilidades activas, 4 pasivas y una definitiva, y desde el nivel 10 cada nivel da 1 punto para subirlas.
+El nivel máximo es 50 y llegar toma de 20 a 25 horas de juego. Cada especialización tiene 6 habilidades activas, 4 pasivas y una definitiva, y desde el nivel 10 cada nivel da 1 punto para subirlas.
+
+### Curva de poder
+
+Una sola curva para todos, al estilo WoW: **cada nivel multiplica por 1,08** (compuesto) el daño, la curación, los escudos y la vida del jugador, y la vida y el daño de los mobs. En el nivel 50 es unas 43 veces el nivel 1. Así un mob de tu nivel se siente igual en el 5 que en el 45, y subir se nota en los números.
+
+Cada mob sale de **curva de su nivel × plantilla de su tipo** (débil, normal, resistente, élite, jefe), no de números puestos a mano para cada uno. Metas contra un mob de tu nivel, con equipo Común de tu nivel:
+
+|Mob|Cuánto tarda en morir|Peligro|
+|---|---|---|
+|Normal|8 a 12 s|Tarda 40 s o más en matarte|
+|Élite con nombre|45 a 60 s|Peligroso en solitario|
 
 ### Curva de XP
 
-XP para pasar del nivel n al siguiente = 100 × n^1.8, redondeado. Las mazmorras y los encargos dan la mayor parte; matar mobs sueltos da poco para que no convenga solo farmear.
+XP para pasar del nivel n al siguiente = XP de un mob común de ese nivel (15 + 4 × n) × los mobs que cuesta ese nivel (8 + 1,9 × (n − 1)): unos 8 mobs al principio y unos 100 al final, redondeado. Los encargos y las mazmorras dan la mayor parte (cerca del 60%), así que matando solo mobs se avanza, pero más lento. Es como WoW, pero bastante más rápido.
 
 La XP de un mob es personal: cada jugador que le hizo daño recibe la XP completa (campo `XP` de cada mob), sin repartirla. Un mob 5 o más niveles por debajo del jugador es gris y no da XP, y los ayudantes que llama un jefe tampoco dan.
 
 |   |   |   |   |
 |---|---|---|---|
 |Banda|Zona|Tiempo aproximado|De dónde sale la XP|
-|1–10|Bosque Sombrío|2 horas|Tutorial, encargos, historia, primera mazmorra|
-|10–20|Arenas Rojas|4 horas|Encargos, mazmorra, eventos|
-|20–30|Picos Helados|6 horas|Mazmorra, encargos, PvP (desde el 20)|
-|30–40|Pantano Maldito|8 horas|Mazmorra, eventos, PvP|
-|40–50|Volcán Infernal|10 horas|Mazmorra, PvP, eventos|
+|1–10|Bosque Sombrío|1,5 horas|Tutorial, encargos, historia, primera mazmorra|
+|10–20|Arenas Rojas|3 horas|Encargos, mazmorra, eventos|
+|20–30|Picos Helados|4,5 horas|Mazmorra, encargos, PvP (desde el 20)|
+|30–40|Pantano Maldito|6 horas|Mazmorra, eventos, PvP|
+|40–50|Volcán Infernal|8 horas|Mazmorra, PvP, eventos|
 
 ### Desbloqueo de habilidades
 
@@ -950,29 +979,65 @@ Los valores de las pasivas son los del rango 5. Malignidad y Tormento suman tamb
 
 ### Stats
 
-Solo hay 3 stats visibles, que vienen del nivel y del equipo:
+|Stat|Qué hace|Quién la usa|
+|---|---|---|
+|Fuerza|Daño y curación|Warrior, Paladín (Protección y Reprensión)|
+|Agilidad|Daño|Ranger|
+|Intelecto|Daño, curación y maná máximo|Mage, Sacerdote, Brujo, Paladín Sagrado|
+|Aguante|Vida (10 por punto)|Todos|
+|Armadura|Reduce el daño recibido|Todos; placa más que cuero y cuero más que tela|
+|Crítico|Probabilidad de hacer el doble de daño o curación (tope 50%)|Todos|
+|Celeridad|Menos espera de las habilidades y carga, canalizado y ataque básico más rápidos (tope 30%)|Todos|
 
-- **Daño:** sube el daño y la curación.
-- **Vida:** puntos de vida.
-- **Crítico:** probabilidad de hacer el doble de daño o curación (tope 50%).
+- Cada clase tiene **una sola stat principal** (Fuerza, Agilidad o Intelecto); la del Paladín cambia con la especialización.
+- Nivel 1 sin equipo: 10 de stat principal; Aguante 12 en Warrior y Paladín, 10 en Ranger y 9 en Mage, Sacerdote y Brujo; Crítico 5% y Celeridad 0%.
+- La stat principal, el Aguante y la Armadura crecen con la [curva de poder](#curva-de-poder), la del personaje y la de las piezas. Crítico y Celeridad son porcentajes y no crecen con el nivel.
+- El daño de una habilidad es el suyo de nivel 1 × stat principal ÷ 10.
+- La Armadura se mide contra tu nivel: con el set Común completo de tu nivel quita 25% del daño en placa, 15% en cuero y 8% en tela, y el escudo suma 10 puntos más.
 
-El **Poder de equipo** es un número que resume todo el equipo. Sirve para saber si estás listo para una mazmorra y para el buscador de grupo. No hay reparto manual de stats.
+El **Poder de equipo** es un número que resume todo el equipo. Sirve para saber si estás listo para una mazmorra y para el buscador de grupo. No hay reparto manual de stats. Los números por nivel están en la [tabla de niveles](fichas/niveles.md).
 
 ## Equipo, loot y herrero
 
-El personaje lleva 6 piezas de equipo en 4 rarezas, y el herrero las mejora de +1 a +10 sin riesgo de fallo. No hay durabilidad ni reparaciones.
+El personaje lleva 7 piezas de equipo en 4 rarezas, y el herrero las mejora de +1 a +10 sin riesgo de fallo. No hay durabilidad ni reparaciones.
 
 ### Piezas de equipo
 
-|   |   |   |
+Valores de una pieza Común de nivel 1 (la rareza los multiplica):
+
+|Ranura|Stat principal|Aguante|Crítico|Celeridad|Dónde sale más|
+|---|---|---|---|---|---|
+|Mano principal|1,5|—|según el arma|según el arma|Jefes finales|
+|Mano secundaria|0,5|—|según la pieza|según la pieza|Jefes intermedios|
+|Casco|0,4|1|—|—|Jefes intermedios|
+|Pechera|0,6|1,5|—|—|Jefes finales|
+|Guantes|0,4|0,5|2%|—|Mobs y encargos|
+|Botas (y velocidad de movimiento)|0,2|0,5|—|2%|Mobs y encargos|
+|Amuleto|0,8|—|1%|1%|Élites con nombre y Sellos|
+
+### Armas
+
+|Tipo|Ocupa|Ejemplos|
 |---|---|---|
-|Ranura|Stat principal|Dónde sale más|
-|Arma|Daño|Jefes finales|
-|Casco|Vida|Jefes intermedios|
-|Pechera|Vida|Jefes finales|
-|Guantes|Crítico|Mobs y encargos|
-|Botas|Vida y velocidad de movimiento|Mobs y encargos|
-|Amuleto|Daño y crítico|Élites raros y Sellos|
+|Una mano|Mano principal (o secundaria con dos armas)|Espada, hacha, maza, daga, varita|
+|Dos manos|Las dos|Mandoble, hacha grande, martillo, bastón, arco, ballesta|
+|Secundaria|Mano secundaria|Escudo, libro, orbe|
+
+|Clase|Combinaciones|
+|---|---|
+|Warrior|Dos manos · una mano y escudo · dos armas de una mano|
+|Paladín|Dos manos · una mano y escudo|
+|Ranger|Arco o ballesta|
+|Mage|Bastón · varita o daga con libro u orbe|
+|Sacerdote|Bastón · maza o varita con libro|
+|Brujo|Bastón · daga o varita con libro u orbe|
+
+- **Mismo presupuesto:** un arma de dos manos da las mismas stats que principal y secundaria juntas, y el daño por segundo queda parecido entre combinaciones.
+- **Cada combinación con su gracia:** dos manos, golpes más lentos y fuertes; dos armas, más rápidos, con más Crítico y Celeridad; escudo, más Armadura y Aguante con menos daño.
+- **Cada tipo con su secundaria:** hacha y ballesta, Crítico; espada, daga y arco, Celeridad; maza y martillo, Aguante.
+- Las habilidades no dependen del arma, salvo que las de escudo de Guardián y Protección piden escudo. Dos armas, solo el Warrior.
+- Al equipar un arma de dos manos, la secundaria vuelve a la mochila; si no hay espacio, no se equipa.
+- **Orden de construcción** (cada estilo pide su pose, animaciones y modelo): 1) Warrior con arma y escudo y con mandoble, los demás con su arma de hoy; 2) dos armas del Warrior y secundarias de los hechiceros; 3) ballesta y demás variantes.
 
 ### Rarezas
 
@@ -985,11 +1050,52 @@ El personaje lleva 6 piezas de equipo en 4 rarezas, y el herrero las mejora de +
 |Legendario|Naranja|+75% y un efecto único|+10|Mazmorra difícil, Sellos, eventos|
 
 - **Nivel de ítem:** cada pieza tiene un nivel igual al de la zona donde cayó (mientras no haya zonas, el del mob), sin pasar el del jugador; solo se puede equipar con ese nivel o más.
-- **Stats base:** 100 de vida y 5% de crítico; cada nivel suma 1% de daño y 5 de vida. Cada nivel de ítem sube sus stats un 12% (salvo el crítico, que es una probabilidad con tope de 50%). Los números viven en `Data/Items`.
-- **Clase y equipo:** el arma es de una clase y las armaduras de un tipo (tela, cuero, placa); el amuleto sirve a todas. Al cambiar de clase, lo puesto que no le sirve queda en su ranura pero no suma.
+- **Stats:** las de la [tabla de piezas](#piezas-de-equipo) × rareza, y las que no son porcentaje × 1,08^(nivel de ítem − 1). Los números viven en `Data/Items`.
+- **Clase y equipo:** cada arma y secundaria dice qué clases la usan; las armaduras son de un tipo (placa: Warrior y Paladín; cuero: Ranger; tela: Mage, Sacerdote y Brujo) y cada clase usa solo el suyo; el amuleto sirve a todas. La placa sale con Fuerza o Intelecto. Al cambiar de clase, lo puesto que no le sirve queda en su ranura pero no suma.
+- **Equipo ya guardado:** conserva ranura, rareza y nivel (las stats se calculan de los datos); el arma pasa a la mano principal con el tipo que hoy se ve en su clase.
 - **Efectos legendarios:** cambian cómo funciona una habilidad (por ejemplo, Torbellino atrae enemigos). Hay 2 por especialización y 1 por clase, 42 en total al lanzamiento.
 - **Loot personal:** cada jugador que le pegó al enemigo sortea su propio botín, que llega directo a su mochila con un aviso (si está llena, se pierde y también se avisa). El loot cae para tu clase el 80% de las veces.
 - **Inventario:** 40 espacios; banco personal de 60 en la ciudad. Botón de "vender todo lo gris" y de "desmontar lo peor".
+
+### Botín por mob
+
+Cada mob tiene su lista de objetos y **cada uno se sortea por separado**: pueden caer varios o ninguno. La lista se arma con 3 capas (la común por rango, los materiales de su familia y, en algunos, un objeto propio) y la de cada mob está en el [Bestiario](fichas/mobs/BESTIARIO.md#botín). Ejemplo (lobo):
+
+|Objeto|Normal|Raro|Épico|
+|---|---|---|---|
+|Oro|60%|100%|100%|
+|Piel de lobo (material)|35%|80%|100%|
+|Equipo Común|6%|25%|0%|
+|Equipo Raro|1%|30%|100%|
+|Equipo Épico|0%|2%|20%|
+|Colmillo de la Manada (único)|0,2%|2%|10%|
+
+- **Mala suerte:** cada vez que un objeto único no cae, su probabilidad sube un 10% de la base; vuelve a la base cuando cae.
+- **Objetos únicos:** unos pocos por zona, con nombre propio, que solo suelta un mob.
+- **Que se note:** haz de luz del color de la rareza y, desde Épico, un sonido propio.
+- **Materiales:** sirven para el herrero, así ninguna muerte queda vacía.
+- **Venta automática de Comunes:** opción del jugador, porque la mochila es de 40.
+- **Sin suerte de pago:** nada de la tienda cambia estas probabilidades.
+- **Para después:** stats al azar en las piezas y bonos de set.
+
+### Enciclopedia de mobs
+
+En el juego, una pestaña por zona con sus mobs, élites y jefes, que se desbloquea matando. Lo no visto sale como silueta con "???" y cada zona muestra su avance.
+
+|Muertes (mob común)|Qué se ve|
+|---|---|
+|Al verlo|Silueta y nombre|
+|1|Modelo, descripción, dónde vive y niveles|
+|10|Vida, daño, ataques y cuáles se interrumpen|
+|25|Objetos que da|
+|50|Probabilidades y un dato de historia|
+
+- Élites con nombre y jefes se completan con 1, 3 y 5 muertes (en 1, lo de 1 y 10; en 3, los objetos; en 5, las probabilidades).
+- Cada objeto se ve en gris hasta que cae por primera vez. Hay una marca por haber matado la versión Rara, Épica y Legendaria.
+- **Premios:** oro por completar un mob; título o apariencia por completar una zona. Nada que dé poder.
+- Lee las mismas tablas que el sorteo, así nunca muestra una probabilidad distinta de la real.
+- En el celular: lista a la izquierda y ficha a la derecha.
+- Las muertes se cuentan desde que exista el botín por mob, antes de que exista la pantalla.
 
 ### Herrero
 
@@ -1008,7 +1114,7 @@ El personaje lleva 6 piezas de equipo en 4 rarezas, y el herrero las mejora de +
 
 ### Apariencias (transmog)
 
-Las stats y la apariencia van separadas: las stats salen siempre de las 6 piezas equipadas, y cómo se ve el personaje lo elige el jugador. En el vestidor de la ciudad, gratis, hay dos modos:
+Las stats y la apariencia van separadas: las stats salen siempre de las 7 piezas equipadas, y cómo se ve el personaje lo elige el jugador. En el vestidor de la ciudad, gratis, hay dos modos:
 
 - **Mi avatar** (el que trae todo jugador nuevo): la skin de Roblox del jugador, más la pieza de silueta de su clase y su arma ([GUIA-VISUAL.md](GUIA-VISUAL.md#personajes-jugadores)). Así se respeta el avatar que cada uno armó o compró.
 - **Set:** un cuerpo completo con armadura que reemplaza al avatar mientras se usa. Los sets se hacen por **tipo de armadura**, no por clase: cada set existe en tela, cuero y placa, y el jugador usa la versión de su clase. La pieza de silueta y el arma de la clase siguen encima, para reconocerla en combate.
@@ -1624,6 +1730,7 @@ Las fichas viven en [fichas/](fichas/), y cada una enlaza a su concepto visual y
 ### Fase 3 — Mundo y mazmorras (mes 4,5 a 7)
 
 - Ciudadela, tutorial, 5 zonas con encargos, historia, élites, eventos y cofres.
+- [Curva de poder](#curva-de-poder), diferencia de nivel, XP nueva, [rangos de los mobs](#rangos-de-los-mobs) y [botín por mob](#botín-por-mob) con el contador de muertes, y las [stats](#stats), las 7 ranuras y las [armas](#armas), antes de hacer las zonas 3 a 5.
 - 5 mazmorras con 15 jefes, modo normal y difícil.
 - Buscador de grupo.
 - **Hito: beta temprana** con la ciudad y las 2 primeras zonas (niveles 1 a 20), solo por invitación desde el Discord.
@@ -1632,6 +1739,7 @@ Las fichas viven en [fichas/](fichas/), y cada una enlaza a su concepto visual y
 ### Fase 4 — Progresión y economía (mes 7 a 8)
 
 - Rarezas, efectos legendarios, herrero completo, materiales.
+- Objetos únicos con protección contra la mala suerte, [enciclopedia de mobs](#enciclopedia-de-mobs) y venta automática de Comunes.
 - Monedas, vendedores, monturas, mascotas, vestidor (Mi avatar o set), apariencias y colecciones.
 - **Terminado cuando:** la analítica de la beta muestra que el oro ganado y gastado se equilibran.
 

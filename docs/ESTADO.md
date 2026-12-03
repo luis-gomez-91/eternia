@@ -2,9 +2,9 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (Ciudadela reestructurada y rig de partes de los mobs no humanos)
+**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (diseño de stats, armas, botín y enciclopedia de mobs; tabla de niveles)
 
-**Próxima sesión:** "Prueba en el simulador de móvil la Ciudadela reestructurada (PR #73, unido sin esa prueba). Si el dueño dijo algo de la Ciudadela o del movimiento de los mobs, ajústalo. Después sigue con la siguiente tarea sin marcar de la fase 3 en ESTADO.md. Las decisiones de diseño y arte las tomas tú. Cierra con cerrar-cambio."
+**Próxima sesión:** "Prueba en el simulador de móvil la Ciudadela reestructurada (PR #73). Después revisa docs/fichas/niveles.md y empieza a programar el bloque E2 de la fase 3 en ESTADO.md (curva de poder, stats nuevas y 7 ranuras). Las decisiones de diseño las tomas tú. Cierra con cerrar-cambio."
 
 ## Fases
 
@@ -348,11 +348,27 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
 - [ ] 17. Beta temprana: prueba del nivel 1 al 20 en PC y móvil, analítica básica, publicación en Pruebas y Producción e invitación desde el Discord
 - [ ] Hito: beta temprana con la ciudad y las 2 primeras zonas (niveles 1 a 20), solo por invitación desde el Discord
 
+**E2. Escalado, rangos y botín** (diseño en PLAN.md desde el 3 dic 2026; el código sigue con las reglas viejas. Va antes de las zonas 3 a 5)
+- [x] Tabla de los niveles 1 a 50 en borrador ([fichas/niveles.md](fichas/niveles.md))
+- [ ] Revisar la tabla de niveles antes de programar
+- [ ] Curva de poder, plantillas de mobs, [stats nuevas](PLAN.md#stats) y 7 ranuras en código (`Progression`, `Classes`, `Items`, `Mobs`, panel de equipo, equipo guardado) y volver a probar jefes y especializaciones
+- [ ] Diferencia de nivel en el daño y XP según el color ([reglas](PLAN.md#reglas-de-dificultad))
+- [ ] XP nueva por nivel y recalcular la de encargos, mazmorras, eventos y tutorial (y las fichas que la dicen)
+- [ ] [Rangos y rasgos de los mobs](PLAN.md#rangos-de-los-mobs), con su placa y su tamaño
+- [ ] [Botín por mob](PLAN.md#botín-por-mob): una lista por mob con probabilidad por objeto y por rango ([Bestiario](fichas/mobs/BESTIARIO.md#botín)), materiales y contador de muertes por mob
+- [ ] [Armas](PLAN.md#armas), paso 1: Warrior con arma y escudo y con mandoble
+- [ ] Armas, paso 2: dos armas del Warrior y secundarias de los hechiceros
+- [ ] Armas, paso 3: ballesta y demás variantes
+
 **F. Zonas 3 a 5** (en paralelo con la beta)
 - [ ] 18. Fichas de los Picos Helados, el Pantano Maldito y el Volcán Infernal, sus mazmorras, sus 9 jefes y sus NPCs
 - [ ] 19. Las 3 zonas (ya como mapas abiertos, con el plano de [PLAN.md](PLAN.md#mapas-abiertos)) y sus 3 mazmorras en caja gris (el arte final es de las Fases 4 y 5); si se atrasa más de un mes, recorte de reserva al nivel 40
 - [ ] 20. Prueba para cerrar la fase: se llega del nivel 1 al 50 y se matan los 15 jefes
 - [x] Ciudadela reestructurada: aparición en el centro de una plaza despejada, avenidas, jardines, mar y acantilado de Terrain, castillo al norte y rampas en el muelle ([ficha](fichas/zonas/ciudadela.md#notas-de-prueba))
+
+## Anotadas para la Fase 4
+
+- [ ] Materiales y herrero, objetos únicos con protección contra la mala suerte, [enciclopedia de mobs](PLAN.md#enciclopedia-de-mobs) y venta automática de Comunes ([botín por mob](PLAN.md#botín-por-mob))
 
 ## Decisiones pendientes
 
@@ -572,3 +588,5 @@ Ninguna por ahora.
 | 3 dic 2026 | Rig de partes para los no humanos de las zonas 1 y 2 (rama `phase3-creature-rigs`): lobo, araña, escorpión, Escorpión Rey, escarabajo y Guardián de Musgo cortados con `segment_mesh` (33 mallas, **Approved**) y unidos con Motor6D; `Data/CreatureRigs` lleva el paso y los gestos y `MobGaitController` los mueve. Decidido por Claude: el golpe cae al terminar el aviso (antes llegaba 0,1 s después del daño), la barra de hechizo y su aviso son un solo gesto, el ciclo de las patas sale de la distancia recorrida (tope 8 pasos por segundo) y la bestia del Ranger también camina, con el collar en la cabeza. Medido en Play: el pie apoyado casi no se desliza (los dos más chicos patinan algo si topan el límite) y el golpe cae entre −1 y +17 ms del daño en los cuerpo a cuerpo; 178 pruebas pasan. No funcionó: `segment_mesh` devuelve las piezas giradas 180° y no separa 4 patas y cabeza de una vez. PR #73 sigue abierto |
 | 3 dic 2026 | Merge del PR #74 (rig de partes de los mobs no humanos) |
 | 3 dic 2026 | Merge del PR #73 (Ciudadela reestructurada), a pedido del dueño; sigue sin probarse en el simulador de móvil |
+| 3 dic 2026 | Diseño, solo en documentos (el código no cambió): curva de poder única de 8% por nivel con plantillas de mobs, diferencia de nivel de 7%, XP nueva (20 a 25 horas hasta el 50), rangos de mobs Normal, Raro, Épico y Legendario con rasgos, y botín por mob con probabilidad por objeto. Pedido del dueño: como WoW pero con progreso menos lento. Tareas en el bloque E2 de la fase 3 y en la Fase 4 |
+| 3 dic 2026 | Diseño, solo en documentos: stats por clase (Fuerza, Agilidad, Intelecto, Aguante, Armadura, Crítico, Celeridad), 7 ranuras con armas de una mano, dos manos y secundaria, botín por mob de las zonas 1 y 2 en el Bestiario, enciclopedia de mobs y tabla de niveles 1 a 50 en borrador. El equipo vuelve a dar números que crecen con la curva, no porcentajes |
