@@ -1,6 +1,6 @@
 --!strict
 -- Equipo como datos. Ver PLAN.md, "Equipo, loot y herrero" y "Stats".
--- Fase 1: las 7 ranuras, las 4 rarezas con su color y multiplicador, nivel de
+-- Fase 1: las 8 ranuras, las 4 rarezas con su color y multiplicador, nivel de
 -- ítem, stats (Data/Gear) y Poder de equipo. Los efectos legendarios, el herrero y los
 -- materiales llegan en la Fase 4.
 --
@@ -22,7 +22,7 @@ export type Item = {
 	Rarity: Rarity,
 	Level: number, -- nivel de ítem: se equipa con ese nivel o más
 	Class: string?, -- armas y escudos: la clase que los usa
-	Armor: ("Plate" | "Leather" | "Cloth")?, -- casco, pechera, guantes y botas
+	Armor: ("Plate" | "Leather" | "Cloth")?, -- casco, hombreras, pechera, guantes y botas
 }
 
 export type Stats = Gear.Stats
@@ -181,7 +181,7 @@ table.sort(classIds)
 -- El Id lo pone el servidor (HttpService:GenerateGUID).
 function Items.Roll(loot: LootTable, level: number, classId: string, rng: Random): Item
 	local slotWeights: { [Slot]: number } = loot.Slots
-		or { MainHand = 1, OffHand = 1, Helmet = 1, Chest = 1, Gloves = 1, Boots = 1, Amulet = 1 }
+		or { MainHand = 1, OffHand = 1, Helmet = 1, Shoulders = 1, Chest = 1, Gloves = 1, Boots = 1, Amulet = 1 }
 	local slot = pickWeighted(slotWeights, rng)
 	local forClass = if rng:NextNumber() < Items.OwnClassChance
 		then classId

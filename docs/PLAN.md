@@ -997,13 +997,13 @@ Los valores de las pasivas son los del rango 5. Malignidad y Tormento suman tamb
 - Nivel 1 sin equipo: 10 de stat principal; Aguante 12 en Warrior y Paladín, 10 en Ranger y 9 en Mage, Sacerdote y Brujo; Crítico 5% y Celeridad 0%.
 - La stat principal, el Aguante y la Armadura crecen con la [curva de poder](#curva-de-poder), la del personaje y la de las piezas. Crítico y Celeridad son porcentajes y no crecen con el nivel.
 - El daño de una habilidad es el suyo de nivel 1 × stat principal ÷ 10.
-- La Armadura se mide contra tu nivel: con el set Común completo de tu nivel quita 25% del daño en placa, 15% en cuero y 8% en tela, y el escudo suma 10 puntos más. La armadura del set se reparte 40% en la pechera y 20% en casco, guantes y botas; una pieza de menor nivel quita menos, y el total no pasa de 60%.
+- La Armadura se mide contra tu nivel: con el set Común completo de tu nivel quita 25% del daño en placa, 15% en cuero y 8% en tela, y el escudo suma 10 puntos más. La armadura del set se reparte 35% en la pechera, 20% en el casco y 15% en hombreras, guantes y botas; una pieza de menor nivel quita menos, y el total no pasa de 60%.
 
 El **Poder de equipo** es un número que resume todo el equipo. Sirve para saber si estás listo para una mazmorra y para el buscador de grupo. No hay reparto manual de stats. Los números por nivel están en la [tabla de niveles](fichas/niveles.md).
 
 ## Equipo, loot y herrero
 
-El personaje lleva 7 piezas de equipo en 4 rarezas, y el herrero las mejora de +1 a +10 sin riesgo de fallo. No hay durabilidad ni reparaciones.
+El personaje lleva 8 piezas de equipo en 4 rarezas, y el herrero las mejora de +1 a +10 sin riesgo de fallo. No hay durabilidad ni reparaciones.
 
 ### Piezas de equipo
 
@@ -1013,10 +1013,11 @@ Valores de una pieza Común de nivel 1 (la rareza los multiplica):
 |---|---|---|---|---|---|
 |Mano principal|1,5|—|según el arma|según el arma|Jefes finales|
 |Mano secundaria|0,5|—|según la pieza|según la pieza|Jefes intermedios|
-|Casco|0,4|1|—|—|Jefes intermedios|
-|Pechera|0,6|1,5|—|—|Jefes finales|
-|Guantes|0,4|0,5|2%|—|Mobs y encargos|
-|Botas (y velocidad de movimiento)|0,2|0,5|—|2%|Mobs y encargos|
+|Casco|0,3|0,8|—|—|Jefes intermedios|
+|Hombreras|0,3|0,7|—|—|Jefes intermedios|
+|Pechera|0,5|1,2|—|—|Jefes finales|
+|Guantes|0,3|0,4|2%|—|Mobs y encargos|
+|Botas (y velocidad de movimiento)|0,2|0,4|—|2%|Mobs y encargos|
 |Amuleto|0,8|—|1%|1%|Élites con nombre y Sellos|
 
 ### Armas
@@ -1055,7 +1056,7 @@ Valores de una pieza Común de nivel 1 (la rareza los multiplica):
 |Legendario|Naranja|+75% y un efecto único|+10|Jefes de mazmorra difícil y de Sellos|
 
 - **Nivel de ítem:** cada pieza tiene un nivel igual al de la zona donde cayó (mientras no haya zonas, el del mob), sin pasar el del jugador; solo se puede equipar con ese nivel o más.
-- **Panel de equipo:** el personaje en 3D rodeado de las 7 ranuras, stats en Básicas y Combate, y la mochila al lado; en táctil, pestañas Personaje y Mochila. Cada ítem se ve como ícono, con el borde del color de su rareza; lo puesto que la clase no usa se marca "no suma".
+- **Panel de equipo:** el personaje en 3D rodeado de las 8 ranuras, stats en Básicas y Combate, y la mochila al lado; en táctil, pestañas Personaje y Mochila. Cada ítem se ve como ícono, con el borde del color de su rareza; lo puesto que la clase no usa se marca "no suma".
 - **Stats:** las de la [tabla de piezas](#piezas-de-equipo) × rareza, y las que no son porcentaje × 1,08^(nivel de ítem − 1). Los números viven en `Data/Gear`.
 - **Clase y equipo:** cada arma y secundaria dice qué clases la usan; las armaduras son de un tipo (placa: Warrior y Paladín; cuero: Ranger; tela: Mage, Sacerdote y Brujo) y cada clase usa solo el suyo; el amuleto sirve a todas. La placa sale con Fuerza o Intelecto. Al cambiar de clase, lo puesto que no le sirve queda en su ranura pero no suma.
 - **Equipo ya guardado:** conserva ranura, rareza y nivel (las stats se calculan de los datos); el arma pasa a la mano principal con el tipo que hoy se ve en su clase.
@@ -1121,14 +1122,24 @@ En el juego, una pestaña por zona con sus mobs, élites y jefes, que se desbloq
 |Cristal morado|Mazmorra difícil, desmontar Épico|+7 a +8, subir a Épico|
 |Núcleo de Eternia|Sellos, jefes de evento, desmontar Legendario|+9 a +10, subir a Legendario|
 
+### Aspecto del equipo
+
+Lo que te pones se ve, sin un modelo por cada objeto:
+
+- **Por ranura, tipo y escalón:** casco, hombreras, pechera, guantes y botas en placa, cuero y tela, cada uno con 3 escalones según el nivel de ítem. El amuleto no se ve.
+- **Rareza:** cambia el color o suma un brillo suave, sin modelos nuevos.
+- **Únicos de jefes:** aspecto propio, más adelante.
+- **Pieza de silueta de la clase:** la reemplaza la pieza de equipo de la misma ranura (hombreras de placa sobre las del Warrior).
+- **Primero una prueba:** casco y hombreras de placa en 2 escalones (el segundo desde nivel de ítem 20). Si calzan bien sobre avatares distintos se hace el resto; si no, se revisa esta regla.
+
 ### Apariencias (transmog)
 
-Las stats y la apariencia van separadas: las stats salen siempre de las 7 piezas equipadas, y cómo se ve el personaje lo elige el jugador. En el vestidor de la ciudad, gratis, hay dos modos:
+Las stats y la apariencia van separadas: las stats salen siempre de las 8 piezas equipadas. Cómo se ve el personaje sale de [lo que lleva puesto](#aspecto-del-equipo), salvo que elija un set. En el vestidor de la ciudad, gratis, hay dos modos:
 
-- **Mi avatar** (el que trae todo jugador nuevo): la skin de Roblox del jugador, más la pieza de silueta de su clase y su arma ([GUIA-VISUAL.md](GUIA-VISUAL.md#personajes-jugadores)). Así se respeta el avatar que cada uno armó o compró.
+- **Mi equipo** (el que trae todo jugador nuevo): el avatar de Roblox del jugador con un atuendo sencillo de su tipo de armadura, lo que lleva puesto ([Aspecto del equipo](#aspecto-del-equipo)) y su arma. Se puede volver a **Mi avatar** (la skin propia con la pieza de silueta de la clase y el arma) y ocultar el casco.
 - **Set:** un cuerpo completo con armadura que reemplaza al avatar mientras se usa. Los sets se hacen por **tipo de armadura**, no por clase: cada set existe en tela, cuero y placa, y el jugador usa la versión de su clase. La pieza de silueta y el arma de la clase siguen encima, para reconocerla en combate.
 
-Cada set que el jugador consigue queda en su colección de apariencias, ligado a la cuenta. Las piezas de equipo dan stats, no cambian el aspecto: un jugador con "Mi avatar" se ve igual con equipo Común o Legendario.
+Cada set que el jugador consigue queda en su colección de apariencias, ligado a la cuenta. Las piezas de equipo dan stats, no cambian el aspecto: un jugador con "Mi avatar" o con un set se ve igual con equipo Común o Legendario.
 
 ## Economía y monedas
 

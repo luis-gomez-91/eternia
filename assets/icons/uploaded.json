@@ -999,5 +999,17 @@
   "SpiderWand": {
     "file": "items/SpiderWand.png",
     "assetId": "109930181664774"
+  },
+  "HunterPlatePauldrons": {
+    "file": "items/HunterPlatePauldrons.png",
+    "assetId": "125598718272463"
+  },
+  "HunterLeatherShoulders": {
+    "file": "items/HunterLeatherShoulders.png",
+    "assetId": "133065576812284"
+  },
+  "HunterClothMantle": {
+    "file": "items/HunterClothMantle.png",
+    "assetId": "132073498994842"
   }
 }
