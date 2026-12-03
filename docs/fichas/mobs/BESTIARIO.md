@@ -135,7 +135,7 @@ Todo junto: grupos rápidos, lanzadores con barras largas y suelo que arde.
 
 ## Botín
 
-Manda sobre el botín de las fichas. Reglas en [PLAN.md](../../PLAN.md#botín-por-mob); números de partida, a ajustar probando. Cada línea se sortea por separado. Los objetos de encargo van aparte y solo caen con el encargo.
+Manda sobre el botín de las fichas de mobs. Reglas en [PLAN.md](../../PLAN.md#botín-por-mob) y qué es cada objeto en [OBJETOS.md](../objetos/OBJETOS.md). Números de partida, a ajustar probando. Cada línea se sortea por separado. Los objetos de encargo van aparte y solo caen con el encargo. Los mobs no dan objetos únicos: esos son de los jefes de mazmorra.
 
 ### Capa común (todos los mobs)
 
@@ -145,44 +145,33 @@ Manda sobre el botín de las fichas. Reglas en [PLAN.md](../../PLAN.md#botín-po
 |Equipo Común|6%|25%|0%|0%|
 |Equipo Raro|1%|30%|100%|100%|
 |Equipo Épico|0%|2%|20%|100%|
-|Equipo Legendario|0%|0%|0%|5%|
 
-Élites con nombre: la columna Épico. Jefes: su cofre y su ficha. Invocaciones y objetos (tótems, sacos, crías) y goblins del tutorial: nada.
+Élites con nombre: la columna Épico, con el Raro seguro solo la primera muerte del día. Jefes: [OBJETOS.md](../objetos/OBJETOS.md#únicos-de-jefes). Invocaciones y objetos (tótems, sacos, crías) y goblins del tutorial: nada.
 
-### Materiales por familia
-
-|Familia|Material principal|Material escaso|
-|---|---|---|
-|Bestias|Piel|Colmillo|
-|Bichos|Quitina|Veneno|
-|Goblins y bandidos|Tela|Chatarra|
-|No muertos|Vendas|Polvo antiguo|
-|Piedra y plantas|Fragmento|Núcleo|
+### Materiales por mob (zonas 1 y 2)
 
 Probabilidad (principal / escaso): mob Normal 35% / 8%; Raro 80% / 30%; Épico y élite con nombre 100% / 70%; Legendario 100% / 100%.
 
-### Por mob (zonas 1 y 2)
-
-La columna de materiales usa las probabilidades de su rango. El objeto único dice su probabilidad base en Normal · Raro · Épico (los élites con nombre, una sola).
-
-|Mob|Familia|Objeto único|Probabilidad|
+|Mob|Familia|Principal|Escaso|
 |---|---|---|---|
-|Goblin Saqueador|Goblins y bandidos|—|—|
-|Araña Escupidora|Bichos|—|—|
-|Lobo Gris|Bestias|Colmillo de la Manada (amuleto)|0,2% · 2% · 10%|
-|Chamán Goblin|Goblins y bandidos|—|—|
-|Guardián de Musgo|Piedra y plantas|Corazón de Musgo (secundaria)|0,5% · 4% · 15%|
-|Capataz Goblin|Goblins y bandidos|—|—|
-|Portaestandarte|Goblins y bandidos|—|—|
-|Colmillo Gris (élite)|Bestias|Capa de colmillos (pechera)|8%|
-|Escorpión de Arena|Bichos|—|—|
-|Escarabajo Cavador|Bichos|Caparazón dorado (secundaria)|0,2% · 2% · 10%|
-|Bandido del Desierto|Goblins y bandidos|—|—|
-|Ballestero Bandido|Goblins y bandidos|—|—|
-|Momia Vendada|No muertos|Brazal del olvido (guantes)|0,3% · 3% · 12%|
-|Escorpión Rey (élite)|Bichos|Aguijón del Rey (arma)|8%|
-|Cabecilla Rashid|Goblins y bandidos|Látigo de Rashid (arma)|8%|
-|Tamborilero Bandido|Goblins y bandidos|—|—|
+|Goblin Saqueador|Goblins y bandidos|Tela basta|Chatarra|
+|Araña Escupidora|Bichos|Quitina blanda|Veneno|
+|Lobo Gris|Bestias|Piel áspera|Colmillo|
+|Chamán Goblin|Goblins y bandidos|Tela basta|Chatarra|
+|Guardián de Musgo|Piedra y plantas|Fragmento musgoso|Núcleo|
+|Capataz Goblin|Goblins y bandidos|Tela basta|Chatarra|
+|Portaestandarte|Goblins y bandidos|Tela basta|Chatarra|
+|Colmillo Gris (élite)|Bestias|Piel áspera|Colmillo|
+|Escorpión de Arena|Bichos|Quitina dura|Veneno|
+|Escarabajo Cavador|Bichos|Quitina dura|Veneno|
+|Bandido del Desierto|Goblins y bandidos|Tela fina|Chatarra|
+|Ballestero Bandido|Goblins y bandidos|Tela fina|Chatarra|
+|Momia Vendada|No muertos|Vendas selladas|Polvo antiguo|
+|Escorpión Rey (élite)|Bichos|Quitina dura|Veneno|
+|Cabecilla Rashid|Goblins y bandidos|Tela fina|Chatarra|
+|Tamborilero Bandido|Goblins y bandidos|Tela fina|Chatarra|
+|Centurión (Tumba)|No muertos|Vendas selladas|Polvo antiguo|
+|Sacerdote Vendado (Tumba)|No muertos|Vendas selladas|Polvo antiguo|
+|Guardia de Arena (Tumba)|No muertos|Vendas selladas|Polvo antiguo|
 
-Centurión, Sacerdote Vendado y Guardia de Arena (Tumba): No muertos, sin único. Cada único toma una forma que la clase del jugador pueda usar (armadura de su tipo o arma de su clase). Las zonas 3 a 5 se completan con sus fichas.
-
+Las zonas 3 a 5 se completan con sus fichas.

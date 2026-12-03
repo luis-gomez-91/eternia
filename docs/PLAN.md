@@ -300,8 +300,8 @@ Los mobs tienen rareza, con el mismo lenguaje de colores que el [equipo](#rareza
 |---|---|---|---|---|---|---|
 |Normal (gris)|La mayoría|×1|×1|×1|Nada|Poco, casi siempre Común|
 |Raro (azul)|Al reaparecer, 1 de cada 15|×2|×1,2|×3|1 rasgo|Raro probable|
-|Épico (morado)|Con temporizador, 1 por zona|×5|×1,4|×8|2 rasgos y un ataque avisado en el suelo|Raro seguro, Épico posible|
-|Legendario (naranja)|Muy de vez en cuando, con aviso a toda la zona|×15|×1,6|×20|Mecánicas propias; pide grupo|Épico seguro, Legendario posible|
+|Épico (morado)|Con temporizador, 1 por zona|×5|×1,4|×8|2 rasgos y un ataque avisado en el suelo|Épico posible, mejores materiales|
+|Legendario (naranja)|Muy de vez en cuando, con aviso a toda la zona|×15|×1,6|×20|Mecánicas propias; pide grupo|Épico seguro y los mejores materiales|
 
 - **Rasgos:** se combinan sobre cualquier mob, sin modelos nuevos: veloz, enfurecido, escudo, llama ayudantes, veneno, explota al morir y las pasivas del [Bestiario](fichas/mobs/BESTIARIO.md) (Manada, Huida, Furia, Piel dura).
 - **Cómo se reconocen:** nombre y borde de la placa del color de su rango, un poco más grandes (×1,15 a ×1,4) y con un aura suave desde Épico. El color de dificultad queda solo en el número de nivel.
@@ -1047,19 +1047,20 @@ Valores de una pieza Común de nivel 1 (la rareza los multiplica):
 |Común|Gris|Base|+4|Mobs, encargos|
 |Raro|Azul|+20%|+6|Mobs, élites, mazmorra normal|
 |Épico|Morado|+45%|+8|Mazmorra normal y difícil, Sellos|
-|Legendario|Naranja|+75% y un efecto único|+10|Mazmorra difícil, Sellos, eventos|
+|Legendario|Naranja|+75% y un efecto único|+10|Jefes de mazmorra difícil y de Sellos|
 
 - **Nivel de ítem:** cada pieza tiene un nivel igual al de la zona donde cayó (mientras no haya zonas, el del mob), sin pasar el del jugador; solo se puede equipar con ese nivel o más.
 - **Stats:** las de la [tabla de piezas](#piezas-de-equipo) × rareza, y las que no son porcentaje × 1,08^(nivel de ítem − 1). Los números viven en `Data/Items`.
 - **Clase y equipo:** cada arma y secundaria dice qué clases la usan; las armaduras son de un tipo (placa: Warrior y Paladín; cuero: Ranger; tela: Mage, Sacerdote y Brujo) y cada clase usa solo el suyo; el amuleto sirve a todas. La placa sale con Fuerza o Intelecto. Al cambiar de clase, lo puesto que no le sirve queda en su ranura pero no suma.
 - **Equipo ya guardado:** conserva ranura, rareza y nivel (las stats se calculan de los datos); el arma pasa a la mano principal con el tipo que hoy se ve en su clase.
+- **Restricciones iguales en todas las rarezas:** Común, Raro, Épico y Legendario siguen la misma regla de clase, armadura y arma; la rareza solo cambia números (y el efecto del Legendario). El equipo normal existe en todas las combinaciones. Los objetos están en [OBJETOS.md](fichas/objetos/OBJETOS.md).
 - **Efectos legendarios:** cambian cómo funciona una habilidad (por ejemplo, Torbellino atrae enemigos). Hay 2 por especialización y 1 por clase, 42 en total al lanzamiento.
 - **Loot personal:** cada jugador que le pegó al enemigo sortea su propio botín, que llega directo a su mochila con un aviso (si está llena, se pierde y también se avisa). El loot cae para tu clase el 80% de las veces.
 - **Inventario:** 40 espacios; banco personal de 60 en la ciudad. Botón de "vender todo lo gris" y de "desmontar lo peor".
 
 ### Botín por mob
 
-Cada mob tiene su lista de objetos y **cada uno se sortea por separado**: pueden caer varios o ninguno. La lista se arma con 3 capas (la común por rango, los materiales de su familia y, en algunos, un objeto propio) y la de cada mob está en el [Bestiario](fichas/mobs/BESTIARIO.md#botín). Ejemplo (lobo):
+Cada mob tiene su lista de objetos y **cada uno se sortea por separado**: pueden caer varios o ninguno. La lista de un mob se arma con 2 capas (la común por rango y los materiales de su familia) y está en el [Bestiario](fichas/mobs/BESTIARIO.md#botín). Ejemplo (lobo):
 
 |Objeto|Normal|Raro|Épico|
 |---|---|---|---|
@@ -1068,10 +1069,12 @@ Cada mob tiene su lista de objetos y **cada uno se sortea por separado**: pueden
 |Equipo Común|6%|25%|0%|
 |Equipo Raro|1%|30%|100%|
 |Equipo Épico|0%|2%|20%|
-|Colmillo de la Manada (único)|0,2%|2%|10%|
+|Colmillo (material escaso)|8%|30%|70%|
 
-- **Mala suerte:** cada vez que un objeto único no cae, su probabilidad sube un 10% de la base; vuelve a la base cuando cae.
-- **Objetos únicos:** unos pocos por zona, con nombre propio, que solo suelta un mob.
+- **Objetos únicos (con nombre propio):** solo los sueltan los jefes de mazmorra ([OBJETOS.md](fichas/objetos/OBJETOS.md#únicos-de-jefes)). No hay protección contra la mala suerte; para eso están las Insignias.
+- **Élites con nombre:** pieza Rara segura la primera muerte del día y más materiales escasos.
+- **Mobs del mundo:** nunca dan equipo Legendario.
+- **Para más adelante:** trofeos de aspecto (mascotas, títulos, apariencias) en élites y rangos altos, sin poder.
 - **Que se note:** haz de luz del color de la rareza y, desde Épico, un sonido propio.
 - **Materiales:** sirven para el herrero, así ninguna muerte queda vacía.
 - **Venta automática de Comunes:** opción del jugador, porque la mochila es de 40.
@@ -1739,7 +1742,7 @@ Las fichas viven en [fichas/](fichas/), y cada una enlaza a su concepto visual y
 ### Fase 4 — Progresión y economía (mes 7 a 8)
 
 - Rarezas, efectos legendarios, herrero completo, materiales.
-- Objetos únicos con protección contra la mala suerte, [enciclopedia de mobs](#enciclopedia-de-mobs) y venta automática de Comunes.
+- [Enciclopedia de mobs](#enciclopedia-de-mobs) y venta automática de Comunes.
 - Monedas, vendedores, monturas, mascotas, vestidor (Mi avatar o set), apariencias y colecciones.
 - **Terminado cuando:** la analítica de la beta muestra que el oro ganado y gastado se equilibran.
 

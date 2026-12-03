@@ -1,0 +1,125 @@
+# Objetos
+
+**Estado:** Borrador (3 dic 2026) · Reglas en [PLAN.md](../../PLAN.md#equipo-loot-y-herrero) · Qué da cada mob: [Bestiario](../mobs/BESTIARIO.md#botín) · El código todavía no tiene estos objetos
+
+## Quién usa qué
+
+Vale para todas las rarezas.
+
+|Clase|Armadura|Armas y secundaria|
+|---|---|---|
+|Warrior|Placa|Una mano, dos manos, escudo|
+|Paladín|Placa|Una mano, dos manos, escudo|
+|Ranger|Cuero|Arco, ballesta|
+|Mage|Tela|Bastón, varita, daga, libro, orbe|
+|Sacerdote|Tela|Bastón, maza, varita, libro|
+|Brujo|Tela|Bastón, daga, varita, libro, orbe|
+
+El amuleto sirve a todas.
+
+## Equipo normal
+
+No se hace a mano: sale de ranura × tipo × rareza × nivel. El nombre es el tipo ("Pechera de cuero", "Mandoble") y el color dice la rareza. Un ícono por tipo, teñido por rareza. Lo dan los mobs, encargos, cofres y mazmorras (Legendario, solo jefes).
+
+## Materiales
+
+El principal cambia de calidad en cada zona; el escaso es el mismo de la familia en todas. Se apilan y no ocupan la mochila. Sirven para el herrero.
+
+|Familia|Principal zona 1|Principal zona 2|Escaso|
+|---|---|---|---|
+|Bestias|Piel áspera|Piel curtida|Colmillo|
+|Bichos|Quitina blanda|Quitina dura|Veneno|
+|Goblins y bandidos|Tela basta|Tela fina|Chatarra|
+|No muertos|Vendas raídas|Vendas selladas|Polvo antiguo|
+|Piedra y plantas|Fragmento musgoso|Fragmento de arenisca|Núcleo|
+
+## Únicos de jefes
+
+Los únicos objetos con nombre propio. Cada mazmorra tiene 22, repartidos para cubrir todas las clases (7, 7 y 8). Las piezas de un jefe comparten nombre y estilo.
+
+- **Cuándo cae:** cada jugador sortea en cada jefe una pieza de su lista: 35% en normal, 60% en difícil. El 80% de las veces es de su clase; dentro de eso, todas pesan igual. No hay protección contra la mala suerte.
+- **Rareza:** normal Raro (a veces Épico); difícil y Sellos Épico (a veces Legendario). La pieza es la misma, cambian los números.
+- **Insignias:** el vendedor de la ciudad vende la pieza exacta.
+- **Efecto propio:** solo las armas del jefe final; el efecto se define antes de programarlas.
+- **Placa:** su stat principal es Fuerza, o Intelecto si quien la lleva es Paladín Sagrado.
+- **Arte:** un ícono por objeto; modelo 3D propio solo para armas y secundarias.
+
+### Guarida de Raíz Negra
+
+#### Gruñón el Cazador (7)
+
+|Objeto|Tipo|
+|---|---|
+|Yelmo del Cazador|Casco, placa|
+|Capucha del Cazador|Casco, cuero|
+|Sombrero del Cazador|Casco, tela|
+|Guanteletes del Cazador|Guantes, placa|
+|Guantes del Cazador|Guantes, cuero|
+|Mitones del Cazador|Guantes, tela|
+|Colgante del Cazador|Amuleto|
+
+#### Madre Araña (7)
+
+|Objeto|Tipo|
+|---|---|
+|Escarpes de la Madre Araña|Botas, placa|
+|Botas de la Madre Araña|Botas, cuero|
+|Sandalias de la Madre Araña|Botas, tela|
+|Escudo de la Madre Araña|Secundaria, escudo|
+|Libro de la Madre Araña|Secundaria, libro|
+|Daga de la Madre Araña|Una mano, daga|
+|Varita de la Madre Araña|Una mano, varita|
+
+#### Rey Goblin Krag (8)
+
+|Objeto|Tipo|
+|---|---|
+|Coraza del Rey Goblin|Pechera, placa|
+|Jubón del Rey Goblin|Pechera, cuero|
+|Túnica del Rey Goblin|Pechera, tela|
+|Maza del Rey Goblin|Una mano, maza|
+|Mandoble del Rey Goblin|Dos manos, espada|
+|Arco del Rey Goblin|Dos manos, arco|
+|Bastón del Rey Goblin|Dos manos, bastón|
+|Sello del Rey Goblin|Amuleto|
+
+### Tumba del Faraón Olvidado
+
+#### Guardián de Arena (7)
+
+|Objeto|Tipo|
+|---|---|
+|Yelmo del Guardián de Arena|Casco, placa|
+|Capucha del Guardián de Arena|Casco, cuero|
+|Sombrero del Guardián de Arena|Casco, tela|
+|Guanteletes del Guardián de Arena|Guantes, placa|
+|Guantes del Guardián de Arena|Guantes, cuero|
+|Mitones del Guardián de Arena|Guantes, tela|
+|Colgante del Guardián de Arena|Amuleto|
+
+#### Sacerdotisa Momia (7)
+
+|Objeto|Tipo|
+|---|---|
+|Escarpes de la Sacerdotisa|Botas, placa|
+|Botas de la Sacerdotisa|Botas, cuero|
+|Sandalias de la Sacerdotisa|Botas, tela|
+|Escudo de la Sacerdotisa|Secundaria, escudo|
+|Libro de la Sacerdotisa|Secundaria, libro|
+|Daga de la Sacerdotisa|Una mano, daga|
+|Varita de la Sacerdotisa|Una mano, varita|
+
+#### Faraón Ankhamon (8)
+
+|Objeto|Tipo|
+|---|---|
+|Coraza del Faraón|Pechera, placa|
+|Jubón del Faraón|Pechera, cuero|
+|Túnica del Faraón|Pechera, tela|
+|Maza del Faraón|Una mano, maza|
+|Mandoble del Faraón|Dos manos, espada|
+|Arco del Faraón|Dos manos, arco|
+|Bastón del Faraón|Dos manos, bastón|
+|Sello del Faraón|Amuleto|
+
+Las mazmorras de las zonas 3 a 5 siguen la misma matriz al escribir sus fichas.
