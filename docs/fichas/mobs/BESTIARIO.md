@@ -133,6 +133,7 @@ Todo junto: grupos rápidos, lanzadores con barras largas y suelo que arde.
 | Dracónido Guerrero | Forja Demoníaca | Bruto | Hostil | Espadazo | Aliento de fuego (zona roja en cono) | Furia |
 | Brujo Demoníaco | Forja Demoníaca | Apoyo | Hostil | Rayo de sombra | Escudo a un aliado · Llamar diablillos (invoca) | — |
 | Dracónido Piromante | Cráter del Dragón | Lanzador | Hostil | Bola de fuego pequeña | Bola de fuego (barra 2 s, fuerte) · Lluvia de fuego (barra y zona roja en marcas) | — |
+| Titán de Ceniza (evento) | Faldas de Ceniza | Pesado | Hostil | Pisotón | Roca ardiente (zona roja en marcas) | Piel dura |
 | Señor de Lava (élite) | Cráter del Dragón | Pesado | Hostil | Puñetazo de lava | Ríos de lava (zona roja) · Llamar elementales | Piel dura |
 
 ## Botín
