@@ -106,6 +106,7 @@ Escudos y control: enanos que protegen a sus lanzadores, y el frío que ralentiz
 | Yeti Joven | Paso del Viento | Pesado | Neutral | Zarpazo | Bola de nieve (zona roja, empuja) | Furia |
 | Chamán de Escarcha | Cumbre Helada | Lanzador | Hostil | Esquirla de hielo | Ventisca (barra y zona roja en marcas) · Escudo de hielo a un aliado | — |
 | Yeti Ancestral (élite) | Cumbre Helada | Pesado | Hostil | Zarpazo | Avalancha (zona roja) · Rugido (fases) | Furia |
+| Gigante de Escarcha (evento) | Campamento Enano | Pesado | Hostil | Pisotón | Roca de hielo (zona roja en marcas) | Piel dura |
 
 ## Pantano Maldito (niveles 30 a 40, borrador)
 

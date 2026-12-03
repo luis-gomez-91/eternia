@@ -240,7 +240,8 @@ El fondo continuo (20 s en bucle) y los detalles propios de cada zona se generan
 | Guarida de Raíz Negra (mazmorra) | Cueva con gotas y eco, raíces que crujen, patas en el nido | Latido de la raíz madre, azote de raíz, saco de huevos que se rompe | Fondo `113373440638309` en juego; detalles por generar ([ficha](fichas/mazmorras/guarida-de-raiz-negra.md#música-y-sonido)) |
 | Arenas Rojas | Viento seco y arena (Oasis, con agua), viento fuerte (Mar de Dunas), eco y piedra con arena que cae (Ciudad Enterrada) | Agua del pozo, ráfaga de la tormenta del evento, tambor de guerra bandido, latido seco de la ciudad enterrada, cascabeles de escorpión | Fondo `129532008647602` en juego; detalles por generar ([ficha](fichas/zonas/arenas-rojas.md#música-y-sonido)) |
 | Tumba del Faraón Olvidado (mazmorra) | Cueva de piedra con eco, arena que cae, cánticos graves en el santuario | Latido del Sol eterno, escudo de arena que se forma y se rompe, canope que se quiebra, rayo de sol | Fondo `122243385621038` en juego; detalles por generar ([ficha](fichas/mazmorras/tumba-del-faraon-olvidado.md#música-y-sonido)) |
-| Picos Helados | | | Por definir |
+| Picos Helados | Viento suave y forja (valle), ventisca (Paso), viento alto y hielo que cruje (Cumbre) | Martillo en la forja, aullido lejano, hielo que se parte, cuerno de la avalancha, zumbido de la aurora | Por generar ([ficha](fichas/zonas/picos-helados.md#música-y-sonido)) |
+| Fortaleza de Escarcha (mazmorra) | Viento en piedra y hielo que cruje | Hielo que encierra y que se rompe, brasero que prende, montacargas | Por generar ([ficha](fichas/mazmorras/fortaleza-de-escarcha.md#música-y-sonido)) |
 | Pantano Maldito | | | Por definir |
 | Volcán Infernal | | | Por definir |
 

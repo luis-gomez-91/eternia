@@ -58,3 +58,18 @@ Una pieza no entra a construcción sin su ficha aprobada, ni a arte final sin pa
 | [Guardián de Arena](jefes/guardian-de-arena.md) | Jefe 1 (Tumba del Faraón Olvidado) | 3 | Aprobada |
 | [Sacerdotisa Momia](jefes/sacerdotisa-momia.md) | Jefe 2 (Tumba del Faraón Olvidado) | 3 | Aprobada |
 | [Faraón Ankhamon](jefes/faraon-ankhamon.md) | Jefe final (Tumba del Faraón Olvidado) | 3 | Aprobada |
+| [Picos Helados](zonas/picos-helados.md) | Zona | 3 | Aprobada |
+| [Fortaleza de Escarcha](mazmorras/fortaleza-de-escarcha.md) | Mazmorra (Picos Helados) | 3 | Aprobada |
+| [Capitán Borin](jefes/capitan-borin.md) | Jefe 1 (Fortaleza de Escarcha) | 3 | Aprobada |
+| [Gólem de Hielo](jefes/golem-de-hielo.md) | Jefe 2 (Fortaleza de Escarcha) | 3 | Aprobada |
+| [Reina de Escarcha](jefes/reina-de-escarcha.md) | Jefe final (Fortaleza de Escarcha) | 3 | Aprobada |
+| [Lobo de Hielo](mobs/lobo-de-hielo.md) | Mob (Picos Helados) | 3 | Aprobada |
+| [Enano Corrupto](mobs/enano-corrupto.md) | Mob (Picos Helados) | 3 | Aprobada |
+| [Ballestero Enano](mobs/ballestero-enano.md) | Mob (Picos Helados) | 3 | Aprobada |
+| [Yeti Joven](mobs/yeti-joven.md) | Mob (Picos Helados) | 3 | Aprobada |
+| [Chamán de Escarcha](mobs/chaman-de-escarcha.md) | Mob (Picos Helados) | 3 | Aprobada |
+| [Yeti Ancestral](mobs/yeti-ancestral.md) | Mob (Picos Helados) | 3 | Aprobada |
+| [Gigante de Escarcha](mobs/gigante-de-escarcha.md) | Mob (Picos Helados) | 3 | Aprobada |
+| [Maestra de forja Dagna](npcs/maestra-de-forja-dagna.md) | NPC (Picos Helados) | 3 | Aprobada |
+| [Rastreador Ulf](npcs/rastreador-ulf.md) | NPC (Picos Helados) | 3 | Aprobada |
+| [Vidente Eira](npcs/vidente-eira.md) | NPC (Picos Helados) | 3 | Aprobada |
