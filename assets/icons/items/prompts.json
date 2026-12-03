@@ -1,0 +1,27 @@
+{
+  "_comment": "Íconos de los objetos únicos (docs/fichas/objetos/OBJETOS.md). python3 -I assets/icons/generate_icons.py all --prompts assets/icons/items/prompts.json --count 3",
+  "style": "Hand-painted fantasy RPG item icon. Square, full bleed: the painting fills the whole square edge to edge, no border, no frame, no text, no letters, no UI. One single large central motif that fills most of the square and stays readable when shrunk to 44 pixels. Painterly digital illustration with strong dramatic lighting: a bright glowing focal point and edges falling off into deep shadow, soft vignette. High contrast between the motif and the background, rich saturated colors, visible brush strokes. Original design. Family-friendly for Roblox moderation: no blood, no red liquid, no drips or splatter, no wounds, no gore, no skulls, no corpses; red or crimson only as light, fire or glow. Shows a single piece of equipment alone, with no character wearing it. All items belong to one set, 'the Hunter': grey wolf fur, dark brown leather, rusty iron trap teeth, rough rope, one thin black twisted root, olive green and amber accents; background dark forest green.",
+  "abilities": {
+    "HunterPlateHelm": {
+      "prompt": "A heavy iron helmet with a grey wolf fur collar, two stylized wolf ears and iron trap teeth around the brim."
+    },
+    "HunterLeatherHood": {
+      "prompt": "A brown leather hood trimmed with grey fur, with two pointed wolf ears, tied with rope."
+    },
+    "HunterClothHat": {
+      "prompt": "A wide pointed olive cloth hat with a grey fur band, a feather and a thin black root wrapped around it."
+    },
+    "HunterPlateGauntlets": {
+      "prompt": "A pair of bulky iron gauntlets with grey fur cuffs and rows of blunt trap teeth on the knuckles."
+    },
+    "HunterLeatherGloves": {
+      "prompt": "A pair of brown leather hunting gloves with grey fur cuffs and rope wraps."
+    },
+    "HunterClothMitts": {
+      "prompt": "A pair of soft olive cloth mittens with grey fur cuffs and a black root thread stitched on them."
+    },
+    "HunterPendant": {
+      "prompt": "A pendant made of a large amber stone held by a small iron trap ring, on a rough cord."
+    }
+  }
+}
