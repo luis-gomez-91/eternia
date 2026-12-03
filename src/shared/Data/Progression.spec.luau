@@ -49,10 +49,41 @@ return function(t: any)
 		expect.equal(Progression.Difficulty(11, 6), "Red")
 	end)
 
+	t.test("la XP para subir sigue la tabla de niveles", function()
+		expect.equal(Progression.XpToNext(1), 152)
+		expect.equal(Progression.XpToNext(2), 228)
+		expect.equal(Progression.XpToNext(10), 1381)
+		expect.equal(Progression.XpToNext(30), 8519)
+		expect.equal(Progression.XpToNext(49), 20931)
+		expect.equal(Progression.XpToNext(50), 0)
+	end)
+
+	t.test("cada nivel multiplica el poder por 1,08", function()
+		expect.equal(Progression.PowerScale(1), 1)
+		expect.truthy(near(Progression.PowerScale(3), 1.08 * 1.08))
+		expect.equal(math.round(14.4 * Progression.PowerScale(50)), 625)
+	end)
+
+	t.test("la diferencia de nivel cambia el daño hasta 10 niveles", function()
+		expect.equal(Progression.DamageDealtScale(10, 10), 1)
+		expect.truthy(near(Progression.DamageDealtScale(12, 10), 0.86))
+		expect.truthy(near(Progression.DamageTakenScale(12, 10), 1.14))
+		expect.truthy(near(Progression.DamageDealtScale(8, 10), 1.14))
+		expect.truthy(near(Progression.DamageDealtScale(40, 10), 0.3))
+		expect.truthy(near(Progression.DamageTakenScale(40, 10), 1.7))
+	end)
+
 	t.test("gris y sin XP coinciden", function()
 		for gap = -8, 8 do
 			local gray = Progression.Difficulty(10 + gap, 10) == "Gray"
 			expect.equal(gray, Progression.KillXp(20, 10 + gap, 10) == 0)
 		end
+	end)
+
+	t.test("puente de los mobs: en el nivel 1 no cambia nada y arriba crece con el jugador", function()
+		expect.truthy(near(Progression.MobHealthScale(1, 1), 1))
+		expect.truthy(near(Progression.MobDamageScale(1, 1), 1))
+		expect.truthy(near(Progression.MobHealthScale(10, 10), 1.08 ^ 9 / 1.09))
+		expect.truthy(near(Progression.MobDamageScale(10, 10), 1.08 ^ 9 / 1.45))
 	end)
 end

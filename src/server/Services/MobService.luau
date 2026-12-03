@@ -1843,8 +1843,10 @@ spawnMob = function(
 	scaling: Scaling?
 ): Mob
 	local level = if spawn then spawn.Level else levelOverride or def.Level
-	local scale = Progression.MobScale(def.Level, level)
-	local maxHealth = math.round(def.MaxHealth * scale * (if scaling then scaling.Health else 1))
+	local scale = Progression.MobDamageScale(def.Level, level)
+	local maxHealth = math.round(
+		def.MaxHealth * Progression.MobHealthScale(def.Level, level) * (if scaling then scaling.Health else 1)
+	)
 	-- Sobre el suelo real del lugar (partes altas o hundidas de la zona, mazmorras).
 	local ground = Vector3.new(position.X, ArenaService.GroundBelow(position), position.Z)
 	local body = Bodies.Build(def.Body, CFrame.lookAt(ground, ground + Vector3.new(0, 0, 1)))

@@ -23,6 +23,7 @@ local StarterGui = game:GetService("StarterGui")
 local StarterPlayer = game:GetService("StarterPlayer")
 local UserInputService = game:GetService("UserInputService")
 
+local Gear = require(ReplicatedStorage.Shared.Data.Gear)
 local AbilityData = require(ReplicatedStorage.Shared.Data.Abilities)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Loadout = require(ReplicatedStorage.Shared.Loadout)
@@ -157,6 +158,12 @@ local function noCooldowns(): boolean
 	return typeof(untilTime) == "number" and workspace:GetServerTimeNow() < untilTime
 end
 
+-- Celeridad del equipo: acorta la espera y la carga (el servidor hace lo mismo).
+local function hasted(seconds: number): number
+	local haste = player:GetAttribute("StatHaste")
+	return Gear.Hasted(seconds, if typeof(haste) == "number" then haste else 0)
+end
+
 -- Parpadeo: aparece `distance` studs al frente, antes si hay una pared.
 local function blink(root: BasePart, distance: number)
 	local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
@@ -202,7 +209,7 @@ local function release(root: BasePart, abilityId: string, def: AbilityData.Activ
 	if def.NoCooldowns then
 		table.clear(readyAt) -- Masacre reinicia las esperas, como en el servidor
 	end
-	readyAt[abilityId] = if noCooldowns() then now else now + def.Cooldown
+	readyAt[abilityId] = if noCooldowns() then now else now + hasted(def.Cooldown)
 	globalReadyAt = now + AbilityData.GlobalCooldown
 
 	if def.Kind == "Charge" and target then
@@ -236,7 +243,7 @@ end
 
 -- Segundos que dura la carga o el canalizado.
 local function castDuration(def: AbilityData.ActiveDef): number
-	return def.CastTime or def.Channel or 0
+	return if def.CastTime then hasted(def.CastTime) else def.Channel or 0
 end
 
 local function startCast(abilityId: string, def: AbilityData.ActiveDef, target: Model?, channel: boolean?)
@@ -468,7 +475,7 @@ function AbilityController.Info(slot: number | "Ultimate"): SlotInfo?
 		name = Locale.T(`Ability.{abilityId}`),
 		icon = def.Icon,
 		remaining = math.max(own, global, 0),
-		total = if own >= global then def.Cooldown else AbilityData.GlobalCooldown,
+		total = if own >= global then hasted(def.Cooldown) else AbilityData.GlobalCooldown,
 		usable = petReady(def) and (if charge then charge >= 1 else getResource() >= costOf(def)),
 		charge = charge,
 		globalOnly = global > own,

@@ -1,7 +1,7 @@
 --!strict
 -- Equipo como datos. Ver PLAN.md, "Equipo, loot y herrero" y "Stats".
--- Fase 1: las 6 ranuras, las 4 rarezas con su color y multiplicador, nivel de
--- ítem, stats y Poder de equipo. Los efectos legendarios, el herrero y los
+-- Fase 1: las 7 ranuras, las 4 rarezas con su color y multiplicador, nivel de
+-- ítem, stats (Data/Gear) y Poder de equipo. Los efectos legendarios, el herrero y los
 -- materiales llegan en la Fase 4.
 --
 -- Un ítem guardado es una tabla chica (ver `Item`); su nombre, sus stats y su
@@ -10,70 +10,75 @@
 -- (claves Item.Slot.*, Item.Rarity.*, Item.Weapon.<clase>, Item.Armor.*).
 
 local Classes = require(script.Parent.Classes)
+local Gear = require(script.Parent.Gear)
 local Locale = require(script.Parent.Parent.Locale)
 
-export type Slot = "Weapon" | "Helmet" | "Chest" | "Gloves" | "Boots" | "Amulet"
-export type Rarity = "Common" | "Rare" | "Epic" | "Legendary"
-export type Stat = "Damage" | "Health" | "Crit"
+export type Slot = Gear.Slot
+export type Rarity = Gear.Rarity
 
 export type Item = {
 	Id: string, -- único (GUID)
 	Slot: Slot,
 	Rarity: Rarity,
 	Level: number, -- nivel de ítem: se equipa con ese nivel o más
-	Class: string?, -- armas: la clase que la usa
+	Class: string?, -- armas y escudos: la clase que los usa
 	Armor: ("Plate" | "Leather" | "Cloth")?, -- casco, pechera, guantes y botas
 }
 
-export type Stats = { Damage: number, Health: number, Crit: number }
+export type Stats = Gear.Stats
 
 local Items = {}
 
 Items.InventorySize = 40
 
 -- Orden de las ranuras en el panel de equipo.
-Items.SlotOrder = { "Weapon", "Helmet", "Chest", "Gloves", "Boots", "Amulet" } :: { Slot }
+Items.SlotOrder = Gear.SlotOrder
 
--- Stats de cada ranura en el nivel 1 y rareza Común. Daño: % de daño y
--- curación; Vida: puntos de vida; Crítico: puntos de % de probabilidad.
-Items.Slots = {
-	Weapon = { Stats = { Damage = 6 } },
-	Helmet = { Stats = { Health = 15 } },
-	Chest = { Stats = { Health = 25 } },
-	Gloves = { Stats = { Crit = 2 } },
-	Boots = { Stats = { Health = 10 } },
-	Amulet = { Stats = { Damage = 3, Crit = 1 } },
-} :: { [Slot]: { Stats: { [Stat]: number } } }
+-- Clases con escudo en la mano secundaria y arma de una mano. Las demás usan su
+-- arma de hoy, que da el presupuesto de las dos manos hasta que existan las
+-- secundarias de los hechiceros (PLAN.md, "Armas": orden de construcción).
+Items.ShieldClasses = { Warrior = true, Paladin = true } :: { [string]: boolean }
 
--- Rarezas: color del nombre y del borde, multiplicador de stats (PLAN.md) y orden.
+-- Rarezas: color del nombre y del borde, multiplicador de stats (Data/Gear) y orden.
 Items.Rarities = {
-	Common = { Color = Color3.fromRGB(190, 190, 190), Multiplier = 1, Order = 1 },
-	Rare = { Color = Color3.fromRGB(70, 150, 255), Multiplier = 1.2, Order = 2 },
-	Epic = { Color = Color3.fromRGB(170, 90, 240), Multiplier = 1.45, Order = 3 },
-	Legendary = { Color = Color3.fromRGB(255, 140, 30), Multiplier = 1.75, Order = 4 },
+	Common = { Color = Color3.fromRGB(190, 190, 190), Multiplier = Gear.RarityMultiplier.Common, Order = 1 },
+	Rare = { Color = Color3.fromRGB(70, 150, 255), Multiplier = Gear.RarityMultiplier.Rare, Order = 2 },
+	Epic = { Color = Color3.fromRGB(170, 90, 240), Multiplier = Gear.RarityMultiplier.Epic, Order = 3 },
+	Legendary = { Color = Color3.fromRGB(255, 140, 30), Multiplier = Gear.RarityMultiplier.Legendary, Order = 4 },
 } :: { [Rarity]: { Color: Color3, Multiplier: number, Order: number } }
-
--- Cada nivel de ítem sube las stats un 12% del valor del nivel 1.
-Items.LevelGrowth = 0.12
-
--- Stats base del personaje y lo que suma cada nivel por encima del 1.
-Items.BaseStats = { Damage = 0, Health = 100, Crit = 5 } :: Stats
-Items.StatsPerLevel = { Damage = 1, Health = 5, Crit = 0 } :: Stats
-Items.CritCap = 50
 
 -- El loot cae para la clase del jugador esta fracción de las veces (PLAN.md).
 Items.OwnClassChance = 0.8
 
-function Items.StatsOf(item: Item): Stats
-	local stats: Stats = { Damage = 0, Health = 0, Crit = 0 }
-	local scale = (1 + Items.LevelGrowth * (item.Level - 1)) * Items.Rarities[item.Rarity].Multiplier
-	for stat, value in Items.Slots[item.Slot].Stats do
-		-- El crítico no crece con el nivel: es una probabilidad con tope.
-		local grown = if stat == "Crit" then value * Items.Rarities[item.Rarity].Multiplier else value * scale
-		-- Vida en puntos enteros; Daño y Crítico con un decimal.
-		stats[stat] = if stat == "Health" then math.round(grown) else math.round(grown * 10) / 10
+-- El ítem como pieza de Data/Gear.
+function Items.PieceOf(item: Item): Gear.Piece
+	return {
+		Slot = item.Slot,
+		Rarity = item.Rarity,
+		Level = item.Level,
+		TwoHand = item.Slot == "MainHand" and not Items.ShieldClasses[item.Class or ""],
+		Shield = item.Slot == "OffHand",
+	}
+end
+
+local function pieces(list: { Item }): { Gear.Piece }
+	local result = {}
+	for _, item in list do
+		table.insert(result, Items.PieceOf(item))
 	end
-	return stats
+	return result
+end
+
+-- Lo que suma el ítem solo, en un personaje de `level` de tipo `armor` (la
+-- Armadura se mide contra ese nivel).
+function Items.StatsOf(item: Item, level: number, armor: Gear.Armor): Stats
+	local base = Gear.TotalStats(level, armor, {})
+	local with = Gear.TotalStats(level, armor, pieces({ item }))
+	local result = {}
+	for stat, value in with :: any do
+		result[stat] = value - (base :: any)[stat]
+	end
+	return result :: any
 end
 
 -- Poder de un ítem: resume nivel y rareza en un número.
@@ -89,12 +94,14 @@ function Items.RarityName(rarity: Rarity): string
 	return Locale.T(`Item.Rarity.{rarity}`)
 end
 
--- Nombre del ítem en el idioma del jugador: el arma de su clase ("Espada") o la
--- pieza con su tipo de armadura ("Pechera de placa").
+-- Nombre del ítem en el idioma del jugador: el arma de su clase ("Espada"), el
+-- escudo o la pieza con su tipo de armadura ("Pechera de placa").
 function Items.NameOf(item: Item): string
-	if item.Slot == "Weapon" then
+	if item.Slot == "MainHand" then
 		local key = `Item.Weapon.{item.Class or ""}`
-		return if Locale.Has(key) then Locale.T(key) else Items.SlotName("Weapon")
+		return if Locale.Has(key) then Locale.T(key) else Items.SlotName("MainHand")
+	elseif item.Slot == "OffHand" then
+		return Locale.T("Item.Shield")
 	end
 	local slotName = Items.SlotName(item.Slot)
 	return if item.Armor then Locale.T(`Item.Armor.{item.Armor}`, { slot = slotName }) else slotName
@@ -106,30 +113,20 @@ function Items.FitsClass(item: Item, classId: string): boolean
 	if not class then
 		return false
 	end
-	if item.Slot == "Weapon" then
+	if item.Slot == "MainHand" then
 		return item.Class == classId
+	elseif item.Slot == "OffHand" then
+		return Items.ShieldClasses[classId] == true
 	elseif item.Armor then
 		return item.Armor == class.Armor
 	end
 	return true
 end
 
--- Stats del personaje con su nivel y el equipo puesto.
-function Items.TotalStats(level: number, equipped: { Item }): Stats
-	local total: Stats = {
-		Damage = Items.BaseStats.Damage + Items.StatsPerLevel.Damage * (level - 1),
-		Health = Items.BaseStats.Health + Items.StatsPerLevel.Health * (level - 1),
-		Crit = Items.BaseStats.Crit + Items.StatsPerLevel.Crit * (level - 1),
-	}
-	for _, item in equipped do
-		local stats = Items.StatsOf(item)
-		total.Damage += stats.Damage
-		total.Health += stats.Health
-		total.Crit += stats.Crit
-	end
-	total.Crit = math.min(total.Crit, Items.CritCap)
-	total.Health = math.floor(total.Health)
-	return total
+-- Stats del personaje con su nivel, su clase y el equipo puesto.
+function Items.TotalStats(level: number, classId: string, equipped: { Item }): Stats
+	local class = Classes[classId]
+	return Gear.TotalStats(level, if class then class.Armor else "Cloth", pieces(equipped))
 end
 
 -- Oro que pagan la tienda (vender) y el herrero (desmontar) por un ítem: el
@@ -184,18 +181,22 @@ table.sort(classIds)
 -- El Id lo pone el servidor (HttpService:GenerateGUID).
 function Items.Roll(loot: LootTable, level: number, classId: string, rng: Random): Item
 	local slotWeights: { [Slot]: number } = loot.Slots
-		or { Weapon = 1, Helmet = 1, Chest = 1, Gloves = 1, Boots = 1, Amulet = 1 }
+		or { MainHand = 1, OffHand = 1, Helmet = 1, Chest = 1, Gloves = 1, Boots = 1, Amulet = 1 }
 	local slot = pickWeighted(slotWeights, rng)
 	local forClass = if rng:NextNumber() < Items.OwnClassChance
 		then classId
 		else classIds[rng:NextInteger(1, #classIds)]
+	-- El escudo solo existe para quien lo usa: a los demás les toca su arma.
+	if slot == "OffHand" and not Items.ShieldClasses[forClass] then
+		slot = "MainHand"
+	end
 	local item: Item = {
 		Id = "",
 		Slot = slot,
 		Rarity = pickWeighted(loot.Rarities, rng),
 		Level = level,
 	}
-	if slot == "Weapon" then
+	if slot == "MainHand" or slot == "OffHand" then
 		item.Class = forClass
 	elseif slot ~= "Amulet" then
 		item.Armor = Classes[forClass].Armor

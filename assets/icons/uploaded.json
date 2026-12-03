@@ -823,5 +823,181 @@
     "file": "warlock/Ruin.png",
     "assetId": "94428277411972",
     "source": "candidates/Ruin/gemini-3.1-flash-image_1.jpg"
+  },
+  "HunterClothHat": {
+    "file": "items/HunterClothHat.png",
+    "assetId": "129258519598268"
+  },
+  "HunterClothMitts": {
+    "file": "items/HunterClothMitts.png",
+    "assetId": "71414410021339"
+  },
+  "HunterLeatherGloves": {
+    "file": "items/HunterLeatherGloves.png",
+    "assetId": "90226698903384"
+  },
+  "HunterLeatherHood": {
+    "file": "items/HunterLeatherHood.png",
+    "assetId": "92514396685384"
+  },
+  "HunterPendant": {
+    "file": "items/HunterPendant.png",
+    "assetId": "129048950197190"
+  },
+  "HunterPlateGauntlets": {
+    "file": "items/HunterPlateGauntlets.png",
+    "assetId": "137142905148120"
+  },
+  "HunterPlateHelm": {
+    "file": "items/HunterPlateHelm.png",
+    "assetId": "91608835077909"
+  },
+  "KragBow": {
+    "file": "items/KragBow.png",
+    "assetId": "84585595817462"
+  },
+  "KragClothRobe": {
+    "file": "items/KragClothRobe.png",
+    "assetId": "128464725803444"
+  },
+  "KragGreatsword": {
+    "file": "items/KragGreatsword.png",
+    "assetId": "99918804050363"
+  },
+  "KragLeatherChest": {
+    "file": "items/KragLeatherChest.png",
+    "assetId": "70554555364629"
+  },
+  "KragMace": {
+    "file": "items/KragMace.png",
+    "assetId": "109398936709100"
+  },
+  "KragPlateChest": {
+    "file": "items/KragPlateChest.png",
+    "assetId": "90324552828517"
+  },
+  "KragSeal": {
+    "file": "items/KragSeal.png",
+    "assetId": "89527389885614"
+  },
+  "KragStaff": {
+    "file": "items/KragStaff.png",
+    "assetId": "112143760765987"
+  },
+  "PharaohBow": {
+    "file": "items/PharaohBow.png",
+    "assetId": "140090500102747"
+  },
+  "PharaohClothRobe": {
+    "file": "items/PharaohClothRobe.png",
+    "assetId": "93853835095164"
+  },
+  "PharaohGreatsword": {
+    "file": "items/PharaohGreatsword.png",
+    "assetId": "139478001436767"
+  },
+  "PharaohLeatherChest": {
+    "file": "items/PharaohLeatherChest.png",
+    "assetId": "96642807767563"
+  },
+  "PharaohMace": {
+    "file": "items/PharaohMace.png",
+    "assetId": "124214980747421"
+  },
+  "PharaohPlateChest": {
+    "file": "items/PharaohPlateChest.png",
+    "assetId": "118455838471106"
+  },
+  "PharaohSeal": {
+    "file": "items/PharaohSeal.png",
+    "assetId": "96967284754514"
+  },
+  "PharaohStaff": {
+    "file": "items/PharaohStaff.png",
+    "assetId": "79241566108156"
+  },
+  "PriestessBook": {
+    "file": "items/PriestessBook.png",
+    "assetId": "126986172646832"
+  },
+  "PriestessClothSandals": {
+    "file": "items/PriestessClothSandals.png",
+    "assetId": "125138577605833"
+  },
+  "PriestessDagger": {
+    "file": "items/PriestessDagger.png",
+    "assetId": "115435119459364"
+  },
+  "PriestessLeatherBoots": {
+    "file": "items/PriestessLeatherBoots.png",
+    "assetId": "121384956819920"
+  },
+  "PriestessPlateBoots": {
+    "file": "items/PriestessPlateBoots.png",
+    "assetId": "117155653542871"
+  },
+  "PriestessShield": {
+    "file": "items/PriestessShield.png",
+    "assetId": "85126469773723"
+  },
+  "PriestessWand": {
+    "file": "items/PriestessWand.png",
+    "assetId": "112122749730549"
+  },
+  "SandGuardClothHat": {
+    "file": "items/SandGuardClothHat.png",
+    "assetId": "73809122933578"
+  },
+  "SandGuardClothMitts": {
+    "file": "items/SandGuardClothMitts.png",
+    "assetId": "107651756744710"
+  },
+  "SandGuardLeatherGloves": {
+    "file": "items/SandGuardLeatherGloves.png",
+    "assetId": "96748648642474"
+  },
+  "SandGuardLeatherHood": {
+    "file": "items/SandGuardLeatherHood.png",
+    "assetId": "123044249832883"
+  },
+  "SandGuardPendant": {
+    "file": "items/SandGuardPendant.png",
+    "assetId": "89886742975781"
+  },
+  "SandGuardPlateGauntlets": {
+    "file": "items/SandGuardPlateGauntlets.png",
+    "assetId": "138638464337270"
+  },
+  "SandGuardPlateHelm": {
+    "file": "items/SandGuardPlateHelm.png",
+    "assetId": "132561670536861"
+  },
+  "SpiderBook": {
+    "file": "items/SpiderBook.png",
+    "assetId": "137380545171804"
+  },
+  "SpiderClothSandals": {
+    "file": "items/SpiderClothSandals.png",
+    "assetId": "71670442404154"
+  },
+  "SpiderDagger": {
+    "file": "items/SpiderDagger.png",
+    "assetId": "73958562542885"
+  },
+  "SpiderLeatherBoots": {
+    "file": "items/SpiderLeatherBoots.png",
+    "assetId": "116950224580135"
+  },
+  "SpiderPlateBoots": {
+    "file": "items/SpiderPlateBoots.png",
+    "assetId": "71171037728543"
+  },
+  "SpiderShield": {
+    "file": "items/SpiderShield.png",
+    "assetId": "126528321325013"
+  },
+  "SpiderWand": {
+    "file": "items/SpiderWand.png",
+    "assetId": "109930181664774"
   }
 }

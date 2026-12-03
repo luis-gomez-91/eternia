@@ -1494,7 +1494,7 @@ local Attacks: { [string]: AttackDef } = {
 local MOB_LOOT: Items.LootTable = {
 	Chance = 0.25,
 	Rarities = { Common = 85, Rare = 15 },
-	Slots = { Gloves = 3, Boots = 3, Helmet = 1, Chest = 1, Weapon = 1, Amulet = 0.5 },
+	Slots = { Gloves = 3, Boots = 3, Helmet = 1, Chest = 1, MainHand = 1, OffHand = 1, Amulet = 0.5 },
 }
 
 local Mobs: { [string]: MobDef } = {
@@ -2069,7 +2069,7 @@ local Mobs: { [string]: MobDef } = {
 	SandGuardian = {
 		Id = "SandGuardian",
 		Level = 19,
-		XP = 1600,
+		XP = 320,
 		Body = "SandGuardian",
 		Surface = "Stone",
 		MaxHealth = 11000,
@@ -2100,7 +2100,7 @@ local Mobs: { [string]: MobDef } = {
 	MummyPriestess = {
 		Id = "MummyPriestess",
 		Level = 19,
-		XP = 2400,
+		XP = 480,
 		Body = "MummyPriestess",
 		Family = "Mummy",
 		MaxHealth = 14000,
@@ -2131,7 +2131,7 @@ local Mobs: { [string]: MobDef } = {
 	Pharaoh = {
 		Id = "Pharaoh",
 		Level = 20,
-		XP = 4000,
+		XP = 800,
 		Body = "Pharaoh",
 		MaxHealth = 22000,
 		HitRadius = 3.2,
@@ -2227,7 +2227,7 @@ local Mobs: { [string]: MobDef } = {
 	ScorpionKing = {
 		Id = "ScorpionKing",
 		Level = 16,
-		XP = 1500,
+		XP = 300,
 		Loot = { Chance = 0.5, Rarities = { Common = 40, Rare = 60 } },
 		DailyLoot = { Chance = 1, Rarities = { Rare = 100 } },
 		Elite = true,
@@ -2268,11 +2268,11 @@ local Mobs: { [string]: MobDef } = {
 	BanditChief = {
 		Id = "BanditChief",
 		Level = 15,
-		XP = 400,
+		XP = 200,
 		Loot = {
 			Chance = 1,
 			Rarities = { Common = 50, Rare = 50 },
-			Slots = { Weapon = 3, Chest = 3, Helmet = 2, Gloves = 1, Boots = 1 },
+			Slots = { MainHand = 3, OffHand = 1, Chest = 3, Helmet = 2, Gloves = 1, Boots = 1 },
 		},
 		Body = "BanditChief",
 		Family = "Bandit",
@@ -2336,11 +2336,11 @@ local Mobs: { [string]: MobDef } = {
 	Centurion = {
 		Id = "Centurion",
 		Level = 18,
-		XP = 300,
+		XP = 150,
 		Loot = {
 			Chance = 0.8,
 			Rarities = { Common = 50, Rare = 50 },
-			Slots = { Weapon = 3, Chest = 3, Helmet = 2, Gloves = 1, Boots = 1 },
+			Slots = { MainHand = 3, OffHand = 1, Chest = 3, Helmet = 2, Gloves = 1, Boots = 1 },
 		},
 		Body = "Centurion",
 		Family = "Mummy",
@@ -2365,7 +2365,7 @@ local Mobs: { [string]: MobDef } = {
 		Loot = {
 			Chance = 1,
 			Rarities = { Rare = 70, Epic = 30 },
-			Slots = { Weapon = 3, Chest = 3, Helmet = 2, Amulet = 1 },
+			Slots = { MainHand = 3, OffHand = 1, Chest = 3, Helmet = 2, Amulet = 1 },
 		},
 		Body = "Ogre",
 		MaxHealth = 3000,

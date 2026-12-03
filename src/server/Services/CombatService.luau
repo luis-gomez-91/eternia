@@ -26,6 +26,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local AbilityData = require(ReplicatedStorage.Shared.Data.Abilities)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Loadout = require(ReplicatedStorage.Shared.Loadout)
+local Progression = require(ReplicatedStorage.Shared.Data.Progression)
+local Gear = require(ReplicatedStorage.Shared.Data.Gear)
 local PassiveData = require(ReplicatedStorage.Shared.Data.Passives)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Targeting = require(ReplicatedStorage.Shared.Targeting)
@@ -213,10 +215,15 @@ local function combatAllowed(player: Player): boolean
 	return root ~= nil and World.CombatAllowed(player:GetAttribute("Zone"), root.Position)
 end
 
--- Multiplicador de daño y curación por la stat Daño (InventoryService: nivel y equipo).
+-- Multiplicador de daño por la stat principal (InventoryService: nivel y equipo).
 local function statPower(player: Player): number
-	local damage = player:GetAttribute("StatDamage")
-	return 1 + (if typeof(damage) == "number" then damage else 0) / 100
+	local main = player:GetAttribute("StatMain")
+	return if typeof(main) == "number" then main / Gear.BaseMain else 1
+end
+
+local function hasteOf(player: Player): number
+	local value = player:GetAttribute("StatHaste")
+	return if typeof(value) == "number" then value else 0
 end
 
 -- Probabilidad de crítico por la stat Crítico; sin stats, la base de Data/Abilities.
@@ -274,9 +281,12 @@ local function setInstantNext(player: Player, state: PlayerState, abilityId: str
 	player:SetAttribute("InstantNext", abilityId)
 end
 
--- Curación que hace el jugador con sus hechizos: stat Daño y Luz radiante.
+-- Curación que hace el jugador con sus hechizos: stat principal y Luz radiante.
+-- Las curaciones son fracciones de la vida del objetivo, que ya crece con el
+-- nivel: aquí solo cuenta lo que el equipo suma sobre la curva.
 local function healPower(player: Player): number
-	return statPower(player) * (1 + passive(player, "RadiantLight", "HealBonus"))
+	local gear = statPower(player) / Progression.PowerScale(Progression.LevelOf(player))
+	return gear * (1 + passive(player, "RadiantLight", "HealBonus"))
 end
 
 -- Personaje del aliado más herido (fracción de vida más baja) a menos de
@@ -1698,7 +1708,7 @@ local function useActive(player: Player, abilityId: string, target: unknown)
 		if not cast or cast.abilityId ~= abilityId then
 			return
 		end
-		if os.clock() - cast.startedAt < (ranked.CastTime :: number) - CAST_TOLERANCE then
+		if os.clock() - cast.startedAt < Gear.Hasted(ranked.CastTime :: number, hasteOf(player)) - CAST_TOLERANCE then
 			return
 		end
 		if dodgedSince(player, cast.serverStart) then
@@ -1752,7 +1762,9 @@ local function useActive(player: Player, abilityId: string, target: unknown)
 		end
 	end
 	local now = os.clock()
-	state.readyAt[abilityId] = if now < state.noCooldownUntil then now else now + def.Cooldown
+	state.readyAt[abilityId] = if now < state.noCooldownUntil
+		then now
+		else now + Gear.Hasted(def.Cooldown, hasteOf(player))
 	state.globalReadyAt = now + AbilityData.GlobalCooldown
 	CueService.Broadcast(player, def.Cue, cueTarget)
 end

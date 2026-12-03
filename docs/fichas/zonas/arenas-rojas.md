@@ -3,6 +3,8 @@
 **Estado:** Aprobada (por Claude, 2 dic 2026) · **Fase:** 3 · **Niveles:** 10–20
 **Concepto visual:** pendiente (rincón del Oasis de Sal, antes del arte final: tarea 15 y 16 de [ESTADO.md](../../ESTADO.md)) · **Caja gris:** mapa abierto (2 dic 2026): las 3 subáreas como regiones en `Data/World` (`SaltOasis`, `DuneSea`, `BuriedCity`, plano en `World.RedSands`) y su geometría en `ArenaService` (`buildRedSands`); evento en `Data/ZoneEvents`
 
+**XP con la curva nueva (3 dic 2026, rama `e2-progression`):** las cifras de XP de esta ficha son de la curva vieja. En el código de la rama, encargos, historia y eventos son los de antes × 0,20, redondeados a decenas.
+
 ## Idea
 La segunda zona: un desierto de dunas rojas donde las tormentas desentierran de a poco una ciudad antigua, la capital del Faraón Ankhamon, y con ella a sus guardias vendados. Mientras tanto, los bandidos asaltan las caravanas que cruzan entre oasis. Enseña lo siguiente en orden: pelear contra grupos que mezclan cuerpo a cuerpo y distancia (bandidos y ballesteros), cuidarse de lo que sale de la arena (escarabajos, escorpiones), romper los **escudos** que se ponen los enemigos (sacerdotes vendados) y cortar las **curaciones** del que está detrás. Es la preparación de la mecánica de la Tumba.
 

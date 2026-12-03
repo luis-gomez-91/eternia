@@ -18,6 +18,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
+local Gear = require(ReplicatedStorage.Shared.Data.Gear)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Locale = require(ReplicatedStorage.Shared.Locale)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
@@ -110,6 +111,17 @@ local function onPlayerAdded(player: Player)
 	end
 	profile:AddUserId(player.UserId) -- pedidos de borrado de datos (GDPR)
 	profile:Reconcile() -- campos nuevos del molde
+	-- Equipo guardado con las reglas viejas (6 ranuras): el arma pasa a la mano
+	-- principal, en la mochila y puesta.
+	local saved = profile.Data :: PlayerData
+	for index, item in saved.Inventory do
+		saved.Inventory[index] = Gear.Migrate(item :: any) :: any
+	end
+	local weapon = saved.Equipped.Weapon
+	if weapon then
+		saved.Equipped.MainHand = Gear.Migrate(weapon :: any) :: any
+		saved.Equipped.Weapon = nil
+	end
 	profile.OnSessionEnd:Connect(function()
 		profiles[player] = nil
 		player:Kick(Locale.ForPlayer(player, "Kick.SessionTaken"))

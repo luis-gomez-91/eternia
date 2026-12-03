@@ -1,10 +1,42 @@
 --!strict
 -- Niveles y XP como datos. Ver PLAN.md, "Curva de XP".
--- XP para pasar del nivel n al siguiente = 100 × n^1.8, redondeado.
+-- XP para pasar del nivel n al siguiente = XP de un mob común de n × los mobs
+-- que cuesta ese nivel (PLAN.md, "Curva de XP").
 
 local Progression = {}
 
 Progression.MaxLevel = 50
+
+-- Mobs de su nivel que cuesta subir: `Base` en el nivel 1 y `PerLevel` más por
+-- nivel. Provisional hasta medir en el juego (fichas/niveles.md): se ajusta aquí.
+Progression.MobsPerLevel = { Base = 8, PerLevel = 1.9 }
+
+-- Curva de poder (PLAN.md, "Curva de poder"): cada nivel multiplica por esto.
+Progression.PowerGrowth = 1.08
+
+function Progression.PowerScale(level: number): number
+	return Progression.PowerGrowth ^ (level - 1)
+end
+
+-- Diferencia de nivel (PLAN.md, "Reglas de dificultad"): por cada nivel que el
+-- mob lleva al jugador, el jugador le hace menos daño y recibe más; al revés si
+-- el jugador va arriba. No aplica en mazmorras, Sellos ni PvP.
+Progression.LevelGapDamage = 0.07
+Progression.MaxLevelGap = 10
+
+local function clampedGap(mobLevel: number, playerLevel: number): number
+	return math.clamp(mobLevel - playerLevel, -Progression.MaxLevelGap, Progression.MaxLevelGap)
+end
+
+-- Multiplicador del daño del jugador contra un mob.
+function Progression.DamageDealtScale(mobLevel: number, playerLevel: number): number
+	return 1 - Progression.LevelGapDamage * clampedGap(mobLevel, playerLevel)
+end
+
+-- Multiplicador del daño que el mob le hace al jugador.
+function Progression.DamageTakenScale(mobLevel: number, playerLevel: number): number
+	return 1 + Progression.LevelGapDamage * clampedGap(mobLevel, playerLevel)
+end
 
 -- Un mob que está esta cantidad de niveles (o más) por debajo del jugador es
 -- gris: muy fácil y sin XP (PLAN.md, "Mobs con nivel visible y color").
@@ -32,7 +64,9 @@ function Progression.XpToNext(level: number): number
 	if level >= Progression.MaxLevel then
 		return 0
 	end
-	return math.round(100 * level ^ 1.8)
+	local mobs = Progression.MobsPerLevel.Base + Progression.MobsPerLevel.PerLevel * (level - 1)
+	-- El margen hace que los ,5 suban siempre, aunque el decimal quede apenas abajo.
+	return math.floor((15 + 4 * level) * mobs + 0.5 + 1e-6)
 end
 
 -- Puntos de habilidad que da `level` en total (41 en el nivel 50).
@@ -68,6 +102,26 @@ Progression.MobGrowth = 1.12
 
 function Progression.MobScale(baseLevel: number, level: number): number
 	return Progression.MobGrowth ^ (level - baseLevel)
+end
+
+-- Puente hasta las plantillas de mobs (PLAN.md, "Curva de poder"): los números
+-- de Data/Mobs se ajustaron contra un jugador que crecía 1% de daño y 5 de vida
+-- por nivel. Estas razones dicen cuánto más tiene a ese nivel, sin equipo, con
+-- la curva nueva; con ellas las peleas quedan como estaban.
+function Progression.PlayerDamageRatio(level: number): number
+	return Progression.PowerScale(level) / (1 + 0.01 * (level - 1))
+end
+
+function Progression.PlayerHealthRatio(level: number): number
+	return Progression.PowerScale(level) / (1 + 0.05 * (level - 1))
+end
+
+function Progression.MobHealthScale(baseLevel: number, level: number): number
+	return Progression.MobScale(baseLevel, level) * Progression.PlayerDamageRatio(level)
+end
+
+function Progression.MobDamageScale(baseLevel: number, level: number): number
+	return Progression.MobScale(baseLevel, level) * Progression.PlayerHealthRatio(level)
 end
 
 -- XP de un mob en `level`: sigue la regla de la ficha (15 + 4 × nivel) en la
