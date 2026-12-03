@@ -2,9 +2,9 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (monturas y regla nueva de monetización)
+**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (fichas de los Picos Helados)
 
-**Próxima sesión:** "Prueba en el simulador de móvil la Ciudadela reestructurada (PR #73). Después revisa docs/fichas/niveles.md y empieza a programar el bloque E2 de la fase 3 en ESTADO.md (curva de poder, stats nuevas y 7 ranuras). Las decisiones de diseño las tomas tú. Cierra con cerrar-cambio."
+**Próxima sesión:** "Con red que permita Roblox: prueba en el simulador de móvil la Ciudadela reestructurada (PR #73), revisa docs/fichas/niveles.md y programa el bloque E2 de la fase 3. Sin ella: sigue la tarea 18 con las fichas del Pantano Maldito (zona, Catedral Hundida, jefes, mobs, NPCs y únicos). Las decisiones de diseño las tomas tú. Cierra con cerrar-cambio."
 
 ## Fases
 
@@ -364,6 +364,11 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
 
 **F. Zonas 3 a 5** (en paralelo con la beta)
 - [ ] 18. Fichas de los Picos Helados, el Pantano Maldito y el Volcán Infernal, sus mazmorras, sus 9 jefes y sus NPCs
+  - [x] Zona de los Picos Helados (3 dic 2026): [ficha](fichas/zonas/picos-helados.md)
+  - [x] Fortaleza de Escarcha y sus 3 jefes (3 dic 2026): [ficha](fichas/mazmorras/fortaleza-de-escarcha.md)
+  - [x] Picos Helados: 7 mobs y 3 NPCs (3 dic 2026); materiales de la zona 3 en [OBJETOS.md](fichas/objetos/OBJETOS.md#materiales)
+  - [x] Picos Helados: 22 objetos únicos de sus jefes ([OBJETOS.md](fichas/objetos/OBJETOS.md#fortaleza-de-escarcha))
+  - [ ] Pantano Maldito y Volcán Infernal
 - [ ] 19. Las 3 zonas (ya como mapas abiertos, con el plano de [PLAN.md](PLAN.md#mapas-abiertos)) y sus 3 mazmorras en caja gris (el arte final es de las Fases 4 y 5); si se atrasa más de un mes, recorte de reserva al nivel 40
 - [ ] 20. Prueba para cerrar la fase: se llega del nivel 1 al 50 y se matan los 15 jefes
 - [x] Ciudadela reestructurada: aparición en el centro de una plaza despejada, avenidas, jardines, mar y acantilado de Terrain, castillo al norte y rampas en el muelle ([ficha](fichas/zonas/ciudadela.md#notas-de-prueba))
@@ -598,3 +603,7 @@ Ninguna por ahora.
 | 3 dic 2026 | Diseño, solo documentos: `fichas/objetos/OBJETOS.md` (materiales y 44 únicos de jefes de las zonas 1 y 2). Decisiones del dueño: únicos solo de jefes de mazmorra, sin protección contra la mala suerte y las mismas restricciones de clase en todas las rarezas. Los mobs del mundo no dan Legendario |
 | 3 dic 2026 | Diseño, solo documentos: monturas (todas +60%, trofeos de jefe de 0,5 a 1,5% que no se venden) y monetización: se vende apariencia, comodidad y tiempo, nunca poder (antes, solo cosmético y comodidad, sin XP). Pedido del dueño: que el juego pueda monetizar |
 | 3 dic 2026 | Merge del PR #78 (objetos, monturas y monetización; solo documentos) a pedido del dueño |
+| 3 dic 2026 | Ficha de la zona de los Picos Helados (tarea 18), escrita desde una red que bloquea Roblox: solo documentos. Gigante de Escarcha agregado al Bestiario para el evento |
+| 3 dic 2026 | Fichas de la Fortaleza de Escarcha, Capitán Borin, Gólem de Hielo y Reina de Escarcha (tarea 18, solo documentos). Mecánica: Frío acumulable y Bloque de hielo. Vida y daño de partida, sin probar |
+| 3 dic 2026 | Fichas de los 7 mobs y 3 NPCs de los Picos Helados y materiales de la zona 3 (tarea 18, solo documentos); números sin probar |
+| 3 dic 2026 | 22 objetos únicos de la Fortaleza de Escarcha; con esto quedan completas las fichas de los Picos Helados |

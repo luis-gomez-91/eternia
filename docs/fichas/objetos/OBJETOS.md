@@ -25,13 +25,13 @@ No se hace a mano: sale de ranura × tipo × rareza × nivel. El nombre es el ti
 
 El principal cambia de calidad en cada zona; el escaso es el mismo de la familia en todas. Se apilan y no ocupan la mochila. Sirven para el herrero.
 
-|Familia|Principal zona 1|Principal zona 2|Escaso|
-|---|---|---|---|
-|Bestias|Piel áspera|Piel curtida|Colmillo|
-|Bichos|Quitina blanda|Quitina dura|Veneno|
-|Goblins y bandidos|Tela basta|Tela fina|Chatarra|
-|No muertos|Vendas raídas|Vendas selladas|Polvo antiguo|
-|Piedra y plantas|Fragmento musgoso|Fragmento de arenisca|Núcleo|
+|Familia|Principal zona 1|Principal zona 2|Principal zona 3|Escaso|
+|---|---|---|---|---|
+|Bestias|Piel áspera|Piel curtida|Piel de escarcha|Colmillo|
+|Bichos|Quitina blanda|Quitina dura|—|Veneno|
+|Goblins y bandidos|Tela basta|Tela fina|Tela gruesa (enanos corruptos)|Chatarra|
+|No muertos|Vendas raídas|Vendas selladas|—|Polvo antiguo|
+|Piedra y plantas|Fragmento musgoso|Fragmento de arenisca|Fragmento de hielo|Núcleo|
 
 ## Únicos de jefes
 
@@ -122,7 +122,46 @@ Los únicos objetos con nombre propio. Cada mazmorra tiene 22, repartidos para c
 |Bastón del Faraón|Dos manos, bastón|
 |Sello del Faraón|Amuleto|
 
-Las mazmorras de las zonas 3 a 5 siguen la misma matriz al escribir sus fichas.
+### Fortaleza de Escarcha
+
+#### Capitán Borin (7)
+
+|Objeto|Tipo|
+|---|---|
+|Yelmo del Capitán Borin|Casco, placa|
+|Capucha del Capitán Borin|Casco, cuero|
+|Sombrero del Capitán Borin|Casco, tela|
+|Guanteletes del Capitán Borin|Guantes, placa|
+|Guantes del Capitán Borin|Guantes, cuero|
+|Mitones del Capitán Borin|Guantes, tela|
+|Colgante del Capitán Borin|Amuleto|
+
+#### Gólem de Hielo (7)
+
+|Objeto|Tipo|
+|---|---|
+|Escarpes del Gólem de Hielo|Botas, placa|
+|Botas del Gólem de Hielo|Botas, cuero|
+|Sandalias del Gólem de Hielo|Botas, tela|
+|Escudo del Gólem de Hielo|Secundaria, escudo|
+|Libro del Gólem de Hielo|Secundaria, libro|
+|Daga del Gólem de Hielo|Una mano, daga|
+|Varita del Gólem de Hielo|Una mano, varita|
+
+#### Reina de Escarcha (8)
+
+|Objeto|Tipo|
+|---|---|
+|Coraza de la Reina de Escarcha|Pechera, placa|
+|Jubón de la Reina de Escarcha|Pechera, cuero|
+|Túnica de la Reina de Escarcha|Pechera, tela|
+|Maza de la Reina de Escarcha|Una mano, maza|
+|Mandoble de la Reina de Escarcha|Dos manos, espada|
+|Arco de la Reina de Escarcha|Dos manos, arco|
+|Bastón de la Reina de Escarcha|Dos manos, bastón|
+|Sello de la Reina de Escarcha|Amuleto|
+
+Las mazmorras de las zonas 4 y 5 siguen la misma matriz al escribir sus fichas.
 
 ## Monturas
 
