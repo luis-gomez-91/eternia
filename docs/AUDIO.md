@@ -242,7 +242,8 @@ El fondo continuo (20 s en bucle) y los detalles propios de cada zona se generan
 | Tumba del Faraón Olvidado (mazmorra) | Cueva de piedra con eco, arena que cae, cánticos graves en el santuario | Latido del Sol eterno, escudo de arena que se forma y se rompe, canope que se quiebra, rayo de sol | Fondo `122243385621038` en juego; detalles por generar ([ficha](fichas/mazmorras/tumba-del-faraon-olvidado.md#música-y-sonido)) |
 | Picos Helados | Viento suave y forja (valle), ventisca (Paso), viento alto y hielo que cruje (Cumbre) | Martillo en la forja, aullido lejano, hielo que se parte, cuerno de la avalancha, zumbido de la aurora | Por generar ([ficha](fichas/zonas/picos-helados.md#música-y-sonido)) |
 | Fortaleza de Escarcha (mazmorra) | Viento en piedra y hielo que cruje | Hielo que encierra y que se rompe, brasero que prende, montacargas | Por generar ([ficha](fichas/mazmorras/fortaleza-de-escarcha.md#música-y-sonido)) |
-| Pantano Maldito | | | Por definir |
+| Pantano Maldito | Ranas y pasarelas, burbujas y niebla, lluvia y campana lejana | Luna de sangre, fuegos fatuos, campanas hundidas | Por generar ([ficha](fichas/zonas/pantano-maldito.md#música-y-sonido)) |
+| Catedral Hundida (mazmorra) | Agua que gotea y órgano lejano | Campanas, agua negra, puerta de vitral | Por generar ([ficha](fichas/mazmorras/catedral-hundida.md#música-y-sonido)) |
 | Volcán Infernal | | | Por definir |
 
 ## Mobs y jefes

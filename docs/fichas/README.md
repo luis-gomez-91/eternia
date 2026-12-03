@@ -73,3 +73,18 @@ Una pieza no entra a construcción sin su ficha aprobada, ni a arte final sin pa
 | [Maestra de forja Dagna](npcs/maestra-de-forja-dagna.md) | NPC (Picos Helados) | 3 | Aprobada |
 | [Rastreador Ulf](npcs/rastreador-ulf.md) | NPC (Picos Helados) | 3 | Aprobada |
 | [Vidente Eira](npcs/vidente-eira.md) | NPC (Picos Helados) | 3 | Aprobada |
+| [Pantano Maldito](zonas/pantano-maldito.md) | Zona | 3 | Aprobada |
+| [Sapo Gigante](mobs/sapo-gigante.md) | Mob (Pantano Maldito) | 3 | Aprobada |
+| [Ahogado](mobs/ahogado.md) | Mob (Pantano Maldito) | 3 | Aprobada |
+| [Esqueleto Arquero](mobs/esqueleto-arquero.md) | Mob (Pantano Maldito) | 3 | Aprobada |
+| [Fuego Fatuo](mobs/fuego-fatuo.md) | Mob (Pantano Maldito) | 3 | Aprobada |
+| [Bruja del Pantano](mobs/bruja-del-pantano.md) | Mob (Pantano Maldito) | 3 | Aprobada |
+| [Bruja Mor'gana (élite raro)](mobs/bruja-morgana.md) | Mob (Pantano Maldito) | 3 | Aprobada |
+| [Coloso de Fango (evento)](mobs/coloso-de-fango.md) | Mob (Pantano Maldito) | 3 | Aprobada |
+| [Barquero Aldo](npcs/barquero-aldo.md) | NPC (Pantano Maldito) | 3 | Aprobada |
+| [Herbolaria Mirta](npcs/herbolaria-mirta.md) | NPC (Pantano Maldito) | 3 | Aprobada |
+| [Guardián Beno](npcs/guardian-beno.md) | NPC (Pantano Maldito) | 3 | Aprobada |
+| [Catedral Hundida](mazmorras/catedral-hundida.md) | Mazmorra (Pantano Maldito) | 3 | Aprobada |
+| [Abominación](jefes/abominacion.md) | Jefe 1 (Catedral Hundida) | 3 | Aprobada |
+| [Nigromante Vael](jefes/nigromante-vael.md) | Jefe 2 (Catedral Hundida) | 3 | Aprobada |
+| [El Lich](jefes/el-lich.md) | Jefe final (Catedral Hundida) | 3 | Aprobada |
