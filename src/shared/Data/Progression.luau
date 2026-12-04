@@ -86,44 +86,6 @@ function Progression.LevelOf(player: Player): number
 	return if typeof(level) == "number" then level else 1
 end
 
--- XP que da matar un mob de `mobLevel` que vale `xp` en ese nivel
--- (Progression.MobXp) a un jugador de `playerLevel`.
-function Progression.KillXp(xp: number, mobLevel: number, playerLevel: number): number
-	if playerLevel - mobLevel >= Progression.GrayLevelGap then
-		return 0
-	end
-	return xp
-end
-
--- Escala de los mobs por nivel (ficha del Bosque Sombrío, "Mobs"): la vida y el
--- daño suben 12% por nivel, compuesto. Los valores de Data/Mobs son los de su
--- campo `Level`; un mob que aparece en otro nivel (Data/World) se multiplica por esto.
-Progression.MobGrowth = 1.12
-
-function Progression.MobScale(baseLevel: number, level: number): number
-	return Progression.MobGrowth ^ (level - baseLevel)
-end
-
--- Puente hasta las plantillas de mobs (PLAN.md, "Curva de poder"): los números
--- de Data/Mobs se ajustaron contra un jugador que crecía 1% de daño y 5 de vida
--- por nivel. Estas razones dicen cuánto más tiene a ese nivel, sin equipo, con
--- la curva nueva; con ellas las peleas quedan como estaban.
-function Progression.PlayerDamageRatio(level: number): number
-	return Progression.PowerScale(level) / (1 + 0.01 * (level - 1))
-end
-
-function Progression.PlayerHealthRatio(level: number): number
-	return Progression.PowerScale(level) / (1 + 0.05 * (level - 1))
-end
-
-function Progression.MobHealthScale(baseLevel: number, level: number): number
-	return Progression.MobScale(baseLevel, level) * Progression.PlayerDamageRatio(level)
-end
-
-function Progression.MobDamageScale(baseLevel: number, level: number): number
-	return Progression.MobScale(baseLevel, level) * Progression.PlayerHealthRatio(level)
-end
-
 -- XP de un mob en `level`: sigue la regla de la ficha (15 + 4 × nivel) en la
 -- misma proporción que su `XP` de base, así un mob común con la XP de la ficha
 -- en su nivel base da exactamente 15 + 4 × nivel en cualquier otro.
@@ -148,6 +110,15 @@ function Progression.Difficulty(mobLevel: number, playerLevel: number): Difficul
 		return "Orange"
 	end
 	return "Red"
+end
+
+-- XP según el color de dificultad (PLAN.md, "Reglas de dificultad").
+Progression.DifficultyXp = { Gray = 0, Green = 0.7, Yellow = 1, Orange = 1.1, Red = 1.2 } :: { [Difficulty]: number }
+
+-- XP que da matar un mob de `mobLevel` que vale `xp` en ese nivel
+-- (Progression.MobXp) a un jugador de `playerLevel`.
+function Progression.KillXp(xp: number, mobLevel: number, playerLevel: number): number
+	return math.round(xp * Progression.DifficultyXp[Progression.Difficulty(mobLevel, playerLevel)])
 end
 
 return Progression

@@ -22,12 +22,13 @@ Gólem de piedra gris verdosa, el doble de alto que un jugador, cubierto de musg
 | Temblor | Círculo rojo de radio 10 a su alrededor, 1,4 s; se agacha | Daño en área y empuja hacia afuera | 17 (nivel 9) | 9 s |
 
 ## Vida y daño por nivel
-+12% por nivel. XP: 15 + 4 × nivel, más 50% por su vida (≈ 77 en nivel 9).
-| Nivel | Vida | Daño (puñetazo / temblor) |
+Plantilla Resistente ([niveles](../niveles.md#plantillas-de-mob-nivel-1)), 8% más por nivel. Daño del golpe básico; el de los otros ataques está en el [Bestiario](BESTIARIO.md) o en `Data/Mobs`, en nivel 1. XP: la de un mob común más 50%.
+
+| Nivel | Vida | Daño |
 |---|---|---|
-| 1 | 290 | 9 / 7 |
-| 9 | 720 | 22 / 17 |
-| 10 | 805 | 25 / 19 |
+| 1 | 400 | 9 |
+| 9 | 740 | 17 |
+| 10 | 800 | 18 |
 
 ## Qué suelta
 - Botín de mob suelto (`MOB_LOOT`).

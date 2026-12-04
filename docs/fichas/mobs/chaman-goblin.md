@@ -29,12 +29,13 @@ Lanzador hostil del [Bestiario](BESTIARIO.md#bosque-sombrío-niveles-1-a-10). Al
 El aro del tótem es morado (color de la zona), no verde menta, para no confundirse con la curación de los jugadores.
 
 ## Vida y daño por nivel
-+12% por nivel. XP: 15 + 4 × nivel.
-| Nivel | Vida | Daño (espina) |
+Plantilla Débil ([niveles](../niveles.md#plantillas-de-mob-nivel-1)), 8% más por nivel. Daño del golpe básico; el de los otros ataques está en el [Bestiario](BESTIARIO.md) o en `Data/Mobs`, en nivel 1.
+
+| Nivel | Vida | Daño |
 |---|---|---|
-| 1 | 75 | 7 |
-| 8 | 165 | 16 |
-| 10 | 210 | 20 |
+| 1 | 120 | 5 |
+| 8 | 206 | 8 |
+| 10 | 240 | 9 |
 
 ## Qué suelta
 - Botín de mob suelto (`MOB_LOOT`).

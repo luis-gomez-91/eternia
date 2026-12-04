@@ -9,7 +9,7 @@
 --     inmune (atributo Evading), y recupera la vida al llegar.
 --   Muere: desaparece y reaparece en su sitio a los `RespawnTime` segundos.
 -- Los sitios salen de Data/World, cada uno con el nivel del mob: la vida, el
--- daño y la XP se escalan desde su nivel base (Progression.MobScale y MobXp).
+-- daño crecen con la curva de poder (Progression.PowerScale) y la XP con MobXp.
 -- Los jefes además cambian de fase según su vida (Data/Mobs, Phases).
 -- Auras (tótem del chamán, estandarte): curan a los mobs de su familia cerca
 -- y, si tienen duración, desaparecen solas. Los élites (Colmillo Gris) llevan
@@ -542,12 +542,29 @@ local function damageOf(mob: Mob, attack: AttackDef): number
 	return attack.Damage * mob.damageScale * Status.DamageFactor(mob.model) * factor * fury
 end
 
+-- Nivel que cuenta para la diferencia de nivel (en las mazmorras no se aplica).
+local function gapLevel(mob: Mob): number?
+	return if mob.scaling then nil else mob.level
+end
+
+-- Daña a un jugador con la diferencia de nivel (no en mazmorras). `attacker`: el
+-- mob, si pega cuerpo a cuerpo.
+local function hurt(mob: Mob, character: Model, amount: number, impact: string?, attacker: Model?): number
+	local player = playerOf(character)
+	local level = gapLevel(mob)
+	if player and level then
+		amount *= Progression.DamageTakenScale(level, Progression.LevelOf(player))
+	end
+	return DamageService.DamagePlayer(character, amount, impact, attacker)
+end
+
 -- Proyectil recto: daña al primer jugador que cruza y se detiene. `damage` se
 -- fija al disparar (el proyectil sigue aunque el mob muera).
 local spawnHealer: (mob: Mob, healers: MobData.HealersDef, offset: Vector3) -> Mob
 local cocoonPlayer: (character: Model, root: BasePart, health: number, duration: number) -> ()
 
-local function flyBolt(attack: AttackDef, data: { [string]: any }, damage: number, group: Instance?, scale: number)
+local function flyBolt(mob: Mob, attack: AttackDef, data: { [string]: any }, damage: number)
+	local scale = mob.damageScale
 	local pull = attack.Pull
 	local origin: Vector3 = data.Origin
 	local direction: Vector3 = data.Direction
@@ -571,7 +588,7 @@ local function flyBolt(attack: AttackDef, data: { [string]: any }, damage: numbe
 				and side <= halfWidth
 			then
 				struck[entry.character] = true
-				local dealt = DamageService.DamagePlayer(entry.character, damage, attack.Impact)
+				local dealt = hurt(mob, entry.character, damage, attack.Impact)
 				-- Capullo (Madre Araña): envuelve al que toca.
 				if attack.Cocoon and dealt > 0 then
 					cocoonPlayer(entry.character, entry.root, attack.Cocoon.Health * scale, attack.Cocoon.Duration)
@@ -611,14 +628,15 @@ local function flyBolt(attack: AttackDef, data: { [string]: any }, damage: numbe
 			Dps = cloud.Dps * scale,
 			Impact = attack.Impact,
 			Color = cloud.Color or Color3.fromRGB(150, 220, 60),
-			Group = group,
+			Group = mob.model,
+			Level = gapLevel(mob),
 		})
 	end
 end
 
 -- Espina que sigue al objetivo (al estilo WoW): le pega siempre que llegue;
 -- solo se pierde si el objetivo muere, se va o se aleja demasiado tiempo.
-local function flyHoming(attack: AttackDef, origin: Vector3, character: Model, damage: number)
+local function flyHoming(mob: Mob, attack: AttackDef, origin: Vector3, character: Model, damage: number)
 	local position = origin
 	local started = os.clock()
 	while os.clock() - started < HOMING_LIFE do
@@ -630,7 +648,7 @@ local function flyHoming(attack: AttackDef, origin: Vector3, character: Model, d
 		local offset = root.Position - position
 		local step = (attack.Speed :: number) * dt
 		if offset.Magnitude <= step + HOMING_REACH then
-			local dealt = DamageService.DamagePlayer(character, damage, attack.Impact)
+			local dealt = hurt(mob, character, damage, attack.Impact)
 			local slow = attack.Slow
 			if slow and dealt > 0 then
 				Status.Slow(character, slow.Amount, slow.Duration)
@@ -658,7 +676,7 @@ local function charge(mob: Mob, attack: AttackDef, data: { [string]: any }, toke
 		for _, entry in charactersNear(mob.root.Position) do
 			if not hit[entry.character] and flatDistance(entry.root.Position, mob.root.Position) <= reach then
 				hit[entry.character] = true
-				DamageService.DamagePlayer(entry.character, damageOf(mob, attack), attack.Impact, mob.model)
+				hurt(mob, entry.character, damageOf(mob, attack), attack.Impact, mob.model)
 			end
 		end
 	end
@@ -893,7 +911,7 @@ end
 local function blast(mob: Mob, spec: { Damage: number, Knockback: number? })
 	for _, entry in charactersNear(mob.root.Position) do
 		if flatDistance(entry.root.Position, mob.root.Position) <= BLAST_RANGE then
-			local dealt = DamageService.DamagePlayer(entry.character, spec.Damage * mob.damageScale, "Heavy", mob.model)
+			local dealt = hurt(mob, entry.character, spec.Damage * mob.damageScale, "Heavy", mob.model)
 			local player = playerOf(entry.character)
 			local push = spec.Knockback
 			if push and dealt > 0 and player then
@@ -1127,7 +1145,7 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 			and flatDistance(root.Position, mob.root.Position) - mob.def.HitRadius
 				<= attack.Range + PLAYER_RADIUS + MELEE_LEEWAY
 		then
-			DamageService.DamagePlayer(character, damageOf(mob, attack), attack.Impact, mob.model)
+			hurt(mob, character, damageOf(mob, attack), attack.Impact, mob.model)
 		end
 	elseif kind == "Swing" then
 		local struck = inRect(data.Origin, data.Direction, data.Length, attack.Width :: number)
@@ -1135,11 +1153,11 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 		if whiff and #struck == 0 then
 			-- Nadie en el cono: la sala entera lo siente.
 			for _, character in inCircle(data.Origin, whiff.Radius) do
-				DamageService.DamagePlayer(character, whiff.Damage * mob.damageScale, attack.Impact, mob.model)
+				hurt(mob, character, whiff.Damage * mob.damageScale, attack.Impact, mob.model)
 			end
 		end
 		for _, character in struck do
-			local dealt = DamageService.DamagePlayer(character, damageOf(mob, attack), attack.Impact, mob.model)
+			local dealt = hurt(mob, character, damageOf(mob, attack), attack.Impact, mob.model)
 			-- Aguijón del escorpión: ralentiza al que golpea.
 			local slow = attack.Slow
 			if slow and dealt > 0 then
@@ -1157,7 +1175,7 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 			if safe and root and root:IsA("BasePart") and inSafe(safe, (attack.Safe :: any).Radius, root.Position) then
 				continue
 			end
-			local dealt = DamageService.DamagePlayer(character, damageOf(mob, attack), attack.Impact)
+			local dealt = hurt(mob, character, damageOf(mob, attack), attack.Impact)
 			local push = attack.Knockback
 			local player = playerOf(character)
 			if push and dealt > 0 and player and root and root:IsA("BasePart") then
@@ -1174,7 +1192,7 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 			for _, character in inCircle(position, attack.Radius :: number) do
 				if not hit[character] then
 					hit[character] = true
-					local dealt = DamageService.DamagePlayer(character, damage, attack.Impact)
+					local dealt = hurt(mob, character, damage, attack.Impact)
 					if attack.Root and dealt > 0 then
 						Status.Slow(character, 1, attack.Root)
 					end
@@ -1202,6 +1220,7 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 					Color = linger.Color,
 					Group = mob.model,
 					Source = mob.model,
+					Level = gapLevel(mob),
 					Mobs = linger.Mobs,
 					Merge = if mob.hard then linger.Merge else nil,
 				})
@@ -1209,10 +1228,10 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 		end
 	elseif kind == "Bolt" and attack.Homing then
 		-- Sigue aunque el mob muera.
-		task.spawn(flyHoming, attack, data.Origin, data.Target, damageOf(mob, attack))
+		task.spawn(flyHoming, mob, attack, data.Origin, data.Target, damageOf(mob, attack))
 	elseif kind == "Bolt" then
 		-- Sigue aunque el mob muera.
-		task.spawn(flyBolt, attack, data, damageOf(mob, attack), mob.model, mob.damageScale)
+		task.spawn(flyBolt, mob, attack, data, damageOf(mob, attack))
 	elseif kind == "Charge" then
 		charge(mob, attack, data, token)
 	elseif kind == "Summon" then
@@ -1239,7 +1258,7 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 				and math.abs(a) <= spec.Span / 2 + PLAYER_RADIUS
 				and math.abs(a - data.GapOffset) > spec.Gap / 2
 			then
-				local dealt = DamageService.DamagePlayer(entry.character, damage, attack.Impact, mob.model)
+				local dealt = hurt(mob, entry.character, damage, attack.Impact, mob.model)
 				local player = playerOf(entry.character)
 				local push = attack.Knockback
 				if push and dealt > 0 and player then
@@ -1264,7 +1283,7 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 			if damage > 0 then
 				for _, victim in inCircle(center, attack.Radius :: number) do
 					if not (spec.SafeMarked and marked[victim]) then
-						DamageService.DamagePlayer(victim, damage, attack.Impact, mob.model)
+						hurt(mob, victim, damage, attack.Impact, mob.model)
 					end
 				end
 			end
@@ -1285,6 +1304,7 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 					Color = linger.Color,
 					Group = mob.model,
 					Source = mob.model,
+					Level = gapLevel(mob),
 					Mobs = linger.Mobs,
 					MobRoot = linger.MobRoot,
 				})
@@ -1843,10 +1863,8 @@ spawnMob = function(
 	scaling: Scaling?
 ): Mob
 	local level = if spawn then spawn.Level else levelOverride or def.Level
-	local scale = Progression.MobDamageScale(def.Level, level)
-	local maxHealth = math.round(
-		def.MaxHealth * Progression.MobHealthScale(def.Level, level) * (if scaling then scaling.Health else 1)
-	)
+	local power = Progression.PowerScale(level)
+	local maxHealth = math.round(MobData.BaseHealth(def) * power * (if scaling then scaling.Health else 1))
 	-- Sobre el suelo real del lugar (partes altas o hundidas de la zona, mazmorras).
 	local ground = Vector3.new(position.X, ArenaService.GroundBelow(position), position.Z)
 	local body = Bodies.Build(def.Body, CFrame.lookAt(ground, ground + Vector3.new(0, 0, 1)))
@@ -1859,6 +1877,7 @@ spawnMob = function(
 	model:SetAttribute("NameKey", `Mob.{def.Id}`)
 	model:SetAttribute("Surface", def.Surface or "Flesh")
 	model:SetAttribute("Level", level)
+	model:SetAttribute("GapLevel", if scaling then nil else level)
 	model:SetAttribute("MaxHealth", maxHealth)
 	model:SetAttribute("Health", maxHealth)
 	model:SetAttribute("HitRadius", def.HitRadius)
@@ -1877,7 +1896,7 @@ spawnMob = function(
 		scaling = scaling,
 		level = level,
 		maxHealth = maxHealth,
-		damageScale = scale * (def.DamageScale or 1) * (if scaling then scaling.Damage else 1),
+		damageScale = power * MobData.BaseDamage(def) * (if scaling then scaling.Damage else 1),
 		xp = math.round(Progression.MobXp(def.XP, def.Level, level) * (if scaling then scaling.Xp or 1 else 1)),
 		state = "Idle",
 		target = nil,

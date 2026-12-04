@@ -285,7 +285,7 @@ Cada zona es un mapa abierto, como las zonas de WoW (Elwynn, Páramos de Ponient
 - Mobs con nivel visible y color: gris (5 o más niveles abajo, sin XP), verde (3 o 4 abajo), amarillo (hasta 2 de diferencia), naranja (3 o 4 arriba), rojo (5 o más niveles arriba). Colores en [GUIA-VISUAL.md](GUIA-VISUAL.md#enemigos).
 - Cada sitio de mobs tiene su nivel dentro de la banda de su subárea; la vida y el daño salen de la [curva de poder](#curva-de-poder) y la plantilla del mob, y la XP de un mob común es 15 + 4 × nivel (los datos están en `Data/World` y `Data/Mobs`).
 - **Diferencia de nivel:** por cada nivel que el mob te lleva, le haces 7% menos de daño y te hace 7% más; por cada nivel que le llevas, al revés. Cuenta hasta 10 niveles de diferencia. En las mazmorras, los Sellos y el PvP no se aplica.
-- **XP según la diferencia:** rojo +20%, naranja +10%, amarillo la normal, verde −30% y gris nada.
+- **XP según la diferencia** (también en mazmorras): rojo +20%, naranja +10%, amarillo la normal, verde −30% y gris nada.
 - Morir en una zona no quita nada: reapareces en la última fogata con 10 segundos de espera.
 - Los mobs reaparecen en 30 a 60 segundos; el loot es personal, nadie roba muertes.
 - **Actitud:** los mobs hostiles (barra de vida roja) te atacan al verte; los neutrales (barra amarilla) solo cuando les pegas, y con la pasiva Manada se suman los de su especie. En las mazmorras todos son hostiles. Animales, bichos y guardianes dormidos son neutrales, sobre todo al principio de cada zona.
@@ -433,7 +433,7 @@ Cada mob sale de **curva de su nivel × plantilla de su tipo** (débil, normal, 
 |Normal|8 a 12 s|Tarda 40 s o más en matarte|
 |Élite con nombre|45 a 60 s|Peligroso en solitario|
 
-**Puente mientras no estén las plantillas:** los mobs conservan sus números de `Data/Mobs` y su vida y su daño se multiplican por lo que el jugador (sin equipo) creció a su nivel con la curva nueva respecto de la vieja (`Progression.PlayerDamageRatio` y `PlayerHealthRatio`), así las peleas quedan como estaban.
+En `Data/Mobs` todos los números son de nivel 1. Los jefes llevan su propia vida y daño, sin plantilla. Las plantillas y lo medido están en [niveles.md](fichas/niveles.md#plantillas-de-mob-nivel-1).
 
 ### Curva de XP
 
@@ -441,7 +441,7 @@ XP para pasar del nivel n al siguiente = XP de un mob común de ese nivel (15 + 
 
 **Los mobs por nivel son provisionales:** se ajustan después de medir en el juego cuánto se tarda de un mob al siguiente ([revisión](fichas/niveles.md#revisión-con-cálculos-3-dic-2026-sin-probar-en-el-juego)). Van en un solo lugar del código, y la XP de encargos y mazmorras se define como parte de la XP de su banda, para que un cambio no obligue a rehacerlas.
 
-La XP de un mob es personal: cada jugador que le hizo daño recibe la XP completa (campo `XP` de cada mob), sin repartirla. Un mob 5 o más niveles por debajo del jugador es gris y no da XP, y los ayudantes que llama un jefe tampoco dan.
+La XP de un mob es personal: cada jugador que le hizo daño recibe la XP completa (campo `XP` de cada mob), sin repartirla. La XP cambia con el color del mob ([reglas](#reglas-de-dificultad)), y los ayudantes que llama un jefe tampoco dan.
 
 |   |   |   |   |
 |---|---|---|---|

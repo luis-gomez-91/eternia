@@ -23,11 +23,12 @@ Estatua viva y dura, como el Guardián de Musgo de la zona 1 pero con una capa d
 | Capa de arena | Arena que gira 1 s; solo al bajar de 50% de vida | Escudo de 15% de su vida máxima, 8 s; si se rompe, lo aturde 2 s | — | Una vez |
 
 ## Vida y daño por nivel
-+12% por nivel desde el nivel base. XP: 15 + 4 × nivel. Nivel base 19.
+Plantilla Élite ([niveles](../niveles.md#plantillas-de-mob-nivel-1)), 8% más por nivel. Daño del golpe básico; el de los otros ataques está en el [Bestiario](BESTIARIO.md) o en `Data/Mobs`, en nivel 1.
+
 | Nivel | Vida | Daño |
 |---|---|---|
-| 19 | 2.200 | 80 |
-| 20 | 2.464 | 90 |
+| 19 | 5.994 | 112 |
+| 20 | 6.474 | 121 |
 
 ## Qué suelta
 - Botín de mob suelto (`MOB_LOOT`), con más probabilidad de pieza que los demás mobs.

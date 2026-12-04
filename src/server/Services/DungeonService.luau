@@ -273,9 +273,9 @@ local function finalLevel(run: Run): number
 	return level
 end
 
--- Daño de los peligros de sala: el del modo, con el puente de la curva de poder.
+-- Daño de los peligros de sala: el del modo, con la curva de poder.
 local function hazardScale(run: Run): number
-	return Dungeons.DamageScale(run.mode) * Progression.PlayerHealthRatio(finalLevel(run))
+	return Dungeons.DamageScale(run.mode) * Progression.PowerScale(finalLevel(run))
 end
 
 local function openChest(run: Run, player: Player, lid: BasePart)

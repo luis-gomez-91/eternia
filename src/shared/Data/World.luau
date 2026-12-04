@@ -16,7 +16,7 @@
 
 export type SpawnDef = {
 	Mob: string, -- Id de Data/Mobs
-	Level: number, -- nivel con que aparece (escala vida, daño y XP, ver Progression.MobScale)
+	Level: number, -- nivel con que aparece (escala vida, daño y XP, ver Progression.PowerScale)
 	Position: Vector3,
 }
 

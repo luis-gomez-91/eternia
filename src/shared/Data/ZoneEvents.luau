@@ -35,7 +35,7 @@ export type EventDef = {
 	Targets: { Vector3 }?,
 	-- Ráfagas (tormenta de arena): cada `Interval` segundos una franja de
 	-- `Width` studs cruza `Length` studs de lado a lado dentro de `Depth` (z
-	-- desde el centro), avisa `Warn` segundos, hace `Damage` de nivel 10 y empuja.
+	-- desde el centro), avisa `Warn` segundos, hace `Damage` (de nivel 1) y empuja.
 	Gust: { Interval: number, Warn: number, Width: number, Length: number, Depth: number, Damage: number, Push: number }?,
 	-- Cada mob del evento a `SiegeRange` studs o menos del objetivo le quita
 	-- `SiegeDamage` por segundo.
@@ -65,11 +65,11 @@ ZoneEvents.List = {
 		Warning = 30,
 		Duration = 5 * 60,
 		Target = World.RedSands.Well,
-		TargetHealth = 800,
+		TargetHealth = 1500,
 		Targets = World.RedSands.Carts,
 		SiegeRange = 9,
 		SiegeDamage = 5,
-		Gust = { Interval = 20, Warn = 1.5, Width = 8, Length = 240, Depth = 60, Damage = 30, Push = 40 },
+		Gust = { Interval = 20, Warn = 1.5, Width = 8, Length = 240, Depth = 60, Damage = 21, Push = 40 },
 		-- Los bandidos salen de las dunas al oeste, al este y al sur del pueblo.
 		Spawns = { World.RedSands.At(-130, 20), World.RedSands.At(130, 10), World.RedSands.At(0, 140) },
 		Waves = {
@@ -102,7 +102,7 @@ ZoneEvents.List = {
 		Warning = 30,
 		Duration = 5 * 60,
 		Target = World.Shadowwood.Mill,
-		TargetHealth = 2000,
+		TargetHealth = 2800,
 		SiegeRange = 12,
 		SiegeDamage = 4,
 		-- Borde del Bosque Profundo, al oeste del pueblo.

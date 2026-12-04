@@ -164,7 +164,7 @@ local BlackrootDen: DungeonDef = {
 				Count = 2,
 				HardCount = 3,
 				Width = 5,
-				Damage = 18,
+				Damage = 12,
 				Stun = 1,
 			},
 			Spawns = {
@@ -215,7 +215,7 @@ local BlackrootDen: DungeonDef = {
 			Checkpoint = true,
 			Gate = true,
 			-- Suelo de la galería: charcos morados de las raíces que laten.
-			Hazard = { Kind = "Puddles", Interval = 1.5, Warn = 1, Count = 1, Radius = 4, Life = 5, Dps = 6 },
+			Hazard = { Kind = "Puddles", Interval = 1.5, Warn = 1, Count = 1, Radius = 4, Life = 5, Dps = 4 },
 			Spawns = {
 				spawn("MossGuardian", 9, -9, 6),
 				spawn("MossGuardian", 9, 9, -8),
@@ -358,7 +358,7 @@ local ForgottenTomb: DungeonDef = {
 			Width = 40,
 			Checkpoint = true,
 			Gate = true,
-			Hazard = { Kind = "Puddles", Interval = 2, Warn = 1, Count = 1, Radius = 4, Life = 3, Dps = 8 },
+			Hazard = { Kind = "Puddles", Interval = 2, Warn = 1, Count = 1, Radius = 4, Life = 3, Dps = 4 },
 			Spawns = {
 				spawn("SandGuard", 19, -9, 6),
 				spawn("SandGuard", 19, 9, -8),

@@ -53,7 +53,7 @@ Mapa abierto de 840 studs por lado ([PLAN.md](../../PLAN.md#mapas-abiertos)), al
 El total es de unas 4 horas con la mazmorra ([PLAN.md](../../PLAN.md#curva-de-xp)).
 
 ## Mobs
-Vida y daño suben 12% por nivel, compuesto, desde el nivel base de cada mob en `Data/Mobs`. XP por mob: 15 + 4 × nivel (55 en el nivel 10, 95 en el 20; `Progression.MobXp`). Los sitios y sus niveles están en `Data/World`. Cada sitio mezcla 3 o 4 mobs.
+Vida y daño salen de la plantilla de cada mob en `Data/Mobs` y suben 8% por nivel, compuesto ([curva de poder](../../PLAN.md#curva-de-poder)). XP por mob: 15 + 4 × nivel (55 en el nivel 10, 95 en el 20; `Progression.MobXp`). Los sitios y sus niveles están en `Data/World`. Cada sitio mezcla 3 o 4 mobs.
 
 | Mob | Subárea | Nivel | Ficha |
 |---|---|---|---|
@@ -77,7 +77,7 @@ Vida y daño suben 12% por nivel, compuesto, desde el nivel base de cada mob en 
 - **Loot asegurado:** la primera vez al día, una pieza Rara; siempre, 1.500 XP y el aguijón que pide la historia 4. Derrotarlo una vez abre la mazmorra.
 
 ## Evento de zona
-- **Qué pasa (cada 30 min, dura 5 min):** **Tormenta de arena con bandidos.** Aviso en toda la zona 30 s antes ("¡Una tormenta de arena cae sobre el oasis!"). La niebla naranja cubre el Oasis de Sal y cada 20 s una ráfaga cruza de lado a lado con aviso en el suelo (línea ancha de 8 studs que empuja y hace 30 de daño en nivel 10). Los bandidos asaltan la caravana en 3 oleadas (al nivel del mejor jugador en el Oasis, entre 10 y 13): Bandidos del Desierto y Ballesteros; con la tercera llega el **Cabecilla del Tambor** (un Bandido de élite con más vida que planta un tambor de guerra, +20% de daño a los bandidos cercanos, hasta que alguien lo rompe). Las 3 carretas de la caravana tienen 800 de vida cada una y pierden 5 por segundo por bandido a su lado; si caen las 3 o se acaba el tiempo, termina sin cofre de oro.
+- **Qué pasa (cada 30 min, dura 5 min):** **Tormenta de arena con bandidos.** Aviso en toda la zona 30 s antes ("¡Una tormenta de arena cae sobre el oasis!"). La niebla naranja cubre el Oasis de Sal y cada 20 s una ráfaga cruza de lado a lado con aviso en el suelo (línea ancha de 8 studs que empuja y hace 42 de daño en nivel 10). Los bandidos asaltan la caravana en 3 oleadas (al nivel del mejor jugador en el Oasis, entre 10 y 13): Bandidos del Desierto y Ballesteros; con la tercera llega el **Cabecilla del Tambor** (un Bandido de élite con más vida que planta un tambor de guerra, +20% de daño a los bandidos cercanos, hasta que alguien lo rompe). Las 3 carretas de la caravana tienen 1.500 de vida cada una y pierden 5 por segundo por bandido a su lado; si caen las 3 o se acaba el tiempo, termina sin cofre de oro.
 - **Cómo se mide la participación:** daño a los bandidos, curación a otros jugadores y golpes al tambor, sumados en puntos. Bronce desde 10% del puntaje del mejor, plata desde 40% y oro desde 70% si se salvó al menos una carreta. El cofre da oro, XP (1.000 / 2.000 / 3.500) y a veces una pieza.
 
 ## Encargos (12)

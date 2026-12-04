@@ -23,10 +23,11 @@ El élite del Mar de Dunas: un escorpión enorme que enseña a esquivar un ataqu
 | Enterrarse | Se hunde 1 s; al 50% y al 25% de vida | Inmune 2 s, reaparece del otro lado de su objetivo y llama 2 Escorpiones de Arena de nivel 16 | — | Dos veces |
 
 ## Vida y daño por nivel
-+12% por nivel desde el nivel base. XP: 15 + 4 × nivel. Nivel 16. Vida de élite: 4 veces la de un Escorpión de Arena de su nivel (651).
-| Nivel | Vida | Daño (tenazas / aguijón) |
+Plantilla Élite ([niveles](../niveles.md#plantillas-de-mob-nivel-1)), 8% más por nivel. Daño del golpe básico; el de los otros ataques está en el [Bestiario](BESTIARIO.md) o en `Data/Mobs`, en nivel 1.
+
+| Nivel | Vida | Daño |
 |---|---|---|
-| 16 | 2.604 | 52 / 40 |
+| 16 | 4.758 | 63 |
 
 ## Qué suelta
 - 1.500 XP.

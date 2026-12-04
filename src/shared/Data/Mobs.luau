@@ -82,6 +82,8 @@ export type MarkDef = {
 export type AttackDef = {
 	Id: string,
 	Kind: AttackKind,
+	-- Daño de nivel 1 contra la plantilla Normal: 3 por segundo en el golpe
+	-- básico (6 cada 2 s un Bruto, 4,5 cada 1,5 s un Rápido, 9 cada 3 s un Pesado).
 	Damage: number,
 	WindUp: number, -- segundos de aviso antes del golpe
 	-- Hechizo con barra de lanzamiento (al estilo WoW): `Cast` segundos con la
@@ -218,11 +220,22 @@ local PassiveRules = {
 	Tough = { Reduction = 0.25 },
 }
 
+-- Plantillas de mob (PLAN.md, "Curva de poder"): vida de nivel 1 y cuánto pega
+-- respecto de los números de sus ataques.
+export type Template = "Weak" | "Normal" | "Tough" | "Elite"
+
+local Templates: { [Template]: { Health: number, Damage: number } } = {
+	Weak = { Health = 120, Damage = 0.75 },
+	Normal = { Health = 250, Damage = 1 },
+	Tough = { Health = 400, Damage = 1 },
+	Elite = { Health = 1500, Damage = 2 },
+}
+
 export type MobDef = {
 	Id: string, -- su nombre sale de la tabla de textos: clave Mob.<Id>
-	-- Nivel base: la vida, el daño y la XP de esta tabla son los de este nivel.
-	-- Cada sitio del mundo (Data/World) pone el nivel con que aparece y se
-	-- escala con Progression.MobScale y Progression.MobXp.
+	-- Nivel con que aparece si nadie pone otro (cada sitio de Data/World pone el
+	-- suyo) y el de su `XP`. La vida y el daño de esta tabla son de nivel 1 y
+	-- crecen con Progression.PowerScale.
 	Level: number,
 	-- XP al matarlo en su nivel base (15 + 4 × nivel en los mobs comunes, ficha
 	-- del Bosque Sombrío). Los mobs sueltos dan poco: la mayor parte sale de
@@ -233,7 +246,10 @@ export type MobDef = {
 	Loot: Items.LootTable?,
 	Body: string, -- forma provisoria (server/Mobs/Bodies)
 	Surface: string?, -- material que suena al golpearlo (Data/Feedback.Surfaces); por defecto Flesh
-	MaxHealth: number,
+	-- Plantilla (Templates): su vida y cuánto pega. Los jefes, los objetos y los
+	-- del evento no llevan y dicen su vida de nivel 1 en `MaxHealth`.
+	Template: Template?,
+	MaxHealth: number?,
 	HitRadius: number,
 	WalkSpeed: number, -- persiguiendo
 	PatrolSpeed: number,
@@ -248,8 +264,8 @@ export type MobDef = {
 	DeathCue: string?, -- señal al morir
 	Phases: { PhaseDef }?, -- jefes
 	Boss: boolean?,
-	-- Multiplica el daño de sus ataques (sirve para hacer la versión de otro
-	-- nivel de un jefe con los mismos ataques).
+	-- Multiplica el daño de sus ataques (sirve para hacer otra versión de un jefe
+	-- con los mismos ataques).
 	DamageScale: number?,
 	Family: string?, -- grupo para las auras de curación ("Goblin")
 	SpawnShield: ShieldDef?, -- aparece con este escudo puesto (canopes)
@@ -297,7 +313,7 @@ local Attacks: { [string]: AttackDef } = {
 		Id = "SpiderSpit",
 		Kind = "Bolt",
 		Homing = true,
-		Damage = 9,
+		Damage = 6,
 		WindUp = 0.3,
 		Recovery = 0.6,
 		Cooldown = 2.5,
@@ -312,7 +328,7 @@ local Attacks: { [string]: AttackDef } = {
 	SpiderBite = {
 		Id = "SpiderBite",
 		Kind = "Melee",
-		Damage = 7,
+		Damage = 4.5,
 		WindUp = 0.3,
 		Recovery = 0.8,
 		Cooldown = 3,
@@ -324,7 +340,7 @@ local Attacks: { [string]: AttackDef } = {
 	WolfCharge = {
 		Id = "WolfCharge",
 		Kind = "Charge",
-		Damage = 18,
+		Damage = 13.5,
 		WindUp = 1.1,
 		Recovery = 1.4,
 		Cooldown = 6,
@@ -341,7 +357,7 @@ local Attacks: { [string]: AttackDef } = {
 	WolfBite = {
 		Id = "WolfBite",
 		Kind = "Melee",
-		Damage = 6,
+		Damage = 4.5,
 		WindUp = 0.3,
 		Recovery = 0.8,
 		Cooldown = 1.5,
@@ -354,7 +370,7 @@ local Attacks: { [string]: AttackDef } = {
 	OgreSmash = {
 		Id = "OgreSmash",
 		Kind = "Swing",
-		Damage = 22,
+		Damage = 18,
 		WindUp = 1.0,
 		Recovery = 1.0,
 		Cooldown = 3.2,
@@ -367,7 +383,7 @@ local Attacks: { [string]: AttackDef } = {
 	OgreStomp = {
 		Id = "OgreStomp",
 		Kind = "Slam",
-		Damage = 30,
+		Damage = 25,
 		WindUp = 1.6,
 		Recovery = 1.2,
 		Cooldown = 11,
@@ -380,7 +396,7 @@ local Attacks: { [string]: AttackDef } = {
 	OgreRocks = {
 		Id = "OgreRocks",
 		Kind = "Barrage",
-		Damage = 24,
+		Damage = 20,
 		WindUp = 1.6,
 		Recovery = 0.8,
 		Cooldown = 9,
@@ -409,7 +425,7 @@ local Attacks: { [string]: AttackDef } = {
 	ShamanStaff = {
 		Id = "ShamanStaff",
 		Kind = "Melee",
-		Damage = 6,
+		Damage = 4.5,
 		WindUp = 0.3,
 		Recovery = 0.4,
 		Cooldown = 1.8,
@@ -422,7 +438,7 @@ local Attacks: { [string]: AttackDef } = {
 	ShamanBolt = {
 		Id = "ShamanBolt",
 		Kind = "Bolt",
-		Damage = 8,
+		Damage = 6,
 		WindUp = 0.3,
 		Recovery = 0.3,
 		Cooldown = 3,
@@ -451,7 +467,7 @@ local Attacks: { [string]: AttackDef } = {
 	ShamanThorn = {
 		Id = "ShamanThorn",
 		Kind = "Bolt",
-		Damage = 16,
+		Damage = 12,
 		WindUp = 0,
 		Cast = 1.6,
 		Recovery = 0.3,
@@ -469,7 +485,7 @@ local Attacks: { [string]: AttackDef } = {
 	ShamanFireRain = {
 		Id = "ShamanFireRain",
 		Kind = "Barrage",
-		Damage = 16,
+		Damage = 12,
 		WindUp = 1.1,
 		Cast = 1.5,
 		Recovery = 0.4,
@@ -488,7 +504,7 @@ local Attacks: { [string]: AttackDef } = {
 	GuardianPunch = {
 		Id = "GuardianPunch",
 		Kind = "Melee",
-		Damage = 22,
+		Damage = 9,
 		WindUp = 0.3,
 		Recovery = 1.5,
 		Cooldown = 3,
@@ -499,7 +515,7 @@ local Attacks: { [string]: AttackDef } = {
 	GuardianQuake = {
 		Id = "GuardianQuake",
 		Kind = "Slam",
-		Damage = 17,
+		Damage = 7,
 		WindUp = 1.4,
 		Recovery = 1,
 		Cooldown = 9,
@@ -514,7 +530,7 @@ local Attacks: { [string]: AttackDef } = {
 	FangTripleCharge = {
 		Id = "FangTripleCharge",
 		Kind = "Charge",
-		Damage = 26,
+		Damage = 10,
 		WindUp = 1.1,
 		Recovery = 1.4,
 		Cooldown = 10,
@@ -532,7 +548,7 @@ local Attacks: { [string]: AttackDef } = {
 	FangBite = {
 		Id = "FangBite",
 		Kind = "Melee",
-		Damage = 12,
+		Damage = 4.5,
 		WindUp = 0.3,
 		Recovery = 0.8,
 		Cooldown = 1.5,
@@ -556,7 +572,7 @@ local Attacks: { [string]: AttackDef } = {
 	GrunonHarpoon = {
 		Id = "GrunonHarpoon",
 		Kind = "Bolt",
-		Damage = 20,
+		Damage = 14,
 		WindUp = 1,
 		Recovery = 0.8,
 		Cooldown = 6,
@@ -572,7 +588,7 @@ local Attacks: { [string]: AttackDef } = {
 	GrunonTraps = {
 		Id = "GrunonTraps",
 		Kind = "Barrage",
-		Damage = 15,
+		Damage = 11,
 		WindUp = 1.2,
 		Recovery = 0.8,
 		Cooldown = 9,
@@ -597,7 +613,7 @@ local Attacks: { [string]: AttackDef } = {
 		Radius = 6,
 		Root = 2,
 		Mark = { Count = 1, Pick = "Random", Hard = true },
-		Linger = { Kind = "Trap", Arm = 1.5, Life = 20, Dps = 15, Mobs = true, MobRoot = 8 },
+		Linger = { Kind = "Trap", Arm = 1.5, Life = 20, Dps = 11, Mobs = true, MobRoot = 8 },
 		Impact = "Melee",
 		Cue = "OgreRock",
 		WarnCue = "BossWarn",
@@ -605,7 +621,7 @@ local Attacks: { [string]: AttackDef } = {
 	GrunonRing = {
 		Id = "GrunonRing",
 		Kind = "Barrage",
-		Damage = 15,
+		Damage = 11,
 		WindUp = 1.4,
 		Recovery = 0.8,
 		Cooldown = 14,
@@ -623,7 +639,7 @@ local Attacks: { [string]: AttackDef } = {
 	GrunonKnife = {
 		Id = "GrunonKnife",
 		Kind = "Melee",
-		Damage = 14,
+		Damage = 10,
 		WindUp = 0.3,
 		Recovery = 0.8,
 		Cooldown = 2.5,
@@ -648,13 +664,13 @@ local Attacks: { [string]: AttackDef } = {
 	BroodSpit = {
 		Id = "BroodSpit",
 		Kind = "Barrage",
-		Damage = 16,
+		Damage = 11,
 		WindUp = 1.2,
 		Recovery = 0.8,
 		Cooldown = 7,
 		Range = 35,
 		Radius = 5,
-		Linger = { Kind = "Pool", Life = 10, Dps = 5, Merge = { Radius = 8, Life = 30 } },
+		Linger = { Kind = "Pool", Life = 10, Dps = 3.5, Merge = { Radius = 8, Life = 30 } },
 		Impact = "Venom",
 		Cue = "SpiderSpit",
 	},
@@ -672,7 +688,7 @@ local Attacks: { [string]: AttackDef } = {
 	BroodWeb = {
 		Id = "BroodWeb",
 		Kind = "Bolt",
-		Damage = 6,
+		Damage = 4,
 		WindUp = 1,
 		Recovery = 0.8,
 		Cooldown = 10,
@@ -680,7 +696,7 @@ local Attacks: { [string]: AttackDef } = {
 		Length = 40,
 		Width = 1.5,
 		Speed = 60,
-		Cocoon = { Health = 120, Duration = 6 },
+		Cocoon = { Health = 90, Duration = 6 },
 		Impact = "Venom",
 		Cue = "SpiderSpit",
 		WarnCue = "BossWarn",
@@ -688,7 +704,7 @@ local Attacks: { [string]: AttackDef } = {
 	BroodRain = {
 		Id = "BroodRain",
 		Kind = "Barrage",
-		Damage = 18,
+		Damage = 13,
 		WindUp = 1.2,
 		Recovery = 0.8,
 		Cooldown = 10,
@@ -703,7 +719,7 @@ local Attacks: { [string]: AttackDef } = {
 	BroodFall = {
 		Id = "BroodFall",
 		Kind = "Slam",
-		Damage = 30,
+		Damage = 21,
 		WindUp = 1.5,
 		Recovery = 1,
 		Cooldown = 20,
@@ -718,7 +734,7 @@ local Attacks: { [string]: AttackDef } = {
 	BroodBurst = {
 		Id = "BroodBurst",
 		Kind = "Slam",
-		Damage = 12,
+		Damage = 9,
 		WindUp = 0.8,
 		Recovery = 0.1,
 		Cooldown = 1,
@@ -747,7 +763,7 @@ local Attacks: { [string]: AttackDef } = {
 	KragScepter = {
 		Id = "KragScepter",
 		Kind = "Swing",
-		Damage = 28,
+		Damage = 19,
 		WindUp = 1.2,
 		Recovery = 1.2,
 		Cooldown = 3.5,
@@ -761,7 +777,7 @@ local Attacks: { [string]: AttackDef } = {
 	KragRoots = {
 		Id = "KragRoots",
 		Kind = "Bolt",
-		Damage = 20,
+		Damage = 14,
 		WindUp = 1.2,
 		Recovery = 0.8,
 		Cooldown = 7,
@@ -777,7 +793,7 @@ local Attacks: { [string]: AttackDef } = {
 	KragWaves = {
 		Id = "KragWaves",
 		Kind = "Wall",
-		Damage = 15,
+		Damage = 10,
 		WindUp = 1.4,
 		Recovery = 0.8,
 		Cooldown = 5,
@@ -794,14 +810,14 @@ local Attacks: { [string]: AttackDef } = {
 	KragCrush = {
 		Id = "KragCrush",
 		Kind = "Swing",
-		Damage = 60,
+		Damage = 41,
 		WindUp = 1.5,
 		Recovery = 1.2,
 		Cooldown = 20,
 		Range = 10,
 		Length = 10,
 		Width = 5.5,
-		Whiff = { Damage = 30, Radius = 70 },
+		Whiff = { Damage = 21, Radius = 70 },
 		Impact = "Heavy",
 		Cue = "OgreSmash",
 		WarnCue = "BossWarn",
@@ -830,7 +846,7 @@ local Attacks: { [string]: AttackDef } = {
 	KragCrown = {
 		Id = "KragCrown",
 		Kind = "Slam",
-		Damage = 40,
+		Damage = 28,
 		WindUp = 1.8,
 		Recovery = 1,
 		Cooldown = 15,
@@ -845,7 +861,7 @@ local Attacks: { [string]: AttackDef } = {
 	RootLash = {
 		Id = "RootLash",
 		Kind = "Slam",
-		Damage = 10,
+		Damage = 7,
 		WindUp = 0.8,
 		Recovery = 0.4,
 		Cooldown = 3,
@@ -860,7 +876,7 @@ local Attacks: { [string]: AttackDef } = {
 	ForemanClub = {
 		Id = "ForemanClub",
 		Kind = "Melee",
-		Damage = 20,
+		Damage = 9,
 		WindUp = 0.3,
 		Recovery = 1,
 		Cooldown = 3,
@@ -889,7 +905,7 @@ local Attacks: { [string]: AttackDef } = {
 	ScorpionClaw = {
 		Id = "ScorpionClaw",
 		Kind = "Melee",
-		Damage = 18,
+		Damage = 6,
 		WindUp = 0.3,
 		Recovery = 0.8,
 		Cooldown = 2,
@@ -900,7 +916,7 @@ local Attacks: { [string]: AttackDef } = {
 	ScorpionSting = {
 		Id = "ScorpionSting",
 		Kind = "Swing",
-		Damage = 28,
+		Damage = 9.5,
 		WindUp = 1.1,
 		Recovery = 0.9,
 		Cooldown = 6,
@@ -915,7 +931,7 @@ local Attacks: { [string]: AttackDef } = {
 	BanditSlash = {
 		Id = "BanditSlash",
 		Kind = "Melee",
-		Damage = 16,
+		Damage = 6,
 		WindUp = 0.3,
 		Recovery = 0.9,
 		Cooldown = 2,
@@ -927,7 +943,7 @@ local Attacks: { [string]: AttackDef } = {
 	BanditKnife = {
 		Id = "BanditKnife",
 		Kind = "Bolt",
-		Damage = 14,
+		Damage = 5,
 		WindUp = 0.8,
 		Recovery = 0.6,
 		Cooldown = 7,
@@ -945,7 +961,7 @@ local Attacks: { [string]: AttackDef } = {
 		Id = "ArcherBolt",
 		Kind = "Bolt",
 		Homing = true,
-		Damage = 30,
+		Damage = 6,
 		WindUp = 0.3,
 		Recovery = 0.6,
 		Cooldown = 2.5,
@@ -961,7 +977,7 @@ local Attacks: { [string]: AttackDef } = {
 		Kind = "Bolt",
 		Homing = true,
 		Cast = 1.5,
-		Damage = 55,
+		Damage = 11,
 		WindUp = 0,
 		Recovery = 0.8,
 		Cooldown = 10,
@@ -978,7 +994,7 @@ local Attacks: { [string]: AttackDef } = {
 	BeetleCharge = {
 		Id = "BeetleCharge",
 		Kind = "Charge",
-		Damage = 30,
+		Damage = 12,
 		WindUp = 1.3,
 		Recovery = 1,
 		Cooldown = 6,
@@ -994,7 +1010,7 @@ local Attacks: { [string]: AttackDef } = {
 	BeetleBite = {
 		Id = "BeetleBite",
 		Kind = "Melee",
-		Damage = 11,
+		Damage = 4.5,
 		WindUp = 0.3,
 		Recovery = 0.8,
 		Cooldown = 1.5,
@@ -1006,7 +1022,7 @@ local Attacks: { [string]: AttackDef } = {
 	MummyPunch = {
 		Id = "MummyPunch",
 		Kind = "Melee",
-		Damage = 39,
+		Damage = 9,
 		WindUp = 0.3,
 		Recovery = 1.2,
 		Cooldown = 3,
@@ -1017,7 +1033,7 @@ local Attacks: { [string]: AttackDef } = {
 	MummyClap = {
 		Id = "MummyClap",
 		Kind = "Slam",
-		Damage = 30,
+		Damage = 7,
 		WindUp = 1.5,
 		Recovery = 1,
 		Cooldown = 9,
@@ -1056,7 +1072,7 @@ local Attacks: { [string]: AttackDef } = {
 		Id = "PriestBolt",
 		Kind = "Bolt",
 		Homing = true,
-		Damage = 34,
+		Damage = 6,
 		WindUp = 0.3,
 		Recovery = 0.6,
 		Cooldown = 3,
@@ -1071,7 +1087,7 @@ local Attacks: { [string]: AttackDef } = {
 	GuardianSpear = {
 		Id = "GuardianSpear",
 		Kind = "Swing",
-		Damage = 70,
+		Damage = 37,
 		WindUp = 1.3,
 		Recovery = 1.2,
 		Cooldown = 4,
@@ -1085,7 +1101,7 @@ local Attacks: { [string]: AttackDef } = {
 	GuardianStomp = {
 		Id = "GuardianStomp",
 		Kind = "Slam",
-		Damage = 55,
+		Damage = 29,
 		WindUp = 1.5,
 		Recovery = 1.2,
 		Cooldown = 9,
@@ -1112,7 +1128,7 @@ local Attacks: { [string]: AttackDef } = {
 			Stun = 3,
 			Vulnerable = 1.3,
 			Heal = 0.05,
-			Blast = { Damage = 60, Knockback = 18 },
+			Blast = { Damage = 32, Knockback = 18 },
 		},
 		Cue = "SunShield",
 		WarnCue = "BossWarn",
@@ -1133,7 +1149,7 @@ local Attacks: { [string]: AttackDef } = {
 			Stun = 3,
 			Vulnerable = 1.3,
 			Heal = 0.05,
-			Blast = { Damage = 60, Knockback = 18 },
+			Blast = { Damage = 32, Knockback = 18 },
 		},
 		Cue = "SunShield",
 		WarnCue = "BossWarn",
@@ -1141,7 +1157,7 @@ local Attacks: { [string]: AttackDef } = {
 	GuardianWhirl = {
 		Id = "GuardianWhirl",
 		Kind = "Barrage",
-		Damage = 25,
+		Damage = 13,
 		WindUp = 1.2,
 		Recovery = 0.8,
 		Cooldown = 10,
@@ -1149,14 +1165,14 @@ local Attacks: { [string]: AttackDef } = {
 		Radius = 4,
 		Extra = 1,
 		Spread = 18,
-		Linger = { Kind = "Pool", Life = 8, Dps = 4, Color = Color3.fromRGB(205, 160, 90) },
+		Linger = { Kind = "Pool", Life = 8, Dps = 2, Color = Color3.fromRGB(205, 160, 90) },
 		Impact = "Heavy",
 		Cue = "OgreRock",
 	},
 	GuardianRain = {
 		Id = "GuardianRain",
 		Kind = "Barrage",
-		Damage = 35,
+		Damage = 18,
 		WindUp = 1,
 		Recovery = 0.8,
 		Cooldown = 14,
@@ -1173,7 +1189,7 @@ local Attacks: { [string]: AttackDef } = {
 	AnkhBolt = {
 		Id = "AnkhBolt",
 		Kind = "Bolt",
-		Damage = 55,
+		Damage = 29,
 		WindUp = 1.2,
 		Recovery = 0.7,
 		Cooldown = 4,
@@ -1188,7 +1204,7 @@ local Attacks: { [string]: AttackDef } = {
 	AnkhBinding = {
 		Id = "AnkhBinding",
 		Kind = "Bolt",
-		Damage = 1,
+		Damage = 0.5,
 		WindUp = 1,
 		Recovery = 0.7,
 		Cooldown = 12,
@@ -1240,7 +1256,7 @@ local Attacks: { [string]: AttackDef } = {
 	AnkhPlague = {
 		Id = "AnkhPlague",
 		Kind = "Barrage",
-		Damage = 20,
+		Damage = 11,
 		WindUp = 1.2,
 		Recovery = 0.8,
 		Cooldown = 16,
@@ -1256,7 +1272,7 @@ local Attacks: { [string]: AttackDef } = {
 	PharaohScepter = {
 		Id = "PharaohScepter",
 		Kind = "Swing",
-		Damage = 75,
+		Damage = 38,
 		WindUp = 1.3,
 		Recovery = 1.1,
 		Cooldown = 3.5,
@@ -1270,7 +1286,7 @@ local Attacks: { [string]: AttackDef } = {
 	PharaohFlail = {
 		Id = "PharaohFlail",
 		Kind = "Slam",
-		Damage = 60,
+		Damage = 31,
 		WindUp = 1.5,
 		Recovery = 1.1,
 		Cooldown = 9,
@@ -1284,7 +1300,7 @@ local Attacks: { [string]: AttackDef } = {
 	PharaohOrbs = {
 		Id = "PharaohOrbs",
 		Kind = "Barrage",
-		Damage = 40,
+		Damage = 21,
 		WindUp = 1.2,
 		Recovery = 0.8,
 		Cooldown = 10,
@@ -1292,14 +1308,14 @@ local Attacks: { [string]: AttackDef } = {
 		Radius = 4,
 		Extra = 2,
 		Spread = 20,
-		Linger = { Kind = "Pool", Life = 6, Dps = 8, Color = Color3.fromRGB(255, 225, 130) },
+		Linger = { Kind = "Pool", Life = 6, Dps = 4, Color = Color3.fromRGB(255, 225, 130) },
 		Impact = "Holy",
 		Cue = "OgreRock",
 	},
 	PharaohWall = {
 		Id = "PharaohWall",
 		Kind = "Wall",
-		Damage = 60,
+		Damage = 31,
 		WindUp = 1.6,
 		Recovery = 0.8,
 		Cooldown = 12,
@@ -1314,7 +1330,7 @@ local Attacks: { [string]: AttackDef } = {
 	PharaohCurse = {
 		Id = "PharaohCurse",
 		Kind = "Mark",
-		Damage = 80,
+		Damage = 41,
 		WindUp = 6,
 		Recovery = 1,
 		Cooldown = 18,
@@ -1328,14 +1344,14 @@ local Attacks: { [string]: AttackDef } = {
 	PharaohSentence = {
 		Id = "PharaohSentence",
 		Kind = "Mark",
-		Damage = 90,
+		Damage = 46,
 		WindUp = 4,
 		Recovery = 1,
 		Cooldown = 35,
 		Range = 60,
 		Radius = 6,
 		Mark = { Count = 1, Pick = "Healthiest", Hard = true },
-		Linger = { Kind = "Pool", Life = 8, Dps = 12, Color = Color3.fromRGB(255, 225, 130) },
+		Linger = { Kind = "Pool", Life = 8, Dps = 6, Color = Color3.fromRGB(255, 225, 130) },
 		Impact = "Holy",
 		Cue = "OgreStomp",
 		WarnCue = "BossWarn",
@@ -1355,7 +1371,7 @@ local Attacks: { [string]: AttackDef } = {
 	SandLance = {
 		Id = "SandLance",
 		Kind = "Swing",
-		Damage = 80,
+		Damage = 14,
 		WindUp = 1.2,
 		Recovery = 1.2,
 		Cooldown = 4,
@@ -1368,7 +1384,7 @@ local Attacks: { [string]: AttackDef } = {
 	SandBash = {
 		Id = "SandBash",
 		Kind = "Slam",
-		Damage = 55,
+		Damage = 10,
 		WindUp = 1.4,
 		Recovery = 1,
 		Cooldown = 8,
@@ -1393,7 +1409,7 @@ local Attacks: { [string]: AttackDef } = {
 	KingClaws = {
 		Id = "KingClaws",
 		Kind = "Melee",
-		Damage = 52,
+		Damage = 10,
 		WindUp = 0.3,
 		Recovery = 1.1,
 		Cooldown = 3.5,
@@ -1404,7 +1420,7 @@ local Attacks: { [string]: AttackDef } = {
 	KingSting = {
 		Id = "KingSting",
 		Kind = "Bolt",
-		Damage = 40,
+		Damage = 8,
 		WindUp = 1.3,
 		Recovery = 0.8,
 		Cooldown = 7,
@@ -1412,7 +1428,7 @@ local Attacks: { [string]: AttackDef } = {
 		Length = 20,
 		Width = 4,
 		Speed = 45,
-		Cloud = { Radius = 4, Life = 8, Dps = 8 },
+		Cloud = { Radius = 4, Life = 8, Dps = 1.5 },
 		Impact = "Venom",
 		Cue = "SpiderSpit",
 		WarnCue = "BossWarn",
@@ -1432,7 +1448,7 @@ local Attacks: { [string]: AttackDef } = {
 	RashidLash = {
 		Id = "RashidLash",
 		Kind = "Swing",
-		Damage = 42,
+		Damage = 10,
 		WindUp = 1,
 		Recovery = 0.9,
 		Cooldown = 3,
@@ -1445,7 +1461,7 @@ local Attacks: { [string]: AttackDef } = {
 	RashidSlash = {
 		Id = "RashidSlash",
 		Kind = "Melee",
-		Damage = 42,
+		Damage = 9,
 		WindUp = 0.3,
 		Recovery = 0.9,
 		Cooldown = 3,
@@ -1480,7 +1496,7 @@ local Attacks: { [string]: AttackDef } = {
 	CenturionPunch = {
 		Id = "CenturionPunch",
 		Kind = "Melee",
-		Damage = 56,
+		Damage = 9,
 		WindUp = 0.3,
 		Recovery = 1,
 		Cooldown = 3,
@@ -1527,7 +1543,7 @@ local Mobs: { [string]: MobDef } = {
 		Loot = MOB_LOOT,
 		Body = "Goblin",
 		Family = "Goblin",
-		MaxHealth = 180,
+		Template = "Normal",
 		HitRadius = 1.5,
 		WalkSpeed = 14,
 		PatrolSpeed = 6,
@@ -1547,7 +1563,7 @@ local Mobs: { [string]: MobDef } = {
 		XP = 23,
 		Loot = MOB_LOOT,
 		Body = "Spider",
-		MaxHealth = 140,
+		Template = "Weak",
 		HitRadius = 2,
 		WalkSpeed = 13,
 		PatrolSpeed = 5,
@@ -1567,7 +1583,7 @@ local Mobs: { [string]: MobDef } = {
 		XP = 27,
 		Loot = MOB_LOOT,
 		Body = "Wolf",
-		MaxHealth = 220,
+		Template = "Normal",
 		HitRadius = 2,
 		WalkSpeed = 16,
 		PatrolSpeed = 7,
@@ -1591,7 +1607,7 @@ local Mobs: { [string]: MobDef } = {
 		Loot = MOB_LOOT,
 		Body = "GoblinShaman",
 		Family = "Goblin",
-		MaxHealth = 165,
+		Template = "Weak",
 		HitRadius = 1.5,
 		WalkSpeed = 13,
 		PatrolSpeed = 0,
@@ -1634,7 +1650,7 @@ local Mobs: { [string]: MobDef } = {
 		Loot = MOB_LOOT,
 		Body = "Golem",
 		Surface = "Stone",
-		MaxHealth = 720,
+		Template = "Tough",
 		HitRadius = 2.5,
 		WalkSpeed = 10,
 		PatrolSpeed = 0,
@@ -1822,7 +1838,7 @@ local Mobs: { [string]: MobDef } = {
 		DailyLoot = { Chance = 1, Rarities = { Rare = 100 } },
 		Elite = true,
 		Body = "GreyFang",
-		MaxHealth = 1460,
+		Template = "Elite",
 		HitRadius = 3,
 		WalkSpeed = 17,
 		PatrolSpeed = 6,
@@ -1857,7 +1873,7 @@ local Mobs: { [string]: MobDef } = {
 		Loot = { Chance = 0.6, Rarities = { Common = 60, Rare = 40 } },
 		Body = "GoblinForeman",
 		Family = "Goblin",
-		MaxHealth = 1100,
+		Template = "Elite",
 		HitRadius = 2,
 		WalkSpeed = 14,
 		PatrolSpeed = 5,
@@ -1890,7 +1906,6 @@ local Mobs: { [string]: MobDef } = {
 		AggroCue = "BannerAggro",
 		DeathCue = "GoblinDeath",
 		Attacks = { "PlantBanner", "ForemanClub" },
-		DamageScale = 0.5,
 	},
 	-- Estandarte goblin: cura a los goblins cerca hasta que alguien lo rompe.
 	WarBanner = {
@@ -1923,7 +1938,7 @@ local Mobs: { [string]: MobDef } = {
 		XP = 55,
 		Loot = MOB_LOOT,
 		Body = "Scorpion",
-		MaxHealth = 330,
+		Template = "Normal",
 		HitRadius = 1.6,
 		WalkSpeed = 13,
 		PatrolSpeed = 6,
@@ -1944,7 +1959,7 @@ local Mobs: { [string]: MobDef } = {
 		Loot = MOB_LOOT,
 		Body = "Bandit",
 		Family = "Bandit",
-		MaxHealth = 360,
+		Template = "Normal",
 		HitRadius = 1.5,
 		WalkSpeed = 13,
 		PatrolSpeed = 6,
@@ -1965,7 +1980,7 @@ local Mobs: { [string]: MobDef } = {
 		Loot = MOB_LOOT,
 		Body = "BanditArcher",
 		Family = "Bandit",
-		MaxHealth = 290,
+		Template = "Normal",
 		HitRadius = 1.5,
 		WalkSpeed = 13,
 		PatrolSpeed = 0,
@@ -1985,7 +2000,7 @@ local Mobs: { [string]: MobDef } = {
 		XP = 59,
 		Loot = MOB_LOOT,
 		Body = "Scarab",
-		MaxHealth = 300,
+		Template = "Normal",
 		HitRadius = 1.6,
 		WalkSpeed = 12,
 		PatrolSpeed = 5,
@@ -2007,7 +2022,7 @@ local Mobs: { [string]: MobDef } = {
 		Loot = MOB_LOOT,
 		Body = "Mummy",
 		Family = "Mummy",
-		MaxHealth = 900,
+		Template = "Tough",
 		HitRadius = 1.8,
 		WalkSpeed = 10,
 		PatrolSpeed = 0,
@@ -2027,7 +2042,7 @@ local Mobs: { [string]: MobDef } = {
 		Loot = MOB_LOOT,
 		Body = "AnkhamonPriest",
 		Family = "Mummy",
-		MaxHealth = 520,
+		Template = "Tough",
 		HitRadius = 1.5,
 		WalkSpeed = 12,
 		PatrolSpeed = 0,
@@ -2048,7 +2063,7 @@ local Mobs: { [string]: MobDef } = {
 		Loot = { Chance = 0.4, Rarities = { Common = 65, Rare = 35 } },
 		Body = "SandGuard",
 		Surface = "Stone",
-		MaxHealth = 2200,
+		Template = "Elite",
 		HitRadius = 2.5,
 		WalkSpeed = 9,
 		PatrolSpeed = 0,
@@ -2232,7 +2247,7 @@ local Mobs: { [string]: MobDef } = {
 		DailyLoot = { Chance = 1, Rarities = { Rare = 100 } },
 		Elite = true,
 		Body = "ScorpionKing",
-		MaxHealth = 2604,
+		Template = "Elite",
 		HitRadius = 3.2,
 		WalkSpeed = 14,
 		PatrolSpeed = 0,
@@ -2264,7 +2279,7 @@ local Mobs: { [string]: MobDef } = {
 			},
 		},
 	},
-	-- Cabecilla Rashid (historia 2): el Bandido con 4 veces la vida, nivel 15.
+	-- Cabecilla Rashid (historia 2): el Bandido con plantilla de élite, nivel 15.
 	BanditChief = {
 		Id = "BanditChief",
 		Level = 15,
@@ -2277,7 +2292,7 @@ local Mobs: { [string]: MobDef } = {
 		Body = "BanditChief",
 		Family = "Bandit",
 		Boss = true,
-		MaxHealth = 2536,
+		Template = "Elite",
 		HitRadius = 1.9,
 		WalkSpeed = 13,
 		PatrolSpeed = 0,
@@ -2309,7 +2324,6 @@ local Mobs: { [string]: MobDef } = {
 		AggroCue = "BanditDrummerAggro",
 		DeathCue = "BanditDeath",
 		Attacks = { "PlantDrum", "BanditSlash" },
-		DamageScale = 0.6,
 	},
 	-- Tambor de guerra: +20% de daño a los bandidos cerca hasta que lo rompen.
 	WarDrum = {
@@ -2332,7 +2346,7 @@ local Mobs: { [string]: MobDef } = {
 		DeathCue = "TotemBreak",
 		Attacks = {},
 	},
-	-- Centurión Vendado (encargo 12): la Momia con nombre, 3 veces su vida.
+	-- Centurión Vendado (encargo 12): la Momia con nombre y plantilla de élite.
 	Centurion = {
 		Id = "Centurion",
 		Level = 18,
@@ -2344,7 +2358,7 @@ local Mobs: { [string]: MobDef } = {
 		},
 		Body = "Centurion",
 		Family = "Mummy",
-		MaxHealth = 3387,
+		Template = "Elite",
 		HitRadius = 2.2,
 		WalkSpeed = 10,
 		PatrolSpeed = 0,
@@ -2402,7 +2416,7 @@ local Mobs: { [string]: MobDef } = {
 		Level = 50,
 		XP = 0,
 		Body = "Ogre",
-		MaxHealth = 20000,
+		MaxHealth = 13400,
 		HitRadius = 3.5,
 		WalkSpeed = 12,
 		PatrolSpeed = 0,
@@ -2412,7 +2426,7 @@ local Mobs: { [string]: MobDef } = {
 		LeashRange = 38,
 		RespawnTime = 45,
 		Boss = true,
-		DamageScale = 1.5,
+		DamageScale = 0.52,
 		AggroCue = "OgreAggro",
 		DeathCue = "OgreDeath",
 		Attacks = { "OgreStomp", "OgreSmash" },
@@ -2435,9 +2449,19 @@ for id, attack in Attacks do
 	assert(attack.Summon == nil or Mobs[attack.Summon.Mob], `{id}: llama a un mob desconocido`)
 	table.freeze(attack)
 end
+-- Vida de nivel 1 y multiplicador de daño de un mob (su plantilla o lo suyo).
+local function baseHealth(def: MobDef): number
+	return if def.Template then Templates[def.Template].Health else def.MaxHealth :: number
+end
+
+local function baseDamage(def: MobDef): number
+	return (if def.Template then Templates[def.Template].Damage else 1) * (def.DamageScale or 1)
+end
+
 local KNOWN_PASSIVES = { Pack = true, Flee = true, Enrage = true, Tough = true }
 for id, mob in Mobs do
 	assert(mob.Id == id, `Mob {id} con Id distinto`)
+	assert((mob.Template == nil) ~= (mob.MaxHealth == nil), `{id}: lleva plantilla o vida propia, no las dos`)
 	for _, cueId in { mob.AggroCue, mob.DeathCue } do
 		assert(typeof(cueId) == "string", `{id}: falta AggroCue o DeathCue`)
 	end
@@ -2460,4 +2484,7 @@ return table.freeze({
 	Mobs = table.freeze(Mobs),
 	Attacks = table.freeze(Attacks),
 	PassiveRules = table.freeze(PassiveRules),
+	Templates = table.freeze(Templates),
+	BaseHealth = baseHealth,
+	BaseDamage = baseDamage,
 })

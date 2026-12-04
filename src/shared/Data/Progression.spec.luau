@@ -11,16 +11,6 @@ end
 return function(t: any)
 	local expect = t.expect
 
-	t.test("en su nivel base el mob no cambia", function()
-		expect.equal(Progression.MobScale(4, 4), 1)
-	end)
-
-	t.test("la vida y el daño suben 12% por nivel, compuesto", function()
-		expect.truthy(near(Progression.MobScale(1, 2), 1.12))
-		expect.truthy(near(Progression.MobScale(1, 3), 1.12 * 1.12))
-		expect.truthy(near(Progression.MobScale(3, 1), 1 / (1.12 * 1.12)))
-	end)
-
 	t.test("la XP de un mob común sigue 15 + 4 × nivel", function()
 		expect.equal(Progression.MobXp(23, 2, 2), 23)
 		expect.equal(Progression.MobXp(23, 2, 9), 51)
@@ -32,9 +22,12 @@ return function(t: any)
 		expect.equal(Progression.MobXp(150, 5, 6), math.round(150 * 39 / 35))
 	end)
 
-	t.test("un mob gris no da XP", function()
-		expect.equal(Progression.KillXp(23, 2, 7), 0)
-		expect.equal(Progression.KillXp(23, 2, 6), 23)
+	t.test("la XP depende del color del mob", function()
+		expect.equal(Progression.KillXp(100, 5, 10), 0)
+		expect.equal(Progression.KillXp(100, 7, 10), 70)
+		expect.equal(Progression.KillXp(100, 10, 10), 100)
+		expect.equal(Progression.KillXp(100, 13, 10), 110)
+		expect.equal(Progression.KillXp(100, 15, 10), 120)
 	end)
 
 	t.test("colores de dificultad por diferencia de nivel", function()
@@ -78,12 +71,5 @@ return function(t: any)
 			local gray = Progression.Difficulty(10 + gap, 10) == "Gray"
 			expect.equal(gray, Progression.KillXp(20, 10 + gap, 10) == 0)
 		end
-	end)
-
-	t.test("puente de los mobs: en el nivel 1 no cambia nada y arriba crece con el jugador", function()
-		expect.truthy(near(Progression.MobHealthScale(1, 1), 1))
-		expect.truthy(near(Progression.MobDamageScale(1, 1), 1))
-		expect.truthy(near(Progression.MobHealthScale(10, 10), 1.08 ^ 9 / 1.09))
-		expect.truthy(near(Progression.MobDamageScale(10, 10), 1.08 ^ 9 / 1.45))
 	end)
 end

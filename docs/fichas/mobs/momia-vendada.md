@@ -22,13 +22,14 @@ El enemigo duro y lento de la zona: mucha vida y un golpe fuerte con aviso largo
 | Aplauso de arena | Círculo rojo de radio 5 alrededor, 1,5 s; solo si hay 2 o más jugadores cerca | Daño en área que empuja 8 studs | 30 (nivel 16) | 9 s |
 
 ## Vida y daño por nivel
-+12% por nivel desde el nivel base. XP: 15 + 4 × nivel. Nivel base 16. Con Escudo de ankh absorbe además 25% de su vida (lo pone el Sacerdote Vendado).
+Plantilla Resistente ([niveles](../niveles.md#plantillas-de-mob-nivel-1)), 8% más por nivel. Daño del golpe básico; el de los otros ataques está en el [Bestiario](BESTIARIO.md) o en `Data/Mobs`, en nivel 1.
+
 | Nivel | Vida | Daño |
 |---|---|---|
-| 16 | 900 | 45 |
-| 17 | 1.008 | 50 |
-| 18 | 1.129 | 56 |
-| 19 | 1.264 | 63 |
+| 16 | 1.269 | 29 |
+| 17 | 1.370 | 31 |
+| 18 | 1.480 | 33 |
+| 19 | 1.598 | 36 |
 
 ## Qué suelta
 - Botín de mob suelto (`MOB_LOOT`).

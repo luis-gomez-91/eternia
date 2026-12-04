@@ -22,13 +22,14 @@ El enemigo común de la zona: como el Goblin Saqueador pero con más vida y un t
 | Lanzar cuchillo | Línea fina roja hasta 14 studs, 0,8 s | Proyectil, solo si el objetivo se aleja a más de 8 studs | 14 (nivel 10) | 7 s |
 
 ## Vida y daño por nivel
-+12% por nivel desde el nivel base. XP: 15 + 4 × nivel. Nivel base 10.
+Plantilla Normal ([niveles](../niveles.md#plantillas-de-mob-nivel-1)), 8% más por nivel. Daño del golpe básico; el de los otros ataques está en el [Bestiario](BESTIARIO.md) o en `Data/Mobs`, en nivel 1.
+
 | Nivel | Vida | Daño |
 |---|---|---|
-| 10 | 360 | 24 |
-| 13 | 506 | 34 |
-| 15 | 634 | 42 |
-| 16 | 711 | 47 |
+| 10 | 500 | 12 |
+| 13 | 630 | 15 |
+| 15 | 734 | 18 |
+| 16 | 793 | 19 |
 
 ## Qué suelta
 - Botín de mob suelto (`MOB_LOOT`).

@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Hazards = require(ReplicatedStorage.Shared.Data.Hazards)
+local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Status = require(script.Parent.Parent.Combat.Status)
 local DamageService = require(script.Parent.DamageService)
@@ -29,6 +30,7 @@ export type Spec = {
 	Impact: string?,
 	Color: Color3?,
 	Group: any?, -- para quitarlas juntas (el jefe que las puso, la sala)
+	Level: number?, -- nivel de quien la puso, para la diferencia de nivel (en mazmorras, nil)
 	Source: Model?, -- quien las puso (el daño cuenta como suyo)
 	Mobs: boolean?, -- el cepo también atrapa mobs (los lobos de Gruñón)
 	MobRoot: number?, -- segundos que inmoviliza a un mob
@@ -210,10 +212,19 @@ local function victims(spec: Spec): { Model }
 	return result
 end
 
+-- Diferencia de nivel entre quien puso la zona y el jugador.
+local function levelScale(spec: Spec, character: Model): number
+	local player = Players:GetPlayerFromCharacter(character)
+	if not spec.Level or not player then
+		return 1
+	end
+	return Progression.DamageTakenScale(spec.Level, Progression.LevelOf(player))
+end
+
 local function hit(spec: Spec, character: Model, amount: number)
 	local dealt = 0
 	if amount > 0 then
-		dealt = DamageService.DamagePlayer(character, amount, spec.Impact, spec.Source)
+		dealt = DamageService.DamagePlayer(character, amount * levelScale(spec, character), spec.Impact, spec.Source)
 	end
 	local push = spec.Push
 	local player = Players:GetPlayerFromCharacter(character)
@@ -301,7 +312,8 @@ local function step(zone: Zone, now: number)
 				Status.Slow(character, spec.Slow :: number, Hazards.PoolTick + 0.3)
 			end
 			if (spec.Dps or 0) > 0 then
-				DamageService.DamagePlayer(character, (spec.Dps :: number) * Hazards.PoolTick, spec.Impact, spec.Source)
+				local amount = (spec.Dps :: number) * Hazards.PoolTick * levelScale(spec, character)
+				DamageService.DamagePlayer(character, amount, spec.Impact, spec.Source)
 			end
 		end
 	end

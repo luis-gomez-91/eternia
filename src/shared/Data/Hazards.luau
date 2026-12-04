@@ -21,11 +21,11 @@ export type RoomHazard = {
 	Count: number, -- franjas por tanda (Strips)
 	HardCount: number?, -- en difícil
 	Width: number?, -- ancho de la franja (Strips)
-	Damage: number?, -- golpe de la franja (Strips)
+	Damage: number?, -- golpe de la franja, de nivel 1 (Strips)
 	Stun: number?, -- segundos inmovilizado por la franja (Strips)
 	Radius: number?, -- radio del charco (Puddles)
 	Life: number?, -- segundos que dura el charco (Puddles)
-	Dps: number?, -- daño por segundo del charco (Puddles)
+	Dps: number?, -- daño por segundo del charco, de nivel 1 (Puddles)
 	Slow: number?, -- fracción de velocidad que quita el charco (arena movediza)
 	Sand: boolean?, -- charco de arena (color y daño de Impact): no de veneno
 }

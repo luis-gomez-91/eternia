@@ -24,10 +24,11 @@ Lobo enorme (el doble del Lobo Gris), pelaje gris plata con el lomo erizado, una
 | Mordida | Rectángulo rojo de 7 × 5 al frente, 0,55 s | Golpe corto entre embestidas | 16 | 2 s |
 
 ## Vida y daño por nivel
-Nivel 7. Vida de élite: 4 veces la de un Lobo Gris de su nivel (365).
-| Nivel | Vida | Daño (embestida / mordida) |
+Plantilla Élite ([niveles](../niveles.md#plantillas-de-mob-nivel-1)), 8% más por nivel. Daño del golpe básico; el de los otros ataques está en el [Bestiario](BESTIARIO.md) o en `Data/Mobs`, en nivel 1.
+
+| Nivel | Vida | Daño |
 |---|---|---|
-| 7 | 1.460 | 26 / 16 |
+| 7 | 2.380 | 14 |
 
 ## Qué suelta
 - 300 XP.
