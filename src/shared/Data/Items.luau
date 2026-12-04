@@ -50,7 +50,8 @@ Items.Focuses = {
 
 -- Armas que una clase usa además de la suya de siempre.
 Items.ClassWeapons = {
-	Warrior = { "Greatsword" },
+	Warrior = { "Greatsword", "Axe", "GreatAxe" },
+	Paladin = { "Hammer" },
 	Ranger = { "Crossbow" },
 	Mage = { "Wand", "Dagger" },
 	Priest = { "Wand", "Mace" },
@@ -66,6 +67,7 @@ local ONE_HAND: { [string]: boolean } = {
 	Wand = true,
 	Dagger = true,
 	Mace = true,
+	Axe = true,
 }
 
 -- Clases que llevan un arma de una mano en cada mano.
@@ -100,7 +102,7 @@ end
 function Items.ToOffHand(item: Item): Item
 	local copy = table.clone(item)
 	copy.Slot = "OffHand"
-	copy.Weapon = item.Class
+	copy.Weapon = item.Weapon or item.Class
 	return copy
 end
 
@@ -110,7 +112,8 @@ function Items.ToBag(item: Item): Item
 	end
 	local copy = table.clone(item)
 	copy.Slot = "MainHand"
-	copy.Weapon = nil
+	-- El arma de siempre de la clase no lleva nombre propio.
+	copy.Weapon = if item.Weapon ~= item.Class then item.Weapon else nil
 	return copy
 end
 

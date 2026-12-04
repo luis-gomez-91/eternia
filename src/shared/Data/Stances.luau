@@ -3,8 +3,8 @@
 -- brazos, que se mantiene quieto y corriendo, y los gestos que cambian con ella.
 -- Sale de la clase y del equipo puesto (atributo GearLook); sin postura, los
 -- brazos siguen la animación normal. La aplica Feedback/Poser en cada cliente.
--- Hoy, el Warrior (arma y escudo, mandoble o dos armas), el Ranger con ballesta y
--- los hechiceros con bastón o con libro u orbe.
+-- Hoy, el Warrior (arma y escudo, dos manos o dos armas), el Paladín (arma y escudo
+-- o martillo), el Ranger con ballesta y los hechiceros con bastón, libro u orbe.
 
 local Poses = require(script.Parent.Poses)
 
@@ -40,9 +40,11 @@ Stances.Defs = {
 			Charge = "ShieldCharge",
 			ShieldWall = "ShieldRaise",
 			Bastion = "ShieldRaise",
+			HolyShield = "ShieldBash",
+			DivineDefender = "ShieldRaise",
 		},
 	},
-	-- El mandoble en diagonal por delante, con las dos manos.
+	-- El mandoble o el hacha grande en diagonal por delante, con las dos manos.
 	TwoHand = {
 		Joints = {},
 		Hold = { Grip = { 0.1, -0.4, -0.6 }, Blade = { 50, 10 }, Spread = 0.65 },
@@ -54,6 +56,24 @@ Stances.Defs = {
 			WarriorCharge = "GreatCharge",
 			WarriorShout = "GreatShout",
 			PaladinSlam = "GreatOverhead",
+			Dodge = "GreatDodge",
+		},
+	},
+	-- El martillo en diagonal, con la cabeza alta a la izquierda. Los hechizos se
+	-- lanzan sin soltarlo.
+	Hammer = {
+		Joints = {},
+		Hold = { Grip = { 0.15, -0.5, -0.5 }, Blade = { 42, 25 }, Spread = 0.7 },
+		Poses = {
+			WarriorOverhead = "HammerSmash",
+			WarriorCleave = "GreatCleave",
+			WarriorShout = "GreatShout",
+			PaladinSlam = "HammerSmash",
+			CastRight = "HammerPoint",
+			CastPush = "HammerPoint",
+			CastOverhead = "HammerSmash",
+			CastRaise = "HammerRaise",
+			CastChannel = "HammerChannel",
 			Dodge = "GreatDodge",
 		},
 	},
@@ -130,13 +150,13 @@ function Stances.Of(classId: unknown, look: unknown): string?
 		or string.find(look, "MainHand.Priest.", 1, true)
 	then
 		return "Staff"
-	elseif classId ~= "Warrior" then
-		return nil
-	elseif string.find(look, "MainHand.Greatsword.", 1, true) then
+	elseif string.find(look, "MainHand.Hammer.", 1, true) then
+		return "Hammer"
+	elseif string.find(look, "MainHand.Greatsword.", 1, true) or string.find(look, "MainHand.GreatAxe.", 1, true) then
 		return "TwoHand"
 	elseif Stances.HasShield(look) then
 		return "Shield"
-	elseif string.find(look, "OffHand.", 1, true) then
+	elseif classId == "Warrior" and string.find(look, "OffHand.", 1, true) then
 		return "Dual"
 	end
 	return nil

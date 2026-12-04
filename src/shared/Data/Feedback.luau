@@ -597,6 +597,22 @@ local Cues: { [string]: Cue } = {
 		},
 		Sound = sound("PaladinSmash", 0.65, 0.04),
 	},
+	-- Paladín con martillo de dos manos: más amplio, lento y grave.
+	PaladinHammer1 = {
+		Pose = "HammerSwing",
+		Effects = {
+			{ Kind = "Slash", Color = BRONZE, Delay = 0.24, Size = 7.5, Span = 150, Roll = -25, Sweep = 1 },
+		},
+		Sound = sound("PaladinSwing", 0.65, 0.05, { Pitch = 0.82, Delay = 0.1 }),
+	},
+	PaladinHammer2 = {
+		Pose = "HammerSmash",
+		Effects = {
+			{ Kind = "Slash", Color = BRONZE, Delay = 0.34, Size = 7, Span = 130, Roll = 90, Sweep = 1, Height = 1.2 },
+			{ Kind = "Ring", Color = BRONZE, Delay = 0.44, Duration = 0.45, Size = 13, Height = -2.8 },
+		},
+		Sound = sound("PaladinSmash", 0.75, 0.04, { Pitch = 0.85, Delay = 0.12 }),
+	},
 	HolyStrike = {
 		Pose = "WarriorOverhead",
 		Speed = 0.9,

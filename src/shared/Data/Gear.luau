@@ -54,7 +54,10 @@ local STAMINA = { Stamina = 0.5, Crit = 0, Haste = 0 }
 Gear.WeaponBonus = {
 	Warrior = HASTE,
 	Greatsword = CRIT,
+	Axe = CRIT,
+	GreatAxe = CRIT,
 	Paladin = STAMINA,
+	Hammer = STAMINA,
 	Mace = STAMINA,
 	Ranger = HASTE,
 	Crossbow = CRIT,

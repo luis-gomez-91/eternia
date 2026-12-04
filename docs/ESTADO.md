@@ -2,9 +2,9 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 4 dic 2026 (ballesta, bastón del Brujo y lo propio de cada arma)
+**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 4 dic 2026 (martillo del Paladín y hachas del Warrior)
 
-**Próxima sesión:** "Sigue E2: Armas, lo que falta del paso 3 (PLAN.md, Armas): martillo de dos manos del Paladín (y su postura con escudo) y hachas del Warrior (una y dos manos), con modelo, ícono, postura, ataque básico propio del martillo y su Crítico o Aguante. Pruébalo en Studio y cierra con cerrar-cambio."
+**Próxima sesión:** "Sigue E2: Únicos de jefes de la Guarida y la Tumba en código (44, docs/fichas/objetos/OBJETOS.md), empezando por los de la Guarida: datos, nombre, ícono ya subido, botín de su jefe y las Insignias para comprarlos. Pruébalo en Studio y cierra con cerrar-cambio."
 
 ## Fases
 
@@ -365,7 +365,7 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
   - [ ] El Paladín sin escudo puesto sigue mostrando el de siempre en la mano, aunque Escudo sagrado no se pueda usar
   - [x] Plantillas de mobs en `Data/Mobs`, sin el puente (3 dic 2026, [medido en Studio](fichas/niveles.md#medido-en-el-juego-3-dic-2026))
   - [ ] Volver a probar jefes y especializaciones con las stats nuevas. El muñeco de 5.000 de vida ya no sirve de medida (a nivel 50 se hacen unos 2.000 de daño por segundo) y Castigo del Paladín pega bastante más que el resto (unos 3.000)
-  - [ ] Dar número al Crítico y la Celeridad propios de cada tipo de arma (hoy el plan dice «según el arma»)
+  - [x] Dar número al Crítico y la Celeridad propios de cada tipo de arma (4 dic 2026, tabla en [Armas](PLAN.md#armas))
 - [x] Diferencia de nivel en el daño y XP según el color ([reglas](PLAN.md#reglas-de-dificultad))
 - [ ] Medir en el juego el tiempo entre un mob y el siguiente y ajustar los mobs por nivel y las horas por banda ([revisión](fichas/niveles.md#revisión-con-cálculos-3-dic-2026-sin-probar-en-el-juego): con 15 s salen unas 11 h solo con mobs, contra 20 a 25 del plan)
 - [ ] XP nueva por nivel y recalcular la de encargos, mazmorras, eventos y tutorial (y las fichas que la dicen)
@@ -382,11 +382,11 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
 - [x] Armas, paso 2: dos armas del Warrior y secundarias de los hechiceros
   - [x] Dos armas del Warrior: postura, combo de 4 golpes, Crítico y Celeridad (4 dic 2026; falta celular real y verlo con 2 clientes)
   - [x] Secundarias de los hechiceros (libro y orbe) con sus armas de una mano: varita, daga y maza (4 dic 2026; falta celular real y verlo con 2 clientes)
-- [ ] Armas, paso 3: ballesta, bastón del Brujo y demás variantes
+- [x] Armas, paso 3: ballesta, bastón del Brujo y demás variantes
   - [x] Ballesta del Ranger: postura, gestos y disparo propio (4 dic 2026; falta celular real y verlo con 2 clientes)
   - [x] Bastón del Brujo, y la postura de bastón también para Mage y Sacerdote (4 dic 2026; falta celular real y verlo con 2 clientes)
   - [x] Crítico, Celeridad o Aguante propio de cada tipo de arma (4 dic 2026)
-  - [ ] Martillo de dos manos del Paladín y hachas del Warrior
+  - [x] Martillo de dos manos del Paladín (postura y golpe propios), su postura con escudo y hachas del Warrior de una y dos manos (4 dic 2026; falta celular real y verlo con 2 clientes)
 - [x] Catálogo de objetos de las zonas 1 y 2 ([OBJETOS.md](fichas/objetos/OBJETOS.md))
 - [ ] Únicos de jefes de la Guarida y la Tumba en código (44), con las Insignias para comprarlos, íconos y modelos de armas; efectos de las armas de Krag y del Faraón ya definidos en [OBJETOS.md](fichas/objetos/OBJETOS.md#efectos-de-las-armas-de-krag)
   - [x] Íconos de los 7 objetos de Gruñón (3 dic 2026, `assets/icons/items/`, sin subir a Roblox): fijan el estilo
@@ -687,3 +687,5 @@ Ninguna por ahora.
 | 4 dic 2026 | E2: secundarias de los hechiceros (rama `e2-caster-offhands`). Libro (Mage, Sacerdote y Brujo) y orbe (Mage y Brujo), con varita, daga o maza; 9 mallas de Studio (Meshy sin créditos) y el ícono del orbe; varita y maza reusan las mallas del Brujo y el Paladín. Decidido por Claude: las dos dan 0,25 de Intelecto y 2% más (Celeridad el libro, Crítico el orbe); al lanzar solo se mueve la mano del arma; el ataque básico no cambia; la varita del Brujo pasa a ser de una mano, así que las ya guardadas dan 1,5 en vez de 2 hasta sumarle una secundaria; y con un arma puesta y sin secundaria, la mano izquierda va vacía (antes se veían el escudo del Paladín o el grimorio del Brujo aunque no los tuvieran). Pruebas 217/217; en Studio (PC), equipar y las posturas de las tres clases y combate con el Mage; en el simulador de iPhone 17 Pro, solo el panel. En consola, el aviso conocido del asset 203785492 y, la primera vez que se vio cada pieza, el de su textura todavía sin procesar. Assets nuevos Approved. El perfil del dueño quedó como estaba |
 | 4 dic 2026 | Merge del PR #107 |
 | 4 dic 2026 | E2: ballesta del Ranger, bastón del Brujo y lo propio de cada arma (rama `e2-crossbow-warlock-staff`). Decidido por Claude: cada arma principal da 2% de Crítico, 2% de Celeridad o 0,5 de Aguante (tabla en PLAN.md; las que el plan no nombraba: mandoble y varita, Crítico; bastón, Celeridad); la postura de bastón vale también para Mage y Sacerdote; la ballesta usa el sonido del arco más grave. Medido en el muñeco, nivel 20, Ranger de Bestias, solo ataque básico (una tanda de 25 s cada uno): 72,4 de daño por segundo con ballesta y 73,1 con arco. 6 mallas de Studio (Meshy sin créditos): la primera ballesta salió como un rifle y las de escalón 3 pidieron varios intentos; funcionó pedir "war crossbow" de pie con el virote arriba. Pruebas 220/220; en Studio (PC), posturas, gestos, disparo con clic y el bastón; en el simulador de iPhone 17 Pro, la postura y el panel. En consola, el aviso conocido del asset 203785492 y el de las texturas todavía sin procesar la primera vez que se ven. Assets en uso Approved. El perfil del dueño quedó como estaba |
+| 4 dic 2026 | Merge del PR #108 |
+| 4 dic 2026 | E2: martillo de dos manos del Paladín y hachas del Warrior (rama `e2-hammer-axes`); termina el paso 3 de Armas. Decidido por Claude: el martillo da Aguante y las hachas, Crítico (como decía el plan); el martillo tiene postura, gestos y combo propios de 2 golpes; el Paladín con escudo usa la postura del Warrior, y Escudo sagrado y Defensor divino, sus gestos de escudo; las hachas usan las posturas y los combos que ya había, y una de una mano va también en la secundaria. Medido en el muñeco, nivel 20, Paladín Sagrado, solo ataque básico (una tanda de 20 s cada uno): 87 de daño por segundo con martillo y 85 con maza sin escudo. 9 mallas de Studio (Meshy sin créditos): el martillo de escalón 3 pidió 4 intentos (funcionó pedirlo "T-shaped") y las hachas de una mano salen siempre de doble filo, aunque su ícono es de uno. Pruebas 222/222; en Studio (PC), equipar, posturas, gestos y golpes con clic; en el simulador de iPhone 17 Pro, la postura del martillo y el panel. En consola, el aviso conocido del asset 203785492 y el de las texturas la primera vez que se ven. Assets en uso Approved. El perfil del dueño quedó como estaba |

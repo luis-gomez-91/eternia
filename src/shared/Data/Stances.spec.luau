@@ -24,7 +24,8 @@ return function(t: any)
 		expect.equal(Stances.Of("Warrior", GearLooks.Describe({ sword })), nil)
 		expect.equal(Stances.Of("Warrior", GearLooks.Describe({ sword, second })), "Dual")
 		expect.falsy(Stances.HasShield(GearLooks.Describe({ sword, second })))
-		expect.equal(Stances.Of("Paladin", GearLooks.Describe({ shield })), nil)
+		expect.equal(Stances.Of("Paladin", GearLooks.Describe({ item("MainHand", nil, "Paladin") })), nil)
+		expect.equal(Stances.Of("Paladin", GearLooks.Describe({ item("MainHand", nil, "Paladin"), shield })), "Shield")
 		expect.truthy(Stances.HasShield(GearLooks.Describe({ sword, shield })))
 		expect.falsy(Stances.HasShield(GearLooks.Describe({ greatsword })))
 		expect.falsy(Stances.HasShield(nil))
@@ -82,6 +83,46 @@ return function(t: any)
 		expect.equal(Stances.Of("Warlock", GearLooks.Describe({ staff })), "Staff")
 		expect.equal(GearLooks.Held(GearLooks.Describe({ crossbow }))[1].Model, "CrossbowWeapon1")
 		expect.equal(GearLooks.Held(GearLooks.Describe({ staff }))[1].Model, "StaffWeapon1")
+	end)
+
+	t.test("el martillo del Paladín es de dos manos, con su postura y su golpe", function()
+		local hammer = item("MainHand", "Hammer", "Paladin")
+		expect.truthy(Items.IsTwoHand(hammer))
+		expect.equal(Stances.Of("Paladin", GearLooks.Describe({ hammer })), "Hammer")
+		expect.equal(GearLooks.Held(GearLooks.Describe({ hammer }))[1].Model, "HammerWeapon1")
+		expect.equal(Items.Displaced(hammer, { MainHand = item("MainHand", nil, "Paladin"), OffHand = shield }), shield)
+		local mace, two = AbilityData.Abilities.PaladinCombo, AbilityData.Abilities.PaladinHammerCombo
+		local function sum(def: any, field: string): number
+			local total = 0
+			for _, hit in def.Hits do
+				total += hit[field]
+			end
+			return total
+		end
+		local maceTime, twoTime = sum(mace, "Recovery"), sum(two, "Recovery")
+		expect.truthy(twoTime > maceTime)
+		expect.truthy(math.abs((sum(two, "Damage") / twoTime) / (sum(mace, "Damage") / maceTime) - 1) < 0.02)
+		expect.truthy(math.abs((two.ResourcePerHit / twoTime) / (mace.ResourcePerHit / maceTime) - 1) < 0.02)
+	end)
+
+	t.test("el hacha del Warrior va en cualquier mano y la grande, en las dos", function()
+		local axe, greatAxe = item("MainHand", "Axe"), item("MainHand", "GreatAxe")
+		expect.truthy(Items.CanOffHand(axe) and Items.IsTwoHand(greatAxe))
+		expect.falsy(Items.CanOffHand(greatAxe))
+		expect.equal(Stances.Of("Warrior", GearLooks.Describe({ greatAxe })), "TwoHand")
+		expect.equal(Stances.Of("Warrior", GearLooks.Describe({ axe, shield })), "Shield")
+		-- En la secundaria sigue siendo un hacha, y vuelve igual a la mochila.
+		local off = Items.ToOffHand(axe)
+		expect.equal(off.Weapon, "Axe")
+		expect.equal(Items.ToBag(off).Weapon, "Axe")
+		expect.equal(Items.ToBag(off).Slot, "MainHand")
+		expect.truthy(Items.FitsClass(off, "Warrior") and not Items.FitsClass(off, "Paladin"))
+		local look = GearLooks.Describe({ sword, off })
+		expect.equal(Stances.Of("Warrior", look), "Dual")
+		local held = GearLooks.Held(look)
+		expect.equal(held[1].Model, "WarriorWeapon1")
+		expect.equal(held[2].Model, "AxeWeapon1")
+		expect.equal(held[2].Hand, "LeftHand")
 	end)
 
 	t.test("cada tipo de arma da su Crítico, su Celeridad o su Aguante", function()
@@ -193,15 +234,21 @@ return function(t: any)
 		expect.equal(Items.TotalPower({ greatsword }), Items.TotalPower({ sword, shield }))
 	end)
 
-	t.test("al Warrior le caen espadas y mandobles", function()
-		local rng, found = Random.new(1), { Sword = 0, Greatsword = 0 }
-		for _ = 1, 200 do
-			local loot = { Chance = 1, Rarities = { Common = 1 }, Slots = { MainHand = 1 } } :: any
-			local drop = Items.Roll(loot, 1, "Warrior", rng)
-			if drop.Class == "Warrior" then
-				found[drop.Weapon or "Sword"] += 1
+	t.test("a cada clase le caen todas sus armas por igual", function()
+		local rng, loot = Random.new(1), { Chance = 1, Rarities = { Common = 1 }, Slots = { MainHand = 1 } } :: any
+		for classId, weapons in Items.ClassWeapons do
+			local found, total = {}, 0
+			for _ = 1, 400 do
+				local drop = Items.Roll(loot, 1, classId, rng)
+				if drop.Class == classId then
+					local id = drop.Weapon or classId
+					found[id] = (found[id] or 0) + 1
+					total += 1
+				end
+			end
+			for _, id in { classId, table.unpack(weapons) } do
+				expect.truthy((found[id] or 0) > total / (#weapons + 1) * 0.6)
 			end
 		end
-		expect.truthy(found.Sword > 50 and found.Greatsword > 50)
 	end)
 end

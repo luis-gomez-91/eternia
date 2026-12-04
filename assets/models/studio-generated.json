@@ -84,5 +84,14 @@
  "CrossbowWeapon3": { "mesh": "116115947071610", "texture": "86710199006610" },
  "StaffWeapon1": { "mesh": "132905537622754", "texture": "103354990937770" },
  "StaffWeapon2": { "mesh": "108479190489781", "texture": "138698949963651" },
- "StaffWeapon3": { "mesh": "73059658796861", "texture": "71099331344209" }
+ "StaffWeapon3": { "mesh": "73059658796861", "texture": "71099331344209" },
+ "AxeWeapon1": { "mesh": "137535362087390", "texture": "117673223039761" },
+ "AxeWeapon2": { "mesh": "105269487855128", "texture": "75817244396113" },
+ "AxeWeapon3": { "mesh": "97910540200327", "texture": "77834598112455" },
+ "GreatAxeWeapon1": { "mesh": "139898280780447", "texture": "130826271975006" },
+ "GreatAxeWeapon2": { "mesh": "71916242297794", "texture": "83080520552305" },
+ "GreatAxeWeapon3": { "mesh": "136069314857407", "texture": "93675645164979" },
+ "HammerWeapon1": { "mesh": "86593695560957", "texture": "109090493196769" },
+ "HammerWeapon2": { "mesh": "84967635242637", "texture": "118694328420485" },
+ "HammerWeapon3": { "mesh": "132340253114364", "texture": "123116361142439" }
 }

@@ -152,6 +152,15 @@
     "Staff": {
       "prompt": "Item: a warlock's long staff, dark twisted wood with a forked top holding one glowing violet crystal, thin dark iron bands, simple and sturdy, shown diagonally with the crystal up; background deep indigo."
     },
+    "Hammer": {
+      "prompt": "Item: a paladin's two-handed war hammer, one big square polished steel head with golden edges, long sturdy brown leather-wrapped handle, simple and sturdy, shown diagonally with the head up; background deep bronze brown."
+    },
+    "Axe": {
+      "prompt": "Item: a plain one-handed battle axe, one single curved clean shiny steel blade on one side, short brown wooden handle with leather grip, simple and sturdy, shown diagonally with the blade up; background deep steel blue."
+    },
+    "GreatAxe": {
+      "prompt": "Item: a large two-handed great axe, two wide symmetrical curved clean shiny steel blades, long dark wooden handle with golden bands, simple and sturdy, shown diagonally with the blades up; background deep steel blue."
+    },
     "Sword": {
       "prompt": "Item: a plain one-handed knight's sword, short clean shiny steel blade, golden crossguard, brown leather grip, simple and sturdy, shown diagonally with the tip up; background deep steel blue."
     }

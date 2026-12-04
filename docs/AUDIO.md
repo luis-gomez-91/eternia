@@ -58,8 +58,8 @@ Texto base que se antepone: `Stylized fantasy action game sound effect, punchy a
 
 | Sonido | Dónde suena | Fuente | Texto ElevenLabs | ID Roblox | Estado |
 |---|---|---|---|---|---|
-| PaladinSwing | Golpe 1 de la maza | ElevenLabs | A heavy one-handed mace swing, blunt deep whoosh. | 129001422905314 | En juego |
-| PaladinSmash | Golpe 2 de la maza | ElevenLabs | A heavy mace overhead smash with a holy chime ring on impact. | 117518788295543 | En juego |
+| PaladinSwing | Golpe 1 de la maza; con martillo de dos manos, más grave | ElevenLabs | A heavy one-handed mace swing, blunt deep whoosh. | 129001422905314 | En juego |
+| PaladinSmash | Golpe 2 de la maza; con martillo de dos manos, más grave | ElevenLabs | A heavy mace overhead smash with a holy chime ring on impact. | 117518788295543 | En juego |
 | HolyStrike | Golpe sagrado | ElevenLabs | A powerful holy mace strike, deep impact with a bright angelic shimmer and bell tone. | 111709778313341 | En juego |
 | Consecration | Consagración | ElevenLabs | Holy ground ignites in a circle around the hero, warm radiant hum with sparkling chimes. | 95021981650169 | En juego |
 | HealingLight | Luz sanadora | ElevenLabs | A gentle healing spell, soft warm shimmering chimes rising, soothing magical sparkle. | 114515546991936 | En juego |
