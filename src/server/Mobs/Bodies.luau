@@ -927,8 +927,9 @@ local function buildBase(def: BodyDef, ground: CFrame): Body
 	return buildFromParts(def, ground)
 end
 
--- Arma el cuerpo parado en `ground` (punto del suelo, mirando a su -Z).
-function Bodies.Build(bodyId: string, ground: CFrame): Body
+-- Arma el cuerpo parado en `ground` (punto del suelo, mirando a su -Z), con el
+-- tamaño multiplicado por `size` (rangos).
+function Bodies.Build(bodyId: string, ground: CFrame, size: number?): Body
 	local own = Defs[bodyId]
 	assert(own, `Cuerpo desconocido: {bodyId}`)
 	local def = own
@@ -944,8 +945,8 @@ function Bodies.Build(bodyId: string, ground: CFrame): Body
 		local limb = partDef.On and body.model:FindFirstChild(partDef.On)
 		attach(body.model, if limb and limb:IsA("BasePart") then limb else base, ground, partDef)
 	end
-	local scale = own.Scale
-	if scale and scale ~= 1 then
+	local scale = (own.Scale or 1) * (size or 1)
+	if scale ~= 1 then
 		-- Escala desde la raíz y la vuelve a apoyar en el suelo.
 		local lift = body.humanoid.HipHeight + body.root.Size.Y / 2
 		body.model:ScaleTo(scale)

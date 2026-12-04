@@ -95,6 +95,7 @@ export type AttackDef = {
 	Lockout: number?,
 	Recovery: number, -- segundos quieto después del golpe (la ventana para pegarle)
 	Cooldown: number,
+	Opening: number?, -- segundos de pelea antes de usarlo por primera vez
 	Range: number, -- distancia máxima (desde el borde del objetivo) para empezar el ataque
 	MinRange: number?, -- no lo usa si el objetivo está más cerca que esto
 	Length: number?, -- Swing, Bolt, Charge: largo de la zona
@@ -105,7 +106,15 @@ export type AttackDef = {
 	Spread: number?, -- Barrage: radio alrededor del jefe donde caen los extra
 	-- Summon: `Level` fija el nivel de lo que llama; `MatchLevel`, el del que
 	-- llama; sin ninguno, el nivel base del mob llamado.
-	Summon: { Mob: string, Count: number, Level: number?, MatchLevel: boolean?, Shield: number? }?, -- Shield: escudo propio de cada uno, en fracción de su vida
+	-- `Kin`: llama a uno de su misma especie (sin rango) en vez de `Mob`.
+	Summon: {
+		Mob: string?,
+		Kin: boolean?,
+		Count: number,
+		Level: number?,
+		MatchLevel: boolean?,
+		Shield: number?,
+	}?, -- Shield: escudo propio de cada uno, en fracción de su vida
 	Slow: { Amount: number, Duration: number }?, -- Bolt: ralentiza al jugador que toca
 	Knockback: number?, -- Slam: empuja hacia afuera a los que golpea (studs/s)
 	-- Charge: embestidas seguidas (contando la primera); cada una apunta a donde
@@ -212,12 +221,17 @@ export type AuraDef = {
 -- pelea a los de su campamento a `Call` studs. Enrage: bajo `Below` de vida
 -- pega `Damage` más y camina `Speed` más rápido. Tough: recibe `Reduction`
 -- menos de daño. Flee y Enrage, una vez por pelea.
-export type MobPassive = "Pack" | "Flee" | "Enrage" | "Tough"
+-- Venom: su golpe básico envenena (`Fraction` de su daño por segundo durante
+-- `Duration` s; no se acumula). Burst: al morir deja un charco que avisa `Warn` s
+-- y después hace `Dps` (de nivel 1) durante `Life` s.
+export type MobPassive = "Pack" | "Flee" | "Enrage" | "Tough" | "Venom" | "Burst"
 
 local PassiveRules = {
 	Flee = { Below = 0.2, Duration = 3, Call = 25 },
 	Enrage = { Below = 0.3, Damage = 0.3, Speed = 0.3 },
 	Tough = { Reduction = 0.25 },
+	Venom = { Fraction = 0.15, Duration = 4 },
+	Burst = { Radius = 8, Warn = 1.2, Life = 4, Dps = 6 },
 }
 
 -- Plantillas de mob (PLAN.md, "Curva de poder"): vida de nivel 1 y cuánto pega
@@ -282,6 +296,64 @@ export type MobDef = {
 }
 
 local Attacks: { [string]: AttackDef } = {
+	-- Rangos y rasgos (Data/MobRanks): los puede usar cualquier mob común. Su
+	-- alcance queda por debajo del de los tiradores, para que no se alejen más.
+	RankShield = {
+		Id = "RankShield",
+		Kind = "Shield",
+		Damage = 0,
+		WindUp = 0.8,
+		Recovery = 0.4,
+		Cooldown = 20,
+		Opening = 3,
+		Range = 24,
+		ShieldOf = { Percent = 0.2, Duration = 8, Target = "Self" },
+		Cue = "SunShield",
+	},
+	RankCall = {
+		Id = "RankCall",
+		Kind = "Summon",
+		Damage = 0,
+		WindUp = 0,
+		Cast = 1.8,
+		Recovery = 0.5,
+		Cooldown = 35,
+		Opening = 6,
+		Range = 24,
+		Summon = { Kin = true, Count = 1, MatchLevel = true },
+	},
+	RankQuake = {
+		Id = "RankQuake",
+		Kind = "Barrage",
+		Damage = 12,
+		WindUp = 1.4,
+		Recovery = 0.8,
+		Cooldown = 12,
+		Opening = 4,
+		Range = 24,
+		Radius = 5,
+		Extra = 3,
+		Spread = 11,
+		AroundTarget = true,
+		Impact = "Heavy",
+		Cue = "OgreRock",
+	},
+	-- Solo los Legendarios: un golpe alrededor que empuja.
+	RankNova = {
+		Id = "RankNova",
+		Kind = "Slam",
+		Damage = 18,
+		WindUp = 1.8,
+		Recovery = 1.2,
+		Cooldown = 16,
+		Opening = 8,
+		Range = 9,
+		Radius = 13,
+		Knockback = 25,
+		Impact = "Heavy",
+		Cue = "OgreStomp",
+		WarnCue = "BossWarn",
+	},
 	-- Goblin Saqueador: garrotazo corto y rápido.
 	GoblinClub = {
 		Id = "GoblinClub",
@@ -2446,7 +2518,8 @@ local Mobs: { [string]: MobDef } = {
 
 for id, attack in Attacks do
 	assert(attack.Id == id, `Ataque {id} con Id distinto`)
-	assert(attack.Summon == nil or Mobs[attack.Summon.Mob], `{id}: llama a un mob desconocido`)
+	local summon = attack.Summon
+	assert(summon == nil or summon.Kin or Mobs[summon.Mob :: string], `{id}: llama a un mob desconocido`)
 	table.freeze(attack)
 end
 -- Vida de nivel 1 y multiplicador de daño de un mob (su plantilla o lo suyo).
@@ -2458,7 +2531,7 @@ local function baseDamage(def: MobDef): number
 	return (if def.Template then Templates[def.Template].Damage else 1) * (def.DamageScale or 1)
 end
 
-local KNOWN_PASSIVES = { Pack = true, Flee = true, Enrage = true, Tough = true }
+local KNOWN_PASSIVES = { Pack = true, Flee = true, Enrage = true, Tough = true, Venom = true, Burst = true }
 for id, mob in Mobs do
 	assert(mob.Id == id, `Mob {id} con Id distinto`)
 	assert((mob.Template == nil) ~= (mob.MaxHealth == nil), `{id}: lleva plantilla o vida propia, no las dos`)

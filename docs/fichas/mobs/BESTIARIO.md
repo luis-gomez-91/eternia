@@ -57,9 +57,9 @@ De 0 a 2 por mob. No se aprietan: cambian cómo pelea.
 | Huida | Bajo el 20% de vida huye 3 s y avisa a los de su campamento a 25 studs, que se suman a la pelea. Una vez por pelea. | En juego |
 | Furia | Bajo el 30% de vida pega 30% más y camina 30% más rápido (brillo rojo y "¡Enfurecido!"). Una vez por pelea. | En juego |
 | Piel dura | Recibe 25% menos de daño. | En juego |
-| Estallido | Al morir deja un charco que daña (elementales, sacos). | Por hacer (zonas 3 a 5) |
+| Estallido | Al morir deja un charco de 8 studs que avisa 1,2 s y daña 4 s (elementales, sacos). | En juego (como rasgo de [rango](../../PLAN.md#rangos-de-los-mobs); en mobs propios, zonas 3 a 5) |
 | Se levanta | Al morir, una vez, se levanta con 30% de vida a los 3 s si nadie golpea el cuerpo (no-muertos). | Por hacer (zona 4) |
-| Veneno | Su golpe básico deja un daño en el tiempo (sapos, arañas grandes). | Por hacer (zona 4) |
+| Veneno | Su golpe básico deja un daño en el tiempo: 15% del golpe por segundo durante 4 s, sin acumularse (sapos, arañas grandes). | En juego (como rasgo de [rango](../../PLAN.md#rangos-de-los-mobs); en mobs propios, zona 4) |
 
 ## Bosque Sombrío (niveles 1 a 10)
 
