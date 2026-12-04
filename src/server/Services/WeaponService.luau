@@ -12,6 +12,7 @@ local Sets = require(ReplicatedStorage.Shared.Data.Sets)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local GearLooks = require(ReplicatedStorage.Shared.Data.GearLooks)
 local Feedback = require(ReplicatedStorage.Shared.Data.Feedback)
+local Stances = require(ReplicatedStorage.Shared.Data.Stances)
 local ClassBody = require(script.Parent.Parent.Appearance.ClassBody)
 
 local WEAPON_NAME = "ProvisionalWeapon"
@@ -236,11 +237,12 @@ local function equipWeapon(player: Player, character: Model)
 	if not default then
 		return
 	end
+	local look = lookOf(player)
 	local folder = ServerStorage:FindFirstChild("Gear")
 	local parts: { any } = {}
 	-- Una pieza puesta tapa lo que la clase lleva en esa mano.
 	local covered: { [string]: boolean } = {}
-	for _, def in (GearLooks.Held(lookOf(player))) do
+	for _, def in (GearLooks.Held(look, Stances.Of(classId, look) == "Shield")) do
 		if folder and folder:FindFirstChild(def.Model) then
 			table.insert(parts, def)
 			covered[def.Hand] = true

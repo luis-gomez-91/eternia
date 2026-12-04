@@ -18,6 +18,7 @@ local Classes = require(script.Parent.Data.Classes)
 local PassiveData = require(script.Parent.Data.Passives)
 local Progression = require(script.Parent.Data.Progression)
 local SpecData = require(script.Parent.Data.Specs)
+local Stances = require(script.Parent.Data.Stances)
 local ThreatData = require(script.Parent.Data.Threat)
 
 export type Slot = number | "Ultimate"
@@ -295,6 +296,18 @@ function Loadout.RanksOf(player: Player): Ranks
 		decodedCount += 1
 	end
 	return cached
+end
+
+-- Ataque básico del jugador: el de su clase o el de cómo lleva las armas.
+function Loadout.BasicAttack(player: Player): AbilityData.BasicAttack?
+	local classId = player:GetAttribute("Class")
+	local class = if typeof(classId) == "string" then Classes[classId] else nil
+	if not class then
+		return nil
+	end
+	local stance = Stances.Of(classId, player:GetAttribute("GearLook"))
+	local own = if stance and class.StanceAttacks then class.StanceAttacks[stance] else nil
+	return AbilityData.Abilities[own or class.BasicAttack]
 end
 
 -- Habilidad del espacio del jugador.

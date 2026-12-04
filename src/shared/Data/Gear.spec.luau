@@ -44,6 +44,13 @@ return function(t: any)
 		expect.equal(Gear.TotalStats(1, "Plate", two).Main, 12)
 	end)
 
+	t.test("el escudo da Armadura y Aguante, y no stat principal", function()
+		local shield = { { Slot = "OffHand", Rarity = "Common", Level = 1, Shield = true } }
+		expect.equal(Gear.TotalStats(1, "Plate", shield).Main, 10)
+		expect.equal(Gear.TotalStats(1, "Plate", shield).Stamina, 12.5)
+		expect.truthy(near(Gear.TotalStats(1, "Plate", shield).Armor, 0.1))
+	end)
+
 	t.test("crítico y celeridad no crecen con el nivel y tienen tope", function()
 		expect.equal(Gear.TotalStats(1, "Plate", set(1)).Crit, 8)
 		expect.equal(Gear.TotalStats(50, "Plate", set(50)).Crit, 8)

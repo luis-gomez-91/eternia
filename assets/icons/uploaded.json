@@ -1011,5 +1011,9 @@
   "HunterClothMantle": {
     "file": "items/HunterClothMantle.png",
     "assetId": "132073498994842"
+  },
+  "Sword": {
+    "file": "items/Sword.png",
+    "assetId": "129710068915873"
   }
 }

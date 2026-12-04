@@ -20,6 +20,11 @@ export type Key = {
 	-- Cuánto baja el cuerpo entero (fracción de la altura de la cadera), para
 	-- caer al suelo al morir.
 	Sink: number?,
+	-- Arma de dos manos (Data/Stances): la mano derecha desde el medio de los
+	-- hombros, en largos de brazo {derecha, arriba, atrás}, y la hoja en grados
+	-- {arriba, izquierda}. Los dos brazos la siguen (Feedback/ArmReach).
+	Grip: { number }?,
+	Blade: { number }?,
 }
 
 export type PoseDef = {
@@ -112,6 +117,7 @@ local Poses: { [string]: PoseDef } = {
 				Joints = {
 					Waist = { 0, -40, 0 },
 					RightShoulder = { 75, 0, 55 },
+					RightWrist = { -20, 0, 0 },
 					RightElbow = { 35, 0, 0 },
 				},
 			},
@@ -120,6 +126,7 @@ local Poses: { [string]: PoseDef } = {
 				Joints = {
 					Waist = { 0, 40, 0 },
 					RightShoulder = { 85, 0, -35 },
+					RightWrist = { -65, 0, 0 },
 					RightElbow = { 5, 0, 0 },
 				},
 			},
@@ -128,6 +135,7 @@ local Poses: { [string]: PoseDef } = {
 				Joints = {
 					Waist = { 0, 35, 0 },
 					RightShoulder = { 80, 0, -30 },
+					RightWrist = { -55, 0, 0 },
 					RightElbow = { 10, 0, 0 },
 				},
 			},
@@ -143,6 +151,7 @@ local Poses: { [string]: PoseDef } = {
 				Joints = {
 					Waist = { 0, 35, 0 },
 					RightShoulder = { 80, 0, -40 },
+					RightWrist = { -20, 0, 0 },
 					RightElbow = { 45, 0, 0 },
 				},
 			},
@@ -151,6 +160,7 @@ local Poses: { [string]: PoseDef } = {
 				Joints = {
 					Waist = { 0, -40, 0 },
 					RightShoulder = { 75, 0, 60 },
+					RightWrist = { -65, 0, 0 },
 					RightElbow = { 5, 0, 0 },
 				},
 			},
@@ -159,6 +169,7 @@ local Poses: { [string]: PoseDef } = {
 				Joints = {
 					Waist = { 0, -35, 0 },
 					RightShoulder = { 70, 0, 55 },
+					RightWrist = { -55, 0, 0 },
 					RightElbow = { 10, 0, 0 },
 				},
 			},
@@ -287,6 +298,266 @@ local Poses: { [string]: PoseDef } = {
 					Waist = { -20, 25, 0 },
 					RightShoulder = { 95, 0, -20 },
 					LeftShoulder = { 20, 0, -20 },
+				},
+			},
+		},
+	},
+
+	-- Warrior con mandoble (Data/Stances): los brazos siguen a la empuñadura.
+	-- Tajo amplio de derecha a izquierda
+	GreatSlashRight = {
+		Duration = 0.62,
+		Keys = {
+			{
+				Time = 0.14,
+				Joints = { Waist = { 0, -50, 0 } },
+				Grip = { 0.25, -0.05, -0.5 },
+				Blade = { 35, -75 },
+			},
+			{
+				Time = 0.3,
+				Joints = { Waist = { -8, 45, 0 } },
+				Grip = { -0.05, -0.2, -0.7 },
+				Blade = { 0, 35 },
+			},
+			{
+				Time = 0.42,
+				Joints = { Waist = { -6, 40, 0 } },
+				Grip = { -0.05, -0.25, -0.65 },
+				Blade = { -5, 50 },
+			},
+		},
+	},
+
+	-- Revés amplio de izquierda a derecha
+	GreatSlashLeft = {
+		Duration = 0.62,
+		Keys = {
+			{
+				Time = 0.14,
+				Joints = { Waist = { 0, 50, 0 } },
+				Grip = { -0.15, -0.05, -0.5 },
+				Blade = { 35, 75 },
+			},
+			{
+				Time = 0.3,
+				Joints = { Waist = { -8, -45, 0 } },
+				Grip = { 0.1, -0.2, -0.7 },
+				Blade = { 0, -35 },
+			},
+			{
+				Time = 0.42,
+				Joints = { Waist = { -6, -40, 0 } },
+				Grip = { 0.1, -0.25, -0.65 },
+				Blade = { -5, -50 },
+			},
+		},
+	},
+
+	-- De arriba hacia abajo, con todo el cuerpo
+	GreatOverhead = {
+		Duration = 0.95,
+		Keys = {
+			{
+				Time = 0.24,
+				Joints = { Waist = { 16, 0, 0 } },
+				Grip = { 0.05, 0.5, -0.4 },
+				Blade = { 140, 0 },
+			},
+			{
+				Time = 0.38,
+				Joints = { Waist = { -34, 0, 0 } },
+				Grip = { 0.05, -0.3, -0.7 },
+				Blade = { 0, 0 },
+			},
+			{
+				Time = 0.65,
+				Joints = { Waist = { -28, 0, 0 } },
+				Grip = { 0.05, -0.35, -0.65 },
+				Blade = { -5, 0 },
+			},
+		},
+	},
+
+	-- Tajo: giro amplio de 180°
+	GreatCleave = {
+		Duration = 0.65,
+		Keys = {
+			{
+				Time = 0.12,
+				Joints = { Waist = { 0, -70, 0 } },
+				Grip = { 0.25, -0.2, -0.5 },
+				Blade = { 5, -80 },
+			},
+			{
+				Time = 0.3,
+				Joints = { Waist = { -5, 70, 0 } },
+				Grip = { -0.05, -0.2, -0.7 },
+				Blade = { 0, 45 },
+			},
+			{
+				Time = 0.42,
+				Joints = { Waist = { -5, 62, 0 } },
+				Grip = { -0.05, -0.2, -0.65 },
+				Blade = { 0, 55 },
+			},
+		},
+	},
+
+	-- Embestida: la hoja baja y atrás, golpe al llegar
+	GreatCharge = {
+		Duration = 0.65,
+		Keys = {
+			{
+				Time = 0.08,
+				Joints = { Waist = { -28, -35, 0 } },
+				Grip = { 0.3, -0.5, -0.4 },
+				Blade = { -15, -95 },
+			},
+			{
+				Time = 0.32,
+				Joints = { Waist = { -28, -35, 0 } },
+				Grip = { 0.3, -0.5, -0.4 },
+				Blade = { -15, -95 },
+			},
+			{
+				Time = 0.42,
+				Joints = { Waist = { -18, 35, 0 } },
+				Grip = { 0, -0.15, -0.7 },
+				Blade = { 5, 30 },
+			},
+		},
+	},
+
+	-- Grito con el mandoble en alto
+	GreatShout = {
+		Duration = 0.9,
+		Keys = {
+			{
+				Time = 0.15,
+				Joints = { Waist = { 14, 0, 0 }, Neck = { 22, 0, 0 } },
+				Grip = { 0.05, 0.45, -0.5 },
+				Blade = { 80, 0 },
+			},
+			{
+				Time = 0.6,
+				Joints = { Waist = { 12, 0, 0 }, Neck = { 18, 0, 0 } },
+				Grip = { 0.05, 0.4, -0.5 },
+				Blade = { 80, 0 },
+			},
+		},
+	},
+
+	-- Esquivar con la hoja pegada al cuerpo
+	GreatDodge = {
+		Duration = 0.32,
+		Keys = {
+			{
+				Time = 0.06,
+				Joints = { Waist = { -25, 0, 0 } },
+				Grip = { 0.1, -0.4, -0.5 },
+				Blade = { 75, 0 },
+			},
+			{
+				Time = 0.2,
+				Joints = { Waist = { -20, 0, 0 } },
+				Grip = { 0.1, -0.4, -0.5 },
+				Blade = { 75, 0 },
+			},
+		},
+	},
+
+	-- Warrior con escudo (Data/Stances): el brazo izquierdo parte de la guardia.
+	-- Golpe de escudo: lo recoge y lo empuja al frente
+	ShieldBash = {
+		Duration = 0.55,
+		Keys = {
+			{
+				Time = 0.12,
+				Joints = {
+					Waist = { 5, 45, 0 },
+					LeftShoulder = { 10, 0, 10 },
+					LeftElbow = { 80, 0, 0 },
+					RightShoulder = { -10, 0, 20 },
+				},
+			},
+			{
+				Time = 0.25,
+				Joints = {
+					Waist = { -12, -45, 0 },
+					LeftShoulder = { 75, 0, 15 },
+					LeftElbow = { 20, 0, 0 },
+					RightShoulder = { -25, 0, 25 },
+				},
+			},
+			{
+				Time = 0.36,
+				Joints = {
+					Waist = { -10, -40, 0 },
+					LeftShoulder = { 72, 0, 15 },
+					LeftElbow = { 22, 0, 0 },
+					RightShoulder = { -20, 0, 25 },
+				},
+			},
+		},
+	},
+
+	-- Embestida detrás del escudo y tajo al llegar
+	ShieldCharge = {
+		Duration = 0.65,
+		Keys = {
+			{
+				Time = 0.08,
+				Joints = {
+					Waist = { -28, -20, 0 },
+					LeftShoulder = { 60, 0, 20 },
+					LeftElbow = { 40, 0, 0 },
+					RightShoulder = { -35, 0, 25 },
+				},
+			},
+			{
+				Time = 0.32,
+				Joints = {
+					Waist = { -28, -20, 0 },
+					LeftShoulder = { 60, 0, 20 },
+					LeftElbow = { 40, 0, 0 },
+					RightShoulder = { -35, 0, 25 },
+				},
+			},
+			{
+				Time = 0.42,
+				Joints = {
+					Waist = { -18, 25, 0 },
+					LeftShoulder = { 35, 0, 10 },
+					LeftElbow = { 55, 0, 0 },
+					RightShoulder = { 95, 0, -20 },
+				},
+			},
+		},
+	},
+
+	-- Se planta con el escudo en alto
+	ShieldRaise = {
+		Duration = 0.9,
+		Keys = {
+			{
+				Time = 0.15,
+				Joints = {
+					Waist = { -12, 0, 0 },
+					LeftShoulder = { 70, 0, 20 },
+					LeftElbow = { 35, 0, 0 },
+					RightShoulder = { -15, 0, 20 },
+					RightElbow = { 50, 0, 0 },
+				},
+			},
+			{
+				Time = 0.65,
+				Joints = {
+					Waist = { -12, 0, 0 },
+					LeftShoulder = { 70, 0, 20 },
+					LeftElbow = { 35, 0, 0 },
+					RightShoulder = { -15, 0, 20 },
+					RightElbow = { 50, 0, 0 },
 				},
 			},
 		},

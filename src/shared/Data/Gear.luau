@@ -30,6 +30,9 @@ local Gear = {}
 
 Gear.SlotOrder = { "MainHand", "OffHand", "Helmet", "Shoulders", "Chest", "Gloves", "Boots", "Amulet" } :: { Slot }
 
+-- El escudo cambia su stat principal por Aguante: aguanta más y pega menos.
+local SHIELD = { Main = 0, Stamina = 0.5, Crit = 0, Haste = 0 }
+
 -- Pieza Común de nivel 1. El Crítico y la Celeridad propios de cada tipo de arma
 -- todavía no tienen número en el plan.
 local SLOTS: { [Slot]: { Main: number, Stamina: number, Crit: number, Haste: number } } = {
@@ -86,7 +89,7 @@ function Gear.TotalStats(level: number, armor: Armor, equipped: { Piece }): Stat
 		if piece.Slot == "OffHand" and twoHand then
 			continue
 		end
-		local base = SLOTS[piece.Slot]
+		local base = if piece.Shield then SHIELD else SLOTS[piece.Slot]
 		local rarity = Gear.RarityMultiplier[piece.Rarity]
 		local grown = Progression.PowerScale(piece.Level) * rarity
 		local mainValue = base.Main

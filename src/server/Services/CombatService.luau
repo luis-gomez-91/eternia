@@ -1015,8 +1015,7 @@ end
 
 local function basicAttack(player: Player, target: unknown)
 	local root = getAliveRoot(player)
-	local class = getClass(player)
-	local ability = class and AbilityData.Abilities[class.BasicAttack]
+	local ability = Loadout.BasicAttack(player)
 	if not root or not ability then
 		return
 	end

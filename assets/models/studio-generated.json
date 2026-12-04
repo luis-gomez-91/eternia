@@ -66,5 +66,8 @@
  "RangerWeapon3": { "mesh": "135583389587719", "texture": "130663678960295" },
  "Shield3": { "mesh": "117138650097129", "texture": "90187834271488" },
  "WarlockWeapon3": { "mesh": "114533224632206", "texture": "129907289106263" },
- "WarriorWeapon3": { "mesh": "120625870005968", "texture": "133919970971073" }
+ "WarriorWeapon3": { "mesh": "120625870005968", "texture": "133919970971073" },
+ "GreatswordWeapon1": { "mesh": "108850581458099", "texture": "80132503884367" },
+ "GreatswordWeapon2": { "mesh": "115715486825676", "texture": "122887600411933" },
+ "GreatswordWeapon3": { "mesh": "89674054179850", "texture": "124732186425684" }
 }

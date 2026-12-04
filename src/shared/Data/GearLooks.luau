@@ -179,10 +179,16 @@ GearLooks.Replaces = {
 -- Armas: cada malla está de pie (la punta o la cabeza hacia +Y) y se estira a
 -- `Length` studs de alto. `Grip` es cuánto queda el centro por delante de la
 -- mano sobre ese eje, en fracción del largo.
-type WeaponShape = { Hand: "RightHand" | "LeftHand", Length: number, Grip: number, Held: "Forward" | "Upright" }
+type WeaponShape = {
+	Hand: "RightHand" | "LeftHand",
+	Length: number,
+	Grip: number,
+	Held: "Forward" | "Upright",
+}
 
 local WEAPONS: { [string]: WeaponShape } = {
-	Warrior = { Hand = "RightHand", Length = 4.4, Grip = 0.38, Held = "Forward" },
+	Warrior = { Hand = "RightHand", Length = 3.6, Grip = 0.38, Held = "Forward" },
+	Greatsword = { Hand = "RightHand", Length = 5.6, Grip = 0.25, Held = "Forward" },
 	Paladin = { Hand = "RightHand", Length = 3.2, Grip = 0.35, Held = "Forward" },
 	Ranger = { Hand = "LeftHand", Length = 4, Grip = 0, Held = "Upright" },
 	Mage = { Hand = "RightHand", Length = 6, Grip = 0.22, Held = "Upright" },
@@ -191,9 +197,15 @@ local WEAPONS: { [string]: WeaponShape } = {
 }
 
 local SHIELD_HEIGHT = 2.6
+-- Con el brazo colgando, y por delante del cuerpo con el brazo en guardia
+-- (Data/Stances, "Shield").
+local SHIELD_HUNG = CFrame.new(-0.4, 0.6, -0.2) * CFrame.Angles(0, math.rad(45), 0)
+local SHIELD_RAISED = CFrame.new(0, -0.35, 0) * CFrame.Angles(math.rad(-90), 0, 0)
 
 -- Giro propio de una malla que no salió mirando como las demás.
 local BOW_TURN = CFrame.Angles(0, math.rad(90), 0) -- la cuerda hacia el personaje
+-- La hoja de canto, en las que salieron con la punta hacia abajo.
+local BLADE_FLIP = CFrame.Angles(0, math.rad(90), 0) * CFrame.Angles(0, 0, math.pi)
 local TURNS: { [string]: CFrame } = {
 	RangerWeapon1 = BOW_TURN,
 	RangerWeapon2 = BOW_TURN,
@@ -201,13 +213,15 @@ local TURNS: { [string]: CFrame } = {
 	WarriorWeapon1 = CFrame.Angles(0, math.rad(90), 0),
 	WarriorWeapon2 = CFrame.Angles(0, math.rad(90), 0),
 	RangerWeapon3 = BOW_TURN,
-	-- Salió con la punta hacia abajo.
-	WarriorWeapon3 = CFrame.Angles(0, math.rad(90), 0) * CFrame.Angles(0, 0, math.pi),
+	GreatswordWeapon1 = BLADE_FLIP,
+	GreatswordWeapon2 = BLADE_FLIP,
+	GreatswordWeapon3 = BLADE_FLIP,
+	WarriorWeapon3 = BLADE_FLIP,
 }
 
 -- Las piezas de mano de ese texto (formato de Feedback.WeaponPart, más
--- `Length`), y qué ranuras cubren.
-function GearLooks.Held(description: string): ({ any }, { [string]: boolean })
+-- `Length`), y qué ranuras cubren. `raised`: con el escudo en guardia.
+function GearLooks.Held(description: string, raised: boolean?): ({ any }, { [string]: boolean })
 	local parts, slots = {}, {}
 	for _, entry in string.split(description, ",") do
 		local slot, kind, tier, rarity = parse(entry)
@@ -232,9 +246,7 @@ function GearLooks.Held(description: string): ({ any }, { [string]: boolean })
 				Model = model,
 				Tint = tint,
 				Length = SHIELD_HEIGHT,
-				Offset = CFrame.new(-0.4, 0.6, -0.2)
-					* CFrame.Angles(0, math.rad(45), 0)
-					* (TURNS[model] or CFrame.identity),
+				Offset = (if raised then SHIELD_RAISED else SHIELD_HUNG) * (TURNS[model] or CFrame.identity),
 			})
 			slots.OffHand = true
 		end
@@ -244,14 +256,22 @@ end
 
 -- Texto que resume lo que se ve de lo puesto ("Helmet.Plate.1.Rare,..."), para
 -- publicarlo como atributo del jugador.
-function GearLooks.Describe(
-	items: { { Slot: string, Armor: string?, Class: string?, Level: number, Rarity: string } }
-): string
+function GearLooks.Describe(items: {
+	{
+		Slot: string,
+		Armor: string?,
+		Class: string?,
+		Weapon: string?,
+		Level: number,
+		Rarity: string,
+	}
+}): string
 	local list = {}
 	for _, item in items do
 		local key = `{item.Slot}.{item.Armor or ""}`
-		if item.Slot == "MainHand" and WEAPONS[item.Class or ""] then
-			table.insert(list, `MainHand.{item.Class}.{GearLooks.Tier(item.Level)}.{item.Rarity}`)
+		local weapon = item.Weapon or item.Class or ""
+		if item.Slot == "MainHand" and WEAPONS[weapon] then
+			table.insert(list, `MainHand.{weapon}.{GearLooks.Tier(item.Level)}.{item.Rarity}`)
 		elseif item.Slot == "OffHand" then
 			table.insert(list, `OffHand.Shield.{GearLooks.Tier(item.Level)}.{item.Rarity}`)
 		elseif PIECES[key] then

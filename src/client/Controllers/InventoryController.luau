@@ -144,6 +144,9 @@ local function blockReason(item: Items.Item): string?
 	if Progression.LevelOf(player) < item.Level then
 		return Locale.T("Inventory.RequiresLevel", { level = item.Level })
 	end
+	if Items.BagAfterEquip(item, #inventory, equipped) > Items.InventorySize then
+		return Locale.T("Inventory.NoRoom")
+	end
 	return nil
 end
 
@@ -366,17 +369,26 @@ local function render()
 		level = item.Level,
 		power = Items.PowerOf(item),
 	})
-	-- Stats con la diferencia contra lo puesto en esa ranura.
+	-- Stats con la diferencia contra lo que saldría (un arma de dos manos saca
+	-- también la secundaria).
 	local level = Progression.LevelOf(player)
 	local class = Classes[classId()]
 	local armor = if class then class.Armor else "Cloth"
 	local stats = Items.StatsOf(item, level, armor)
 	local other = if current.kind == "Bag" then equipped[item.Slot] else nil
-	local otherStats = if other then Items.StatsOf(other, level, armor) else nil
+	local displaced = if current.kind == "Bag" then Items.Displaced(item, equipped) else nil
+	local otherStats: { [string]: number } = {}
+	for _, old in { other or false, displaced or false } :: { any } do
+		if old and Items.FitsClass(old, classId()) then
+			for stat, value in Items.StatsOf(old, level, armor) :: any do
+				otherStats[stat] = (otherStats[stat] or 0) + value
+			end
+		end
+	end
 	local parts = {}
 	for _, stat in STAT_ORDER do
 		local value = shown(stat, (stats :: any)[stat])
-		local before = if otherStats then shown(stat, (otherStats :: any)[stat]) else 0
+		local before = shown(stat, otherStats[stat] or 0)
 		if value == 0 and before == 0 then
 			continue
 		end
@@ -401,7 +413,7 @@ local function render()
 		ui.action.Text = reason
 		ui.action.Active = false
 	else
-		ui.action.Text = Locale.T(if other then "Inventory.Swap" else "Inventory.Equip")
+		ui.action.Text = Locale.T(if other or displaced then "Inventory.Swap" else "Inventory.Equip")
 		ui.action.Active = true
 	end
 	ui.action.BackgroundColor3 = if ui.action.Active then Color3.fromRGB(70, 130, 80) else Color3.fromRGB(70, 60, 55)

@@ -7,7 +7,7 @@
 -- Un ítem guardado es una tabla chica (ver `Item`); su nombre, sus stats y su
 -- poder se calculan siempre desde estos datos, así un ajuste de números llega
 -- también a lo que el jugador ya tiene. Los nombres salen de la tabla de textos
--- (claves Item.Slot.*, Item.Rarity.*, Item.Weapon.<clase>, Item.Armor.*).
+-- (claves Item.Slot.*, Item.Rarity.*, Item.Weapon.<clase o arma>, Item.Armor.*).
 
 local Classes = require(script.Parent.Classes)
 local Gear = require(script.Parent.Gear)
@@ -22,6 +22,7 @@ export type Item = {
 	Rarity: Rarity,
 	Level: number, -- nivel de ítem: se equipa con ese nivel o más
 	Class: string?, -- armas y escudos: la clase que los usa
+	Weapon: string?, -- arma distinta de la de siempre de su clase (Items.ClassWeapons)
 	Armor: ("Plate" | "Leather" | "Cloth")?, -- casco, hombreras, pechera, guantes y botas
 }
 
@@ -38,6 +39,30 @@ Items.SlotOrder = Gear.SlotOrder
 -- arma de hoy, que da el presupuesto de las dos manos hasta que existan las
 -- secundarias de los hechiceros (PLAN.md, "Armas": orden de construcción).
 Items.ShieldClasses = { Warrior = true, Paladin = true } :: { [string]: boolean }
+
+-- Armas de dos manos que una clase usa además de la suya de una mano.
+Items.ClassWeapons = { Warrior = { "Greatsword" } } :: { [string]: { string } }
+
+-- Si el arma ocupa las dos manos.
+function Items.IsTwoHand(item: Item): boolean
+	return item.Slot == "MainHand" and (item.Weapon ~= nil or not Items.ShieldClasses[item.Class or ""])
+end
+
+-- Lo que vuelve a la mochila al ponerse `item`, además de lo que había en su
+-- ranura: la secundaria con un arma de dos manos, y esa arma con una secundaria.
+function Items.Displaced(item: Item, equipped: { [string]: Item }): Item?
+	if Items.IsTwoHand(item) then
+		return equipped.OffHand
+	elseif item.Slot == "OffHand" and equipped.MainHand and Items.IsTwoHand(equipped.MainHand) then
+		return equipped.MainHand
+	end
+	return nil
+end
+
+-- Espacios que ocupa la mochila después de ponerse `item`, que estaba en ella.
+function Items.BagAfterEquip(item: Item, count: number, equipped: { [string]: Item }): number
+	return count - 1 + (if equipped[item.Slot] then 1 else 0) + (if Items.Displaced(item, equipped) then 1 else 0)
+end
 
 -- Rarezas: color del nombre y del borde, multiplicador de stats (Data/Gear) y orden.
 Items.Rarities = {
@@ -56,7 +81,7 @@ function Items.PieceOf(item: Item): Gear.Piece
 		Slot = item.Slot,
 		Rarity = item.Rarity,
 		Level = item.Level,
-		TwoHand = item.Slot == "MainHand" and not Items.ShieldClasses[item.Class or ""],
+		TwoHand = Items.IsTwoHand(item),
 		Shield = item.Slot == "OffHand",
 	}
 end
@@ -81,9 +106,11 @@ function Items.StatsOf(item: Item, level: number, armor: Gear.Armor): Stats
 	return result :: any
 end
 
--- Poder de un ítem: resume nivel y rareza en un número.
+-- Poder de un ítem: resume nivel y rareza en un número. Un arma de dos manos
+-- vale por las dos ranuras.
 function Items.PowerOf(item: Item): number
-	return math.round(item.Level * 10 * Items.Rarities[item.Rarity].Multiplier)
+	local slots = if Items.IsTwoHand(item) then 2 else 1
+	return math.round(item.Level * 10 * Items.Rarities[item.Rarity].Multiplier) * slots
 end
 
 function Items.SlotName(slot: Slot): string
@@ -98,7 +125,7 @@ end
 -- escudo o la pieza con su tipo de armadura ("Pechera de placa").
 function Items.NameOf(item: Item): string
 	if item.Slot == "MainHand" then
-		local key = `Item.Weapon.{item.Class or ""}`
+		local key = `Item.Weapon.{item.Weapon or item.Class or ""}`
 		return if Locale.Has(key) then Locale.T(key) else Items.SlotName("MainHand")
 	elseif item.Slot == "OffHand" then
 		return Locale.T("Item.Shield")
@@ -198,6 +225,11 @@ function Items.Roll(loot: LootTable, level: number, classId: string, rng: Random
 	}
 	if slot == "MainHand" or slot == "OffHand" then
 		item.Class = forClass
+		-- Entre el arma de siempre de la clase y las otras que usa, todas igual.
+		local others = if slot == "MainHand" then Items.ClassWeapons[forClass] else nil
+		if others then
+			item.Weapon = others[rng:NextInteger(0, #others)]
+		end
 	elseif slot ~= "Amulet" then
 		item.Armor = Classes[forClass].Armor
 	end

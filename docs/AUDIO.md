@@ -33,9 +33,9 @@ Texto base que se antepone: `Stylized fantasy action game sound effect, punchy a
 
 | Sonido | Dónde suena | Fuente | Texto ElevenLabs | ID Roblox | Estado |
 |---|---|---|---|---|---|
-| WarriorCombo1 | Golpe 1 del combo (tajo) | ElevenLabs | A quick one-handed sword slash cutting through the air, sharp light metallic whoosh. | 111424923198216 | En juego |
-| WarriorCombo2 | Golpe 2 del combo (revés) | ElevenLabs | A fast backhand sword swing, airy whoosh with a slightly lower tone and a faint blade ring. | 124397046727052 | En juego |
-| WarriorCombo3 | Golpe 3 del combo (de arriba abajo) | ElevenLabs | A heavy two-handed overhead sword swing, deep powerful whoosh ending in a strong ground-slam thud. | 103438577618554 | En juego |
+| WarriorCombo1 | Golpe 1 del combo (tajo); con mandoble, más grave | ElevenLabs | A quick one-handed sword slash cutting through the air, sharp light metallic whoosh. | 111424923198216 | En juego |
+| WarriorCombo2 | Golpe 2 del combo (revés); con mandoble, más grave | ElevenLabs | A fast backhand sword swing, airy whoosh with a slightly lower tone and a faint blade ring. | 124397046727052 | En juego |
+| WarriorCombo3 | Golpe 3 del combo (de arriba abajo); con mandoble, más grave | ElevenLabs | A heavy two-handed overhead sword swing, deep powerful whoosh ending in a strong ground-slam thud. | 103438577618554 | En juego |
 | Cleave | Tajo (giro amplio) | ElevenLabs | A wide sweeping 180-degree heavy sword cleave, deep forceful whoosh with a fiery crackling edge. | 105049720867727 | En juego |
 | BattleShout | Grito de batalla | ElevenLabs | A fierce male warrior battle cry, short wordless roar, no words, with a deep resonant war horn swell underneath. | 104391889530290 | En juego |
 | Charge | Embestida | ElevenLabs | A warrior charging forward at high speed, heavy armored rush with a strong building wind whoosh. | 77904768404795 | En juego |

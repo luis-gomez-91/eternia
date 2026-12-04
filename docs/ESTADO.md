@@ -2,9 +2,9 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (mapa, misiones plegables y diálogos con X)
+**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (Warrior con mandoble o con espada y escudo)
 
-**Próxima sesión:** "Sigue E2: Armas, paso 1 (PLAN.md, Armas): Warrior con arma y escudo y con mandoble, cada estilo con su pose, animaciones y modelo. Pruébalo en Studio y cierra con cerrar-cambio."
+**Próxima sesión:** "Sigue E2: que las habilidades de escudo de Guardián y Protección pidan escudo, Celeridad en canalizados y ataque básico, e Intelecto que suba el maná máximo (PLAN.md, Stats y Armas). Pruébalo en Studio y cierra con cerrar-cambio."
 
 ## Fases
 
@@ -376,7 +376,8 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
   - [ ] Haz de luz del color de la rareza al caer equipo
   - [ ] Íconos de los materiales (hoy se ven como texto)
   - [ ] Medir oro y materiales por hora en peleas de verdad y probar el botín dentro de una mazmorra
-- [ ] [Armas](PLAN.md#armas), paso 1: Warrior con arma y escudo y con mandoble
+- [x] [Armas](PLAN.md#armas), paso 1: Warrior con arma y escudo y con mandoble (3 dic 2026; falta celular real y avatares distintos)
+  - [ ] Mirar las posturas con 2 clientes y en los cuerpos de los sets (ahí no se aplican: tienen las manos giradas)
 - [ ] Armas, paso 2: dos armas del Warrior y secundarias de los hechiceros
 - [ ] Armas, paso 3: ballesta y demás variantes
 - [x] Catálogo de objetos de las zonas 1 y 2 ([OBJETOS.md](fichas/objetos/OBJETOS.md))
@@ -667,3 +668,5 @@ Ninguna por ahora.
 | 3 dic 2026 | E2: botín por mob (rama `e2-mob-loot`). `Data/MobLoot`: cada línea se sortea por separado, con probabilidad por rango; 12 materiales en el perfil (aparte de la mochila, se ven en el panel de equipo) y muertes contadas por mob y rango. Los avisos de botín ahora se apilan. Decidido por Claude: el oro (0,8 × nivel, ×3, ×8 y ×20 por rango, para que el ingreso por muerte quede parecido al de antes, cuando venía de vender equipo), la columna Raro para los de plantilla de élite y los cabecillas de evento, y dejar el haz de luz y los íconos para después. Pruebas 201/201; en Studio (PC) un Lobo Épico, Colmillo Gris y el Portaestandarte; el panel y los avisos, en el simulador de iPhone 17 Pro (los toques no llegan ahí: la pestaña Materiales se mostró a mano). En consola solo el aviso conocido del asset 203785492. Sin probar: botín en mazmorra y Legendario. El perfil del dueño quedó como estaba |
 | 3 dic 2026 | Merge del PR #101 |
 | 3 dic 2026 | El dueño pidió poder cerrar las misiones, que molestaban, y un minimapa (rama `quest-tracker-minimap`). Lista plegable que recuerda cómo se dejó, X en los diálogos y, en PC, diálogo a la derecha; minimapa solo en PC y mapa grande con M o su botón. Las imágenes salen de rayos verticales en Play: la cámara desde arriba no dibuja el terreno lejano y `EditableImage` pide un permiso que no se activó. 4 imágenes subidas (Approved). Probado en PC, simulador de iPhone y una mazmorra |
+| 3 dic 2026 | Merge del PR #102 |
+| 3 dic 2026 | E2: Armas, paso 1 (rama `e2-warrior-weapons`). Mandoble (3 mallas nuevas) con combo propio, más lento y fuerte y con el mismo daño por segundo (unos 300 en el muñeco con los dos estilos), y espada y escudo con guardia, golpe de escudo y embestida. Posturas en `Data/Stances`. Decidido por Claude: el escudo da Aguante en vez de stat principal, también al Paladín; un arma de dos manos cuenta doble en el Poder de equipo; al Warrior le caen espadas y mandobles por igual; sonidos del combo de siempre, más graves. No funcionó posar un brazo y que el otro lo siga: los brazos R15 son cortos; ahora los dos siguen a la empuñadura. Pruebas 211/211; en Studio (PC) combate, muerte y mochila llena; en el simulador de iPhone 17 Pro, solo el panel. En consola, el aviso conocido del asset 203785492 y, la primera vez que se vio cada mandoble, el de su textura todavía sin procesar. Assets nuevos Approved. El perfil del dueño quedó como estaba |
