@@ -56,8 +56,9 @@ Class.Mage,Mage,Glosario,,Mage
 Class.Priest,Priest,Glosario,,Sacerdote
 Class.Warlock,Warlock,Glosario,,Brujo
 Ability.WarriorCombo,Warrior combo,,,Combo de guerrero
-Ability.WarriorGreatCombo,Greatsword combo,,,Combo de mandoble
+Ability.WarriorGreatCombo,Two-handed combo,,,Combo a dos manos
 Ability.PaladinCombo,Mace strike,,,Golpe de maza
+Ability.PaladinHammerCombo,Hammer strike,,,Golpe de martillo
 Ability.RangerShot,Quick shot,,,Disparo rápido
 Ability.CrossbowShot,Crossbow shot,,,Disparo de ballesta
 Ability.MagicBolt,Magic bolt,,,Proyectil mágico
@@ -131,7 +132,10 @@ Item.Armor.Leather,Leather {slot},Nombre de una pieza de armadura,,{slot} de cue
 Item.Armor.Cloth,Cloth {slot},Nombre de una pieza de armadura,,{slot} de tela
 Item.Weapon.Warrior,Sword,,,Espada
 Item.Weapon.Greatsword,Greatsword,Arma de dos manos del Warrior,,Mandoble
+Item.Weapon.Axe,Axe,Arma de una mano del Warrior,,Hacha
+Item.Weapon.GreatAxe,Great axe,Arma de dos manos del Warrior,,Hacha grande
 Item.Weapon.Paladin,Mace,,,Maza
+Item.Weapon.Hammer,Two-handed hammer,Arma de dos manos del Paladín,,Martillo
 Item.Weapon.Ranger,Bow,,,Arco
 Item.Weapon.Mage,Staff,,,Bastón
 Item.Weapon.Priest,Holy staff,,,Báculo

@@ -48,6 +48,7 @@ local Classes: { [string]: ClassDef } = {
 		Resource = "Energy",
 		Roles = { "Tank", "Healer", "Damage" },
 		BasicAttack = "PaladinCombo",
+		StanceAttacks = { Hammer = "PaladinHammerCombo" },
 		MaxResource = 100,
 		ResourceRegen = 0,
 		Actives = { "HolyStrike", "Consecration", "HealingLight" },

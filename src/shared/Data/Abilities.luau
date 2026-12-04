@@ -233,7 +233,7 @@ local Abilities: { [string]: BasicAttack } = {
 			{ Damage = 16, Recovery = 0.75, Cue = "WarriorCombo3" },
 		},
 	},
-	-- Warrior con mandoble: más lento y más fuerte, con el mismo daño y la misma
+	-- Warrior con mandoble o hacha grande: más lento y más fuerte, con el mismo daño y la misma
 	-- Energía por segundo que el combo de una mano.
 	WarriorGreatCombo = {
 		Id = "WarriorGreatCombo",
@@ -278,6 +278,21 @@ local Abilities: { [string]: BasicAttack } = {
 		Hits = {
 			{ Damage = 8, Recovery = 0.55, Cue = "PaladinCombo1" },
 			{ Damage = 12, Recovery = 0.8, Cue = "PaladinCombo2" },
+		},
+	},
+	-- Paladín con martillo de dos manos: más lento y más fuerte, con el mismo daño
+	-- y la misma Energía por segundo que la maza.
+	PaladinHammerCombo = {
+		Id = "PaladinHammerCombo",
+		Kind = "MeleeCombo",
+		Range = 7,
+		ArcDot = 0.5,
+		ComboReset = 1.7,
+		ResourcePerHit = 14.5,
+		Impact = "Holy",
+		Hits = {
+			{ Damage = 11.5, Recovery = 0.8, Cue = "PaladinHammer1" },
+			{ Damage = 17.5, Recovery = 1.15, Cue = "PaladinHammer2" },
 		},
 	},
 	-- Los básicos a distancia pegan por segundo algo más de la mitad que el combo

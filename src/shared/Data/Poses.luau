@@ -467,6 +467,120 @@ local Poses: { [string]: PoseDef } = {
 		},
 	},
 
+	-- Paladín con martillo de dos manos (Data/Stances, "Hammer"): pesado, con más
+	-- preparación. Golpe en diagonal, de arriba a la derecha hacia la izquierda
+	HammerSwing = {
+		Duration = 0.75,
+		Keys = {
+			{
+				Time = 0.2,
+				Joints = { Waist = { 8, -50, 0 } },
+				Grip = { 0.3, 0.1, -0.45 },
+				Blade = { 75, -70 },
+			},
+			{
+				Time = 0.36,
+				Joints = { Waist = { -14, 42, 0 } },
+				Grip = { -0.05, -0.3, -0.7 },
+				Blade = { -8, 35 },
+			},
+			{
+				Time = 0.5,
+				Joints = { Waist = { -12, 38, 0 } },
+				Grip = { -0.05, -0.35, -0.65 },
+				Blade = { -12, 48 },
+			},
+		},
+	},
+
+	-- De arriba al suelo, con todo el peso
+	HammerSmash = {
+		Duration = 1.05,
+		Keys = {
+			{
+				Time = 0.28,
+				Joints = { Waist = { 18, 0, 0 } },
+				Grip = { 0.05, 0.5, -0.35 },
+				Blade = { 150, 0 },
+			},
+			{
+				Time = 0.42,
+				Joints = { Waist = { -38, 0, 0 } },
+				Grip = { 0.05, -0.35, -0.7 },
+				Blade = { -8, 0 },
+			},
+			{
+				Time = 0.74,
+				Joints = { Waist = { -32, 0, 0 } },
+				Grip = { 0.05, -0.4, -0.65 },
+				Blade = { -12, 0 },
+			},
+		},
+	},
+
+	-- Hechizo hacia adelante: apunta con la cabeza del martillo
+	HammerPoint = {
+		Duration = 0.6,
+		Keys = {
+			{
+				Time = 0.1,
+				Joints = { Waist = { 4, -15, 0 } },
+				Grip = { 0.2, -0.2, -0.4 },
+				Blade = { 45, 0 },
+			},
+			{
+				Time = 0.22,
+				Joints = { Waist = { -8, 8, 0 } },
+				Grip = { 0.05, -0.15, -0.75 },
+				Blade = { 10, 0 },
+			},
+			{
+				Time = 0.38,
+				Joints = { Waist = { -6, 6, 0 } },
+				Grip = { 0.05, -0.15, -0.72 },
+				Blade = { 12, 0 },
+			},
+		},
+	},
+
+	-- Curación: el martillo de pie y en alto
+	HammerRaise = {
+		Duration = 0.85,
+		Keys = {
+			{
+				Time = 0.25,
+				Joints = { Waist = { 8, 0, 0 }, Neck = { 12, 0, 0 } },
+				Grip = { 0.05, 0.25, -0.55 },
+				Blade = { 88, 0 },
+			},
+			{
+				Time = 0.6,
+				Joints = { Waist = { 8, 0, 0 }, Neck = { 12, 0, 0 } },
+				Grip = { 0.05, 0.28, -0.55 },
+				Blade = { 88, 0 },
+			},
+		},
+	},
+
+	-- Carga: el martillo de pie delante del pecho
+	HammerChannel = {
+		Duration = 2.4,
+		Keys = {
+			{
+				Time = 0.2,
+				Joints = { Neck = { -10, 0, 0 } },
+				Grip = { 0.05, -0.25, -0.6 },
+				Blade = { 88, 0 },
+			},
+			{
+				Time = 2.1,
+				Joints = { Neck = { -10, 0, 0 } },
+				Grip = { 0.05, -0.2, -0.6 },
+				Blade = { 88, 0 },
+			},
+		},
+	},
+
 	-- Warrior con dos armas (Data/Stances): una hoja pega y la otra queda lista.
 	-- Tajo de la derecha hacia adentro
 	DualSlashRight = {

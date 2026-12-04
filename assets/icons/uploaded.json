@@ -1027,5 +1027,17 @@
   "Staff": {
     "file": "items/Staff.png",
     "assetId": "121252457160226"
+  },
+  "Hammer": {
+    "file": "items/Hammer.png",
+    "assetId": "129812538030823"
+  },
+  "Axe": {
+    "file": "items/Axe.png",
+    "assetId": "125526334966556"
+  },
+  "GreatAxe": {
+    "file": "items/GreatAxe.png",
+    "assetId": "133479870215833"
   }
 }

@@ -190,7 +190,10 @@ type WeaponShape = {
 local WEAPONS: { [string]: WeaponShape } = {
 	Warrior = { Hand = "RightHand", Length = 3.6, Grip = 0.38, Held = "Forward" },
 	Greatsword = { Hand = "RightHand", Length = 5.6, Grip = 0.25, Held = "Forward" },
+	Axe = { Hand = "RightHand", Length = 3.2, Grip = 0.35, Held = "Forward" },
+	GreatAxe = { Hand = "RightHand", Length = 5.4, Grip = 0.25, Held = "Forward" },
 	Paladin = { Hand = "RightHand", Length = 3.2, Grip = 0.35, Held = "Forward" },
+	Hammer = { Hand = "RightHand", Length = 4.5, Grip = 0.25, Held = "Forward" },
 	Ranger = { Hand = "LeftHand", Length = 4, Grip = 0, Held = "Upright" },
 	Mage = { Hand = "RightHand", Length = 6, Grip = 0.22, Held = "Upright" },
 	Priest = { Hand = "RightHand", Length = 6, Grip = 0.22, Held = "Upright" },
@@ -246,6 +249,12 @@ local TURNS: { [string]: CFrame } = {
 	DaggerWeapon2 = BLADE_FLIP,
 	DaggerWeapon3 = BLADE_FLIP,
 }
+-- Hachas y martillos: la cabeza de canto.
+for _, kind in { "Axe", "GreatAxe", "Hammer" } do
+	for tier = 1, 3 do
+		TURNS[`{kind}Weapon{tier}`] = CFrame.Angles(0, math.rad(90), 0)
+	end
+end
 
 -- Las piezas de mano de ese texto (formato de Feedback.WeaponPart, más
 -- `Length`), y qué ranuras cubren. `raised`: con la secundaria o el bastón en guardia.
