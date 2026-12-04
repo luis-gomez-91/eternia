@@ -32,6 +32,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Gear = require(ReplicatedStorage.Shared.Data.Gear)
+local GearLooks = require(ReplicatedStorage.Shared.Data.GearLooks)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local MobData = require(ReplicatedStorage.Shared.Data.Mobs)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
@@ -95,6 +96,7 @@ function InventoryService.Refresh(player: Player)
 	player:SetAttribute("StatCrit", stats.Crit)
 	player:SetAttribute("StatHaste", stats.Haste)
 	player:SetAttribute("GearPower", Items.TotalPower(equipped))
+	player:SetAttribute("GearLook", GearLooks.Describe(equipped))
 	applyHealth(player, stats.Health)
 end
 

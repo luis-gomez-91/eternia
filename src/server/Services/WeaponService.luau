@@ -10,6 +10,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Sets = require(ReplicatedStorage.Shared.Data.Sets)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
+local GearLooks = require(ReplicatedStorage.Shared.Data.GearLooks)
 local Feedback = require(ReplicatedStorage.Shared.Data.Feedback)
 local ClassBody = require(script.Parent.Parent.Appearance.ClassBody)
 
@@ -93,15 +94,32 @@ local function setHairHidden(character: Model, hidden: boolean)
 	end
 end
 
-local function equipSilhouette(character: Model, classId: unknown)
+local function equipSilhouette(character: Model, classId: unknown, look: unknown)
 	local existing = character:FindFirstChild(SILHOUETTE_NAME)
 	if existing then
 		existing:Destroy()
 	end
-	local defs = if typeof(classId) == "string" then Feedback.Silhouettes[classId] else nil
+	local silhouette = if typeof(classId) == "string" then Feedback.Silhouettes[classId] else nil
 	local folder = ServerStorage:FindFirstChild("Gear")
 	local hidesHair = false
-	if defs and folder then
+	-- Lo que se ve del equipo puesto tapa la pieza de silueta de la misma ranura
+	-- (las hombreras de equipo reemplazan a las del Warrior). Una malla que
+	-- todavía no está en Gear no tapa nada.
+	local worn, covered = GearLooks.Parts(if typeof(look) == "string" then look else "")
+	local defs: { any } = {}
+	for _, def in worn do
+		if folder and folder:FindFirstChild(def.Model) then
+			table.insert(defs, def)
+		else
+			covered = {}
+		end
+	end
+	for _, def in (silhouette or {}) :: { any } do
+		if not (covered.Shoulders and def.Model == "WarriorPauldron") then
+			table.insert(defs, def)
+		end
+	end
+	if folder then
 		local model = Instance.new("Model")
 		model.Name = SILHOUETTE_NAME
 		for index, def in defs do
@@ -158,7 +176,7 @@ local function equip(player: Player, character: Model)
 		player:LoadCharacter() -- vuelve a entrar por CharacterAdded con el cuerpo nuevo
 		return
 	end
-	equipSilhouette(character, classId)
+	equipSilhouette(character, classId, player:GetAttribute("GearLook"))
 	local parts = if typeof(classId) == "string" then Feedback.Weapons[classId] else nil
 	local existing = character:FindFirstChild(WEAPON_NAME)
 	if existing then
@@ -203,6 +221,11 @@ local function onPlayer(player: Player)
 	player:GetAttributeChangedSignal("Class"):Connect(function()
 		if player.Character then
 			equip(player, player.Character)
+		end
+	end)
+	player:GetAttributeChangedSignal("GearLook"):Connect(function()
+		if player.Character then
+			equipSilhouette(player.Character, player:GetAttribute("Class"), player:GetAttribute("GearLook"))
 		end
 	end)
 	if player.Character then

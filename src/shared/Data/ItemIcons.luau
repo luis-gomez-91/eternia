@@ -5,12 +5,17 @@
 
 local ItemIcons = {}
 
--- Casco, pechera, guantes y botas, por tipo de armadura.
+-- Casco, hombreras, pechera, guantes y botas, por tipo de armadura.
 ItemIcons.Armor = {
 	Helmet = {
 		Plate = "rbxassetid://91608835077909",
 		Leather = "rbxassetid://92514396685384",
 		Cloth = "rbxassetid://129258519598268",
+	},
+	Shoulders = {
+		Plate = "rbxassetid://125598718272463",
+		Leather = "rbxassetid://133065576812284",
+		Cloth = "rbxassetid://132073498994842",
 	},
 	Chest = {
 		Plate = "rbxassetid://90324552828517",

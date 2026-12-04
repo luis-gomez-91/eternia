@@ -117,6 +117,7 @@ Item.Slot.MainHand,Main hand,,,Mano principal
 Item.Slot.OffHand,Off hand,,,Mano secundaria
 Item.Shield,Shield,,,Escudo
 Item.Slot.Helmet,Helmet,,,Casco
+Item.Slot.Shoulders,Shoulders,,,Hombreras
 Item.Slot.Chest,Chestpiece,,,Pechera
 Item.Slot.Gloves,Gloves,,,Guantes
 Item.Slot.Boots,Boots,,,Botas

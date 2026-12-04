@@ -1,6 +1,6 @@
 --!strict
 -- Panel de inventario (tecla I por defecto o botón "Mochila"): a la izquierda el
--- personaje en 3D rodeado de las 7 ranuras de equipo, con las stats debajo; a la
+-- personaje en 3D rodeado de las 8 ranuras de equipo, con las stats debajo; a la
 -- derecha la mochila de 40 espacios. En táctil son dos pestañas (Personaje y
 -- Mochila) y las stats van al costado del personaje.
 -- Al tocar un ítem se ve su detalle, comparado con lo que hay puesto en esa
@@ -40,8 +40,8 @@ local MIN_ROWS = if TOUCH then 3 else BAG_ROWS
 local SCROLL_BAR = if TOUCH then 6 else 0
 local BAG_WIDTH = COLUMNS * (CELL + CELL_GAP) - CELL_GAP
 local BAG_TOP = 44
--- El personaje con sus ranuras: casco, amuleto y pechera a la izquierda, guantes
--- y botas a la derecha, y las manos debajo.
+-- El personaje con sus ranuras: casco, hombreras y pechera a la izquierda, guantes,
+-- botas y amuleto a la derecha, y las manos debajo.
 local DOLL_WIDTH = 300
 local HEADER = 36
 local SLOT_STEP = CELL + 6
@@ -53,10 +53,11 @@ local PANEL_WIDTH = BAG_LEFT + BAG_WIDTH + SCROLL_BAR + 32
 local TURN = 45 -- grados que gira el personaje por toque
 local SLOT_SPOTS: { [string]: UDim2 } = {
 	Helmet = UDim2.fromOffset(2, HEADER),
-	Amulet = UDim2.fromOffset(2, HEADER + SLOT_STEP),
+	Shoulders = UDim2.fromOffset(2, HEADER + SLOT_STEP),
 	Chest = UDim2.fromOffset(2, HEADER + 2 * SLOT_STEP),
 	Gloves = UDim2.fromOffset(DOLL_WIDTH - CELL - 2, HEADER),
 	Boots = UDim2.fromOffset(DOLL_WIDTH - CELL - 2, HEADER + SLOT_STEP),
+	Amulet = UDim2.fromOffset(DOLL_WIDTH - CELL - 2, HEADER + 2 * SLOT_STEP),
 	MainHand = UDim2.fromOffset(DOLL_WIDTH / 2 - CELL - 3, WEAPON_TOP),
 	OffHand = UDim2.fromOffset(DOLL_WIDTH / 2 + 3, WEAPON_TOP),
 }

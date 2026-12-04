@@ -1,11 +1,11 @@
 --!strict
--- Reglas nuevas de equipo y stats: 7 ranuras (PLAN.md, "Stats" y "Piezas de
+-- Reglas nuevas de equipo y stats: 8 ranuras (PLAN.md, "Stats" y "Piezas de
 -- equipo"). Data/Items arma con ellas las stats del juego.
 -- Sin tipos de Roblox ni textos, para poder probarlo fuera de Studio.
 
 local Progression = require(script.Parent.Progression)
 
-export type Slot = "MainHand" | "OffHand" | "Helmet" | "Chest" | "Gloves" | "Boots" | "Amulet"
+export type Slot = "MainHand" | "OffHand" | "Helmet" | "Shoulders" | "Chest" | "Gloves" | "Boots" | "Amulet"
 export type Rarity = "Common" | "Rare" | "Epic" | "Legendary"
 export type Armor = "Plate" | "Leather" | "Cloth"
 
@@ -28,17 +28,18 @@ export type Stats = {
 
 local Gear = {}
 
-Gear.SlotOrder = { "MainHand", "OffHand", "Helmet", "Chest", "Gloves", "Boots", "Amulet" } :: { Slot }
+Gear.SlotOrder = { "MainHand", "OffHand", "Helmet", "Shoulders", "Chest", "Gloves", "Boots", "Amulet" } :: { Slot }
 
 -- Pieza Común de nivel 1. El Crítico y la Celeridad propios de cada tipo de arma
 -- todavía no tienen número en el plan.
 local SLOTS: { [Slot]: { Main: number, Stamina: number, Crit: number, Haste: number } } = {
 	MainHand = { Main = 1.5, Stamina = 0, Crit = 0, Haste = 0 },
 	OffHand = { Main = 0.5, Stamina = 0, Crit = 0, Haste = 0 },
-	Helmet = { Main = 0.4, Stamina = 1, Crit = 0, Haste = 0 },
-	Chest = { Main = 0.6, Stamina = 1.5, Crit = 0, Haste = 0 },
-	Gloves = { Main = 0.4, Stamina = 0.5, Crit = 2, Haste = 0 },
-	Boots = { Main = 0.2, Stamina = 0.5, Crit = 0, Haste = 2 },
+	Helmet = { Main = 0.3, Stamina = 0.8, Crit = 0, Haste = 0 },
+	Shoulders = { Main = 0.3, Stamina = 0.7, Crit = 0, Haste = 0 },
+	Chest = { Main = 0.5, Stamina = 1.2, Crit = 0, Haste = 0 },
+	Gloves = { Main = 0.3, Stamina = 0.4, Crit = 2, Haste = 0 },
+	Boots = { Main = 0.2, Stamina = 0.4, Crit = 0, Haste = 2 },
 	Amulet = { Main = 0.8, Stamina = 0, Crit = 1, Haste = 1 },
 }
 
@@ -54,7 +55,7 @@ Gear.HasteCap = 30
 -- Reducción del set Común completo de tu nivel, cómo se reparte entre las piezas
 -- y lo que suma el escudo.
 Gear.SetArmor = { Plate = 0.25, Leather = 0.15, Cloth = 0.08 } :: { [Armor]: number }
-Gear.ArmorShare = { Helmet = 0.2, Chest = 0.4, Gloves = 0.2, Boots = 0.2 } :: { [string]: number }
+Gear.ArmorShare = { Helmet = 0.2, Shoulders = 0.15, Chest = 0.35, Gloves = 0.15, Boots = 0.15 } :: { [string]: number }
 Gear.ShieldArmor = 0.1
 Gear.ArmorCap = 0.6
 
