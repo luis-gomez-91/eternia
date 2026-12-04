@@ -499,6 +499,7 @@ Casi todo es instantáneo, porque el combate pide moverse y esquivar las zonas r
 - **Carga:** de 0,5 a 1,5 s. El hechizo sale solo al terminar, hacia el objetivo fijado.
 - **Canalizado:** el efecto ocurre mientras dura (de 1,5 a 3 s). Se puede cortar antes y se pierde lo que faltaba.
 - **Moverse:** mientras se carga o se canaliza, el personaje se mueve al 50% de su velocidad.
+- **Quieto en los más grandes:** Ventisca y las invocaciones de 1,5 s (Llamar bestia, Invocar diablillo e Invocar guardián) frenan al personaje, y moverse las corta. Si se lanzan corriendo no se cortan: solo al soltar el movimiento y volver a moverse, para no perderlas en móvil con el pulgar en el joystick.
 - **Esquivar cancela.** Una carga cancelada no gasta recurso ni empieza la espera. Un canalizado se cobra al empezar, así que cortarlo pierde lo que faltaba.
 - **El objetivo cuenta:** si el objetivo fijado muere o se sale de alcance durante la carga, se cancela sin gastar nada.
 - **Recibir daño no interrumpe** las cargas de los jugadores. Los hechizos de los enemigos se cortan con las activas que interrumpen (ver [Reglas de dificultad](#reglas-de-dificultad)).
@@ -513,16 +514,16 @@ Casi todo es instantáneo, porque el combate pide moverse y esquivar las zonas r
 |Paladín|Sagrado|Luz sagrada (carga 1 s): la curación grande a un aliado|
 |Paladín|Protección y Castigo|Ninguno|
 |Ranger|Tirador|Disparo apuntado (carga 1 s)|
-|Ranger|Bestias|Llamar bestia (carga 1,5 s)|
+|Ranger|Bestias|Llamar bestia (carga 1,5 s, quieto)|
 |Ranger|Trampero|Ninguno|
 |Mage|Fuego|Bola de fuego (carga 1 s)|
-|Mage|Escarcha|Ventisca (canalizado 3 s)|
+|Mage|Escarcha|Ventisca (canalizado 3 s, quieto)|
 |Mage|Arcano|Explosión arcana (carga 0,75 s) y Misiles arcanos (canalizado 1,5 s)|
 |Sacerdote|Luz|Círculo de sanación (carga 1 s)|
 |Sacerdote|Disciplina|Ninguno: es el sanador que cura mientras se mueve|
 |Sacerdote|Sombra|Tortura mental (canalizado 2 s)|
 |Brujo|Maldiciones|Ninguno: aplica daño en el tiempo y sigue moviéndose|
-|Brujo|Invocación|Invocar diablillo e Invocar guardián (carga 1,5 s)|
+|Brujo|Invocación|Invocar diablillo e Invocar guardián (carga 1,5 s, quieto)|
 |Brujo|Caos|Descarga del caos (carga 1 s)|
 
 Así cada clase de tela tiene ramas con carga y ramas más móviles, y quien prefiera no cargar tiene una opción en el Sacerdote (Disciplina) y en el Brujo (Maldiciones).
@@ -696,6 +697,8 @@ Las reducciones de daño se multiplican entre sí (Piel de hierro con Muro de es
 |Muro de escudo|Dura 12 s|
 
 **Ajuste con el muñeco (Fase 2):** con los números de la Fase 0, solo el kit de clase del Warrior (combo, Tajo y Grito) mataba al muñeco de nivel 50 en 65 s, casi como un Mage completo (unos 72 s), y con sus ramas Armas tardaba 33 s y Furia 43 s. Se bajó el Warrior para igualarlo al Mage: el combo pasó de 12, 12 y 22 a 6, 6 y 12, la Energía por golpe de 8 a 5 y el Tajo de 30 a 20.
+
+**Cerca y lejos (4 dic 2026):** quien pelea de cerca se arriesga más, así que pega más. El combo del Warrior subió a 8, 8 y 16, y los básicos a distancia bajaron (Ranger 5,5; Mage y Brujo 6,5; el Sacerdote sigue en 6): pegan por segundo algo más de la mitad que el combo. El daño de los de lejos sale de sus habilidades.
 
 #### Paladín: sus 3 ramas
 

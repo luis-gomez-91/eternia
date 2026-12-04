@@ -92,6 +92,7 @@ type Cast = {
 	startedAt: number,
 	humanoid: Humanoid,
 	channel: boolean, -- canalizado: ya salió, solo falta que termine
+	stopped: boolean, -- ya soltó el movimiento con el que empezó (Rooted)
 }
 local cast: Cast? = nil
 
@@ -262,6 +263,7 @@ local function startCast(abilityId: string, def: AbilityData.ActiveDef, target: 
 		startedAt = os.clock(),
 		humanoid = humanoid,
 		channel = channel == true,
+		stopped = false,
 	}
 	FeedbackController.PlayLocal(def.CastCue, target)
 end
@@ -278,7 +280,7 @@ local function updateSpeed()
 	local speed = StarterPlayer.CharacterWalkSpeed
 	local current = cast
 	if current then
-		speed *= current.def.CastMove or AbilityData.CastMove
+		speed *= if current.def.Rooted then 0 else current.def.CastMove or AbilityData.CastMove
 	end
 	local slowUntil = character:GetAttribute("SlowUntil")
 	local slowAmount = character:GetAttribute("SlowAmount")
@@ -316,9 +318,15 @@ local function updateCast()
 			return
 		end
 	end
-	if def.CastMoveCancels and current.humanoid.MoveDirection.Magnitude > 0.1 then
-		cancelCast()
-		return
+	if def.Rooted then
+		-- Si lo lanzó corriendo, se frena; lo corta volver a moverse después de
+		-- soltar (en móvil el pulgar suele seguir apoyado en el joystick).
+		if current.humanoid.MoveDirection.Magnitude < 0.1 then
+			current.stopped = true
+		elseif current.stopped then
+			cancelCast()
+			return
+		end
 	end
 	if os.clock() - current.startedAt < castDuration(def) then
 		return
