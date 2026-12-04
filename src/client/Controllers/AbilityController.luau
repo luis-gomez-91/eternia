@@ -107,7 +107,7 @@ local function getResource(): (number, number)
 	return if typeof(value) == "number" then value else 0, if typeof(max) == "number" then max else 0
 end
 
--- Costo de la activa ahora: cargas arcanas, Claridad y Arte de la guerra
+-- Costo de la activa ahora: cargas arcanas, Claridad, Arte de la guerra y Bastón del Rey Goblin
 -- (atributos del servidor).
 local function costOf(def: AbilityData.ActiveDef): number
 	if player:GetAttribute("FreeNext") == def.Id then
@@ -118,7 +118,9 @@ local function costOf(def: AbilityData.ActiveDef): number
 	local active = typeof(charges) == "number"
 		and typeof(untilTime) == "number"
 		and workspace:GetServerTimeNow() < untilTime
+	local discount = player:GetAttribute("NextDiscount")
 	return AbilityData.CostOf(def, if active then charges :: number else 0, player:GetAttribute("Clearcasting") == true)
+		* (1 - (if typeof(discount) == "number" then discount else 0))
 end
 
 -- La Orden de ataque (Command) solo con la bestia llamada (atributo del servidor).

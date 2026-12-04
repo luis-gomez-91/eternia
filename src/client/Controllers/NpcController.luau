@@ -192,8 +192,12 @@ local function renderShop(entry: Shown, shop: Shop)
 				{ level = item.Level }
 			)}`,
 			InventoryController.Compare(item),
-			owned,
 		}
+		local effect = Uniques.EffectText(item)
+		if effect then
+			table.insert(lines, `<font color="#{GOLD:ToHex()}">{effect}</font>`)
+		end
+		table.insert(lines, owned)
 		if reason then
 			table.insert(lines, Locale.T(`Shop.Error.{reason}`, { level = Dungeons.ById[dungeon].MinLevel[mode] }))
 		else

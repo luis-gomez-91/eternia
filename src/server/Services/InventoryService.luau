@@ -8,7 +8,7 @@
 --
 -- Las stats (Data/Gear) y el Poder de equipo se publican como atributos del
 -- jugador (StatMain, StatStamina, StatHealth, StatArmor, StatCrit, StatHaste,
--- GearPower); la vida máxima del personaje sale de StatHealth y la Armadura se
+-- GearPower), y el arma única con efecto propio, en WeaponEffect; la vida máxima del personaje sale de StatHealth y la Armadura se
 -- descuenta aquí de cada golpe. El cliente recibe el inventario
 -- completo por InventorySync tras cada cambio.
 --
@@ -106,6 +106,7 @@ function InventoryService.Refresh(player: Player)
 	player:SetAttribute("StatHaste", stats.Haste)
 	player:SetAttribute("GearPower", Items.TotalPower(equipped))
 	player:SetAttribute("GearLook", GearLooks.Describe(equipped))
+	player:SetAttribute("WeaponEffect", Uniques.EffectOf(equipped))
 	applyHealth(player, stats.Health)
 end
 

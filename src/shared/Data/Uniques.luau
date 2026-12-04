@@ -12,6 +12,7 @@
 
 local Dungeons = require(script.Parent.Dungeons)
 local Items = require(script.Parent.Items)
+local Locale = require(script.Parent.Parent.Locale)
 
 export type UniqueDef = {
 	Id: string,
@@ -21,6 +22,24 @@ export type UniqueDef = {
 	-- Armas y secundarias: clases que la usan y su campo `Weapon` (DEFAULT: el arma
 	-- de siempre de la clase, o un escudo).
 	Classes: { [string]: string }?,
+}
+
+-- Efecto propio de un arma (el servidor lo aplica en Combat/WeaponEffects). Las
+-- fracciones menores que 1 se muestran como porcentaje.
+export type EffectDef = {
+	Every: number?, -- actúa en uno de cada tantos golpes básicos que aciertan:
+	Shield: number?, -- escudo, fracción de la vida del jugador
+	Root: number?, -- segundos que enraíza (a los jefes no)
+	Below: number?, -- contra enemigos con menos de esta fracción de vida:
+	Damage: number?, -- daño extra
+	Chance: number?, -- probabilidad de Discount (al usar una activa) o Absorb (al curar con una)
+	Discount: number?, -- fracción que cuesta menos la próxima activa
+	Absorb: number?, -- fracción de la curación que queda como escudo
+	Stack: number?, -- daño extra por cada activa que golpea,
+	Max: number?, -- hasta tantas veces
+	Shielded: number?, -- daño extra contra enemigos con escudo
+	Mana: number?, -- fracción del maná que devuelve interrumpir un hechizo
+	Duration: number?, -- segundos del escudo o de las acumulaciones
 }
 
 local Uniques = {}
@@ -108,6 +127,42 @@ boss("KragKing", "Krag", LAST, LAST_WEAPONS, "Seal")
 boss("SandGuardian", "SandGuard", FIRST, {}, "Pendant")
 boss("MummyPriestess", "Priestess", SECOND, SECOND_WEAPONS)
 boss("Pharaoh", "Pharaoh", LAST, LAST_WEAPONS, "Seal")
+
+-- Efecto de cada arma del jefe final, por el Id del único. Su texto es la clave
+-- Item.Effect.<Id>, con los números de aquí como argumentos en minúscula.
+Uniques.Effects = {
+	KragMace = { Every = 5, Shield = 0.05, Duration = 6 },
+	KragGreatsword = { Below = 0.3, Damage = 0.08 },
+	KragBow = { Every = 6, Root = 1 },
+	KragStaff = { Chance = 0.1, Discount = 0.5 },
+	PharaohMace = { Chance = 0.1, Absorb = 0.2, Duration = 6 },
+	PharaohGreatsword = { Stack = 0.02, Max = 3, Duration = 6 },
+	PharaohBow = { Shielded = 0.2 },
+	PharaohStaff = { Mana = 0.1 },
+} :: { [string]: EffectDef }
+
+-- Qué hace el arma, para el detalle y la tienda (nil si no tiene efecto).
+function Uniques.EffectText(item: Items.Item): string?
+	local effect = Uniques.Effects[item.Unique or ""]
+	if not effect then
+		return nil
+	end
+	local args: { [string]: number } = {}
+	for name, value in effect :: any do
+		args[string.lower(name)] = if value < 1 then math.round(value * 1000) / 10 else value
+	end
+	return Locale.T(`Item.Effect.{item.Unique}`, args)
+end
+
+-- Id del único con efecto entre las piezas que suman stats (nil si no hay).
+function Uniques.EffectOf(equipped: { Items.Item }): string?
+	for _, item in equipped do
+		if item.Slot == "MainHand" and Uniques.Effects[item.Unique or ""] then
+			return item.Unique
+		end
+	end
+	return nil
+end
 
 -- Mazmorra de cada jefe y su nivel en normal. La tienda las muestra en orden.
 Uniques.DungeonOrder = { "BlackrootDen", "ForgottenTomb" }

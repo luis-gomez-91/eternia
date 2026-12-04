@@ -1078,6 +1078,14 @@ Item.Unique.PharaohGreatsword,Pharaoh's Greatsword,Objeto único de un jefe de m
 Item.Unique.PharaohBow,Pharaoh's Bow,Objeto único de un jefe de mazmorra,,Arco del Faraón
 Item.Unique.PharaohStaff,Pharaoh's Staff,Objeto único de un jefe de mazmorra,,Bastón del Faraón
 Item.Unique.PharaohSeal,Pharaoh's Seal,Objeto único de un jefe de mazmorra,,Sello del Faraón
+Item.Effect.KragMace,Every {every}th basic attack that lands gives you a shield worth {shield}% of your health for {duration} s.,Efecto de un arma única,,Cada {every}.º golpe básico que acierta te da un escudo del {shield}% de tu vida por {duration} s.
+Item.Effect.KragGreatsword,+{damage}% damage to enemies below {below}% health.,Efecto de un arma única,,+{damage}% de daño a enemigos con menos del {below}% de vida.
+Item.Effect.KragBow,Every {every}th basic shot that lands roots the enemy for {root} s (not bosses).,Efecto de un arma única,,Cada {every}.º disparo básico que acierta enraíza {root} s (a los jefes no).
+Item.Effect.KragStaff,"When you use an ability, {chance}% chance that the next one costs {discount}% less.",Efecto de un arma única,,"Al usar una habilidad, {chance}% de que la siguiente cueste {discount}% menos."
+Item.Effect.PharaohMace,"When you heal with an ability, {chance}% chance to also leave a shield worth {absorb}% of it for {duration} s.",Efecto de un arma única,,"Al curar con una habilidad, {chance}% de dejar además un escudo del {absorb}% de lo curado por {duration} s."
+Item.Effect.PharaohGreatsword,"Each ability that hits gives +{stack}% damage for {duration} s, up to {max} times.",Efecto de un arma única,,"Cada habilidad que golpea da +{stack}% de daño por {duration} s, hasta {max} veces."
+Item.Effect.PharaohBow,+{shielded}% damage to enemies with a shield.,Efecto de un arma única,,+{shielded}% de daño a enemigos con escudo.
+Item.Effect.PharaohStaff,Interrupting a spell gives back {mana}% of your mana.,Efecto de un arma única,,Interrumpir un hechizo devuelve {mana}% de tu maná.
 Npc.Action.Uniques,Boss treasures,Botón de la Vigía Sela: comprar objetos únicos de jefes con Insignias,,Tesoros de jefes
 Shop.Prompt,I trade Insignias for boss treasures. From which dungeon?,Tienda de únicos: elegir mazmorra,,Cambio Insignias por tesoros de jefes. ¿De qué mazmorra?
 Shop.Owned,You have {insignias} Insignias,Insignias que tiene el jugador,,Tienes {insignias} Insignias
