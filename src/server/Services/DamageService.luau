@@ -5,6 +5,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local DodgeService = require(script.Parent.DodgeService)
 
@@ -100,6 +101,13 @@ function DamageService.Apply(
 	local health = target:GetAttribute("Health")
 	if typeof(health) ~= "number" or health <= 0 or amount <= 0 or target:GetAttribute("Evading") then
 		return 0
+	end
+	-- Diferencia de nivel: los mobs del mundo llevan GapLevel (los de mazmorra y
+	-- los muñecos, no).
+	local gapLevel = target:GetAttribute("GapLevel")
+	if source and typeof(gapLevel) == "number" then
+		local scale = Progression.DamageDealtScale(gapLevel, Progression.LevelOf(source))
+		amount = math.max(1, math.round(amount * scale))
 	end
 	-- Aturdido o expuesto (Krag sin escudo): recibe más daño.
 	local taken = target:GetAttribute("DamageTakenMult")

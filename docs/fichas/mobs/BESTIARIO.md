@@ -35,6 +35,8 @@ Cada mob común es de un tipo, que fija su golpe básico. El golpe básico no ll
 
 "Daño por golpe (base)" es la proporción frente a un Bruto del mismo nivel: así el daño por segundo de todos los tipos que pelean queda parecido y lo que cambia es el ritmo. Los jefes y élites tienen su golpe básico del tipo que les toque, más sus mecánicas.
 
+Los números de daño de las tablas son de **nivel 1** y crecen 8% por nivel. La plantilla del mob los multiplica: Débil ×0,75, Normal y Resistente ×1, Élite ×2 ([plantillas](../niveles.md#plantillas-de-mob-nivel-1)). Los mobs del evento no llevan plantilla (×1).
+
 ### Activas
 
 De 0 a 2 por mob común (los jefes, las que pida su ficha). Cada activa es de una de estas clases:
@@ -67,13 +69,13 @@ Lo básico: golpes básicos, un solo lanzador con barras y manadas neutrales par
 |---|---|---|---|---|---|---|
 | Goblin de abordaje (tutorial) | Barco | Bruto | Hostil | Garrotazo, 5 cada 3 s | — | — |
 | Goblin Saqueador | Claro, Ruinas | Bruto | Hostil | Garrotazo, 6 cada 2 s | — | Huida |
-| Araña Escupidora | Claro, Bosque Profundo | Tirador | Hostil | Escupitajo de veneno, 9 cada 2,5 s (30 studs); de cerca mordida 7 cada 3 s | — | — |
-| Lobo Gris | Claro, Bosque Profundo | Rápido | Neutral | Mordida, 6 cada 1,5 s | Embestida (zona roja, 18, cada 6 s) | Manada |
-| Chamán Goblin | Ruinas | Lanzador | Hostil | Chispa de raíz, 8 cada 3 s (26 studs); de cerca bastonazo 6 cada 1,8 s | Espina negra (barra 1,6 s, 16 y ralentiza, cada 8 s) · Tótem de raíz (barra 2 s, cada 15 s) · Lluvia de fuego (barra 1,5 s y zona roja, 16, cada 13 s) | — |
-| Guardián de Musgo | Bosque Profundo | Pesado | Neutral | Puñetazo, 22 cada 3 s | Temblor (zona roja, cada 9 s) | Piel dura |
-| Capataz Goblin | Ruinas | Pesado | Hostil | Garrote, 20 cada 3 s | — | Furia |
-| Portaestandarte (evento) | Molino | Pesado | Hostil | Garrote, 20 cada 3 s | Estandarte de guerra (apoyo, cada 25 s) | — |
-| Colmillo Gris (élite) | Bosque Profundo | Rápido | Hostil | Mordida, 12 cada 1,5 s | Triple embestida (zona roja) · Aullido (fases) | — |
+| Araña Escupidora | Claro, Bosque Profundo | Tirador | Hostil | Escupitajo de veneno, 6 cada 2,5 s (30 studs); de cerca mordida 4,5 cada 3 s | — | — |
+| Lobo Gris | Claro, Bosque Profundo | Rápido | Neutral | Mordida, 4,5 cada 1,5 s | Embestida (zona roja, 13,5, cada 6 s) | Manada |
+| Chamán Goblin | Ruinas | Lanzador | Hostil | Chispa de raíz, 6 cada 3 s (26 studs); de cerca bastonazo 4,5 cada 1,8 s | Espina negra (barra 1,6 s, 12 y ralentiza, cada 8 s) · Tótem de raíz (barra 2 s, cada 15 s) · Lluvia de fuego (barra 1,5 s y zona roja, 12, cada 13 s) | — |
+| Guardián de Musgo | Bosque Profundo | Pesado | Neutral | Puñetazo, 9 cada 3 s | Temblor (zona roja, cada 9 s) | Piel dura |
+| Capataz Goblin | Ruinas | Pesado | Hostil | Garrote, 9 cada 3 s | — | Furia |
+| Portaestandarte (evento) | Molino | Pesado | Hostil | Garrote, 9 cada 3 s | Estandarte de guerra (apoyo, cada 25 s) | — |
+| Colmillo Gris (élite) | Bosque Profundo | Rápido | Hostil | Mordida, 4,5 cada 1,5 s | Triple embestida (zona roja) · Aullido (fases) | — |
 
 Guarida de Raíz Negra (mazmorra): Cría de Araña (rápido, revienta), Raíz viva y Saco de huevos (objetos), y los jefes Gruñón, Madre Araña y Krag con sus fichas.
 
@@ -83,16 +85,16 @@ Más tiradores y el primer lanzador que cura: hay que elegir objetivo e interrum
 
 | Mob | Subárea | Tipo | Actitud | Golpe básico | Activas | Pasivas |
 |---|---|---|---|---|---|---|
-| Escorpión de Arena | Oasis de Sal | Bruto | Neutral | Tenaza, 18 cada 2 s | Aguijón (zona roja, 28 y ralentiza, cada 6 s) | — |
-| Escarabajo Cavador | Oasis de Sal, Dunas | Rápido | Neutral | Mordida, 11 cada 1,5 s | Embestida (zona roja, cada 6 s) | Manada |
-| Bandido del Desierto | Dunas | Bruto | Hostil | Tajo, 16 cada 2 s | Cuchillo lanzado (zona roja, cada 7 s) | Huida |
-| Ballestero Bandido | Dunas | Tirador | Hostil | Virote, 30 cada 2,5 s (35 studs) | Virote pesado (barra 1,5 s, 55, cada 10 s) | — |
-| Momia Vendada | Ciudad Enterrada | Pesado | Hostil | Puñetazo, 39 cada 3 s | Palmada (zona roja, cada 9 s) | — |
-| Escorpión Rey (élite) | Oasis de Sal | Pesado | Hostil | Tenazas, 52 cada 3,5 s | Aguijón (zona roja) | — |
-| Cabecilla Rashid (guarida de bandidos) | Dunas | Bruto | Hostil | Tajo, 42 cada 3 s | Látigo (zona roja) · Silbato (invoca) | — |
-| Tamborilero Bandido (evento) | Dunas | Bruto | Hostil | Tajo, 16 cada 2 s | Tambor de guerra (apoyo) | — |
+| Escorpión de Arena | Oasis de Sal | Bruto | Neutral | Tenaza, 6 cada 2 s | Aguijón (zona roja, 9,5 y ralentiza, cada 6 s) | — |
+| Escarabajo Cavador | Oasis de Sal, Dunas | Rápido | Neutral | Mordida, 4,5 cada 1,5 s | Embestida (zona roja, cada 6 s) | Manada |
+| Bandido del Desierto | Dunas | Bruto | Hostil | Tajo, 6 cada 2 s | Cuchillo lanzado (zona roja, cada 7 s) | Huida |
+| Ballestero Bandido | Dunas | Tirador | Hostil | Virote, 6 cada 2,5 s (35 studs) | Virote pesado (barra 1,5 s, 11, cada 10 s) | — |
+| Momia Vendada | Ciudad Enterrada | Pesado | Hostil | Puñetazo, 9 cada 3 s | Palmada (zona roja, cada 9 s) | — |
+| Escorpión Rey (élite) | Oasis de Sal | Pesado | Hostil | Tenazas, 10 cada 3,5 s | Aguijón (zona roja) | — |
+| Cabecilla Rashid (guarida de bandidos) | Dunas | Bruto | Hostil | Tajo, 9 cada 3 s | Látigo (zona roja) · Silbato (invoca) | — |
+| Tamborilero Bandido (evento) | Dunas | Bruto | Hostil | Tajo, 6 cada 2 s | Tambor de guerra (apoyo) | — |
 
-Tumba del Faraón Olvidado (mazmorra): Sacerdote Vendado (lanzador: rayo 34 cada 3 s, Luz de curación canalizada, escudo a un aliado), Centurión, Guardia de Arena, canopes y ankhs, y los jefes con sus fichas.
+Tumba del Faraón Olvidado (mazmorra): Sacerdote Vendado (lanzador: rayo 6 cada 3 s, Luz de curación canalizada, escudo a un aliado), Centurión, Guardia de Arena, canopes y ankhs, y los jefes con sus fichas.
 
 ## Picos Helados (niveles 20 a 30, borrador)
 

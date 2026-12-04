@@ -22,12 +22,12 @@ Lobo gris con patas y orejas oscuras y ojos amarillos. Provisorio: bloques (`Wol
 | Mordida | Rectángulo rojo de 6 × 4,5 al frente, 0,55 s | Golpe corto entre embestidas | 8 | 2 s |
 
 ## Vida y daño por nivel
-Propuesta: +12% por nivel. En la prueba es nivel 3. Da 25 XP al matarlo (`XP` en `Data/Mobs`).
-| Nivel | Vida | Daño (embestida / mordida) |
+Plantilla Normal ([niveles](../niveles.md#plantillas-de-mob-nivel-1)), 8% más por nivel. Daño del golpe básico; el de los otros ataques está en el [Bestiario](BESTIARIO.md) o en `Data/Mobs`, en nivel 1.
+
+| Nivel | Vida | Daño |
 |---|---|---|
-| 1 | 185 | 15 / 7 |
-| 3 (prueba) | 220 | 18 / 8 |
-| 10 | 345 | 28 / 13 |
+| 1 | 250 | 5 |
+| 10 | 500 | 9 |
 
 ## Qué suelta
 - Fase 0: nada.

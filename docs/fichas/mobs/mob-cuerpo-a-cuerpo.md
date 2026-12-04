@@ -21,12 +21,12 @@ Goblin bajo y verde, orejas largas, ojos ámbar y un garrote de madera. Modelo 3
 | Garrotazo | Rectángulo rojo de 6,5 × 5 al frente que se llena en 0,7 s; el goblin brilla en rojo | Golpe frontal. Después queda 0,9 s quieto: la ventana para pegarle | 8 | 2,6 s |
 
 ## Vida y daño por nivel
-Propuesta: +12% por nivel. En la prueba es nivel 2. Da 20 XP al matarlo (`XP` en `Data/Mobs`).
+Plantilla Normal ([niveles](../niveles.md#plantillas-de-mob-nivel-1)), 8% más por nivel. Daño del golpe básico; el de los otros ataques está en el [Bestiario](BESTIARIO.md) o en `Data/Mobs`, en nivel 1.
+
 | Nivel | Vida | Daño |
 |---|---|---|
-| 1 | 160 | 7 |
-| 2 (prueba) | 180 | 8 |
-| 10 | 340 | 15 |
+| 1 | 250 | 6 |
+| 10 | 500 | 12 |
 
 ## Qué suelta
 - Fase 0: nada (no hay loot todavía).

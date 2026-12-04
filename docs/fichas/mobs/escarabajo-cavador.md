@@ -22,13 +22,14 @@ Sale de la arena y embiste en línea recta, como el Lobo Gris, pero más lento y
 | Mordisco | Rectángulo rojo de 4 × 3,5, 0,7 s | Daño directo | 18 (nivel 11) | 2,5 s |
 
 ## Vida y daño por nivel
-+12% por nivel desde el nivel base. XP: 15 + 4 × nivel. Nivel base 11.
+Plantilla Normal ([niveles](../niveles.md#plantillas-de-mob-nivel-1)), 8% más por nivel. Daño del golpe básico; el de los otros ataques está en el [Bestiario](BESTIARIO.md) o en `Data/Mobs`, en nivel 1.
+
 | Nivel | Vida | Daño |
 |---|---|---|
-| 11 | 300 | 30 |
-| 13 | 376 | 38 |
-| 18 | 663 | 66 |
-| 20 | 832 | 83 |
+| 11 | 540 | 10 |
+| 13 | 630 | 11 |
+| 18 | 925 | 17 |
+| 20 | 1.079 | 19 |
 
 ## Qué suelta
 - Botín de mob suelto (`MOB_LOOT`) fuera de la tumba; en la tumba los de los canopes y la Plaga no dan XP ni botín.

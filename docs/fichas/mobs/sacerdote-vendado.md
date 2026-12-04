@@ -23,12 +23,13 @@ Enseña la mecánica de la mazmorra desde los mobs comunes: pone **escudos** a s
 | Rayo menor | Línea roja de 2 de ancho hasta 24 studs, 0,9 s | Proyectil que daña al primero que toca | 40 (nivel 18) | 3,5 s |
 
 ## Vida y daño por nivel
-+12% por nivel desde el nivel base. XP: 15 + 4 × nivel. Nivel base 18.
+Plantilla Resistente ([niveles](../niveles.md#plantillas-de-mob-nivel-1)), 8% más por nivel. Daño del golpe básico; el de los otros ataques está en el [Bestiario](BESTIARIO.md) o en `Data/Mobs`, en nivel 1.
+
 | Nivel | Vida | Daño |
 |---|---|---|
-| 18 | 520 | 40 |
-| 19 | 582 | 45 |
-| 20 | 652 | 50 |
+| 18 | 1.480 | 22 |
+| 19 | 1.598 | 24 |
+| 20 | 1.726 | 26 |
 
 ## Qué suelta
 - Botín de mob suelto (`MOB_LOOT`).

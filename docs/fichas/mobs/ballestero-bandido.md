@@ -22,13 +22,14 @@ Dispara desde la distancia y se esconde tras las dunas. Enseña a usar la cobert
 | Virote pesado | Línea roja de 3 de ancho, 1,6 s; apunta con una luz roja | Mismo, pero atraviesa a todos en la línea | 55 (nivel 14) | 10 s |
 
 ## Vida y daño por nivel
-+12% por nivel desde el nivel base. XP: 15 + 4 × nivel. Nivel base 14.
+Plantilla Normal ([niveles](../niveles.md#plantillas-de-mob-nivel-1)), 8% más por nivel. Daño del golpe básico; el de los otros ataques está en el [Bestiario](BESTIARIO.md) o en `Data/Mobs`, en nivel 1.
+
 | Nivel | Vida | Daño |
 |---|---|---|
-| 14 | 290 | 36 |
-| 15 | 325 | 40 |
-| 16 | 364 | 45 |
-| 17 | 407 | 51 |
+| 14 | 680 | 16 |
+| 15 | 734 | 18 |
+| 16 | 793 | 19 |
+| 17 | 856 | 21 |
 
 ## Qué suelta
 - Botín de mob suelto (`MOB_LOOT`).

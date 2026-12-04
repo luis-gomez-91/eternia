@@ -22,13 +22,14 @@ Enseña a no quedarse pegado al enemigo: pica con la cola y ralentiza. Va de a 2
 | Aguijón | Línea roja corta (7 × 2,5), 1,1 s; la cola se levanta | Daño y ralentiza 30% durante 3 s | 28 (nivel 10) | 6 s |
 
 ## Vida y daño por nivel
-+12% por nivel desde el nivel base. XP: 15 + 4 × nivel. Nivel base 10.
+Plantilla Normal ([niveles](../niveles.md#plantillas-de-mob-nivel-1)), 8% más por nivel. Daño del golpe básico; el de los otros ataques está en el [Bestiario](BESTIARIO.md) o en `Data/Mobs`, en nivel 1.
+
 | Nivel | Vida | Daño |
 |---|---|---|
-| 10 | 330 | 22 |
-| 12 | 414 | 28 |
-| 14 | 519 | 35 |
-| 16 | 651 | 43 |
+| 10 | 500 | 12 |
+| 12 | 583 | 14 |
+| 14 | 680 | 16 |
+| 16 | 793 | 19 |
 
 ## Qué suelta
 - Botín de mob suelto (`MOB_LOOT`).

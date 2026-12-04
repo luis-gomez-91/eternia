@@ -11,6 +11,8 @@ Una pieza no entra a construcción sin su ficha aprobada, ni a arte final sin pa
 2. Nombre del archivo en minúsculas con guiones: `jefes/ignaroth-el-dragon.md`.
 3. Llenarla y cambiar el estado a medida que avanza.
 
+Los números de vida y daño de las fichas de jefes son los de su primera versión. En el juego mandan los de `Data/Mobs`, que son de nivel 1 y crecen 8% por nivel ([curva de poder](../PLAN.md#curva-de-poder)).
+
 ## Estados
 
 `Borrador` → `Aprobada` → `En caja gris` → `Probada` → `Arte final` → `Terminada`

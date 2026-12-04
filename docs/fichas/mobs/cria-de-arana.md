@@ -21,7 +21,7 @@ Una Araña Escupidora en chico (un tercio de su tamaño), más clara y con el ab
 | Reventar | Al llegar a 3 studs de un jugador se para; círculo rojo de radio 3, 0,8 s | Explota y muere. Deja a los alcanzados envenenados 4 s (3 por segundo) | 12 (nivel 8) | Una vez |
 
 ## Vida y daño por nivel
-+12% por nivel. No da XP.
+8% más por nivel. No da XP.
 | Nivel | Vida | Daño (reventar) |
 |---|---|---|
 | 8 | 40 | 12 |

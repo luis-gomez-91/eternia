@@ -2,9 +2,9 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (pechera, guantes, botas y atuendo base)
+**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (plantillas de mobs y diferencia de nivel)
 
-**Próxima sesión:** "Sigue E2: la diferencia de nivel y las plantillas de mobs (reemplazar el puente `Progression.MobHealthScale`/`MobDamageScale`). Pruébalo en Studio y cierra con cerrar-cambio. Queda además la tanda 4 del aspecto del equipo (color por rareza, ocultar el casco y tercer escalón)."
+**Próxima sesión:** "Sigue E2: tanda 4 del aspecto del equipo (color por rareza, ocultar el casco y tercer escalón). Pruébala en Studio y cierra con cerrar-cambio."
 
 ## Fases
 
@@ -362,13 +362,13 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
   - [ ] Tanda 4: color por rareza, ocultar el casco y tercer escalón
   - [ ] Ícono propio por tipo de equipo normal (hoy toman prestado el de una pieza de jefe)
   - [ ] Celeridad en canalizados y ataque básico; Intelecto sube el maná máximo; las habilidades de escudo piden escudo
-  - [ ] Plantillas de mobs: reemplazar el puente `Progression.MobHealthScale`/`MobDamageScale`
+  - [x] Plantillas de mobs en `Data/Mobs`, sin el puente (3 dic 2026, [medido en Studio](fichas/niveles.md#medido-en-el-juego-3-dic-2026))
   - [ ] Volver a probar jefes y especializaciones con las stats nuevas
   - [ ] Dar número al Crítico y la Celeridad propios de cada tipo de arma (hoy el plan dice «según el arma»)
-- [ ] Diferencia de nivel en el daño y XP según el color ([reglas](PLAN.md#reglas-de-dificultad))
+- [x] Diferencia de nivel en el daño y XP según el color ([reglas](PLAN.md#reglas-de-dificultad))
 - [ ] Medir en el juego el tiempo entre un mob y el siguiente y ajustar los mobs por nivel y las horas por banda ([revisión](fichas/niveles.md#revisión-con-cálculos-3-dic-2026-sin-probar-en-el-juego): con 15 s salen unas 11 h solo con mobs, contra 20 a 25 del plan)
 - [ ] XP nueva por nivel y recalcular la de encargos, mazmorras, eventos y tutorial (y las fichas que la dicen)
-  - [ ] Fórmula de XP y curva de poder en juego y probadas en Studio (3 dic 2026: pruebas 188/188 y XP de mobs correcta). Falta medir que no se suba demasiado rápido ni lento; la diferencia de nivel sigue sin usarse en el combate
+  - [ ] Fórmula de XP y curva de poder en juego y probadas en Studio (3 dic 2026: pruebas 188/188 y XP de mobs correcta). Falta medir que no se suba demasiado rápido ni lento
 - [ ] [Rangos y rasgos de los mobs](PLAN.md#rangos-de-los-mobs), con su placa y su tamaño
 - [ ] [Botín por mob](PLAN.md#botín-por-mob): una lista por mob con probabilidad por objeto y por rango ([Bestiario](fichas/mobs/BESTIARIO.md#botín)), materiales y contador de muertes por mob
 - [ ] [Armas](PLAN.md#armas), paso 1: Warrior con arma y escudo y con mandoble
@@ -653,3 +653,4 @@ Ninguna por ahora.
 | 3 dic 2026 | Armas y escudo visibles según lo equipado: 14 mallas con `generate_mesh` (todas salieron al primer intento), arcos y espadas girados. El Warrior ahora muestra escudo si lo equipa; sin arma puesta cada clase sigue con la de antes. Probado en Studio con las 12 combinaciones, 188/188 |
 | 3 dic 2026 | Aspecto del equipo, tanda 2: casco (cuero) o capucha (tela) y hombreras de cuero y tela en 2 escalones; el casco puesto reemplaza la capucha del Ranger y del Brujo y el sombrero del Mage (el halo del Sacerdote se queda). 8 mallas con `generate_mesh`, mallas y texturas Approved. Las primeras hombreras de cuero y la avanzada de tela salieron como chalecos: se rehicieron pidiendo una cúpula sola. 188/188 pruebas; probado en Studio (maniquí, y Mage y Ranger con avatar real) |
 | 3 dic 2026 | Aspecto del equipo, tanda 3: pechera como ropa en capas, con las jaulas de una camiseta gratuita de Roblox sobre mallas de `generate_mesh` (sin subir nada), guantes y botas rígidos estirados a la parte, y atuendo base. 21 mallas y 21 texturas Approved. No funcionó: subir la malla reajustada desde el plugin (`CreateAssetAsync` no disponible y HTTP local fuera de la lista permitida); se usa la malla a su tamaño, con las jaulas desplazadas. Se rehicieron unas botas que salieron en par y un guante azul. 188/188 pruebas, stylua y selene limpios; en consola solo el aviso conocido del asset 203785492. Sin probar en móvil |
+| 3 dic 2026 | E2: plantillas de mobs (Débil, Normal, Resistente, Élite), todos los números de `Data/Mobs` en nivel 1 con la curva de 8%, diferencia de nivel en el daño (no en mazmorras) y XP según el color. Se quitó el puente. Los mobs de las Arenas pegaban el doble de la meta y bajaron; los jefes de mazmorra tienen entre 8 y 19% más de vida; los objetivos de los eventos tienen vida fija. Pruebas 187/187; en Studio (PC, Warrior) un mob normal cae en 8,6 a 12 s y un élite en 57 s, y Gruñón se probó 45 s. También corrieron los dos eventos de zona y el Escorpión Rey, sin errores en consola. Sin probar: otras clases, jefes completos y el simulador de móvil (no cambió la interfaz). El perfil quedó como estaba |

@@ -1,6 +1,6 @@
 # Tabla de niveles 1 a 50
 
-**Estado:** Borrador para revisar (3 dic 2026) · Reglas en [PLAN.md](../PLAN.md#curva-de-poder) · El código ya usa estas stats para el jugador (3 dic 2026); los mobs aún no usan las plantillas (llevan un [puente](../PLAN.md#curva-de-poder))
+**Estado:** Borrador para revisar (3 dic 2026) · Reglas en [PLAN.md](../PLAN.md#curva-de-poder) · El código ya usa estas stats para el jugador (3 dic 2026); y los mobs, sus plantillas
 
 Jugador con el set Común completo de su nivel y arma Común. Mobs: golpe de un Bruto (cada 2 s); los otros tipos cambian el ritmo, no el daño por segundo.
 
@@ -14,6 +14,15 @@ Jugador con el set Común completo de su nivel y arma Común. Mobs: golpe de un 
 |Élite|1.500|12|
 
 Los jefes salen de su ficha, escalados con la misma curva.
+
+| Plantilla | Mobs de las zonas 1 y 2 |
+|---|---|
+| Débil | Araña Escupidora, Chamán Goblin |
+| Normal | Goblin Saqueador, Lobo Gris, Escorpión de Arena, Bandido, Ballestero, Escarabajo |
+| Resistente | Guardián de Musgo, Momia, Sacerdote Vendado |
+| Élite | Colmillo Gris, Capataz Goblin, Guardia de Arena, Escorpión Rey, Cabecilla Rashid, Centurión |
+
+Los jefes, los objetos (tótems, sacos, estandartes) y los élites de los eventos llevan su propia vida de nivel 1.
 
 ## Por nivel
 
@@ -87,6 +96,20 @@ Los jefes salen de su ficha, escalados con la misma curva.
 | 40–50 | 175.583 | 906 | 3,8 | 8 |
 
 **Problema:** en total son unas 11 horas matando solo mobs, y el plan pide de 20 a 25 y que matar mobs sea la vía lenta. Con encargos y mazmorras se llegaría al 50 bastante antes. Los 15 s son un supuesto: medirlo en el juego antes de cambiar la fórmula. Si se confirma, los mobs por nivel tienen que subir al menos al doble.
+
+## Medido en el juego (3 dic 2026)
+
+Warrior con set Común de placa de su nivel, solo con ataque básico y Tajo, sin esquivar:
+
+| Pelea | Tarda en morir | Vida que pierde por segundo |
+|---|---|---|
+| Lobo 1 contra jugador 1 sin equipo | 12,4 s | 2,3% |
+| Lobo 2 contra jugador 2 | 8,6 s | 1% |
+| Lobo 2 contra jugador 6 | 3,8 s | 0,4% |
+| Escorpión 10 contra jugador 6 | 15 s | 2,9% |
+| Bandido 10 contra jugador 10 | 11,4 s | 1,1% |
+| Momia 17 contra jugador 17 | 12,2 s | 1,5% |
+| Colmillo Gris 7 (élite) contra jugador 7 | 57 s | 3,5% |
 
 ## Qué revisar
 
