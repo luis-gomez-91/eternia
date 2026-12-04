@@ -25,6 +25,7 @@ local Items = require(ReplicatedStorage.Shared.Data.Items)
 local MobLoot = require(ReplicatedStorage.Shared.Data.MobLoot)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Uniques = require(ReplicatedStorage.Shared.Data.Uniques)
 local Locale = require(ReplicatedStorage.Shared.Locale)
 local FeedbackController = require(script.Parent.FeedbackController)
 local SettingsController = require(script.Parent.SettingsController)
@@ -66,6 +67,11 @@ local SLOT_SPOTS: { [string]: UDim2 } = {
 }
 local ACTION_HEIGHT = if TOUCH then 60 else 40
 local CLOSE_SIZE = if TOUCH then 44 else 32
+-- Alto del detalle, y con el efecto de un arma única. En PC siempre hay lugar
+-- para el efecto; en táctil, la mochila se achica solo cuando lo tiene.
+local DETAIL_HEIGHT = 76
+local EFFECT_HEIGHT = 32
+local DETAIL_SPACE = if TOUCH then DETAIL_HEIGHT else DETAIL_HEIGHT + EFFECT_HEIGHT
 local TAB_STEP = 108 -- pestañas de táctil
 
 local function bagHeight(rows: number): number
@@ -77,7 +83,7 @@ local function detailTop(rows: number): number
 end
 
 local function panelHeight(rows: number): number
-	return detailTop(rows) + 76 + 12
+	return detailTop(rows) + DETAIL_SPACE + 12
 end
 local DARK = Color3.fromRGB(25, 25, 30)
 local PANEL = Color3.fromRGB(38, 34, 32)
@@ -199,6 +205,7 @@ type Ui = {
 	detailName: TextLabel,
 	detailInfo: TextLabel,
 	detailStats: TextLabel,
+	detailEffect: TextLabel,
 	action: TextButton,
 	actionOffHand: TextButton,
 	layoutActions: (both: boolean) -> (),
@@ -403,6 +410,7 @@ local function render()
 		item = equipped[current.id]
 	end
 	ui.detail.Visible = item ~= nil
+	ui.detailEffect.Text = item and Uniques.EffectText(item) or ""
 	if not TOUCH then
 		ui.materials.Visible = item == nil
 	end
@@ -723,7 +731,7 @@ local function buildUi(): Ui
 	materialsLabel.RichText = true
 	materialsLabel.TextYAlignment = Enum.TextYAlignment.Top
 	materialsLabel.LineHeight = 1.15
-	materialsLabel.Size = UDim2.fromOffset(BAG_WIDTH, if TOUCH then 260 else 76)
+	materialsLabel.Size = UDim2.fromOffset(BAG_WIDTH, if TOUCH then 260 else DETAIL_SPACE)
 	materialsLabel.Position = UDim2.fromOffset(BAG_LEFT, BAG_TOP + 6)
 	shrinkToFit(materialsLabel, 9)
 
@@ -764,7 +772,7 @@ local function buildUi(): Ui
 	-- Detalle del ítem elegido, abajo a la derecha.
 	local detail = Instance.new("Frame")
 	detail.Name = "Detail"
-	detail.Size = UDim2.fromOffset(BAG_WIDTH, 76)
+	detail.Size = UDim2.fromOffset(BAG_WIDTH, DETAIL_SPACE)
 	detail.BackgroundColor3 = DARK
 	detail.BackgroundTransparency = 0.2
 	detail.Visible = false
@@ -787,6 +795,10 @@ local function buildUi(): Ui
 	detailStats.RichText = true
 	detailStats.TextYAlignment = Enum.TextYAlignment.Top
 	shrinkToFit(detailStats, 9)
+	local detailEffect = label(detail, "", 12, TITLE)
+	detailEffect.Position = UDim2.fromOffset(10, DETAIL_HEIGHT - 2)
+	detailEffect.TextYAlignment = Enum.TextYAlignment.Top
+	shrinkToFit(detailEffect, 9)
 	local function actionButton(name: string): TextButton
 		local button = Instance.new("TextButton")
 		button.Name = name
@@ -840,6 +852,7 @@ local function buildUi(): Ui
 		detailName.Size = UDim2.fromOffset(textWidth, 20)
 		detailInfo.Size = UDim2.fromOffset(textWidth, 16)
 		detailStats.Size = UDim2.fromOffset(textWidth, 32)
+		detailEffect.Size = UDim2.fromOffset(textWidth, EFFECT_HEIGHT - 4)
 	end
 	layoutActions(false)
 
@@ -850,7 +863,10 @@ local function buildUi(): Ui
 			return
 		end
 		local full = panel.Size.Y.Offset - BAG_TOP - 8
-		local height = if detail.Visible then full - 76 - 8 else full
+		local detailHeight = DETAIL_HEIGHT + (if detailEffect.Text ~= "" then EFFECT_HEIGHT else 0)
+		detail.Size = UDim2.fromOffset(BAG_WIDTH, detailHeight)
+		detail.Position = UDim2.fromOffset(BAG_LEFT, panel.Size.Y.Offset - detailHeight - 12)
+		local height = if detail.Visible then full - detailHeight - 8 else full
 		grid.Size = UDim2.fromOffset(BAG_WIDTH + SCROLL_BAR + 4, height)
 		character.Size = UDim2.fromOffset(BAG_WIDTH + 8, height)
 		local value = math.min(1, full / (DOLL_HEIGHT + 4))
@@ -886,7 +902,6 @@ local function buildUi(): Ui
 			panel.Size = UDim2.fromOffset(PANEL_WIDTH, height)
 			grid.ScrollingEnabled = true
 			fitContent()
-			detail.Position = UDim2.fromOffset(BAG_LEFT, height - 76 - 12)
 			return
 		end
 		local rows = BAG_ROWS
@@ -936,6 +951,7 @@ local function buildUi(): Ui
 		detailName = detailName,
 		detailInfo = detailInfo,
 		detailStats = detailStats,
+		detailEffect = detailEffect,
 		action = action,
 		actionOffHand = actionOffHand,
 		layoutActions = layoutActions,

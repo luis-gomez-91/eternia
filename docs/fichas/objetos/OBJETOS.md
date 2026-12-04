@@ -1,6 +1,6 @@
 # Objetos
 
-**Estado:** Borrador (3 dic 2026) · Reglas en [PLAN.md](../../PLAN.md#equipo-loot-y-herrero) · Qué da cada mob: [Bestiario](../mobs/BESTIARIO.md#botín) · En código están el equipo normal, los materiales (`Data/MobLoot`) y los 44 únicos (`Data/Uniques`) de las zonas 1 y 2; faltan los efectos y los modelos de las armas únicas
+**Estado:** Borrador (3 dic 2026) · Reglas en [PLAN.md](../../PLAN.md#equipo-loot-y-herrero) · Qué da cada mob: [Bestiario](../mobs/BESTIARIO.md#botín) · En código están el equipo normal, los materiales (`Data/MobLoot`) y los 44 únicos (`Data/Uniques`) de las zonas 1 y 2, con los efectos de sus armas; faltan los modelos de las armas únicas
 
 ## Quién usa qué
 
@@ -86,7 +86,7 @@ Los únicos objetos con nombre propio. Cada mazmorra tiene 22, repartidos para c
 
 #### Efectos de las armas de Krag
 
-Números de partida. Un efecto por arma; no se acumula consigo mismo y no actúa en el PvP.
+Números de partida. Un efecto por arma; no se acumula consigo mismo y no actúa en el PvP. Solo cuentan los golpes que aciertan, las definitivas no gastan ni dan el descuento del bastón, y cambiar de arma empieza la cuenta de cero.
 
 |Arma|Efecto|
 |---|---|
@@ -140,10 +140,10 @@ Con las mismas reglas que las de Krag.
 
 |Arma|Efecto|
 |---|---|
-|Maza del Faraón|Al curarte o curar con una activa, 10% de que la curación deje un escudo igual a su 20%|
+|Maza del Faraón|Al curarte o curar con una activa, 10% de que la curación deje un escudo igual a su 20% por 6 s|
 |Mandoble del Faraón|Cada activa que golpea suma 2% de daño por 6 s, hasta 3 veces|
 |Arco del Faraón|Contra un enemigo con escudo, +20% de daño|
-|Bastón del Faraón|Interrumpir un hechizo devuelve 10% del maná|
+|Bastón del Faraón|Interrumpir un hechizo (también congelando) devuelve 10% del maná|
 
 Los efectos de las armas de las zonas 3 a 5 se definen al programar sus zonas.
 

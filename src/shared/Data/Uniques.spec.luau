@@ -90,4 +90,30 @@ return function(t: any)
 		expect.equal(epic.Level, 12)
 		expect.equal(epic.Rarity, "Epic")
 	end)
+
+	t.test("las armas del jefe final tienen efecto, con su texto completo", function()
+		local count = 0
+		for _, def in Uniques.List do
+			local weapon = def.Slot == "MainHand" and (def.Boss == "KragKing" or def.Boss == "Pharaoh")
+			expect.equal(Uniques.Effects[def.Id] ~= nil, weapon)
+			for classId in def.Classes or {} do
+				local text = Uniques.EffectText(Uniques.Make(def, classId, "Rare", 10) :: Items.Item)
+				expect.equal(text ~= nil, weapon)
+				if text then
+					count += 1
+					expect.truthy(Locale.Has(`Item.Effect.{def.Id}`))
+					expect.falsy(string.find(text, "[{}]"))
+				end
+			end
+		end
+		expect.equal(count, 14)
+	end)
+
+	t.test("solo actúa el arma puesta", function()
+		local bow = Uniques.Make(Uniques.ById.KragBow, "Ranger", "Rare", 10) :: Items.Item
+		local seal = Uniques.Make(Uniques.ById.KragSeal, "Ranger", "Rare", 10) :: Items.Item
+		expect.equal(Uniques.EffectOf({ seal, bow }), "KragBow")
+		expect.equal(Uniques.EffectOf({ seal }), nil)
+		expect.equal(Uniques.EffectOf({}), nil)
+	end)
 end

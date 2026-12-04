@@ -31,6 +31,7 @@ local Gear = require(ReplicatedStorage.Shared.Data.Gear)
 local PassiveData = require(ReplicatedStorage.Shared.Data.Passives)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Targeting = require(ReplicatedStorage.Shared.Targeting)
+local Uniques = require(ReplicatedStorage.Shared.Data.Uniques)
 local World = require(ReplicatedStorage.Shared.Data.World)
 local CueService = require(script.Parent.CueService)
 local DataService = require(script.Parent.DataService)
@@ -44,6 +45,7 @@ local Pets = require(script.Parent.Parent.Combat.Pets)
 local Poisons = require(script.Parent.Parent.Combat.Poisons)
 local Status = require(script.Parent.Parent.Combat.Status)
 local Ticking = require(script.Parent.Parent.Combat.Ticking)
+local WeaponEffects = require(script.Parent.Parent.Combat.WeaponEffects)
 
 type ActiveDef = AbilityData.ActiveDef
 
@@ -128,6 +130,7 @@ type PlayerState = {
 	instantNext: string?, -- Infusión de luz: la próxima vez esta activa sale sin carga
 	consecration: Ground?,
 	trap: {}?, -- Trampa de hielo puesta (una por jugador: otra la reemplaza)
+	weapon: WeaponEffects.State, -- efecto propio del arma única
 }
 
 local CombatService = {}
@@ -159,6 +162,7 @@ local function getState(player: Player): PlayerState
 			chargesUntil = 0,
 			clearcast = false,
 			transformDrain = 0,
+			weapon = WeaponEffects.new(),
 		}
 		states[player] = state
 	end
@@ -197,6 +201,7 @@ local function setClass(player: Player, classId: string)
 	player:SetAttribute("NoCooldownsUntil", nil)
 	player:SetAttribute("FreeNext", nil)
 	player:SetAttribute("InstantNext", nil)
+	player:SetAttribute("NextDiscount", nil)
 	player:SetAttribute("HasteUntil", nil)
 	player:SetAttribute("Haste", nil)
 	Pets.Remove(player)
@@ -283,13 +288,26 @@ local function setClearcast(player: Player, state: PlayerState, on: boolean)
 	player:SetAttribute("Clearcasting", if on then true else nil)
 end
 
--- Costo real de la activa: las cargas arcanas lo suben y Claridad o Arte de
--- la guerra lo anulan.
+-- Costo real de la activa: las cargas arcanas lo suben, Claridad o Arte de
+-- la guerra lo anulan y el Bastón del Rey Goblin lo baja.
 local function costOf(state: PlayerState, def: ActiveDef): number
 	if state.freeNext == def.Id then
 		return 0
 	end
-	return AbilityData.CostOf(def, arcaneCharges(state), state.clearcast)
+	return AbilityData.CostOf(def, arcaneCharges(state), state.clearcast) * (1 - state.weapon.discount)
+end
+
+-- Efecto propio del arma única que lleva (InventoryService publica cuál es).
+local function weaponEffect(player: Player): Uniques.EffectDef?
+	local id = player:GetAttribute("WeaponEffect")
+	return if typeof(id) == "string" then Uniques.Effects[id] else nil
+end
+
+-- Bastón del Rey Goblin: la próxima activa cuesta menos. Se publica para que el
+-- cliente la deje usar.
+local function setDiscount(player: Player, state: PlayerState, discount: number)
+	state.weapon.discount = discount
+	player:SetAttribute("NextDiscount", if discount > 0 then discount else nil)
 end
 
 -- Arte de la guerra e Infusión de luz: la próxima vez que use `abilityId` sale
@@ -348,22 +366,12 @@ local function graceBonus(player: Player, character: Model): number
 	return 1
 end
 
--- Cura al personaje una fracción de su vida máxima (con healPower y Gracia divina).
-local function healFraction(player: Player, character: Model, fraction: number)
-	local humanoid = character:FindFirstChildOfClass("Humanoid")
-	if humanoid and fraction > 0 then
-		local amount = humanoid.MaxHealth * fraction * healPower(player) * graceBonus(player, character)
-		DamageService.Heal(character, math.floor(amount + 0.5), player)
-	end
-end
-
--- Escudo sobre el personaje (fracción de su vida); no pisa uno más grande.
-local function grantShield(character: Model, fraction: number, duration: number)
-	local humanoid = character:FindFirstChildOfClass("Humanoid")
-	if not humanoid or fraction <= 0 then
+-- Escudo de `amount` sobre el personaje; no pisa uno más grande.
+local function grantAbsorb(character: Model, amount: number, duration: number)
+	amount = math.floor(amount + 0.5)
+	if amount <= 0 then
 		return
 	end
-	local amount = math.floor(humanoid.MaxHealth * fraction + 0.5)
 	local current = character:GetAttribute("Shield")
 	local untilTime = character:GetAttribute("ShieldUntil")
 	local now = workspace:GetServerTimeNow()
@@ -371,6 +379,37 @@ local function grantShield(character: Model, fraction: number, duration: number)
 	if not active or amount > current then
 		character:SetAttribute("Shield", amount)
 		character:SetAttribute("ShieldUntil", now + duration)
+	end
+end
+
+-- Escudo sobre el personaje (fracción de su vida); no pisa uno más grande.
+local function grantShield(character: Model, fraction: number, duration: number)
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		grantAbsorb(character, humanoid.MaxHealth * fraction, duration)
+	end
+end
+
+-- Curación de una activa. Maza del Faraón: puede dejar una parte como escudo.
+local function activeHeal(player: Player, character: Model, amount: number)
+	DamageService.Heal(character, math.floor(amount + 0.5), player)
+	local effect = weaponEffect(player)
+	if effect and effect.Absorb and amount > 0 and math.random() < (effect.Chance :: number) then
+		grantAbsorb(character, amount * effect.Absorb, effect.Duration :: number)
+	end
+end
+
+-- Cura al personaje una fracción de su vida máxima (con healPower y Gracia
+-- divina). `fromPassive`: la hace una pasiva, no una activa.
+local function healFraction(player: Player, character: Model, fraction: number, fromPassive: boolean?)
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if humanoid and fraction > 0 then
+		local amount = humanoid.MaxHealth * fraction * healPower(player) * graceBonus(player, character)
+		if fromPassive then
+			DamageService.Heal(character, math.floor(amount + 0.5), player)
+		else
+			activeHeal(player, character, amount)
+		end
 	end
 end
 
@@ -421,6 +460,10 @@ local function damageMultiplier(player: Player, state: PlayerState, target: Mode
 	if Burns.IsBurning(target, player) then
 		multiplier *= 1 + passive(player, "Conflagration", "BurningBonus")
 	end
+	-- Mandobles del Rey Goblin y del Faraón, Arco del Faraón.
+	local shieldHp = target:GetAttribute("ShieldHP")
+	local shielded = typeof(shieldHp) == "number" and shieldHp > 0
+	multiplier *= WeaponEffects.Damage(weaponEffect(player), state.weapon, healthFraction(target), shielded, now)
 	-- Miseria: el enemigo debilitado por un Brujo recibe más daño de todos.
 	multiplier *= 1 + Status.Misery(target)
 	local sniper = passive(player, "Sniper", "Bonus")
@@ -486,7 +529,7 @@ local BEACON_RADIUS = 30
 -- Curación por daño (Faro de luz, Expiación, Penitencia, Contrición,
 -- Misericordia): `share` del daño hecho cura al aliado más herido, con Luz
 -- radiante y Gracia divina (la stat Daño ya está en el daño).
-local function shareHeal(player: Player, dealt: number, share: number)
+local function shareHeal(player: Player, dealt: number, share: number, fromActive: boolean?)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if share <= 0 or dealt <= 0 or not root or not root:IsA("BasePart") then
@@ -495,7 +538,11 @@ local function shareHeal(player: Player, dealt: number, share: number)
 	local ally = mostHurt(player, root.Position, BEACON_RADIUS)
 	if ally then
 		local amount = dealt * share * (1 + passive(player, "RadiantLight", "HealBonus")) * graceBonus(player, ally)
-		DamageService.Heal(ally, math.floor(amount + 0.5), player)
+		if fromActive then
+			activeHeal(player, ally, amount)
+		else
+			DamageService.Heal(ally, math.floor(amount + 0.5), player)
+		end
 	end
 end
 
@@ -521,6 +568,18 @@ local function vampiricEmbrace(player: Player, dealt: number)
 				DamageService.Heal(otherCharacter, amount, player)
 			end
 		end
+	end
+end
+
+-- Corta lo que lanza el enemigo. Bastón del Faraón: hacerlo devuelve maná.
+local function interrupt(player: Player, target: Model)
+	if not MobService.Interrupt(target) then
+		return
+	end
+	local effect = weaponEffect(player)
+	local max = player:GetAttribute("MaxResource")
+	if effect and effect.Mana and typeof(max) == "number" then
+		addResource(player, max * effect.Mana)
 	end
 end
 
@@ -602,10 +661,13 @@ local function hit(
 		return dealt
 	end
 	if def and def.Interrupt then
-		MobService.Interrupt(target)
+		interrupt(player, target)
 	end
 	local character = player.Character
 	local now = os.clock()
+	if def then
+		WeaponEffects.ActiveHit(weaponEffect(player), state.weapon, def.Id, now)
+	end
 	-- Ira vengadora: cura una parte del daño mientras dura.
 	if character and now < state.transformUntil and state.transformDrain > 0 then
 		DamageService.Heal(character, math.floor(dealt * state.transformDrain + 0.5), player)
@@ -624,7 +686,7 @@ local function hit(
 	if crit then
 		-- Luz del cruzado: los críticos curan.
 		if character then
-			healFraction(player, character, passive(player, "CrusaderLight", "Heal"))
+			healFraction(player, character, passive(player, "CrusaderLight", "Heal"), true)
 		end
 		-- Táctico: Energía por crítico. Heridas profundas: sangrado.
 		-- Enfurecer: más daño unos segundos.
@@ -759,11 +821,13 @@ local function control(player: Player, enemy: Model, def: ActiveDef)
 	end
 	if def.Id == "IceLance" and Status.IsSlowed(enemy) then
 		if math.random() < passive(player, "Frostbite", "FreezeChance") then
-			Status.Freeze(enemy, PassiveData.Passives.Frostbite.Duration :: number)
+			if Status.Freeze(enemy, PassiveData.Passives.Frostbite.Duration :: number) then
+				interrupt(player, enemy)
+			end
 		end
 	end
-	if def.Freeze then
-		Status.Freeze(enemy, def.Freeze)
+	if def.Freeze and Status.Freeze(enemy, def.Freeze) then
+		interrupt(player, enemy) -- congelar también corta los hechizos
 	end
 	local chill = def.Chill
 	if chill then
@@ -1039,12 +1103,12 @@ local function comboHit(player: Player, state: PlayerState)
 		return
 	end
 	-- Mano justa: se cura a sí mismo. Juicio de luz: cura al aliado más herido.
-	healFraction(player, character, passive(player, "RighteousHand", "Heal"))
+	healFraction(player, character, passive(player, "RighteousHand", "Heal"), true)
 	local heal = passive(player, "JudgmentOfLight", "Heal")
 	if heal > 0 then
 		local ally = mostHurt(player, root.Position, BEACON_RADIUS)
 		if ally then
-			healFraction(player, ally, heal)
+			healFraction(player, ally, heal, true)
 		end
 	end
 	-- Arte de la guerra: puede dejar gratis el próximo Veredicto.
@@ -1099,6 +1163,16 @@ local function basicAttack(player: Player, target: unknown)
 		local dealt = if Targeting.IsAlive(hitEnemy) then hit(player, state, hitEnemy, damage, ability.Impact) else 0
 		if dealt > 0 then
 			comboHit(player, state)
+			-- Maza del Rey Goblin: escudo. Arco del Rey Goblin: enraíza, salvo a los jefes.
+			local effect = weaponEffect(player)
+			if effect and WeaponEffects.BasicHit(effect, state.weapon) then
+				if effect.Shield and player.Character then
+					grantShield(player.Character, effect.Shield, effect.Duration :: number)
+				end
+				if effect.Root and not hitEnemy:GetAttribute("Boss") then
+					Status.Root(hitEnemy, effect.Root)
+				end
+			end
 			-- Misericordia: el rayo de luz cura al aliado más herido.
 			shareHeal(player, dealt, passive(player, "Mercy", "Share"))
 			-- Flechas envenenadas: el disparo deja veneno.
@@ -1130,7 +1204,7 @@ type Handler = (
 local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 	Cleave = function(player, state, root, def)
 		for _, enemy in Targeting.InCone(root.CFrame, def.Range :: number, def.ArcDot :: number) do
-			hit(player, state, enemy, def.Damage :: number, def.Impact)
+			hit(player, state, enemy, def.Damage :: number, def.Impact, def.Id)
 		end
 		return true -- al aire también gasta: es un golpe que se ve
 	end,
@@ -1227,7 +1301,7 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 					if def.Id == "Bloodthirst" and ownHealthFraction(player) < (insatiable.Threshold :: number) then
 						drain *= 1 + passive(player, "Insatiable", "DrainBonus")
 					end
-					DamageService.Heal(character, math.floor(dealt * drain + 0.5), player)
+					activeHeal(player, character, dealt * drain)
 				end
 			end
 			control(player, primary, def)
@@ -1311,7 +1385,7 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 				-- Tormenta divina: cura una parte del daño hecho.
 				local character = player.Character
 				if def.Drain and dealt > 0 and character then
-					DamageService.Heal(character, math.floor(dealt * def.Drain + 0.5), player)
+					activeHeal(player, character, dealt * def.Drain)
 				end
 				if def.Channel and i == ticks - 1 and state.channel == channel then
 					state.channel = nil
@@ -1535,7 +1609,7 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 					local dealt = hit(player, state, primary, def.Damage :: number, def.Impact, def.Id)
 					control(player, primary, def)
 					-- Penitencia: cada rayo cura al aliado más herido.
-					shareHeal(player, dealt, def.HealShare or 0)
+					shareHeal(player, dealt, def.HealShare or 0, true)
 				end)
 				if def.Channel and i == ticks - 1 and state.channel == channel then
 					state.channel = nil
@@ -1773,8 +1847,10 @@ local function useActive(player: Player, abilityId: string, target: unknown)
 		ranked = table.clone(ranked)
 		ranked.Damage = (ranked.Damage :: number) * (1 + AbilityData.ArcaneCharges.Damage * charges)
 	end
+	state.weapon.armed[abilityId] = true
 	local used, cueTarget = activeHandlers[def.Kind](player, state, root, ranked, target)
 	if not used then
+		state.weapon.armed[abilityId] = nil
 		state.channel = nil
 		return
 	end
@@ -1782,6 +1858,13 @@ local function useActive(player: Player, abilityId: string, target: unknown)
 		UltimateService.Consume(player)
 	else
 		addResource(player, -cost)
+		if cost > 0 and state.weapon.discount > 0 then
+			setDiscount(player, state, 0)
+		end
+		local effect = weaponEffect(player)
+		if effect and effect.Discount and math.random() < (effect.Chance :: number) then
+			setDiscount(player, state, effect.Discount)
+		end
 	end
 	for _, listener in activeListeners do
 		task.spawn(listener, player, abilityId, isUltimate)
@@ -1853,6 +1936,12 @@ function CombatService:Start()
 		setClass(player, DEFAULT_CLASS)
 		player:GetAttributeChangedSignal("StatMain"):Connect(function()
 			refreshMaxResource(player)
+		end)
+		-- Cambiar de arma empieza su efecto de cero.
+		player:GetAttributeChangedSignal("WeaponEffect"):Connect(function()
+			local state = getState(player)
+			state.weapon = WeaponEffects.new()
+			setDiscount(player, state, 0)
 		end)
 	end
 	Players.PlayerAdded:Connect(onPlayer)
