@@ -1,7 +1,8 @@
 --!strict
 -- Ícono de cada tipo de equipo (PNG en assets/icons/items, ids en
 -- assets/icons/uploaded.json). Mientras no haya un ícono propio por tipo, cada
--- uno usa el de una pieza única de jefe; la rareza la dice el borde.
+-- uno usa el de una pieza única de jefe; la rareza la dice el borde. Los únicos
+-- tienen el suyo (Unique).
 
 local ItemIcons = {}
 
@@ -59,8 +60,65 @@ ItemIcons.Weapon = {
 ItemIcons.Shield = "rbxassetid://126528321325013"
 ItemIcons.Amulet = "rbxassetid://129048950197190"
 
-function ItemIcons.Of(item: { Slot: string, Class: string?, Weapon: string?, Armor: string? }): string
-	if item.Slot == "MainHand" or (item.Slot == "OffHand" and item.Weapon) then
+-- Objetos únicos de jefes (Data/Uniques), por Id.
+ItemIcons.Unique = {
+	HunterClothHat = "rbxassetid://129258519598268",
+	HunterClothMitts = "rbxassetid://71414410021339",
+	HunterLeatherGloves = "rbxassetid://90226698903384",
+	HunterLeatherHood = "rbxassetid://92514396685384",
+	HunterPendant = "rbxassetid://129048950197190",
+	HunterPlateGauntlets = "rbxassetid://137142905148120",
+	HunterPlateHelm = "rbxassetid://91608835077909",
+	SpiderBook = "rbxassetid://137380545171804",
+	SpiderClothSandals = "rbxassetid://71670442404154",
+	SpiderDagger = "rbxassetid://73958562542885",
+	SpiderLeatherBoots = "rbxassetid://116950224580135",
+	SpiderPlateBoots = "rbxassetid://71171037728543",
+	SpiderShield = "rbxassetid://126528321325013",
+	SpiderWand = "rbxassetid://109930181664774",
+	KragBow = "rbxassetid://84585595817462",
+	KragClothRobe = "rbxassetid://128464725803444",
+	KragGreatsword = "rbxassetid://99918804050363",
+	KragLeatherChest = "rbxassetid://70554555364629",
+	KragMace = "rbxassetid://109398936709100",
+	KragPlateChest = "rbxassetid://90324552828517",
+	KragSeal = "rbxassetid://89527389885614",
+	KragStaff = "rbxassetid://112143760765987",
+	SandGuardClothHat = "rbxassetid://73809122933578",
+	SandGuardClothMitts = "rbxassetid://107651756744710",
+	SandGuardLeatherGloves = "rbxassetid://96748648642474",
+	SandGuardLeatherHood = "rbxassetid://123044249832883",
+	SandGuardPendant = "rbxassetid://89886742975781",
+	SandGuardPlateGauntlets = "rbxassetid://138638464337270",
+	SandGuardPlateHelm = "rbxassetid://132561670536861",
+	PriestessBook = "rbxassetid://126986172646832",
+	PriestessClothSandals = "rbxassetid://125138577605833",
+	PriestessDagger = "rbxassetid://115435119459364",
+	PriestessLeatherBoots = "rbxassetid://121384956819920",
+	PriestessPlateBoots = "rbxassetid://117155653542871",
+	PriestessShield = "rbxassetid://85126469773723",
+	PriestessWand = "rbxassetid://112122749730549",
+	PharaohBow = "rbxassetid://140090500102747",
+	PharaohClothRobe = "rbxassetid://93853835095164",
+	PharaohGreatsword = "rbxassetid://139478001436767",
+	PharaohLeatherChest = "rbxassetid://96642807767563",
+	PharaohMace = "rbxassetid://124214980747421",
+	PharaohPlateChest = "rbxassetid://118455838471106",
+	PharaohSeal = "rbxassetid://96967284754514",
+	PharaohStaff = "rbxassetid://79241566108156",
+} :: { [string]: string }
+
+function ItemIcons.Of(item: {
+	Slot: string,
+	Class: string?,
+	Weapon: string?,
+	Armor: string?,
+	Unique: string?,
+}): string
+	local unique = ItemIcons.Unique[item.Unique or ""]
+	if unique then
+		return unique
+	elseif item.Slot == "MainHand" or (item.Slot == "OffHand" and item.Weapon) then
 		return ItemIcons.Weapon[item.Weapon or item.Class or ""] or ""
 	elseif item.Slot == "OffHand" then
 		return ItemIcons.Shield

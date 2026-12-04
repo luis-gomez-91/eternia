@@ -9,20 +9,24 @@
 --     botón (aceptar o entregar); si no, el saludo que toca, los temas para
 --     preguntar, su función y "Adiós". Funciones: el Maestro Oren elige la
 --     especialización y abre la pantalla de habilidades; el Herrero Bruno
---     desmonta y la Tendera Lía compra lo de la mochila a cambio de oro.
--- Hablar es local; aceptar y entregar (QuestAction), vender (SellItems) y
+--     desmonta y la Tendera Lía compra lo de la mochila a cambio de oro; la Vigía
+--     Sela vende los únicos de jefes por Insignias (mazmorra y modo, pieza, confirmar).
+-- Hablar es local; aceptar y entregar (QuestAction), vender (SellItems), comprar (BuyUnique) y
 -- elegir especialización (SelectSpec) los valida el servidor.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Dungeons = require(ReplicatedStorage.Shared.Data.Dungeons)
+local ItemIcons = require(ReplicatedStorage.Shared.Data.ItemIcons)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Locale = require(ReplicatedStorage.Shared.Locale)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local SpecData = require(ReplicatedStorage.Shared.Data.Specs)
+local Uniques = require(ReplicatedStorage.Shared.Data.Uniques)
 local Dialogue = require(script.Parent.Parent.Util.Dialogue)
 local FeedbackController = require(script.Parent.FeedbackController)
 local FinderController = require(script.Parent.FinderController)
@@ -52,7 +56,21 @@ type Shown = {
 
 -- Qué muestra el diálogo abierto: lo normal (saludo o historia), una línea
 -- elegida (un tema, la respuesta al vender) o la lista para vender.
-type View = { kind: "Main" } | { kind: "Line", key: string } | { kind: "Sell", line: string? } | { kind: "Finder" }
+-- La tienda de únicos: sin mazmorra, la lista de mazmorras y modos; con ella, sus
+-- piezas; y con `piece`, la pieza para confirmar.
+type Shop = {
+	kind: "Shop",
+	dungeon: string?,
+	mode: Dungeons.Mode?,
+	piece: Uniques.UniqueDef?,
+	line: string?,
+}
+type View =
+	{ kind: "Main" }
+	| { kind: "Line", key: string }
+	| { kind: "Sell", line: string? }
+	| { kind: "Finder" }
+	| Shop
 
 local shown: { [Model]: Shown } = {}
 -- NPC con el diálogo abierto y lo que muestra.
@@ -113,6 +131,105 @@ local function sellButtons(entry: Shown, buttons: { Dialogue.Button })
 	end
 end
 
+local function numberAttribute(name: string): number
+	local value = player:GetAttribute(name)
+	return if typeof(value) == "number" then value else 0
+end
+
+local function itemName(item: Items.Item): string
+	return `<font color="#{Items.Rarities[item.Rarity].Color:ToHex()}">{Items.NameOf(item)}</font>`
+end
+
+-- Tienda de únicos de jefes. Solo lista lo que usa la clase del jugador.
+local function renderShop(entry: Shown, shop: Shop)
+	local title = Locale.T(`Npc.{entry.def.Id}`)
+	local level = Progression.LevelOf(player)
+	local class = player:GetAttribute("Class")
+	local classId = if typeof(class) == "string" then class else ""
+	local owned = `<font color="#{GOLD:ToHex()}">{Locale.T("Shop.Owned", {
+		insignias = Locale.Number(numberAttribute("Insignias")),
+	})}</font>`
+	local buttons: { Dialogue.Button } = {}
+	local function button(text: string, target: View, icon: string?)
+		table.insert(buttons, {
+			Text = text,
+			RichText = true,
+			Icon = icon,
+			OnClick = function()
+				FeedbackController.PlayUi("Click")
+				show(target)
+			end,
+		})
+	end
+
+	local dungeon, mode, piece = shop.dungeon, shop.mode, shop.piece
+	if not dungeon or not mode then
+		button(Locale.T("Quest.Back"), { kind = "Main" })
+		for _, id in Uniques.DungeonOrder do
+			for _, option in { "Normal", "Hard" } :: { Dungeons.Mode } do
+				local rarity = Uniques.ShopRarity[option]
+				local text = Locale.T("Shop.Dungeon", {
+					dungeon = Locale.T(`Dungeon.{id}`),
+					rarity = Items.RarityName(rarity),
+					level = Dungeons.ById[id].MinLevel[option],
+				})
+				local color = Items.Rarities[rarity].Color:ToHex()
+				button(`<font color="#{color}">{text}</font>`, { kind = "Shop", dungeon = id, mode = option })
+			end
+		end
+		Dialogue.Show(title, `{Locale.T("Shop.Prompt")}\n{owned}`, buttons)
+		return
+	end
+
+	local price = Locale.Number(Uniques.Price[mode])
+	local item = piece and Uniques.ShopItem(piece, mode, classId, level)
+	if piece and item then
+		local reason = shop.line
+			or Uniques.BuyError(piece, mode, classId, level, numberAttribute("Insignias"), #InventoryController.Bag())
+		local lines = {
+			`{itemName(item)} · {Items.RarityName(item.Rarity)} · {Items.SlotName(item.Slot)} · {Locale.T(
+				"Hud.Level",
+				{ level = item.Level }
+			)}`,
+			InventoryController.Compare(item),
+			owned,
+		}
+		if reason then
+			table.insert(lines, Locale.T(`Shop.Error.{reason}`, { level = Dungeons.ById[dungeon].MinLevel[mode] }))
+		else
+			table.insert(buttons, {
+				Text = Locale.T("Shop.Buy", { price = price }),
+				OnClick = function()
+					local ok, bought, why = pcall(function()
+						return Remotes.Function("BuyUnique"):InvokeServer(entry.def.Id, piece.Id, mode)
+					end)
+					if ok and bought == true then
+						FeedbackController.PlayUi("Gold")
+						show({ kind = "Shop", dungeon = dungeon, mode = mode, line = "Bought" })
+						return
+					end
+					FeedbackController.PlayUi("Error")
+					local line = if typeof(why) == "string" then why else "Invalid"
+					show({ kind = "Shop", dungeon = dungeon, mode = mode, piece = piece, line = line })
+				end,
+			})
+		end
+		button(Locale.T("Quest.Back"), { kind = "Shop", dungeon = dungeon, mode = mode })
+		Dialogue.Show(title, table.concat(lines, "\n"), buttons)
+		return
+	end
+
+	button(Locale.T("Quest.Back"), { kind = "Shop" })
+	for _, def in Uniques.List do
+		local option = if Uniques.DungeonOf(def).Id == dungeon then Uniques.ShopItem(def, mode, classId, level) else nil
+		if option then
+			local text = Locale.T("Shop.Item", { item = itemName(option), price = price })
+			button(text, { kind = "Shop", dungeon = dungeon, mode = mode, piece = def }, ItemIcons.Of(option))
+		end
+	end
+	Dialogue.Show(title, `{Locale.T(`Shop.{shop.line or "PickPiece"}`)}\n{owned}`, buttons)
+end
+
 local function bye(entry: Shown): Dialogue.Button
 	return {
 		Text = Locale.T("Npc.Bye"),
@@ -159,6 +276,11 @@ render = function()
 		})
 		sellButtons(entry, buttons)
 		Dialogue.Show(title, text, buttons)
+		return
+	end
+
+	if view.kind == "Shop" then
+		renderShop(entry, view)
 		return
 	end
 
@@ -240,6 +362,15 @@ render = function()
 			OnClick = function()
 				FeedbackController.PlayUi("Click")
 				show({ kind = "Sell" })
+			end,
+		})
+	end
+	if def.Uniques then
+		table.insert(buttons, {
+			Text = Locale.T("Npc.Action.Uniques"),
+			OnClick = function()
+				FeedbackController.PlayUi("Click")
+				show({ kind = "Shop" })
 			end,
 		})
 	end
@@ -354,18 +485,18 @@ function NpcController:Start()
 
 	-- El nivel, la especialización, los encargos, la mochila y el oro cambian
 	-- el saludo, el marcador y los botones.
-	for _, attribute in { "Level", "Spec", "Class", "Gold" } do
+	for _, attribute in { "Level", "Spec", "Class", "Gold", "Insignias" } do
 		player:GetAttributeChangedSignal(attribute):Connect(refresh)
 	end
 	QuestController.OnChanged(function()
 		-- Al aceptar o entregar, el diálogo vuelve a lo normal.
-		if view.kind ~= "Sell" then
+		if view.kind ~= "Sell" and view.kind ~= "Shop" then
 			view = { kind = "Main" }
 		end
 		refresh()
 	end)
 	InventoryController.OnChanged(function()
-		if talking and view.kind == "Sell" then
+		if talking and (view.kind == "Sell" or view.kind == "Shop") then
 			render()
 		end
 	end)

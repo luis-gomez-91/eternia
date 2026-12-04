@@ -2,9 +2,9 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 4 dic 2026 (martillo del Paladín y hachas del Warrior)
+**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 4 dic 2026 (únicos de jefes e Insignias)
 
-**Próxima sesión:** "Sigue E2: Únicos de jefes de la Guarida y la Tumba en código (44, docs/fichas/objetos/OBJETOS.md), empezando por los de la Guarida: datos, nombre, ícono ya subido, botín de su jefe y las Insignias para comprarlos. Pruébalo en Studio y cierra con cerrar-cambio."
+**Próxima sesión:** "Sigue E2: efectos propios de las armas únicas de Krag y del Faraón (8, docs/fichas/objetos/OBJETOS.md), empezando por las de Krag: que actúen en el servidor, que se lean en el detalle de la pieza y en la tienda de la Vigía Sela, y con pruebas. Pruébalo en Studio y cierra con cerrar-cambio."
 
 ## Fases
 
@@ -269,7 +269,8 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
   - [ ] Probar con 2 clientes en Studio (Server & Clients, a mano: el MCP no elige ese modo): escala ×1,8, botín y XP para los dos, reaparición de cada uno y reinicio del jefe solo si mueren los dos
   - [ ] Probar el viaje real en Pruebas (TeleportService y MemoryStore no corren en Studio): ida del grupo, servidor reservado, vuelta al mundo y que el perfil (ProfileStore) pase de un servidor al otro sin errores
   - [ ] Volver al mundo con el grupo armado (hoy el grupo se pierde al volver: invitar entre servidores, con el resto de la tarea 7)
-  - [ ] Insignias, apariencia de la mazmorra, montura y título del cofre: con la economía y el vestidor (Fase 4)
+  - [x] Insignias del cofre (4 dic 2026)
+  - [ ] Apariencia de la mazmorra, montura y título del cofre: con la economía y el vestidor (Fase 4)
 - [x] 11. Guarida de Raíz Negra en caja gris con sus 3 jefes; con ellos se ajusta el daño de los jefes (tarea que pasa de la Fase 2)
   - [x] `Data/Dungeons`: las 7 salas de la ficha (Empalizada, Túnel de las raíces, Coto de caza, Puente del nido, Cámara del nido, Galería de las estatuas y Trono de Raíz), puntos de control tras Gruñón, tras la Madre Araña y antes del trono; `Data/Mobs`: Gruñón (4.000), Madre Araña (5.000), Krag (7.500, 3 fases), Cría de Araña y Saco de huevos, con sus cuerpos en `Mobs/Bodies` y sus nombres en el CSV. Ataque nuevo `Suicide` (la Cría revienta y muere). Herramienta de Studio `ServerStorage.Dungeon` (`Start` arma la partida sin puerta y `Goto` lleva a una sala)
   - [x] Pruebas: `Data/Dungeons.spec.luau` suma 4 (7 salas, jefes y checkpoints, vida y XP, Cría, ayudantes); las 13 suites pasan (138). Probado en Play (simulador de móvil): aparecen las 7 salas con sus mobs, los 3 jefes atacan, la Jauría suma 2 lobos, la Corte de Krag suma 2 Saqueadores y 1 Chamán, y las crías de la Madre Araña revientan
@@ -388,7 +389,11 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
   - [x] Crítico, Celeridad o Aguante propio de cada tipo de arma (4 dic 2026)
   - [x] Martillo de dos manos del Paladín (postura y golpe propios), su postura con escudo y hachas del Warrior de una y dos manos (4 dic 2026; falta celular real y verlo con 2 clientes)
 - [x] Catálogo de objetos de las zonas 1 y 2 ([OBJETOS.md](fichas/objetos/OBJETOS.md))
-- [ ] Únicos de jefes de la Guarida y la Tumba en código (44), con las Insignias para comprarlos, íconos y modelos de armas; efectos de las armas de Krag y del Faraón ya definidos en [OBJETOS.md](fichas/objetos/OBJETOS.md#efectos-de-las-armas-de-krag)
+- [ ] Únicos de jefes de la Guarida y la Tumba (44)
+  - [x] Datos, nombres, íconos, botín de su jefe e Insignias para comprarlos (4 dic 2026; falta celular real)
+  - [ ] Efectos de las armas de [Krag](fichas/objetos/OBJETOS.md#efectos-de-las-armas-de-krag) y del [Faraón](fichas/objetos/OBJETOS.md#efectos-de-las-armas-del-faraón)
+  - [ ] Modelos 3D propios de las armas y secundarias (hoy se ven como las de su tipo)
+  - [ ] Medir cuántas partidas cuesta cada pieza y ajustar los precios en Insignias
   - [x] Íconos de los 7 objetos de Gruñón (3 dic 2026, `assets/icons/items/`, sin subir a Roblox): fijan el estilo
   - [x] Íconos de los otros 37 (3 dic 2026), una sola opción cada uno
   - [x] Subir los 44 íconos a Roblox, registrarlos en `assets/icons/uploaded.json` y revisar la moderación (3 dic 2026, los 44 Approved; el panel de equipo usa uno por tipo, `Data/ItemIcons`)
@@ -689,3 +694,5 @@ Ninguna por ahora.
 | 4 dic 2026 | E2: ballesta del Ranger, bastón del Brujo y lo propio de cada arma (rama `e2-crossbow-warlock-staff`). Decidido por Claude: cada arma principal da 2% de Crítico, 2% de Celeridad o 0,5 de Aguante (tabla en PLAN.md; las que el plan no nombraba: mandoble y varita, Crítico; bastón, Celeridad); la postura de bastón vale también para Mage y Sacerdote; la ballesta usa el sonido del arco más grave. Medido en el muñeco, nivel 20, Ranger de Bestias, solo ataque básico (una tanda de 25 s cada uno): 72,4 de daño por segundo con ballesta y 73,1 con arco. 6 mallas de Studio (Meshy sin créditos): la primera ballesta salió como un rifle y las de escalón 3 pidieron varios intentos; funcionó pedir "war crossbow" de pie con el virote arriba. Pruebas 220/220; en Studio (PC), posturas, gestos, disparo con clic y el bastón; en el simulador de iPhone 17 Pro, la postura y el panel. En consola, el aviso conocido del asset 203785492 y el de las texturas todavía sin procesar la primera vez que se ven. Assets en uso Approved. El perfil del dueño quedó como estaba |
 | 4 dic 2026 | Merge del PR #108 |
 | 4 dic 2026 | E2: martillo de dos manos del Paladín y hachas del Warrior (rama `e2-hammer-axes`); termina el paso 3 de Armas. Decidido por Claude: el martillo da Aguante y las hachas, Crítico (como decía el plan); el martillo tiene postura, gestos y combo propios de 2 golpes; el Paladín con escudo usa la postura del Warrior, y Escudo sagrado y Defensor divino, sus gestos de escudo; las hachas usan las posturas y los combos que ya había, y una de una mano va también en la secundaria. Medido en el muñeco, nivel 20, Paladín Sagrado, solo ataque básico (una tanda de 20 s cada uno): 87 de daño por segundo con martillo y 85 con maza sin escudo. 9 mallas de Studio (Meshy sin créditos): el martillo de escalón 3 pidió 4 intentos (funcionó pedirlo "T-shaped") y las hachas de una mano salen siempre de doble filo, aunque su ícono es de uno. Pruebas 222/222; en Studio (PC), equipar, posturas, gestos y golpes con clic; en el simulador de iPhone 17 Pro, la postura del martillo y el panel. En consola, el aviso conocido del asset 203785492 y el de las texturas la primera vez que se ven. Assets en uso Approved. El perfil del dueño quedó como estaba |
+| 4 dic 2026 | Merge del PR #109 |
+| 4 dic 2026 | E2: los 44 únicos de jefes de la Guarida y la Tumba en código, y las Insignias (rama `e2-boss-uniques`, `Data/Uniques`). Decidido por Claude: el único sale en vez de la pieza normal del jefe; en normal, 90% Raro y 10% Épico, y en difícil, 95% Épico y 5% Legendario; el cofre da 10 o 20 Insignias y la Vigía Sela vende la pieza Rara por 100 o la Épica por 200, solo de la clase del comprador; las armas que usan varias clases caen en la versión de cada una. Sin efectos ni modelos propios todavía. Pruebas 229/229; en Studio (PC), compra, rechazos del servidor, equipar, y una partida entera de la Guarida en difícil y de la Tumba en normal (los mobs, bajándoles la vida desde el servidor) con sus únicos y el cofre de la Guarida; en el simulador de iPhone 17 Pro, la tienda. En consola, el aviso conocido del asset 203785492. Al abrir el place por enlace, Rojo quedó esperando que el dueño pulsara Accept. Sin assets nuevos. El perfil del dueño quedó como estaba |

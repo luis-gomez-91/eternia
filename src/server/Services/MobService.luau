@@ -1864,6 +1864,7 @@ local function awardRewards(mob: Mob)
 	end
 	local subarea = spawn and World.SubareaOfSpawn[spawn]
 	local lootOverride = scaling and scaling.Loot
+	local hard = scaling ~= nil and scaling.Hard == true
 	for player in recipients do
 		local data = player.Parent and DataService.Get(player)
 		if data then
@@ -1877,7 +1878,7 @@ local function awardRewards(mob: Mob)
 				repeated = data.Daily[mob.def.Id] == today
 				data.Daily[mob.def.Id] = today
 			end
-			InventoryService.RollLoot(player, mob.def, mob.level, mob.rank, repeated, lootOverride)
+			InventoryService.RollLoot(player, mob.def, mob.level, mob.rank, repeated, lootOverride, hard)
 			for _, listener in killListeners do
 				task.spawn(listener, player, mob.def.Id, subarea, xp)
 			end

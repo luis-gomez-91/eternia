@@ -1,6 +1,6 @@
 # Objetos
 
-**Estado:** Borrador (3 dic 2026) · Reglas en [PLAN.md](../../PLAN.md#equipo-loot-y-herrero) · Qué da cada mob: [Bestiario](../mobs/BESTIARIO.md#botín) · En código están el equipo normal y los materiales de las zonas 1 y 2 (`Data/MobLoot`); faltan los únicos
+**Estado:** Borrador (3 dic 2026) · Reglas en [PLAN.md](../../PLAN.md#equipo-loot-y-herrero) · Qué da cada mob: [Bestiario](../mobs/BESTIARIO.md#botín) · En código están el equipo normal, los materiales (`Data/MobLoot`) y los 44 únicos (`Data/Uniques`) de las zonas 1 y 2; faltan los efectos y los modelos de las armas únicas
 
 ## Quién usa qué
 
@@ -37,9 +37,10 @@ El principal cambia de calidad en cada zona; el escaso es el mismo de la familia
 
 Los únicos objetos con nombre propio. Cada mazmorra tiene 22, repartidos para cubrir todas las clases (7, 7 y 8). Las piezas de un jefe comparten nombre y estilo.
 
-- **Cuándo cae:** cada jugador sortea en cada jefe una pieza de su lista: 35% en normal, 60% en difícil. El 80% de las veces es de su clase; dentro de eso, todas pesan igual. No hay protección contra la mala suerte.
-- **Rareza:** normal Raro (a veces Épico); difícil y Sellos Épico (a veces Legendario). La pieza es la misma, cambian los números.
-- **Insignias:** el vendedor de la ciudad vende la pieza exacta.
+- **Cuándo cae:** cada jugador sortea en cada jefe una pieza de su lista: 35% en normal, 60% en difícil. El 80% de las veces es de su clase; dentro de eso, todas pesan igual. Sale en vez de la pieza normal del jefe, no además. No hay protección contra la mala suerte.
+- **Rareza:** normal Raro (10% Épico); difícil Épico (5% Legendario); Sellos, por definir. La pieza es la misma, cambian los números.
+- **Insignias:** la Vigía Sela vende la pieza exacta, de la clase del comprador: Rara por 100 o Épica por 200 (10 partidas de normal o de difícil), desde el nivel mínimo de ese modo. Sale con el nivel del jefe, sin pasar el del jugador.
+- **Armas de varias clases:** cae en la versión de la clase a la que le toca (la Maza, de Paladín o de Sacerdote).
 - **Efecto propio:** solo las armas del jefe final; el efecto se define antes de programarlas.
 - **Placa:** su stat principal es Fuerza, o Intelecto si quien la lleva es Paladín Sagrado.
 - **Arte:** un ícono por objeto (PNG de 256 px en `assets/icons/items/`, instrucciones en su `prompts.json`; los de un jefe comparten paleta y fondo); modelo 3D propio solo para armas y secundarias.
