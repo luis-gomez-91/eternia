@@ -21,9 +21,10 @@ export type Item = {
 	Slot: Slot,
 	Rarity: Rarity,
 	Level: number, -- nivel de ítem: se equipa con ese nivel o más
-	Class: string?, -- armas y escudos: la clase que los usa
+	Class: string?, -- armas y secundarias: la clase para la que cayó
 	-- Arma distinta de la de siempre de su clase (Items.ClassWeapons). En la mano
-	-- secundaria, el arma que se lleva ahí (Items.ToOffHand); sin esto, es un escudo.
+	-- secundaria, el libro u orbe (Items.Focuses) o el arma que se lleva ahí
+	-- (Items.ToOffHand); sin esto, es un escudo.
 	Weapon: string?,
 	Armor: ("Plate" | "Leather" | "Cloth")?, -- casco, hombreras, pechera, guantes y botas
 }
@@ -37,24 +38,55 @@ Items.InventorySize = 40
 -- Orden de las ranuras en el panel de equipo.
 Items.SlotOrder = Gear.SlotOrder
 
--- Clases con escudo en la mano secundaria y arma de una mano. Las demás usan su
--- arma de hoy, que da el presupuesto de las dos manos hasta que existan las
--- secundarias de los hechiceros (PLAN.md, "Armas": orden de construcción).
+-- Clases con escudo en la mano secundaria.
 Items.ShieldClasses = { Warrior = true, Paladin = true } :: { [string]: boolean }
 
--- Armas de dos manos que una clase usa además de la suya de una mano.
-Items.ClassWeapons = { Warrior = { "Greatsword" } } :: { [string]: { string } }
+-- Secundarias de hechicero que usa cada clase (PLAN.md, "Armas").
+Items.Focuses = {
+	Mage = { "Book", "Orb" },
+	Priest = { "Book" },
+	Warlock = { "Book", "Orb" },
+} :: { [string]: { string } }
+
+-- Armas que una clase usa además de la suya de siempre.
+Items.ClassWeapons = {
+	Warrior = { "Greatsword" },
+	Mage = { "Wand", "Dagger" },
+	Priest = { "Wand", "Mace" },
+	Warlock = { "Dagger" },
+} :: { [string]: { string } }
+
+-- Armas de una mano: la de siempre de una clase (por su Id) o de ClassWeapons.
+-- Las demás son de dos manos.
+local ONE_HAND: { [string]: boolean } = {
+	Warrior = true,
+	Paladin = true,
+	Warlock = true,
+	Wand = true,
+	Dagger = true,
+	Mace = true,
+}
 
 -- Clases que llevan un arma de una mano en cada mano.
 Items.DualClasses = { Warrior = true } :: { [string]: boolean }
 
 -- Si el arma ocupa las dos manos.
 function Items.IsTwoHand(item: Item): boolean
-	return item.Slot == "MainHand" and (item.Weapon ~= nil or not Items.ShieldClasses[item.Class or ""])
+	return item.Slot == "MainHand" and not ONE_HAND[item.Weapon or item.Class or ""]
 end
 
 function Items.IsShield(item: Item): boolean
 	return item.Slot == "OffHand" and item.Weapon == nil
+end
+
+-- Si es un libro u orbe de hechicero.
+function Items.IsFocus(item: Item): boolean
+	return item.Slot == "OffHand" and (item.Weapon == "Book" or item.Weapon == "Orb")
+end
+
+-- Si es un arma llevada en la mano secundaria.
+local function isSecondWeapon(item: Item): boolean
+	return item.Slot == "OffHand" and not Items.IsShield(item) and not Items.IsFocus(item)
 end
 
 -- Si el arma también puede ir en la mano secundaria.
@@ -72,7 +104,7 @@ function Items.ToOffHand(item: Item): Item
 end
 
 function Items.ToBag(item: Item): Item
-	if item.Slot ~= "OffHand" or Items.IsShield(item) then
+	if not isSecondWeapon(item) then
 		return item
 	end
 	local copy = table.clone(item)
@@ -116,7 +148,8 @@ function Items.PieceOf(item: Item): Gear.Piece
 		Level = item.Level,
 		TwoHand = Items.IsTwoHand(item),
 		Shield = Items.IsShield(item),
-		SecondWeapon = item.Slot == "OffHand" and not Items.IsShield(item),
+		SecondWeapon = isSecondWeapon(item),
+		Focus = if Items.IsFocus(item) then item.Weapon else nil,
 	}
 end
 
@@ -155,8 +188,7 @@ function Items.RarityName(rarity: Rarity): string
 	return Locale.T(`Item.Rarity.{rarity}`)
 end
 
--- Nombre del ítem en el idioma del jugador: el arma de su clase ("Espada"), el
--- escudo o la pieza con su tipo de armadura ("Pechera de placa").
+-- Nombre del ítem en el idioma del jugador: el arma ("Espada"), la secundaria o la pieza con su tipo de armadura ("Pechera de placa").
 function Items.NameOf(item: Item): string
 	if item.Slot == "MainHand" or (item.Slot == "OffHand" and not Items.IsShield(item)) then
 		local key = `Item.Weapon.{item.Weapon or item.Class or ""}`
@@ -176,7 +208,9 @@ function Items.FitsClass(item: Item, classId: string): boolean
 	end
 	if item.Slot == "MainHand" then
 		return item.Class == classId
-	elseif item.Slot == "OffHand" and not Items.IsShield(item) then
+	elseif Items.IsFocus(item) then
+		return table.find(Items.Focuses[classId] or {}, item.Weapon :: string) ~= nil
+	elseif isSecondWeapon(item) then
 		return item.Class == classId and Items.DualClasses[classId] == true
 	elseif item.Slot == "OffHand" then
 		return Items.ShieldClasses[classId] == true
@@ -249,8 +283,9 @@ function Items.Roll(loot: LootTable, level: number, classId: string, rng: Random
 	local forClass = if rng:NextNumber() < Items.OwnClassChance
 		then classId
 		else classIds[rng:NextInteger(1, #classIds)]
-	-- El escudo solo existe para quien lo usa: a los demás les toca su arma.
-	if slot == "OffHand" and not Items.ShieldClasses[forClass] then
+	-- El Ranger no tiene secundaria: le toca su arma.
+	local focuses = Items.Focuses[forClass]
+	if slot == "OffHand" and not focuses and not Items.ShieldClasses[forClass] then
 		slot = "MainHand"
 	end
 	local item: Item = {
@@ -265,6 +300,8 @@ function Items.Roll(loot: LootTable, level: number, classId: string, rng: Random
 		local others = if slot == "MainHand" then Items.ClassWeapons[forClass] else nil
 		if others then
 			item.Weapon = others[rng:NextInteger(0, #others)]
+		elseif slot == "OffHand" and focuses then
+			item.Weapon = focuses[rng:NextInteger(1, #focuses)]
 		end
 	elseif slot ~= "Amulet" then
 		item.Armor = Classes[forClass].Armor

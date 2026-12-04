@@ -143,6 +143,9 @@
     "HunterClothMantle": {
       "prompt": "Set: All items belong to one set, 'the Hunter': grey wolf fur, dark brown leather, rusty iron trap teeth, rough rope, one thin black twisted root, olive green and amber accents; background dark forest green. Item: A short olive cloth shoulder mantle with a grey fur collar and a black root thread stitched along the hem."
     },
+    "Orb": {
+      "prompt": "Item: a magic orb, one smooth glowing turquoise crystal sphere held from below by three short curved silver prongs, simple and sturdy; background deep indigo."
+    },
     "Sword": {
       "prompt": "Item: a plain one-handed knight's sword, short clean shiny steel blade, golden crossguard, brown leather grip, simple and sturdy, shown diagonally with the tip up; background deep steel blue."
     }

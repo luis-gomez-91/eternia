@@ -17,7 +17,7 @@ return function(t: any)
 	local sword, greatsword, shield = item("MainHand"), item("MainHand", "Greatsword"), item("OffHand")
 	local second = Items.ToOffHand(sword)
 
-	t.test("la postura sale de lo puesto y solo la tiene el Warrior", function()
+	t.test("la postura sale de lo puesto", function()
 		expect.equal(Stances.Of("Warrior", GearLooks.Describe({ greatsword })), "TwoHand")
 		expect.equal(Stances.Of("Warrior", GearLooks.Describe({ sword, shield })), "Shield")
 		expect.equal(Stances.Of("Warrior", GearLooks.Describe({ sword })), nil)
@@ -104,6 +104,51 @@ return function(t: any)
 		expect.equal(dual.Armor, two.Armor)
 	end)
 
+	t.test("los hechiceros llevan libro u orbe con un arma de una mano", function()
+		local staff, wand = item("MainHand", nil, "Mage"), item("MainHand", "Wand", "Mage")
+		local book, orb = item("OffHand", "Book", "Mage"), item("OffHand", "Orb", "Mage")
+		expect.truthy(Items.IsTwoHand(staff) and not Items.IsTwoHand(wand))
+		expect.falsy(Items.IsTwoHand(item("MainHand", nil, "Warlock")))
+		expect.equal(Items.Displaced(staff, { MainHand = wand, OffHand = book }), book)
+		expect.equal(Items.Displaced(book, { MainHand = staff }), staff)
+		expect.equal(Items.ToBag(book), book)
+		expect.truthy(Items.FitsClass(book, "Priest") and Items.FitsClass(book, "Warlock"))
+		expect.falsy(Items.FitsClass(orb, "Priest") or Items.FitsClass(book, "Paladin"))
+		expect.falsy(Items.IsShield(book) or Items.CanOffHand(wand))
+		local look = GearLooks.Describe({ wand, orb })
+		expect.equal(Stances.Of("Mage", look), "Focus")
+		expect.equal(Stances.Of("Mage", GearLooks.Describe({ staff })), nil)
+		expect.falsy(Stances.HasShield(look))
+		local held = GearLooks.Held(look)
+		expect.equal(held[1].Model, "WarlockWeapon1")
+		expect.equal(held[2].Model, "Orb1")
+		expect.equal(held[2].Hand, "LeftHand")
+	end)
+
+	t.test("el libro da Celeridad, el orbe Crítico, y los dos menos Intelecto que el bastón", function()
+		local wand = item("MainHand", "Wand", "Mage")
+		local two = Items.TotalStats(1, "Mage", { item("MainHand", nil, "Mage") })
+		local book = Items.TotalStats(1, "Mage", { wand, item("OffHand", "Book", "Mage") })
+		local orb = Items.TotalStats(1, "Mage", { wand, item("OffHand", "Orb", "Mage") })
+		expect.equal(book.Haste, two.Haste + 2)
+		expect.equal(book.Crit, two.Crit)
+		expect.equal(orb.Crit, two.Crit + 2)
+		expect.equal(orb.Haste, two.Haste)
+		expect.truthy(book.Main < two.Main and orb.Main == book.Main)
+	end)
+
+	t.test("a cada clase le cae solo la secundaria que usa", function()
+		local rng = Random.new(2)
+		local loot = { Chance = 1, Rarities = { Common = 1 }, Slots = { OffHand = 1 } } :: any
+		for classId in Classes do
+			for _ = 1, 50 do
+				local drop = Items.Roll(loot, 1, classId, rng)
+				expect.truthy(Items.FitsClass(drop, drop.Class :: string))
+				expect.equal(drop.Slot, if drop.Class == "Ranger" then "MainHand" else "OffHand")
+			end
+		end
+	end)
+
 	t.test("el mandoble tiene el Poder de la espada y el escudo juntos", function()
 		expect.equal(Items.TotalPower({ greatsword }), Items.TotalPower({ sword, shield }))
 	end)
@@ -115,8 +160,6 @@ return function(t: any)
 			local drop = Items.Roll(loot, 1, "Warrior", rng)
 			if drop.Class == "Warrior" then
 				found[drop.Weapon or "Sword"] += 1
-			else
-				expect.equal(drop.Weapon, nil)
 			end
 		end
 		expect.truthy(found.Sword > 50 and found.Greatsword > 50)

@@ -135,6 +135,11 @@ Item.Weapon.Ranger,Bow,,,Arco
 Item.Weapon.Mage,Staff,,,Bastón
 Item.Weapon.Priest,Holy staff,,,Báculo
 Item.Weapon.Warlock,Wand,,,Varita
+Item.Weapon.Wand,Wand,Arma de una mano del Mage y el Sacerdote,,Varita
+Item.Weapon.Dagger,Dagger,Arma de una mano del Mage y el Brujo,,Daga
+Item.Weapon.Mace,Mace,Arma de una mano del Sacerdote,,Maza
+Item.Weapon.Book,Spellbook,Mano secundaria de los hechiceros,,Libro
+Item.Weapon.Orb,Orb,Mano secundaria del Mage y el Brujo,,Orbe
 Item.Rarity.Common,Common,,,Común
 Item.Rarity.Rare,Rare,,,Raro
 Item.Rarity.Epic,Epic,,,Épico

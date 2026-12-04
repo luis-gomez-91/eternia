@@ -4,7 +4,7 @@
 -- mallas viven en ServerStorage.Gear y se pegan como las piezas de silueta
 -- (Data/Feedback.Silhouettes) o como las armas (Data/Feedback.Weapons). Casco,
 -- hombreras, pechera, guantes y botas de placa, cuero y tela, el arma de cada
--- clase y el escudo, en 3 escalones; el amuleto no se ve.
+-- clase, el escudo, el libro y el orbe, en 3 escalones; el amuleto no se ve.
 -- La rareza tiñe la pieza (`Tints`, sobre el SurfaceAppearance de su plantilla).
 -- La pechera es ropa en capas: su plantilla en Gear ya trae las jaulas
 -- (WrapLayer) y el punto de agarre, y se adapta sola a cada cuerpo.
@@ -184,6 +184,7 @@ type WeaponShape = {
 	Length: number,
 	Grip: number,
 	Held: "Forward" | "Upright",
+	Model: string?, -- usa las mallas de otra arma
 }
 
 local WEAPONS: { [string]: WeaponShape } = {
@@ -194,6 +195,9 @@ local WEAPONS: { [string]: WeaponShape } = {
 	Mage = { Hand = "RightHand", Length = 6, Grip = 0.22, Held = "Upright" },
 	Priest = { Hand = "RightHand", Length = 6, Grip = 0.22, Held = "Upright" },
 	Warlock = { Hand = "RightHand", Length = 2, Grip = 0.35, Held = "Forward" },
+	Wand = { Hand = "RightHand", Length = 2, Grip = 0.35, Held = "Forward", Model = "Warlock" },
+	Dagger = { Hand = "RightHand", Length = 2.2, Grip = 0.32, Held = "Forward" },
+	Mace = { Hand = "RightHand", Length = 2.6, Grip = 0.35, Held = "Forward", Model = "Paladin" },
 }
 
 local SHIELD_HEIGHT = 2.6
@@ -201,6 +205,21 @@ local SHIELD_HEIGHT = 2.6
 -- (Data/Stances, "Shield").
 local SHIELD_HUNG = CFrame.new(-0.4, 0.6, -0.2) * CFrame.Angles(0, math.rad(45), 0)
 local SHIELD_RAISED = CFrame.new(0, -0.35, 0) * CFrame.Angles(math.rad(-90), 0, 0)
+
+-- Libro y orbe: alto, y dónde van con el brazo colgando o con el antebrazo por
+-- delante (Data/Stances, "Focus"), de pie sobre la mano.
+local FOCUSES: { [string]: { Length: number, Hung: CFrame, Raised: CFrame } } = {
+	Book = {
+		Length = 1.15,
+		Hung = CFrame.new(-0.2, -0.2, 0.2) * CFrame.Angles(0, math.rad(90), 0),
+		Raised = CFrame.new(0, -0.1, -0.35) * CFrame.Angles(math.rad(-90), 0, 0),
+	},
+	Orb = {
+		Length = 0.9,
+		Hung = CFrame.new(0, -0.5, 0.2),
+		Raised = CFrame.new(0, -0.1, -0.42) * CFrame.Angles(math.rad(-90), 0, 0),
+	},
+}
 
 -- Giro propio de una malla que no salió mirando como las demás.
 local BOW_TURN = CFrame.Angles(0, math.rad(90), 0) -- la cuerda hacia el personaje
@@ -217,10 +236,13 @@ local TURNS: { [string]: CFrame } = {
 	GreatswordWeapon2 = BLADE_FLIP,
 	GreatswordWeapon3 = BLADE_FLIP,
 	WarriorWeapon3 = BLADE_FLIP,
+	DaggerWeapon1 = CFrame.Angles(0, math.rad(90), 0),
+	DaggerWeapon2 = BLADE_FLIP,
+	DaggerWeapon3 = BLADE_FLIP,
 }
 
 -- Las piezas de mano de ese texto (formato de Feedback.WeaponPart, más
--- `Length`), y qué ranuras cubren. `raised`: con el escudo en guardia.
+-- `Length`), y qué ranuras cubren. `raised`: con la secundaria en guardia.
 function GearLooks.Held(description: string, raised: boolean?): ({ any }, { [string]: boolean })
 	local parts, slots = {}, {}
 	for _, entry in string.split(description, ",") do
@@ -228,7 +250,7 @@ function GearLooks.Held(description: string, raised: boolean?): ({ any }, { [str
 		local tint = GearLooks.Tints[rarity or ""]
 		if slot == "MainHand" and WEAPONS[kind :: string] then
 			local shape = WEAPONS[kind :: string]
-			local model = `{kind}Weapon{tier}`
+			local model = `{shape.Model or kind}Weapon{tier}`
 			local along = CFrame.new(0, shape.Length * shape.Grip, 0)
 			table.insert(parts, {
 				Hand = shape.Hand,
@@ -251,6 +273,16 @@ function GearLooks.Held(description: string, raised: boolean?): ({ any }, { [str
 				Offset = CFrame.Angles(math.rad(-90), 0, 0)
 					* CFrame.new(0, shape.Length * shape.Grip, 0)
 					* (TURNS[model] or CFrame.identity),
+			})
+			slots.OffHand = true
+		elseif slot == "OffHand" and FOCUSES[kind :: string] then
+			local focus = FOCUSES[kind :: string]
+			table.insert(parts, {
+				Hand = "LeftHand",
+				Model = `{kind}{tier}`,
+				Tint = tint,
+				Length = focus.Length,
+				Offset = if raised then focus.Raised else focus.Hung,
 			})
 			slots.OffHand = true
 		elseif slot == "OffHand" then

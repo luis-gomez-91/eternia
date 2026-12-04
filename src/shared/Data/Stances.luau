@@ -3,7 +3,8 @@
 -- brazos, que se mantiene quieto y corriendo, y los gestos que cambian con ella.
 -- Sale de la clase y del equipo puesto (atributo GearLook); sin postura, los
 -- brazos siguen la animación normal. La aplica Feedback/Poser en cada cliente.
--- Hoy solo el Warrior: arma y escudo, mandoble o dos armas.
+-- Hoy, el Warrior (arma y escudo, mandoble o dos armas) y los hechiceros con
+-- libro u orbe.
 
 local Poses = require(script.Parent.Poses)
 
@@ -72,6 +73,19 @@ Stances.Defs = {
 			PaladinSlam = "DualOverhead",
 		},
 	},
+	-- El libro u orbe sobre la mano izquierda, por delante, y el arma lista. El
+	-- brazo izquierdo no se mueve al lanzar: todo sale de la derecha.
+	Focus = {
+		Joints = {
+			LeftShoulder = { 20, 0, 5 },
+			LeftElbow = { 70, 0, 0 },
+			LeftWrist = { 0, 0, 0 },
+			RightShoulder = { 5, 0, 10 },
+			RightElbow = { 40, 0, 0 },
+		},
+		Locked = { LeftShoulder = true, LeftElbow = true, LeftWrist = true },
+		Poses = {},
+	},
 } :: { [string]: StanceDef }
 
 -- Si hay un escudo puesto, según el texto de GearLooks.Describe.
@@ -81,7 +95,11 @@ end
 
 -- Postura según la clase y el texto de GearLooks.Describe.
 function Stances.Of(classId: unknown, look: unknown): string?
-	if classId ~= "Warrior" or typeof(look) ~= "string" then
+	if typeof(look) ~= "string" then
+		return nil
+	elseif string.find(look, "OffHand.Book.", 1, true) or string.find(look, "OffHand.Orb.", 1, true) then
+		return "Focus"
+	elseif classId ~= "Warrior" then
 		return nil
 	elseif string.find(look, "MainHand.Greatsword.", 1, true) then
 		return "TwoHand"

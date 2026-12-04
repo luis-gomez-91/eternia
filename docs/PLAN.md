@@ -1044,12 +1044,12 @@ Valores de una pieza Común de nivel 1 (la rareza los multiplica):
 - **Mismo presupuesto:** un arma de dos manos da las mismas stats que principal y secundaria juntas, y el daño por segundo queda parecido entre combinaciones.
 - **Cada combinación con su gracia:** dos manos, golpes básicos más lentos y fuertes; dos armas, más rápidos, con más Crítico y Celeridad; escudo, más Armadura y Aguante con menos daño (da 0,5 de Aguante en vez de 0,5 de stat principal).
 - **Dos armas:** la misma espada sirve para cualquiera de las dos manos. En la secundaria da 0,25 de stat principal, 2% de Crítico y 2% de Celeridad (por su rareza), y el combo pasa a 4 golpes rápidos.
-- **Se ve cómo pelea:** con mandoble lo sostiene con las dos manos; con escudo lo lleva por delante. Cada estilo tiene su postura y sus golpes.
+- **Libro y orbe:** dan 0,25 de Intelecto y 2% (por su rareza) de Celeridad el libro y de Crítico el orbe. Los usan las clases de la tabla, sea cual sea la clase para la que cayeron.
+- **Se ve cómo pelea:** con mandoble lo sostiene con las dos manos; con escudo lo lleva por delante; con libro u orbe, lo sostiene en la izquierda y lanza con la derecha. Cada estilo tiene su postura y sus golpes.
 - **Cada tipo con su secundaria:** hacha y ballesta, Crítico; espada, daga y arco, Celeridad; maza y martillo, Aguante.
 - Las habilidades no dependen del arma, salvo las de escudo, que piden uno puesto: Golpe de escudo y Muro de escudo (Guardián) y Escudo sagrado (Protección). Quien elige una especialización de tank sin tener escudo recibe uno Común de nivel 1. Dos armas, solo el Warrior.
 - Al equipar un arma de dos manos, la secundaria vuelve a la mochila, y al revés; si no hay espacio, no se equipa. En el Poder de equipo, un arma de dos manos cuenta por las dos ranuras.
-- **Orden de construcción** (cada estilo pide su pose, animaciones y modelo): 1) Warrior con arma y escudo y con mandoble, los demás con su arma de hoy; 2) dos armas del Warrior y secundarias de los hechiceros; 3) ballesta y demás variantes.
-- **Mientras no existan las secundarias de los hechiceros:** la única mano secundaria es el escudo de Warrior y Paladín (que usan arma de una mano); Ranger, Mage, Sacerdote y Brujo usan un arma que da el presupuesto de las dos manos.
+- **Orden de construcción** (cada estilo pide su pose, animaciones y modelo): 1) Warrior con arma y escudo y con mandoble, los demás con su arma de hoy; 2) dos armas del Warrior y secundarias de los hechiceros; 3) ballesta, bastón del Brujo y demás variantes.
 
 ### Rarezas
 
@@ -1139,7 +1139,7 @@ Lo que te pones se ve, sin un modelo por cada objeto:
 - **Ocultar el casco:** se elige en Opciones, sección Aspecto; lo dejan de ver todos.
 - **Únicos de jefes:** aspecto propio, más adelante.
 - **Pieza de silueta de la clase:** la reemplaza la pieza de equipo de la misma ranura (las hombreras, las del Warrior; el casco o la capucha, la capucha del Ranger y del Brujo y el sombrero del Mage). El halo del Sacerdote flota y se queda.
-- **Armas y escudo:** cambian con el escalón del ítem; sin nada puesto, la clase muestra su arma de siempre.
+- **Armas y escudo:** cambian con el escalón del ítem; sin nada puesto, la clase muestra su arma de siempre. Con un arma puesta y sin secundaria, la otra mano va vacía.
 - **Por tandas:** primero armas, escudo y casco y hombreras de placa (2 escalones; el segundo desde nivel de ítem 20), después cuero y tela, después pechera, guantes y botas, y al final el tercer escalón (desde nivel de ítem 40) y la rareza.
 
 ### Apariencias (transmog)

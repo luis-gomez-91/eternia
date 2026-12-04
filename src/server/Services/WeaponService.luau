@@ -242,11 +242,18 @@ local function equipWeapon(player: Player, character: Model)
 	local parts: { any } = {}
 	-- Una pieza puesta tapa lo que la clase lleva en esa mano.
 	local covered: { [string]: boolean } = {}
-	for _, def in (GearLooks.Held(look, Stances.Of(classId, look) == "Shield")) do
+	local stance = Stances.Of(classId, look)
+	local held, slots = GearLooks.Held(look, stance == "Shield" or stance == "Focus")
+	for _, def in held do
 		if folder and folder:FindFirstChild(def.Model) then
 			table.insert(parts, def)
 			covered[def.Hand] = true
 		end
+	end
+	-- Con el arma puesta y sin secundaria, esa mano va vacía: el escudo o el
+	-- grimorio de siempre harían creer que hay uno.
+	if slots.MainHand then
+		covered.LeftHand = true
 	end
 	for _, def in default :: { any } do
 		if not covered[def.Hand] then
