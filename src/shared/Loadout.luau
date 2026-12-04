@@ -310,6 +310,11 @@ function Loadout.BasicAttack(player: Player): AbilityData.BasicAttack?
 	return AbilityData.Abilities[own or class.BasicAttack]
 end
 
+-- Si el equipo del jugador sirve para la activa (las de escudo piden uno puesto).
+function Loadout.GearAllows(player: Player, def: AbilityData.ActiveDef): boolean
+	return not def.NeedsShield or Stances.HasShield(player:GetAttribute("GearLook"))
+end
+
 -- Habilidad del espacio del jugador.
 function Loadout.PlayerAbilityAt(player: Player, slot: Slot): string?
 	local classId, specId, level = Loadout.Of(player)

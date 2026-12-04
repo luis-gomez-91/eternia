@@ -63,6 +63,14 @@ return function(t: any)
 		expect.equal(Gear.TotalStats(1, "Plate", many).Haste, 30)
 	end)
 
+	t.test("el maná máximo sube con el Intelecto del equipo y no con el nivel", function()
+		local bare = Gear.TotalStats(50, "Cloth", {}).Main
+		expect.equal(Gear.MaxMana(150, 10, 1), 150)
+		expect.equal(Gear.MaxMana(150, bare, 50), 150)
+		expect.equal(Gear.MaxMana(150, Gear.TotalStats(1, "Cloth", set(1)).Main, 1), 183)
+		expect.equal(Gear.MaxMana(150, Gear.TotalStats(50, "Cloth", set(50)).Main, 50), 183)
+	end)
+
 	t.test("el daño sale de la stat principal", function()
 		expect.truthy(near(Gear.DamageScale(Gear.TotalStats(1, "Plate", set(1))), 1.44))
 	end)

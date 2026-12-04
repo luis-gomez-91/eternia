@@ -322,13 +322,13 @@ Ability.Insatiable.Desc,"Below half health, Bloodthirst heals you {percent}% mor
 Ability.Relentless,Relentless,Pasiva del Warrior de Furia,,Implacable
 Ability.Relentless.Desc,"While enraged, your basic attack generates {percent}% more Energy.",Descripción de pasiva (valor del rango actual),,"Enfurecido, tu ataque básico genera un {percent}% más de Energía."
 Ability.ShieldSlam,Shield slam,Habilidad del Warrior Guardián,,Golpe de escudo
-Ability.ShieldSlam.Desc,A shield blow that generates a lot of threat.,Descripción de habilidad,,Un golpe con el escudo que genera mucha amenaza.
+Ability.ShieldSlam.Desc,A shield blow that generates a lot of threat. Requires a shield.,Descripción de habilidad,,Un golpe con el escudo que genera mucha amenaza. Pide escudo.
 Ability.ShieldSlam.Rank5,Rank 5: also hits nearby enemies.,Efecto extra en el rango 5,,Rango 5: golpea también a los enemigos cercanos.
 Ability.Taunt,Taunt,Habilidad del Warrior Guardián,,Provocar
 Ability.Taunt.Desc,The enemy attacks you and you get more threat than anyone else.,Descripción de habilidad,,El enemigo pasa a atacarte y tienes más amenaza que nadie.
 Ability.Taunt.Rank5,Rank 5: also taunts the enemies near it.,Efecto extra en el rango 5,,Rango 5: provoca también a los enemigos cercanos a él.
 Ability.ShieldWall,Shield wall,Habilidad del Warrior Guardián,,Muro de escudo
-Ability.ShieldWall.Desc,You take 40% less damage for 8 seconds.,Descripción de habilidad,,Recibes un 40% menos de daño durante 8 segundos.
+Ability.ShieldWall.Desc,You take 40% less damage for 8 seconds. Requires a shield.,Descripción de habilidad,,Recibes un 40% menos de daño durante 8 segundos. Pide escudo.
 Ability.ShieldWall.Rank5,Rank 5: lasts 12 seconds.,Efecto extra en el rango 5,,Rango 5: dura 12 segundos.
 Ability.Bastion,Bastion,Definitiva del Warrior Guardián,,Bastión
 Ability.Bastion.Desc,For 8 seconds you and nearby allies take 30% less damage.,Descripción de habilidad,,Durante 8 segundos tú y tus aliados cercanos reciben un 30% menos de daño.
@@ -360,7 +360,7 @@ Ability.Consecration.Desc,"Hallows the ground around you, damaging enemies on it
 Ability.HealingLight.Desc,Heals you and nearby allies for 25% of their health.,Descripción de habilidad,,Te cura a ti y a tus aliados cercanos un 25% de su vida.
 Ability.DawnHammer.Desc,Slams the ground with light: damages everyone around you and heals nearby allies.,Descripción de habilidad,,Golpea el suelo con luz: daña a todos a tu alrededor y cura a tus aliados cercanos.
 Ability.HolyShield,Holy shield,Habilidad del Paladín de Protección,,Escudo sagrado
-Ability.HolyShield.Desc,Throws your shield at the target. Generates 3 times more threat.,Descripción de habilidad,,Lanzas tu escudo al objetivo. Genera 3 veces más amenaza.
+Ability.HolyShield.Desc,Throws your shield at the target. Generates 3 times more threat. Requires a shield.,Descripción de habilidad,,Lanzas tu escudo al objetivo. Genera 3 veces más amenaza. Pide escudo.
 Ability.HolyShield.Rank5,Rank 5: it also hits nearby enemies.,Efecto extra en el rango 5,,Rango 5: golpea también a los enemigos cercanos.
 Ability.Judgment,Judgment,Habilidad del Paladín de Protección,,Juicio
 Ability.Judgment.Desc,Calls down light on the target and heals you for half the damage dealt.,Descripción de habilidad,,Haces caer luz sobre el objetivo y te curas la mitad del daño que hace.
@@ -612,6 +612,7 @@ City.Closed,Closed,Debajo del nombre de un lugar de la ciudad que todavía no ab
 City.Soon,Coming soon,Sobre un portal de una zona que todavía no existe,,Próximamente
 City.PortalLevel,Opens at Lv {level},Sobre un portal apagado por nivel,,Se abre en Nv {level}
 Hud.PortalOpen,Portal open: {zone},Debajo del aviso de nivel cuando se enciende un portal,,Portal abierto: {zone}
+Hud.NeedsShield,You need a shield equipped.,Aviso al usar una habilidad de escudo sin escudo puesto,,Necesitas un escudo puesto.
 City.NoCombat,You can't fight in the city. Use the practice yard.,Aviso al intentar atacar en la ciudad fuera de la zona de práctica,,No se puede pelear en la ciudad. Usa la zona de práctica.
 Npc.Talk,Talk,Acción del ProximityPrompt de un NPC,,Hablar
 Npc.Bye,Goodbye,Botón para cerrar el diálogo con un NPC,,Adiós

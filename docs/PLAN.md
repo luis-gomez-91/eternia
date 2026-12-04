@@ -1000,6 +1000,7 @@ Los valores de las pasivas son los del rango 5. Malignidad y Tormento suman tamb
 - Nivel 1 sin equipo: 10 de stat principal; Aguante 12 en Warrior y Paladín, 10 en Ranger y 9 en Mage, Sacerdote y Brujo; Crítico 5% y Celeridad 0%.
 - La stat principal, el Aguante y la Armadura crecen con la [curva de poder](#curva-de-poder), la del personaje y la de las piezas. Crítico y Celeridad son porcentajes y no crecen con el nivel.
 - El daño de una habilidad es el suyo de nivel 1 × stat principal ÷ 10.
+- **Maná máximo:** 150 sin equipo, en cualquier nivel (los costos no crecen). La mitad de lo que el equipo suma al Intelecto sube el maná: 183 con el set Común de tu nivel y 208 con el Legendario. Lo que se recupera por segundo no cambia: es más reserva, no más daño sostenido.
 - La Armadura se mide contra tu nivel: con el set Común completo de tu nivel quita 25% del daño en placa, 15% en cuero y 8% en tela, y el escudo suma 10 puntos más. La armadura del set se reparte 35% en la pechera, 20% en el casco y 15% en hombreras, guantes y botas; una pieza de menor nivel quita menos, y el total no pasa de 60%.
 
 El **Poder de equipo** es un número que resume todo el equipo. Sirve para saber si estás listo para una mazmorra y para el buscador de grupo. No hay reparto manual de stats. Los números por nivel están en la [tabla de niveles](fichas/niveles.md).
@@ -1044,7 +1045,7 @@ Valores de una pieza Común de nivel 1 (la rareza los multiplica):
 - **Cada combinación con su gracia:** dos manos, golpes básicos más lentos y fuertes; dos armas, más rápidos, con más Crítico y Celeridad; escudo, más Armadura y Aguante con menos daño (da 0,5 de Aguante en vez de 0,5 de stat principal).
 - **Se ve cómo pelea:** con mandoble lo sostiene con las dos manos; con escudo lo lleva por delante. Cada estilo tiene su postura y sus golpes.
 - **Cada tipo con su secundaria:** hacha y ballesta, Crítico; espada, daga y arco, Celeridad; maza y martillo, Aguante.
-- Las habilidades no dependen del arma, salvo que las de escudo de Guardián y Protección piden escudo. Dos armas, solo el Warrior.
+- Las habilidades no dependen del arma, salvo las de escudo, que piden uno puesto: Golpe de escudo y Muro de escudo (Guardián) y Escudo sagrado (Protección). Quien elige una especialización de tank sin tener escudo recibe uno Común de nivel 1. Dos armas, solo el Warrior.
 - Al equipar un arma de dos manos, la secundaria vuelve a la mochila, y al revés; si no hay espacio, no se equipa. En el Poder de equipo, un arma de dos manos cuenta por las dos ranuras.
 - **Orden de construcción** (cada estilo pide su pose, animaciones y modelo): 1) Warrior con arma y escudo y con mandoble, los demás con su arma de hoy; 2) dos armas del Warrior y secundarias de los hechiceros; 3) ballesta y demás variantes.
 - **Mientras no existan las secundarias de los hechiceros:** la única mano secundaria es el escudo de Warrior y Paladín (que usan arma de una mano); Ranger, Mage, Sacerdote y Brujo usan un arma que da el presupuesto de las dos manos.

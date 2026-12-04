@@ -159,11 +159,13 @@ local function noCooldowns(): boolean
 	return typeof(untilTime) == "number" and workspace:GetServerTimeNow() < untilTime
 end
 
--- Celeridad del equipo: acorta la espera y la carga (el servidor hace lo mismo).
+-- Celeridad del equipo: acorta la espera, la carga, el canalizado y el ataque
+-- básico (el servidor hace lo mismo).
 local function hasted(seconds: number): number
 	local haste = player:GetAttribute("StatHaste")
 	return Gear.Hasted(seconds, if typeof(haste) == "number" then haste else 0)
 end
+AbilityController.Hasted = hasted
 
 -- Parpadeo: aparece `distance` studs al frente, antes si hay una pared.
 local function blink(root: BasePart, distance: number)
@@ -244,7 +246,7 @@ end
 
 -- Segundos que dura la carga o el canalizado.
 local function castDuration(def: AbilityData.ActiveDef): number
-	return if def.CastTime then hasted(def.CastTime) else def.Channel or 0
+	return hasted(def.CastTime or def.Channel or 0)
 end
 
 local function startCast(abilityId: string, def: AbilityData.ActiveDef, target: Model?, channel: boolean?)
@@ -352,6 +354,11 @@ local function tryUse(slot: number | "Ultimate")
 	local abilityId, def = abilityAt(slot)
 	local root = getAliveRoot()
 	if not abilityId or not def or not root then
+		return
+	end
+
+	if not Loadout.GearAllows(player, def) then
+		CityController.Notice("Hud.NeedsShield")
 		return
 	end
 
@@ -464,7 +471,7 @@ export type SlotInfo = {
 	icon: string?, -- imagen del botón; sin ella se muestra el nombre
 	remaining: number, -- segundos de espera que faltan
 	total: number, -- espera completa de la que se está descontando
-	usable: boolean, -- hay recurso (o la barra de definitiva está llena)
+	usable: boolean, -- hay recurso y escudo si lo pide (o la barra de definitiva está llena)
 	charge: number?, -- definitiva: carga de 0 a 1
 	globalOnly: boolean, -- la espera que corre es solo la global
 }
@@ -484,7 +491,9 @@ function AbilityController.Info(slot: number | "Ultimate"): SlotInfo?
 		icon = def.Icon,
 		remaining = math.max(own, global, 0),
 		total = if own >= global then hasted(def.Cooldown) else AbilityData.GlobalCooldown,
-		usable = petReady(def) and (if charge then charge >= 1 else getResource() >= costOf(def)),
+		usable = petReady(def) and Loadout.GearAllows(player, def) and (if charge
+			then charge >= 1
+			else getResource() >= costOf(def)),
 		charge = charge,
 		globalOnly = global > own,
 	}

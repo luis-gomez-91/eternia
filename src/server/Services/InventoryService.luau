@@ -242,6 +242,28 @@ local function unequip(player: Player, slot: unknown)
 	changed(player)
 end
 
+-- Escudo básico para quien elige una especialización de tank y no tiene ninguno:
+-- sin él no podría usar sus habilidades de escudo. Se lo pone, salvo que lleve
+-- un arma de dos manos.
+function InventoryService.GiveShield(player: Player)
+	local data = DataService.Get(player)
+	if not data or data.Equipped.OffHand then
+		return
+	end
+	for _, item in data.Inventory do
+		if item.Slot == "OffHand" then
+			return
+		end
+	end
+	local shield: Items.Item = { Id = "", Slot = "OffHand", Rarity = "Common", Level = 1, Class = classOf(player) }
+	local given = InventoryService.Give(player, shield, "Spec")
+	lootRemote:FireClient(player, shield, given)
+	local weapon = data.Equipped.MainHand
+	if given and not (weapon and Items.IsTwoHand(weapon)) then
+		equip(player, shield.Id)
+	end
+end
+
 -- Vende o desmonta ítems de la mochila junto a `npcId` (su función tiene que
 -- ser Sell o Salvage). Devuelve el oro que dio (0 si no pasó nada).
 local function sell(player: Player, npcId: unknown, itemIds: unknown): number

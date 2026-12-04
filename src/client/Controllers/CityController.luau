@@ -150,13 +150,14 @@ end
 local notice: TextLabel? = nil
 local noticeAt = -math.huge
 
-local function showNotice()
+-- Aviso corto arriba al centro, con el texto de esa clave.
+function CityController.Notice(key: string)
 	local now = os.clock()
 	if not notice or now - noticeAt < NOTICE_COOLDOWN then
 		return
 	end
 	noticeAt = now
-	notice.Text = Locale.T("City.NoCombat")
+	notice.Text = Locale.T(key)
 	notice.TextTransparency = 0
 	notice.TextStrokeTransparency = 0.3
 	notice.Visible = true
@@ -178,7 +179,7 @@ function CityController.CanFight(): boolean
 	if World.CombatAllowed(player:GetAttribute("Zone"), root.Position) then
 		return true
 	end
-	showNotice()
+	CityController.Notice("City.NoCombat")
 	return false
 end
 

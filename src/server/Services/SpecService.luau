@@ -22,6 +22,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local SpecData = require(ReplicatedStorage.Shared.Data.Specs)
 local DamageService = require(script.Parent.DamageService)
 local DataService = require(script.Parent.DataService)
+local InventoryService = require(script.Parent.InventoryService)
 
 -- Segundos sin hacer ni recibir daño para salir de combate.
 local COMBAT_TIMEOUT = 5
@@ -93,6 +94,9 @@ local function selectSpec(player: Player, specId: unknown)
 	end
 	data.Specs[classId] = spec.Id
 	publish(player)
+	if spec.Role == "Tank" then
+		InventoryService.GiveShield(player)
+	end
 end
 
 local function raiseRank(player: Player, abilityId: unknown)

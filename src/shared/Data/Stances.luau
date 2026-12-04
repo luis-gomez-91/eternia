@@ -56,13 +56,18 @@ Stances.Defs = {
 	},
 } :: { [string]: StanceDef }
 
+-- Si hay un escudo puesto, según el texto de GearLooks.Describe.
+function Stances.HasShield(look: unknown): boolean
+	return typeof(look) == "string" and string.find(look, "OffHand.Shield.", 1, true) ~= nil
+end
+
 -- Postura según la clase y el texto de GearLooks.Describe.
 function Stances.Of(classId: unknown, look: unknown): string?
 	if classId ~= "Warrior" or typeof(look) ~= "string" then
 		return nil
 	elseif string.find(look, "MainHand.Greatsword.", 1, true) then
 		return "TwoHand"
-	elseif string.find(look, "OffHand.Shield.", 1, true) then
+	elseif Stances.HasShield(look) then
 		return "Shield"
 	end
 	return nil
