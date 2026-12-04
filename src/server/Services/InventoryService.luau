@@ -13,7 +13,8 @@
 -- completo por InventorySync tras cada cambio.
 --
 -- Loot personal: al morir un mob, cada jugador que le pegó sortea su propio
--- botín (Data/Mobs.Loot) y le llega directo a la mochila, con un aviso.
+-- botín (Data/MobLoot) y le llega directo, con un aviso: el equipo a la mochila y
+-- los materiales aparte (perfil, Materials), que se apilan y no ocupan espacio.
 --
 -- Vender (Tendera Lía) y desmontar (Herrero Bruno): junto al NPC, ítems de la
 -- mochila (no lo puesto) a cambio de Items.SellValue en oro (remoto SellItems).
@@ -35,6 +36,8 @@ local Gear = require(ReplicatedStorage.Shared.Data.Gear)
 local GearLooks = require(ReplicatedStorage.Shared.Data.GearLooks)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local MobData = require(ReplicatedStorage.Shared.Data.Mobs)
+local MobLoot = require(ReplicatedStorage.Shared.Data.MobLoot)
+local MobRanks = require(ReplicatedStorage.Shared.Data.MobRanks)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
@@ -49,6 +52,8 @@ local InventoryService = {}
 local rng = Random.new()
 local syncRemote: RemoteEvent
 local lootRemote: RemoteEvent
+local extrasRemote: RemoteEvent
+local materialsRemote: RemoteEvent
 
 local function classOf(player: Player): string
 	local classId = player:GetAttribute("Class")
@@ -144,11 +149,40 @@ function InventoryService.RollLootFrom(player: Player, loot: Items.LootTable, lo
 end
 
 -- Sortea el botín personal de un mob de `mobLevel` para un jugador (con
--- `override`, esa tabla en vez de la del mob: el botín diario de un élite).
-function InventoryService.RollLoot(player: Player, mob: MobData.MobDef, mobLevel: number, override: Items.LootTable?)
-	local loot = override or mob.Loot
-	if loot then
-		InventoryService.RollLootFrom(player, loot, mobLevel, mob.Id)
+-- `override`, esa tabla en vez de la del mob: las salas de jefe de mazmorra).
+-- `repeated`: un élite con nombre que ya le dio su pieza segura hoy.
+function InventoryService.RollLoot(
+	player: Player,
+	mob: MobData.MobDef,
+	mobLevel: number,
+	rank: MobRanks.Rank?,
+	repeated: boolean,
+	override: Items.LootTable?
+)
+	local data = DataService.Get(player)
+	if not data then
+		return
+	end
+	local own = override or mob.Loot
+	if own then
+		InventoryService.RollLootFrom(player, own, mobLevel, mob.Id)
+		return
+	end
+	local drops = MobLoot.Roll(mob, MobLoot.TierOf(mob, rank), mobLevel, repeated, rng)
+	if drops.Gold > 0 then
+		DataService.AddGold(player, drops.Gold)
+	end
+	for _, id in drops.Materials do
+		data.Materials[id] = (data.Materials[id] or 0) + 1
+	end
+	if #drops.Materials > 0 then
+		materialsRemote:FireClient(player, data.Materials)
+	end
+	if drops.Gold > 0 or #drops.Materials > 0 then
+		extrasRemote:FireClient(player, drops.Gold, drops.Materials)
+	end
+	for _, rarity in drops.Gear do
+		InventoryService.RollLootFrom(player, MobLoot.GearTable(rarity), mobLevel, mob.Id)
 	end
 end
 
@@ -277,9 +311,12 @@ function InventoryService:Start()
 	end)
 	syncRemote = Remotes.Event("InventorySync")
 	lootRemote = Remotes.Event("LootReceived")
+	extrasRemote = Remotes.Event("LootExtras")
+	materialsRemote = Remotes.Event("MaterialsSync")
 
-	DataService.OnLoaded(function(player)
+	DataService.OnLoaded(function(player, data)
 		changed(player)
+		materialsRemote:FireClient(player, data.Materials)
 		-- Nivel y clase cambian stats; un personaje nuevo necesita su vida máxima.
 		player:GetAttributeChangedSignal("Level"):Connect(function()
 			InventoryService.Refresh(player)
@@ -297,7 +334,13 @@ function InventoryService:Start()
 		end)
 	end)
 	-- El cliente lo pide al arrancar, por si el primer envío llegó antes que él.
-	Remotes.OnServerEvent("RequestInventory", sync)
+	Remotes.OnServerEvent("RequestInventory", function(player)
+		local data = DataService.Get(player)
+		if data then
+			sync(player)
+			materialsRemote:FireClient(player, data.Materials)
+		end
+	end)
 
 	-- Herramienta interna: solo se llega desde el servidor (ServerStorage).
 	local admin = Instance.new("BindableFunction")

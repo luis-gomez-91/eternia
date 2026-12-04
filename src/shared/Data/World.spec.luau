@@ -2,6 +2,7 @@
 -- Pruebas de Data/World (mismo formato que Mobs/Threat.spec): que los datos del
 -- mundo estén bien armados.
 
+local MobLoot = require(script.Parent.MobLoot)
 local Mobs = require(script.Parent.Mobs)
 local Quests = require(script.Parent.Quests)
 local World = require(script.Parent.World)
@@ -272,7 +273,7 @@ return function(t: any)
 						if subarea.Zone == "Shadowwood" then World.Shadowwood.Den else World.RedSands.Nest
 					)
 					expect.equal(def.RespawnTime, 600)
-					expect.truthy(def.DailyLoot ~= nil)
+					expect.equal(MobLoot.TierOf(def), "Epic")
 				end
 			end
 		end

@@ -32,7 +32,7 @@ Plantilla Élite ([niveles](../niveles.md#plantillas-de-mob-nivel-1)), 8% más p
 
 ## Qué suelta
 - 300 XP.
-- Primera vez del día: una pieza Rara asegurada (luego, botín de jefe con menos probabilidad).
+- Primera vez del día: una pieza Rara asegurada; luego, 30% ([botín por mob](BESTIARIO.md#botín), columna Épico).
 - "Colmillo de Colmillo Gris" para la misión de historia 4.
 
 ## Sonidos
@@ -46,4 +46,4 @@ Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Muere | | En juego: reusa `WolfDeath` más grave |
 
 ## Notas de prueba
-- Caja gris (1 dic 2026): el aullido de llamada es una fase con `OnEnter` a 70% y 40%; a 30% queda inmune 2 s (`Pause`) y aparece a hasta 22 studs del otro lado de su objetivo (`Relocate`) antes de la embestida triple. Botín: 50% de pieza (60% Rara) y la primera muerte del día de cada jugador una Rara asegurada (`DailyLoot`, perfil `Daily`). Probado en Play: las 3 fases salen a su vida y un Mage de nivel 7 que no esquiva muere con la embestida triple.
+- Caja gris (1 dic 2026): el aullido de llamada es una fase con `OnEnter` a 70% y 40%; a 30% queda inmune 2 s (`Pause`) y aparece a hasta 22 studs del otro lado de su objetivo (`Relocate`) antes de la embestida triple. Botín: el del [Bestiario](BESTIARIO.md#botín). Probado en Play: las 3 fases salen a su vida y un Mage de nivel 7 que no esquiva muere con la embestida triple.

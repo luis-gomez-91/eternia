@@ -32,7 +32,7 @@ Plantilla Normal ([niveles](../niveles.md#plantillas-de-mob-nivel-1)), 8% más p
 | 17 | 856 | 21 |
 
 ## Qué suelta
-- Botín de mob suelto (`MOB_LOOT`).
+- [Botín por mob](BESTIARIO.md#botín).
 - Cuenta para el encargo 6 de las Arenas Rojas.
 
 ## Sonidos

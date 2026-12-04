@@ -8,8 +8,10 @@
 -- solo pide (EquipItem, UnequipItem) y se redibuja con lo que llega por
 -- InventorySync.
 --
--- También muestra el aviso de botín (LootReceived) arriba de la barra, y el oro
--- del jugador (atributo Gold) junto a los espacios de la mochila. La mochila
+-- También muestra los avisos de botín (LootReceived y LootExtras) arriba de la
+-- barra, uno encima de otro, y el oro del jugador (atributo Gold) junto a los
+-- espacios de la mochila. Los materiales no ocupan la mochila: en PC se ven
+-- debajo de ella cuando no hay un ítem elegido; en táctil, en su pestaña. La mochila
 -- también la usa el diálogo de vender y desmontar (InventoryController.Bag).
 
 local Players = game:GetService("Players")
@@ -20,6 +22,7 @@ local UserInputService = game:GetService("UserInputService")
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local ItemIcons = require(ReplicatedStorage.Shared.Data.ItemIcons)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local MobLoot = require(ReplicatedStorage.Shared.Data.MobLoot)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Locale = require(ReplicatedStorage.Shared.Locale)
@@ -63,6 +66,7 @@ local SLOT_SPOTS: { [string]: UDim2 } = {
 }
 local ACTION_HEIGHT = if TOUCH then 60 else 40
 local CLOSE_SIZE = if TOUCH then 44 else 32
+local TAB_STEP = 108 -- pestañas de táctil
 
 local function bagHeight(rows: number): number
 	return rows * (CELL + CELL_GAP) - CELL_GAP
@@ -85,6 +89,7 @@ local WORSE = Color3.fromRGB(255, 110, 100)
 local BLOCKED = Color3.fromRGB(255, 140, 120)
 local TITLE = Color3.fromRGB(230, 190, 90)
 local TOAST_HOLD = 3
+local TOAST_MAX = 4 -- avisos a la vez; al pasarse, sale el más viejo
 
 -- Lo que suma un ítem, en el orden en que se muestra. Las que son porcentaje.
 local STAT_ORDER = { "Main", "Stamina", "Armor", "Crit", "Haste" }
@@ -96,6 +101,7 @@ local InventoryController = {}
 
 local inventory: { Items.Item } = {}
 local equipped: { [string]: Items.Item } = {}
+local materials: { [string]: number } = {}
 -- Lo elegido para ver el detalle: un ítem de la mochila o una ranura de equipo.
 local selected: { kind: "Bag" | "Slot", id: string }? = nil
 
@@ -191,7 +197,8 @@ type Ui = {
 	detailInfo: TextLabel,
 	detailStats: TextLabel,
 	action: TextButton,
-	toast: TextLabel,
+	materials: TextLabel,
+	toasts: Frame,
 	toggle: TextButton,
 	fitContent: () -> (), -- táctil: el alto cambia con el detalle
 }
@@ -287,6 +294,15 @@ local function render()
 		local isSelected = selected ~= nil and selected.kind == "Bag" and item ~= nil and item.Id == selected.id
 		cell.stroke.Thickness = if isSelected then 3 else 1.5
 	end
+	local owned = {}
+	for _, id in MobLoot.MaterialOrder do
+		local amount = materials[id]
+		if amount and amount > 0 then
+			table.insert(owned, `{Locale.T(`Material.{id}`)} <b>{Locale.Number(amount)}</b>`)
+		end
+	end
+	ui.materials.Text = `<font color="#{TITLE:ToHex()}">{Locale.T("Inventory.TabMaterials")}</font>\n`
+		.. (if #owned > 0 then table.concat(owned, " · ") else Locale.T("Inventory.NoMaterials"))
 	local gold = player:GetAttribute("Gold")
 	ui.count.Text = Locale.T("Inventory.Count", { count = #inventory, max = Items.InventorySize })
 		.. "   "
@@ -333,6 +349,9 @@ local function render()
 		item = equipped[current.id]
 	end
 	ui.detail.Visible = item ~= nil
+	if not TOUCH then
+		ui.materials.Visible = item == nil
+	end
 	ui.fitContent()
 	if not item or not current then
 		selected = nil
@@ -621,8 +640,10 @@ local function buildUi(): Ui
 	count.Position = UDim2.fromOffset(BAG_LEFT, 16)
 	count.Size = UDim2.fromOffset(BAG_WIDTH - CLOSE_SIZE - 8, 20)
 	if TOUCH then
-		count.Position = UDim2.fromOffset(BAG_LEFT + 260, 12)
-		count.Size = UDim2.fromOffset(BAG_WIDTH - 260 - CLOSE_SIZE - 8, 20)
+		local left = 3 * TAB_STEP + 4
+		count.Position = UDim2.fromOffset(BAG_LEFT + left, 12)
+		count.Size = UDim2.fromOffset(BAG_WIDTH - left - CLOSE_SIZE - 8, 20)
+		shrinkToFit(count, 9)
 	end
 	local grid = Instance.new("ScrollingFrame")
 	grid.Name = "Bag"
@@ -657,24 +678,35 @@ local function buildUi(): Ui
 		cells[i] = cell
 	end
 
-	-- En táctil el personaje y la mochila no entran juntos: dos pestañas.
+	-- Materiales: debajo de la mochila en PC (donde va el detalle), pestaña en táctil.
+	local materialsLabel = label(panel, "", if TOUCH then 16 else 13)
+	materialsLabel.Name = "Materials"
+	materialsLabel.RichText = true
+	materialsLabel.TextYAlignment = Enum.TextYAlignment.Top
+	materialsLabel.LineHeight = 1.15
+	materialsLabel.Size = UDim2.fromOffset(BAG_WIDTH, if TOUCH then 260 else 76)
+	materialsLabel.Position = UDim2.fromOffset(BAG_LEFT, BAG_TOP + 6)
+	shrinkToFit(materialsLabel, 9)
+
+	-- En táctil el personaje y la mochila no entran juntos: van en pestañas.
 	if TOUCH then
 		local tabs: { [string]: TextButton } = {}
 		local function show(name: string)
 			character.Visible = name == "Character"
 			grid.Visible = name == "Bag"
 			count.Visible = name == "Bag"
+			materialsLabel.Visible = name == "Materials"
 			for id, tab in tabs do
 				tab.BackgroundColor3 = if id == name then CELL_COLOR else DARK
 				tab.TextColor3 = if id == name then TEXT else MUTED
 			end
 		end
-		for index, name in { "Character", "Bag" } do
+		for index, name in { "Character", "Bag", "Materials" } do
 			local tab = Instance.new("TextButton")
 			tab.Name = `Tab{name}`
 			tab.Text = Locale.T(`Inventory.Tab{name}`)
-			tab.Position = UDim2.fromOffset(16 + (index - 1) * 128, 4)
-			tab.Size = UDim2.fromOffset(120, 36)
+			tab.Position = UDim2.fromOffset(16 + (index - 1) * TAB_STEP, 4)
+			tab.Size = UDim2.fromOffset(TAB_STEP - 6, 36)
 			tab.Font = Enum.Font.GothamBold
 			tab.TextSize = 15
 			tab.Parent = panel
@@ -763,6 +795,9 @@ local function buildUi(): Ui
 		grid.Size = UDim2.fromOffset(BAG_WIDTH + SCROLL_BAR + 4, bagHeight(rows) + 6)
 		grid.ScrollingEnabled = rows < BAG_ROWS
 		detail.Position = UDim2.fromOffset(BAG_LEFT, detailTop(rows))
+		if not TOUCH then
+			materialsLabel.Position = detail.Position
+		end
 		panel.Size = UDim2.fromOffset(PANEL_WIDTH, panelHeight(rows))
 	end
 	-- Con el espacio real de la pantalla (sin la barra de arriba de Roblox). En
@@ -801,21 +836,18 @@ local function buildUi(): Ui
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	task.defer(fit)
 
-	-- Aviso de botín: arriba de la barra de habilidades.
-	local toast = Instance.new("TextLabel")
-	toast.Name = "Toast"
-	toast.Text = ""
-	toast.AnchorPoint = Vector2.new(0.5, 1)
-	toast.Position = UDim2.new(0.5, 0, 1, -180)
-	toast.Size = UDim2.fromOffset(420, 30)
-	toast.BackgroundTransparency = 1
-	toast.Font = Enum.Font.GothamBold
-	toast.TextSize = 18
-	toast.TextStrokeTransparency = 0.3
-	toast.RichText = true
-	toast.TextTransparency = 1
-	toast.TextStrokeTransparency = 1
-	toast.Parent = gui
+	-- Avisos de botín: arriba de la barra de habilidades, el más nuevo abajo.
+	local toasts = Instance.new("Frame")
+	toasts.Name = "Toasts"
+	toasts.AnchorPoint = Vector2.new(0.5, 1)
+	toasts.Position = UDim2.new(0.5, 0, 1, -180)
+	toasts.Size = UDim2.fromOffset(420, TOAST_MAX * 24)
+	toasts.BackgroundTransparency = 1
+	toasts.Parent = gui
+	local toastLayout = Instance.new("UIListLayout")
+	toastLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+	toastLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	toastLayout.Parent = toasts
 
 	toggle.Activated:Connect(function()
 		setOpen(not panel.Visible)
@@ -837,35 +869,76 @@ local function buildUi(): Ui
 		detailInfo = detailInfo,
 		detailStats = detailStats,
 		action = action,
-		toast = toast,
+		materials = materialsLabel,
+		toasts = toasts,
 		toggle = toggle,
 		fitContent = fitContent,
 	}
 end
 
-local toastStamp = 0
+local toastCount = 0
+local activeToasts: { TextLabel } = {}
+
+-- Aviso de una línea que se apaga solo.
+local function showToast(text: string, color: Color3)
+	if #activeToasts >= TOAST_MAX then
+		table.remove(activeToasts, 1):Destroy()
+	end
+	toastCount += 1
+	local toast = label(ui.toasts, text, 18, color)
+	toast.Name = "Toast"
+	toast.LayoutOrder = toastCount
+	toast.Size = UDim2.new(1, 0, 0, 24)
+	toast.TextXAlignment = Enum.TextXAlignment.Center
+	toast.TextStrokeTransparency = 0.3
+	toast.RichText = true
+	shrinkToFit(toast, 11)
+	table.insert(activeToasts, toast)
+	task.delay(TOAST_HOLD, function()
+		local index = table.find(activeToasts, toast)
+		if not index then
+			return -- ya salió para dejar lugar
+		end
+		local fade =
+			TweenService:Create(toast, TweenInfo.new(0.6), { TextTransparency = 1, TextStrokeTransparency = 1 })
+		fade:Play()
+		fade.Completed:Wait()
+		index = table.find(activeToasts, toast)
+		if index then
+			table.remove(activeToasts, index)
+			toast:Destroy()
+		end
+	end)
+end
 
 local function showLoot(item: Items.Item, given: boolean)
 	local rarity = Items.Rarities[item.Rarity]
 	local itemName = Locale.T("Loot.ItemRarity", { name = Items.NameOf(item), rarity = Items.RarityName(item.Rarity) })
 	local name = `<font color="#{rarity.Color:ToHex()}">{itemName}</font>`
-	ui.toast.Text = Locale.T(if given then "Loot.Received" else "Loot.Lost", { item = name })
-	ui.toast.TextColor3 = if given then TEXT else BLOCKED
+	showToast(
+		Locale.T(if given then "Loot.Received" else "Loot.Lost", { item = name }),
+		if given then TEXT else BLOCKED
+	)
 	if given then
 		FeedbackController.PlayLoot(item.Rarity)
 	else
 		FeedbackController.PlayUi("Error") -- mochila llena
 	end
-	ui.toast.TextTransparency = 0
-	ui.toast.TextStrokeTransparency = 0.3
-	local stamp = os.clock()
-	toastStamp = stamp
-	task.delay(TOAST_HOLD, function()
-		if toastStamp == stamp then
-			TweenService:Create(ui.toast, TweenInfo.new(0.6), { TextTransparency = 1, TextStrokeTransparency = 1 })
-				:Play()
-		end
-	end)
+end
+
+-- Oro y materiales de un mob, en una sola línea y sin sonido (caen seguido).
+local function showExtras(gold: number, found: { string })
+	local parts = {}
+	if gold > 0 then
+		table.insert(
+			parts,
+			`<font color="#{TITLE:ToHex()}">{Locale.T("Inventory.Gold", { gold = Locale.Number(gold) })}</font>`
+		)
+	end
+	for _, id in found do
+		table.insert(parts, Locale.T(`Material.{id}`))
+	end
+	showToast(`+ {table.concat(parts, " · ")}`, TEXT)
 end
 
 local changedListeners: { () -> () } = {}
@@ -905,6 +978,11 @@ function InventoryController:Start()
 		task.delay(0.5, drawPortrait)
 	end)
 	Remotes.Event("LootReceived").OnClientEvent:Connect(showLoot)
+	Remotes.Event("LootExtras").OnClientEvent:Connect(showExtras)
+	Remotes.Event("MaterialsSync").OnClientEvent:Connect(function(newMaterials)
+		materials = newMaterials
+		render()
+	end)
 	for _, name in
 		{
 			"StatMain",

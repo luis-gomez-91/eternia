@@ -31,7 +31,7 @@ Plantilla Élite ([niveles](../niveles.md#plantillas-de-mob-nivel-1)), 8% más p
 
 ## Qué suelta
 - 1.500 XP.
-- Primera vez del día: una pieza Rara asegurada (luego, botín de jefe con menos probabilidad).
+- Primera vez del día: una pieza Rara asegurada; luego, 30% ([botín por mob](BESTIARIO.md#botín), columna Épico).
 - "Aguijón del Escorpión Rey" para la historia 4.
 
 ## Sonidos
@@ -44,4 +44,4 @@ Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Muere | Chillido y caparazón que se quiebra | En juego: `ScorpionDeath` más grave |
 
 ## Notas de prueba
-- Ficha escrita el 2 dic 2026. Se arma como Colmillo Gris: `Elite = true`, fases con `Relocate` y `OnEnter`, botín diario (`DailyLoot`); la nube de veneno es una zona en el suelo (`Linger` de tipo `Pool`).
+- Ficha escrita el 2 dic 2026. Se arma como Colmillo Gris: `Elite = true`, fases con `Relocate` y `OnEnter`, botín diario (perfil `Daily`); la nube de veneno es una zona en el suelo (`Linger` de tipo `Pool`).

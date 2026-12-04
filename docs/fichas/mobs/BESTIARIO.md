@@ -151,7 +151,9 @@ Manda sobre el botín de las fichas de mobs. Reglas en [PLAN.md](../../PLAN.md#b
 |Equipo Raro|1%|30%|100%|100%|
 |Equipo Épico|0%|2%|20%|100%|
 
-Élites con nombre: la columna Épico, con el Raro seguro solo la primera muerte del día. Jefes: [OBJETOS.md](../objetos/OBJETOS.md#únicos-de-jefes). Invocaciones y objetos (tótems, sacos, crías) y goblins del tutorial: nada.
+Oro de un mob Normal: 0,8 × su nivel (±25%); Raro ×3, Épico ×8 y Legendario ×20, como la XP. El equipo sale más en guantes y botas.
+
+Élites con nombre (Colmillo Gris, Escorpión Rey): la columna Épico, con el Raro seguro solo la primera muerte del día (después, 30%). Mobs de plantilla de élite (Capataz, Centurión, Guardia de Arena, Rashid) y cabecillas de evento (Portaestandarte, Tamborilero): la columna Raro, también en materiales. Jefes: [OBJETOS.md](../objetos/OBJETOS.md#únicos-de-jefes). Invocaciones y objetos (tótems, sacos, crías) y goblins del tutorial: nada.
 
 ### Materiales por mob (zonas 1 y 2)
 
@@ -179,4 +181,4 @@ Probabilidad (principal / escaso): mob Normal 35% / 8%; Raro 80% / 30%; Épico y
 |Sacerdote Vendado (Tumba)|No muertos|Vendas selladas|Polvo antiguo|
 |Guardia de Arena (Tumba)|No muertos|Vendas selladas|Polvo antiguo|
 
-Las zonas 3 a 5 se completan con sus fichas.
+Las zonas 3 a 5 se completan con sus fichas. En código: `Data/MobLoot`.

@@ -32,7 +32,7 @@ Plantilla Resistente ([niveles](../niveles.md#plantillas-de-mob-nivel-1)), 8% m�
 | 19 | 1.598 | 36 |
 
 ## Qué suelta
-- Botín de mob suelto (`MOB_LOOT`).
+- [Botín por mob](BESTIARIO.md#botín).
 - Cuenta para el encargo 9 de las Arenas Rojas; los 3 Centuriones Vendados (encargo 12) son esta momia con nombre, con 3 veces su vida y un Puñetazo más rápido.
 
 ## Sonidos

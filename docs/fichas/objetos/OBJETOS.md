@@ -1,6 +1,6 @@
 # Objetos
 
-**Estado:** Borrador (3 dic 2026) · Reglas en [PLAN.md](../../PLAN.md#equipo-loot-y-herrero) · Qué da cada mob: [Bestiario](../mobs/BESTIARIO.md#botín) · El código todavía no tiene estos objetos
+**Estado:** Borrador (3 dic 2026) · Reglas en [PLAN.md](../../PLAN.md#equipo-loot-y-herrero) · Qué da cada mob: [Bestiario](../mobs/BESTIARIO.md#botín) · En código están el equipo normal y los materiales de las zonas 1 y 2 (`Data/MobLoot`); faltan los únicos
 
 ## Quién usa qué
 

@@ -32,7 +32,7 @@ Plantilla Normal ([niveles](../niveles.md#plantillas-de-mob-nivel-1)), 8% más p
 | 20 | 1.079 | 19 |
 
 ## Qué suelta
-- Botín de mob suelto (`MOB_LOOT`) fuera de la tumba; en la tumba los de los canopes y la Plaga no dan XP ni botín.
+- [Botín por mob](BESTIARIO.md#botín) fuera de la tumba; en la tumba los de los canopes y la Plaga no dan XP ni botín.
 
 ## Sonidos
 Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.

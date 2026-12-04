@@ -255,8 +255,8 @@ export type MobDef = {
 	-- del Bosque Sombrío). Los mobs sueltos dan poco: la mayor parte sale de
 	-- mazmorras y encargos. Los ayudantes que llama un jefe no dan.
 	XP: number,
-	-- Botín personal (Data/Items.Roll): cada jugador que le pegó sortea aparte. El
-	-- nivel del ítem es el del mob, sin pasar el del jugador (para que pueda usarlo).
+	-- Botín propio de un jefe del mundo (Data/Items.Roll). Los demás usan el botín
+	-- por mob (Data/MobLoot).
 	Loot: Items.LootTable?,
 	Body: string, -- forma provisoria (server/Mobs/Bodies)
 	Surface: string?, -- material que suena al golpearlo (Data/Feedback.Surfaces); por defecto Flesh
@@ -285,10 +285,9 @@ export type MobDef = {
 	SpawnShield: ShieldDef?, -- aparece con este escudo puesto (canopes)
 	Aura: AuraDef?,
 	-- Élite raro (Colmillo Gris): barra de vida como un jefe, aviso en la zona
-	-- al aparecer y, la primera vez del día de cada jugador, `DailyLoot` en vez
-	-- de `Loot`.
+	-- al aparecer y una pieza Rara segura la primera vez del día de cada jugador
+	-- (Data/MobLoot).
 	Elite: boolean?,
-	DailyLoot: Items.LootTable?,
 	-- Actitud (BESTIARIO.md): neutral (barra amarilla) no ataca hasta que le
 	-- pegan; sin esto, hostil (barra roja). En las mazmorras todos son hostiles.
 	Neutral: boolean?,
@@ -1578,13 +1577,6 @@ local Attacks: { [string]: AttackDef } = {
 	},
 }
 
--- Mobs sueltos: poco botín, más guantes y botas (PLAN.md, "Piezas de equipo").
-local MOB_LOOT: Items.LootTable = {
-	Chance = 0.25,
-	Rarities = { Common = 85, Rare = 15 },
-	Slots = { Gloves = 3, Boots = 3, Helmet = 1, Shoulders = 1, Chest = 1, MainHand = 1, OffHand = 1, Amulet = 0.5 },
-}
-
 local Mobs: { [string]: MobDef } = {
 	-- Goblin de abordaje: los 3 del barco del tutorial (Data/Tutorial). Siempre
 	-- sueltos (sin XP ni botín: el tutorial da su XP al terminar) y con poca
@@ -1612,7 +1604,6 @@ local Mobs: { [string]: MobDef } = {
 		Id = "GoblinRaider",
 		Level = 2,
 		XP = 23,
-		Loot = MOB_LOOT,
 		Body = "Goblin",
 		Family = "Goblin",
 		Template = "Normal",
@@ -1633,7 +1624,6 @@ local Mobs: { [string]: MobDef } = {
 		Id = "VenomSpider",
 		Level = 2,
 		XP = 23,
-		Loot = MOB_LOOT,
 		Body = "Spider",
 		Template = "Weak",
 		HitRadius = 2,
@@ -1653,7 +1643,6 @@ local Mobs: { [string]: MobDef } = {
 		Id = "GreyWolf",
 		Level = 3,
 		XP = 27,
-		Loot = MOB_LOOT,
 		Body = "Wolf",
 		Template = "Normal",
 		HitRadius = 2,
@@ -1676,7 +1665,6 @@ local Mobs: { [string]: MobDef } = {
 		Id = "GoblinShaman",
 		Level = 8,
 		XP = 47,
-		Loot = MOB_LOOT,
 		Body = "GoblinShaman",
 		Family = "Goblin",
 		Template = "Weak",
@@ -1719,7 +1707,6 @@ local Mobs: { [string]: MobDef } = {
 		Id = "MossGuardian",
 		Level = 9,
 		XP = 77,
-		Loot = MOB_LOOT,
 		Body = "Golem",
 		Surface = "Stone",
 		Template = "Tough",
@@ -1906,8 +1893,6 @@ local Mobs: { [string]: MobDef } = {
 		Id = "GreyFang",
 		Level = 7,
 		XP = 300,
-		Loot = { Chance = 0.5, Rarities = { Common = 40, Rare = 60 } },
-		DailyLoot = { Chance = 1, Rarities = { Rare = 100 } },
 		Elite = true,
 		Body = "GreyFang",
 		Template = "Elite",
@@ -1942,7 +1927,6 @@ local Mobs: { [string]: MobDef } = {
 		Id = "GoblinForeman",
 		Level = 10,
 		XP = 110,
-		Loot = { Chance = 0.6, Rarities = { Common = 60, Rare = 40 } },
 		Body = "GoblinForeman",
 		Family = "Goblin",
 		Template = "Elite",
@@ -2008,7 +1992,6 @@ local Mobs: { [string]: MobDef } = {
 		Id = "Scorpion",
 		Level = 10,
 		XP = 55,
-		Loot = MOB_LOOT,
 		Body = "Scorpion",
 		Template = "Normal",
 		HitRadius = 1.6,
@@ -2028,7 +2011,6 @@ local Mobs: { [string]: MobDef } = {
 		Id = "Bandit",
 		Level = 10,
 		XP = 55,
-		Loot = MOB_LOOT,
 		Body = "Bandit",
 		Family = "Bandit",
 		Template = "Normal",
@@ -2049,7 +2031,6 @@ local Mobs: { [string]: MobDef } = {
 		Id = "BanditArcher",
 		Level = 14,
 		XP = 71,
-		Loot = MOB_LOOT,
 		Body = "BanditArcher",
 		Family = "Bandit",
 		Template = "Normal",
@@ -2070,7 +2051,6 @@ local Mobs: { [string]: MobDef } = {
 		Id = "Beetle",
 		Level = 11,
 		XP = 59,
-		Loot = MOB_LOOT,
 		Body = "Scarab",
 		Template = "Normal",
 		HitRadius = 1.6,
@@ -2091,7 +2071,6 @@ local Mobs: { [string]: MobDef } = {
 		Id = "Mummy",
 		Level = 16,
 		XP = 79,
-		Loot = MOB_LOOT,
 		Body = "Mummy",
 		Family = "Mummy",
 		Template = "Tough",
@@ -2111,7 +2090,6 @@ local Mobs: { [string]: MobDef } = {
 		Id = "MummyPriest",
 		Level = 18,
 		XP = 87,
-		Loot = MOB_LOOT,
 		Body = "AnkhamonPriest",
 		Family = "Mummy",
 		Template = "Tough",
@@ -2132,7 +2110,6 @@ local Mobs: { [string]: MobDef } = {
 		Id = "SandGuard",
 		Level = 19,
 		XP = 91,
-		Loot = { Chance = 0.4, Rarities = { Common = 65, Rare = 35 } },
 		Body = "SandGuard",
 		Surface = "Stone",
 		Template = "Elite",
@@ -2315,8 +2292,6 @@ local Mobs: { [string]: MobDef } = {
 		Id = "ScorpionKing",
 		Level = 16,
 		XP = 300,
-		Loot = { Chance = 0.5, Rarities = { Common = 40, Rare = 60 } },
-		DailyLoot = { Chance = 1, Rarities = { Rare = 100 } },
 		Elite = true,
 		Body = "ScorpionKing",
 		Template = "Elite",
@@ -2356,11 +2331,6 @@ local Mobs: { [string]: MobDef } = {
 		Id = "BanditChief",
 		Level = 15,
 		XP = 200,
-		Loot = {
-			Chance = 1,
-			Rarities = { Common = 50, Rare = 50 },
-			Slots = { MainHand = 3, OffHand = 1, Chest = 3, Helmet = 2, Shoulders = 2, Gloves = 1, Boots = 1 },
-		},
 		Body = "BanditChief",
 		Family = "Bandit",
 		Boss = true,
@@ -2423,11 +2393,6 @@ local Mobs: { [string]: MobDef } = {
 		Id = "Centurion",
 		Level = 18,
 		XP = 150,
-		Loot = {
-			Chance = 0.8,
-			Rarities = { Common = 50, Rare = 50 },
-			Slots = { MainHand = 3, OffHand = 1, Chest = 3, Helmet = 2, Shoulders = 2, Gloves = 1, Boots = 1 },
-		},
 		Body = "Centurion",
 		Family = "Mummy",
 		Template = "Elite",

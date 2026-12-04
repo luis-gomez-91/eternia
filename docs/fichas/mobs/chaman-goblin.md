@@ -38,7 +38,7 @@ Plantilla Débil ([niveles](../niveles.md#plantillas-de-mob-nivel-1)), 8% más p
 | 10 | 240 | 9 |
 
 ## Qué suelta
-- Botín de mob suelto (`MOB_LOOT`).
+- [Botín por mob](BESTIARIO.md#botín).
 - "Tótem goblin" para el encargo 10 del Bosque Sombrío.
 
 ## Sonidos
