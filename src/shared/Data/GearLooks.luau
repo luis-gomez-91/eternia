@@ -195,10 +195,16 @@ local WEAPONS: { [string]: WeaponShape } = {
 	Mage = { Hand = "RightHand", Length = 6, Grip = 0.22, Held = "Upright" },
 	Priest = { Hand = "RightHand", Length = 6, Grip = 0.22, Held = "Upright" },
 	Warlock = { Hand = "RightHand", Length = 2, Grip = 0.35, Held = "Forward" },
+	Crossbow = { Hand = "RightHand", Length = 3.2, Grip = 0.22, Held = "Forward" },
+	Staff = { Hand = "RightHand", Length = 6, Grip = 0.22, Held = "Upright" },
 	Wand = { Hand = "RightHand", Length = 2, Grip = 0.35, Held = "Forward", Model = "Warlock" },
 	Dagger = { Hand = "RightHand", Length = 2.2, Grip = 0.32, Held = "Forward" },
 	Mace = { Hand = "RightHand", Length = 2.6, Grip = 0.35, Held = "Forward", Model = "Paladin" },
 }
+
+-- El bastón con el antebrazo por delante (Data/Stances, "Staff"): de pie, tomado
+-- casi del medio.
+local STAFF_GRIP = 0.08
 
 local SHIELD_HEIGHT = 2.6
 -- Con el brazo colgando, y por delante del cuerpo con el brazo en guardia
@@ -242,7 +248,7 @@ local TURNS: { [string]: CFrame } = {
 }
 
 -- Las piezas de mano de ese texto (formato de Feedback.WeaponPart, más
--- `Length`), y qué ranuras cubren. `raised`: con la secundaria en guardia.
+-- `Length`), y qué ranuras cubren. `raised`: con la secundaria o el bastón en guardia.
 function GearLooks.Held(description: string, raised: boolean?): ({ any }, { [string]: boolean })
 	local parts, slots = {}, {}
 	for _, entry in string.split(description, ",") do
@@ -251,14 +257,16 @@ function GearLooks.Held(description: string, raised: boolean?): ({ any }, { [str
 		if slot == "MainHand" and WEAPONS[kind :: string] then
 			local shape = WEAPONS[kind :: string]
 			local model = `{shape.Model or kind}Weapon{tier}`
-			local along = CFrame.new(0, shape.Length * shape.Grip, 0)
+			local standing = raised and shape.Held == "Upright"
+			local along = CFrame.new(0, shape.Length * (if standing then STAFF_GRIP else shape.Grip), 0)
 			table.insert(parts, {
 				Hand = shape.Hand,
 				Model = model,
 				Tint = tint,
 				Length = shape.Length,
-				Offset = (if shape.Held == "Forward" then CFrame.Angles(math.rad(-90), 0, 0) * along else along)
-					* (TURNS[model] or CFrame.identity),
+				Offset = (if standing or shape.Held == "Forward"
+					then CFrame.Angles(math.rad(-90), 0, 0) * along
+					else along) * (TURNS[model] or CFrame.identity),
 			})
 			slots.MainHand = true
 		elseif slot == "OffHand" and WEAPONS[kind :: string] then

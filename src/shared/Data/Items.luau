@@ -51,9 +51,10 @@ Items.Focuses = {
 -- Armas que una clase usa además de la suya de siempre.
 Items.ClassWeapons = {
 	Warrior = { "Greatsword" },
+	Ranger = { "Crossbow" },
 	Mage = { "Wand", "Dagger" },
 	Priest = { "Wand", "Mace" },
-	Warlock = { "Dagger" },
+	Warlock = { "Dagger", "Staff" },
 } :: { [string]: { string } }
 
 -- Armas de una mano: la de siempre de una clase (por su Id) o de ClassWeapons.
@@ -150,6 +151,7 @@ function Items.PieceOf(item: Item): Gear.Piece
 		Shield = Items.IsShield(item),
 		SecondWeapon = isSecondWeapon(item),
 		Focus = if Items.IsFocus(item) then item.Weapon else nil,
+		Weapon = if item.Slot == "MainHand" then item.Weapon or item.Class else nil,
 	}
 end
 

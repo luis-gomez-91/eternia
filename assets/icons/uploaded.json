@@ -1019,5 +1019,13 @@
   "Orb": {
     "file": "items/Orb.png",
     "assetId": "125496352901871"
+  },
+  "Crossbow": {
+    "file": "items/Crossbow.png",
+    "assetId": "135990814421140"
+  },
+  "Staff": {
+    "file": "items/Staff.png",
+    "assetId": "121252457160226"
   }
 }

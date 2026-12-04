@@ -1045,11 +1045,12 @@ Valores de una pieza Común de nivel 1 (la rareza los multiplica):
 - **Cada combinación con su gracia:** dos manos, golpes básicos más lentos y fuertes; dos armas, más rápidos, con más Crítico y Celeridad; escudo, más Armadura y Aguante con menos daño (da 0,5 de Aguante en vez de 0,5 de stat principal).
 - **Dos armas:** la misma espada sirve para cualquiera de las dos manos. En la secundaria da 0,25 de stat principal, 2% de Crítico y 2% de Celeridad (por su rareza), y el combo pasa a 4 golpes rápidos.
 - **Libro y orbe:** dan 0,25 de Intelecto y 2% (por su rareza) de Celeridad el libro y de Crítico el orbe. Los usan las clases de la tabla, sea cual sea la clase para la que cayeron.
-- **Se ve cómo pelea:** con mandoble lo sostiene con las dos manos; con escudo lo lleva por delante; con libro u orbe, lo sostiene en la izquierda y lanza con la derecha. Cada estilo tiene su postura y sus golpes.
-- **Cada tipo con su secundaria:** hacha y ballesta, Crítico; espada, daga y arco, Celeridad; maza y martillo, Aguante.
+- **Se ve cómo pelea:** con mandoble lo sostiene con las dos manos; con escudo lo lleva por delante; con libro u orbe, lo sostiene en la izquierda y lanza con la derecha; con ballesta la apunta con las dos manos; con bastón lo lleva de pie al costado. Cada estilo tiene su postura y sus golpes.
+- **Cada tipo con su secundaria:** el arma principal suma además 2% de Crítico (hacha, mandoble, ballesta y varita), 2% de Celeridad (espada, daga, arco y bastón) o 0,5 de Aguante (maza y martillo). El porcentaje sube con la rareza; el Aguante, también con el nivel. Da lo mismo en una o en dos manos.
+- **Ballesta:** dispara más lento y más fuerte que el arco, con el mismo daño y la misma Energía por segundo.
 - Las habilidades no dependen del arma, salvo las de escudo, que piden uno puesto: Golpe de escudo y Muro de escudo (Guardián) y Escudo sagrado (Protección). Quien elige una especialización de tank sin tener escudo recibe uno Común de nivel 1. Dos armas, solo el Warrior.
 - Al equipar un arma de dos manos, la secundaria vuelve a la mochila, y al revés; si no hay espacio, no se equipa. En el Poder de equipo, un arma de dos manos cuenta por las dos ranuras.
-- **Orden de construcción** (cada estilo pide su pose, animaciones y modelo): 1) Warrior con arma y escudo y con mandoble, los demás con su arma de hoy; 2) dos armas del Warrior y secundarias de los hechiceros; 3) ballesta, bastón del Brujo y demás variantes.
+- **Orden de construcción** (cada estilo pide su pose, animaciones y modelo): 1) Warrior con arma y escudo y con mandoble, los demás con su arma de hoy; 2) dos armas del Warrior y secundarias de los hechiceros; 3) ballesta, bastón del Brujo y demás variantes (martillo de dos manos del Paladín y hachas del Warrior).
 
 ### Rarezas
 

@@ -59,6 +59,7 @@ Ability.WarriorCombo,Warrior combo,,,Combo de guerrero
 Ability.WarriorGreatCombo,Greatsword combo,,,Combo de mandoble
 Ability.PaladinCombo,Mace strike,,,Golpe de maza
 Ability.RangerShot,Quick shot,,,Disparo rápido
+Ability.CrossbowShot,Crossbow shot,,,Disparo de ballesta
 Ability.MagicBolt,Magic bolt,,,Proyectil mágico
 Ability.LightRay,Light ray,,,Rayo de luz
 Ability.ShadowBolt,Shadow bolt,,,Descarga de sombra
@@ -138,6 +139,8 @@ Item.Weapon.Warlock,Wand,,,Varita
 Item.Weapon.Wand,Wand,Arma de una mano del Mage y el Sacerdote,,Varita
 Item.Weapon.Dagger,Dagger,Arma de una mano del Mage y el Brujo,,Daga
 Item.Weapon.Mace,Mace,Arma de una mano del Sacerdote,,Maza
+Item.Weapon.Crossbow,Crossbow,Arma de dos manos del Ranger,,Ballesta
+Item.Weapon.Staff,Staff,Arma de dos manos del Brujo,,Bastón
 Item.Weapon.Book,Spellbook,Mano secundaria de los hechiceros,,Libro
 Item.Weapon.Orb,Orb,Mano secundaria del Mage y el Brujo,,Orbe
 Item.Rarity.Common,Common,,,Común

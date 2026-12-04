@@ -61,6 +61,7 @@ local Classes: { [string]: ClassDef } = {
 		Resource = "Energy",
 		Roles = { "Damage" },
 		BasicAttack = "RangerShot",
+		StanceAttacks = { Crossbow = "CrossbowShot" },
 		MaxResource = 100,
 		ResourceRegen = 0,
 		Actives = { "PowerShot", "ArrowRain", "Disengage" },

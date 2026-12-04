@@ -807,6 +807,17 @@ local Cues: { [string]: Cue } = {
 		},
 		Sound = sound("RangerShot", 0.45, 0.06),
 	},
+	CrossbowShot = {
+		Pose = "CrossbowShot",
+		Projectile = {
+			Shape = "Arrow",
+			Color = STEEL,
+			Size = 1.2,
+			Speed = Basics.CrossbowShot.Speed :: number,
+			From = "LeftHand",
+		},
+		Sound = sound("RangerShot", 0.55, 0.06, { Pitch = 0.8 }),
+	},
 	PowerShot = {
 		Pose = "BowPower",
 		Effects = {

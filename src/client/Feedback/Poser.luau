@@ -345,7 +345,7 @@ local function holdWeapon(stance: Standing, entry: Playing?, t: number)
 	end
 	local grip = holdAt(entry, GRIP, t, stance.grip)
 	local blade = holdAt(entry, BLADE, t, stance.blade)
-	for name, value in ArmReach.Hold(stance.joints, grip, blade, hold.Spread) or {} do
+	for name, value in ArmReach.Hold(stance.joints, grip, blade, hold.Spread, hold.Level) or {} do
 		local joint = stance.joints[name]
 		write(joint, baseOf(joint), value)
 	end

@@ -3,8 +3,8 @@
 -- brazos, que se mantiene quieto y corriendo, y los gestos que cambian con ella.
 -- Sale de la clase y del equipo puesto (atributo GearLook); sin postura, los
 -- brazos siguen la animación normal. La aplica Feedback/Poser en cada cliente.
--- Hoy, el Warrior (arma y escudo, mandoble o dos armas) y los hechiceros con
--- libro u orbe.
+-- Hoy, el Warrior (arma y escudo, mandoble o dos armas), el Ranger con ballesta y
+-- los hechiceros con bastón o con libro u orbe.
 
 local Poses = require(script.Parent.Poses)
 
@@ -12,8 +12,10 @@ export type StanceDef = {
 	-- Giro de cada articulación en guardia, como en Data/Poses.
 	Joints: { [string]: Poses.Angles },
 	-- Arma de dos manos: dónde y hacia dónde la sostienen los dos brazos (como
-	-- `Grip` y `Blade` en Data/Poses) y a cuántos studs agarra la izquierda.
-	Hold: { Grip: { number }, Blade: { number }, Spread: number }?,
+	-- `Grip` y `Blade` en Data/Poses) y a cuántos studs más
+	-- atrás agarra la izquierda (negativo, más adelante). Con `Level`, el arma no
+	-- se ladea: su lado de arriba queda hacia arriba.
+	Hold: { Grip: { number }, Blade: { number }, Spread: number, Level: boolean? }?,
 	-- Las poses comunes no mueven estas articulaciones (el brazo del escudo);
 	-- solo las que están en `Poses`.
 	Locked: { [string]: boolean }?,
@@ -73,6 +75,27 @@ Stances.Defs = {
 			PaladinSlam = "DualOverhead",
 		},
 	},
+	-- La ballesta cruzada por delante, con una mano en el gatillo y otra debajo.
+	Crossbow = {
+		Joints = {},
+		Hold = { Grip = { 0.2, -0.45, -0.45 }, Blade = { -10, 20 }, Spread = -0.9, Level = true },
+		Poses = {
+			BowShot = "CrossbowShot",
+			BowPower = "CrossbowPower",
+			BowSky = "CrossbowSky",
+			WarriorShout = "GreatShout",
+			Dodge = "GreatDodge",
+		},
+	},
+	-- El bastón de pie al costado, con el antebrazo por delante.
+	Staff = {
+		Joints = {
+			RightShoulder = { 10, 0, 15 },
+			RightElbow = { 75, 0, 0 },
+			RightWrist = { 0, 0, 0 },
+		},
+		Poses = {},
+	},
 	-- El libro u orbe sobre la mano izquierda, por delante, y el arma lista. El
 	-- brazo izquierdo no se mueve al lanzar: todo sale de la derecha.
 	Focus = {
@@ -99,6 +122,14 @@ function Stances.Of(classId: unknown, look: unknown): string?
 		return nil
 	elseif string.find(look, "OffHand.Book.", 1, true) or string.find(look, "OffHand.Orb.", 1, true) then
 		return "Focus"
+	elseif string.find(look, "MainHand.Crossbow.", 1, true) then
+		return "Crossbow"
+	elseif
+		string.find(look, "MainHand.Staff.", 1, true)
+		or string.find(look, "MainHand.Mage.", 1, true)
+		or string.find(look, "MainHand.Priest.", 1, true)
+	then
+		return "Staff"
 	elseif classId ~= "Warrior" then
 		return nil
 	elseif string.find(look, "MainHand.Greatsword.", 1, true) then

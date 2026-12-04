@@ -146,6 +146,12 @@
     "Orb": {
       "prompt": "Item: a magic orb, one smooth glowing turquoise crystal sphere held from below by three short curved silver prongs, simple and sturdy; background deep indigo."
     },
+    "Crossbow": {
+      "prompt": "Item: a plain hunting crossbow, sturdy brown wooden stock, short curved steel limbs, tight bowstring and one loaded steel bolt, simple and sturdy, shown diagonally pointing up; background deep olive green."
+    },
+    "Staff": {
+      "prompt": "Item: a warlock's long staff, dark twisted wood with a forked top holding one glowing violet crystal, thin dark iron bands, simple and sturdy, shown diagonally with the crystal up; background deep indigo."
+    },
     "Sword": {
       "prompt": "Item: a plain one-handed knight's sword, short clean shiny steel blade, golden crossguard, brown leather grip, simple and sturdy, shown diagonally with the tip up; background deep steel blue."
     }

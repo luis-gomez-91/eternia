@@ -2,9 +2,9 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 4 dic 2026 (secundarias de los hechiceros)
+**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 4 dic 2026 (ballesta, bastón del Brujo y lo propio de cada arma)
 
-**Próxima sesión:** "Sigue E2: Armas, paso 3 (PLAN.md, Armas): ballesta del Ranger y bastón del Brujo, con modelo, ícono, postura y ataque básico propio de la ballesta, y el Crítico, la Celeridad o el Aguante propios de cada tipo de arma. Pruébalo en Studio y cierra con cerrar-cambio."
+**Próxima sesión:** "Sigue E2: Armas, lo que falta del paso 3 (PLAN.md, Armas): martillo de dos manos del Paladín (y su postura con escudo) y hachas del Warrior (una y dos manos), con modelo, ícono, postura, ataque básico propio del martillo y su Crítico o Aguante. Pruébalo en Studio y cierra con cerrar-cambio."
 
 ## Fases
 
@@ -383,6 +383,10 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
   - [x] Dos armas del Warrior: postura, combo de 4 golpes, Crítico y Celeridad (4 dic 2026; falta celular real y verlo con 2 clientes)
   - [x] Secundarias de los hechiceros (libro y orbe) con sus armas de una mano: varita, daga y maza (4 dic 2026; falta celular real y verlo con 2 clientes)
 - [ ] Armas, paso 3: ballesta, bastón del Brujo y demás variantes
+  - [x] Ballesta del Ranger: postura, gestos y disparo propio (4 dic 2026; falta celular real y verlo con 2 clientes)
+  - [x] Bastón del Brujo, y la postura de bastón también para Mage y Sacerdote (4 dic 2026; falta celular real y verlo con 2 clientes)
+  - [x] Crítico, Celeridad o Aguante propio de cada tipo de arma (4 dic 2026)
+  - [ ] Martillo de dos manos del Paladín y hachas del Warrior
 - [x] Catálogo de objetos de las zonas 1 y 2 ([OBJETOS.md](fichas/objetos/OBJETOS.md))
 - [ ] Únicos de jefes de la Guarida y la Tumba en código (44), con las Insignias para comprarlos, íconos y modelos de armas; efectos de las armas de Krag y del Faraón ya definidos en [OBJETOS.md](fichas/objetos/OBJETOS.md#efectos-de-las-armas-de-krag)
   - [x] Íconos de los 7 objetos de Gruñón (3 dic 2026, `assets/icons/items/`, sin subir a Roblox): fijan el estilo
@@ -681,3 +685,5 @@ Ninguna por ahora.
 | 4 dic 2026 | E2: dos armas del Warrior (rama `e2-warrior-dual-wield`). Cualquier espada va también en la mano secundaria (segundo botón en la mochila), con las mallas de siempre. Decidido por Claude: ahí da 0,25 de Fuerza, 2% de Crítico y 2% de Celeridad, y quien pasa a tank con dos armas recibe el escudo en la mochila, sin ponérselo. Medido solo con el ataque básico, nivel 20 y piezas Comunes: 119,7 de daño por segundo con dos armas y 119,4 con mandoble (una tanda de 28 s cada uno). Un fallo encontrado y corregido: al pasar de un combo de 4 golpes a uno de 3, el ataque básico dejaba de funcionar. Pruebas 214/214; Studio en PC y el panel en el simulador de iPhone 17 Pro. El perfil del dueño quedó como estaba |
 | 4 dic 2026 | Merge del PR #106 |
 | 4 dic 2026 | E2: secundarias de los hechiceros (rama `e2-caster-offhands`). Libro (Mage, Sacerdote y Brujo) y orbe (Mage y Brujo), con varita, daga o maza; 9 mallas de Studio (Meshy sin créditos) y el ícono del orbe; varita y maza reusan las mallas del Brujo y el Paladín. Decidido por Claude: las dos dan 0,25 de Intelecto y 2% más (Celeridad el libro, Crítico el orbe); al lanzar solo se mueve la mano del arma; el ataque básico no cambia; la varita del Brujo pasa a ser de una mano, así que las ya guardadas dan 1,5 en vez de 2 hasta sumarle una secundaria; y con un arma puesta y sin secundaria, la mano izquierda va vacía (antes se veían el escudo del Paladín o el grimorio del Brujo aunque no los tuvieran). Pruebas 217/217; en Studio (PC), equipar y las posturas de las tres clases y combate con el Mage; en el simulador de iPhone 17 Pro, solo el panel. En consola, el aviso conocido del asset 203785492 y, la primera vez que se vio cada pieza, el de su textura todavía sin procesar. Assets nuevos Approved. El perfil del dueño quedó como estaba |
+| 4 dic 2026 | Merge del PR #107 |
+| 4 dic 2026 | E2: ballesta del Ranger, bastón del Brujo y lo propio de cada arma (rama `e2-crossbow-warlock-staff`). Decidido por Claude: cada arma principal da 2% de Crítico, 2% de Celeridad o 0,5 de Aguante (tabla en PLAN.md; las que el plan no nombraba: mandoble y varita, Crítico; bastón, Celeridad); la postura de bastón vale también para Mage y Sacerdote; la ballesta usa el sonido del arco más grave. Medido en el muñeco, nivel 20, Ranger de Bestias, solo ataque básico (una tanda de 25 s cada uno): 72,4 de daño por segundo con ballesta y 73,1 con arco. 6 mallas de Studio (Meshy sin créditos): la primera ballesta salió como un rifle y las de escalón 3 pidieron varios intentos; funcionó pedir "war crossbow" de pie con el virote arriba. Pruebas 220/220; en Studio (PC), posturas, gestos, disparo con clic y el bastón; en el simulador de iPhone 17 Pro, la postura y el panel. En consola, el aviso conocido del asset 203785492 y el de las texturas todavía sin procesar la primera vez que se ven. Assets en uso Approved. El perfil del dueño quedó como estaba |
