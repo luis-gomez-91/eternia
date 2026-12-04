@@ -239,6 +239,20 @@ function GearLooks.Held(description: string, raised: boolean?): ({ any }, { [str
 					* (TURNS[model] or CFrame.identity),
 			})
 			slots.MainHand = true
+		elseif slot == "OffHand" and WEAPONS[kind :: string] then
+			-- La segunda arma: la misma malla y el mismo agarre, en la izquierda.
+			local shape = WEAPONS[kind :: string]
+			local model = `{kind}Weapon{tier}`
+			table.insert(parts, {
+				Hand = "LeftHand",
+				Model = model,
+				Tint = tint,
+				Length = shape.Length,
+				Offset = CFrame.Angles(math.rad(-90), 0, 0)
+					* CFrame.new(0, shape.Length * shape.Grip, 0)
+					* (TURNS[model] or CFrame.identity),
+			})
+			slots.OffHand = true
 		elseif slot == "OffHand" then
 			local model = `Shield{tier}`
 			table.insert(parts, {
@@ -273,7 +287,7 @@ function GearLooks.Describe(items: {
 		if item.Slot == "MainHand" and WEAPONS[weapon] then
 			table.insert(list, `MainHand.{weapon}.{GearLooks.Tier(item.Level)}.{item.Rarity}`)
 		elseif item.Slot == "OffHand" then
-			table.insert(list, `OffHand.Shield.{GearLooks.Tier(item.Level)}.{item.Rarity}`)
+			table.insert(list, `OffHand.{item.Weapon or "Shield"}.{GearLooks.Tier(item.Level)}.{item.Rarity}`)
 		elseif PIECES[key] then
 			table.insert(list, `{key}.{GearLooks.Tier(item.Level)}.{item.Rarity}`)
 		end

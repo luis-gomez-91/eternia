@@ -200,6 +200,8 @@ type Ui = {
 	detailInfo: TextLabel,
 	detailStats: TextLabel,
 	action: TextButton,
+	actionOffHand: TextButton,
+	layoutActions: (both: boolean) -> (),
 	materials: TextLabel,
 	toasts: Frame,
 	toggle: TextButton,
@@ -270,6 +272,51 @@ local function paint(square: Square, item: Items.Item?, emptyText: string, dim: 
 	square.text.Size = UDim2.new(1, 0, 0, 14)
 	square.stroke.Color = color
 	square.stroke.Transparency = if dim then 0.5 else 0
+end
+
+-- Lo que suma el ítem, con la diferencia contra lo que saldría (un arma de dos
+-- manos saca también la secundaria), y si reemplaza algo.
+local function compare(item: Items.Item, inBag: boolean): (string, boolean)
+	local level = Progression.LevelOf(player)
+	local class = Classes[classId()]
+	local armor = if class then class.Armor else "Cloth"
+	local stats = Items.StatsOf(item, level, armor)
+	local other = if inBag then equipped[item.Slot] else nil
+	local displaced = if inBag then Items.Displaced(item, equipped) else nil
+	local otherStats: { [string]: number } = {}
+	for _, old in { other or false, displaced or false } :: { any } do
+		if old and Items.FitsClass(old, classId()) then
+			for stat, value in Items.StatsOf(old, level, armor) :: any do
+				otherStats[stat] = (otherStats[stat] or 0) + value
+			end
+		end
+	end
+	local parts = {}
+	for _, stat in STAT_ORDER do
+		local value = shown(stat, (stats :: any)[stat])
+		local before = shown(stat, otherStats[stat] or 0)
+		if value == 0 and before == 0 then
+			continue
+		end
+		local line = `{statName(stat)} +{Locale.Number(value)}{if PERCENT[stat] then "%" else ""}`
+		if inBag then
+			local diff = math.round((value - before) * 10) / 10
+			if diff ~= 0 then
+				local color = if diff > 0 then BETTER else WORSE
+				local hex = color:ToHex()
+				line ..= ` <font color="#{hex}">({if diff > 0 then "+" else ""}{Locale.Number(diff)})</font>`
+			end
+		end
+		table.insert(parts, line)
+	end
+	return table.concat(parts, " · "), other ~= nil or displaced ~= nil
+end
+
+local function setAction(button: TextButton, text: string, active: boolean)
+	button.Text = text
+	button.Active = active
+	button.BackgroundColor3 = if active then Color3.fromRGB(70, 130, 80) else Color3.fromRGB(70, 60, 55)
+	button.TextColor3 = if active then TEXT else BLOCKED
 end
 
 local function render()
@@ -369,55 +416,31 @@ local function render()
 		level = item.Level,
 		power = Items.PowerOf(item),
 	})
-	-- Stats con la diferencia contra lo que saldría (un arma de dos manos saca
-	-- también la secundaria).
-	local level = Progression.LevelOf(player)
-	local class = Classes[classId()]
-	local armor = if class then class.Armor else "Cloth"
-	local stats = Items.StatsOf(item, level, armor)
-	local other = if current.kind == "Bag" then equipped[item.Slot] else nil
-	local displaced = if current.kind == "Bag" then Items.Displaced(item, equipped) else nil
-	local otherStats: { [string]: number } = {}
-	for _, old in { other or false, displaced or false } :: { any } do
-		if old and Items.FitsClass(old, classId()) then
-			for stat, value in Items.StatsOf(old, level, armor) :: any do
-				otherStats[stat] = (otherStats[stat] or 0) + value
-			end
-		end
+	local inBag = current.kind == "Bag"
+	-- Un arma de una mano del Warrior también puede ir en la secundaria.
+	local second = if inBag
+			and Items.CanOffHand(item)
+			and Items.FitsClass(item, classId())
+		then Items.ToOffHand(item)
+		else nil
+	local statLines, swaps = compare(item, inBag)
+	if second then
+		local secondLines = compare(second, true)
+		statLines ..= `\n<font color="#{MUTED:ToHex()}">{Locale.T("Inventory.OffHand")}:</font> {secondLines}`
 	end
-	local parts = {}
-	for _, stat in STAT_ORDER do
-		local value = shown(stat, (stats :: any)[stat])
-		local before = shown(stat, otherStats[stat] or 0)
-		if value == 0 and before == 0 then
-			continue
-		end
-		local line = `{statName(stat)} +{Locale.Number(value)}{if PERCENT[stat] then "%" else ""}`
-		if current.kind == "Bag" then
-			local diff = math.round((value - before) * 10) / 10
-			if diff ~= 0 then
-				local color = if diff > 0 then BETTER else WORSE
-				local hex = color:ToHex()
-				line ..= ` <font color="#{hex}">({if diff > 0 then "+" else ""}{Locale.Number(diff)})</font>`
-			end
-		end
-		table.insert(parts, line)
-	end
-	ui.detailStats.Text = table.concat(parts, " · ")
+	ui.detailStats.Text = statLines
 
-	local reason = if current.kind == "Bag" then blockReason(item) else nil
-	if current.kind == "Slot" then
-		ui.action.Text = Locale.T("Inventory.Unequip")
-		ui.action.Active = #inventory < Items.InventorySize
-	elseif reason then
-		ui.action.Text = reason
-		ui.action.Active = false
+	if not inBag then
+		setAction(ui.action, Locale.T("Inventory.Unequip"), #inventory < Items.InventorySize)
 	else
-		ui.action.Text = Locale.T(if other or displaced then "Inventory.Swap" else "Inventory.Equip")
-		ui.action.Active = true
+		local reason = blockReason(item)
+		setAction(ui.action, reason or Locale.T(if swaps then "Inventory.Swap" else "Inventory.Equip"), reason == nil)
 	end
-	ui.action.BackgroundColor3 = if ui.action.Active then Color3.fromRGB(70, 130, 80) else Color3.fromRGB(70, 60, 55)
-	ui.action.TextColor3 = if ui.action.Active then TEXT else BLOCKED
+	if second then
+		local reason = blockReason(second)
+		setAction(ui.actionOffHand, reason or Locale.T("Inventory.OffHand"), reason == nil)
+	end
+	ui.layoutActions(second ~= nil)
 end
 
 local function setOpen(open: boolean)
@@ -759,33 +782,62 @@ local function buildUi(): Ui
 	detailStats.Size = UDim2.fromOffset(detailText, 32)
 	detailStats.RichText = true
 	detailStats.TextYAlignment = Enum.TextYAlignment.Top
-	local action = Instance.new("TextButton")
-	action.Name = "Action"
-	action.AnchorPoint = Vector2.new(1, 0.5)
-	action.Position = UDim2.new(1, -10, 0.5, 0)
-	action.Size = UDim2.fromOffset(130, ACTION_HEIGHT)
-	action.Font = Enum.Font.GothamBold
-	action.TextSize = 14
-	action.TextWrapped = true
-	action.Parent = detail
-	corner(action, 8)
-	action.Activated:Connect(function()
-		local current = selected
-		if not current then
-			return
-		end
-		if not action.Active then
-			FeedbackController.PlayUi("Error")
-			return
-		end
-		FeedbackController.PlayUi("Click")
-		if current.kind == "Bag" then
-			Remotes.Event("EquipItem"):FireServer(current.id)
+	shrinkToFit(detailStats, 9)
+	local function actionButton(name: string): TextButton
+		local button = Instance.new("TextButton")
+		button.Name = name
+		button.AnchorPoint = Vector2.new(1, 0.5)
+		button.Font = Enum.Font.GothamBold
+		button.TextSize = 14
+		button.TextWrapped = true
+		button.Parent = detail
+		corner(button, 8)
+		button.Activated:Connect(function()
+			local current = selected
+			if not current then
+				return
+			end
+			if not button.Active then
+				FeedbackController.PlayUi("Error")
+				return
+			end
+			FeedbackController.PlayUi("Click")
+			if current.kind == "Bag" then
+				Remotes.Event("EquipItem"):FireServer(current.id, name == "ActionOffHand")
+			else
+				Remotes.Event("UnequipItem"):FireServer(current.id)
+			end
+			selected = nil
+		end)
+		return button
+	end
+	local action = actionButton("Action")
+	local actionOffHand = actionButton("ActionOffHand")
+	-- Con dos botones: uno sobre otro, y en táctil lado a lado para no achicarlos.
+	local function layoutActions(both: boolean)
+		actionOffHand.Visible = both
+		local textWidth = detailText
+		if both and TOUCH then
+			local width = 104
+			action.Position = UDim2.new(1, -16 - width, 0.5, 0)
+			action.Size = UDim2.fromOffset(width, ACTION_HEIGHT)
+			actionOffHand.Position = UDim2.new(1, -10, 0.5, 0)
+			actionOffHand.Size = action.Size
+			textWidth = BAG_WIDTH - 2 * width - 36
+		elseif both then
+			action.Position = UDim2.new(1, -10, 0.5, -18)
+			action.Size = UDim2.fromOffset(130, 32)
+			actionOffHand.Position = UDim2.new(1, -10, 0.5, 18)
+			actionOffHand.Size = action.Size
 		else
-			Remotes.Event("UnequipItem"):FireServer(current.id)
+			action.Position = UDim2.new(1, -10, 0.5, 0)
+			action.Size = UDim2.fromOffset(130, ACTION_HEIGHT)
 		end
-		selected = nil
-	end)
+		detailName.Size = UDim2.fromOffset(textWidth, 20)
+		detailInfo.Size = UDim2.fromOffset(textWidth, 16)
+		detailStats.Size = UDim2.fromOffset(textWidth, 32)
+	end
+	layoutActions(false)
 
 	-- En táctil la mochila y el personaje usan todo el alto; con un ítem elegido
 	-- dejan lugar al detalle.
@@ -881,6 +933,8 @@ local function buildUi(): Ui
 		detailInfo = detailInfo,
 		detailStats = detailStats,
 		action = action,
+		actionOffHand = actionOffHand,
+		layoutActions = layoutActions,
 		materials = materialsLabel,
 		toasts = toasts,
 		toggle = toggle,

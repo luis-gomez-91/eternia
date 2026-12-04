@@ -394,6 +394,36 @@ local Cues: { [string]: Cue } = {
 		},
 		Sound = sound("WarriorCombo3", 0.75, 0.04, { Pitch = 0.85, Delay = 0.08 }),
 	},
+	-- Warrior con dos armas: tajos cortos, rápidos y más agudos; el último, cruzado.
+	WarriorDual1 = {
+		Pose = "DualSlashRight",
+		Effects = {
+			{ Kind = "Slash", Color = STEEL, Delay = 0.08, Size = 5.5, Span = 120, Roll = -20, Sweep = 1 },
+		},
+		Sound = sound("WarriorCombo1", 0.45, 0.06, { Pitch = 1.15 }),
+	},
+	WarriorDual2 = {
+		Pose = "DualSlashLeft",
+		Effects = {
+			{ Kind = "Slash", Color = STEEL, Delay = 0.08, Size = 5.5, Span = 120, Roll = 20, Sweep = -1 },
+		},
+		Sound = sound("WarriorCombo2", 0.45, 0.06, { Pitch = 1.15 }),
+	},
+	WarriorDual3 = {
+		Pose = "DualBackhand",
+		Effects = {
+			{ Kind = "Slash", Color = STEEL, Delay = 0.08, Size = 5.5, Span = 120, Roll = 10, Sweep = -1 },
+		},
+		Sound = sound("WarriorCombo1", 0.45, 0.06, { Pitch = 1.25 }),
+	},
+	WarriorDual4 = {
+		Pose = "DualCross",
+		Effects = {
+			{ Kind = "Slash", Color = CRIMSON, Delay = 0.16, Size = 6, Span = 130, Roll = -35, Sweep = 1 },
+			{ Kind = "Slash", Color = CRIMSON, Delay = 0.16, Size = 6, Span = 130, Roll = 35, Sweep = -1 },
+		},
+		Sound = sound("WarriorCombo3", 0.6, 0.05, { Pitch = 1.1 }),
+	},
 	Cleave = {
 		Pose = "WarriorCleave",
 		Effects = {

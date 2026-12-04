@@ -467,6 +467,308 @@ local Poses: { [string]: PoseDef } = {
 		},
 	},
 
+	-- Warrior con dos armas (Data/Stances): una hoja pega y la otra queda lista.
+	-- Tajo de la derecha hacia adentro
+	DualSlashRight = {
+		Duration = 0.34,
+		Keys = {
+			{
+				Time = 0.07,
+				Joints = {
+					Waist = { 0, -40, 0 },
+					RightShoulder = { 75, 0, 55 },
+					RightElbow = { 35, 0, 0 },
+					RightWrist = { -20, 0, 0 },
+					LeftShoulder = { 25, 0, -25 },
+					LeftElbow = { 50, 0, 0 },
+					LeftWrist = { 0, 0, 0 },
+				},
+			},
+			{
+				Time = 0.16,
+				Joints = {
+					Waist = { -5, 35, 0 },
+					RightShoulder = { 85, 0, -35 },
+					RightElbow = { 5, 0, 0 },
+					RightWrist = { -65, 0, 0 },
+					LeftShoulder = { 20, 0, -45 },
+					LeftElbow = { 55, 0, 0 },
+					LeftWrist = { 0, 0, 0 },
+				},
+			},
+			{
+				Time = 0.22,
+				Joints = {
+					Waist = { -5, 30, 0 },
+					RightShoulder = { 80, 0, -30 },
+					RightElbow = { 10, 0, 0 },
+					RightWrist = { -55, 0, 0 },
+					LeftShoulder = { 20, 0, -45 },
+					LeftElbow = { 55, 0, 0 },
+					LeftWrist = { 0, 0, 0 },
+				},
+			},
+		},
+	},
+
+	-- Tajo de la izquierda hacia adentro
+	DualSlashLeft = {
+		Duration = 0.34,
+		Keys = {
+			{
+				Time = 0.07,
+				Joints = {
+					Waist = { 0, 40, 0 },
+					RightShoulder = { 25, 0, 25 },
+					RightElbow = { 50, 0, 0 },
+					RightWrist = { 0, 0, 0 },
+					LeftShoulder = { 75, 0, -55 },
+					LeftElbow = { 35, 0, 0 },
+					LeftWrist = { -20, 0, 0 },
+				},
+			},
+			{
+				Time = 0.16,
+				Joints = {
+					Waist = { -5, -35, 0 },
+					RightShoulder = { 20, 0, 45 },
+					RightElbow = { 55, 0, 0 },
+					RightWrist = { 0, 0, 0 },
+					LeftShoulder = { 85, 0, 35 },
+					LeftElbow = { 5, 0, 0 },
+					LeftWrist = { -65, 0, 0 },
+				},
+			},
+			{
+				Time = 0.22,
+				Joints = {
+					Waist = { -5, -30, 0 },
+					RightShoulder = { 20, 0, 45 },
+					RightElbow = { 55, 0, 0 },
+					RightWrist = { 0, 0, 0 },
+					LeftShoulder = { 80, 0, 30 },
+					LeftElbow = { 10, 0, 0 },
+					LeftWrist = { -55, 0, 0 },
+				},
+			},
+		},
+	},
+
+	-- Revés de la derecha hacia afuera
+	DualBackhand = {
+		Duration = 0.34,
+		Keys = {
+			{
+				Time = 0.07,
+				Joints = {
+					Waist = { 0, 35, 0 },
+					RightShoulder = { 80, 0, -40 },
+					RightElbow = { 45, 0, 0 },
+					RightWrist = { -20, 0, 0 },
+					LeftShoulder = { 25, 0, -25 },
+					LeftElbow = { 50, 0, 0 },
+					LeftWrist = { 0, 0, 0 },
+				},
+			},
+			{
+				Time = 0.16,
+				Joints = {
+					Waist = { 0, -40, 0 },
+					RightShoulder = { 75, 0, 60 },
+					RightElbow = { 5, 0, 0 },
+					RightWrist = { -65, 0, 0 },
+					LeftShoulder = { 40, 0, -10 },
+					LeftElbow = { 60, 0, 0 },
+					LeftWrist = { 0, 0, 0 },
+				},
+			},
+			{
+				Time = 0.22,
+				Joints = {
+					Waist = { 0, -35, 0 },
+					RightShoulder = { 70, 0, 55 },
+					RightElbow = { 10, 0, 0 },
+					RightWrist = { -55, 0, 0 },
+					LeftShoulder = { 40, 0, -10 },
+					LeftElbow = { 60, 0, 0 },
+					LeftWrist = { 0, 0, 0 },
+				},
+			},
+		},
+	},
+
+	-- Las dos hojas a la vez, de afuera hacia adentro, cruzadas
+	DualCross = {
+		Duration = 0.5,
+		Keys = {
+			{
+				Time = 0.12,
+				Joints = {
+					Waist = { 12, 0, 0 },
+					RightShoulder = { 95, 0, 80 },
+					RightElbow = { 30, 0, 0 },
+					RightWrist = { -20, 0, 0 },
+					LeftShoulder = { 95, 0, -80 },
+					LeftElbow = { 30, 0, 0 },
+					LeftWrist = { -20, 0, 0 },
+				},
+			},
+			{
+				Time = 0.24,
+				Joints = {
+					Waist = { -22, 0, 0 },
+					RightShoulder = { 75, 0, -25 },
+					RightElbow = { 5, 0, 0 },
+					RightWrist = { -60, 0, 0 },
+					LeftShoulder = { 65, 0, 25 },
+					LeftElbow = { 5, 0, 0 },
+					LeftWrist = { -60, 0, 0 },
+				},
+			},
+			{
+				Time = 0.34,
+				Joints = {
+					Waist = { -18, 0, 0 },
+					RightShoulder = { 70, 0, -22 },
+					RightElbow = { 8, 0, 0 },
+					RightWrist = { -55, 0, 0 },
+					LeftShoulder = { 60, 0, 22 },
+					LeftElbow = { 8, 0, 0 },
+					LeftWrist = { -55, 0, 0 },
+				},
+			},
+		},
+	},
+
+	-- Las dos hojas de arriba hacia abajo
+	DualOverhead = {
+		Duration = 0.7,
+		Keys = {
+			{
+				Time = 0.18,
+				Joints = {
+					Waist = { 14, 0, 0 },
+					RightShoulder = { 165, 0, 15 },
+					RightElbow = { 30, 0, 0 },
+					RightWrist = { 0, 0, 0 },
+					LeftShoulder = { 165, 0, -15 },
+					LeftElbow = { 30, 0, 0 },
+					LeftWrist = { 0, 0, 0 },
+				},
+			},
+			{
+				Time = 0.3,
+				Joints = {
+					Waist = { -30, 0, 0 },
+					RightShoulder = { 50, 0, 5 },
+					RightElbow = { 5, 0, 0 },
+					RightWrist = { -45, 0, 0 },
+					LeftShoulder = { 50, 0, -5 },
+					LeftElbow = { 5, 0, 0 },
+					LeftWrist = { -45, 0, 0 },
+				},
+			},
+			{
+				Time = 0.48,
+				Joints = {
+					Waist = { -24, 0, 0 },
+					RightShoulder = { 45, 0, 5 },
+					RightElbow = { 10, 0, 0 },
+					RightWrist = { -40, 0, 0 },
+					LeftShoulder = { 45, 0, -5 },
+					LeftElbow = { 10, 0, 0 },
+					LeftWrist = { -40, 0, 0 },
+				},
+			},
+		},
+	},
+
+	-- Giro amplio con las dos hojas abiertas
+	DualCleave = {
+		Duration = 0.55,
+		Keys = {
+			{
+				Time = 0.1,
+				Joints = {
+					Waist = { 0, -70, 0 },
+					RightShoulder = { 75, 0, 75 },
+					RightElbow = { 10, 0, 0 },
+					RightWrist = { -60, 0, 0 },
+					LeftShoulder = { 70, 0, 30 },
+					LeftElbow = { 30, 0, 0 },
+					LeftWrist = { -60, 0, 0 },
+				},
+			},
+			{
+				Time = 0.26,
+				Joints = {
+					Waist = { -5, 75, 0 },
+					RightShoulder = { 85, 0, -30 },
+					RightElbow = { 10, 0, 0 },
+					RightWrist = { -60, 0, 0 },
+					LeftShoulder = { 75, 0, -75 },
+					LeftElbow = { 5, 0, 0 },
+					LeftWrist = { -60, 0, 0 },
+				},
+			},
+			{
+				Time = 0.36,
+				Joints = {
+					Waist = { -5, 65, 0 },
+					RightShoulder = { 80, 0, -25 },
+					RightElbow = { 15, 0, 0 },
+					RightWrist = { -55, 0, 0 },
+					LeftShoulder = { 70, 0, -70 },
+					LeftElbow = { 10, 0, 0 },
+					LeftWrist = { -55, 0, 0 },
+				},
+			},
+		},
+	},
+
+	-- Embestida con las hojas atrás, que se cierran al llegar
+	DualCharge = {
+		Duration = 0.65,
+		Keys = {
+			{
+				Time = 0.08,
+				Joints = {
+					Waist = { -30, 0, 0 },
+					RightShoulder = { -35, 0, 30 },
+					RightElbow = { 10, 0, 0 },
+					RightWrist = { 0, 0, 0 },
+					LeftShoulder = { -35, 0, -30 },
+					LeftElbow = { 10, 0, 0 },
+					LeftWrist = { 0, 0, 0 },
+				},
+			},
+			{
+				Time = 0.32,
+				Joints = {
+					Waist = { -30, 0, 0 },
+					RightShoulder = { -35, 0, 30 },
+					RightElbow = { 10, 0, 0 },
+					RightWrist = { 0, 0, 0 },
+					LeftShoulder = { -35, 0, -30 },
+					LeftElbow = { 10, 0, 0 },
+					LeftWrist = { 0, 0, 0 },
+				},
+			},
+			{
+				Time = 0.42,
+				Joints = {
+					Waist = { -20, 0, 0 },
+					RightShoulder = { 85, 0, -20 },
+					RightElbow = { 5, 0, 0 },
+					RightWrist = { -60, 0, 0 },
+					LeftShoulder = { 75, 0, 20 },
+					LeftElbow = { 5, 0, 0 },
+					LeftWrist = { -60, 0, 0 },
+				},
+			},
+		},
+	},
+
 	-- Warrior con escudo (Data/Stances): el brazo izquierdo parte de la guardia.
 	-- Golpe de escudo: lo recoge y lo empuja al frente
 	ShieldBash = {

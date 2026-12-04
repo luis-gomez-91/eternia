@@ -15,6 +15,7 @@ export type Piece = {
 	Level: number,
 	TwoHand: boolean?, -- arma de dos manos: va en MainHand y bloquea OffHand
 	Shield: boolean?,
+	SecondWeapon: boolean?, -- arma de una mano en la mano secundaria
 }
 
 export type Stats = {
@@ -32,6 +33,9 @@ Gear.SlotOrder = { "MainHand", "OffHand", "Helmet", "Shoulders", "Chest", "Glove
 
 -- El escudo cambia su stat principal por Aguante: aguanta más y pega menos.
 local SHIELD = { Main = 0, Stamina = 0.5, Crit = 0, Haste = 0 }
+
+-- La segunda arma cambia la mitad de su stat principal por Crítico y Celeridad.
+local SECOND_WEAPON = { Main = 0.25, Stamina = 0, Crit = 2, Haste = 2 }
 
 -- Pieza Común de nivel 1. El Crítico y la Celeridad propios de cada tipo de arma
 -- todavía no tienen número en el plan.
@@ -99,7 +103,7 @@ function Gear.TotalStats(level: number, armor: Armor, equipped: { Piece }): Stat
 		if piece.Slot == "OffHand" and twoHand then
 			continue
 		end
-		local base = if piece.Shield then SHIELD else SLOTS[piece.Slot]
+		local base = if piece.Shield then SHIELD elseif piece.SecondWeapon then SECOND_WEAPON else SLOTS[piece.Slot]
 		local rarity = Gear.RarityMultiplier[piece.Rarity]
 		local grown = Progression.PowerScale(piece.Level) * rarity
 		local mainValue = base.Main

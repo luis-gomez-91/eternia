@@ -186,7 +186,8 @@ function InventoryService.RollLoot(
 	end
 end
 
-local function equip(player: Player, itemId: unknown)
+-- `offHand`: el arma de una mano va en la secundaria (solo quien lleva dos armas).
+local function equip(player: Player, itemId: unknown, offHand: unknown)
 	local data = DataService.Get(player)
 	if not data or typeof(itemId) ~= "string" then
 		return
@@ -205,6 +206,12 @@ local function equip(player: Player, itemId: unknown)
 	if not Items.FitsClass(item, classOf(player)) or Progression.LevelOf(player) < item.Level then
 		return
 	end
+	if offHand == true then
+		if not Items.CanOffHand(item) then
+			return
+		end
+		item = Items.ToOffHand(item)
+	end
 	-- Un arma de dos manos y una secundaria no van juntas: la que estaba vuelve a
 	-- la mochila, y si no entra, no se equipa.
 	local displaced = Items.Displaced(item, data.Equipped)
@@ -213,13 +220,13 @@ local function equip(player: Player, itemId: unknown)
 	end
 	local previous = data.Equipped[item.Slot]
 	if previous then
-		data.Inventory[index] = previous -- queda en el mismo lugar de la mochila
+		data.Inventory[index] = Items.ToBag(previous) -- queda en el mismo lugar de la mochila
 	else
 		table.remove(data.Inventory, index)
 	end
 	if displaced then
 		data.Equipped[displaced.Slot] = nil
-		table.insert(data.Inventory, displaced)
+		table.insert(data.Inventory, Items.ToBag(displaced))
 		InventoryLogService.Record(player, "Unequip", displaced)
 	end
 	data.Equipped[item.Slot] = item
@@ -237,21 +244,22 @@ local function unequip(player: Player, slot: unknown)
 		return
 	end
 	data.Equipped[slot] = nil
-	table.insert(data.Inventory, item)
+	table.insert(data.Inventory, Items.ToBag(item))
 	InventoryLogService.Record(player, "Unequip", item)
 	changed(player)
 end
 
 -- Escudo básico para quien elige una especialización de tank y no tiene ninguno:
 -- sin él no podría usar sus habilidades de escudo. Se lo pone, salvo que lleve
--- un arma de dos manos.
+-- un arma de dos manos o dos armas.
 function InventoryService.GiveShield(player: Player)
 	local data = DataService.Get(player)
-	if not data or data.Equipped.OffHand then
+	local worn = data and data.Equipped.OffHand
+	if not data or (worn and Items.IsShield(worn)) then
 		return
 	end
 	for _, item in data.Inventory do
-		if item.Slot == "OffHand" then
+		if Items.IsShield(item) then
 			return
 		end
 	end
@@ -259,8 +267,9 @@ function InventoryService.GiveShield(player: Player)
 	local given = InventoryService.Give(player, shield, "Spec")
 	lootRemote:FireClient(player, shield, given)
 	local weapon = data.Equipped.MainHand
-	if given and not (weapon and Items.IsTwoHand(weapon)) then
-		equip(player, shield.Id)
+	local dual = worn and Items.FitsClass(worn, classOf(player))
+	if given and not dual and not (weapon and Items.IsTwoHand(weapon)) then
+		equip(player, shield.Id, false)
 	end
 end
 

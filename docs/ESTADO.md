@@ -2,9 +2,9 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 4 dic 2026 (escudo obligatorio, Celeridad y maná máximo)
+**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 4 dic 2026 (dos armas del Warrior)
 
-**Próxima sesión:** "Sigue E2: Armas, paso 2 (PLAN.md, Armas): dos armas de una mano para el Warrior, con su postura, sus golpes y su Crítico y Celeridad propios. Las secundarias de los hechiceros van después. Pruébalo en Studio y cierra con cerrar-cambio."
+**Próxima sesión:** "Sigue E2: Armas, paso 2 (PLAN.md, Armas): las secundarias de los hechiceros (libro y orbe para Mage, Sacerdote y Brujo, con sus armas de una mano), con modelo, ícono, postura y stats. Pruébalo en Studio y cierra con cerrar-cambio."
 
 ## Fases
 
@@ -380,6 +380,8 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
 - [x] [Armas](PLAN.md#armas), paso 1: Warrior con arma y escudo y con mandoble (3 dic 2026; falta celular real y avatares distintos)
   - [ ] Mirar las posturas con 2 clientes y en los cuerpos de los sets (ahí no se aplican: tienen las manos giradas)
 - [ ] Armas, paso 2: dos armas del Warrior y secundarias de los hechiceros
+  - [x] Dos armas del Warrior: postura, combo de 4 golpes, Crítico y Celeridad (4 dic 2026; falta celular real y verlo con 2 clientes)
+  - [ ] Secundarias de los hechiceros (libro y orbe) con sus armas de una mano
 - [ ] Armas, paso 3: ballesta y demás variantes
 - [x] Catálogo de objetos de las zonas 1 y 2 ([OBJETOS.md](fichas/objetos/OBJETOS.md))
 - [ ] Únicos de jefes de la Guarida y la Tumba en código (44), con las Insignias para comprarlos, íconos y modelos de armas; efectos de las armas de Krag y del Faraón ya definidos en [OBJETOS.md](fichas/objetos/OBJETOS.md#efectos-de-las-armas-de-krag)
@@ -675,3 +677,5 @@ Ninguna por ahora.
 | 4 dic 2026 | El dueño vio mucha ventaja en los de distancia (rama `ranged-balance`). Se descartó que Mage y Sacerdote peleen a melee. Básicos a distancia más débiles (Ranger 7→5,5; Mage y Brujo 10→6,5), combo del Warrior más fuerte (6, 6, 12 → 8, 8, 16; el mandoble igual por segundo), Bola de fuego 55→70, y Ventisca y las invocaciones de 1,5 s se lanzan quieto. Medido a nivel 50 sin equipo, contra un muñeco de 130.000: Furia 2.352/s, Armas 1.902/s (con una rotación que gastó energía de más), Tirador 1.849 y Fuego 1.854; las demás de distancia, sin volver a medir desde que subió el Warrior, 1.834 a 2.359. Un fallo encontrado y corregido: el servidor ve al personaje con retraso y cortaba Ventisca si se lanzaba corriendo. Pruebas 211/211 en Studio (PC); falta en celular real |
 | 4 dic 2026 | Merge del PR de balance de cerca y de lejos |
 | 4 dic 2026 | E2: escudo, Celeridad y maná (rama `e2-shield-haste-mana`). Golpe de escudo, Muro de escudo y Escudo sagrado piden un escudo puesto (botón apagado y aviso). Decidido por Claude: Bastión y Bloqueo no lo piden; al elegir una rama de tank sin escudo se recibe uno Común de nivel 1 (el perfil del dueño, de nivel 20, no tenía ninguno); el maná máximo sube con la mitad de lo que el equipo suma al Intelecto, sin cambiar lo que se recupera por segundo. Medido con 30% de Celeridad: misiles de 0,30 a 0,23 s, Ventisca de 0,50 a 0,39 s y básico del Mage de 0,61 a 0,47 s. Pruebas 212/212; Studio en PC y el aviso en el simulador de iPhone 17 Pro. En consola, solo el aviso conocido del asset 203785492. El perfil del dueño quedó como estaba |
+| 4 dic 2026 | Merge del PR #105 |
+| 4 dic 2026 | E2: dos armas del Warrior (rama `e2-warrior-dual-wield`). Cualquier espada va también en la mano secundaria (segundo botón en la mochila), con las mallas de siempre. Decidido por Claude: ahí da 0,25 de Fuerza, 2% de Crítico y 2% de Celeridad, y quien pasa a tank con dos armas recibe el escudo en la mochila, sin ponérselo. Medido solo con el ataque básico, nivel 20 y piezas Comunes: 119,7 de daño por segundo con dos armas y 119,4 con mandoble (una tanda de 28 s cada uno). Un fallo encontrado y corregido: al pasar de un combo de 4 golpes a uno de 3, el ataque básico dejaba de funcionar. Pruebas 214/214; Studio en PC y el panel en el simulador de iPhone 17 Pro. El perfil del dueño quedó como estaba |

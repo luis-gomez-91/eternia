@@ -106,6 +106,7 @@ type Guard = { untilTime: number, reduction: number }
 
 type PlayerState = {
 	comboIndex: number,
+	recovery: number, -- espera del último golpe dado: al cambiar de arma, el combo es otro
 	lastSwing: number,
 	readyAt: { [string]: number }, -- tiempo de espera de cada activa
 	globalReadyAt: number,
@@ -144,6 +145,7 @@ local function getState(player: Player): PlayerState
 	if not state then
 		state = {
 			comboIndex = 0,
+			recovery = 0,
 			lastSwing = -math.huge,
 			readyAt = {},
 			globalReadyAt = 0,
@@ -1061,10 +1063,7 @@ local function basicAttack(player: Player, target: unknown)
 	local state = getState(player)
 	local now = os.clock()
 	local elapsed = now - state.lastSwing
-	if
-		state.comboIndex > 0
-		and elapsed < basicRecovery(player, state, ability.Hits[state.comboIndex].Recovery) - TIMING_TOLERANCE
-	then
+	if elapsed < basicRecovery(player, state, state.recovery) - TIMING_TOLERANCE then
 		return -- demasiado pronto: se ignora sin avanzar el combo
 	end
 	if elapsed > ability.ComboReset then
@@ -1074,6 +1073,7 @@ local function basicAttack(player: Player, target: unknown)
 	state.lastSwing = now
 	state.channel = nil -- atacar corta el canalizado
 	local swing = ability.Hits[state.comboIndex]
+	state.recovery = swing.Recovery
 
 	-- Un golpe al aire también avanza el combo.
 	local enemy: Model?

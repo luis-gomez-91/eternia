@@ -49,7 +49,7 @@ ItemIcons.Shield = "rbxassetid://126528321325013"
 ItemIcons.Amulet = "rbxassetid://129048950197190"
 
 function ItemIcons.Of(item: { Slot: string, Class: string?, Weapon: string?, Armor: string? }): string
-	if item.Slot == "MainHand" then
+	if item.Slot == "MainHand" or (item.Slot == "OffHand" and item.Weapon) then
 		return ItemIcons.Weapon[item.Weapon or item.Class or ""] or ""
 	elseif item.Slot == "OffHand" then
 		return ItemIcons.Shield
