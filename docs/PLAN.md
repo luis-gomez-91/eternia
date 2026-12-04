@@ -1130,7 +1130,8 @@ Lo que te pones se ve, sin un modelo por cada objeto:
 - **Rareza:** cambia el color o suma un brillo suave, sin modelos nuevos.
 - **Únicos de jefes:** aspecto propio, más adelante.
 - **Pieza de silueta de la clase:** la reemplaza la pieza de equipo de la misma ranura (hombreras de placa sobre las del Warrior).
-- **Primero una prueba:** casco y hombreras de placa en 2 escalones (el segundo desde nivel de ítem 20). Si calzan bien sobre avatares distintos se hace el resto; si no, se revisa esta regla.
+- **Armas y escudo:** cambian con el escalón del ítem; sin nada puesto, la clase muestra su arma de siempre.
+- **Por tandas:** primero armas, escudo y casco y hombreras de placa (2 escalones; el segundo desde nivel de ítem 20), después cuero y tela, después pechera, guantes y botas.
 
 ### Apariencias (transmog)
 

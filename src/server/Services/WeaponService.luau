@@ -162,32 +162,38 @@ local function equipSilhouette(character: Model, classId: unknown, look: unknown
 	setHairHidden(character, hidesHair)
 end
 
-local function equip(player: Player, character: Model)
+-- El arma de la clase, o la que está puesta si su malla ya existe en Gear.
+local function equipWeapon(player: Player, character: Model)
 	local classId = player:GetAttribute("Class")
-	-- Primero el cuerpo de la clase: cambia las manos donde va el arma.
-	local class = if typeof(classId) == "string" then Classes[classId] else nil
-	character:WaitForChild("Humanoid", 10)
-	-- Apariencia: "Mi avatar" por defecto; con un set elegido (atributo del
-	-- jugador "AppearanceSet", lo pondrá el vestidor), su cuerpo para la armadura de la clase.
-	local setId = player:GetAttribute("AppearanceSet")
-	local set = if typeof(setId) == "string" then Sets[setId] else nil
-	local body = if set and class then set.Bodies[class.Armor] else nil
-	if not ClassBody.Apply(character, body) then
-		player:LoadCharacter() -- vuelve a entrar por CharacterAdded con el cuerpo nuevo
-		return
-	end
-	equipSilhouette(character, classId, player:GetAttribute("GearLook"))
-	local parts = if typeof(classId) == "string" then Feedback.Weapons[classId] else nil
 	local existing = character:FindFirstChild(WEAPON_NAME)
 	if existing then
 		existing:Destroy()
 	end
-	if not parts then
+	local default = if typeof(classId) == "string" then Feedback.Weapons[classId] else nil
+	if not default then
 		return
+	end
+	local look = player:GetAttribute("GearLook")
+	local folder = ServerStorage:FindFirstChild("Gear")
+	local parts: { any } = {}
+	-- Una pieza puesta tapa lo que la clase lleva en esa mano.
+	local covered: { [string]: boolean } = {}
+	for _, def in (GearLooks.Held(if typeof(look) == "string" then look else "")) do
+		if folder and folder:FindFirstChild(def.Model) then
+			table.insert(parts, def)
+			covered[def.Hand] = true
+		end
+	end
+	for _, def in default :: { any } do
+		if not covered[def.Hand] then
+			table.insert(parts, def)
+		end
 	end
 
 	-- En un cuerpo en pose T la mano queda girada 90° respecto de la de un avatar
 	-- (la izquierda hacia +Z, la derecha hacia -Z); se deshace ese giro.
+	local setId = player:GetAttribute("AppearanceSet")
+	local set = if typeof(setId) == "string" then Sets[setId] else nil
 	local tPose = set ~= nil and set.TPose == true
 	local model = Instance.new("Model")
 	model.Name = WEAPON_NAME
@@ -199,6 +205,9 @@ local function equip(player: Player, character: Model)
 		local piece = newPiece(def, index)
 		if not piece then
 			continue
+		end
+		if def.Length then
+			piece.Size *= def.Length / piece.Size.Y
 		end
 		local joint = Instance.new("Weld")
 		joint.Part0 = hand
@@ -214,6 +223,24 @@ local function equip(player: Player, character: Model)
 	model.Parent = character
 end
 
+local function equip(player: Player, character: Model)
+	local classId = player:GetAttribute("Class")
+	-- Primero el cuerpo de la clase: cambia las manos donde va el arma.
+	local class = if typeof(classId) == "string" then Classes[classId] else nil
+	character:WaitForChild("Humanoid", 10)
+	-- Apariencia: "Mi avatar" por defecto; con un set elegido (atributo del
+	-- jugador "AppearanceSet", lo pondrá el vestidor), su cuerpo para la armadura de la clase.
+	local setId = player:GetAttribute("AppearanceSet")
+	local set = if typeof(setId) == "string" then Sets[setId] else nil
+	local body = if set and class then set.Bodies[class.Armor] else nil
+	if not ClassBody.Apply(character, body) then
+		player:LoadCharacter() -- vuelve a entrar por CharacterAdded con el cuerpo nuevo
+		return
+	end
+	equipSilhouette(character, classId, player:GetAttribute("GearLook"))
+	equipWeapon(player, character)
+end
+
 local function onPlayer(player: Player)
 	player.CharacterAdded:Connect(function(character)
 		equip(player, character)
@@ -226,6 +253,7 @@ local function onPlayer(player: Player)
 	player:GetAttributeChangedSignal("GearLook"):Connect(function()
 		if player.Character then
 			equipSilhouette(player.Character, player:GetAttribute("Class"), player:GetAttribute("GearLook"))
+			equipWeapon(player, player.Character)
 		end
 	end)
 	if player.Character then

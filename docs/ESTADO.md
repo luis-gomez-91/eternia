@@ -2,9 +2,9 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (hombreras y primera prueba de equipo visible)
+**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (armas y escudo según lo equipado)
 
-**Próxima sesión:** "Programa la diferencia de nivel en el daño y la XP según el color, y las plantillas de mobs (reemplazan el puente de Progression). Mide cuánto se tarda en subir de nivel y vuelve a probar jefes y especializaciones con las stats nuevas. Las decisiones de diseño las tomas tú. Cierra con cerrar-cambio."
+**Próxima sesión:** "Sigue el aspecto del equipo, tanda 2: casco y hombreras de cuero y tela en 2 escalones (Data/GearLooks, mismo método del maniquí). Pruébalo en Studio y cierra con cerrar-cambio. Quedan además la diferencia de nivel y las plantillas de mobs."
 
 ## Fases
 
@@ -355,7 +355,10 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
   - [x] 7 ranuras y stats nuevas en juego (3 dic 2026, rama `e2-progression`): `Data/Gear` bajo `Data/Items`, panel de equipo, equipo guardado convertido y combate (daño por stat principal, vida por Aguante, Armadura, Crítico y Celeridad en espera y carga). Probado en Studio y en el simulador de Galaxy A06
   - [x] Panel de equipo con el personaje en 3D, ranuras e íconos, y pestañas Personaje y Mochila en táctil (3 dic 2026; falta celular real)
   - [x] Hombreras como octava ranura y prueba de aspecto del equipo: casco y hombreras de placa en 2 escalones (`Data/GearLooks`, mallas en `ServerStorage.Gear`), probado en Studio (3 dic 2026; falta celular real y avatares distintos)
-  - [ ] Aspecto del equipo, si el dueño aprueba la prueba: casco y hombreras de cuero y tela, tercer escalón, atuendo base, pechera, guantes y botas (probar ropa en capas), color por rareza y ocultar el casco
+  - [x] Aspecto del equipo, tanda 1: arma de las 6 clases y escudo de Warrior y Paladín, 2 escalones (3 dic 2026, aprobada la prueba por el dueño)
+  - [ ] Tanda 2: casco y hombreras de cuero y tela
+  - [ ] Tanda 3: pechera, guantes y botas (primero una prueba de ropa en capas con una pechera) y atuendo base
+  - [ ] Tanda 4: color por rareza, ocultar el casco y tercer escalón
   - [ ] Ícono propio por tipo de equipo normal (hoy toman prestado el de una pieza de jefe)
   - [ ] Celeridad en canalizados y ataque básico; Intelecto sube el maná máximo; las habilidades de escudo piden escudo
   - [ ] Plantillas de mobs: reemplazar el puente `Progression.MobHealthScale`/`MobDamageScale`
@@ -646,3 +649,4 @@ Ninguna por ahora.
 | 3 dic 2026 | Merge del PR #92 (panel de equipo nuevo) |
 | 3 dic 2026 | El dueño quiere ver el equipo puesto: se cambia la regla de apariencias (por ranura, tipo y escalón; "Mi avatar" queda como opción) y se agregan las hombreras. Los totales de stats del set no cambian: se repartieron entre una pieza más |
 | 3 dic 2026 | Prueba de equipo visible: 4 mallas con `generate_mesh`, ajustadas sobre un maniquí R15 (sugerencia del dueño). La primera hombrera salió como una manga y el primer casco avanzado con dibujos raros: se rehicieron. 3 íconos de hombreras Approved. Pruebas 188/188; el perfil quedó como estaba |
+| 3 dic 2026 | Armas y escudo visibles según lo equipado: 14 mallas con `generate_mesh` (todas salieron al primer intento), arcos y espadas girados. El Warrior ahora muestra escudo si lo equipa; sin arma puesta cada clase sigue con la de antes. Probado en Studio con las 12 combinaciones, 188/188 |
