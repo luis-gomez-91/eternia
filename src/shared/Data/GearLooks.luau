@@ -2,9 +2,11 @@
 -- Aspecto del equipo puesto (PLAN.md, "Aspecto del equipo"): según la ranura, el
 -- tipo de armadura y el escalón del nivel de ítem, no según cada objeto. Las
 -- mallas viven en ServerStorage.Gear y se pegan como las piezas de silueta
--- (Data/Feedback.Silhouettes) o como las armas (Data/Feedback.Weapons). Por
--- ahora: casco y hombreras de placa, el arma de cada clase y el escudo, en 2
--- escalones; lo que no está aquí no cambia el aspecto.
+-- (Data/Feedback.Silhouettes) o como las armas (Data/Feedback.Weapons). Casco,
+-- hombreras, pechera, guantes y botas de placa, cuero y tela, el arma de cada
+-- clase y el escudo, en 2 escalones; el amuleto no se ve.
+-- La pechera es ropa en capas: su plantilla en Gear ya trae las jaulas
+-- (WrapLayer) y el punto de agarre, y se adapta sola a cada cuerpo.
 -- Sin tipos de Roblox salvo CFrame y Vector3.
 
 local GearLooks = {}
@@ -59,6 +61,41 @@ local function helmet(armor: string, tier: number)
 	}
 end
 
+-- Guantes y botas: piezas rígidas estiradas a la parte del cuerpo. `Fill` es el
+-- tamaño en fracción de la parte y `Y` la altura desde su centro. `Yaw` endereza
+-- las mallas que salieron con la punta girada.
+local GLOVE_FILL = Vector3.new(1.45, 0.85, 1.45)
+local GLOVE_Y = -0.08
+local BOOT_FILL = Vector3.new(1.65, 1.2, 2.05)
+local BOOT_Y = -0.15
+-- La caña queda al fondo de la malla (la punta del pie la alarga): se adelanta.
+local BOOT_Z = -0.24
+local BOOT_YAW: { [string]: number } = {
+	PlateBoots1 = -55,
+	PlateBoots2 = -50,
+	ClothBoots1 = 25,
+	ClothBoots2 = 30,
+}
+
+local function limb(part: string, model: string, fill: Vector3, y: number, z: number?)
+	return {
+		Part = part,
+		Model = model,
+		Fill = fill,
+		Offset = Vector3.new(0, y, z or 0),
+		Rotation = CFrame.Angles(0, math.rad(BOOT_YAW[model] or 0), 0),
+	}
+end
+
+local function layered(model: string)
+	return { Part = "UpperTorso", Model = model, Layered = true }
+end
+
+-- La túnica sencilla de cada tipo de armadura: se ve sin pechera puesta.
+function GearLooks.Base(armor: string)
+	return layered(`{armor}Base`)
+end
+
 local PIECES: { [string]: (number) -> { any } } = {}
 for _, armor in { "Plate", "Leather", "Cloth" } do
 	PIECES[`Helmet.{armor}`] = function(tier)
@@ -66,6 +103,23 @@ for _, armor in { "Plate", "Leather", "Cloth" } do
 	end
 	PIECES[`Shoulders.{armor}`] = function(tier)
 		return { shoulder(armor, tier, -1), shoulder(armor, tier, 1) }
+	end
+	PIECES[`Chest.{armor}`] = function(tier)
+		return { layered(`{armor}Chest{tier}`) }
+	end
+	PIECES[`Gloves.{armor}`] = function(tier)
+		local model = `{armor}Gloves{tier}`
+		return {
+			limb("LeftLowerArm", model, GLOVE_FILL, GLOVE_Y),
+			limb("RightLowerArm", model, GLOVE_FILL, GLOVE_Y),
+		}
+	end
+	PIECES[`Boots.{armor}`] = function(tier)
+		local model = `{armor}Boots{tier}`
+		return {
+			limb("LeftLowerLeg", model, BOOT_FILL, BOOT_Y, BOOT_Z),
+			limb("RightLowerLeg", model, BOOT_FILL, BOOT_Y, BOOT_Z),
+		}
 	end
 end
 

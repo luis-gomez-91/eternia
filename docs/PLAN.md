@@ -1127,6 +1127,8 @@ En el juego, una pestaña por zona con sus mobs, élites y jefes, que se desbloq
 Lo que te pones se ve, sin un modelo por cada objeto:
 
 - **Por ranura, tipo y escalón:** casco, hombreras, pechera, guantes y botas en placa, cuero y tela, cada uno con 3 escalones según el nivel de ítem. El amuleto no se ve.
+- **Cómo se pegan:** la pechera es ropa en capas y se adapta al cuerpo; el resto son piezas rígidas. Con un set puesto no se ve la pechera (su cuerpo ya la trae).
+- **Atuendo base:** sin pechera puesta se ve una túnica sencilla del tipo de armadura de la clase.
 - **Rareza:** cambia el color o suma un brillo suave, sin modelos nuevos.
 - **Únicos de jefes:** aspecto propio, más adelante.
 - **Pieza de silueta de la clase:** la reemplaza la pieza de equipo de la misma ranura (las hombreras, las del Warrior; el casco o la capucha, la capucha del Ranger y del Brujo y el sombrero del Mage). El halo del Sacerdote flota y se queda.
