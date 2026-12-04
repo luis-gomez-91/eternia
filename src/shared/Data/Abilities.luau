@@ -248,6 +248,22 @@ local Abilities: { [string]: BasicAttack } = {
 			{ Damage = 22.5, Recovery = 1.05, Cue = "WarriorGreat3" },
 		},
 	},
+	-- Warrior con dos armas: cuatro golpes rápidos, el último con las dos, con el
+	-- mismo daño y la misma Energía por segundo que el combo de una mano.
+	WarriorDualCombo = {
+		Id = "WarriorDualCombo",
+		Kind = "MeleeCombo",
+		Range = 7,
+		ArcDot = 0.5,
+		ComboReset = 1.1,
+		ResourcePerHit = 3.4,
+		Hits = {
+			{ Damage = 5, Recovery = 0.32, Cue = "WarriorDual1" },
+			{ Damage = 5, Recovery = 0.32, Cue = "WarriorDual2" },
+			{ Damage = 5, Recovery = 0.32, Cue = "WarriorDual3" },
+			{ Damage = 14, Recovery = 0.54, Cue = "WarriorDual4" },
+		},
+	},
 	-- Paladín: dos golpes de maza; el segundo, más lento, pega más.
 	PaladinCombo = {
 		Id = "PaladinCombo",

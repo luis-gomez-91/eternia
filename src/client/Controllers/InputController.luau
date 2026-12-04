@@ -40,12 +40,14 @@ function InputController:Start()
 
 	local looping = false
 	local comboIndex = 0
+	local recovery = 0 -- espera del último golpe dado
 	local lastSwing = -math.huge
 
 	-- El combo es de la clase: al cambiarla empieza de nuevo. Si no, un índice
 	-- del Warrior (golpe 2 o 3) no existe en un ataque de un solo disparo.
 	player:GetAttributeChangedSignal("Class"):Connect(function()
 		comboIndex = 0
+		recovery = 0
 		lastSwing = -math.huge
 	end)
 
@@ -69,7 +71,6 @@ function InputController:Start()
 			end
 			local now = os.clock()
 			local elapsed = now - lastSwing
-			local previous = ability.Hits[comboIndex]
 			-- Celeridad, Frenesí (Warrior de Furia) y Tiro certero (Ranger Tirador):
 			-- el ataque va más rápido, igual que en el servidor.
 			local speed = PassiveData.Value("Frenzy", "Speed", Loadout.PlayerRank(player, "Frenzy"))
@@ -79,7 +80,7 @@ function InputController:Start()
 				and typeof(hasteUntil) == "number"
 				and workspace:GetServerTimeNow() < hasteUntil
 			local factor = (1 - speed) * (if hasted then 1 - (haste :: number) else 1)
-			local wait = if previous then AbilityController.Hasted(previous.Recovery) * factor - elapsed else 0
+			local wait = AbilityController.Hasted(recovery) * factor - elapsed
 			if wait > 0 then
 				task.wait(wait)
 				continue
@@ -88,6 +89,7 @@ function InputController:Start()
 				comboIndex = 0
 			end
 			comboIndex = comboIndex % #ability.Hits + 1
+			recovery = ability.Hits[comboIndex].Recovery
 			lastSwing = now
 			local target = TargetController.FaceIfWithin(ability.Range + FACE_MARGIN)
 			if ability.Kind == "Ranged" and not target then

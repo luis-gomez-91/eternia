@@ -1043,6 +1043,7 @@ Valores de una pieza Común de nivel 1 (la rareza los multiplica):
 
 - **Mismo presupuesto:** un arma de dos manos da las mismas stats que principal y secundaria juntas, y el daño por segundo queda parecido entre combinaciones.
 - **Cada combinación con su gracia:** dos manos, golpes básicos más lentos y fuertes; dos armas, más rápidos, con más Crítico y Celeridad; escudo, más Armadura y Aguante con menos daño (da 0,5 de Aguante en vez de 0,5 de stat principal).
+- **Dos armas:** la misma espada sirve para cualquiera de las dos manos. En la secundaria da 0,25 de stat principal, 2% de Crítico y 2% de Celeridad (por su rareza), y el combo pasa a 4 golpes rápidos.
 - **Se ve cómo pelea:** con mandoble lo sostiene con las dos manos; con escudo lo lleva por delante. Cada estilo tiene su postura y sus golpes.
 - **Cada tipo con su secundaria:** hacha y ballesta, Crítico; espada, daga y arco, Celeridad; maza y martillo, Aguante.
 - Las habilidades no dependen del arma, salvo las de escudo, que piden uno puesto: Golpe de escudo y Muro de escudo (Guardián) y Escudo sagrado (Protección). Quien elige una especialización de tank sin tener escudo recibe uno Común de nivel 1. Dos armas, solo el Warrior.

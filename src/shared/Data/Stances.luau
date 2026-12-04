@@ -3,7 +3,7 @@
 -- brazos, que se mantiene quieto y corriendo, y los gestos que cambian con ella.
 -- Sale de la clase y del equipo puesto (atributo GearLook); sin postura, los
 -- brazos siguen la animación normal. La aplica Feedback/Poser en cada cliente.
--- Hoy solo el Warrior: arma y escudo, o mandoble.
+-- Hoy solo el Warrior: arma y escudo, mandoble o dos armas.
 
 local Poses = require(script.Parent.Poses)
 
@@ -54,6 +54,24 @@ Stances.Defs = {
 			Dodge = "GreatDodge",
 		},
 	},
+	-- Una hoja en cada mano, abiertas y hacia adelante.
+	Dual = {
+		Joints = {
+			RightShoulder = { 15, 0, 18 },
+			RightElbow = { 45, 0, 0 },
+			LeftShoulder = { 25, 0, -15 },
+			LeftElbow = { 50, 0, 0 },
+		},
+		Poses = {
+			WarriorSlashRight = "DualSlashRight",
+			WarriorSlashLeft = "DualSlashLeft",
+			WarriorOverhead = "DualOverhead",
+			WarriorCleave = "DualCleave",
+			WarriorCharge = "DualCharge",
+			Bloodthirst = "DualCross",
+			PaladinSlam = "DualOverhead",
+		},
+	},
 } :: { [string]: StanceDef }
 
 -- Si hay un escudo puesto, según el texto de GearLooks.Describe.
@@ -69,6 +87,8 @@ function Stances.Of(classId: unknown, look: unknown): string?
 		return "TwoHand"
 	elseif Stances.HasShield(look) then
 		return "Shield"
+	elseif string.find(look, "OffHand.", 1, true) then
+		return "Dual"
 	end
 	return nil
 end

@@ -34,7 +34,7 @@ local Classes: { [string]: ClassDef } = {
 		Resource = "Energy",
 		Roles = { "Tank", "Damage" },
 		BasicAttack = "WarriorCombo",
-		StanceAttacks = { TwoHand = "WarriorGreatCombo" },
+		StanceAttacks = { TwoHand = "WarriorGreatCombo", Dual = "WarriorDualCombo" },
 		MaxResource = 100,
 		ResourceRegen = 0,
 		Actives = { "Cleave", "BattleShout", "Charge" },

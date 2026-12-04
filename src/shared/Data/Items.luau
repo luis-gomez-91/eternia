@@ -22,7 +22,9 @@ export type Item = {
 	Rarity: Rarity,
 	Level: number, -- nivel de ítem: se equipa con ese nivel o más
 	Class: string?, -- armas y escudos: la clase que los usa
-	Weapon: string?, -- arma distinta de la de siempre de su clase (Items.ClassWeapons)
+	-- Arma distinta de la de siempre de su clase (Items.ClassWeapons). En la mano
+	-- secundaria, el arma que se lleva ahí (Items.ToOffHand); sin esto, es un escudo.
+	Weapon: string?,
 	Armor: ("Plate" | "Leather" | "Cloth")?, -- casco, hombreras, pechera, guantes y botas
 }
 
@@ -43,9 +45,40 @@ Items.ShieldClasses = { Warrior = true, Paladin = true } :: { [string]: boolean 
 -- Armas de dos manos que una clase usa además de la suya de una mano.
 Items.ClassWeapons = { Warrior = { "Greatsword" } } :: { [string]: { string } }
 
+-- Clases que llevan un arma de una mano en cada mano.
+Items.DualClasses = { Warrior = true } :: { [string]: boolean }
+
 -- Si el arma ocupa las dos manos.
 function Items.IsTwoHand(item: Item): boolean
 	return item.Slot == "MainHand" and (item.Weapon ~= nil or not Items.ShieldClasses[item.Class or ""])
+end
+
+function Items.IsShield(item: Item): boolean
+	return item.Slot == "OffHand" and item.Weapon == nil
+end
+
+-- Si el arma también puede ir en la mano secundaria.
+function Items.CanOffHand(item: Item): boolean
+	return item.Slot == "MainHand" and Items.DualClasses[item.Class or ""] == true and not Items.IsTwoHand(item)
+end
+
+-- La misma arma, para la mano secundaria. En la mochila siempre es de la
+-- principal: al sacársela vuelve con Items.ToBag.
+function Items.ToOffHand(item: Item): Item
+	local copy = table.clone(item)
+	copy.Slot = "OffHand"
+	copy.Weapon = item.Class
+	return copy
+end
+
+function Items.ToBag(item: Item): Item
+	if item.Slot ~= "OffHand" or Items.IsShield(item) then
+		return item
+	end
+	local copy = table.clone(item)
+	copy.Slot = "MainHand"
+	copy.Weapon = nil
+	return copy
 end
 
 -- Lo que vuelve a la mochila al ponerse `item`, además de lo que había en su
@@ -82,7 +115,8 @@ function Items.PieceOf(item: Item): Gear.Piece
 		Rarity = item.Rarity,
 		Level = item.Level,
 		TwoHand = Items.IsTwoHand(item),
-		Shield = item.Slot == "OffHand",
+		Shield = Items.IsShield(item),
+		SecondWeapon = item.Slot == "OffHand" and not Items.IsShield(item),
 	}
 end
 
@@ -124,7 +158,7 @@ end
 -- Nombre del ítem en el idioma del jugador: el arma de su clase ("Espada"), el
 -- escudo o la pieza con su tipo de armadura ("Pechera de placa").
 function Items.NameOf(item: Item): string
-	if item.Slot == "MainHand" then
+	if item.Slot == "MainHand" or (item.Slot == "OffHand" and not Items.IsShield(item)) then
 		local key = `Item.Weapon.{item.Weapon or item.Class or ""}`
 		return if Locale.Has(key) then Locale.T(key) else Items.SlotName("MainHand")
 	elseif item.Slot == "OffHand" then
@@ -142,6 +176,8 @@ function Items.FitsClass(item: Item, classId: string): boolean
 	end
 	if item.Slot == "MainHand" then
 		return item.Class == classId
+	elseif item.Slot == "OffHand" and not Items.IsShield(item) then
+		return item.Class == classId and Items.DualClasses[classId] == true
 	elseif item.Slot == "OffHand" then
 		return Items.ShieldClasses[classId] == true
 	elseif item.Armor then
