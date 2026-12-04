@@ -2,7 +2,7 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (panel de equipo con personaje en 3D e íconos)
+**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (hombreras y primera prueba de equipo visible)
 
 **Próxima sesión:** "Programa la diferencia de nivel en el daño y la XP según el color, y las plantillas de mobs (reemplazan el puente de Progression). Mide cuánto se tarda en subir de nivel y vuelve a probar jefes y especializaciones con las stats nuevas. Las decisiones de diseño las tomas tú. Cierra con cerrar-cambio."
 
@@ -354,7 +354,8 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
 - [ ] Curva de poder, plantillas de mobs, [stats nuevas](PLAN.md#stats) y 7 ranuras en código (`Progression`, `Classes`, `Items`, `Mobs`, panel de equipo, equipo guardado) y volver a probar jefes y especializaciones
   - [x] 7 ranuras y stats nuevas en juego (3 dic 2026, rama `e2-progression`): `Data/Gear` bajo `Data/Items`, panel de equipo, equipo guardado convertido y combate (daño por stat principal, vida por Aguante, Armadura, Crítico y Celeridad en espera y carga). Probado en Studio y en el simulador de Galaxy A06
   - [x] Panel de equipo con el personaje en 3D, ranuras e íconos, y pestañas Personaje y Mochila en táctil (3 dic 2026; falta celular real)
-  - [ ] Hombreras como octava ranura y prueba de aspecto del equipo (casco y hombreras de placa, 2 escalones): código e íconos en la rama `shoulders-visible-gear`; faltan las mallas `PlateHelmet1/2` y `PlateShoulders1/2` en `ServerStorage.Gear`, probar en Studio y la moderación de 3 íconos
+  - [x] Hombreras como octava ranura y prueba de aspecto del equipo: casco y hombreras de placa en 2 escalones (`Data/GearLooks`, mallas en `ServerStorage.Gear`), probado en Studio (3 dic 2026; falta celular real y avatares distintos)
+  - [ ] Aspecto del equipo, si el dueño aprueba la prueba: casco y hombreras de cuero y tela, tercer escalón, atuendo base, pechera, guantes y botas (probar ropa en capas), color por rareza y ocultar el casco
   - [ ] Ícono propio por tipo de equipo normal (hoy toman prestado el de una pieza de jefe)
   - [ ] Celeridad en canalizados y ataque básico; Intelecto sube el maná máximo; las habilidades de escudo piden escudo
   - [ ] Plantillas de mobs: reemplazar el puente `Progression.MobHealthScale`/`MobDamageScale`
@@ -644,3 +645,4 @@ Ninguna por ahora.
 | 3 dic 2026 | Panel de equipo rehecho a pedido del dueño (rama `gear-panel-unused`): personaje en 3D que gira, ranuras con íconos, stats en Básicas y Combate, aviso "no suma" en lo puesto de otra clase y pestañas en táctil. Decidido: mientras no haya íconos por tipo, cada tipo usa el de una pieza de jefe y la rareza va en el borde. Probado en Studio (PC y Galaxy A06), 188/188 |
 | 3 dic 2026 | Merge del PR #92 (panel de equipo nuevo) |
 | 3 dic 2026 | El dueño quiere ver el equipo puesto: se cambia la regla de apariencias (por ranura, tipo y escalón; "Mi avatar" queda como opción) y se agregan las hombreras. Los totales de stats del set no cambian: se repartieron entre una pieza más |
+| 3 dic 2026 | Prueba de equipo visible: 4 mallas con `generate_mesh`, ajustadas sobre un maniquí R15 (sugerencia del dueño). La primera hombrera salió como una manga y el primer casco avanzado con dibujos raros: se rehicieron. 3 íconos de hombreras Approved. Pruebas 188/188; el perfil quedó como estaba |

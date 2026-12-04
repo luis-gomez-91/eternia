@@ -14,6 +14,8 @@ function GearLooks.Tier(level: number): number
 	return if level >= GearLooks.TierTwoLevel then 2 else 1
 end
 
+-- Cada pieza se ajustó una vez sobre un maniquí R15 estándar; en cada jugador
+-- se escala con el ancho de su cabeza o su torso.
 -- Casco y hombreras, en el formato de Feedback.SilhouettePart. La hombrera sale
 -- de la malla como la izquierda; la derecha es la misma girada 180°.
 local function shoulder(tier: number, side: number)
@@ -21,8 +23,8 @@ local function shoulder(tier: number, side: number)
 		Part = "UpperTorso",
 		Joint = if side < 0 then "LeftShoulder" else "RightShoulder",
 		Model = `PlateShoulders{tier}`,
-		Width = 0.8,
-		Offset = Vector3.new(side * 0.25, 0.18, 0),
+		Width = 0.7,
+		Offset = Vector3.new(side * 0.27, 0.14, 0),
 		Rotation = if side < 0 then CFrame.identity else CFrame.Angles(0, math.pi, 0),
 	}
 end
