@@ -14,8 +14,8 @@
 -- Auras (tótem del chamán, estandarte): curan a los mobs de su familia cerca
 -- y, si tienen duración, desaparecen solas. Los élites (Colmillo Gris) llevan
 -- el atributo Elite (barra de vida en el cliente) y avisan al aparecer
--- (MobService.OnSpawned); la primera muerte del día de cada jugador sortea su
--- DailyLoot (perfil, Daily).
+-- (MobService.OnSpawned); la primera muerte del día de cada jugador le da una
+-- pieza Rara segura (perfil, Daily).
 -- Amenaza: cada enemigo tiene su tabla (Mobs/Threat, reglas en Data/Threat). El
 -- daño y las curaciones a quienes pelean con él suman amenaza, y persigue al
 -- que más tiene; cambia de objetivo solo si otro lo supera por un margen.
@@ -33,6 +33,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Loadout = require(ReplicatedStorage.Shared.Loadout)
 local MobData = require(ReplicatedStorage.Shared.Data.Mobs)
+local MobLoot = require(ReplicatedStorage.Shared.Data.MobLoot)
 local MobRanks = require(ReplicatedStorage.Shared.Data.MobRanks)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local World = require(ReplicatedStorage.Shared.Data.World)
@@ -1848,12 +1849,13 @@ end
 -- completa según su nivel, sortea su propio botín y la muerte le cuenta para
 -- sus encargos (MobService.OnKilled). En una mazmorra los elige la partida
 -- (Scaling.Recipients). Los mobs sin sitio ni partida (ayudantes de un jefe,
--- emboscadas de una escolta) no dan nada.
+-- emboscadas de una escolta) no dan nada, salvo los cabecillas del evento de
+-- zona. La muerte también queda contada en el perfil (Kills).
 local function awardRewards(mob: Mob)
 	local spawn = mob.spawn
 	local scaling = mob.scaling
 	local recipients: { [Player]: true }
-	if spawn then
+	if spawn or (not scaling and MobLoot.EventLeaders[mob.def.Id]) then
 		recipients = PartyService.KillRecipients(mob.attackers, mob.root.Position)
 	elseif scaling and scaling.Recipients then
 		recipients = scaling.Recipients()
@@ -1867,15 +1869,15 @@ local function awardRewards(mob: Mob)
 		if data then
 			local xp = Progression.KillXp(mob.xp, mob.level, data.Level)
 			DataService.AddXP(player, xp)
-			-- Élite: la primera muerte del día de cada jugador sortea su botín asegurado.
-			local today = math.floor(os.time() / DAY)
-			local daily = not lootOverride and mob.def.DailyLoot
-			if daily and data.Daily[mob.def.Id] ~= today then
+			DataService.CountKill(player, mob.def.Id, mob.rank or "Normal")
+			-- Élite con nombre: pieza Rara segura la primera muerte del día.
+			local repeated = false
+			if mob.def.Elite then
+				local today = math.floor(os.time() / DAY)
+				repeated = data.Daily[mob.def.Id] == today
 				data.Daily[mob.def.Id] = today
-				InventoryService.RollLoot(player, mob.def, mob.level, daily)
-			else
-				InventoryService.RollLoot(player, mob.def, mob.level, lootOverride)
 			end
+			InventoryService.RollLoot(player, mob.def, mob.level, mob.rank, repeated, lootOverride)
 			for _, listener in killListeners do
 				task.spawn(listener, player, mob.def.Id, subarea, xp)
 			end

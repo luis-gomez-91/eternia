@@ -31,7 +31,7 @@ Plantilla Élite ([niveles](../niveles.md#plantillas-de-mob-nivel-1)), 8% más p
 | 20 | 6.474 | 121 |
 
 ## Qué suelta
-- Botín de mob suelto (`MOB_LOOT`), con más probabilidad de pieza que los demás mobs.
+- [Botín por mob](BESTIARIO.md#botín), con la columna Raro (es de plantilla de élite).
 - Cuenta para el encargo 11 (los despiertan los sellos).
 
 ## Sonidos

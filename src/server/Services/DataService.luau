@@ -44,6 +44,8 @@ export type PlayerData = {
 	Quests: Quests.State, -- encargos e historia aceptados y entregados (QuestService)
 	Chests: { [string]: boolean }, -- cofres escondidos ya abiertos, por Id (World.Chests)
 	Daily: { [string]: number }, -- último día (os.time() / 86400) del botín diario de cada élite
+	Materials: { [string]: number }, -- materiales del herrero, por Id (Data/MobLoot); no ocupan la mochila
+	Kills: { [string]: { [string]: number } }, -- muertes por mob y rango (Normal, Rare, Epic, Legendary)
 	Tutorial: boolean, -- ya lo terminó o lo saltó (TutorialService)
 	FinderBan: number, -- hora (os.time) hasta la que no puede entrar a la cola del buscador de grupo
 }
@@ -62,6 +64,8 @@ local TEMPLATE: PlayerData = {
 	Quests = Quests.NewState(),
 	Chests = {},
 	Daily = {},
+	Materials = {},
+	Kills = {},
 	Tutorial = false,
 	FinderBan = 0,
 }
@@ -210,6 +214,17 @@ function DataService.AddGold(player: Player, amount: number): boolean
 	data.Gold += amount
 	publish(player, data)
 	return true
+end
+
+-- Cuenta una muerte de `mobId` con ese rango ("Normal" sin rango), para la
+-- enciclopedia de mobs (PLAN.md).
+function DataService.CountKill(player: Player, mobId: string, rank: string)
+	local data = DataService.Get(player)
+	if data then
+		local kills = data.Kills[mobId] or {}
+		kills[rank] = (kills[rank] or 0) + 1
+		data.Kills[mobId] = kills
+	end
 end
 
 -- Guarda la clase elegida para la próxima vez que entre.

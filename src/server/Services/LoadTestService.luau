@@ -32,7 +32,7 @@ local Stats = game:GetService("Stats")
 
 local Feedback = require(ReplicatedStorage.Shared.Data.Feedback)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
-local MobData = require(ReplicatedStorage.Shared.Data.Mobs)
+local MobLoot = require(ReplicatedStorage.Shared.Data.MobLoot)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local DamageService = require(script.Parent.DamageService)
 local InventoryLogService = require(script.Parent.InventoryLogService)
@@ -174,17 +174,14 @@ end
 local function playData(bot: Bot)
 	local data = bot.data
 	data.XP += rng:NextInteger(20, 60)
-	local loot = MobData.Mobs.GoblinRaider and MobData.Mobs.GoblinRaider.Loot
-	if loot then
-		local item = Items.Roll(loot, math.max(1, data.Level), bot.class.Class, rng)
-		item.Id = `LoadTest-{bot.index}-{itemsGiven}`
-		if #data.Inventory >= Items.InventorySize then
-			table.remove(data.Inventory, 1)
-		end
-		table.insert(data.Inventory, item)
-		InventoryLogService.RecordUser(bot.userId, "Loot", item, "LoadTest")
-		itemsGiven += 1
+	local item = Items.Roll(MobLoot.GearTable("Common"), math.max(1, data.Level), bot.class.Class, rng)
+	item.Id = `LoadTest-{bot.index}-{itemsGiven}`
+	if #data.Inventory >= Items.InventorySize then
+		table.remove(data.Inventory, 1)
 	end
+	table.insert(data.Inventory, item)
+	InventoryLogService.RecordUser(bot.userId, "Loot", item, "LoadTest")
+	itemsGiven += 1
 end
 
 local cueRemote: RemoteEvent

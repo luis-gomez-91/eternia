@@ -32,7 +32,7 @@ Plantilla Resistente ([niveles](../niveles.md#plantillas-de-mob-nivel-1)), 8% m�
 | 20 | 1.726 | 26 |
 
 ## Qué suelta
-- Botín de mob suelto (`MOB_LOOT`).
+- [Botín por mob](BESTIARIO.md#botín).
 - "Amuleto de ankh" para el encargo 10 de las Arenas Rojas.
 
 ## Sonidos

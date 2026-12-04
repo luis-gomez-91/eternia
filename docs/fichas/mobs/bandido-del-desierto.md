@@ -32,7 +32,7 @@ Plantilla Normal ([niveles](../niveles.md#plantillas-de-mob-nivel-1)), 8% más p
 | 16 | 793 | 19 |
 
 ## Qué suelta
-- Botín de mob suelto (`MOB_LOOT`).
+- [Botín por mob](BESTIARIO.md#botín).
 - "Odre de agua" para el encargo 2 de las Arenas Rojas.
 - El Cabecilla Rashid (historia 2) y el Cabecilla del Tambor (evento) son este mob con nombre, más vida y un ataque más.
 

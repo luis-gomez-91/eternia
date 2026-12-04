@@ -31,7 +31,7 @@ Plantilla Resistente ([niveles](../niveles.md#plantillas-de-mob-nivel-1)), 8% m�
 | 10 | 800 | 18 |
 
 ## Qué suelta
-- Botín de mob suelto (`MOB_LOOT`).
+- [Botín por mob](BESTIARIO.md#botín).
 - Propuesta para la Fase 4: "Piedra rúnica" (material del herrero).
 
 ## Sonidos

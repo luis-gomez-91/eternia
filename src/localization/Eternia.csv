@@ -993,3 +993,17 @@ MobTrait.Caller,Caller,Rasgo de mob con rango (placa),,Pide ayuda
 MobTrait.Venom,Venomous,Rasgo de mob con rango (placa),,Veneno
 MobTrait.Burst,Explosive,Rasgo de mob con rango (placa),,Estallido
 MobRank.Spawned,Legendary enemy sighted: {name} ({subarea})! Bring a group.,Aviso a la zona de un mob Legendario,,¡Enemigo Legendario a la vista: {name} ({subarea})! Ve con un grupo.
+Inventory.TabMaterials,Materials,Pestaña en móvil y título de la lista,,Materiales
+Inventory.NoMaterials,None yet. Enemies drop them.,Sin materiales todavía,,Todavía ninguno. Los sueltan los enemigos.
+Material.RoughHide,Rough Hide,Material del herrero,,Piel áspera
+Material.SoftChitin,Soft Chitin,Material del herrero,,Quitina blanda
+Material.CoarseCloth,Coarse Cloth,Material del herrero,,Tela basta
+Material.MossyShard,Mossy Shard,Material del herrero,,Fragmento musgoso
+Material.HardChitin,Hard Chitin,Material del herrero,,Quitina dura
+Material.FineCloth,Fine Cloth,Material del herrero,,Tela fina
+Material.SealedWraps,Sealed Wraps,Material del herrero,,Vendas selladas
+Material.Fang,Fang,Material del herrero,,Colmillo
+Material.Venom,Venom,Material del herrero,,Veneno
+Material.Scrap,Scrap,Material del herrero,,Chatarra
+Material.AncientDust,Ancient Dust,Material del herrero,,Polvo antiguo
+Material.Core,Core,Material del herrero,,Núcleo
