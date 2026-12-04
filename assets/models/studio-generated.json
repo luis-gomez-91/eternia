@@ -1,5 +1,5 @@
 {
- "_nota": "Mallas de generate_mesh de Studio (2 dic 2026), en ServerStorage.ZoneProps y MobModels. Mallas y texturas Approved en Open Cloud. Canope reusa la malla de CanopicJar.",
+ "_nota": "Mallas de generate_mesh de Studio (2 dic 2026), en ServerStorage.ZoneProps y MobModels. Mallas y texturas Approved en Open Cloud. Canope reusa la malla de CanopicJar. Las piezas de equipo de cuero y tela (3 dic 2026) están en ServerStorage.Gear.",
  "House": { "mesh": "134095082727936", "texture": "74889873653364" },
  "Tavern": { "mesh": "73749901667427", "texture": "138392800888763" },
  "WatchTower": { "mesh": "102268064968823", "texture": "110006852999251" },
@@ -15,5 +15,13 @@
  "CanopicJar": { "mesh": "102697413184544", "texture": "123441012430800" },
  "Scarab": { "mesh": "70742359657035", "texture": "133612899849680" },
  "ScorpionKing": { "mesh": "92289502297204", "texture": "94394907354902" },
- "AnkhamonPriest": { "mesh": "116103041597569", "texture": "99766871730363" }
+ "AnkhamonPriest": { "mesh": "116103041597569", "texture": "99766871730363" },
+ "LeatherHelmet1": { "mesh": "91499609052408", "texture": "88727797281454" },
+ "LeatherHelmet2": { "mesh": "111300137379709", "texture": "139148257961352" },
+ "LeatherShoulders1": { "mesh": "117185639041243", "texture": "127043544876391" },
+ "LeatherShoulders2": { "mesh": "82149604831615", "texture": "131217404031506" },
+ "ClothHelmet1": { "mesh": "137810393397626", "texture": "136612812755636" },
+ "ClothHelmet2": { "mesh": "85733119170601", "texture": "121147083930877" },
+ "ClothShoulders1": { "mesh": "77769252598384", "texture": "105294851743307" },
+ "ClothShoulders2": { "mesh": "94170172090307", "texture": "121080515168638" }
 }

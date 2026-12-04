@@ -18,37 +18,63 @@ end
 -- Cada pieza se ajustó una vez sobre un maniquí R15 estándar; en cada jugador
 -- se escala con el ancho de su cabeza o su torso.
 -- Casco y hombreras, en el formato de Feedback.SilhouettePart. La hombrera sale
--- de la malla como la izquierda; la derecha es la misma girada 180°.
-local function shoulder(tier: number, side: number)
+-- de la malla como la izquierda; la derecha es la misma girada 180°. `Width` y
+-- la altura (`Y`, desde la unión o el centro de la parte) van en fracción de la
+-- parte del cuerpo.
+type Fit = { Width: number, Y: number, X: number?, Z: number? }
+
+local SHOULDER_FITS: { [string]: { Fit } } = {
+	Plate = { { Width = 0.7, X = 0.27, Y = 0.14 }, { Width = 0.7, X = 0.27, Y = 0.14 } },
+	Leather = { { Width = 0.66, X = 0.25, Y = 0.17 }, { Width = 0.7, X = 0.25, Y = 0.18 } },
+	Cloth = { { Width = 0.64, X = 0.25, Y = 0.16 }, { Width = 0.66, X = 0.25, Y = 0.15 } },
+}
+
+local HELMET_FITS: { [string]: { Fit } } = {
+	Plate = { { Width = 1.15, Y = 0.12 }, { Width = 1.15, Y = 0.12 } },
+	Leather = { { Width = 1.18, Y = 0.13 }, { Width = 1.4, Y = 0.22 } },
+	Cloth = { { Width = 1.6, Y = 0.06, Z = 0.03 }, { Width = 1.55, Y = 0.08, Z = 0.08 } },
+}
+
+local function shoulder(armor: string, tier: number, side: number)
+	local fit = SHOULDER_FITS[armor][tier]
 	return {
 		Part = "UpperTorso",
 		Joint = if side < 0 then "LeftShoulder" else "RightShoulder",
-		Model = `PlateShoulders{tier}`,
-		Width = 0.7,
-		Offset = Vector3.new(side * 0.27, 0.14, 0),
+		Model = `{armor}Shoulders{tier}`,
+		Width = fit.Width,
+		Offset = Vector3.new(side * (fit.X or 0), fit.Y, fit.Z or 0),
 		Rotation = if side < 0 then CFrame.identity else CFrame.Angles(0, math.pi, 0),
 	}
 end
 
-local function helmet(tier: number)
+local function helmet(armor: string, tier: number)
+	local fit = HELMET_FITS[armor][tier]
 	return {
 		Part = "Head",
-		Model = `PlateHelmet{tier}`,
-		Width = 1.15,
-		Offset = Vector3.new(0, 0.12, 0),
+		Model = `{armor}Helmet{tier}`,
+		Width = fit.Width,
+		Offset = Vector3.new(0, fit.Y, fit.Z or 0),
 		Rotation = CFrame.identity,
 		HidesHair = true,
 	}
 end
 
-local PIECES: { [string]: (number) -> { any } } = {
-	["Helmet.Plate"] = function(tier)
-		return { helmet(tier) }
-	end,
-	["Shoulders.Plate"] = function(tier)
-		return { shoulder(tier, -1), shoulder(tier, 1) }
-	end,
-}
+local PIECES: { [string]: (number) -> { any } } = {}
+for _, armor in { "Plate", "Leather", "Cloth" } do
+	PIECES[`Helmet.{armor}`] = function(tier)
+		return { helmet(armor, tier) }
+	end
+	PIECES[`Shoulders.{armor}`] = function(tier)
+		return { shoulder(armor, tier, -1), shoulder(armor, tier, 1) }
+	end
+end
+
+-- Piezas de silueta de la clase (Data/Feedback.Silhouettes) que tapa cada ranura
+-- puesta. El halo del Sacerdote flota sobre la cabeza y se queda.
+GearLooks.Replaces = {
+	Helmet = { RangerHood = true, RangerHoodLining = true, MageHat = true, WarlockHood = true },
+	Shoulders = { WarriorPauldron = true },
+} :: { [string]: { [string]: boolean } }
 
 -- Armas: cada malla está de pie (la punta o la cabeza hacia +Y) y se estira a
 -- `Length` studs de alto. `Grip` es cuánto queda el centro por delante de la
