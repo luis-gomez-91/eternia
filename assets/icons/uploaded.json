@@ -1015,5 +1015,9 @@
   "Sword": {
     "file": "items/Sword.png",
     "assetId": "129710068915873"
+  },
+  "Orb": {
+    "file": "items/Orb.png",
+    "assetId": "125496352901871"
   }
 }

@@ -34,7 +34,8 @@ ItemIcons.Armor = {
 	},
 } :: { [string]: { [string]: string } }
 
--- El arma de cada clase y las otras que usa (Items.ClassWeapons).
+-- El arma de cada clase, las otras que usa (Items.ClassWeapons) y las secundarias
+-- de los hechiceros (Items.Focuses).
 ItemIcons.Weapon = {
 	Warrior = "rbxassetid://129710068915873",
 	Greatsword = "rbxassetid://99918804050363",
@@ -43,6 +44,11 @@ ItemIcons.Weapon = {
 	Mage = "rbxassetid://112143760765987",
 	Priest = "rbxassetid://79241566108156",
 	Warlock = "rbxassetid://109930181664774",
+	Wand = "rbxassetid://112122749730549",
+	Dagger = "rbxassetid://115435119459364",
+	Mace = "rbxassetid://109398936709100",
+	Book = "rbxassetid://126986172646832",
+	Orb = "rbxassetid://125496352901871",
 } :: { [string]: string }
 
 ItemIcons.Shield = "rbxassetid://126528321325013"
