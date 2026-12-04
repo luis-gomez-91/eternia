@@ -13,8 +13,8 @@ export type ClassDef = {
 	BasicAttack: string,
 	-- Ataque básico propio de una forma de llevar las armas (Data/Stances).
 	StanceAttacks: { [string]: string }?,
-	MaxResource: number,
-	-- Maná: empieza lleno y se recupera solo (esta fracción del máximo por segundo).
+	MaxResource: number, -- el Maná sube además con el Intelecto del equipo (Gear.MaxMana)
+	-- Maná: empieza lleno y se recupera solo (esta fracción de MaxResource por segundo).
 	-- Energía: empieza en 0 y la genera el ataque básico.
 	ResourceRegen: number,
 	Actives: { string }, -- activas de clase, en orden de tecla (1, 2, 3)

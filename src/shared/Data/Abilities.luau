@@ -212,6 +212,7 @@ export type ActiveDef = {
 	-- Interrumpe (al estilo WoW): corta el hechizo con barra o la curación
 	-- canalizada del enemigo que golpea (MobService.Interrupt). Una por clase.
 	Interrupt: boolean?,
+	NeedsShield: boolean?, -- solo con un escudo puesto (PLAN.md, "Armas")
 	Rank5: Rank5Def?, -- efecto extra en el rango 5
 }
 
@@ -455,6 +456,7 @@ local Actives: { [string]: ActiveDef } = {
 	-- Warrior Guardián (tank): escudo, amenaza y bloqueo.
 	ShieldSlam = {
 		Id = "ShieldSlam",
+		NeedsShield = true,
 		Icon = "rbxassetid://74364707471175",
 		Cue = "ShieldSlam",
 		Kind = "Strike",
@@ -481,6 +483,7 @@ local Actives: { [string]: ActiveDef } = {
 	},
 	ShieldWall = {
 		Id = "ShieldWall",
+		NeedsShield = true,
 		Icon = "rbxassetid://139910025568956",
 		Cue = "ShieldWall",
 		Kind = "Guard",
@@ -548,6 +551,7 @@ local Actives: { [string]: ActiveDef } = {
 	-- Paladín de Protección (tank): auras, amenaza y algo de curación propia.
 	HolyShield = {
 		Id = "HolyShield",
+		NeedsShield = true,
 		Icon = "rbxassetid://87156055032850",
 		Cue = "HolyShield",
 		Kind = "Strike",

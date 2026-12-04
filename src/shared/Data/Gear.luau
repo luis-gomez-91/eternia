@@ -54,6 +54,8 @@ Gear.HealthPerStamina = 10
 Gear.BaseCrit = 5
 Gear.CritCap = 50
 Gear.HasteCap = 30
+-- Cuánto del Intelecto que da el equipo sube el maná máximo (0,5 = la mitad).
+Gear.ManaShare = 0.5
 
 -- Reducción del set Común completo de tu nivel, cómo se reparte entre las piezas
 -- y lo que suma el escudo.
@@ -66,12 +68,20 @@ local function round1(value: number): number
 	return math.floor(value * 10 + 0.5) / 10
 end
 
--- Stats del personaje con su nivel, su tipo de armadura y lo puesto.
--- Con Celeridad (en %), las esperas y las cargas duran menos.
+-- Con Celeridad (en %), las esperas, las cargas, los canalizados y el ataque
+-- básico duran menos.
 function Gear.Hasted(seconds: number, haste: number): number
 	return seconds / (1 + haste / 100)
 end
 
+-- Maná máximo con `main` de Intelecto. Como los costos no crecen con el nivel,
+-- solo cuenta lo que el equipo suma sobre la curva de poder.
+function Gear.MaxMana(base: number, main: number, level: number): number
+	local gear = main / (Gear.BaseMain * Progression.PowerScale(level)) - 1
+	return math.floor(base * (1 + Gear.ManaShare * math.max(0, gear)) + 0.5)
+end
+
+-- Stats del personaje con su nivel, su tipo de armadura y lo puesto.
 function Gear.TotalStats(level: number, armor: Armor, equipped: { Piece }): Stats
 	local scale = Progression.PowerScale(level)
 	local main = Gear.BaseMain * scale

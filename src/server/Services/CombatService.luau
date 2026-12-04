@@ -168,6 +168,24 @@ local function getClass(player: Player): Classes.ClassDef?
 	return if typeof(classId) == "string" then Classes[classId] else nil
 end
 
+-- Maná máximo según el Intelecto (la Energía no cambia). Conserva la fracción:
+-- cambiar de equipo no llena ni vacía la barra.
+local function refreshMaxResource(player: Player)
+	local class = getClass(player)
+	local main = player:GetAttribute("StatMain")
+	if not class or class.Resource ~= "Mana" or typeof(main) ~= "number" then
+		return
+	end
+	local old = player:GetAttribute("MaxResource")
+	local new = Gear.MaxMana(class.MaxResource, main, Progression.LevelOf(player))
+	if typeof(old) ~= "number" or old <= 0 or old == new then
+		return
+	end
+	local fraction = (player:GetAttribute("Resource") :: number) / old
+	player:SetAttribute("MaxResource", new)
+	player:SetAttribute("Resource", new * fraction)
+end
+
 local function setClass(player: Player, classId: string)
 	local class = Classes[classId]
 	states[player] = nil -- combo, esperas y bonos no pasan de una clase a otra
@@ -184,6 +202,7 @@ local function setClass(player: Player, classId: string)
 	player:SetAttribute("ResourceKind", class.Resource)
 	player:SetAttribute("MaxResource", class.MaxResource)
 	player:SetAttribute("Resource", if class.Resource == "Mana" then class.MaxResource else 0)
+	refreshMaxResource(player)
 end
 
 local function getResource(player: Player): number
@@ -997,8 +1016,8 @@ local function afterStrike(player: Player, state: PlayerState, def: ActiveDef, t
 	end
 end
 
--- Frenesí y Tiro certero: el ataque básico es más rápido (espera más corta
--- entre golpes). El cliente lee el mismo bono del atributo Haste.
+-- Celeridad, Frenesí y Tiro certero: el ataque básico es más rápido (espera más
+-- corta entre golpes). El cliente lee los mismos bonos (StatHaste y Haste).
 local function basicRecovery(player: Player, state: PlayerState, recovery: number): number
 	local now = os.clock()
 	local haste = 0
@@ -1007,7 +1026,7 @@ local function basicRecovery(player: Player, state: PlayerState, recovery: numbe
 			haste += buff.haste
 		end
 	end
-	return recovery * (1 - passive(player, "Frenzy", "Speed")) * (1 - haste)
+	return Gear.Hasted(recovery, hasteOf(player)) * (1 - passive(player, "Frenzy", "Speed")) * (1 - haste)
 end
 
 -- Pasivas del Paladín que se activan con cada golpe del combo que acierta.
@@ -1655,7 +1674,7 @@ local function checkReady(player: Player, abilityId: string): (ActiveDef?, Playe
 	local def = AbilityData.Actives[abilityId]
 	-- Tiene que estar en su barra: de su clase o especialización y desbloqueada.
 	local slot = Loadout.PlayerSlotOf(player, abilityId)
-	if not def or not slot then
+	if not def or not slot or not Loadout.GearAllows(player, def) then
 		return nil, nil, nil, false
 	end
 	-- La definitiva se paga con la barra llena en vez de recurso.
@@ -1742,6 +1761,10 @@ local function useActive(player: Player, abilityId: string, target: unknown)
 		local channel: Channel = { abilityId = abilityId, serverStart = workspace:GetServerTimeNow() }
 		state.channel = channel
 		keepSpot(abilityId, channel, root)
+		-- Celeridad: los mismos pulsos, más seguidos.
+		ranked = table.clone(ranked)
+		ranked.Delay = Gear.Hasted(ranked.Delay or 0, hasteOf(player))
+		ranked.Interval = Gear.Hasted(ranked.Interval :: number, hasteOf(player))
 	end
 	-- Cargas arcanas: lo que las suma o las gasta pega más con cada una.
 	local charges = arcaneCharges(state)
@@ -1826,11 +1849,15 @@ function CombatService.OnActiveUsed(listener: (player: Player, abilityId: string
 end
 
 function CombatService:Start()
-	Players.PlayerAdded:Connect(function(player)
+	local function onPlayer(player: Player)
 		setClass(player, DEFAULT_CLASS)
-	end)
+		player:GetAttributeChangedSignal("StatMain"):Connect(function()
+			refreshMaxResource(player)
+		end)
+	end
+	Players.PlayerAdded:Connect(onPlayer)
 	for _, player in Players:GetPlayers() do
-		setClass(player, DEFAULT_CLASS)
+		onPlayer(player)
 	end
 	-- Al cargar sus datos, vuelve con la última clase que eligió.
 	DataService.OnLoaded(function(player, data)

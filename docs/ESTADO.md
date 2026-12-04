@@ -2,9 +2,9 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 4 dic 2026 (balance de cerca y de lejos, hechizos quietos)
+**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 4 dic 2026 (escudo obligatorio, Celeridad y maná máximo)
 
-**Próxima sesión:** "Sigue E2: que las habilidades de escudo de Guardián y Protección pidan escudo, Celeridad en canalizados y ataque básico, e Intelecto que suba el maná máximo (PLAN.md, Stats y Armas). Pruébalo en Studio y cierra con cerrar-cambio."
+**Próxima sesión:** "Sigue E2: Armas, paso 2 (PLAN.md, Armas): dos armas de una mano para el Warrior, con su postura, sus golpes y su Crítico y Celeridad propios. Las secundarias de los hechiceros van después. Pruébalo en Studio y cierra con cerrar-cambio."
 
 ## Fases
 
@@ -361,7 +361,8 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
   - [ ] Repasar el ajuste de guantes y botas en cuerpos de bloques (asoman las esquinas, y los zapatos del avatar por encima de las botas, también en el tercer escalón) y mirar pechera y botas peleando
   - [x] Tanda 4: color por rareza, ocultar el casco y tercer escalón desde nivel de ítem 40 (3 dic 2026; probado en PC y el menú en el simulador de iPhone 17 Pro; falta avatares distintos)
   - [ ] Ícono propio por tipo de equipo normal (hoy toman prestado el de una pieza de jefe)
-  - [ ] Celeridad en canalizados y ataque básico; Intelecto sube el maná máximo; las habilidades de escudo piden escudo
+  - [x] Celeridad en canalizados y ataque básico; Intelecto sube el maná máximo; las habilidades de escudo piden escudo (4 dic 2026; falta celular real)
+  - [ ] El Paladín sin escudo puesto sigue mostrando el de siempre en la mano, aunque Escudo sagrado no se pueda usar
   - [x] Plantillas de mobs en `Data/Mobs`, sin el puente (3 dic 2026, [medido en Studio](fichas/niveles.md#medido-en-el-juego-3-dic-2026))
   - [ ] Volver a probar jefes y especializaciones con las stats nuevas. El muñeco de 5.000 de vida ya no sirve de medida (a nivel 50 se hacen unos 2.000 de daño por segundo) y Castigo del Paladín pega bastante más que el resto (unos 3.000)
   - [ ] Dar número al Crítico y la Celeridad propios de cada tipo de arma (hoy el plan dice «según el arma»)
@@ -672,3 +673,5 @@ Ninguna por ahora.
 | 3 dic 2026 | E2: Armas, paso 1 (rama `e2-warrior-weapons`). Mandoble (3 mallas nuevas) con combo propio, más lento y fuerte y con el mismo daño por segundo (unos 300 en el muñeco con los dos estilos), y espada y escudo con guardia, golpe de escudo y embestida. Posturas en `Data/Stances`. Decidido por Claude: el escudo da Aguante en vez de stat principal, también al Paladín; un arma de dos manos cuenta doble en el Poder de equipo; al Warrior le caen espadas y mandobles por igual; sonidos del combo de siempre, más graves. No funcionó posar un brazo y que el otro lo siga: los brazos R15 son cortos; ahora los dos siguen a la empuñadura. Pruebas 211/211; en Studio (PC) combate, muerte y mochila llena; en el simulador de iPhone 17 Pro, solo el panel. En consola, el aviso conocido del asset 203785492 y, la primera vez que se vio cada mandoble, el de su textura todavía sin procesar. Assets nuevos Approved. El perfil del dueño quedó como estaba |
 | 3 dic 2026 | Merge del PR #103 |
 | 4 dic 2026 | El dueño vio mucha ventaja en los de distancia (rama `ranged-balance`). Se descartó que Mage y Sacerdote peleen a melee. Básicos a distancia más débiles (Ranger 7→5,5; Mage y Brujo 10→6,5), combo del Warrior más fuerte (6, 6, 12 → 8, 8, 16; el mandoble igual por segundo), Bola de fuego 55→70, y Ventisca y las invocaciones de 1,5 s se lanzan quieto. Medido a nivel 50 sin equipo, contra un muñeco de 130.000: Furia 2.352/s, Armas 1.902/s (con una rotación que gastó energía de más), Tirador 1.849 y Fuego 1.854; las demás de distancia, sin volver a medir desde que subió el Warrior, 1.834 a 2.359. Un fallo encontrado y corregido: el servidor ve al personaje con retraso y cortaba Ventisca si se lanzaba corriendo. Pruebas 211/211 en Studio (PC); falta en celular real |
+| 4 dic 2026 | Merge del PR de balance de cerca y de lejos |
+| 4 dic 2026 | E2: escudo, Celeridad y maná (rama `e2-shield-haste-mana`). Golpe de escudo, Muro de escudo y Escudo sagrado piden un escudo puesto (botón apagado y aviso). Decidido por Claude: Bastión y Bloqueo no lo piden; al elegir una rama de tank sin escudo se recibe uno Común de nivel 1 (el perfil del dueño, de nivel 20, no tenía ninguno); el maná máximo sube con la mitad de lo que el equipo suma al Intelecto, sin cambiar lo que se recupera por segundo. Medido con 30% de Celeridad: misiles de 0,30 a 0,23 s, Ventisca de 0,50 a 0,39 s y básico del Mage de 0,61 a 0,47 s. Pruebas 212/212; Studio en PC y el aviso en el simulador de iPhone 17 Pro. En consola, solo el aviso conocido del asset 203785492. El perfil del dueño quedó como estaba |
