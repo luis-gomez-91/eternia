@@ -103,7 +103,7 @@ local function equipSilhouette(character: Model, classId: unknown, look: unknown
 	local folder = ServerStorage:FindFirstChild("Gear")
 	local hidesHair = false
 	-- Lo que se ve del equipo puesto tapa la pieza de silueta de la misma ranura
-	-- (las hombreras de equipo reemplazan a las del Warrior). Una malla que
+	-- (GearLooks.Replaces). Una malla que
 	-- todavía no está en Gear no tapa nada.
 	local worn, covered = GearLooks.Parts(if typeof(look) == "string" then look else "")
 	local defs: { any } = {}
@@ -115,7 +115,12 @@ local function equipSilhouette(character: Model, classId: unknown, look: unknown
 		end
 	end
 	for _, def in (silhouette or {}) :: { any } do
-		if not (covered.Shoulders and def.Model == "WarriorPauldron") then
+		local replaced = false
+		for slot in covered do
+			local models = GearLooks.Replaces[slot]
+			replaced = replaced or (models ~= nil and models[def.Model] == true)
+		end
+		if not replaced then
 			table.insert(defs, def)
 		end
 	end
