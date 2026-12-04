@@ -77,12 +77,14 @@ type Cast = {
 	abilityId: string,
 	startedAt: number, -- os.clock() del servidor
 	serverStart: number, -- workspace:GetServerTimeNow(), para compararlo con el esquive
+	spot: Vector3?, -- dónde se frenó, para los que se lanzan quieto
 }
 
 -- Hechizo canalizado en curso: sus pulsos siguen mientras sea el mismo.
 type Channel = {
 	abilityId: string,
 	serverStart: number, -- para compararlo con el esquive
+	spot: Vector3?,
 }
 
 -- Bono de una activa SelfBuff mientras dura (uno por habilidad, se suman).
@@ -762,13 +764,30 @@ local function dodgedSince(player: Player, since: number): boolean
 	return typeof(untilTime) == "number" and untilTime - AbilityData.Dodge.Invulnerable > since
 end
 
+-- Hechizos que se lanzan quieto (Rooted): true si se alejó de donde se frenó. El
+-- servidor ve al personaje con retraso, así que el lugar se anota un rato después
+-- de empezar; hasta entonces no se corta nada.
+local ROOTED_SETTLE = 0.75
+local ROOTED_TOLERANCE = 6
+local function keepSpot(abilityId: string, entry: { spot: Vector3? }, root: BasePart)
+	if AbilityData.Actives[abilityId].Rooted then
+		task.delay(ROOTED_SETTLE, function()
+			entry.spot = root.Position
+		end)
+	end
+end
+local function leftSpot(entry: { spot: Vector3? }, root: BasePart): boolean
+	return entry.spot ~= nil and (root.Position - entry.spot).Magnitude > ROOTED_TOLERANCE
+end
+
 -- Si sigue canalizando `channel`: no lo cortó (otra habilidad, cancelar o
 -- esquivar) y sigue vivo.
 local function channeling(player: Player, state: PlayerState, channel: Channel?): boolean
 	if not channel or state.channel ~= channel then
 		return false
 	end
-	if dodgedSince(player, channel.serverStart) or not getAliveRoot(player) then
+	local root = getAliveRoot(player)
+	if not root or dodgedSince(player, channel.serverStart) or leftSpot(channel, root) then
 		state.channel = nil
 		return false
 	end
@@ -1677,7 +1696,9 @@ local function startCast(player: Player, abilityId: string, target: unknown)
 			return
 		end
 	end
-	state.cast = { abilityId = abilityId, startedAt = os.clock(), serverStart = workspace:GetServerTimeNow() }
+	local cast: Cast = { abilityId = abilityId, startedAt = os.clock(), serverStart = workspace:GetServerTimeNow() }
+	state.cast = cast
+	keepSpot(abilityId, cast, root)
 	if def.CastCue then
 		CueService.Broadcast(player, def.CastCue, enemy)
 	end
@@ -1710,13 +1731,18 @@ local function useActive(player: Player, abilityId: string, target: unknown)
 		if os.clock() - cast.startedAt < Gear.Hasted(ranked.CastTime :: number, hasteOf(player)) - CAST_TOLERANCE then
 			return
 		end
-		if dodgedSince(player, cast.serverStart) then
+		if dodgedSince(player, cast.serverStart) or leftSpot(cast, root) then
 			return
 		end
 	end
 
 	-- Otra activa corta el canalizado en curso; uno nuevo empieza aquí.
-	state.channel = if def.Channel then { abilityId = abilityId, serverStart = workspace:GetServerTimeNow() } else nil
+	state.channel = nil
+	if def.Channel then
+		local channel: Channel = { abilityId = abilityId, serverStart = workspace:GetServerTimeNow() }
+		state.channel = channel
+		keepSpot(abilityId, channel, root)
+	end
 	-- Cargas arcanas: lo que las suma o las gasta pega más con cada una.
 	local charges = arcaneCharges(state)
 	local cost = costOf(state, def)

@@ -2,7 +2,7 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (Warrior con mandoble o con espada y escudo)
+**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 4 dic 2026 (balance de cerca y de lejos, hechizos quietos)
 
 **Próxima sesión:** "Sigue E2: que las habilidades de escudo de Guardián y Protección pidan escudo, Celeridad en canalizados y ataque básico, e Intelecto que suba el maná máximo (PLAN.md, Stats y Armas). Pruébalo en Studio y cierra con cerrar-cambio."
 
@@ -363,7 +363,7 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
   - [ ] Ícono propio por tipo de equipo normal (hoy toman prestado el de una pieza de jefe)
   - [ ] Celeridad en canalizados y ataque básico; Intelecto sube el maná máximo; las habilidades de escudo piden escudo
   - [x] Plantillas de mobs en `Data/Mobs`, sin el puente (3 dic 2026, [medido en Studio](fichas/niveles.md#medido-en-el-juego-3-dic-2026))
-  - [ ] Volver a probar jefes y especializaciones con las stats nuevas
+  - [ ] Volver a probar jefes y especializaciones con las stats nuevas. El muñeco de 5.000 de vida ya no sirve de medida (a nivel 50 se hacen unos 2.000 de daño por segundo) y Castigo del Paladín pega bastante más que el resto (unos 3.000)
   - [ ] Dar número al Crítico y la Celeridad propios de cada tipo de arma (hoy el plan dice «según el arma»)
 - [x] Diferencia de nivel en el daño y XP según el color ([reglas](PLAN.md#reglas-de-dificultad))
 - [ ] Medir en el juego el tiempo entre un mob y el siguiente y ajustar los mobs por nivel y las horas por banda ([revisión](fichas/niveles.md#revisión-con-cálculos-3-dic-2026-sin-probar-en-el-juego): con 15 s salen unas 11 h solo con mobs, contra 20 a 25 del plan)
@@ -670,3 +670,5 @@ Ninguna por ahora.
 | 3 dic 2026 | El dueño pidió poder cerrar las misiones, que molestaban, y un minimapa (rama `quest-tracker-minimap`). Lista plegable que recuerda cómo se dejó, X en los diálogos y, en PC, diálogo a la derecha; minimapa solo en PC y mapa grande con M o su botón. Las imágenes salen de rayos verticales en Play: la cámara desde arriba no dibuja el terreno lejano y `EditableImage` pide un permiso que no se activó. 4 imágenes subidas (Approved). Probado en PC, simulador de iPhone y una mazmorra |
 | 3 dic 2026 | Merge del PR #102 |
 | 3 dic 2026 | E2: Armas, paso 1 (rama `e2-warrior-weapons`). Mandoble (3 mallas nuevas) con combo propio, más lento y fuerte y con el mismo daño por segundo (unos 300 en el muñeco con los dos estilos), y espada y escudo con guardia, golpe de escudo y embestida. Posturas en `Data/Stances`. Decidido por Claude: el escudo da Aguante en vez de stat principal, también al Paladín; un arma de dos manos cuenta doble en el Poder de equipo; al Warrior le caen espadas y mandobles por igual; sonidos del combo de siempre, más graves. No funcionó posar un brazo y que el otro lo siga: los brazos R15 son cortos; ahora los dos siguen a la empuñadura. Pruebas 211/211; en Studio (PC) combate, muerte y mochila llena; en el simulador de iPhone 17 Pro, solo el panel. En consola, el aviso conocido del asset 203785492 y, la primera vez que se vio cada mandoble, el de su textura todavía sin procesar. Assets nuevos Approved. El perfil del dueño quedó como estaba |
+| 3 dic 2026 | Merge del PR #103 |
+| 4 dic 2026 | El dueño vio mucha ventaja en los de distancia (rama `ranged-balance`). Se descartó que Mage y Sacerdote peleen a melee. Básicos a distancia más débiles (Ranger 7→5,5; Mage y Brujo 10→6,5), combo del Warrior más fuerte (6, 6, 12 → 8, 8, 16; el mandoble igual por segundo), Bola de fuego 55→70, y Ventisca y las invocaciones de 1,5 s se lanzan quieto. Medido a nivel 50 sin equipo, contra un muñeco de 130.000: Furia 2.352/s, Armas 1.902/s (con una rotación que gastó energía de más), Tirador 1.849 y Fuego 1.854; las demás de distancia, sin volver a medir desde que subió el Warrior, 1.834 a 2.359. Un fallo encontrado y corregido: el servidor ve al personaje con retraso y cortaba Ventisca si se lanzaba corriendo. Pruebas 211/211 en Studio (PC); falta en celular real |

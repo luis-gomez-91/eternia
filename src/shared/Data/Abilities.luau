@@ -165,7 +165,9 @@ export type ActiveDef = {
 	CastTime: number?, -- segundos de carga; sin valor, instantánea
 	CastCue: string?, -- señal mientras carga (brillo que ven todos)
 	CastMove: number?, -- velocidad al cargar, fracción de la normal (CAST_MOVE por defecto)
-	CastMoveCancels: boolean?, -- moverse cancela la carga (prueba al estilo WoW)
+	-- Se lanza quieto: el personaje se frena y moverse corta la carga o el
+	-- canalizado (los hechizos más grandes).
+	Rooted: boolean?,
 	Absorb: number?, -- Shield: fracción de la vida máxima que absorbe
 	Length: number?, -- Wall: largo del muro
 	Forward: number?, -- Wall: distancia del personaje al muro
@@ -222,11 +224,12 @@ local Abilities: { [string]: BasicAttack } = {
 		ComboReset = 1.2,
 		ResourcePerHit = 5,
 		-- Antes 12, 12 y 22 con 8 de Energía: medido en el muñeco, solo el kit de
-		-- clase ya mataba casi tan rápido como un Mage completo (Fase 2).
+		-- clase ya mataba casi tan rápido como un Mage completo (Fase 2). Con 6, 6
+		-- y 12 pegaba menos que los de distancia con mucho más riesgo (4 dic 2026).
 		Hits = {
-			{ Damage = 6, Recovery = 0.45, Cue = "WarriorCombo1" },
-			{ Damage = 6, Recovery = 0.45, Cue = "WarriorCombo2" },
-			{ Damage = 12, Recovery = 0.75, Cue = "WarriorCombo3" },
+			{ Damage = 8, Recovery = 0.45, Cue = "WarriorCombo1" },
+			{ Damage = 8, Recovery = 0.45, Cue = "WarriorCombo2" },
+			{ Damage = 16, Recovery = 0.75, Cue = "WarriorCombo3" },
 		},
 	},
 	-- Warrior con mandoble: más lento y más fuerte, con el mismo daño y la misma
@@ -239,9 +242,9 @@ local Abilities: { [string]: BasicAttack } = {
 		ComboReset = 1.6,
 		ResourcePerHit = 7,
 		Hits = {
-			{ Damage = 8.5, Recovery = 0.65, Cue = "WarriorGreat1" },
-			{ Damage = 8.5, Recovery = 0.65, Cue = "WarriorGreat2" },
-			{ Damage = 17, Recovery = 1.05, Cue = "WarriorGreat3" },
+			{ Damage = 11.5, Recovery = 0.65, Cue = "WarriorGreat1" },
+			{ Damage = 11.5, Recovery = 0.65, Cue = "WarriorGreat2" },
+			{ Damage = 22.5, Recovery = 1.05, Cue = "WarriorGreat3" },
 		},
 	},
 	-- Paladín: dos golpes de maza; el segundo, más lento, pega más.
@@ -260,6 +263,8 @@ local Abilities: { [string]: BasicAttack } = {
 			{ Damage = 12, Recovery = 0.8, Cue = "PaladinCombo2" },
 		},
 	},
+	-- Los básicos a distancia pegan por segundo algo más de la mitad que el combo
+	-- del Warrior: es el precio de pegar de lejos.
 	RangerShot = {
 		Id = "RangerShot",
 		Kind = "Ranged",
@@ -271,7 +276,7 @@ local Abilities: { [string]: BasicAttack } = {
 		ResourcePerHit = 6,
 		Speed = 140,
 		Impact = "Arrow",
-		Hits = { { Damage = 7, Recovery = 0.5, Cue = "RangerShot" } },
+		Hits = { { Damage = 5.5, Recovery = 0.5, Cue = "RangerShot" } },
 	},
 	MagicBolt = {
 		Id = "MagicBolt",
@@ -282,7 +287,7 @@ local Abilities: { [string]: BasicAttack } = {
 		ResourcePerHit = 3,
 		Speed = 90,
 		Impact = "Arcane",
-		Hits = { { Damage = 10, Recovery = 0.6, Cue = "MagicBolt" } },
+		Hits = { { Damage = 6.5, Recovery = 0.6, Cue = "MagicBolt" } },
 	},
 	LightRay = {
 		Id = "LightRay",
@@ -305,7 +310,7 @@ local Abilities: { [string]: BasicAttack } = {
 		ResourcePerHit = 3,
 		Speed = 80,
 		Impact = "Shadow",
-		Hits = { { Damage = 10, Recovery = 0.6, Cue = "ShadowBolt" } },
+		Hits = { { Damage = 6.5, Recovery = 0.6, Cue = "ShadowBolt" } },
 	},
 }
 
@@ -834,6 +839,7 @@ local Actives: { [string]: ActiveDef } = {
 		Damage = 9, -- por mordida
 		Interval = 1.5, -- segundos entre mordidas
 		CastTime = 1.5,
+		Rooted = true,
 		Rank5 = { Interval = 1.2 },
 	},
 	BestialWrath = {
@@ -988,7 +994,7 @@ local Actives: { [string]: ActiveDef } = {
 		Cost = 20,
 		Cooldown = 3,
 		-- Con carga pega más que una instantánea del mismo costo (antes 35 y 15).
-		Damage = 55,
+		Damage = 70,
 		Range = 40,
 		ArcDot = 0.8,
 		Speed = 75,
@@ -997,8 +1003,6 @@ local Actives: { [string]: ActiveDef } = {
 		SplashDamage = 20,
 		CastTime = 1,
 		CastCue = "FireballCharge",
-		-- Para probar la regla de WoW: CastMove = 1 y CastMoveCancels = true.
-		CastMove = 0.5,
 		-- Deja al enemigo ardiendo 4 s (PLAN.md, "Ejemplo: Mage de Fuego").
 		Dot = { Damage = 4, Ticks = 4, Interval = 1, Burn = true },
 		Rank5 = { Ground = { Radius = 6, Damage = 5, Ticks = 3, Interval = 1, Cue = "BurningGround" } },
@@ -1079,6 +1083,7 @@ local Actives: { [string]: ActiveDef } = {
 		Ticks = 6,
 		Interval = 0.5,
 		Channel = 3,
+		Rooted = true,
 		Chill = { Amount = 0.5, Duration = 1.5 },
 		Rank5 = { Radius = 15 },
 	},
@@ -1508,6 +1513,7 @@ local Actives: { [string]: ActiveDef } = {
 		Damage = 7, -- por bola de fuego vil
 		Interval = 1.5,
 		CastTime = 1.5,
+		Rooted = true,
 		Rank5 = { Interval = 1.2 },
 	},
 	SummonGuardian = {
@@ -1522,6 +1528,7 @@ local Actives: { [string]: ActiveDef } = {
 		Damage = 11, -- por hachazo
 		Interval = 2,
 		CastTime = 1.5,
+		Rooted = true,
 		Rank5 = { Interval = 1.6 },
 	},
 	Offering = {
