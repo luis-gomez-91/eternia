@@ -135,6 +135,7 @@ Item.Rarity.Common,Common,,,Común
 Item.Rarity.Rare,Rare,,,Raro
 Item.Rarity.Epic,Epic,,,Épico
 Item.Rarity.Legendary,Legendary,,,Legendario
+Zone.City,Citadel of Eternia,Nombre de la ciudad en el mapa,,Ciudadela de Eternia
 Zone.Shadowwood,Shadowwood,Glosario: zona 1,,Bosque Sombrío
 Zone.RedSands,Red Sands,Glosario: zona 2,,Arenas Rojas
 Zone.FrozenPeaks,Frozen Peaks,Glosario: zona 3,,Picos Helados
@@ -1007,3 +1008,12 @@ Material.Venom,Venom,Material del herrero,,Veneno
 Material.Scrap,Scrap,Material del herrero,,Chatarra
 Material.AncientDust,Ancient Dust,Material del herrero,,Polvo antiguo
 Material.Core,Core,Material del herrero,,Núcleo
+Quest.Tracker,Quests ({count}),Título de la lista de encargos en pantalla,,Misiones ({count})
+Action.Map,Map,Acción del menú de teclas,,Mapa
+Map.Party,Party,Leyenda del mapa,,Tu grupo
+Map.Quest,Quest goal,Leyenda del mapa,,Objetivo de misión
+Map.Campfire,Campfire,Leyenda del mapa,,Fogata
+Map.Dungeon,Dungeon,Leyenda del mapa,,Mazmorra
+Map.Portal,Portal,Leyenda del mapa,,Portal
+Map.Place,Service,Leyenda del mapa: tiendas y demás lugares de la ciudad,,Servicio
+Map.Npc,Villager,Leyenda del mapa,,Personaje

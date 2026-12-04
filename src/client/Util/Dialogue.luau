@@ -22,6 +22,7 @@ local TOUCH = UserInputService.TouchEnabled
 -- Botones de 44 px o más en pantallas táctiles (GUIA-VISUAL-TECNICA.md).
 local BUTTON_HEIGHT = if TOUCH then 44 else 34
 local BUTTON_GAP = 6
+local CLOSE_SIZE = if TOUCH then 44 else 30
 local PANEL_WIDTH = 460
 -- Alto máximo de la lista de botones antes de deslizar.
 local LIST_MAX = if TOUCH then 200 else 300
@@ -59,10 +60,10 @@ local function build(): Ui
 
 	local panel = Instance.new("Frame")
 	panel.Name = "Panel"
-	-- En PC abajo al centro, sobre la barra de habilidades; en pantallas
+	-- En PC abajo a la derecha, para no tapar al personaje; en pantallas
 	-- táctiles al centro, lejos del joystick y de los botones del pulgar.
-	panel.AnchorPoint = if TOUCH then Vector2.new(0.5, 0.5) else Vector2.new(0.5, 1)
-	panel.Position = if TOUCH then UDim2.fromScale(0.5, 0.45) else UDim2.new(0.5, 0, 1, -150)
+	panel.AnchorPoint = if TOUCH then Vector2.new(0.5, 0.5) else Vector2.new(1, 1)
+	panel.Position = if TOUCH then UDim2.fromScale(0.5, 0.45) else UDim2.new(1, -24, 1, -150)
 	panel.Size = UDim2.fromScale(0.9, 0)
 	panel.AutomaticSize = Enum.AutomaticSize.Y
 	panel.BackgroundColor3 = PANEL
@@ -100,6 +101,22 @@ local function build(): Ui
 		return l
 	end
 	local name = text(1, 18, NAME)
+	-- La X va al lado del nombre (colgada de él, para no entrar en la lista).
+	name.Size = UDim2.new(1, -CLOSE_SIZE, 0, 0)
+	local close = Instance.new("TextButton")
+	close.Name = "Close"
+	close.Position = UDim2.new(1, 4, 0, -4)
+	close.Size = UDim2.fromOffset(CLOSE_SIZE, CLOSE_SIZE)
+	close.BackgroundColor3 = BUTTON
+	close.Font = Enum.Font.GothamBlack
+	close.TextSize = 16
+	close.TextColor3 = TEXT
+	close.Text = "X"
+	close.Parent = name
+	Instance.new("UICorner", close).CornerRadius = UDim.new(0, 6)
+	close.Activated:Connect(function()
+		Dialogue.Close()
+	end)
 	local line = text(2, if TOUCH then 16 else 17, TEXT)
 	line.Font = Enum.Font.Gotham
 

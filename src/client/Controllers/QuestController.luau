@@ -1,9 +1,9 @@
 --!strict
 -- Encargos e historia en el cliente (reglas en Data/Quests; el servidor,
 -- QuestService, valida todo y manda el estado por QuestSync):
---   * Seguimiento en pantalla (en PC arriba a la derecha bajo la mochila; en
---     táctil arriba al centro bajo "Ciudad", porque a la derecha van los
---     botones de la mochila, las opciones y las habilidades): cada
+--   * Seguimiento en pantalla (en PC a la derecha bajo el minimapa; en táctil
+--     arriba, a la izquierda de los botones de menú), que se pliega tocando su
+--     título y queda como se dejó (Settings, FoldQuests): cada
 --     encargo aceptado con su objetivo en curso ("Lobos Grises 3/6") o a quién
 --     entregarlo. Los de historia, en dorado.
 --   * Avisos al avanzar, al terminar un objetivo, al quedar para entregar y al
@@ -25,8 +25,10 @@ local Locale = require(ReplicatedStorage.Shared.Locale)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local UiIcons = require(ReplicatedStorage.Shared.Data.UiIcons)
 local Dialogue = require(script.Parent.Parent.Util.Dialogue)
 local FeedbackController = require(script.Parent.FeedbackController)
+local SettingsController = require(script.Parent.SettingsController)
 
 local TOUCH = UserInputService.TouchEnabled
 local DARK = Color3.fromRGB(25, 25, 30)
@@ -41,10 +43,11 @@ local ROOT_PULSE = Color3.fromRGB(140, 70, 200)
 local PURIFIED = Color3.fromRGB(170, 235, 150)
 local MARKER_TEXT = { Available = "!", Ready = "?" }
 local TRACKER_WIDTH = if TOUCH then 170 else 240
--- Debajo del botón de la mochila (PC) o del de volver a la ciudad (táctil),
--- los dos de 36 px desde 12. En táctil, corrido a la izquierda del centro
--- para no tocar las habilidades de arriba a la derecha.
-local TRACKER_TOP = 56
+local TRACKER_FOLDED = 130
+local HEADER_HEIGHT = if TOUCH then 44 else 22
+-- En PC, debajo del minimapa (o de los botones, donde no hay mapa); en táctil,
+-- en la fila de los botones de menú, a su izquierda.
+local TRACKER_TOP = 70
 local TRACKER_MAX = if TOUCH then 2 else 4
 local TOAST_HOLD = 2.5
 local BOARD_DISTANCE = 10
@@ -65,6 +68,7 @@ local openBoard: Board? = nil
 local boardSelected: string? = nil
 
 local trackerList: Frame
+local trackerTitle: TextButton
 local toast: TextLabel
 
 local function level(): number
@@ -163,7 +167,19 @@ end
 
 -- Seguimiento en pantalla -----------------------------------------------------
 
+local function folded(): boolean
+	local choice = SettingsController.Get().FoldQuests
+	return if choice == nil then TOUCH else choice
+end
+
 local function renderTracker()
+	local fold = folded()
+	local active = 0
+	for _ in state.Active do
+		active += 1
+	end
+	trackerTitle.Text = `{if fold then "+" else "–"}  {Locale.T("Quest.Tracker", { count = active })}`
+	trackerList.Size = UDim2.fromOffset(if fold then TRACKER_FOLDED else TRACKER_WIDTH, 0)
 	for _, child in trackerList:GetChildren() do
 		if child:IsA("Frame") then
 			child:Destroy()
@@ -174,7 +190,7 @@ local function renderTracker()
 	for _, kind in { "Story", "Task" } do
 		for _, def in Quests.List do
 			local progress = state.Active[def.Id]
-			if def.Kind == kind and progress and shown < TRACKER_MAX then
+			if not fold and def.Kind == kind and progress and shown < TRACKER_MAX then
 				shown += 1
 				local entry = Instance.new("Frame")
 				entry.LayoutOrder = shown
@@ -208,7 +224,7 @@ local function renderTracker()
 			end
 		end
 	end
-	trackerList.Visible = shown > 0
+	trackerList.Visible = active > 0 and player:GetAttribute("OpenPanel") == nil
 end
 
 -- Tablones -------------------------------------------------------------------
@@ -475,8 +491,23 @@ local function buildUi()
 
 	trackerList = Instance.new("Frame")
 	trackerList.Name = "Tracker"
-	trackerList.AnchorPoint = if TOUCH then Vector2.new(0.5, 0) else Vector2.new(1, 0)
-	trackerList.Position = if TOUCH then UDim2.new(0.5, -70, 0, TRACKER_TOP) else UDim2.new(1, -12, 0, TRACKER_TOP)
+	trackerList.AnchorPoint = Vector2.new(1, 0)
+	local function place()
+		if TOUCH then
+			local row = #UiIcons.MenuOrder * (UiIcons.MenuSize + UiIcons.MenuGap)
+			trackerList.Position = UDim2.new(1, -UiIcons.MenuMargin - row, 0, UiIcons.MenuMargin)
+		else
+			local below = 0
+			for _, attribute in { "MinimapHeight", "RunPanelHeight" } do
+				local height = player:GetAttribute(attribute)
+				below += if typeof(height) == "number" then height else 0
+			end
+			trackerList.Position = UDim2.new(1, -12, 0, TRACKER_TOP + below)
+		end
+	end
+	place()
+	player:GetAttributeChangedSignal("MinimapHeight"):Connect(place)
+	player:GetAttributeChangedSignal("RunPanelHeight"):Connect(place)
 	trackerList.Size = UDim2.fromOffset(TRACKER_WIDTH, 0)
 	trackerList.AutomaticSize = Enum.AutomaticSize.Y
 	trackerList.BackgroundColor3 = DARK
@@ -486,9 +517,30 @@ local function buildUi()
 	Instance.new("UICorner", trackerList).CornerRadius = UDim.new(0, 8)
 	local padding = Instance.new("UIPadding")
 	for _, side in { "PaddingTop", "PaddingBottom", "PaddingLeft", "PaddingRight" } do
-		(padding :: any)[side] = UDim.new(0, 8)
+		local vertical = side == "PaddingTop" or side == "PaddingBottom"
+		(padding :: any)[side] = UDim.new(0, if not vertical then 8 elseif TOUCH then 0 else 4)
 	end
 	padding.Parent = trackerList
+
+	trackerTitle = Instance.new("TextButton")
+	trackerTitle.Name = "Title"
+	trackerTitle.LayoutOrder = 0
+	trackerTitle.BackgroundTransparency = 1
+	trackerTitle.Size = UDim2.new(1, 0, 0, HEADER_HEIGHT)
+	trackerTitle.Font = Enum.Font.GothamBold
+	trackerTitle.TextSize = 14
+	trackerTitle.TextColor3 = TEXT
+	trackerTitle.TextXAlignment = Enum.TextXAlignment.Left
+	trackerTitle.Parent = trackerList
+	trackerTitle.Activated:Connect(function()
+		FeedbackController.PlayUi("Click")
+		local settings = SettingsController.Get()
+		settings.FoldQuests = not folded()
+		SettingsController.Set(settings)
+	end)
+	SettingsController.OnChanged(renderTracker)
+	-- Con un panel o un diálogo abierto se esconde, para no quedar debajo.
+	player:GetAttributeChangedSignal("OpenPanel"):Connect(renderTracker)
 	local layout = Instance.new("UIListLayout")
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Padding = UDim.new(0, 6)

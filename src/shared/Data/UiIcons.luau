@@ -9,6 +9,7 @@ local UiIcons = {
 	City = "rbxassetid://111163537935608",
 	Dodge = "rbxassetid://123098511129346",
 	Jump = "rbxassetid://70550194073690",
+	Map = "rbxassetid://87148996336825",
 	Options = "rbxassetid://81062517201365",
 	Party = "rbxassetid://92762308433015",
 	Skills = "rbxassetid://103343740129633",
@@ -17,7 +18,7 @@ local UiIcons = {
 
 -- Los botones de menú van en una sola fila arriba a la derecha, de derecha a izquierda
 -- (primero los que más se usan; Ciudad al final, porque se esconde en la ciudad).
-UiIcons.MenuOrder = { "Backpack", "Skills", "Party", "Options", "City" }
+UiIcons.MenuOrder = { "Backpack", "Skills", "Party", "Options", "Map", "City" }
 UiIcons.MenuSize = 44 -- mínimo cómodo para el dedo
 UiIcons.MenuGap = 8
 UiIcons.MenuMargin = 12

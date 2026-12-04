@@ -1227,6 +1227,14 @@ El PvP no da oro ni equipo de poder, para que no se use como granja.
 - Abandonar una partida cuenta como derrota y da 15 minutos de espera.
 - Botón de reportar en la pantalla final.
 
+## Mapa y avisos en pantalla
+
+- **Minimapa (solo PC):** círculo arriba a la derecha con el norte hacia arriba y el nombre de la subárea. En táctil no hay, porque la pantalla ya lleva muchos botones.
+- **Mapa grande:** tecla M o su botón, en PC y móvil. Muestra la zona entera, sus subáreas y una leyenda.
+- **Qué marca:** tu lugar, tu grupo, fogatas, NPCs y tablones con algo para ti, la puerta de la mazmorra, los portales y servicios de la ciudad y el objetivo más cercano de cada misión. Los enemigos no se marcan. En las mazmorras no hay mapa.
+- **Misiones en pantalla:** la lista se pliega tocando su título y queda como se dejó; en móvil empieza plegada.
+- **Diálogos:** se cierran con una X. En PC salen a la derecha para no tapar al personaje; con un panel abierto se esconden la lista y el minimapa.
+
 ## Social y grupos
 
 El lanzamiento trae grupos de hasta 4, amigos de Roblox, buscador de grupo y comunicación rápida. Las guilds quedan para una actualización posterior.

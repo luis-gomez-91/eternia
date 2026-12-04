@@ -13,6 +13,7 @@ export type PlayerSettings = {
 	Keys: { [string]: string }, -- acción → nombre de Enum.KeyCode
 	Graphics: GraphicsMode,
 	HideHelmet: boolean, -- no mostrar el casco puesto
+	FoldQuests: boolean?, -- lista de encargos plegada; sin elegir, plegada solo en táctil
 	Volumes: { [string]: number }, -- grupo de sonido (Data/Feedback.SoundGroups) → 0 a 1
 }
 
@@ -34,6 +35,7 @@ local ACTIONS: { ActionDef } = {
 	{ Id = "Options", Default = Enum.KeyCode.O },
 	{ Id = "ReturnToCity", Default = Enum.KeyCode.H },
 	{ Id = "Party", Default = Enum.KeyCode.P },
+	{ Id = "Map", Default = Enum.KeyCode.M },
 }
 
 -- Teclas que no se pueden asignar: movimiento, salto, cámara y las de Roblox
@@ -139,6 +141,9 @@ function Settings.Sanitize(raw: unknown): PlayerSettings
 	end
 
 	result.HideHelmet = input.HideHelmet == true
+	if typeof(input.FoldQuests) == "boolean" then
+		result.FoldQuests = input.FoldQuests
+	end
 
 	if typeof(input.Volumes) == "table" then
 		for _, group in VOLUME_GROUPS do

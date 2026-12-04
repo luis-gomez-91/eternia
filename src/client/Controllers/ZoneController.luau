@@ -243,8 +243,8 @@ local function buildUi()
 
 	panel = Instance.new("Frame")
 	panel.Name = "EventPanel"
-	panel.AnchorPoint = if TOUCH then Vector2.new(0, 0) else Vector2.new(1, 0.5)
-	panel.Position = if TOUCH then UDim2.fromOffset(12, 4) else UDim2.new(1, -12, 0.42, 0)
+	panel.AnchorPoint = if TOUCH then Vector2.new(0, 0) else Vector2.new(1, 0)
+	panel.Position = if TOUCH then UDim2.fromOffset(12, 4) else UDim2.new(1, -174, 0, 110) -- a la izquierda del minimapa, bajo la barra del jefe
 	panel.Size = UDim2.fromOffset(PANEL_WIDTH, 0)
 	panel.AutomaticSize = Enum.AutomaticSize.Y
 	panel.BackgroundColor3 = DARK
