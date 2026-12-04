@@ -78,5 +78,11 @@
  "Orb3": { "mesh": "99410803602223", "texture": "84359059583371" },
  "DaggerWeapon1": { "mesh": "82188253010739", "texture": "126808969263282" },
  "DaggerWeapon2": { "mesh": "74793530092641", "texture": "103868314822457" },
- "DaggerWeapon3": { "mesh": "119344961941803", "texture": "107890656143974" }
+ "DaggerWeapon3": { "mesh": "119344961941803", "texture": "107890656143974" },
+ "CrossbowWeapon1": { "mesh": "72151607354468", "texture": "122609235740167" },
+ "CrossbowWeapon2": { "mesh": "118279894376680", "texture": "131645116150977" },
+ "CrossbowWeapon3": { "mesh": "116115947071610", "texture": "86710199006610" },
+ "StaffWeapon1": { "mesh": "132905537622754", "texture": "103354990937770" },
+ "StaffWeapon2": { "mesh": "108479190489781", "texture": "138698949963651" },
+ "StaffWeapon3": { "mesh": "73059658796861", "texture": "71099331344209" }
 }

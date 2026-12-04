@@ -3,6 +3,7 @@
 
 local AbilityData = require(script.Parent.Abilities)
 local Classes = require(script.Parent.Classes)
+local Gear = require(script.Parent.Gear)
 local GearLooks = require(script.Parent.GearLooks)
 local Items = require(script.Parent.Items)
 local Poses = require(script.Parent.Poses)
@@ -63,6 +64,43 @@ return function(t: any)
 		expect.truthy(hits.WarriorDualCombo.Hits[1].Recovery < hits.WarriorCombo.Hits[1].Recovery)
 	end)
 
+	t.test("la ballesta dispara más lento, con el mismo daño y Energía por segundo que el arco", function()
+		local bow, crossbow = AbilityData.Abilities.RangerShot, AbilityData.Abilities.CrossbowShot
+		local bowHit, hit = bow.Hits[1], crossbow.Hits[1]
+		expect.truthy(hit.Recovery > bowHit.Recovery)
+		expect.truthy(math.abs((hit.Damage / hit.Recovery) / (bowHit.Damage / bowHit.Recovery) - 1) < 0.02)
+		expect.truthy(
+			math.abs((crossbow.ResourcePerHit / hit.Recovery) / (bow.ResourcePerHit / bowHit.Recovery) - 1) < 0.02
+		)
+	end)
+
+	t.test("la ballesta del Ranger y el bastón del Brujo son de dos manos", function()
+		local crossbow, staff = item("MainHand", "Crossbow", "Ranger"), item("MainHand", "Staff", "Warlock")
+		expect.truthy(Items.IsTwoHand(crossbow) and Items.IsTwoHand(staff))
+		expect.equal(Stances.Of("Ranger", GearLooks.Describe({ crossbow })), "Crossbow")
+		expect.equal(Stances.Of("Ranger", GearLooks.Describe({ item("MainHand", nil, "Ranger") })), nil)
+		expect.equal(Stances.Of("Warlock", GearLooks.Describe({ staff })), "Staff")
+		expect.equal(GearLooks.Held(GearLooks.Describe({ crossbow }))[1].Model, "CrossbowWeapon1")
+		expect.equal(GearLooks.Held(GearLooks.Describe({ staff }))[1].Model, "StaffWeapon1")
+	end)
+
+	t.test("cada tipo de arma da su Crítico, su Celeridad o su Aguante", function()
+		for classId in Classes do
+			local bare = Items.TotalStats(1, classId, {})
+			for _, weapon in { false, table.unpack(Items.ClassWeapons[classId] or {}) } :: { any } do
+				local piece = item("MainHand", weapon or nil, classId)
+				expect.truthy(Gear.WeaponBonus[weapon or classId])
+				local with = Items.TotalStats(1, classId, { piece })
+				expect.truthy(with.Crit > bare.Crit or with.Haste > bare.Haste or with.Stamina > bare.Stamina)
+			end
+		end
+		local bow = Items.TotalStats(1, "Ranger", { item("MainHand", nil, "Ranger") })
+		local crossbow = Items.TotalStats(1, "Ranger", { item("MainHand", "Crossbow", "Ranger") })
+		expect.equal(bow.Haste, crossbow.Haste + 2)
+		expect.equal(crossbow.Crit, bow.Crit + 2)
+		expect.equal(bow.Main, crossbow.Main)
+	end)
+
 	t.test("un arma de dos manos saca la secundaria, y al revés", function()
 		expect.truthy(Items.IsTwoHand(greatsword) and not Items.IsTwoHand(sword))
 		expect.truthy(Items.IsTwoHand(item("MainHand", nil, "Mage")))
@@ -98,8 +136,9 @@ return function(t: any)
 		local level = 1
 		local dual = Items.TotalStats(level, "Warrior", { sword, second })
 		local two = Items.TotalStats(level, "Warrior", { greatsword })
-		expect.equal(dual.Crit, two.Crit + 2)
-		expect.equal(dual.Haste, two.Haste + 2)
+		-- El mandoble da Crítico y la espada principal, Celeridad.
+		expect.equal(dual.Crit, two.Crit)
+		expect.equal(dual.Haste, two.Haste + 4)
 		expect.truthy(dual.Main < two.Main)
 		expect.equal(dual.Armor, two.Armor)
 	end)
@@ -117,7 +156,7 @@ return function(t: any)
 		expect.falsy(Items.IsShield(book) or Items.CanOffHand(wand))
 		local look = GearLooks.Describe({ wand, orb })
 		expect.equal(Stances.Of("Mage", look), "Focus")
-		expect.equal(Stances.Of("Mage", GearLooks.Describe({ staff })), nil)
+		expect.equal(Stances.Of("Mage", GearLooks.Describe({ staff })), "Staff")
 		expect.falsy(Stances.HasShield(look))
 		local held = GearLooks.Held(look)
 		expect.equal(held[1].Model, "WarlockWeapon1")
@@ -130,10 +169,11 @@ return function(t: any)
 		local two = Items.TotalStats(1, "Mage", { item("MainHand", nil, "Mage") })
 		local book = Items.TotalStats(1, "Mage", { wand, item("OffHand", "Book", "Mage") })
 		local orb = Items.TotalStats(1, "Mage", { wand, item("OffHand", "Orb", "Mage") })
-		expect.equal(book.Haste, two.Haste + 2)
-		expect.equal(book.Crit, two.Crit)
-		expect.equal(orb.Crit, two.Crit + 2)
-		expect.equal(orb.Haste, two.Haste)
+		-- El bastón da Celeridad y la varita, Crítico.
+		expect.equal(book.Haste, two.Haste)
+		expect.equal(book.Crit, two.Crit + 2)
+		expect.equal(orb.Crit, two.Crit + 4)
+		expect.equal(orb.Haste, two.Haste - 2)
 		expect.truthy(book.Main < two.Main and orb.Main == book.Main)
 	end)
 

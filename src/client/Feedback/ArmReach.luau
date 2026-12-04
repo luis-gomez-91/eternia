@@ -92,9 +92,16 @@ end
 
 -- `grip`: mano derecha desde el medio de los hombros, en largos de brazo.
 -- `aim`: hoja, en radianes (X hacia arriba, Y hacia la izquierda).
--- `spread`: cuántos studs más atrás agarra la izquierda.
+-- `spread`: cuántos studs más atrás agarra la izquierda (negativo, adelante).
+-- `level`: el arma no se ladea (el dorso de las manos, hacia arriba).
 -- Devuelve el giro de cada articulación, o nil si falta alguna.
-function ArmReach.Hold(joints: { [string]: Joint }, grip: Vector3, aim: Vector3, spread: number): { [string]: CFrame }?
+function ArmReach.Hold(
+	joints: { [string]: Joint },
+	grip: Vector3,
+	aim: Vector3,
+	spread: number,
+	level: boolean?
+): { [string]: CFrame }?
 	local right, left = armOf(joints, "Right"), armOf(joints, "Left")
 	if not (right and left) then
 		return nil
@@ -104,12 +111,12 @@ function ArmReach.Hold(joints: { [string]: Joint }, grip: Vector3, aim: Vector3,
 	local blade = (CFrame.Angles(0, aim.Y, 0) * CFrame.Angles(aim.X, 0, 0)).LookVector
 
 	local result = {}
-	local rightHand = handTurn(blade, right.s0.Position - point) + point
+	local rightHand = handTurn(blade, if level then Vector3.yAxis else right.s0.Position - point) + point
 	local rightAt
 	result.RightShoulder, result.RightElbow, result.RightWrist, rightAt = solve(right, rightHand)
 
 	local held = rightAt * PALM - blade * spread
-	local leftTurn = handTurn(blade, left.s0.Position - held)
+	local leftTurn = handTurn(blade, if level then Vector3.yAxis else left.s0.Position - held)
 	result.LeftShoulder, result.LeftElbow, result.LeftWrist = solve(left, leftTurn + (held - leftTurn * PALM))
 	return result
 end

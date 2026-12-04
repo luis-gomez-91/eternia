@@ -17,6 +17,7 @@ export type Piece = {
 	Shield: boolean?,
 	SecondWeapon: boolean?, -- arma de una mano en la mano secundaria
 	Focus: string?, -- secundaria de hechicero: Book u Orb
+	Weapon: string?, -- tipo de arma de la mano principal (Gear.WeaponBonus)
 }
 
 export type Stats = {
@@ -44,8 +45,29 @@ local FOCUSES = {
 	Orb = { Main = 0.25, Stamina = 0, Crit = 2, Haste = 0 },
 } :: { [string]: { Main: number, Stamina: number, Crit: number, Haste: number } }
 
--- Pieza Común de nivel 1. El Crítico y la Celeridad propios de cada tipo de arma
--- todavía no tienen número en el plan.
+-- Lo propio de cada tipo de arma en la mano principal, además de su stat: 2% de
+-- Crítico, 2% de Celeridad o 0,5 de Aguante. Las claves con nombre de clase son su
+-- arma de siempre (espada, maza, arco, bastón, báculo y varita).
+local CRIT = { Stamina = 0, Crit = 2, Haste = 0 }
+local HASTE = { Stamina = 0, Crit = 0, Haste = 2 }
+local STAMINA = { Stamina = 0.5, Crit = 0, Haste = 0 }
+Gear.WeaponBonus = {
+	Warrior = HASTE,
+	Greatsword = CRIT,
+	Paladin = STAMINA,
+	Mace = STAMINA,
+	Ranger = HASTE,
+	Crossbow = CRIT,
+	Mage = HASTE,
+	Priest = HASTE,
+	Staff = HASTE,
+	Warlock = CRIT,
+	Wand = CRIT,
+	Dagger = HASTE,
+} :: { [string]: { Stamina: number, Crit: number, Haste: number } }
+local NO_BONUS = { Stamina = 0, Crit = 0, Haste = 0 }
+
+-- Pieza Común de nivel 1.
 local SLOTS: { [Slot]: { Main: number, Stamina: number, Crit: number, Haste: number } } = {
 	MainHand = { Main = 1.5, Stamina = 0, Crit = 0, Haste = 0 },
 	OffHand = { Main = 0.5, Stamina = 0, Crit = 0, Haste = 0 },
@@ -120,10 +142,11 @@ function Gear.TotalStats(level: number, armor: Armor, equipped: { Piece }): Stat
 		if piece.Slot == "MainHand" and piece.TwoHand then
 			mainValue += SLOTS.OffHand.Main -- mismo presupuesto que las dos manos
 		end
+		local bonus = if piece.Slot == "MainHand" then Gear.WeaponBonus[piece.Weapon or ""] or NO_BONUS else NO_BONUS
 		main += mainValue * grown
-		stamina += base.Stamina * grown
-		crit += base.Crit * rarity
-		haste += base.Haste * rarity
+		stamina += (base.Stamina + bonus.Stamina) * grown
+		crit += (base.Crit + bonus.Crit) * rarity
+		haste += (base.Haste + bonus.Haste) * rarity
 		-- Armadura contra tu nivel: una pieza atrasada quita menos.
 		local relative = grown / scale
 		reduction += Gear.SetArmor[armor] * (Gear.ArmorShare[piece.Slot] or 0) * relative

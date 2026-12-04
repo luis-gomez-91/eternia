@@ -242,8 +242,9 @@ local function equipWeapon(player: Player, character: Model)
 	local parts: { any } = {}
 	-- Una pieza puesta tapa lo que la clase lleva en esa mano.
 	local covered: { [string]: boolean } = {}
-	local stance = Stances.Of(classId, look)
-	local held, slots = GearLooks.Held(look, stance == "Shield" or stance == "Focus")
+	-- Los cuerpos de los sets no llevan postura (StanceController).
+	local stance = if player:GetAttribute("AppearanceSet") == nil then Stances.Of(classId, look) else nil
+	local held, slots = GearLooks.Held(look, stance == "Shield" or stance == "Focus" or stance == "Staff")
 	for _, def in held do
 		if folder and folder:FindFirstChild(def.Model) then
 			table.insert(parts, def)

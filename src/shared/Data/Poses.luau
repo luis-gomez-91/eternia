@@ -1208,6 +1208,82 @@ local Poses: { [string]: PoseDef } = {
 		},
 	},
 
+	-- Ballesta (Data/Stances, "Crossbow"): apuntada al frente con los dos brazos;
+	-- al disparar patea hacia atrás y arriba, y baja para cargar otro virote.
+	CrossbowShot = {
+		Duration = 0.65,
+		Keys = {
+			{
+				Time = 0.05,
+				Joints = { Waist = { 0, 0, 0 } },
+				Grip = { 0.2, -0.12, -0.6 },
+				Blade = { 0, 0 },
+			},
+			{
+				Time = 0.13,
+				Joints = { Waist = { 5, 0, 0 } },
+				Grip = { 0.2, -0.1, -0.42 },
+				Blade = { 14, 0 },
+			},
+			{
+				Time = 0.35,
+				Joints = { Waist = { -3, 0, 0 } },
+				Grip = { 0.2, -0.45, -0.45 },
+				Blade = { -20, 12 },
+			},
+		},
+	},
+
+	-- Disparo potente: apunta más tiempo y patea más fuerte
+	CrossbowPower = {
+		Duration = 0.8,
+		Keys = {
+			{
+				Time = 0.12,
+				Joints = { Waist = { -4, 0, 0 }, Neck = { -4, 0, 0 } },
+				Grip = { 0.2, -0.08, -0.6 },
+				Blade = { 0, 0 },
+			},
+			{
+				Time = 0.42,
+				Joints = { Waist = { -5, 0, 0 }, Neck = { -5, 0, 0 } },
+				Grip = { 0.2, -0.06, -0.62 },
+				Blade = { 0, 0 },
+			},
+			{
+				Time = 0.5,
+				Joints = { Waist = { 10, 0, 0 } },
+				Grip = { 0.2, 0, -0.35 },
+				Blade = { 25, 0 },
+			},
+		},
+	},
+
+	-- Lluvia de flechas con ballesta: hacia el cielo
+	CrossbowSky = {
+		Duration = 0.75,
+		Keys = {
+			{
+				Time = 0.15,
+				Joints = { Waist = { 12, 0, 0 } },
+				Grip = { 0.2, 0.1, -0.55 },
+				Blade = { 55, 0 },
+			},
+			{
+				Time = 0.4,
+				Joints = { Waist = { 14, 0, 0 } },
+				Grip = { 0.2, 0.12, -0.55 },
+				Blade = { 57, 0 },
+			},
+			{
+				Time = 0.48,
+				Joints = { Waist = { 8, 0, 0 } },
+				Grip = { 0.2, 0, -0.45 },
+				Blade = { 68, 0 },
+			},
+		},
+	},
+
 	-- Retirada: salto hacia atrás, cuerpo echado atrás y brazos al frente
 	LeapBack = {
 		Duration = 0.45,

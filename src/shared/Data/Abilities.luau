@@ -295,6 +295,19 @@ local Abilities: { [string]: BasicAttack } = {
 		Impact = "Arrow",
 		Hits = { { Damage = 5.5, Recovery = 0.5, Cue = "RangerShot" } },
 	},
+	-- Ranger con ballesta: más lento y más fuerte, con el mismo daño y la misma
+	-- Energía por segundo que el arco.
+	CrossbowShot = {
+		Id = "CrossbowShot",
+		Kind = "Ranged",
+		Range = 40,
+		ArcDot = 0.8,
+		ComboReset = 1.2,
+		ResourcePerHit = 9,
+		Speed = 170,
+		Impact = "Arrow",
+		Hits = { { Damage = 8.25, Recovery = 0.75, Cue = "CrossbowShot" } },
+	},
 	MagicBolt = {
 		Id = "MagicBolt",
 		Kind = "Ranged",
