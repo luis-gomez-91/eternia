@@ -58,6 +58,7 @@ local FUNCTIONS: { [string]: Limit | false } = {
 	QuestAction = { rate = 3, burst = 5 }, -- cliente -> servidor: acepta o entrega un encargo; devuelve si se pudo
 	PartyAction = { rate = 3, burst = 6 }, -- cliente -> servidor: invita, acepta, sale, expulsa, sigue al líder...; devuelve si se pudo y el motivo
 	SellItems = { rate = 3, burst = 6 }, -- cliente -> servidor: vende o desmonta ítems junto al NPC; devuelve el oro
+	BuyUnique = { rate = 2, burst = 4 }, -- cliente -> servidor: compra con Insignias un único de jefe junto al NPC; devuelve si se pudo y el motivo
 	FinderAction = { rate = 2, burst = 4 }, -- cliente -> servidor: entra o sale de la cola del buscador ("Join", mazmorra, modo; "Leave"; "Status"); devuelve si se pudo y el motivo o el estado
 	DungeonAction = { rate = 1, burst = 3 }, -- cliente -> servidor: entra a la mazmorra de la puerta ("Start", modo); devuelve si salió y el motivo
 }

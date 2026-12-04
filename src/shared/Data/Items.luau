@@ -27,6 +27,7 @@ export type Item = {
 	-- (Items.ToOffHand); sin esto, es un escudo.
 	Weapon: string?,
 	Armor: ("Plate" | "Leather" | "Cloth")?, -- casco, hombreras, pechera, guantes y botas
+	Unique: string?, -- objeto único de un jefe (Data/Uniques): su nombre y su ícono
 }
 
 export type Stats = Gear.Stats
@@ -194,7 +195,12 @@ function Items.RarityName(rarity: Rarity): string
 end
 
 -- Nombre del ítem en el idioma del jugador: el arma ("Espada"), la secundaria o la pieza con su tipo de armadura ("Pechera de placa").
+-- Un único de jefe lleva su nombre propio.
 function Items.NameOf(item: Item): string
+	local uniqueKey = `Item.Unique.{item.Unique or ""}`
+	if item.Unique and Locale.Has(uniqueKey) then
+		return Locale.T(uniqueKey)
+	end
 	if item.Slot == "MainHand" or (item.Slot == "OffHand" and not Items.IsShield(item)) then
 		local key = `Item.Weapon.{item.Weapon or item.Class or ""}`
 		return if Locale.Has(key) then Locale.T(key) else Items.SlotName("MainHand")
@@ -256,7 +262,7 @@ export type LootTable = {
 	Slots: { [Slot]: number }?, -- pesos; sin esto, todas iguales
 }
 
-local function pickWeighted<T>(weights: { [T]: number }, rng: Random): T
+function Items.PickWeighted<T>(weights: { [T]: number }, rng: Random): T
 	local total = 0
 	for _, weight in weights do
 		total += weight
@@ -279,15 +285,18 @@ for id in Classes do
 end
 table.sort(classIds)
 
+-- Clase para la que cae el botín de un jugador de la clase `classId`.
+function Items.RollClass(classId: string, rng: Random): string
+	return if rng:NextNumber() < Items.OwnClassChance then classId else classIds[rng:NextInteger(1, #classIds)]
+end
+
 -- Arma un ítem nuevo de `level` para un jugador de la clase `classId`.
 -- El Id lo pone el servidor (HttpService:GenerateGUID).
 function Items.Roll(loot: LootTable, level: number, classId: string, rng: Random): Item
 	local slotWeights: { [Slot]: number } = loot.Slots
 		or { MainHand = 1, OffHand = 1, Helmet = 1, Shoulders = 1, Chest = 1, Gloves = 1, Boots = 1, Amulet = 1 }
-	local slot = pickWeighted(slotWeights, rng)
-	local forClass = if rng:NextNumber() < Items.OwnClassChance
-		then classId
-		else classIds[rng:NextInteger(1, #classIds)]
+	local slot = Items.PickWeighted(slotWeights, rng)
+	local forClass = Items.RollClass(classId, rng)
 	-- El Ranger no tiene secundaria: le toca su arma.
 	local focuses = Items.Focuses[forClass]
 	if slot == "OffHand" and not focuses and not Items.ShieldClasses[forClass] then
@@ -296,7 +305,7 @@ function Items.Roll(loot: LootTable, level: number, classId: string, rng: Random
 	local item: Item = {
 		Id = "",
 		Slot = slot,
-		Rarity = pickWeighted(loot.Rarities, rng),
+		Rarity = Items.PickWeighted(loot.Rarities, rng),
 		Level = level,
 	}
 	if slot == "MainHand" or slot == "OffHand" then

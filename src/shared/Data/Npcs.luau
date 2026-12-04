@@ -17,7 +17,8 @@
 --
 -- Funciones (`Action`): "Finder" (Sela, buscador de grupo), "Specs" (Oren), "Salvage" (Bruno desmonta) y "Sell"
 -- (Lía compra). Las dos últimas pagan Items.SellValue en oro; el servidor
--- (InventoryService) valida que el jugador esté junto al NPC.
+-- (InventoryService) valida que el jugador esté junto al NPC. Sela además vende
+-- los únicos de jefes (`Uniques`).
 
 local Finder = require(script.Parent.Finder)
 local Progression = require(script.Parent.Progression)
@@ -46,6 +47,7 @@ export type NpcDef = {
 	Greetings: { LineDef }, -- el primero que se cumple; el último va sin condición
 	Topics: { TopicDef }?,
 	Action: { Kind: Action, When: Condition? }?,
+	Uniques: boolean?, -- vende únicos de jefes por Insignias (Data/Uniques)
 	Farewell: string?, -- línea al despedirse (si no, se cierra sin más)
 }
 
@@ -146,6 +148,7 @@ Npcs.List = {
 		},
 		Topics = { { Key = "HardMode" } },
 		Action = { Kind = "Finder", When = { MinLevel = Finder.MinLevel } },
+		Uniques = true,
 	}),
 	npc({
 		-- En la puerta del molino (que mira a la fogata del Claro).

@@ -19,6 +19,8 @@
 -- Vender (Tendera Lía) y desmontar (Herrero Bruno): junto al NPC, ítems de la
 -- mochila (no lo puesto) a cambio de Items.SellValue en oro (remoto SellItems).
 --
+-- Los únicos de jefes se compran con Insignias junto a la Vigía Sela (BuyUnique).
+--
 -- Cada cambio queda en el registro del inventario (InventoryLogService), y con
 -- él se devuelven los ítems perdidos. Desde la barra de comandos del servidor
 -- (un require desde ahí crea otra copia del módulo, sin los datos del juego):
@@ -32,6 +34,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
+local Dungeons = require(ReplicatedStorage.Shared.Data.Dungeons)
 local Gear = require(ReplicatedStorage.Shared.Data.Gear)
 local GearLooks = require(ReplicatedStorage.Shared.Data.GearLooks)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
@@ -42,6 +45,7 @@ local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Uniques = require(ReplicatedStorage.Shared.Data.Uniques)
 local Log = require(script.Parent.Parent.Inventory.Log)
 local DamageService = require(script.Parent.DamageService)
 local DataService = require(script.Parent.DataService)
@@ -131,15 +135,9 @@ function InventoryService.Give(player: Player, item: Items.Item, source: string?
 	return true
 end
 
--- Sortea `loot` de `lootLevel` para un jugador (sin pasar su nivel, para que
--- pueda usarlo) y se lo da; `source` queda en el registro del inventario.
-function InventoryService.RollLootFrom(player: Player, loot: Items.LootTable, lootLevel: number, source: string)
-	local data = DataService.Get(player)
-	if not data or rng:NextNumber() >= loot.Chance then
-		return
-	end
-	local level = math.max(1, math.min(lootLevel, data.Level))
-	local item = Items.Roll(loot, level, data.Class, rng)
+-- Le da un ítem de botín con su aviso; `source` queda en el registro. Con la
+-- mochila llena se pierde y también se avisa.
+local function deliver(player: Player, item: Items.Item, source: string)
 	local given = InventoryService.Give(player, item, source)
 	if not given then
 		item.Id = HttpService:GenerateGUID(false)
@@ -148,20 +146,42 @@ function InventoryService.RollLootFrom(player: Player, loot: Items.LootTable, lo
 	lootRemote:FireClient(player, item, given)
 end
 
+-- Sortea `loot` de `lootLevel` para un jugador (sin pasar su nivel, para que
+-- pueda usarlo) y se lo da; `source` queda en el registro del inventario.
+function InventoryService.RollLootFrom(player: Player, loot: Items.LootTable, lootLevel: number, source: string)
+	local data = DataService.Get(player)
+	if not data or rng:NextNumber() >= loot.Chance then
+		return
+	end
+	local level = math.max(1, math.min(lootLevel, data.Level))
+	deliver(player, Items.Roll(loot, level, data.Class, rng), source)
+end
+
 -- Sortea el botín personal de un mob de `mobLevel` para un jugador (con
 -- `override`, esa tabla en vez de la del mob: las salas de jefe de mazmorra).
--- `repeated`: un élite con nombre que ya le dio su pieza segura hoy.
+-- `repeated`: un élite con nombre que ya le dio su pieza segura hoy. Un jefe de
+-- mazmorra puede dar uno de sus únicos en vez de la pieza de la tabla (`hard`: en
+-- difícil; Data/Uniques).
 function InventoryService.RollLoot(
 	player: Player,
 	mob: MobData.MobDef,
 	mobLevel: number,
 	rank: MobRanks.Rank?,
 	repeated: boolean,
-	override: Items.LootTable?
+	override: Items.LootTable?,
+	hard: boolean?
 )
 	local data = DataService.Get(player)
 	if not data then
 		return
+	end
+	if override then
+		local level = math.max(1, math.min(mobLevel, data.Level))
+		local unique = Uniques.Roll(mob.Id, if hard then "Hard" else "Normal", level, data.Class, rng)
+		if unique then
+			deliver(player, unique, mob.Id)
+			return
+		end
 	end
 	local own = override or mob.Loot
 	if own then
@@ -273,6 +293,35 @@ function InventoryService.GiveShield(player: Player)
 	end
 end
 
+local function nextTo(player: Player, npc: Npcs.NpcDef): boolean
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	return root ~= nil
+		and root:IsA("BasePart")
+		and ((root.Position - npc.Position) * Vector3.new(1, 0, 1)).Magnitude <= Quests.TalkDistance
+end
+
+-- Compra con Insignias un único de jefe junto a `npcId` (que tiene que venderlos).
+-- Devuelve si se pudo y el motivo.
+local function buyUnique(player: Player, npcId: unknown, uniqueId: unknown, mode: unknown): (boolean, string?)
+	local data = DataService.Get(player)
+	local npc = if typeof(npcId) == "string" then Npcs.ById[npcId] else nil
+	local def = if typeof(uniqueId) == "string" then Uniques.ById[uniqueId] else nil
+	if not data or not npc or not npc.Uniques or not def or not Dungeons.IsMode(mode) or not nextTo(player, npc) then
+		return false, "Invalid"
+	end
+	local dungeonMode = mode :: Dungeons.Mode
+	local classId = classOf(player)
+	local reason = Uniques.BuyError(def, dungeonMode, classId, data.Level, data.Insignias, #data.Inventory)
+	local item = Uniques.ShopItem(def, dungeonMode, classId, data.Level)
+	if reason or not item then
+		return false, reason or "Invalid"
+	end
+	DataService.AddInsignias(player, -Uniques.Price[dungeonMode])
+	deliver(player, item, "Insignias")
+	return true, nil
+end
+
 -- Vende o desmonta ítems de la mochila junto a `npcId` (su función tiene que
 -- ser Sell o Salvage). Devuelve el oro que dio (0 si no pasó nada).
 local function sell(player: Player, npcId: unknown, itemIds: unknown): number
@@ -285,13 +334,7 @@ local function sell(player: Player, npcId: unknown, itemIds: unknown): number
 	if typeof(itemIds) ~= "table" or #itemIds > Items.InventorySize then
 		return 0
 	end
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if
-		not root
-		or not root:IsA("BasePart")
-		or ((root.Position - npc.Position) * Vector3.new(1, 0, 1)).Magnitude > Quests.TalkDistance
-	then
+	if not nextTo(player, npc) then
 		return 0
 	end
 	local wanted: { [string]: boolean } = {}
@@ -400,6 +443,7 @@ function InventoryService:Start()
 	admin.Parent = ServerStorage
 
 	Remotes.OnServerInvoke("SellItems", sell)
+	Remotes.OnServerInvoke("BuyUnique", buyUnique)
 	Remotes.OnServerEvent("EquipItem", equip)
 	Remotes.OnServerEvent("UnequipItem", unequip)
 end

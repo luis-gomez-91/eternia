@@ -25,6 +25,7 @@ local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local Settings = require(ReplicatedStorage.Shared.Data.Settings)
 local TestShortcut = require(ReplicatedStorage.Shared.Data.TestShortcut)
+local Uniques = require(ReplicatedStorage.Shared.Data.Uniques)
 local ProfileStore = require(ServerScriptService:WaitForChild("ServerPackages"):WaitForChild("ProfileStore")) :: any
 
 local STORE_NAME = "PlayerData"
@@ -41,6 +42,7 @@ export type PlayerData = {
 	Specs: { [string]: string }, -- especialización elegida en cada clase (Data/Specs)
 	Ranks: { [string]: { [string]: number } }, -- rangos subidos por especialización (Loadout)
 	Gold: number, -- moneda (encargos, cofres, eventos, vender y desmontar)
+	Insignias: number, -- moneda de las mazmorras (cofre final), para comprar únicos de jefes
 	Quests: Quests.State, -- encargos e historia aceptados y entregados (QuestService)
 	Chests: { [string]: boolean }, -- cofres escondidos ya abiertos, por Id (World.Chests)
 	Daily: { [string]: number }, -- último día (os.time() / 86400) del botín diario de cada élite
@@ -61,6 +63,7 @@ local TEMPLATE: PlayerData = {
 	Specs = {},
 	Ranks = {},
 	Gold = 0,
+	Insignias = 0,
 	Quests = Quests.NewState(),
 	Chests = {},
 	Daily = {},
@@ -101,6 +104,7 @@ local function publish(player: Player, data: PlayerData)
 	player:SetAttribute("XP", data.XP)
 	player:SetAttribute("XPToNext", Progression.XpToNext(data.Level))
 	player:SetAttribute("Gold", data.Gold)
+	player:SetAttribute("Insignias", data.Insignias)
 end
 
 local function onPlayerAdded(player: Player)
@@ -216,6 +220,19 @@ function DataService.AddGold(player: Player, amount: number): boolean
 	return true
 end
 
+-- Suma (o resta) Insignias, hasta su tope. Devuelve cuántas cambiaron; si no
+-- alcanzan para restar, no cambia nada y devuelve 0.
+function DataService.AddInsignias(player: Player, amount: number): number
+	local data = DataService.Get(player)
+	if not data or data.Insignias + amount < 0 then
+		return 0
+	end
+	local before = data.Insignias
+	data.Insignias = math.min(before + math.floor(amount), math.max(before, Uniques.MaxInsignias))
+	publish(player, data)
+	return data.Insignias - before
+end
+
 -- Cuenta una muerte de `mobId` con ese rango ("Normal" sin rango), para la
 -- enciclopedia de mobs (PLAN.md).
 function DataService.CountKill(player: Player, mobId: string, rank: string)
@@ -244,7 +261,7 @@ end
 -- inventario, va por una BindableFunction: un `require` desde la barra de
 -- comandos tendría otra copia del módulo sin los perfiles cargados). También
 -- "ResetQuests" (encargos, cofres, botín diario y oro a cero) y
--- "CompleteQuest", player, id. Con acceso a las API se guarda en el perfil real:
+-- "CompleteQuest", player, id, y "SetInsignias", player, cantidad. Con acceso a las API se guarda en el perfil real:
 -- "Snapshot", player copia el perfil entero y "Restore", player, copia lo
 -- devuelve (el cliente ve la mochila al volver a entrar).
 local function deepCopy(value: any): any
@@ -271,6 +288,10 @@ local function createDevTools()
 			data.XP = 0
 			publish(player, data)
 			return data.Level
+		elseif action == "SetInsignias" and typeof(value) == "number" then
+			data.Insignias = math.clamp(math.floor(value), 0, Uniques.MaxInsignias)
+			publish(player, data)
+			return data.Insignias
 		elseif action == "ResetQuests" then
 			-- Encargos, cofres, botín diario, oro y espera del buscador a cero (el cliente lo ve al
 			-- volver a entrar).
@@ -278,6 +299,7 @@ local function createDevTools()
 			data.Chests = {}
 			data.Daily = {}
 			data.Gold = 0
+			data.Insignias = 0
 			data.FinderBan = 0
 			publish(player, data)
 			return true

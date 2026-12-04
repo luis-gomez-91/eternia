@@ -36,6 +36,7 @@ export type Button = {
 	OnClick: () -> (),
 	Selected: boolean?, -- resaltado (la especialización elegida)
 	RichText: boolean?, -- el texto trae colores (nombres de ítems por rareza)
+	Icon: string?, -- imagen a la izquierda (la pieza que se vende)
 }
 
 local Dialogue = {}
@@ -171,6 +172,15 @@ function Dialogue.Show(title: string, text: string, buttons: { Button })
 		b.Text = def.Text
 		b.Parent = u.buttons
 		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 6)
+		if def.Icon then
+			local icon = Instance.new("ImageLabel")
+			icon.BackgroundTransparency = 1
+			icon.Position = UDim2.fromOffset(2, 2)
+			icon.Size = UDim2.fromOffset(BUTTON_HEIGHT - 4, BUTTON_HEIGHT - 4)
+			icon.Image = def.Icon
+			icon.Parent = b
+			Instance.new("UICorner", icon).CornerRadius = UDim.new(0, 5)
+		end
 		b.Activated:Connect(def.OnClick)
 	end
 	local height = math.max(0, #buttons * (BUTTON_HEIGHT + BUTTON_GAP) - BUTTON_GAP)

@@ -7,7 +7,7 @@
 - Junto al tablón de mazmorras, entre la plaza central y la plaza de portales.
 
 ## Qué hace
-Da acceso al buscador de grupo (nivel 10): cola por rol, modo normal o difícil. Explica las reglas del modo difícil.
+Da acceso al buscador de grupo (nivel 10): cola por rol, modo normal o difícil. Explica las reglas del modo difícil. Vende los [únicos de jefes](../objetos/OBJETOS.md#únicos-de-jefes) por Insignias, sin nivel mínimo para mirar.
 
 ## Aspecto
 - Mujer elfa de pelo plateado recogido, armadura ligera de cuero azul con hombreras doradas, catalejo en la mano. Lleva un mapa enrollado con las 5 mazmorras marcadas.

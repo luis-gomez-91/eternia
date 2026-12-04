@@ -852,8 +852,8 @@ Dungeon.ChestObject,Your chest,Texto del ProximityPrompt del cofre personal de l
 Dungeon.Checkpoint,Checkpoint lit: you'll respawn here,Aviso al prender un punto de control,,Punto de control encendido: reaparecerás aquí
 Dungeon.GateOpen,The way is open,Aviso al abrirse la reja de una sala,,El paso está abierto
 Dungeon.Complete,Dungeon cleared in {time}! Open your chest.,Aviso al matar al jefe final,,¡Mazmorra completada en {time}! Abre tu cofre.
-Dungeon.Chest,Dungeon chest: +{gold} gold,Aviso al abrir el cofre personal,,Cofre de la mazmorra: +{gold} de oro
-Dungeon.ChestFirst,First win of the day: +{gold} gold and +{xp} XP,Aviso al abrir el cofre personal la primera vez del día,,Primera victoria del día: +{gold} de oro y +{xp} de XP
+Dungeon.Chest,Dungeon chest: +{gold} gold and +{insignias} Insignias,Aviso al abrir el cofre personal,,Cofre de la mazmorra: +{gold} de oro y +{insignias} Insignias
+Dungeon.ChestFirst,"First win of the day: +{gold} gold, +{xp} XP and +{insignias} Insignias",Aviso al abrir el cofre personal la primera vez del día,,"Primera victoria del día: +{gold} de oro, +{xp} de XP y +{insignias} Insignias"
 Dungeon.Error.Far,You need to be at the door.,Error al entrar a la mazmorra,,Tienes que estar en la puerta.
 Dungeon.Error.Busy,Already on the way to a dungeon.,Error al entrar a la mazmorra,,Ya está en camino a una mazmorra.
 Dungeon.Error.NotLeader,Only the party leader can enter.,Error al entrar a la mazmorra,,Solo el líder del grupo puede entrar.
@@ -1034,3 +1034,60 @@ Map.Dungeon,Dungeon,Leyenda del mapa,,Mazmorra
 Map.Portal,Portal,Leyenda del mapa,,Portal
 Map.Place,Service,Leyenda del mapa: tiendas y demás lugares de la ciudad,,Servicio
 Map.Npc,Villager,Leyenda del mapa,,Personaje
+Item.Unique.HunterPlateHelm,Hunter's Helm,Objeto único de un jefe de mazmorra,,Yelmo del Cazador
+Item.Unique.HunterLeatherHood,Hunter's Hood,Objeto único de un jefe de mazmorra,,Capucha del Cazador
+Item.Unique.HunterClothHat,Hunter's Hat,Objeto único de un jefe de mazmorra,,Sombrero del Cazador
+Item.Unique.HunterPlateGauntlets,Hunter's Gauntlets,Objeto único de un jefe de mazmorra,,Guanteletes del Cazador
+Item.Unique.HunterLeatherGloves,Hunter's Gloves,Objeto único de un jefe de mazmorra,,Guantes del Cazador
+Item.Unique.HunterClothMitts,Hunter's Mitts,Objeto único de un jefe de mazmorra,,Mitones del Cazador
+Item.Unique.HunterPendant,Hunter's Pendant,Objeto único de un jefe de mazmorra,,Colgante del Cazador
+Item.Unique.SpiderPlateBoots,Spider Mother's Sabatons,Objeto único de un jefe de mazmorra,,Escarpes de la Madre Araña
+Item.Unique.SpiderLeatherBoots,Spider Mother's Boots,Objeto único de un jefe de mazmorra,,Botas de la Madre Araña
+Item.Unique.SpiderClothSandals,Spider Mother's Sandals,Objeto único de un jefe de mazmorra,,Sandalias de la Madre Araña
+Item.Unique.SpiderShield,Spider Mother's Shield,Objeto único de un jefe de mazmorra,,Escudo de la Madre Araña
+Item.Unique.SpiderBook,Spider Mother's Spellbook,Objeto único de un jefe de mazmorra,,Libro de la Madre Araña
+Item.Unique.SpiderDagger,Spider Mother's Dagger,Objeto único de un jefe de mazmorra,,Daga de la Madre Araña
+Item.Unique.SpiderWand,Spider Mother's Wand,Objeto único de un jefe de mazmorra,,Varita de la Madre Araña
+Item.Unique.KragPlateChest,Goblin King's Breastplate,Objeto único de un jefe de mazmorra,,Coraza del Rey Goblin
+Item.Unique.KragLeatherChest,Goblin King's Jerkin,Objeto único de un jefe de mazmorra,,Jubón del Rey Goblin
+Item.Unique.KragClothRobe,Goblin King's Robe,Objeto único de un jefe de mazmorra,,Túnica del Rey Goblin
+Item.Unique.KragMace,Goblin King's Mace,Objeto único de un jefe de mazmorra,,Maza del Rey Goblin
+Item.Unique.KragGreatsword,Goblin King's Greatsword,Objeto único de un jefe de mazmorra,,Mandoble del Rey Goblin
+Item.Unique.KragBow,Goblin King's Bow,Objeto único de un jefe de mazmorra,,Arco del Rey Goblin
+Item.Unique.KragStaff,Goblin King's Staff,Objeto único de un jefe de mazmorra,,Bastón del Rey Goblin
+Item.Unique.KragSeal,Goblin King's Seal,Objeto único de un jefe de mazmorra,,Sello del Rey Goblin
+Item.Unique.SandGuardPlateHelm,Sand Guardian's Helm,Objeto único de un jefe de mazmorra,,Yelmo del Guardián de Arena
+Item.Unique.SandGuardLeatherHood,Sand Guardian's Hood,Objeto único de un jefe de mazmorra,,Capucha del Guardián de Arena
+Item.Unique.SandGuardClothHat,Sand Guardian's Hat,Objeto único de un jefe de mazmorra,,Sombrero del Guardián de Arena
+Item.Unique.SandGuardPlateGauntlets,Sand Guardian's Gauntlets,Objeto único de un jefe de mazmorra,,Guanteletes del Guardián de Arena
+Item.Unique.SandGuardLeatherGloves,Sand Guardian's Gloves,Objeto único de un jefe de mazmorra,,Guantes del Guardián de Arena
+Item.Unique.SandGuardClothMitts,Sand Guardian's Mitts,Objeto único de un jefe de mazmorra,,Mitones del Guardián de Arena
+Item.Unique.SandGuardPendant,Sand Guardian's Pendant,Objeto único de un jefe de mazmorra,,Colgante del Guardián de Arena
+Item.Unique.PriestessPlateBoots,Priestess's Sabatons,Objeto único de un jefe de mazmorra,,Escarpes de la Sacerdotisa
+Item.Unique.PriestessLeatherBoots,Priestess's Boots,Objeto único de un jefe de mazmorra,,Botas de la Sacerdotisa
+Item.Unique.PriestessClothSandals,Priestess's Sandals,Objeto único de un jefe de mazmorra,,Sandalias de la Sacerdotisa
+Item.Unique.PriestessShield,Priestess's Shield,Objeto único de un jefe de mazmorra,,Escudo de la Sacerdotisa
+Item.Unique.PriestessBook,Priestess's Spellbook,Objeto único de un jefe de mazmorra,,Libro de la Sacerdotisa
+Item.Unique.PriestessDagger,Priestess's Dagger,Objeto único de un jefe de mazmorra,,Daga de la Sacerdotisa
+Item.Unique.PriestessWand,Priestess's Wand,Objeto único de un jefe de mazmorra,,Varita de la Sacerdotisa
+Item.Unique.PharaohPlateChest,Pharaoh's Breastplate,Objeto único de un jefe de mazmorra,,Coraza del Faraón
+Item.Unique.PharaohLeatherChest,Pharaoh's Jerkin,Objeto único de un jefe de mazmorra,,Jubón del Faraón
+Item.Unique.PharaohClothRobe,Pharaoh's Robe,Objeto único de un jefe de mazmorra,,Túnica del Faraón
+Item.Unique.PharaohMace,Pharaoh's Mace,Objeto único de un jefe de mazmorra,,Maza del Faraón
+Item.Unique.PharaohGreatsword,Pharaoh's Greatsword,Objeto único de un jefe de mazmorra,,Mandoble del Faraón
+Item.Unique.PharaohBow,Pharaoh's Bow,Objeto único de un jefe de mazmorra,,Arco del Faraón
+Item.Unique.PharaohStaff,Pharaoh's Staff,Objeto único de un jefe de mazmorra,,Bastón del Faraón
+Item.Unique.PharaohSeal,Pharaoh's Seal,Objeto único de un jefe de mazmorra,,Sello del Faraón
+Npc.Action.Uniques,Boss treasures,Botón de la Vigía Sela: comprar objetos únicos de jefes con Insignias,,Tesoros de jefes
+Shop.Prompt,I trade Insignias for boss treasures. From which dungeon?,Tienda de únicos: elegir mazmorra,,Cambio Insignias por tesoros de jefes. ¿De qué mazmorra?
+Shop.Owned,You have {insignias} Insignias,Insignias que tiene el jugador,,Tienes {insignias} Insignias
+Shop.Dungeon,{dungeon} · {rarity} (Lv {level}+),Botón de la tienda de únicos: mazmorra y rareza de sus piezas,,{dungeon} · {rarity} (Nv {level}+)
+Shop.PickPiece,These are for your class:,Tienda de únicos: elegir pieza,,Estas son para tu clase:
+Shop.Item,{item} — {price},Botón de una pieza con su precio en Insignias,,{item} — {price}
+Shop.Buy,Buy for {price} Insignias,Botón para comprar un único,,Comprar por {price} Insignias
+Shop.Bought,It's yours. Wear it well!,Al comprar un único,,Es tuya. ¡Que la luzcas!
+Shop.Error.Level,You need level {level} for this one.,No se puede comprar un único,,Necesitas nivel {level} para esta.
+Shop.Error.Class,Your class can't use it.,No se puede comprar un único,,Tu clase no puede usarla.
+Shop.Error.Insignias,You don't have enough Insignias. The final chest of each dungeon gives them.,No se puede comprar un único,,No te alcanzan las Insignias. Las da el cofre final de cada mazmorra.
+Shop.Error.Full,Your bag is full.,No se puede comprar un único,,Tu mochila está llena.
+Shop.Error.Invalid,That didn't work.,No se puede comprar un único,,No se pudo.

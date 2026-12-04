@@ -38,6 +38,7 @@ local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Finder = require(ReplicatedStorage.Shared.Data.Finder)
 local Hazards = require(ReplicatedStorage.Shared.Data.Hazards)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Uniques = require(ReplicatedStorage.Shared.Data.Uniques)
 local World = require(ReplicatedStorage.Shared.Data.World)
 local Build = require(script.Parent.Parent.Dungeon.Build)
 local ServerRole = require(script.Parent.Parent.ServerRole)
@@ -307,6 +308,7 @@ local function openChest(run: Run, player: Player, lid: BasePart)
 		reward.Gold = gold
 	end
 	DataService.AddGold(player, reward.Gold)
+	local insignias = DataService.AddInsignias(player, Uniques.Insignias[run.mode])
 	local level = finalLevel(run)
 	for _ = 1, itemCount do
 		InventoryService.RollLootFrom(player, run.def.Chest.Loot[run.mode], level, `Dungeon.{run.def.Id}`)
@@ -316,9 +318,9 @@ local function openChest(run: Run, player: Player, lid: BasePart)
 		DataService.AddXP(player, bonusXp)
 	end
 	if reward.XpBonus then
-		notify(player, "Dungeon.ChestFirst", { gold = reward.Gold, xp = bonusXp })
+		notify(player, "Dungeon.ChestFirst", { gold = reward.Gold, xp = bonusXp, insignias = insignias })
 	else
-		notify(player, "Dungeon.Chest", { gold = reward.Gold })
+		notify(player, "Dungeon.Chest", { gold = reward.Gold, insignias = insignias })
 	end
 	sync(run, player)
 end

@@ -358,7 +358,7 @@ Hay una mazmorra por zona, para 1 a 4 jugadores, con 3 jefes cada una: 2 interme
 |Título|No|"Vencedor de" + mazmorra|"Maestro de Sellos"|
 
 - **Primera victoria del día** en cada mazmorra: XP y oro doble.
-- **Insignias:** moneda para comprar la pieza exacta que se busca al vendedor de la ciudad, para que la mala suerte no frustre.
+- **Insignias:** las da el cofre final y sirven para comprarle a la Vigía Sela la pieza exacta que se busca ([precios](fichas/objetos/OBJETOS.md#únicos-de-jefes)), para que la mala suerte no frustre.
 
 ### Sellos de Eternia (endgame, nivel 50)
 
@@ -1160,7 +1160,7 @@ Hay 4 monedas y ninguna se puede intercambiar entre jugadores. No hay casa de su
 |---|---|---|---|
 |Moneda|Cómo se gana|En qué se gasta|Tope|
 |Oro|Mobs, encargos, mazmorras, vender ítems|Herrero, pociones, monturas básicas, transferir mejoras|Sin tope|
-|Insignias|Mazmorras y Sellos|Piezas exactas en el vendedor de mazmorras|2.000|
+|Insignias|Mazmorras y Sellos|Piezas exactas con la Vigía Sela|2.000|
 |Honor|Partidas de PvP|Apariencias, armas cosméticas y emotes de PvP|5.000; ganancia diaria con tope|
 |Cristales|Robux, pase de temporada, algunos logros|Cosméticos de la tienda|Sin tope|
 

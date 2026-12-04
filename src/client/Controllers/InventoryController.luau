@@ -345,6 +345,10 @@ local function render()
 		cell.stroke.Thickness = if isSelected then 3 else 1.5
 	end
 	local owned = {}
+	local insignias = player:GetAttribute("Insignias")
+	if typeof(insignias) == "number" and insignias > 0 then
+		table.insert(owned, `{Locale.T("Currency.Insignias")} <b>{Locale.Number(insignias)}</b>`)
+	end
 	for _, id in MobLoot.MaterialOrder do
 		local amount = materials[id]
 		if amount and amount > 0 then
@@ -1014,6 +1018,11 @@ function InventoryController.Bag(): { Items.Item }
 	return inventory
 end
 
+-- Lo que suma un ítem que todavía no se tiene, con la diferencia contra lo puesto.
+function InventoryController.Compare(item: Items.Item): string
+	return (compare(item, true))
+end
+
 -- Avisa cada vez que llega la mochila nueva.
 function InventoryController.OnChanged(listener: () -> ())
 	table.insert(changedListeners, listener)
@@ -1062,6 +1071,7 @@ function InventoryController:Start()
 			"Level",
 			"Class",
 			"Gold",
+			"Insignias",
 		}
 	do
 		player:GetAttributeChangedSignal(name):Connect(render)
