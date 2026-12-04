@@ -16,6 +16,7 @@ local ClassBody = require(script.Parent.Parent.Appearance.ClassBody)
 
 local WEAPON_NAME = "ProvisionalWeapon"
 local SILHOUETTE_NAME = "ClassSilhouette"
+local CLOTHING_NAME = "GearClothing"
 -- La empuñadura queda un poco por delante del centro de la mano (-Z es al frente).
 local GRIP_OFFSET = CFrame.new(0, -0.15, -0.3)
 
@@ -94,10 +95,35 @@ local function setHairHidden(character: Model, hidden: boolean)
 	end
 end
 
+-- Ropa en capas: la plantilla de Gear va como accesorio y el motor la adapta al
+-- cuerpo. Los cuerpos de un set no tienen jaulas, así que ahí no se pone.
+local function wearLayered(character: Model, template: BasePart)
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if not humanoid or character:GetAttribute("ClassBody") ~= nil then
+		return
+	end
+	local accessory = Instance.new("Accessory")
+	accessory.Name = CLOTHING_NAME
+	accessory.AccessoryType = Enum.AccessoryType.Jacket
+	local handle = template:Clone()
+	handle.Name = "Handle"
+	handle.Anchored = false
+	handle.CanCollide = false
+	handle.CanQuery = false
+	handle.CanTouch = false
+	handle.Massless = true
+	handle.Parent = accessory
+	humanoid:AddAccessory(accessory)
+end
+
 local function equipSilhouette(character: Model, classId: unknown, look: unknown)
 	local existing = character:FindFirstChild(SILHOUETTE_NAME)
 	if existing then
 		existing:Destroy()
+	end
+	local clothing = character:FindFirstChild(CLOTHING_NAME)
+	if clothing then
+		clothing:Destroy()
 	end
 	local silhouette = if typeof(classId) == "string" then Feedback.Silhouettes[classId] else nil
 	local folder = ServerStorage:FindFirstChild("Gear")
@@ -113,6 +139,10 @@ local function equipSilhouette(character: Model, classId: unknown, look: unknown
 		else
 			covered = {}
 		end
+	end
+	local class = if typeof(classId) == "string" then Classes[classId] else nil
+	if class and not covered.Chest then
+		table.insert(defs, GearLooks.Base(class.Armor))
 	end
 	for _, def in (silhouette or {}) :: { any } do
 		local replaced = false
@@ -133,6 +163,14 @@ local function equipSilhouette(character: Model, classId: unknown, look: unknown
 			if not (part and part:IsA("BasePart")) then
 				continue
 			end
+			if def.Layered then
+				if template and template:IsA("BasePart") then
+					wearLayered(character, template)
+				else
+					warn(`[WeaponService] Falta ServerStorage.Gear.{def.Model}`)
+				end
+				continue
+			end
 			local pivot = Vector3.zero
 			if def.Joint then
 				local found = jointPosition(character:FindFirstChild(def.Joint, true), part)
@@ -148,7 +186,9 @@ local function equipSilhouette(character: Model, classId: unknown, look: unknown
 			end
 			local piece = template:Clone()
 			piece.Name = `Piece{index}`
-			piece.Size = template.Size * (def.Width * part.Size.X / template.Size.X)
+			piece.Size = if def.Fill
+				then part.Size * def.Fill
+				else template.Size * (def.Width * part.Size.X / template.Size.X)
 			piece.Anchored = false
 			piece.CanCollide = false
 			piece.CanQuery = false
