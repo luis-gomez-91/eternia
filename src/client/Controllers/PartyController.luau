@@ -517,6 +517,25 @@ end
 
 -- Arranque -----------------------------------------------------------------
 
+local listeners: { () -> () } = {}
+
+-- Avisa cuando cambia el grupo.
+function PartyController.OnChanged(listener: () -> ())
+	table.insert(listeners, listener)
+end
+
+-- Compañeros de grupo (sin el propio jugador), para el mapa.
+function PartyController.Mates(): { Player }
+	local mates = {}
+	for _, id in if party then party.Members else {} do
+		local other = Players:GetPlayerByUserId(id)
+		if other and other ~= player then
+			table.insert(mates, other)
+		end
+	end
+	return mates
+end
+
 function PartyController:Start()
 	gui = Instance.new("ScreenGui")
 	gui.Name = "Party"
@@ -645,6 +664,9 @@ function PartyController:Start()
 		announce(old, new)
 		refreshFrames()
 		refreshPanel()
+		for _, listener in listeners do
+			listener()
+		end
 	end)
 
 	Remotes.Event("PartyNotice").OnClientEvent:Connect(function(kind: string, data: { [string]: any })

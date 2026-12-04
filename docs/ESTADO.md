@@ -2,7 +2,7 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (botín por mob)
+**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (mapa, misiones plegables y diálogos con X)
 
 **Próxima sesión:** "Sigue E2: Armas, paso 1 (PLAN.md, Armas): Warrior con arma y escudo y con mandoble, cada estilo con su pose, animaciones y modelo. Pruébalo en Studio y cierra con cerrar-cambio."
 
@@ -372,6 +372,7 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
 - [x] [Rangos y rasgos de los mobs](PLAN.md#rangos-de-los-mobs), con su placa y su tamaño (3 dic 2026; el botín por rango va en la tarea siguiente)
 - [ ] Medir en peleas de verdad cuánto tarda y cuánto castiga un Raro, un Épico y un Legendario (solo se probaron las mecánicas, con la vida del jugador repuesta)
 - [x] [Botín por mob](PLAN.md#botín-por-mob): una lista por mob con probabilidad por objeto y por rango ([Bestiario](fichas/mobs/BESTIARIO.md#botín)), materiales y contador de muertes por mob (3 dic 2026)
+- [x] [Mapa y minimapa](PLAN.md#mapa-y-avisos-en-pantalla), lista de misiones que se pliega y diálogos que se cierran con una X, a pedido del dueño (3 dic 2026)
   - [ ] Haz de luz del color de la rareza al caer equipo
   - [ ] Íconos de los materiales (hoy se ven como texto)
   - [ ] Medir oro y materiales por hora en peleas de verdad y probar el botín dentro de una mazmorra
@@ -664,3 +665,5 @@ Ninguna por ahora.
 | 3 dic 2026 | E2: rangos y rasgos de los mobs (rama `e2-mob-ranks`). `Data/MobRanks`: Raro al reaparecer, Épico por zona con espera y Legendario en su lugar 1 de cada 10 veces; 7 rasgos hechos con las pasivas y los ataques de siempre, más las pasivas nuevas Veneno y Estallido. Placa con color, rango y rasgos; tamaño y aura. Decidido por Claude: «enfurecido» es la pasiva Furia, Manada y Huida no se sortean, y el Legendario no lleva barra de jefe (en el móvil tapaba su placa). La burbuja de los escudos pasó de bola a óvalo: en los cuerpos largos tapaba la cámara. Pruebas 196/196; en Studio (PC, Warrior nivel 4) un Épico y un Legendario con todos sus ataques, la XP ×8 de un Épico (184) y el temporizador de las 2 zonas y el aviso del Legendario; la placa, en el simulador de iPhone 17 Pro. En consola solo el aviso conocido del asset 203785492. Sin probar: el balance peleando sin ayuda y otras clases. El perfil del dueño volvió a Warrior nivel 20 |
 | 3 dic 2026 | Merge del PR #100 |
 | 3 dic 2026 | E2: botín por mob (rama `e2-mob-loot`). `Data/MobLoot`: cada línea se sortea por separado, con probabilidad por rango; 12 materiales en el perfil (aparte de la mochila, se ven en el panel de equipo) y muertes contadas por mob y rango. Los avisos de botín ahora se apilan. Decidido por Claude: el oro (0,8 × nivel, ×3, ×8 y ×20 por rango, para que el ingreso por muerte quede parecido al de antes, cuando venía de vender equipo), la columna Raro para los de plantilla de élite y los cabecillas de evento, y dejar el haz de luz y los íconos para después. Pruebas 201/201; en Studio (PC) un Lobo Épico, Colmillo Gris y el Portaestandarte; el panel y los avisos, en el simulador de iPhone 17 Pro (los toques no llegan ahí: la pestaña Materiales se mostró a mano). En consola solo el aviso conocido del asset 203785492. Sin probar: botín en mazmorra y Legendario. El perfil del dueño quedó como estaba |
+| 3 dic 2026 | Merge del PR #101 |
+| 3 dic 2026 | El dueño pidió poder cerrar las misiones, que molestaban, y un minimapa (rama `quest-tracker-minimap`). Lista plegable que recuerda cómo se dejó, X en los diálogos y, en PC, diálogo a la derecha; minimapa solo en PC y mapa grande con M o su botón. Las imágenes salen de rayos verticales en Play: la cámara desde arriba no dibuja el terreno lejano y `EditableImage` pide un permiso que no se activó. 4 imágenes subidas (Approved). Probado en PC, simulador de iPhone y una mazmorra |

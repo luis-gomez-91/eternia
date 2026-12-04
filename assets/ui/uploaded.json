@@ -43,5 +43,25 @@
     "file": "SwapTarget.png",
     "assetId": "119189402353525",
     "source": "candidates/SwapTarget/gemini-3.1-flash-image_1.jpg"
+  },
+  "Map": {
+    "file": "Map.png",
+    "assetId": "87148996336825",
+    "source": "dibujado con Pillow"
+  },
+  "MapShadowwood": {
+    "file": "maps/Shadowwood.png",
+    "assetId": "82262994494907",
+    "source": "maps/capture.luau"
+  },
+  "MapRedSands": {
+    "file": "maps/RedSands.png",
+    "assetId": "115047189577558",
+    "source": "maps/capture.luau"
+  },
+  "MapCity": {
+    "file": "maps/City.png",
+    "assetId": "128188297653117",
+    "source": "maps/capture.luau"
   }
 }

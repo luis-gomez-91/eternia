@@ -313,8 +313,8 @@ local function buildUi()
 
 	panel = Instance.new("Frame")
 	panel.Name = "RunPanel"
-	panel.AnchorPoint = if TOUCH then Vector2.new(0, 0) else Vector2.new(1, 0.5)
-	panel.Position = if TOUCH then UDim2.fromOffset(12, 4) else UDim2.new(1, -12, 0.42, 0)
+	panel.AnchorPoint = if TOUCH then Vector2.new(0, 0) else Vector2.new(1, 0)
+	panel.Position = if TOUCH then UDim2.fromOffset(12, 4) else UDim2.new(1, -12, 0, 70) -- donde afuera va el minimapa
 	panel.Size = UDim2.fromOffset(PANEL_WIDTH, 0)
 	panel.AutomaticSize = Enum.AutomaticSize.Y
 	panel.BackgroundColor3 = DARK
@@ -348,6 +348,13 @@ local function buildUi()
 	end
 	title = label(1, if TOUCH then 13 else 16, ACCENT, Enum.Font.GothamBold)
 	info = label(2, if TOUCH then 12 else 14, TEXT, Enum.Font.Gotham)
+
+	-- En PC, la lista de encargos se corre debajo del panel (QuestController).
+	local function shareHeight()
+		player:SetAttribute("RunPanelHeight", if panel.Visible and not TOUCH then panel.AbsoluteSize.Y + 8 else 0)
+	end
+	panel:GetPropertyChangedSignal("Visible"):Connect(shareHeight)
+	panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(shareHeight)
 end
 
 function DungeonController:Start()
