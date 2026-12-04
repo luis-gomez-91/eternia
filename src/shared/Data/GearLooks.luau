@@ -67,7 +67,14 @@ local WEAPONS: { [string]: WeaponShape } = {
 local SHIELD_HEIGHT = 2.6
 
 -- Giro propio de una malla que no salió mirando como las demás.
-local TURNS: { [string]: CFrame } = {}
+local BOW_TURN = CFrame.Angles(0, math.rad(90), 0) -- la cuerda hacia el personaje
+local TURNS: { [string]: CFrame } = {
+	RangerWeapon1 = BOW_TURN,
+	RangerWeapon2 = BOW_TURN,
+	-- La hoja de canto, no acostada.
+	WarriorWeapon1 = CFrame.Angles(0, math.rad(90), 0),
+	WarriorWeapon2 = CFrame.Angles(0, math.rad(90), 0),
+}
 
 -- Las piezas de mano de ese texto (formato de Feedback.WeaponPart, más
 -- `Length`), y qué ranuras cubren.
