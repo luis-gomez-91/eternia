@@ -19,6 +19,8 @@
 -- Amenaza: cada enemigo tiene su tabla (Mobs/Threat, reglas en Data/Threat). El
 -- daño y las curaciones a quienes pelean con él suman amenaza, y persigue al
 -- que más tiene; cambia de objetivo solo si otro lo supera por un margen.
+-- Rangos (Data/MobRanks): un mob común puede reaparecer Raro; el Épico y el
+-- Legendario los pone ZoneService con MobService.Promote.
 -- Ver las fichas en docs/fichas/mobs y docs/fichas/jefes.
 
 local CollectionService = game:GetService("CollectionService")
@@ -31,6 +33,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Loadout = require(ReplicatedStorage.Shared.Loadout)
 local MobData = require(ReplicatedStorage.Shared.Data.Mobs)
+local MobRanks = require(ReplicatedStorage.Shared.Data.MobRanks)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local World = require(ReplicatedStorage.Shared.Data.World)
 local ThreatData = require(ReplicatedStorage.Shared.Data.Threat)
@@ -38,6 +41,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Bodies = require(script.Parent.Parent.Mobs.Bodies)
 local Status = require(script.Parent.Parent.Combat.Status)
 local FightLog = require(script.Parent.Parent.Mobs.FightLog)
+local RankAura = require(script.Parent.Parent.Mobs.RankAura)
 local Threat = require(script.Parent.Parent.Mobs.Threat)
 local ArenaService = require(script.Parent.ArenaService)
 local DamageService = require(script.Parent.DamageService)
@@ -131,6 +135,7 @@ type Mob = {
 	root: BasePart,
 	humanoid: Humanoid,
 	home: Vector3,
+	rank: MobRanks.Rank?, -- con rango, `def` es su copia con los rasgos
 	spawn: World.SpawnDef?, -- nil en los ayudantes que llama un jefe (no reaparecen)
 	scaling: Scaling?, -- mobs de mazmorra (y los que llaman)
 	level: number, -- el del sitio (o el base si no tiene); de él salen los tres de abajo
@@ -182,6 +187,9 @@ type Mob = {
 local MobService = {}
 
 local mobs: { [Model]: Mob } = {}
+local rng = Random.new()
+-- Jugadores envenenados (pasiva Venom): uno por personaje, el último que pegó.
+local venoms: { [Model]: { mob: Mob, dps: number, ends: number, nextTick: number } } = {}
 type KillListener = (player: Player, mobId: string, subarea: string?, xp: number) -> ()
 local killListeners: { KillListener } = {}
 type SpawnListener = (model: Model, def: MobDef, spawn: World.SpawnDef?) -> ()
@@ -377,7 +385,8 @@ local function aggro(mob: Mob, player: Player)
 	-- Un respiro al azar antes del primer ataque, para que un grupo no pegue a la vez.
 	local now = os.clock()
 	for _, id in currentAttacks(mob) do
-		mob.readyAt[id] = math.max(mob.readyAt[id] or 0, now + FIRST_ATTACK_DELAY * (0.5 + math.random()))
+		local opening = MobData.Attacks[id].Opening or 0
+		mob.readyAt[id] = math.max(mob.readyAt[id] or 0, now + opening + FIRST_ATTACK_DELAY * (0.5 + math.random()))
 	end
 	setSpeed(mob, mob.def.WalkSpeed)
 	cue(mob, "Aggro")
@@ -521,7 +530,15 @@ local function inCircle(center: Vector3, radius: number): { Model }
 	return hits
 end
 
-local spawnMob: (def: MobDef, position: Vector3, spawn: World.SpawnDef?, level: number?, scaling: Scaling?) -> Mob
+local spawnMob: (
+	def: MobDef,
+	position: Vector3,
+	spawn: World.SpawnDef?,
+	level: number?,
+	scaling: Scaling?,
+	rank: MobRanks.Rank?,
+	traits: { MobRanks.Trait }?
+) -> Mob
 
 -- El jugador dueño de un personaje (para los avisos que van solo a él).
 local function playerOf(character: Model): Player?
@@ -556,6 +573,51 @@ local function hurt(mob: Mob, character: Model, amount: number, impact: string?,
 		amount *= Progression.DamageTakenScale(level, Progression.LevelOf(player))
 	end
 	return DamageService.DamagePlayer(character, amount, impact, attacker)
+end
+
+-- Veneno (pasiva): el golpe básico deja daño en el tiempo; otro golpe lo renueva.
+local function envenom(mob: Mob, attack: AttackDef, character: Model, damage: number)
+	if attack.Cast or not hasPassive(mob, "Venom") then
+		return
+	end
+	local rules = MobData.PassiveRules.Venom
+	local now = os.clock()
+	local current = venoms[character]
+	venoms[character] = {
+		mob = mob,
+		dps = damage * rules.Fraction,
+		ends = now + rules.Duration,
+		-- Renovarlo no retrasa el próximo pulso.
+		nextTick = if current then current.nextTick else now + 1,
+	}
+end
+
+local function updateVenoms(now: number)
+	for character, venom in venoms do
+		local humanoid = character:FindFirstChildOfClass("Humanoid")
+		if not character.Parent or not humanoid or humanoid.Health <= 0 or now > venom.ends + TICK then
+			venoms[character] = nil
+		elseif now >= venom.nextTick then
+			venom.nextTick += 1
+			hurt(venom.mob, character, venom.dps, "Venom")
+		end
+	end
+end
+
+-- Estallido (pasiva): al morir deja un charco que avisa antes de hacer daño.
+local function burst(mob: Mob)
+	local rules = MobData.PassiveRules.Burst
+	HazardService.Add({
+		Kind = "Pool",
+		Position = mob.root.Position,
+		Radius = rules.Radius,
+		Arm = rules.Warn,
+		Life = rules.Life,
+		Dps = rules.Dps * mob.damageScale,
+		Impact = "Fire",
+		Color = Color3.fromRGB(255, 120, 40),
+		Level = gapLevel(mob),
+	})
 end
 
 -- Proyectil recto: daña al primer jugador que cruza y se detiene. `damage` se
@@ -653,6 +715,9 @@ local function flyHoming(mob: Mob, attack: AttackDef, origin: Vector3, character
 			if slow and dealt > 0 then
 				Status.Slow(character, slow.Amount, slow.Duration)
 			end
+			if dealt > 0 then
+				envenom(mob, attack, character, damage)
+			end
 			return
 		end
 		position += offset.Unit * step
@@ -701,8 +766,11 @@ local function giveShield(target: Mob, spec: MobData.ShieldDef)
 	local box, size = target.model:GetBoundingBox()
 	local bubble = Instance.new("Part")
 	bubble.Name = "ShieldBubble"
-	bubble.Shape = Enum.PartType.Ball
-	bubble.Size = Vector3.one * math.max(size.X, size.Y, size.Z) * 1.15
+	-- Ovalada, a la medida del cuerpo: una bola tapaba la cámara en los largos (lobos).
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType = Enum.MeshType.Sphere
+	mesh.Parent = bubble
+	bubble.Size = size * 1.25
 	bubble.CFrame = box
 	bubble.Color = SHIELD_COLOR
 	bubble.Material = Enum.Material.Neon
@@ -759,7 +827,7 @@ local function summon(mob: Mob, attack: AttackDef)
 		return
 	end
 	local first: Mob? = nil
-	local def = MobData.Mobs[summonDef.Mob]
+	local def = MobData.Mobs[if summonDef.Kin then mob.def.Id else summonDef.Mob :: string]
 	local level = summonDef.Level or (if summonDef.MatchLevel then mob.level else nil)
 	local forward = mob.root.CFrame.LookVector * FLAT
 	for i = 1, summonDef.Count do
@@ -1145,7 +1213,10 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 			and flatDistance(root.Position, mob.root.Position) - mob.def.HitRadius
 				<= attack.Range + PLAYER_RADIUS + MELEE_LEEWAY
 		then
-			hurt(mob, character, damageOf(mob, attack), attack.Impact, mob.model)
+			local damage = damageOf(mob, attack)
+			if hurt(mob, character, damage, attack.Impact, mob.model) > 0 then
+				envenom(mob, attack, character, damage)
+			end
 		end
 	elseif kind == "Swing" then
 		local struck = inRect(data.Origin, data.Direction, data.Length, attack.Width :: number)
@@ -1828,6 +1899,9 @@ local function onDeath(mob: Mob)
 	mob.state = "Dead"
 	showCast(mob, nil)
 	HazardService.ClearGroup(mob.model)
+	if hasPassive(mob, "Burst") then
+		burst(mob)
+	end
 	-- Al final del cuadro: el que dio el golpe final ya quedó anotado.
 	task.defer(awardRewards, mob)
 	mob.token += 1
@@ -1849,7 +1923,9 @@ local function onDeath(mob: Mob)
 	if spawn then
 		task.delay(mob.def.RespawnTime, function()
 			if not (trialActive and mob.def.Boss) and not spawnOccupied(spawn) then
-				spawnMob(mob.def, spawn.Position, spawn)
+				-- El de siempre (no la copia con rasgos), a veces Raro.
+				local def = MobData.Mobs[spawn.Mob]
+				spawnMob(def, spawn.Position, spawn, nil, nil, MobRanks.RollRespawn(def, rng))
 			end
 		end)
 	end
@@ -1860,14 +1936,27 @@ spawnMob = function(
 	position: Vector3,
 	spawn: World.SpawnDef?,
 	levelOverride: number?,
-	scaling: Scaling?
+	scaling: Scaling?,
+	rank: MobRanks.Rank?,
+	rankTraits: { MobRanks.Trait }?
 ): Mob
+	local rankDef = if rank then MobRanks.Ranks[rank] else nil
+	local traits: { MobRanks.Trait } = {}
+	if rank then
+		traits = rankTraits or MobRanks.RollTraits(def, rank, rng)
+		def = MobRanks.Apply(def, rank, traits)
+	end
 	local level = if spawn then spawn.Level else levelOverride or def.Level
 	local power = Progression.PowerScale(level)
-	local maxHealth = math.round(MobData.BaseHealth(def) * power * (if scaling then scaling.Health else 1))
+	local maxHealth = math.round(
+		MobData.BaseHealth(def)
+			* power
+			* (if scaling then scaling.Health else 1)
+			* (if rankDef then rankDef.Health else 1)
+	)
 	-- Sobre el suelo real del lugar (partes altas o hundidas de la zona, mazmorras).
 	local ground = Vector3.new(position.X, ArenaService.GroundBelow(position), position.Z)
-	local body = Bodies.Build(def.Body, CFrame.lookAt(ground, ground + Vector3.new(0, 0, 1)))
+	local body = Bodies.Build(def.Body, CFrame.lookAt(ground, ground + Vector3.new(0, 0, 1)), rankDef and rankDef.Scale)
 	local model = body.model
 	model.Name = def.Id
 	-- Las paredes del relieve no se suben (World.MaxSlope, igual que los jugadores).
@@ -1884,6 +1973,14 @@ spawnMob = function(
 	model:SetAttribute("Boss", def.Boss == true)
 	model:SetAttribute("Elite", def.Elite == true)
 	model:SetAttribute("InCombat", false)
+	if rankDef then
+		-- El cliente pinta la placa con el color del rango y dice sus rasgos.
+		model:SetAttribute("Rank", rank)
+		model:SetAttribute("Traits", table.concat(traits, ","))
+		if rankDef.Aura then
+			RankAura.Attach(body.root, rankDef.Color, rankDef.Scale)
+		end
+	end
 	CollectionService:AddTag(model, "Enemy")
 
 	local mob: Mob = {
@@ -1892,12 +1989,19 @@ spawnMob = function(
 		root = body.root,
 		humanoid = body.humanoid,
 		home = ground + Vector3.new(0, body.root.Position.Y - ground.Y, 0),
+		rank = rank,
 		spawn = spawn,
 		scaling = scaling,
 		level = level,
 		maxHealth = maxHealth,
-		damageScale = power * MobData.BaseDamage(def) * (if scaling then scaling.Damage else 1),
-		xp = math.round(Progression.MobXp(def.XP, def.Level, level) * (if scaling then scaling.Xp or 1 else 1)),
+		damageScale = power * MobData.BaseDamage(def) * (if scaling then scaling.Damage else 1) * (if rankDef
+			then rankDef.Damage
+			else 1),
+		xp = math.round(
+			Progression.MobXp(def.XP, def.Level, level)
+				* (if scaling then scaling.Xp or 1 else 1)
+				* (if rankDef then rankDef.Xp else 1)
+		),
 		state = "Idle",
 		target = nil,
 		readyAt = {},
@@ -2046,6 +2150,58 @@ end
 -- reaparece; su muerte la ganan los de `scaling.Recipients`.
 function MobService.SpawnDungeon(mobId: string, level: number, position: Vector3, scaling: Scaling): Model
 	return spawnMob(MobData.Mobs[mobId], position, nil, level, scaling).model
+end
+
+-- Cambia un mob común quieto de `zone` por uno de su sitio con `rank` (el Épico
+-- y el Legendario de ZoneService), sin jugadores cerca para que nadie lo vea
+-- saltar. Devuelve el mob nuevo y su sitio, o nil si no hay ninguno libre.
+function MobService.Promote(zone: string, rank: MobRanks.Rank): (Model?, World.SpawnDef?)
+	local roots: { BasePart } = {}
+	for _, player in Players:GetPlayers() do
+		local root = aliveRoot(player)
+		if root then
+			table.insert(roots, root)
+		end
+	end
+	local free: { Mob } = {}
+	for _, mob in mobs do
+		local subarea = mob.spawn and World.Subareas[World.SubareaOfSpawn[mob.spawn]]
+		if subarea and subarea.Zone == zone and mob.state == "Idle" and not mob.rank and MobRanks.Eligible(mob.def) then
+			local clear = true
+			for _, root in roots do
+				clear = clear and flatDistance(root.Position, mob.root.Position) >= MobRanks.Timer.Clear
+			end
+			if clear then
+				table.insert(free, mob)
+			end
+		end
+	end
+	if #free == 0 then
+		return nil, nil
+	end
+	local chosen = free[rng:NextInteger(1, #free)]
+	local spawn = chosen.spawn :: World.SpawnDef
+	despawn(chosen)
+	return spawnMob(MobData.Mobs[spawn.Mob], spawn.Position, spawn, nil, nil, rank).model, spawn
+end
+
+-- Solo en Studio: ServerStorage.MobRank:Invoke(mobId, rango, rasgos?) cambia el
+-- primer mob vivo de ese Id por uno con rango ("Rare", "Epic", "Legendary") y,
+-- si se dan, esos rasgos ({ "Venom", "Burst" }). Devuelve el modelo nuevo.
+local function createRankTool()
+	local bindable = Instance.new("BindableFunction")
+	bindable.Name = "MobRank"
+	bindable.OnInvoke = function(mobId: string, rank: MobRanks.Rank, traits: { MobRanks.Trait }?): Model?
+		for _, mob in mobs do
+			local spawn = mob.spawn
+			if spawn and mob.def.Id == mobId and mob.state ~= "Dead" then
+				despawn(mob)
+				return spawnMob(MobData.Mobs[mobId], spawn.Position, spawn, nil, nil, rank, traits).model
+			end
+		end
+		return nil
+	end
+	bindable.Parent = ServerStorage
 end
 
 -- Avisa cada vez que aparece un mob (con su sitio, o nil si es suelto).
@@ -2307,6 +2463,7 @@ function MobService:Start()
 
 	if RunService:IsStudio() then
 		createTrialTool()
+		createRankTool()
 	end
 
 	-- En un servidor de mazmorra solo están los mobs de la partida.
@@ -2324,6 +2481,7 @@ function MobService:Start()
 			table.insert(list, mob)
 		end
 		updateCocoons(now)
+		updateVenoms(now)
 		for _, mob in list do
 			if mob.def.Aura and mob.state ~= "Dead" then
 				pcall(updateAura, mob, now)

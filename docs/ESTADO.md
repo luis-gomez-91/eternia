@@ -2,9 +2,9 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (tanda 4 del aspecto del equipo)
+**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (rangos y rasgos de los mobs)
 
-**Próxima sesión:** "Sigue E2: rangos y rasgos de los mobs (PLAN.md, Rangos de los mobs), con su placa y su tamaño. Pruébalo en Studio y cierra con cerrar-cambio."
+**Próxima sesión:** "Sigue E2: botín por mob (PLAN.md, Botín por mob, y BESTIARIO.md, Botín): lista de objetos por mob con probabilidad por rango, materiales y contador de muertes. Pruébalo en Studio y cierra con cerrar-cambio."
 
 ## Fases
 
@@ -369,7 +369,8 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
 - [ ] Medir en el juego el tiempo entre un mob y el siguiente y ajustar los mobs por nivel y las horas por banda ([revisión](fichas/niveles.md#revisión-con-cálculos-3-dic-2026-sin-probar-en-el-juego): con 15 s salen unas 11 h solo con mobs, contra 20 a 25 del plan)
 - [ ] XP nueva por nivel y recalcular la de encargos, mazmorras, eventos y tutorial (y las fichas que la dicen)
   - [ ] Fórmula de XP y curva de poder en juego y probadas en Studio (3 dic 2026: pruebas 188/188 y XP de mobs correcta). Falta medir que no se suba demasiado rápido ni lento
-- [ ] [Rangos y rasgos de los mobs](PLAN.md#rangos-de-los-mobs), con su placa y su tamaño
+- [x] [Rangos y rasgos de los mobs](PLAN.md#rangos-de-los-mobs), con su placa y su tamaño (3 dic 2026; el botín por rango va en la tarea siguiente)
+- [ ] Medir en peleas de verdad cuánto tarda y cuánto castiga un Raro, un Épico y un Legendario (solo se probaron las mecánicas, con la vida del jugador repuesta)
 - [ ] [Botín por mob](PLAN.md#botín-por-mob): una lista por mob con probabilidad por objeto y por rango ([Bestiario](fichas/mobs/BESTIARIO.md#botín)), materiales y contador de muertes por mob
 - [ ] [Armas](PLAN.md#armas), paso 1: Warrior con arma y escudo y con mandoble
 - [ ] Armas, paso 2: dos armas del Warrior y secundarias de los hechiceros
@@ -656,3 +657,5 @@ Ninguna por ahora.
 | 3 dic 2026 | E2: plantillas de mobs (Débil, Normal, Resistente, Élite), todos los números de `Data/Mobs` en nivel 1 con la curva de 8%, diferencia de nivel en el daño (no en mazmorras) y XP según el color. Se quitó el puente. Los mobs de las Arenas pegaban el doble de la meta y bajaron; los jefes de mazmorra tienen entre 8 y 19% más de vida; los objetivos de los eventos tienen vida fija. Pruebas 187/187; en Studio (PC, Warrior) un mob normal cae en 8,6 a 12 s y un élite en 57 s, y Gruñón se probó 45 s. También corrieron los dos eventos de zona y el Escorpión Rey, sin errores en consola. Sin probar: otras clases, jefes completos y el simulador de móvil (no cambió la interfaz). El perfil quedó como estaba |
 | 3 dic 2026 | Merge del PR #98 |
 | 3 dic 2026 | Aspecto del equipo, tanda 4 (rama `gear-look-rarity`): la rareza tiñe la pieza con `SurfaceAppearance.Color` (una malla con textura no toma `Color`, y el `ColorMap` no se escribe en juego, así que cada plantilla de `ServerStorage.Gear` lo lleva puesto), opción de ocultar el casco y tercer escalón desde nivel de ítem 40. Decidido por Claude: Común sin tinte. 22 mallas y 22 texturas con `generate_mesh`, las 44 **Approved**. Se rehicieron el arco (traía flecha), la capucha (traía capa), las hombreras de cuero y los guantes de placa. 191 pruebas pasan, stylua y selene limpios; en Play (PC) los tres tipos de armadura, los 4 colores en el escalón 2 y el casco que se oculta y vuelve; en el simulador de iPhone 17 Pro, la sección del menú se lee (los toques no llegan ahí). En consola solo el aviso conocido del asset 203785492. Los zapatos del avatar asoman sobre las botas. Sin probar peleando ni con otros avatares. El perfil del dueño volvió a Warrior nivel 20 |
+| 3 dic 2026 | Merge del PR #99 |
+| 3 dic 2026 | E2: rangos y rasgos de los mobs (rama `e2-mob-ranks`). `Data/MobRanks`: Raro al reaparecer, Épico por zona con espera y Legendario en su lugar 1 de cada 10 veces; 7 rasgos hechos con las pasivas y los ataques de siempre, más las pasivas nuevas Veneno y Estallido. Placa con color, rango y rasgos; tamaño y aura. Decidido por Claude: «enfurecido» es la pasiva Furia, Manada y Huida no se sortean, y el Legendario no lleva barra de jefe (en el móvil tapaba su placa). La burbuja de los escudos pasó de bola a óvalo: en los cuerpos largos tapaba la cámara. Pruebas 196/196; en Studio (PC, Warrior nivel 4) un Épico y un Legendario con todos sus ataques, la XP ×8 de un Épico (184) y el temporizador de las 2 zonas y el aviso del Legendario; la placa, en el simulador de iPhone 17 Pro. En consola solo el aviso conocido del asset 203785492. Sin probar: el balance peleando sin ayuda y otras clases. El perfil del dueño volvió a Warrior nivel 20 |

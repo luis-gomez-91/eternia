@@ -166,8 +166,9 @@ return function(t: any)
 
 	t.test("lo que llaman los jefes y los sacos existe", function()
 		for _, attack in Mobs.Attacks do
-			if attack.Summon then
-				expect.truthy(Mobs.Mobs[attack.Summon.Mob])
+			local summon = attack.Summon
+			if summon then
+				expect.truthy(summon.Kin or Mobs.Mobs[summon.Mob])
 			end
 		end
 	end)

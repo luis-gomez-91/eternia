@@ -94,6 +94,7 @@ local function onNotice(key: unknown, args: unknown, keys: unknown)
 		color, sound = GOLD, "QuestComplete"
 	elseif
 		key == "Elite.Spawned"
+		or key == "MobRank.Spawned"
 		or key == "Dungeon.Checkpoint"
 		or key == "Dungeon.GateOpen"
 		or string.find(key, "%.Warning$")

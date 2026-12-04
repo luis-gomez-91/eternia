@@ -984,3 +984,12 @@ MobSpell.ArcherHeavy,Heavy Bolt,Hechizo del Ballestero Bandido (barra),,Virote p
 MobSpell.PriestLight,Healing Light,Curación canalizada del Sacerdote Vendado,,Luz curativa
 MobSpell.AnkhLight,Light of the Ankh,Curación canalizada de la Sacerdotisa,,Luz de ankh
 MobSpell.AnkhLightFast,Light of the Ankh,Curación canalizada de la Sacerdotisa,,Luz de ankh
+MobSpell.RankCall,Call for Help,Rasgo de mob: llama a uno de su especie (barra),,Pedir ayuda
+MobTrait.Swift,Swift,Rasgo de mob con rango (placa),,Veloz
+MobTrait.Fury,Furious,Rasgo de mob con rango (placa),,Furia
+MobTrait.Tough,Thick Skin,Rasgo de mob con rango (placa),,Piel dura
+MobTrait.Shield,Shielded,Rasgo de mob con rango (placa),,Escudo
+MobTrait.Caller,Caller,Rasgo de mob con rango (placa),,Pide ayuda
+MobTrait.Venom,Venomous,Rasgo de mob con rango (placa),,Veneno
+MobTrait.Burst,Explosive,Rasgo de mob con rango (placa),,Estallido
+MobRank.Spawned,Legendary enemy sighted: {name} ({subarea})! Bring a group.,Aviso a la zona de un mob Legendario,,¡Enemigo Legendario a la vista: {name} ({subarea})! Ve con un grupo.

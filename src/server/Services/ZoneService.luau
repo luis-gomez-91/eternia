@@ -1,6 +1,8 @@
 --!strict
 -- Lo de cada zona que no son mobs ni encargos (fichas/zonas/bosque-sombrio.md):
 --   * Élites: al aparecer uno con sitio, aviso a los jugadores de su zona.
+--   * Rangos (Data/MobRanks): un Épico por zona con su espera; a veces sale un
+--     Legendario en su lugar, con aviso a toda la zona.
 --   * Cofres escondidos (World.Chests): prompt en la tapa; cada uno se abre
 --     una vez por cuenta (perfil, Chests) y da su oro. El cliente lo apaga para
 --     quien ya lo abrió o no cumple `Requires` (ChestSync).
@@ -12,13 +14,15 @@
 --     Zone, State ("Warning" o "Active"), At (hora del servidor en que empieza
 --     o termina), Health, MaxHealth, Wave y Waves.
 -- Solo en Studio: ServerStorage.ZoneEvent:Invoke("Start" | "Now" | "Stop" | "Waves")
--- adelanta el evento (con o sin el aviso), lo corta o suelta todas las oleadas.
+-- adelanta el evento (con o sin el aviso), lo corta o suelta todas las oleadas;
+-- "Rank" adelanta el Épico (o Legendario) de cada zona.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
+local MobRanks = require(ReplicatedStorage.Shared.Data.MobRanks)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local World = require(ReplicatedStorage.Shared.Data.World)
@@ -63,6 +67,10 @@ type Run = {
 	scores: { [Player]: number },
 }
 local runs: { Run } = {}
+
+-- Épico (o Legendario) de cada zona: el que está vivo o cuándo sale el próximo.
+type RankClock = { model: Model?, nextAt: number }
+local rankClocks: { [string]: RankClock } = {}
 
 local function rootOf(player: Player): BasePart?
 	local character = player.Character
@@ -402,6 +410,11 @@ local function createDevTool()
 	local bindable = Instance.new("BindableFunction")
 	bindable.Name = "ZoneEvent"
 	bindable.OnInvoke = function(action: string): any
+		if action == "Rank" then
+			for _, clock in rankClocks do
+				clock.nextAt = 0
+			end
+		end
 		for _, run in runs do
 			if action == "Start" and run.phase == "Idle" then
 				run.nextAt = os.clock() + run.def.Warning
@@ -432,6 +445,37 @@ local function onSpawned(_model: Model, def: any, spawn: World.SpawnDef?)
 	local subarea = subareaId and World.Subareas[subareaId]
 	if subarea then
 		notifyZone(subarea.Zone, "Elite.Spawned", nil, { name = `Mob.{def.Id}`, subarea = `Subarea.{subarea.Id}` })
+	end
+end
+
+-- Rangos con espera ------------------------------------------------------------
+
+local function stepRank(zone: string, clock: RankClock, now: number)
+	local timer = MobRanks.Timer
+	if clock.model then
+		if not MobService.IsAlive(clock.model) then
+			clock.model = nil
+			clock.nextAt = now + timer.Interval
+		end
+		return
+	end
+	if now < clock.nextAt then
+		return
+	end
+	local rank: MobRanks.Rank = if rng:NextNumber() < timer.Legendary then "Legendary" else "Epic"
+	local model, spawn = MobService.Promote(zone, rank)
+	if not model or not spawn then
+		clock.nextAt = now + 10 -- no hay ninguno libre: prueba otra vez en un rato
+		return
+	end
+	clock.model = model
+	if rank == "Legendary" then
+		notifyZone(
+			zone,
+			"MobRank.Spawned",
+			nil,
+			{ name = `Mob.{spawn.Mob}`, subarea = `Subarea.{World.SubareaOfSpawn[spawn]}` }
+		)
 	end
 end
 
@@ -466,6 +510,11 @@ function ZoneService:Start()
 			scores = {},
 		})
 	end
+	if not ServerRole.Dungeon then
+		for zone in World.Zones do
+			rankClocks[zone] = { nextAt = os.clock() + MobRanks.Timer.First }
+		end
+	end
 	watchScores()
 	if RunService:IsStudio() then
 		createDevTool()
@@ -473,6 +522,9 @@ function ZoneService:Start()
 
 	while true do
 		local dt = task.wait(TICK)
+		for zone, clock in rankClocks do
+			stepRank(zone, clock, os.clock())
+		end
 		for _, run in runs do
 			local ok, err = pcall(stepRun, run, dt)
 			if not ok then

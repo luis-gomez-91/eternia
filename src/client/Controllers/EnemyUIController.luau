@@ -7,6 +7,8 @@
 -- Solo el objetivo fijado muestra nombre, nivel y vida en números; los demás
 -- llevan una barra fina, para que no se tapen cuando hay varios juntos, y solo
 -- si están peleando, heridos o lanzando: fuera de combate el escenario se ve limpio.
+-- Los mobs con rango (Data/MobRanks) llevan el nombre y el borde de su color, la
+-- placa más grande, sus rasgos sobre el nombre y la barra siempre a la vista.
 -- Todo es visual; la vida real la decide el servidor en los atributos.
 
 local CollectionService = game:GetService("CollectionService")
@@ -20,6 +22,7 @@ local Locale = require(ReplicatedStorage.Shared.Locale)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local TargetController = require(script.Parent.TargetController)
 
+local MobRanks = require(ReplicatedStorage.Shared.Data.MobRanks)
 local MobData = require(ReplicatedStorage.Shared.Data.Mobs)
 
 -- Placa del objetivo (nombre, nivel, barra con números y barra de hechizo) y
@@ -27,6 +30,7 @@ local MobData = require(ReplicatedStorage.Shared.Data.Mobs)
 local FULL_WIDTH = 160
 local COMPACT_WIDTH = 80
 local NAME_HEIGHT = 18
+local TRAITS_HEIGHT = 14
 local FULL_BAR = 14
 local COMPACT_BAR = 7
 local FULL_CAST = 12
@@ -76,6 +80,9 @@ local EnemyUIController = {}
 type Plate = {
 	gui: BillboardGui,
 	nameLabel: TextLabel,
+	traitsLabel: TextLabel,
+	scale: number, -- tamaño según el rango (1 sin rango)
+	ranked: boolean,
 	badge: Frame,
 	badgeStroke: UIStroke,
 	levelLabel: TextLabel,
@@ -145,10 +152,13 @@ local function layout(plate: Plate, full: boolean, casting: boolean)
 	end
 	plate.full = full
 	plate.casting = casting
-	local width = if full then FULL_WIDTH else COMPACT_WIDTH
-	local barHeight = if full then FULL_BAR else COMPACT_BAR
+	local width = math.round((if full then FULL_WIDTH else COMPACT_WIDTH) * plate.scale)
+	local barHeight = math.round((if full then FULL_BAR else COMPACT_BAR) * plate.scale)
 	local castHeight = if full then FULL_CAST else COMPACT_CAST
-	local top = if full then NAME_HEIGHT + GAP else 0
+	local nameTop = if full and plate.ranked then TRAITS_HEIGHT else 0
+	local top = if full then nameTop + NAME_HEIGHT + GAP else 0
+	plate.traitsLabel.Visible = full and plate.ranked
+	plate.nameLabel.Position = UDim2.fromOffset(0, nameTop)
 	plate.nameLabel.Visible = full
 	plate.badge.Visible = full
 	plate.hpText.Visible = full
@@ -188,20 +198,44 @@ local function attachHealthBar(model: Model)
 	gui.LightInfluence = 0
 
 	local elite = model:GetAttribute("Elite") == true
+	local rank = model:GetAttribute("Rank")
+	local rankDef = if typeof(rank) == "string" then MobRanks.Ranks[rank :: MobRanks.Rank] else nil
+	-- Borde (y nombre) del rango o del élite; sin ninguno, el de siempre.
+	local accent = if rankDef then rankDef.Color elseif elite then ELITE_OUTLINE else nil
 	local nameLabel = Instance.new("TextLabel")
 	nameLabel.BackgroundTransparency = 1
 	nameLabel.Size = UDim2.new(1, 0, 0, NAME_HEIGHT)
 	nameLabel.Font = Enum.Font.GothamBold
 	nameLabel.TextSize = 14
-	nameLabel.TextColor3 = if elite then ELITE_OUTLINE else Color3.new(1, 1, 1)
+	nameLabel.TextColor3 = if rankDef
+		then rankDef.Color:Lerp(Color3.new(1, 1, 1), 0.3) -- aclarado: el morado se lee oscuro
+		else accent or Color3.new(1, 1, 1)
 	nameLabel.TextStrokeTransparency = 0.4
 	nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
 	nameLabel.Text = Locale.EnemyName(model, false)
 	nameLabel.Parent = gui
 
+	-- "Raro · Veloz": el rango también en palabras, no solo en el color.
+	local traitsLabel = Instance.new("TextLabel")
+	traitsLabel.BackgroundTransparency = 1
+	traitsLabel.Size = UDim2.new(1, 0, 0, TRAITS_HEIGHT)
+	traitsLabel.Font = Enum.Font.GothamMedium
+	traitsLabel.TextSize = 11
+	traitsLabel.TextColor3 = Color3.new(1, 1, 1)
+	traitsLabel.TextStrokeTransparency = 0.4
+	traitsLabel.Parent = gui
+	if rankDef then
+		local words = { Locale.T(`Item.Rarity.{rank}`) }
+		local traits = model:GetAttribute("Traits")
+		for trait in string.gmatch(if typeof(traits) == "string" then traits else "", "[^,]+") do
+			table.insert(words, Locale.T(`MobTrait.{trait}`))
+		end
+		traitsLabel.Text = table.concat(words, " · ")
+	end
+
 	local bar, barStroke = barFrame(gui, "Health")
-	if elite then
-		barStroke.Color = ELITE_OUTLINE
+	if accent then
+		barStroke.Color = accent
 	end
 	-- Rastro claro: lo que se acaba de perder, que baja un momento después.
 	local trail = barFill(bar, TRAIL_COLOR, 1)
@@ -306,10 +340,7 @@ local function attachHealthBar(model: Model)
 		castText.Text = if Locale.Has(key) then Locale.T(key) else Locale.T("Cast.Interrupt")
 	end
 	local function refreshFury()
-		barStroke.Color = if model:GetAttribute("Enraged") == true
-			then ENRAGED_OUTLINE
-			elseif elite then ELITE_OUTLINE
-			else OUTLINE
+		barStroke.Color = if model:GetAttribute("Enraged") == true then ENRAGED_OUTLINE else accent or OUTLINE
 	end
 	refresh()
 	refreshAbsorb()
@@ -326,6 +357,9 @@ local function attachHealthBar(model: Model)
 	local plate: Plate = {
 		gui = gui,
 		nameLabel = nameLabel,
+		traitsLabel = traitsLabel,
+		scale = if rankDef then rankDef.Scale else 1,
+		ranked = rankDef ~= nil,
 		badge = badge,
 		badgeStroke = badgeStroke,
 		levelLabel = levelLabel,
@@ -443,7 +477,7 @@ function EnemyUIController:Start()
 			local health = model:GetAttribute("Health")
 			local maxHealth = model:GetAttribute("MaxHealth")
 			local hurt = typeof(health) == "number" and typeof(maxHealth) == "number" and health < maxHealth
-			plate.gui.Enabled = isTarget or hurt or casting or model:GetAttribute("InCombat") == true
+			plate.gui.Enabled = isTarget or plate.ranked or hurt or casting or model:GetAttribute("InCombat") == true
 			local level = model:GetAttribute("Level")
 			if plate.gui.Enabled and isTarget and typeof(level) == "number" then
 				local color = DIFFICULTY_COLORS[Progression.Difficulty(level, myLevel)]
