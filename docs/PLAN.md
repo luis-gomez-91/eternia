@@ -1129,11 +1129,12 @@ Lo que te pones se ve, sin un modelo por cada objeto:
 - **Por ranura, tipo y escalón:** casco, hombreras, pechera, guantes y botas en placa, cuero y tela, cada uno con 3 escalones según el nivel de ítem. El amuleto no se ve.
 - **Cómo se pegan:** la pechera es ropa en capas y se adapta al cuerpo; el resto son piezas rígidas. Con un set puesto no se ve la pechera (su cuerpo ya la trae).
 - **Atuendo base:** sin pechera puesta se ve una túnica sencilla del tipo de armadura de la clase.
-- **Rareza:** cambia el color o suma un brillo suave, sin modelos nuevos.
+- **Rareza:** tiñe la pieza, sin modelos nuevos: Común con su color, Raro azulado, Épico morado y Legendario dorado.
+- **Ocultar el casco:** se elige en Opciones, sección Aspecto; lo dejan de ver todos.
 - **Únicos de jefes:** aspecto propio, más adelante.
 - **Pieza de silueta de la clase:** la reemplaza la pieza de equipo de la misma ranura (las hombreras, las del Warrior; el casco o la capucha, la capucha del Ranger y del Brujo y el sombrero del Mage). El halo del Sacerdote flota y se queda.
 - **Armas y escudo:** cambian con el escalón del ítem; sin nada puesto, la clase muestra su arma de siempre.
-- **Por tandas:** primero armas, escudo y casco y hombreras de placa (2 escalones; el segundo desde nivel de ítem 20), después cuero y tela, después pechera, guantes y botas.
+- **Por tandas:** primero armas, escudo y casco y hombreras de placa (2 escalones; el segundo desde nivel de ítem 20), después cuero y tela, después pechera, guantes y botas, y al final el tercer escalón (desde nivel de ítem 40) y la rareza.
 
 ### Apariencias (transmog)
 

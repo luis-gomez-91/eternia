@@ -12,6 +12,7 @@ export type GraphicsMode = "Auto" | "High" | "Low"
 export type PlayerSettings = {
 	Keys: { [string]: string }, -- acción → nombre de Enum.KeyCode
 	Graphics: GraphicsMode,
+	HideHelmet: boolean, -- no mostrar el casco puesto
 	Volumes: { [string]: number }, -- grupo de sonido (Data/Feedback.SoundGroups) → 0 a 1
 }
 
@@ -97,7 +98,7 @@ function Settings.Default(): PlayerSettings
 	for _, group in VOLUME_GROUPS do
 		volumes[group] = 1
 	end
-	return { Keys = keys, Graphics = "Auto", Volumes = volumes }
+	return { Keys = keys, Graphics = "Auto", HideHelmet = false, Volumes = volumes }
 end
 
 -- Opciones válidas a partir de lo que mande el cliente (o de un perfil viejo):
@@ -136,6 +137,8 @@ function Settings.Sanitize(raw: unknown): PlayerSettings
 	if typeof(input.Graphics) == "string" and table.find(GRAPHICS_MODES, input.Graphics :: any) then
 		result.Graphics = input.Graphics
 	end
+
+	result.HideHelmet = input.HideHelmet == true
 
 	if typeof(input.Volumes) == "table" then
 		for _, group in VOLUME_GROUPS do

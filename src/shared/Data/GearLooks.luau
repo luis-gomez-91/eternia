@@ -4,7 +4,8 @@
 -- mallas viven en ServerStorage.Gear y se pegan como las piezas de silueta
 -- (Data/Feedback.Silhouettes) o como las armas (Data/Feedback.Weapons). Casco,
 -- hombreras, pechera, guantes y botas de placa, cuero y tela, el arma de cada
--- clase y el escudo, en 2 escalones; el amuleto no se ve.
+-- clase y el escudo, en 3 escalones; el amuleto no se ve.
+-- La rareza tiñe la pieza (`Tints`, sobre el SurfaceAppearance de su plantilla).
 -- La pechera es ropa en capas: su plantilla en Gear ya trae las jaulas
 -- (WrapLayer) y el punto de agarre, y se adapta sola a cada cuerpo.
 -- Sin tipos de Roblox salvo CFrame y Vector3.
@@ -12,9 +13,33 @@
 local GearLooks = {}
 
 GearLooks.TierTwoLevel = 20
+GearLooks.TierThreeLevel = 40
 
 function GearLooks.Tier(level: number): number
-	return if level >= GearLooks.TierTwoLevel then 2 else 1
+	return if level >= GearLooks.TierThreeLevel then 3 elseif level >= GearLooks.TierTwoLevel then 2 else 1
+end
+
+-- Color por el que se multiplica la textura según la rareza (Común, la suya).
+GearLooks.Tints = {
+	Rare = Color3.fromRGB(165, 203, 255),
+	Epic = Color3.fromRGB(212, 170, 255),
+	Legendary = Color3.fromRGB(255, 198, 135),
+} :: { [string]: Color3 }
+
+-- Parte un elemento del texto de Describe: ranura, tipo, escalón y rareza.
+local function parse(entry: string): (string?, string?, string?, string?)
+	return string.match(entry, "^(%a+)%.(%a+)%.(%d)%.(%a+)$")
+end
+
+-- El mismo texto sin el casco (opción "Ocultar el casco").
+function GearLooks.WithoutHelmet(description: string): string
+	local list = {}
+	for _, entry in string.split(description, ",") do
+		if parse(entry) ~= "Helmet" then
+			table.insert(list, entry)
+		end
+	end
+	return table.concat(list, ",")
 end
 
 -- Cada pieza se ajustó una vez sobre un maniquí R15 estándar; en cada jugador
@@ -26,15 +51,31 @@ end
 type Fit = { Width: number, Y: number, X: number?, Z: number? }
 
 local SHOULDER_FITS: { [string]: { Fit } } = {
-	Plate = { { Width = 0.7, X = 0.27, Y = 0.14 }, { Width = 0.7, X = 0.27, Y = 0.14 } },
-	Leather = { { Width = 0.66, X = 0.25, Y = 0.17 }, { Width = 0.7, X = 0.25, Y = 0.18 } },
-	Cloth = { { Width = 0.64, X = 0.25, Y = 0.16 }, { Width = 0.66, X = 0.25, Y = 0.15 } },
+	Plate = {
+		{ Width = 0.7, X = 0.27, Y = 0.14 },
+		{ Width = 0.7, X = 0.27, Y = 0.14 },
+		{ Width = 0.72, X = 0.27, Y = 0.16 },
+	},
+	Leather = {
+		{ Width = 0.66, X = 0.25, Y = 0.17 },
+		{ Width = 0.7, X = 0.25, Y = 0.18 },
+		{ Width = 0.7, X = 0.25, Y = 0.18 },
+	},
+	Cloth = {
+		{ Width = 0.64, X = 0.25, Y = 0.16 },
+		{ Width = 0.66, X = 0.25, Y = 0.15 },
+		{ Width = 0.66, X = 0.25, Y = 0.16 },
+	},
 }
 
 local HELMET_FITS: { [string]: { Fit } } = {
-	Plate = { { Width = 1.15, Y = 0.12 }, { Width = 1.15, Y = 0.12 } },
-	Leather = { { Width = 1.18, Y = 0.13 }, { Width = 1.4, Y = 0.22 } },
-	Cloth = { { Width = 1.6, Y = 0.06, Z = 0.03 }, { Width = 1.55, Y = 0.08, Z = 0.08 } },
+	Plate = { { Width = 1.15, Y = 0.12 }, { Width = 1.15, Y = 0.12 }, { Width = 1.3, Y = 0.28, Z = 0.1 } },
+	Leather = { { Width = 1.18, Y = 0.13 }, { Width = 1.4, Y = 0.22 }, { Width = 1.75, Y = 0.15, Z = 0.05 } },
+	Cloth = {
+		{ Width = 1.6, Y = 0.06, Z = 0.03 },
+		{ Width = 1.55, Y = 0.08, Z = 0.08 },
+		{ Width = 1.9, Y = 0, Z = 0.1 },
+	},
 }
 
 local function shoulder(armor: string, tier: number, side: number)
@@ -70,6 +111,11 @@ local BOOT_FILL = Vector3.new(1.65, 1.2, 2.05)
 local BOOT_Y = -0.15
 -- La caña queda al fondo de la malla (la punta del pie la alarga): se adelanta.
 local BOOT_Z = -0.24
+local BOOT_Z_OF: { [string]: number } = {
+	PlateBoots3 = -0.37,
+	LeatherBoots3 = -0.37,
+	ClothBoots3 = -0.37,
+}
 local BOOT_YAW: { [string]: number } = {
 	PlateBoots1 = -55,
 	PlateBoots2 = -50,
@@ -117,8 +163,8 @@ for _, armor in { "Plate", "Leather", "Cloth" } do
 	PIECES[`Boots.{armor}`] = function(tier)
 		local model = `{armor}Boots{tier}`
 		return {
-			limb("LeftLowerLeg", model, BOOT_FILL, BOOT_Y, BOOT_Z),
-			limb("RightLowerLeg", model, BOOT_FILL, BOOT_Y, BOOT_Z),
+			limb("LeftLowerLeg", model, BOOT_FILL, BOOT_Y, BOOT_Z_OF[model] or BOOT_Z),
+			limb("RightLowerLeg", model, BOOT_FILL, BOOT_Y, BOOT_Z_OF[model] or BOOT_Z),
 		}
 	end
 end
@@ -154,6 +200,9 @@ local TURNS: { [string]: CFrame } = {
 	-- La hoja de canto, no acostada.
 	WarriorWeapon1 = CFrame.Angles(0, math.rad(90), 0),
 	WarriorWeapon2 = CFrame.Angles(0, math.rad(90), 0),
+	RangerWeapon3 = BOW_TURN,
+	-- Salió con la punta hacia abajo.
+	WarriorWeapon3 = CFrame.Angles(0, math.rad(90), 0) * CFrame.Angles(0, 0, math.pi),
 }
 
 -- Las piezas de mano de ese texto (formato de Feedback.WeaponPart, más
@@ -161,7 +210,8 @@ local TURNS: { [string]: CFrame } = {
 function GearLooks.Held(description: string): ({ any }, { [string]: boolean })
 	local parts, slots = {}, {}
 	for _, entry in string.split(description, ",") do
-		local slot, kind, tier = string.match(entry, "^(%a+)%.(%a+)%.(%d)$")
+		local slot, kind, tier, rarity = parse(entry)
+		local tint = GearLooks.Tints[rarity or ""]
 		if slot == "MainHand" and WEAPONS[kind :: string] then
 			local shape = WEAPONS[kind :: string]
 			local model = `{kind}Weapon{tier}`
@@ -169,6 +219,7 @@ function GearLooks.Held(description: string): ({ any }, { [string]: boolean })
 			table.insert(parts, {
 				Hand = shape.Hand,
 				Model = model,
+				Tint = tint,
 				Length = shape.Length,
 				Offset = (if shape.Held == "Forward" then CFrame.Angles(math.rad(-90), 0, 0) * along else along)
 					* (TURNS[model] or CFrame.identity),
@@ -179,6 +230,7 @@ function GearLooks.Held(description: string): ({ any }, { [string]: boolean })
 			table.insert(parts, {
 				Hand = "LeftHand",
 				Model = model,
+				Tint = tint,
 				Length = SHIELD_HEIGHT,
 				Offset = CFrame.new(-0.4, 0.6, -0.2)
 					* CFrame.Angles(0, math.rad(45), 0)
@@ -190,18 +242,20 @@ function GearLooks.Held(description: string): ({ any }, { [string]: boolean })
 	return parts, slots
 end
 
--- Texto que resume lo que se ve de lo puesto ("Helmet.Plate.1,..."), para
+-- Texto que resume lo que se ve de lo puesto ("Helmet.Plate.1.Rare,..."), para
 -- publicarlo como atributo del jugador.
-function GearLooks.Describe(items: { { Slot: string, Armor: string?, Class: string?, Level: number } }): string
+function GearLooks.Describe(
+	items: { { Slot: string, Armor: string?, Class: string?, Level: number, Rarity: string } }
+): string
 	local list = {}
 	for _, item in items do
 		local key = `{item.Slot}.{item.Armor or ""}`
 		if item.Slot == "MainHand" and WEAPONS[item.Class or ""] then
-			table.insert(list, `MainHand.{item.Class}.{GearLooks.Tier(item.Level)}`)
+			table.insert(list, `MainHand.{item.Class}.{GearLooks.Tier(item.Level)}.{item.Rarity}`)
 		elseif item.Slot == "OffHand" then
-			table.insert(list, `OffHand.Shield.{GearLooks.Tier(item.Level)}`)
+			table.insert(list, `OffHand.Shield.{GearLooks.Tier(item.Level)}.{item.Rarity}`)
 		elseif PIECES[key] then
-			table.insert(list, `{key}.{GearLooks.Tier(item.Level)}`)
+			table.insert(list, `{key}.{GearLooks.Tier(item.Level)}.{item.Rarity}`)
 		end
 	end
 	table.sort(list)
@@ -212,10 +266,11 @@ end
 function GearLooks.Parts(description: string): ({ any }, { [string]: boolean })
 	local parts, slots = {}, {}
 	for _, entry in string.split(description, ",") do
-		local slot, armor, tier = string.match(entry, "^(%a+)%.(%a+)%.(%d)$")
+		local slot, armor, tier, rarity = parse(entry)
 		local build = if slot then PIECES[`{slot}.{armor}`] else nil
 		if build and slot then
 			for _, part in build(tonumber(tier) :: number) do
+				part.Tint = GearLooks.Tints[rarity or ""]
 				table.insert(parts, part)
 			end
 			slots[slot] = true

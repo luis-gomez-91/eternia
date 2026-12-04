@@ -194,6 +194,10 @@ Options.Toggle,Options,Botón para abrir el menú (móvil),,Opciones
 Options.ToggleKey,Options ({key}),"Botón para abrir el menú (PC, con su tecla)",,Opciones ({key})
 Options.Controls,Controls,Sección del menú,,Controles
 Options.Graphics,Graphics,Sección del menú,,Gráficos
+Options.Appearance,Appearance,Sección del menú,,Aspecto
+Options.HideHelmet,Hide helmet,Opción del menú,,Ocultar el casco
+Options.On,Yes,Opción encendida,,Sí
+Options.Off,No,Opción apagada,,No
 Options.Volume,Volume,Sección del menú,,Volumen
 Options.PressKey,Press a key…,Esperando la tecla nueva,,Presiona una tecla…
 Options.KeyReserved,That key is reserved,"No se puede asignar (movimiento, chat, menú de Roblox)",,Esa tecla está reservada
