@@ -213,7 +213,7 @@ function FeedbackController.Play(character: Model, cueId: string, replicated: bo
 			playAnimation(character, cue.Animation, speed)
 		end
 	elseif cue.Pose then
-		Poser.Play(character, cue.Pose, speed)
+		Poser.Play(character, cue.Pose, speed, cueId)
 	end
 	local ctx: Effects.Context = {
 		character = character,

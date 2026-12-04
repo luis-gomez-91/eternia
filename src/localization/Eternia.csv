@@ -32,6 +32,7 @@ Inventory.Unequip,Unequip,Botón,,Quitar
 Inventory.OtherClassWeapon,Another class's weapon,Por qué no se puede equipar,,Arma de otra clase
 Inventory.OtherArmor,Wrong armor type,Por qué no se puede equipar,,Armadura de otro tipo
 Inventory.RequiresLevel,Requires level {level},Por qué no se puede equipar,,Requiere nivel {level}
+Inventory.NoRoom,No room in your bag,Por qué no se puede equipar un arma de dos manos o un escudo,,Sin lugar en la mochila
 Inventory.ItemInfo,{rarity} · {slot} · Lv {level} · Power {power},Detalle del ítem,,{rarity} · {slot} · Nv {level} · Poder {power}
 Stat.Strength,Strength,,,Fuerza
 Stat.Agility,Agility,,,Agilidad
@@ -54,6 +55,7 @@ Class.Mage,Mage,Glosario,,Mage
 Class.Priest,Priest,Glosario,,Sacerdote
 Class.Warlock,Warlock,Glosario,,Brujo
 Ability.WarriorCombo,Warrior combo,,,Combo de guerrero
+Ability.WarriorGreatCombo,Greatsword combo,,,Combo de mandoble
 Ability.PaladinCombo,Mace strike,,,Golpe de maza
 Ability.RangerShot,Quick shot,,,Disparo rápido
 Ability.MagicBolt,Magic bolt,,,Proyectil mágico
@@ -126,6 +128,7 @@ Item.Armor.Plate,Plate {slot},Nombre de una pieza de armadura,,{slot} de placa
 Item.Armor.Leather,Leather {slot},Nombre de una pieza de armadura,,{slot} de cuero
 Item.Armor.Cloth,Cloth {slot},Nombre de una pieza de armadura,,{slot} de tela
 Item.Weapon.Warrior,Sword,,,Espada
+Item.Weapon.Greatsword,Greatsword,Arma de dos manos del Warrior,,Mandoble
 Item.Weapon.Paladin,Mace,,,Maza
 Item.Weapon.Ranger,Bow,,,Arco
 Item.Weapon.Mage,Staff,,,Bastón

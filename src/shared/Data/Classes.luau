@@ -11,6 +11,8 @@ export type ClassDef = {
 	Resource: Resource,
 	Roles: { Role },
 	BasicAttack: string,
+	-- Ataque básico propio de una forma de llevar las armas (Data/Stances).
+	StanceAttacks: { [string]: string }?,
 	MaxResource: number,
 	-- Maná: empieza lleno y se recupera solo (esta fracción del máximo por segundo).
 	-- Energía: empieza en 0 y la genera el ataque básico.
@@ -32,6 +34,7 @@ local Classes: { [string]: ClassDef } = {
 		Resource = "Energy",
 		Roles = { "Tank", "Damage" },
 		BasicAttack = "WarriorCombo",
+		StanceAttacks = { TwoHand = "WarriorGreatCombo" },
 		MaxResource = 100,
 		ResourceRegen = 0,
 		Actives = { "Cleave", "BattleShout", "Charge" },

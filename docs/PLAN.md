@@ -1038,10 +1038,11 @@ Valores de una pieza Común de nivel 1 (la rareza los multiplica):
 |Brujo|Bastón · daga o varita con libro u orbe|
 
 - **Mismo presupuesto:** un arma de dos manos da las mismas stats que principal y secundaria juntas, y el daño por segundo queda parecido entre combinaciones.
-- **Cada combinación con su gracia:** dos manos, golpes más lentos y fuertes; dos armas, más rápidos, con más Crítico y Celeridad; escudo, más Armadura y Aguante con menos daño.
+- **Cada combinación con su gracia:** dos manos, golpes básicos más lentos y fuertes; dos armas, más rápidos, con más Crítico y Celeridad; escudo, más Armadura y Aguante con menos daño (da 0,5 de Aguante en vez de 0,5 de stat principal).
+- **Se ve cómo pelea:** con mandoble lo sostiene con las dos manos; con escudo lo lleva por delante. Cada estilo tiene su postura y sus golpes.
 - **Cada tipo con su secundaria:** hacha y ballesta, Crítico; espada, daga y arco, Celeridad; maza y martillo, Aguante.
 - Las habilidades no dependen del arma, salvo que las de escudo de Guardián y Protección piden escudo. Dos armas, solo el Warrior.
-- Al equipar un arma de dos manos, la secundaria vuelve a la mochila; si no hay espacio, no se equipa.
+- Al equipar un arma de dos manos, la secundaria vuelve a la mochila, y al revés; si no hay espacio, no se equipa. En el Poder de equipo, un arma de dos manos cuenta por las dos ranuras.
 - **Orden de construcción** (cada estilo pide su pose, animaciones y modelo): 1) Warrior con arma y escudo y con mandoble, los demás con su arma de hoy; 2) dos armas del Warrior y secundarias de los hechiceros; 3) ballesta y demás variantes.
 - **Mientras no existan las secundarias de los hechiceros:** la única mano secundaria es el escudo de Warrior y Paladín (que usan arma de una mano); Ranger, Mage, Sacerdote y Brujo usan un arma que da el presupuesto de las dos manos.
 

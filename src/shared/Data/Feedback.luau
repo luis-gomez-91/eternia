@@ -371,6 +371,29 @@ local Cues: { [string]: Cue } = {
 		},
 		Sound = sound("WarriorCombo3", 0.65, 0.04),
 	},
+	-- Warrior con mandoble: los mismos golpes, más amplios, lentos y graves.
+	WarriorGreat1 = {
+		Pose = "GreatSlashRight",
+		Effects = {
+			{ Kind = "Slash", Color = STEEL, Delay = 0.18, Size = 8, Span = 160, Roll = -20, Sweep = 1 },
+		},
+		Sound = sound("WarriorCombo1", 0.6, 0.05, { Pitch = 0.82, Delay = 0.06 }),
+	},
+	WarriorGreat2 = {
+		Pose = "GreatSlashLeft",
+		Effects = {
+			{ Kind = "Slash", Color = STEEL, Delay = 0.18, Size = 8, Span = 160, Roll = 20, Sweep = -1 },
+		},
+		Sound = sound("WarriorCombo2", 0.6, 0.05, { Pitch = 0.82, Delay = 0.06 }),
+	},
+	WarriorGreat3 = {
+		Pose = "GreatOverhead",
+		Effects = {
+			{ Kind = "Slash", Color = CRIMSON, Delay = 0.3, Size = 7, Span = 130, Roll = 90, Sweep = 1, Height = 1.2 },
+			{ Kind = "Ring", Color = STEEL, Delay = 0.38, Duration = 0.4, Size = 12, Height = -2.8 },
+		},
+		Sound = sound("WarriorCombo3", 0.75, 0.04, { Pitch = 0.85, Delay = 0.08 }),
+	},
 	Cleave = {
 		Pose = "WarriorCleave",
 		Effects = {

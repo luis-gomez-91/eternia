@@ -34,9 +34,10 @@ ItemIcons.Armor = {
 	},
 } :: { [string]: { [string]: string } }
 
--- El arma de cada clase.
+-- El arma de cada clase y las otras que usa (Items.ClassWeapons).
 ItemIcons.Weapon = {
-	Warrior = "rbxassetid://99918804050363",
+	Warrior = "rbxassetid://129710068915873",
+	Greatsword = "rbxassetid://99918804050363",
 	Paladin = "rbxassetid://109398936709100",
 	Ranger = "rbxassetid://84585595817462",
 	Mage = "rbxassetid://112143760765987",
@@ -47,9 +48,9 @@ ItemIcons.Weapon = {
 ItemIcons.Shield = "rbxassetid://126528321325013"
 ItemIcons.Amulet = "rbxassetid://129048950197190"
 
-function ItemIcons.Of(item: { Slot: string, Class: string?, Armor: string? }): string
+function ItemIcons.Of(item: { Slot: string, Class: string?, Weapon: string?, Armor: string? }): string
 	if item.Slot == "MainHand" then
-		return ItemIcons.Weapon[item.Class or ""] or ""
+		return ItemIcons.Weapon[item.Weapon or item.Class or ""] or ""
 	elseif item.Slot == "OffHand" then
 		return ItemIcons.Shield
 	elseif item.Slot == "Amulet" then

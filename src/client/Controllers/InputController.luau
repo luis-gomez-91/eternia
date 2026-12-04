@@ -8,8 +8,6 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
-local AbilityData = require(ReplicatedStorage.Shared.Data.Abilities)
-local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Loadout = require(ReplicatedStorage.Shared.Loadout)
 local PassiveData = require(ReplicatedStorage.Shared.Data.Passives)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -25,12 +23,6 @@ local FACE_MARGIN = 3
 local player = Players.LocalPlayer
 
 local InputController = {}
-
-local function currentBasicAttack(): AbilityData.BasicAttack?
-	local classId = player:GetAttribute("Class")
-	local class = if typeof(classId) == "string" then Classes[classId] else nil
-	return class and AbilityData.Abilities[class.BasicAttack]
-end
 
 local holding = false
 local startLoop: () -> ()
@@ -64,7 +56,7 @@ function InputController:Start()
 		end
 		looping = true
 		while holding do
-			local ability = currentBasicAttack()
+			local ability = Loadout.BasicAttack(player)
 			if not ability then
 				break
 			end

@@ -229,6 +229,21 @@ local Abilities: { [string]: BasicAttack } = {
 			{ Damage = 12, Recovery = 0.75, Cue = "WarriorCombo3" },
 		},
 	},
+	-- Warrior con mandoble: más lento y más fuerte, con el mismo daño y la misma
+	-- Energía por segundo que el combo de una mano.
+	WarriorGreatCombo = {
+		Id = "WarriorGreatCombo",
+		Kind = "MeleeCombo",
+		Range = 7,
+		ArcDot = 0.5,
+		ComboReset = 1.6,
+		ResourcePerHit = 7,
+		Hits = {
+			{ Damage = 8.5, Recovery = 0.65, Cue = "WarriorGreat1" },
+			{ Damage = 8.5, Recovery = 0.65, Cue = "WarriorGreat2" },
+			{ Damage = 17, Recovery = 1.05, Cue = "WarriorGreat3" },
+		},
+	},
 	-- Paladín: dos golpes de maza; el segundo, más lento, pega más.
 	PaladinCombo = {
 		Id = "PaladinCombo",

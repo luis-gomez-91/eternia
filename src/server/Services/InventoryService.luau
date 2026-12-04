@@ -205,11 +205,22 @@ local function equip(player: Player, itemId: unknown)
 	if not Items.FitsClass(item, classOf(player)) or Progression.LevelOf(player) < item.Level then
 		return
 	end
+	-- Un arma de dos manos y una secundaria no van juntas: la que estaba vuelve a
+	-- la mochila, y si no entra, no se equipa.
+	local displaced = Items.Displaced(item, data.Equipped)
+	if Items.BagAfterEquip(item, #data.Inventory, data.Equipped) > Items.InventorySize then
+		return
+	end
 	local previous = data.Equipped[item.Slot]
 	if previous then
 		data.Inventory[index] = previous -- queda en el mismo lugar de la mochila
 	else
 		table.remove(data.Inventory, index)
+	end
+	if displaced then
+		data.Equipped[displaced.Slot] = nil
+		table.insert(data.Inventory, displaced)
+		InventoryLogService.Record(player, "Unequip", displaced)
 	end
 	data.Equipped[item.Slot] = item
 	InventoryLogService.Record(player, "Equip", item)
