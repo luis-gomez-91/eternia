@@ -2,9 +2,9 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (plantillas de mobs y diferencia de nivel)
+**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 3 dic 2026 (tanda 4 del aspecto del equipo)
 
-**Próxima sesión:** "Sigue E2: tanda 4 del aspecto del equipo (color por rareza, ocultar el casco y tercer escalón). Pruébala en Studio y cierra con cerrar-cambio."
+**Próxima sesión:** "Sigue E2: rangos y rasgos de los mobs (PLAN.md, Rangos de los mobs), con su placa y su tamaño. Pruébalo en Studio y cierra con cerrar-cambio."
 
 ## Fases
 
@@ -358,8 +358,8 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
   - [x] Aspecto del equipo, tanda 1: arma de las 6 clases y escudo de Warrior y Paladín, 2 escalones (3 dic 2026, aprobada la prueba por el dueño)
   - [x] Tanda 2: casco y hombreras de cuero y tela, 2 escalones (3 dic 2026; probado en PC; falta celular real y avatares distintos)
   - [x] Tanda 3: pechera (ropa en capas), guantes y botas (piezas rígidas) en placa, cuero y tela, 2 escalones, y atuendo base (una túnica sencilla por tipo de armadura, sin pechera puesta). Probado en PC (maniquíes y avatar del dueño); falta celular real, el simulador de móvil y avatares distintos en Play
-  - [ ] Repasar el ajuste de guantes y botas en cuerpos de bloques (asoman las esquinas) y mirar pechera y botas peleando
-  - [ ] Tanda 4: color por rareza, ocultar el casco y tercer escalón
+  - [ ] Repasar el ajuste de guantes y botas en cuerpos de bloques (asoman las esquinas, y los zapatos del avatar por encima de las botas, también en el tercer escalón) y mirar pechera y botas peleando
+  - [x] Tanda 4: color por rareza, ocultar el casco y tercer escalón desde nivel de ítem 40 (3 dic 2026; probado en PC y el menú en el simulador de iPhone 17 Pro; falta avatares distintos)
   - [ ] Ícono propio por tipo de equipo normal (hoy toman prestado el de una pieza de jefe)
   - [ ] Celeridad en canalizados y ataque básico; Intelecto sube el maná máximo; las habilidades de escudo piden escudo
   - [x] Plantillas de mobs en `Data/Mobs`, sin el puente (3 dic 2026, [medido en Studio](fichas/niveles.md#medido-en-el-juego-3-dic-2026))
@@ -654,3 +654,5 @@ Ninguna por ahora.
 | 3 dic 2026 | Aspecto del equipo, tanda 2: casco (cuero) o capucha (tela) y hombreras de cuero y tela en 2 escalones; el casco puesto reemplaza la capucha del Ranger y del Brujo y el sombrero del Mage (el halo del Sacerdote se queda). 8 mallas con `generate_mesh`, mallas y texturas Approved. Las primeras hombreras de cuero y la avanzada de tela salieron como chalecos: se rehicieron pidiendo una cúpula sola. 188/188 pruebas; probado en Studio (maniquí, y Mage y Ranger con avatar real) |
 | 3 dic 2026 | Aspecto del equipo, tanda 3: pechera como ropa en capas, con las jaulas de una camiseta gratuita de Roblox sobre mallas de `generate_mesh` (sin subir nada), guantes y botas rígidos estirados a la parte, y atuendo base. 21 mallas y 21 texturas Approved. No funcionó: subir la malla reajustada desde el plugin (`CreateAssetAsync` no disponible y HTTP local fuera de la lista permitida); se usa la malla a su tamaño, con las jaulas desplazadas. Se rehicieron unas botas que salieron en par y un guante azul. 188/188 pruebas, stylua y selene limpios; en consola solo el aviso conocido del asset 203785492. Sin probar en móvil |
 | 3 dic 2026 | E2: plantillas de mobs (Débil, Normal, Resistente, Élite), todos los números de `Data/Mobs` en nivel 1 con la curva de 8%, diferencia de nivel en el daño (no en mazmorras) y XP según el color. Se quitó el puente. Los mobs de las Arenas pegaban el doble de la meta y bajaron; los jefes de mazmorra tienen entre 8 y 19% más de vida; los objetivos de los eventos tienen vida fija. Pruebas 187/187; en Studio (PC, Warrior) un mob normal cae en 8,6 a 12 s y un élite en 57 s, y Gruñón se probó 45 s. También corrieron los dos eventos de zona y el Escorpión Rey, sin errores en consola. Sin probar: otras clases, jefes completos y el simulador de móvil (no cambió la interfaz). El perfil quedó como estaba |
+| 3 dic 2026 | Merge del PR #98 |
+| 3 dic 2026 | Aspecto del equipo, tanda 4 (rama `gear-look-rarity`): la rareza tiñe la pieza con `SurfaceAppearance.Color` (una malla con textura no toma `Color`, y el `ColorMap` no se escribe en juego, así que cada plantilla de `ServerStorage.Gear` lo lleva puesto), opción de ocultar el casco y tercer escalón desde nivel de ítem 40. Decidido por Claude: Común sin tinte. 22 mallas y 22 texturas con `generate_mesh`, las 44 **Approved**. Se rehicieron el arco (traía flecha), la capucha (traía capa), las hombreras de cuero y los guantes de placa. 191 pruebas pasan, stylua y selene limpios; en Play (PC) los tres tipos de armadura, los 4 colores en el escalón 2 y el casco que se oculta y vuelve; en el simulador de iPhone 17 Pro, la sección del menú se lee (los toques no llegan ahí). En consola solo el aviso conocido del asset 203785492. Los zapatos del avatar asoman sobre las botas. Sin probar peleando ni con otros avatares. El perfil del dueño volvió a Warrior nivel 20 |

@@ -294,6 +294,24 @@ function OptionsController:Start()
 		graphicsButtons[mode] = modeButton
 	end
 
+	-- Aspecto ----------------------------------------------------------------
+	section(Locale.T("Options.Appearance"))
+	local helmetRow = row("HideHelmet")
+	local helmetName = label(helmetRow, Locale.T("Options.HideHelmet"), 14)
+	helmetName.Position = UDim2.fromOffset(10, 0)
+	helmetName.Size = UDim2.new(1, -90, 1, 0)
+	local helmetButton = button(helmetRow, "", 14)
+	helmetButton.Name = "Toggle"
+	helmetButton.AnchorPoint = Vector2.new(1, 0.5)
+	helmetButton.Position = UDim2.new(1, -4, 0.5, 0)
+	helmetButton.Size = UDim2.fromOffset(64, ROW_HEIGHT - 6)
+	helmetButton.Activated:Connect(function()
+		FeedbackController.PlayUi("Click")
+		local settings = SettingsController.Get()
+		settings.HideHelmet = not settings.HideHelmet
+		SettingsController.Set(settings)
+	end)
+
 	-- Volumen -----------------------------------------------------------------
 	section(Locale.T("Options.Volume"))
 	local volumeLabels: { [string]: TextLabel } = {}
@@ -341,6 +359,9 @@ function OptionsController:Start()
 			modeButton.BackgroundColor3 = if selected then ACCENT else DARK
 			modeButton.TextColor3 = if selected then DARK else TEXT
 		end
+		helmetButton.Text = Locale.T(if settings.HideHelmet then "Options.On" else "Options.Off")
+		helmetButton.BackgroundColor3 = if settings.HideHelmet then ACCENT else DARK
+		helmetButton.TextColor3 = if settings.HideHelmet then DARK else TEXT
 		for group, value in volumeLabels do
 			value.Text = `{Locale.Number(math.round((settings.Volumes[group] or 1) * 100))}%`
 		end

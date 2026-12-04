@@ -56,6 +56,12 @@ return function(t: any)
 		expect.equal(Settings.Sanitize({ Graphics = "Low" }).Graphics, "Low")
 	end)
 
+	t.test("ocultar el casco solo vale con true", function()
+		expect.equal(Settings.Sanitize({}).HideHelmet, false)
+		expect.equal(Settings.Sanitize({ HideHelmet = "si" }).HideHelmet, false)
+		expect.equal(Settings.Sanitize({ HideHelmet = true }).HideHelmet, true)
+	end)
+
 	t.test("el volumen se limita a 0-1 en pasos de 0,1", function()
 		local result = Settings.Sanitize({ Volumes = { SFX = 3, Music = -1, Ambience = 0.44, Voice = 0 / 0 } })
 		expect.equal(result.Volumes.SFX, 1)

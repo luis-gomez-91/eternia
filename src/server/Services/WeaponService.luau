@@ -22,6 +22,22 @@ local GRIP_OFFSET = CFrame.new(0, -0.15, -0.3)
 
 local WeaponService = {}
 
+-- Color de la rareza: la textura no se tiñe con `Color`, solo con su
+-- SurfaceAppearance (viene en la plantilla: en juego no se le puede poner textura).
+local function applyTint(part: BasePart, tint: Color3?)
+	local surface = part:FindFirstChildOfClass("SurfaceAppearance")
+	if tint and surface then
+		surface.Color = tint
+	end
+end
+
+-- Lo que se ve del equipo puesto, sin el casco si el jugador lo oculta.
+local function lookOf(player: Player): string
+	local look = player:GetAttribute("GearLook")
+	local text = if typeof(look) == "string" then look else ""
+	return if player:GetAttribute("HideHelmet") then GearLooks.WithoutHelmet(text) else text
+end
+
 local function newPiece(def: Feedback.WeaponPart, index: number): BasePart?
 	local part: BasePart
 	if def.Model then
@@ -97,7 +113,7 @@ end
 
 -- Ropa en capas: la plantilla de Gear va como accesorio y el motor la adapta al
 -- cuerpo. Los cuerpos de un set no tienen jaulas, así que ahí no se pone.
-local function wearLayered(character: Model, template: BasePart)
+local function wearLayered(character: Model, template: BasePart, tint: Color3?)
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if not humanoid or character:GetAttribute("ClassBody") ~= nil then
 		return
@@ -112,11 +128,12 @@ local function wearLayered(character: Model, template: BasePart)
 	handle.CanQuery = false
 	handle.CanTouch = false
 	handle.Massless = true
+	applyTint(handle, tint)
 	handle.Parent = accessory
 	humanoid:AddAccessory(accessory)
 end
 
-local function equipSilhouette(character: Model, classId: unknown, look: unknown)
+local function equipSilhouette(character: Model, classId: unknown, look: string)
 	local existing = character:FindFirstChild(SILHOUETTE_NAME)
 	if existing then
 		existing:Destroy()
@@ -131,7 +148,7 @@ local function equipSilhouette(character: Model, classId: unknown, look: unknown
 	-- Lo que se ve del equipo puesto tapa la pieza de silueta de la misma ranura
 	-- (GearLooks.Replaces). Una malla que
 	-- todavía no está en Gear no tapa nada.
-	local worn, covered = GearLooks.Parts(if typeof(look) == "string" then look else "")
+	local worn, covered = GearLooks.Parts(look)
 	local defs: { any } = {}
 	for _, def in worn do
 		if folder and folder:FindFirstChild(def.Model) then
@@ -165,7 +182,7 @@ local function equipSilhouette(character: Model, classId: unknown, look: unknown
 			end
 			if def.Layered then
 				if template and template:IsA("BasePart") then
-					wearLayered(character, template)
+					wearLayered(character, template, def.Tint)
 				else
 					warn(`[WeaponService] Falta ServerStorage.Gear.{def.Model}`)
 				end
@@ -186,6 +203,7 @@ local function equipSilhouette(character: Model, classId: unknown, look: unknown
 			end
 			local piece = template:Clone()
 			piece.Name = `Piece{index}`
+			applyTint(piece, def.Tint)
 			piece.Size = if def.Fill
 				then part.Size * def.Fill
 				else template.Size * (def.Width * part.Size.X / template.Size.X)
@@ -218,12 +236,11 @@ local function equipWeapon(player: Player, character: Model)
 	if not default then
 		return
 	end
-	local look = player:GetAttribute("GearLook")
 	local folder = ServerStorage:FindFirstChild("Gear")
 	local parts: { any } = {}
 	-- Una pieza puesta tapa lo que la clase lleva en esa mano.
 	local covered: { [string]: boolean } = {}
-	for _, def in (GearLooks.Held(if typeof(look) == "string" then look else "")) do
+	for _, def in (GearLooks.Held(lookOf(player))) do
 		if folder and folder:FindFirstChild(def.Model) then
 			table.insert(parts, def)
 			covered[def.Hand] = true
@@ -251,6 +268,7 @@ local function equipWeapon(player: Player, character: Model)
 		if not piece then
 			continue
 		end
+		applyTint(piece, def.Tint)
 		if def.Length then
 			piece.Size *= def.Length / piece.Size.Y
 		end
@@ -282,7 +300,7 @@ local function equip(player: Player, character: Model)
 		player:LoadCharacter() -- vuelve a entrar por CharacterAdded con el cuerpo nuevo
 		return
 	end
-	equipSilhouette(character, classId, player:GetAttribute("GearLook"))
+	equipSilhouette(character, classId, lookOf(player))
 	equipWeapon(player, character)
 end
 
@@ -295,12 +313,14 @@ local function onPlayer(player: Player)
 			equip(player, player.Character)
 		end
 	end)
-	player:GetAttributeChangedSignal("GearLook"):Connect(function()
+	local function refreshLook()
 		if player.Character then
-			equipSilhouette(player.Character, player:GetAttribute("Class"), player:GetAttribute("GearLook"))
+			equipSilhouette(player.Character, player:GetAttribute("Class"), lookOf(player))
 			equipWeapon(player, player.Character)
 		end
-	end)
+	end
+	player:GetAttributeChangedSignal("GearLook"):Connect(refreshLook)
+	player:GetAttributeChangedSignal("HideHelmet"):Connect(refreshLook)
 	if player.Character then
 		task.spawn(equip, player, player.Character)
 	end
