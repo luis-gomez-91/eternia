@@ -97,5 +97,9 @@
  "KragMace": { "mesh": "99593740636296", "texture": "109462962214923" },
  "KragGreatsword": { "mesh": "134123517941477", "texture": "79673977930721" },
  "KragBow": { "mesh": "135664575834755", "texture": "134325155331983" },
- "KragStaff": { "mesh": "115426470509232", "texture": "85370098269946" }
+ "KragStaff": { "mesh": "115426470509232", "texture": "85370098269946" },
+ "PharaohMace": { "mesh": "118580033830135", "texture": "88517441703404" },
+ "PharaohGreatsword": { "mesh": "112826874480268", "texture": "106785891536348" },
+ "PharaohBow": { "mesh": "74668625354087", "texture": "127349954606350" },
+ "PharaohStaff": { "mesh": "98975400742623", "texture": "104060559157456" }
 }
