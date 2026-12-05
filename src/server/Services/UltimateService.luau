@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local AbilityData = require(ReplicatedStorage.Shared.Data.Abilities)
+local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local DamageService = require(script.Parent.DamageService)
 
 local ATTRIBUTE = "UltimateCharge"
@@ -19,9 +20,12 @@ local function getCharge(player: Player): number
 	return if typeof(value) == "number" then value else 0
 end
 
+-- UltimateFill son puntos de nivel 1: el daño y la vida crecen con la curva de
+-- poder, y sin esto la barra se llenaría en un segundo en el nivel 50.
 local function addPoints(player: Player?, points: number)
 	if player and player.Parent and points > 0 then
-		player:SetAttribute(ATTRIBUTE, math.min(1, getCharge(player) + points / AbilityData.UltimateFill))
+		local fill = AbilityData.UltimateFill * Progression.PowerScale(Progression.LevelOf(player))
+		player:SetAttribute(ATTRIBUTE, math.min(1, getCharge(player) + points / fill))
 	end
 end
 
