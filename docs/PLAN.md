@@ -1138,7 +1138,7 @@ Lo que te pones se ve, sin un modelo por cada objeto:
 - **Atuendo base:** sin pechera puesta se ve una túnica sencilla del tipo de armadura de la clase.
 - **Rareza:** tiñe la pieza, sin modelos nuevos: Común con su color, Raro azulado, Épico morado y Legendario dorado.
 - **Ocultar el casco:** se elige en Opciones, sección Aspecto; lo dejan de ver todos.
-- **Únicos de jefes:** aspecto propio, más adelante.
+- **Únicos de jefes:** las armas y secundarias tienen modelo propio, que se toma como las de su tipo y conserva los colores de su jefe (la rareza no lo tiñe). Sus armaduras se ven como las de su tipo.
 - **Pieza de silueta de la clase:** la reemplaza la pieza de equipo de la misma ranura (las hombreras, las del Warrior; el casco o la capucha, la capucha del Ranger y del Brujo y el sombrero del Mage). El halo del Sacerdote flota y se queda.
 - **Armas y escudo:** cambian con el escalón del ítem; sin nada puesto, la clase muestra su arma de siempre. Con un arma puesta y sin secundaria, la otra mano va vacía.
 - **Por tandas:** primero armas, escudo y casco y hombreras de placa (2 escalones; el segundo desde nivel de ítem 20), después cuero y tela, después pechera, guantes y botas, y al final el tercer escalón (desde nivel de ítem 40) y la rareza.
