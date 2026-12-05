@@ -32,6 +32,7 @@ Rol principal: **Sanador** (el veneno y las crías le hacen daño a todo el grup
 | Caída | 2 (al bajar) | Círculo rojo de radio 10 en el centro, 1,5 s, con sonido de aviso | 30 de daño y derriba 1 s | Alejarse del centro |
 
 ## Qué cambia en difícil
+- Golpe básico: **Colmillo** (proyectil que sigue al objetivo, 20 cada 2,5 s, con veneno), sin zona roja. Su daño en difícil va ×3 (`HardDamage`) en vez de ×1,3; los charcos de ácido siguen con ×1,3 ([referencia](../../PLAN.md#daño-de-los-jefes)).
 - Mecánica extra: **Charcos que se juntan.** Dos charcos que se tocan forman uno más grande que dura 30 s. Si el grupo suelta los escupitajos en el centro, se queda sin lugar; hay que dejarlos en el borde, uno al lado del otro.
 
 ## Recompensas

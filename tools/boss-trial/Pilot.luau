@@ -1,6 +1,7 @@
 -- Prueba de jefe (solo para desarrollo, fuera del juego): piloto de un cliente
--- según su rama (tank, sanador o daño) contra el Ogro de la Prueba. Se pega en
--- execute_luau de cada cliente; _G.Pilot.Start() espera al ogro y pelea hasta
+-- según su rama (tank, sanador o daño) contra el Ogro de la Prueba (o el jefe
+-- de _G.PilotBoss, el Id del mob). Se pega en
+-- execute_luau de cada cliente; _G.Pilot.Start() espera al jefe y pelea hasta
 -- que muere, y deja en _G.PilotResult los usos de cada activa. No esquiva:
 -- el tank se pega al ogro, el sanador se queda a _G.HealerDistance (22) detrás
 -- del tank y el daño, al costado. Ver tools/boss-trial/README.md.
@@ -27,6 +28,10 @@ local DPS = {
 	["Paladin.Holy"] = { 4, { "Consecration", "HolyStrike" } },
 	["Priest.Discipline"] = { 0, { "Atonement", "Penance", "Smite" } },
 }
+-- Ayudantes que hay que romper primero (escudo de Krag, sanadores del Faraón):
+-- el daño va hacia ellos y el sanador les tira lo que le sobra; el tank sigue con
+-- el jefe.
+local PRIORITY = { LivingRoot = true, MummyPriest = true, StoneAnkh = true }
 local TANKS = { ["Warrior.Guardian"] = true, ["Paladin.Protection"] = true }
 local HEALERS = { ["Priest.Light"] = true, ["Paladin.Holy"] = true, ["Priest.Discipline"] = true }
 
@@ -57,6 +62,21 @@ local function tankChar()
 	return nil
 end
 
+-- El ayudante de PRIORITY vivo más cercano, si hay alguno.
+local function priorityAdd(from)
+	local best, bestDist = nil, math.huge
+	for _, model in workspace.Enemies:GetChildren() do
+		local root = model:FindFirstChild("HumanoidRootPart")
+		if PRIORITY[model.Name] and root and (model:GetAttribute("Health") or 0) > 0 then
+			local dist = (root.Position - from).Magnitude
+			if dist < bestDist and dist < 80 then
+				best, bestDist = model, dist
+			end
+		end
+	end
+	return best
+end
+
 local function run()
 	local spec = attr("Spec")
 	local class = string.split(spec, ".")[1]
@@ -67,7 +87,7 @@ local function run()
 	local boss
 	repeat
 		task.wait(0.2)
-		boss = workspace.Enemies:FindFirstChild("TrialOgre")
+		boss = workspace.Enemies:FindFirstChild(_G.PilotBoss or "TrialOgre")
 	until boss and (boss:GetAttribute("Health") or 1) > 0
 	if role ~= "Tank" then
 		task.wait(3)
@@ -94,10 +114,8 @@ local function run()
 	end
 	local function canUse(id)
 		local def = Abilities.Actives[id]
-		if not def or not Loadout.PlayerAbilitySlot then
-			-- sigue
-		end
-		if not def then
+		-- Solo las que tiene en la barra (en las mazmorras, con menos nivel, faltan).
+		if not def or not Loadout.PlayerSlotOf(player, id) then
 			return false
 		end
 		local now = os.clock()
@@ -136,7 +154,14 @@ local function run()
 		if not bossRoot then
 			break
 		end
-		local bpos = bossRoot.Position
+		-- A quién se le pega: el jefe, o el ayudante que hay que romper primero.
+		local foe = boss
+		if role ~= "Tank" then
+			foe = priorityAdd(root.Position) or boss
+		end
+		local foeRoot = foe:FindFirstChild("HumanoidRootPart") or bossRoot
+		-- El sanador se ubica según el jefe (cerca del tank) aunque le pegue a otro.
+		local bpos = if foe == boss or role == "Healer" then bossRoot.Position else foeRoot.Position
 		-- Posición
 		if now - lastMove > 0.15 then
 			lastMove = now
@@ -239,7 +264,7 @@ local function run()
 							break
 						end
 					elseif canUse(id) then
-						cast(id, boss)
+						cast(id, foe)
 						if id == "Renew" then
 							effect[id] = now + 6
 						elseif id == "BeaconOfLight" then
@@ -258,7 +283,7 @@ local function run()
 				if spare then
 					for _, id in plan[2] do
 						if canUse(id) then
-							cast(id, boss)
+							cast(id, foe)
 							if id == "BattleShout" then
 								effect[id] = now + 8
 							end
@@ -269,7 +294,7 @@ local function run()
 			end
 		end
 		if os.clock() >= busy and not pending and now >= nextSwing then
-			Use:FireServer("BasicAttack", boss)
+			Use:FireServer("BasicAttack", foe)
 			swing = if now - nextSwing > basic.ComboReset then 1 else swing % #basic.Hits + 1
 			local recovery = Gear.Hasted(basic.Hits[swing].Recovery, haste)
 			nextSwing = (if now - nextSwing < 0.06 then nextSwing else now) + recovery

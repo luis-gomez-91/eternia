@@ -9,3 +9,17 @@ Pelea del Ogro de la Prueba (`TrialOgre`, nivel 50) con tank, sanador y daño en
 5. Al terminar, devolver cada perfil con `DevData:Invoke("Restore", player, HttpService:JSONDecode(copia))`.
 
 Los pilotos no esquivan: el daño recibido es el peor caso. El daño, a 10 studs, se come el Pisotón; el sanador, a 22 detrás del tank, solo las rocas. No usan la definitiva salvo el tank bajo 35% y el sanador con 2 bajo 50%.
+
+## Jefes de mazmorra
+
+Los pilotos caminan en línea recta: si un pilar queda entre el grupo y el jefe (Gruñón, en la Guarida), el tank no llega. Antes de `Pilot.Start()`, poner a los 3 a la vista del jefe, a unos 22 studs.
+
+Mismos pilotos contra los 3 jefes de una mazmorra en difícil (`Dungeon.luau`), con el nivel del jefe en difícil: 12 en la Guarida y 22 en la Tumba, equipo Raro de ese nivel y los puntos de rama repartidos (activas a rango 2 y lo que sobra en las pasivas). Resultado en [PLAN.md](../../docs/PLAN.md#daño-de-los-jefes).
+
+1. Servidor y 3 clientes como arriba.
+2. En el servidor: `_G.TrialDungeon = { Id = "BlackrootDen", Level = 12 }` (o `{ Id = "ForgottenTomb", Level = 22 }`) y el contenido de `Dungeon.luau`. Guarda las copias de los perfiles como `Setup.luau` y arma la partida con los 3 (`Dungeon:Invoke("Start", { jugadores }, "Hard", id)`).
+3. En cada cliente: `Pilot.luau` y `_G.Pilot.SelectClass("<Clase>")`.
+4. Cada pelea: servidor `_G.TrialStage(n)` (n = 1, 2 o 3; `_G.TrialStage(n, 0.6)` multiplica el daño del jefe por 0,6 sin reiniciar el Play), cada cliente `_G.PilotBoss = "<Id del jefe>"` y `_G.Pilot.Start()`, servidor `return _G.TrialFight(110)`. Si el jefe sigue vivo al límite, lo quita y da el resumen de lo peleado.
+5. Al terminar, devolver los perfiles como arriba.
+
+`Dungeon:Invoke("Respawn", jugador, sala)` vuelve a poner los mobs de esa sala y da las otras por limpias. El daño y el sanador les pegan primero a los ayudantes que hay que romper (raíces vivas de Krag, sacerdotes y ankh del Faraón); con un solo piloto de daño, las raíces de Krag no caen a tiempo y la pelea entera no se termina.

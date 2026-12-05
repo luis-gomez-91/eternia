@@ -1,6 +1,7 @@
 --!strict
 -- Pruebas de Data/Mobs: plantillas y golpe básico (PLAN.md, "Curva de poder").
 
+local Dungeons = require(script.Parent.Dungeons)
 local Mobs = require(script.Parent.Mobs)
 
 return function(t: any)
@@ -21,6 +22,30 @@ return function(t: any)
 		do
 			local attack = Mobs.Attacks[id]
 			expect.equal(attack.Damage / attack.Cooldown, 3)
+		end
+	end)
+
+	t.test("en difícil cada jefe de mazmorra tiene un golpe básico sin zona roja", function()
+		for _, dungeon in Dungeons.ById do
+			for _, room in dungeon.Rooms do
+				if not room.Boss then
+					continue
+				end
+				for _, spawnDef in room.Spawns do
+					local boss = Mobs.Mobs[spawnDef.Mob]
+					expect.truthy(boss.HardDamage)
+					for _, phase in boss.Phases or {} do
+						local basic = false
+						for _, list in { phase.Attacks, phase.HardAttacks or {} } do
+							for _, id in list do
+								local attack = Mobs.Attacks[id]
+								basic = basic or attack.Kind == "Melee" or attack.Homing == true
+							end
+						end
+						expect.truthy(basic)
+					end
+				end
+			end
 		end
 	end)
 end

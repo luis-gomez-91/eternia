@@ -32,6 +32,7 @@ Rol principal: **Sanador y Daño** (el sanador sostiene al grupo y el daño cort
 | Plaga de escarabajos | 2 | 5 círculos rojos de radio 3 al azar, 1,2 s | 20 de daño; de cada círculo sale un Escarabajo Cavador (sin XP) que embiste a quien esté más cerca | Salir de los círculos y matar los escarabajos antes de que embistan |
 
 ## Qué cambia en difícil
+- Golpe básico: **Chispa del ankh** (proyectil sagrado que sigue al objetivo, 24 cada 2,5 s). Su daño en difícil va ×2,2 (`HardDamage`) en vez de ×1,3 ([referencia](../../PLAN.md#daño-de-los-jefes)).
 - Mecánica extra: **Vínculo de ankh.** Cada vez que llama la Corte, une a la sacerdotisa con una de sus momias con un haz dorado visible; mientras el vínculo está, la sacerdotisa recibe **50% menos** de daño. Hay que matar a la momia vinculada (con su escudo) para dejarla vulnerable; si el vínculo dura 15 s, la momia se disuelve y la sacerdotisa se cura 5%.
 - Vida y daño de los jefes y mobs de la mazmorra: ver la [ficha de la mazmorra](../mazmorras/tumba-del-faraon-olvidado.md#qué-cambia-en-difícil).
 

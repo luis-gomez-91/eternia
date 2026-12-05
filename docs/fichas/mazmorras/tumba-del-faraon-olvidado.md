@@ -73,7 +73,7 @@ XP: **9.500 de base** en normal (presupuesto de la [ficha de las Arenas Rojas](.
 - **Difícil:** XP ×1,5 (unos 14.250), oro ×2, piezas Raras y Épicas, a veces Legendaria; 20 insignias; la apariencia en otro color; 1,5% de la montura **Escarabajo Dorado** en Ankhamon; título "Vencedor de la Tumba del Faraón Olvidado".
 
 ## Qué cambia en difícil
-- Nivel 20 y grupo de 4 (se recomiendan un tank y un sanador; el Poder de equipo mínimo lo fija la Fase 4). Vida de jefes y mobs ×1,5 sobre la normal de 4 jugadores y daño ×1,3.
+- Nivel 20 y grupo de 4 (se recomiendan un tank y un sanador; el Poder de equipo mínimo lo fija la Fase 4). Vida de jefes y mobs ×1,5 sobre la normal de 4 jugadores y daño ×1,3 (los jefes pegan con el suyo y suman un golpe básico: ver su ficha).
 - Un mob más por grupo y 2 charcos por tanda en el pasillo.
 - Cada jefe suma una mecánica extra (en su ficha).
 
