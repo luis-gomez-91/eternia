@@ -15,12 +15,13 @@ export type State = {
 	armed: { [string]: boolean }, -- activas usadas que todavía no golpearon
 	stacks: number,
 	stacksUntil: number,
+	shownAt: number, -- último aviso en pantalla del daño extra
 }
 
 local WeaponEffects = {}
 
 function WeaponEffects.new(): State
-	return { hits = 0, discount = 0, armed = {}, stacks = 0, stacksUntil = 0 }
+	return { hits = 0, discount = 0, armed = {}, stacks = 0, stacksUntil = 0, shownAt = -math.huge }
 end
 
 -- Cuenta un golpe básico que acertó; true si a este le toca el efecto.
@@ -37,14 +38,16 @@ function WeaponEffects.BasicHit(effect: EffectDef?, state: State): boolean
 end
 
 -- Golpe de la activa `abilityId`: suma una acumulación por uso, aunque le pegue a varios.
-function WeaponEffects.ActiveHit(effect: EffectDef?, state: State, abilityId: string, now: number)
+-- Devuelve cuántas lleva, o nil si este golpe no sumó.
+function WeaponEffects.ActiveHit(effect: EffectDef?, state: State, abilityId: string, now: number): number?
 	if not effect or not effect.Stack or not state.armed[abilityId] then
-		return
+		return nil
 	end
 	state.armed[abilityId] = nil
 	local current = if now < state.stacksUntil then state.stacks else 0
 	state.stacks = math.min(current + 1, effect.Max :: number)
 	state.stacksUntil = now + (effect.Duration :: number)
+	return state.stacks
 end
 
 -- Multiplicador de daño contra un enemigo con esa fracción de vida, con o sin escudo.

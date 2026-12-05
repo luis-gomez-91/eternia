@@ -1086,6 +1086,14 @@ Item.Effect.PharaohMace,"When you heal with an ability, {chance}% chance to also
 Item.Effect.PharaohGreatsword,"Each ability that hits gives +{stack}% damage for {duration} s, up to {max} times.",Efecto de un arma única,,"Cada habilidad que golpea da +{stack}% de daño por {duration} s, hasta {max} veces."
 Item.Effect.PharaohBow,+{shielded}% damage to enemies with a shield.,Efecto de un arma única,,+{shielded}% de daño a enemigos con escudo.
 Item.Effect.PharaohStaff,Interrupting a spell gives back {mana}% of your mana.,Efecto de un arma única,,Interrumpir un hechizo devuelve {mana}% de tu maná.
+Item.Proc.KragMace,Shield,Aviso corto: actuó el efecto del arma única,,Escudo
+Item.Proc.KragGreatsword,+{value}% damage,Aviso corto: actuó el efecto del arma única,,+{value}% de daño
+Item.Proc.KragBow,Rooted,Aviso corto: actuó el efecto del arma única,,Enraizado
+Item.Proc.KragStaff,Next ability -{value}% cost,Aviso corto: actuó el efecto del arma única,,Próxima: -{value}% de costo
+Item.Proc.PharaohMace,Shield,Aviso corto: actuó el efecto del arma única,,Escudo
+Item.Proc.PharaohGreatsword,+{value}% damage,Aviso corto: actuó el efecto del arma única,,+{value}% de daño
+Item.Proc.PharaohBow,+{value}% damage,Aviso corto: actuó el efecto del arma única,,+{value}% de daño
+Item.Proc.PharaohStaff,+{value}% mana,Aviso corto: actuó el efecto del arma única,,+{value}% de maná
 Npc.Action.Uniques,Boss treasures,Botón de la Vigía Sela: comprar objetos únicos de jefes con Insignias,,Tesoros de jefes
 Shop.Prompt,I trade Insignias for boss treasures. From which dungeon?,Tienda de únicos: elegir mazmorra,,Cambio Insignias por tesoros de jefes. ¿De qué mazmorra?
 Shop.Owned,You have {insignias} Insignias,Insignias que tiene el jugador,,Tienes {insignias} Insignias

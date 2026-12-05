@@ -64,6 +64,8 @@ local DEFAULT_CLASS = "Warrior"
 local REGEN_INTERVAL = 0.5
 -- Margen de latencia para el tiempo de carga de un hechizo.
 local CAST_TOLERANCE = 0.15
+-- El aviso del daño extra de un arma única sale como mucho cada este número de segundos.
+local WEAPON_SHOW_INTERVAL = 0.5
 -- Atributo del personaje que pone DodgeService: fin de la invulnerabilidad del esquive.
 local INVULNERABLE_ATTRIBUTE = "InvulnerableUntil"
 -- Sin daño en el plano vertical (muro).
@@ -303,6 +305,11 @@ local function weaponEffect(player: Player): Uniques.EffectDef?
 	return if typeof(id) == "string" then Uniques.Effects[id] else nil
 end
 
+-- Avisa al dueño del arma que su efecto actuó (lo dibuja WeaponEffectController).
+local function showWeaponEffect(player: Player, stacks: number?)
+	Remotes.Event("WeaponProc"):FireClient(player, player:GetAttribute("WeaponEffect"), stacks)
+end
+
 -- Bastón del Rey Goblin: la próxima activa cuesta menos. Se publica para que el
 -- cliente la deje usar.
 local function setDiscount(player: Player, state: PlayerState, discount: number)
@@ -366,11 +373,11 @@ local function graceBonus(player: Player, character: Model): number
 	return 1
 end
 
--- Escudo de `amount` sobre el personaje; no pisa uno más grande.
-local function grantAbsorb(character: Model, amount: number, duration: number)
+-- Escudo de `amount` sobre el personaje; no pisa uno más grande. Devuelve si lo puso.
+local function grantAbsorb(character: Model, amount: number, duration: number): boolean
 	amount = math.floor(amount + 0.5)
 	if amount <= 0 then
-		return
+		return false
 	end
 	local current = character:GetAttribute("Shield")
 	local untilTime = character:GetAttribute("ShieldUntil")
@@ -379,15 +386,15 @@ local function grantAbsorb(character: Model, amount: number, duration: number)
 	if not active or amount > current then
 		character:SetAttribute("Shield", amount)
 		character:SetAttribute("ShieldUntil", now + duration)
+		return true
 	end
+	return false
 end
 
 -- Escudo sobre el personaje (fracción de su vida); no pisa uno más grande.
-local function grantShield(character: Model, fraction: number, duration: number)
+local function grantShield(character: Model, fraction: number, duration: number): boolean
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
-	if humanoid then
-		grantAbsorb(character, humanoid.MaxHealth * fraction, duration)
-	end
+	return humanoid ~= nil and grantAbsorb(character, humanoid.MaxHealth * fraction, duration)
 end
 
 -- Curación de una activa. Maza del Faraón: puede dejar una parte como escudo.
@@ -395,7 +402,9 @@ local function activeHeal(player: Player, character: Model, amount: number)
 	DamageService.Heal(character, math.floor(amount + 0.5), player)
 	local effect = weaponEffect(player)
 	if effect and effect.Absorb and amount > 0 and math.random() < (effect.Chance :: number) then
-		grantAbsorb(character, amount * effect.Absorb, effect.Duration :: number)
+		if grantAbsorb(character, amount * effect.Absorb, effect.Duration :: number) then
+			showWeaponEffect(player)
+		end
 	end
 end
 
@@ -463,7 +472,14 @@ local function damageMultiplier(player: Player, state: PlayerState, target: Mode
 	-- Mandobles del Rey Goblin y del Faraón, Arco del Faraón.
 	local shieldHp = target:GetAttribute("ShieldHP")
 	local shielded = typeof(shieldHp) == "number" and shieldHp > 0
-	multiplier *= WeaponEffects.Damage(weaponEffect(player), state.weapon, healthFraction(target), shielded, now)
+	local effect = weaponEffect(player)
+	local weaponBonus = WeaponEffects.Damage(effect, state.weapon, healthFraction(target), shielded, now)
+	multiplier *= weaponBonus
+	-- Las acumulaciones del Mandoble del Faraón se avisan al sumarlas.
+	if weaponBonus > 1 and effect and not effect.Stack and now - state.weapon.shownAt >= WEAPON_SHOW_INTERVAL then
+		state.weapon.shownAt = now
+		showWeaponEffect(player)
+	end
 	-- Miseria: el enemigo debilitado por un Brujo recibe más daño de todos.
 	multiplier *= 1 + Status.Misery(target)
 	local sniper = passive(player, "Sniper", "Bonus")
@@ -580,6 +596,7 @@ local function interrupt(player: Player, target: Model)
 	local max = player:GetAttribute("MaxResource")
 	if effect and effect.Mana and typeof(max) == "number" then
 		addResource(player, max * effect.Mana)
+		showWeaponEffect(player)
 	end
 end
 
@@ -666,7 +683,10 @@ local function hit(
 	local character = player.Character
 	local now = os.clock()
 	if def then
-		WeaponEffects.ActiveHit(weaponEffect(player), state.weapon, def.Id, now)
+		local stacks = WeaponEffects.ActiveHit(weaponEffect(player), state.weapon, def.Id, now)
+		if stacks then
+			showWeaponEffect(player, stacks)
+		end
 	end
 	-- Ira vengadora: cura una parte del daño mientras dura.
 	if character and now < state.transformUntil and state.transformDrain > 0 then
@@ -1167,10 +1187,13 @@ local function basicAttack(player: Player, target: unknown)
 			local effect = weaponEffect(player)
 			if effect and WeaponEffects.BasicHit(effect, state.weapon) then
 				if effect.Shield and player.Character then
-					grantShield(player.Character, effect.Shield, effect.Duration :: number)
+					if grantShield(player.Character, effect.Shield, effect.Duration :: number) then
+						showWeaponEffect(player)
+					end
 				end
 				if effect.Root and not hitEnemy:GetAttribute("Boss") then
 					Status.Root(hitEnemy, effect.Root)
+					showWeaponEffect(player)
 				end
 			end
 			-- Misericordia: el rayo de luz cura al aliado más herido.
@@ -1864,6 +1887,7 @@ local function useActive(player: Player, abilityId: string, target: unknown)
 		local effect = weaponEffect(player)
 		if effect and effect.Discount and math.random() < (effect.Chance :: number) then
 			setDiscount(player, state, effect.Discount)
+			showWeaponEffect(player)
 		end
 	end
 	for _, listener in activeListeners do

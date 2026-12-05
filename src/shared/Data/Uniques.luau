@@ -129,7 +129,8 @@ boss("MummyPriestess", "Priestess", SECOND, SECOND_WEAPONS)
 boss("Pharaoh", "Pharaoh", LAST, LAST_WEAPONS, "Seal")
 
 -- Efecto de cada arma del jefe final, por el Id del único. Su texto es la clave
--- Item.Effect.<Id>, con los números de aquí como argumentos en minúscula.
+-- Item.Effect.<Id>, con los números de aquí como argumentos en minúscula, y el aviso
+-- en pantalla cuando actúa, Item.Proc.<Id>.
 Uniques.Effects = {
 	KragMace = { Every = 5, Shield = 0.05, Duration = 6 },
 	KragGreatsword = { Below = 0.3, Damage = 0.08 },
@@ -152,6 +153,17 @@ function Uniques.EffectText(item: Items.Item): string?
 		args[string.lower(name)] = if value < 1 then math.round(value * 1000) / 10 else value
 	end
 	return Locale.T(`Item.Effect.{item.Unique}`, args)
+end
+
+-- Aviso corto de que el efecto actuó (clave Item.Proc.<Id>). `stacks`: las
+-- acumulaciones que lleva, si las tiene.
+function Uniques.ProcText(id: string, stacks: number?): string
+	local effect = Uniques.Effects[id]
+	local value = effect.Damage or effect.Shielded or effect.Discount or effect.Mana or 0
+	if effect.Stack then
+		value = effect.Stack * (stacks or 1)
+	end
+	return Locale.T(`Item.Proc.{id}`, { value = math.round(value * 1000) / 10 })
 end
 
 -- Id del único con efecto entre las piezas que suman stats (nil si no hay).
