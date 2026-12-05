@@ -2319,7 +2319,16 @@ local function updateAura(mob: Mob, now: number)
 			and flatDistance(other.root.Position, center) <= aura.Radius
 		then
 			local health = other.model:GetAttribute("Health")
-			if aura.Heal > 0 and typeof(health) == "number" and health > 0 and health < other.maxHealth then
+			-- A los jefes no: un 4% de su vida por segundo es demasiado, y mientras
+			-- son inmunes (escudo de Krag) el grupo no puede devolvérselo. Los que
+			-- curan a un jefe son los `Healers` de su fase.
+			if
+				aura.Heal > 0
+				and not other.def.Boss
+				and typeof(health) == "number"
+				and health > 0
+				and health < other.maxHealth
+			then
 				other.model:SetAttribute(
 					"Health",
 					math.min(other.maxHealth, health + other.maxHealth * aura.Heal * TICK)
