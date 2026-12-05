@@ -12,7 +12,7 @@ Estatua de arenisca tres veces más alta que un jugador, con cuerpo de guerrero 
 ## Qué pone a prueba
 Rol principal: **Daño** (concentrar para romper el escudo) con el **Tank** sosteniendo al jefe lejos del grupo (el Pisotón empuja). En normal se puede jugar solo y no exige roles; en difícil, el sanador cubre al que recibe la explosión del escudo.
 
-**Duración objetivo:** 2 a 3 min. Con 11.000 de vida para un jugador y unos 85 a 95 de daño por segundo en nivel 19, son unos 125 s pegando más el escudo.
+**Duración objetivo:** 1,5 a 2,5 min en difícil con 3 jugadores (tank, sanador y daño; [referencia](../../PLAN.md#daño-de-los-jefes)). Con 4.000 de vida de nivel 1 (crece con la curva de poder), un grupo de 3 en nivel 22 le hace unos 830 de daño por segundo y lo mata en unos 100 s rompiendo los escudos (medido el 5 dic 2026).
 
 **XP:** 1.600.
 
@@ -27,13 +27,13 @@ Rol principal: **Daño** (concentrar para romper el escudo) con el **Tank** sost
 |---|---|---|---|---|
 | Lanzazo | 1 y 2 | Rectángulo rojo de 14 de largo y 7 de ancho al frente, 1,3 s | 70 de daño | Salir de la línea hacia un costado |
 | Pisotón | 1 y 2 | Círculo rojo de radio 8 alrededor, 1,5 s | 55 de daño y empuja 12 studs | Alejarse del jefe o esquivar con Q |
-| Escudo de arena | 1 y 2 | Arena que gira y brilla dorada 1,5 s, con sonido de aviso | Se cubre con un escudo que absorbe **12% de su vida máxima** (1.320 para 1 jugador, con la escala del grupo) durante 10 s. Si se rompe en ese tiempo, queda aturdido 3 s y recibe +30% de daño esos 3 s. Si dura los 10 s, se disuelve y lo cura 5% (550) | Todos al jefe (el que tenga más daño empieza); la barra del escudo se ve sobre su barra de vida |
+| Escudo de arena | 1 y 2 | Arena que gira y brilla dorada 1,5 s, con sonido de aviso | Se cubre con un escudo que absorbe **6% de su vida máxima** (240 para 1 jugador en nivel 1, con la escala del grupo y la curva de poder) durante 10 s. Si se rompe en ese tiempo, queda aturdido 3 s y recibe +30% de daño esos 3 s. Si dura los 10 s, se disuelve y lo cura 5% | Todos al jefe (el que tenga más daño empieza); la barra del escudo se ve sobre su barra de vida |
 | Remolinos | 2 | 3 círculos rojos de radio 4, uno bajo cada jugador (hasta 3) y el resto al azar, 1,2 s | 25 de daño; dejan un charco de arena de 8 s que ralentiza 40% | Salir del círculo y no pelear dentro de los charcos |
 | Lluvia de lanzas | 2 | 6 círculos rojos de radio 3 al azar, 1 s; 2 tandas | 35 de daño | Salir de los círculos |
 
 ## Qué cambia en difícil
 - Golpe básico: **Estocada** (cuerpo a cuerpo, 18 cada 2,5 s). Su daño en difícil va ×1,8 (`HardDamage`) en vez de ×1,3 ([referencia](../../PLAN.md#daño-de-los-jefes)).
-- Mecánica extra: **Escudo con explosión.** El Escudo de arena absorbe **20%** de su vida máxima (no 12%) y, si no se rompe en los 10 s, además de curarlo explota: 60 de daño a todo el grupo y empuja. Hay que concentrar todo el daño, no repartirlo.
+- Mecánica extra: **Escudo con explosión.** El Escudo de arena absorbe **5%** de su vida máxima (no 6%; con la vida ×1,5 de difícil es más que en normal) y, si no se rompe en los 10 s, además de curarlo explota: 60 de daño a todo el grupo y empuja. Hay que concentrar todo el daño, no repartirlo.
 - Vida y daño de los jefes y mobs de la mazmorra: ver la [ficha de la mazmorra](../mazmorras/tumba-del-faraon-olvidado.md#qué-cambia-en-difícil).
 
 ## Recompensas

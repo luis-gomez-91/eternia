@@ -4,7 +4,8 @@
 -- execute_luau de cada cliente; _G.Pilot.Start() espera al jefe y pelea hasta
 -- que muere, y deja en _G.PilotResult los usos de cada activa. No esquiva:
 -- el tank se pega al ogro, el sanador se queda a _G.HealerDistance (22) detrás
--- del tank y el daño, al costado. Ver tools/boss-trial/README.md.
+-- del tank y el daño, al costado. Sí corta las canalizaciones del jefe con la
+-- activa que interrumpe de su clase. Ver tools/boss-trial/README.md.
 local RS = game:GetService("ReplicatedStorage")
 local Run = game:GetService("RunService")
 local Players = game:GetService("Players")
@@ -32,6 +33,16 @@ local DPS = {
 -- el daño va hacia ellos y el sanador les tira lo que le sobra; el tank sigue con
 -- el jefe.
 local PRIORITY = { LivingRoot = true, MummyPriest = true, StoneAnkh = true }
+-- Activa de cada clase que corta una canalización o un hechizo (`Interrupt`):
+-- se usa primero cuando el jefe tiene la barra de hechizo (atributo CastAttack).
+local KICKS = {
+	Warrior = "Charge",
+	Paladin = "HolyStrike",
+	Ranger = "PowerShot",
+	Mage = "ArcaneOrb",
+	Priest = "Smite",
+	Warlock = "ShadowBlast",
+}
 local TANKS = { ["Warrior.Guardian"] = true, ["Paladin.Protection"] = true }
 local HEALERS = { ["Priest.Light"] = true, ["Paladin.Holy"] = true, ["Priest.Discipline"] = true }
 
@@ -62,15 +73,17 @@ local function tankChar()
 	return nil
 end
 
--- El ayudante de PRIORITY vivo más cercano, si hay alguno.
+-- El ayudante de PRIORITY vivo (a menos de 80 studs) con más vida: así caen
+-- casi a la vez, como piden los sacerdotes del Faraón y las raíces de Krag.
 local function priorityAdd(from)
-	local best, bestDist = nil, math.huge
+	local best, bestFraction = nil, -1
 	for _, model in workspace.Enemies:GetChildren() do
 		local root = model:FindFirstChild("HumanoidRootPart")
-		if PRIORITY[model.Name] and root and (model:GetAttribute("Health") or 0) > 0 then
-			local dist = (root.Position - from).Magnitude
-			if dist < bestDist and dist < 80 then
-				best, bestDist = model, dist
+		local health = model:GetAttribute("Health") or 0
+		if PRIORITY[model.Name] and root and health > 0 and (root.Position - from).Magnitude < 80 then
+			local fraction = health / (model:GetAttribute("MaxHealth") or health)
+			if fraction > bestFraction then
+				best, bestFraction = model, fraction
 			end
 		end
 	end
@@ -207,7 +220,12 @@ local function run()
 		if now >= gcd then
 			local done = false
 			local hp = hum.Health / hum.MaxHealth
-			if role == "Tank" then
+			local kick = KICKS[class]
+			if boss:GetAttribute("CastAttack") and kick and canUse(kick) then
+				cast(kick, boss)
+				log.Kick = (log.Kick or 0) + 1
+				done = true
+			elseif role == "Tank" then
 				if hp < 0.35 and ultimate() then
 					done = true
 				elseif hp < 0.5 and canUse("ShieldWall") then
@@ -316,11 +334,23 @@ _G.Pilot = {
 	Start = function()
 		_G.PilotResult = nil
 		task.spawn(function()
-			local ok, err = pcall(run)
-			if not ok then
-				_G.PilotResult = "error: " .. tostring(err)
-				warn("[Piloto]", err)
-			end
+			-- Si muere, vuelve a la pelea al reaparecer (mientras el jefe viva).
+			repeat
+				local ok, err = pcall(run)
+				if not ok then
+					_G.PilotResult = "error: " .. tostring(err)
+					warn("[Piloto]", err)
+					return
+				end
+				local boss = workspace.Enemies:FindFirstChild(_G.PilotBoss or "TrialOgre")
+				local bossAlive = boss and (boss:GetAttribute("Health") or 0) > 0
+				if bossAlive then
+					repeat
+						task.wait(1)
+						local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+					until hum and hum.Health > 0
+				end
+			until not bossAlive
 		end)
 	end,
 	SelectClass = function(class)

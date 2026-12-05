@@ -12,7 +12,7 @@ Momia de unas 2,5 veces la altura de un jugador, vendas doradas sobre piel de ar
 ## Qué pone a prueba
 Rol principal: **todos**. El **Tank** sostiene a Ankhamon y recibe el Cetrazo; el **Daño** rompe el escudo y los ankh; el **Sanador** aguanta las marcas de la fase 3. En normal se puede jugar solo (los números de la fase 2 se ajustan a un jugador: un solo sacerdote).
 
-**Duración objetivo:** 3 a 4 min. Con 22.000 de vida para un jugador y unos 90 a 100 de daño por segundo en nivel 20, son unos 230 s con la ventana de daño extra de la fase 2.
+**Duración objetivo:** 2,5 a 3,5 min en difícil con 3 jugadores (tank, sanador y daño; [referencia](../../PLAN.md#daño-de-los-jefes)). Con 4.500 de vida de nivel 1 (crece con la curva de poder), un grupo de 3 en nivel 22 lo mata en unos 210 s: con 5.000 tardó 227 s (fase 1 en 50 s; sacerdotes 30 s, que lo curan del 65 al 78%; ankh 40 s; medido el 5 dic 2026).
 
 **XP:** 4.000.
 
@@ -20,10 +20,10 @@ Rol principal: **todos**. El **Tank** sostiene a Ankhamon y recibe el Cetrazo; e
 | Fase | Empieza con vida | Qué cambia |
 |---|---|---|
 | 1 | 100% | Cetrazo, Mayal y Orbes de sol. Velocidad 13 |
-| 2 | 65% | Vuelve al trono: el Sol eterno lo cubre con un **escudo de 25% de su vida** (5.500) y 2 Sacerdotes Vendados lo curan 3% por segundo cada uno mientras estén vivos y el rayo dorado los una. Cetrazo y Orbes siguen. Al romper el escudo, queda aturdido 5 s y recibe +40% de daño |
-| 3 | 35% | Despierta la tormenta (banner "¡Ankhamon despierta la tormenta!"): esperas un 25% más cortas, Muro de arena y Maldición del faraón; 2 Ankh de piedra en la sala lo curan 1,5% por segundo cada uno hasta romperlos |
+| 2 | 65% | Vuelve al trono: el Sol eterno lo cubre con un **escudo de 10% de su vida** y 2 Sacerdotes Vendados lo curan 0,25% por segundo cada uno mientras estén vivos (entre los dos, más o menos lo que le pega un grupo de 3) y el rayo dorado los una. Cetrazo y Orbes siguen. Al romper el escudo, queda aturdido 5 s y recibe +40% de daño |
+| 3 | 35% | Despierta la tormenta (banner "¡Ankhamon despierta la tormenta!"): esperas un 25% más cortas, Muro de arena y Maldición del faraón; 2 Ankh de piedra en la sala lo curan 0,25% por segundo cada uno hasta romperlos |
 
-Si el escudo de la fase 2 no se rompe en 25 s, se reabsorbe y lo cura 10%; si los sacerdotes mueren antes, el escudo sigue pero ya no se cura.
+Si el escudo de la fase 2 no se rompe en 40 s, se reabsorbe y lo cura 10% (con 3 jugadores alcanza para matar a los sacerdotes y después romperlo); si los sacerdotes mueren antes, el escudo sigue pero ya no se cura.
 
 ## Ataques
 | Ataque | Fase | Aviso visual | Qué hace | Cómo se evita o se responde |
@@ -31,10 +31,10 @@ Si el escudo de la fase 2 no se rompe en 25 s, se reabsorbe y lo cura 10%; si lo
 | Cetrazo | 1, 2 y 3 | Cono rojo de 90° y radio 14 al frente, 1,3 s; levanta el cetro | 75 de daño | Salir del cono por un costado o por detrás |
 | Mayal | 1 y 3 | Círculo rojo de radio 10 a su alrededor, 1,5 s; gira el mayal | 60 de daño y empuja 10 studs | Alejarse a más de 10 studs o esquivar con Q |
 | Orbes de sol | 1 y 2 | Círculos rojos de radio 4 bajo cada jugador (hasta 3) y 2 al azar, 1,2 s | 40 de daño; dejan un charco de luz de 6 s que hace 8 por segundo | Salir del círculo y no quedarse en los charcos |
-| Sol eterno | 2 | Columna de luz dorada sobre él y el escudo brilla, durante la pausa | Escudo (5.500 en 1 jugador, con la escala del grupo) y 2 Sacerdotes Vendados con escudo propio de 25% de su vida | Cortar la curación: matar a los sacerdotes (o aturdirlos, que pausa su rayo 3 s) y romper el escudo con todo el daño |
+| Sol eterno | 2 | Columna de luz dorada sobre él y el escudo brilla, durante la pausa | Escudo (10% de su vida, con la escala del grupo) y 2 Sacerdotes Vendados con escudo propio de 25% de su vida | Cortar la curación: matar a los sacerdotes (o aturdirlos, que pausa su rayo 3 s) y romper el escudo con todo el daño |
 | Muro de arena | 3 | Banda roja de 6 de ancho que cruza la sala de lado a lado con un hueco de 8 studs, 1,6 s; cada 12 s | 60 de daño y empuja 15 studs | Pasar por el hueco, o esquivar con Q |
 | Maldición del faraón | 3 | 2 jugadores con una marca turquesa sobre la cabeza, 6 s (sonido de aviso) | Al terminar, cada marcado explota en radio 6: 80 de daño a los que estén a menos de 6 studs (el marcado no recibe daño de la explosión) | Separarse de los demás antes de que acabe; el sanador no se pone junto a un marcado |
-| Ankh de piedra | 3 | Dos estatuas aparecen en bordes opuestos de la sala (800 de vida cada una, con la escala del grupo) y se unen a él con un rayo dorado | Cada una lo cura 1,5% por segundo | Romperlas; con grupo, conviene repartirse |
+| Ankh de piedra | 3 | Dos estatuas aparecen en bordes opuestos de la sala (500 de vida de nivel 1 cada una, con la escala del grupo y la curva de poder) y se unen a él con un rayo dorado | Cada una lo cura 0,25% por segundo | Romperlas; con grupo, conviene repartirse |
 
 ## Qué cambia en difícil
 - Golpe básico: **Cayado** (cuerpo a cuerpo, 18 cada 2,5 s, en las 3 fases). Su daño en difícil va ×1,8 (`HardDamage`) en vez de ×1,3 ([referencia](../../PLAN.md#daño-de-los-jefes)).
