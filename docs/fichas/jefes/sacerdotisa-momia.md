@@ -10,9 +10,9 @@ La sacerdotisa del Faraón, que mantiene vivos a los guardias con su luz. Combin
 Momia alta y delgada, de vendas crema y oro, con máscara dorada de rostro sereno (ojos turquesa), tocado con cobra y un báculo con un ankh de oro grande. Un velo de gasa turquesa le sale de los hombros. Sin heridas ni rostro descubierto: la máscara siempre puesta (regla de moderación). Silueta: el báculo-ankh y el velo.
 
 ## Qué pone a prueba
-Rol principal: **Sanador y Daño** (el sanador sostiene al grupo y el daño corta la curación). Los que tienen aturdimiento, empuje o silencio brillan acá. En normal se puede jugar solo (a quien no tiene cómo interrumpir le alcanza con pegar fuerte: 8% de su vida en 4 s corta la luz) y no exige roles.
+Rol principal: **Sanador y Daño** (el sanador sostiene al grupo y el daño corta la curación). Los que tienen aturdimiento, empuje o silencio brillan acá. En normal se puede jugar solo (a quien no tiene cómo interrumpir le alcanza con pegar fuerte: 4% de su vida en la canalización corta la luz) y no exige roles.
 
-**Duración objetivo:** 2,5 a 3 min. Con 14.000 de vida para un jugador y unos 85 a 95 de daño por segundo en nivel 19, son unos 150 s pegando más las momias.
+**Duración objetivo:** 1,5 a 2,5 min en difícil con 3 jugadores (tank, sanador y daño; [referencia](../../PLAN.md#daño-de-los-jefes)). Con 4.500 de vida de nivel 1 (crece con la curva de poder), un grupo de 3 en nivel 22 que corta la Luz de ankh la mata en unos 135 s (medido el 5 dic 2026).
 
 **XP:** 2.400.
 
@@ -27,7 +27,7 @@ Rol principal: **Sanador y Daño** (el sanador sostiene al grupo y el daño cort
 |---|---|---|---|---|
 | Rayo del ankh | 1 y 2 | Línea roja de 3 de ancho hasta 40 studs, 1,2 s; el ankh brilla | Proyectil: 55 de daño al primero que toca | Salir de la línea; el tank se lo queda |
 | Vendas | 1 y 2 | Línea blanca fina de ella a un jugador, 1 s | Lo inmoviliza 3 s con vendas (no recibe daño extra; los compañeros pueden romperlas con 2 golpes) | Esquivar con Q durante el aviso |
-| Luz de ankh | 1 y 2 | Aro dorado en el suelo a su alrededor y el ankh se enciende; canaliza 4 s (3 s en fase 2) con un sonido que sube; no se mueve | Si termina, se cura **12%** de su vida máxima (**15%** en la fase 2) y cura 25% a sus ayudantes cercanos | **Se corta** con aturdimiento, empuje, silencio o daño de golpe: 8% de su vida en la canalización. Cortada, queda 2 s sin poder hacer nada |
+| Luz de ankh | 1 y 2 | Aro dorado en el suelo a su alrededor y el ankh se enciende; canaliza 4 s (3 s en fase 2) con un sonido que sube; no se mueve | Si termina, se cura **12%** de su vida máxima (**15%** en la fase 2) y cura 25% a sus ayudantes cercanos | **Se corta** con aturdimiento, empuje, silencio o daño de golpe: 4% de su vida en la canalización. Cortada, queda 2 s sin poder hacer nada |
 | La Corte | 1 y 2 | Cánticos y el ankh se sacude 1 s | Llama 2 Momias Vendadas de nivel 19 cada 30 s; cada una con un **Escudo de ankh** que absorbe 25% de su vida (no dan XP) | Romper el escudo antes de pegarle a la momia; mueren si muere la sacerdotisa |
 | Plaga de escarabajos | 2 | 5 círculos rojos de radio 3 al azar, 1,2 s | 20 de daño; de cada círculo sale un Escarabajo Cavador (sin XP) que embiste a quien esté más cerca | Salir de los círculos y matar los escarabajos antes de que embistan |
 

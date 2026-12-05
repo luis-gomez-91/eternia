@@ -54,11 +54,11 @@ El daño no cambia; la vida de jefes, mobs, canopes y escudos sube con el grupo:
 ## Jefes
 | Jefe | Nivel | Vida (1 jugador) | Ficha |
 |---|---|---|---|
-| Guardián de Arena | 19 | 11.000 | [guardian-de-arena.md](../jefes/guardian-de-arena.md) |
-| Sacerdotisa Momia | 19 | 14.000 | [sacerdotisa-momia.md](../jefes/sacerdotisa-momia.md) |
-| Faraón Ankhamon | 20 | 22.000 | [faraon-ankhamon.md](../jefes/faraon-ankhamon.md) |
+| Guardián de Arena | 19 | 4.000 | [guardian-de-arena.md](../jefes/guardian-de-arena.md) |
+| Sacerdotisa Momia | 19 | 4.500 | [sacerdotisa-momia.md](../jefes/sacerdotisa-momia.md) |
+| Faraón Ankhamon | 20 | 4.500 | [faraon-ankhamon.md](../jefes/faraon-ankhamon.md) |
 
-La vida de los jefes sale de lo que un jugador de nivel 17 a 20 hace de daño por segundo (unas 2,5 veces el de la Guarida con la subida de nivel y de equipo) para dar las mismas duraciones de la ficha de cada uno; se ajusta con la prueba en caja gris (tarea 14). Los números de daño de los ataques también suben unas 2,5 veces respecto de la Guarida.
+La vida de la tabla es la de nivel 1: crece con la curva de poder (×1,08 por nivel), igual que el daño de los jugadores, así que es del orden de la de la Guarida (4.000 a 7.500). Al principio se había multiplicado por 2,5 para cubrir la subida de nivel y equipo, que la curva ya cuenta: en difícil, 3 jugadores de nivel 22 tardaban de 4 a más de 8 minutos por jefe. Con estos números tardan unos 100 s el Guardián, 135 s la Sacerdotisa y unos 210 s el Faraón (227 s medidos con 5.000 de vida, el 5 dic 2026, [duración objetivo](../../PLAN.md#daño-de-los-jefes)). Los números de daño de los ataques también suben unas 2,5 veces respecto de la Guarida.
 
 ## Atajos y puntos de control
 - **Puntos de control** (cuenco de brasas donde se reaparece): después del Guardián, después de la Sacerdotisa y antes de la Cámara del Sol Eterno.
