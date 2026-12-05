@@ -62,12 +62,12 @@ local Passives: { [string]: PassiveDef } = {
 		PerRank = { DamageBonus = 0.02 },
 		Duration = 4,
 	},
-	-- El ataque básico es 20% más rápido (en rango 5).
+	-- El ataque básico es 15% más rápido (en rango 5).
 	Frenzy = {
 		Id = "Frenzy",
 		Icon = "rbxassetid://83266668293296",
 		Shows = { Arg = "percent", Key = "Speed", Scale = 100 },
-		PerRank = { Speed = 0.04 },
+		PerRank = { Speed = 0.03 },
 	},
 	-- Con menos de la mitad de la vida, Sed de sangre te cura el doble (en rango 5).
 	Insatiable = {
@@ -273,12 +273,12 @@ local Passives: { [string]: PassiveDef } = {
 	},
 
 	-- Ranger Trampero
-	-- El ataque básico envenena: 4 de daño por segundo durante 3 s (en rango 5).
+	-- El ataque básico envenena: 6 de daño por segundo durante 3 s (en rango 5).
 	ToxicArrows = {
 		Id = "ToxicArrows",
 		Icon = "rbxassetid://135582255711950",
 		Shows = { Arg = "damage", Key = "PoisonDamage", Scale = 1 },
-		PerRank = { PoisonDamage = 0.8 },
+		PerRank = { PoisonDamage = 1.2 },
 		Ticks = 3,
 		Interval = 1,
 	},
@@ -497,12 +497,12 @@ local Passives: { [string]: PassiveDef } = {
 	},
 
 	-- Brujo de Maldiciones
-	-- Tus maldiciones (Corrupción, Maldición de debilidad, Plaga) hacen 30% más daño (en rango 5).
+	-- Tus maldiciones (Corrupción, Maldición de debilidad, Plaga) hacen 40% más daño (en rango 5).
 	Malignancy = {
 		Id = "Malignancy",
 		Icon = "rbxassetid://136713601597384",
 		Shows = { Arg = "percent", Key = "Bonus", Scale = 100 },
-		PerRank = { Bonus = 0.06 },
+		PerRank = { Bonus = 0.08 },
 	},
 	-- Drenar vida hace 20% más daño por cada maldición tuya en el objetivo (en rango 5).
 	SoulSiphon = {

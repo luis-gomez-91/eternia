@@ -2,9 +2,9 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 4 dic 2026 (aviso del efecto de las armas únicas)
+**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 4 dic 2026 (especializaciones con las stats nuevas)
 
-**Próxima sesión:** "Sigue E2: volver a probar las especializaciones con las stats nuevas (docs/ESTADO.md, E2): el muñeco de 5.000 de vida ya no sirve de medida y Castigo del Paladín pega bastante más que el resto. Sube la vida del muñeco, mide las 18 y ajusta las que se salgan del 10% de su rol. Pruébalo en Studio y cierra con cerrar-cambio."
+**Próxima sesión:** "Sigue E2: volver a probar los jefes con las stats nuevas (docs/ESTADO.md, E2). Con `BossTrial` y servidor y 3 clientes en nivel 50 con equipo Raro de nivel 50 (tank, sanador y daño), mira si el Ogro de la Prueba exige al tank y al sanador y ajusta su daño o el de los jefes. Pruébalo en Studio y cierra con cerrar-cambio."
 
 ## Fases
 
@@ -365,7 +365,8 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
   - [x] Celeridad en canalizados y ataque básico; Intelecto sube el maná máximo; las habilidades de escudo piden escudo (4 dic 2026; falta celular real)
   - [ ] El Paladín sin escudo puesto sigue mostrando el de siempre en la mano, aunque Escudo sagrado no se pueda usar
   - [x] Plantillas de mobs en `Data/Mobs`, sin el puente (3 dic 2026, [medido en Studio](fichas/niveles.md#medido-en-el-juego-3-dic-2026))
-  - [ ] Volver a probar jefes y especializaciones con las stats nuevas. El muñeco de 5.000 de vida ya no sirve de medida (a nivel 50 se hacen unos 2.000 de daño por segundo) y Castigo del Paladín pega bastante más que el resto (unos 3.000)
+  - [x] Volver a probar las especializaciones con las stats nuevas (4 dic 2026): muñeco de 280.000 de vida y las 18 dentro del 10% de su rol con equipo Raro de nivel 50 (daño 70 s, tank 98 s, sanador 133 s; medidor en `tools/dummy`)
+  - [ ] Volver a probar los jefes con las stats nuevas (el Ogro de la Prueba con `BossTrial`, con tank, sanador y daño en nivel 50 con equipo)
   - [x] Dar número al Crítico y la Celeridad propios de cada tipo de arma (4 dic 2026, tabla en [Armas](PLAN.md#armas))
 - [x] Diferencia de nivel en el daño y XP según el color ([reglas](PLAN.md#reglas-de-dificultad))
 - [ ] Medir en el juego el tiempo entre un mob y el siguiente y ajustar los mobs por nivel y las horas por banda ([revisión](fichas/niveles.md#revisión-con-cálculos-3-dic-2026-sin-probar-en-el-juego): con 15 s salen unas 11 h solo con mobs, contra 20 a 25 del plan)
@@ -426,6 +427,10 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
 ## Decisiones pendientes
 
 Ninguna por ahora.
+
+### Tomadas (4 dic 2026)
+
+- [x] Tiempos objetivo contra el muñeco con las stats nuevas: 280.000 de vida, nivel 50 con equipo Raro de nivel 50 y el arma de la rama; daño 70 s, tank 98 s y sanador 133 s, cada especialización dentro del 10% del promedio de su rol y las de cuerpo a cuerpo en la mitad de arriba. Un solo muñeco para todos los niveles, como antes
 
 ### Tomadas (30 nov 2026)
 
@@ -710,3 +715,5 @@ Ninguna por ahora.
 | 4 dic 2026 | E2: modelos 3D propios del escudo, libro, daga y varita de la Madre Araña y de la Sacerdotisa Momia (rama `e2-spider-priestess-models`); con estos están los 16. No se pudo usar el ícono recortado: `generate_mesh` ya no muestra `hintImage` (Studio avisa que se actualizó el plugin Assistant y pide reiniciar; no se probó si reiniciando vuelve) y el de `generate_texture` no acepta la imagen de `store_image`. Se hicieron con texto y una segunda pasada de `generate_texture` en modo Quality, que quitó el aspecto de juguete. La moderación de Roblox rechazó la generación de un escudo de la Sacerdotisa con un sol de rayos triangulares ("Moderation failed", sin decir el motivo ni devolver un asset); no se insistió con ese emblema y el escudo lleva una gema azul con alas, distinto de su ícono, que tiene un sol. Decidido por Claude: la tapa del libro mira al jugador, que es el lado que ve la cámara. Pruebas 237/237. En Studio (PC), las 8 compradas a la Vigía Sela y puestas entre Warrior, Paladín, Mage, Sacerdote y Brujo; golpes al muñeco solo con la daga de la Araña; en el simulador de iPhone 17 Pro, solo el escudo de la Araña (poniendo el aspecto a mano). Sin probar: 2 clientes y el panel de equipo. En consola, el aviso conocido del asset 203785492 y el de las texturas la primera vez que se ven. Los 32 assets en uso, Approved. El perfil del dueño quedó como estaba |
 | 4 dic 2026 | Merge del PR #114 |
 | 4 dic 2026 | E2: aviso en pantalla cuando actúa el efecto de un arma única (rama `e2-weapon-effect-cues`): su ícono a la izquierda de la barra de carga con lo que hizo; el servidor lo manda solo a su dueño (`WeaponProc`, `WeaponEffectController`). Decidido por Claude: se ve 1,5 s, salvo el descuento del bastón de Krag (hasta gastarlo) y las acumulaciones del mandoble del Faraón (6 s); el daño extra se avisa como mucho cada 0,5 s. El texto iba debajo del ícono y lo tapaba la barra de vida; quedó encima. Pruebas 237/237. En Studio (PC), los 8 efectos actuando de verdad: 7 contra el muñeco o curando y el bastón del Faraón cortando a un chamán. El arma se puso por su atributo, sin equiparla, con Warrior y Paladín, y la maza del Faraón con el azar en 100% solo para la prueba. En el simulador de Galaxy A06, solo cómo se ve el aviso. Sin probar: la versión en español en pantalla (se midió que entra). En consola, el aviso conocido del asset 203785492. Sin assets nuevos. El perfil del dueño quedó como estaba |
+| 4 dic 2026 | Merge del PR #115 |
+| 4 dic 2026 | E2: especializaciones con las stats nuevas (rama `e2-spec-rebalance`). Muñeco de 5.000 a 280.000 de vida. Medidas las 18 en Studio con un medidor nuevo (`tools/dummy`: rotación por prioridad desde el cliente, nivel 50, equipo Raro de nivel 50 con el arma de la rama, rangos 2 y 3 pasivas en 5, un solo muñeco); 2 corridas en las ramas tocadas. Antes: daño de 2.950 (Trampero) a 5.000 por segundo (Castigo, +27%), con la media en 3.940. Bajaron Castigo, Arcano y Furia y subieron Trampero, Bestias, Invocación, Maldiciones y Sombra (números en [PLAN.md](PLAN.md#warrior-sus-3-ramas), "Con las stats nuevas"). Después: daño 70 s de promedio (Sombra 74,5 s, −7%; Armas, Furia y Castigo 65,4 s, +6%), tanks 98 s (Guardián 95,8 y Protección 99,9) y sanadores 133 s (Sagrado 123,5, −7%; Luz 138,9, +5%; Disciplina 136,2). Error encontrado y corregido: la barra de definitiva contaba los puntos sin la curva de poder y en nivel 50 se llenaba en menos de un segundo; ahora tarda unos 16 s a 4.000 de daño por segundo, como antes. Decidido por Claude: tiempos objetivo con equipo (un personaje de 50 sin equipo no existe) y Furia algo por encima de la media por pelear de cerca. Pruebas 237/237. En Studio (PC), solo con el medidor; sin probar en el simulador de móvil (solo cambian números) ni los jefes. Sin assets nuevos. El perfil del dueño quedó como estaba |

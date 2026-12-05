@@ -659,7 +659,7 @@ Las 3 usan las mismas habilidades de clase (Tajo, Grito de batalla y Embestida) 
 |10|Sed de sangre|Activa|Golpe rápido que te cura el 20% del daño que hace.|20|4 s|
 |15|Enfurecer|Pasiva|Tus críticos te enfurecen: +10% de daño durante 4 s.|—|—|
 |20|Furia ciega|Activa|+25% de crítico durante 10 s.|0|45 s|
-|25|Frenesí|Pasiva|El ataque básico es 20% más rápido.|—|—|
+|25|Frenesí|Pasiva|El ataque básico es 15% más rápido.|—|—|
 |30|Salto heroico|Activa|Salta hasta el objetivo (hasta 30 studs) y al caer daña a todos a su alrededor.|15|18 s|
 |35|Sed insaciable|Pasiva|Con menos de la mitad de la vida, Sed de sangre te cura el doble.|—|—|
 |40|Implacable|Pasiva|Enfurecido, el ataque básico genera 50% más Energía.|—|—|
@@ -699,6 +699,8 @@ Las reducciones de daño se multiplican entre sí (Piel de hierro con Muro de es
 **Ajuste con el muñeco (Fase 2):** con los números de la Fase 0, solo el kit de clase del Warrior (combo, Tajo y Grito) mataba al muñeco de nivel 50 en 65 s, casi como un Mage completo (unos 72 s), y con sus ramas Armas tardaba 33 s y Furia 43 s. Se bajó el Warrior para igualarlo al Mage: el combo pasó de 12, 12 y 22 a 6, 6 y 12, la Energía por golpe de 8 a 5 y el Tajo de 30 a 20.
 
 **Cerca y lejos (4 dic 2026):** quien pelea de cerca se arriesga más, así que pega más. El combo del Warrior subió a 8, 8 y 16, y los básicos a distancia bajaron (Ranger 5,5; Mage y Brujo 6,5; el Sacerdote sigue en 6): pegan por segundo algo más de la mitad que el combo. El daño de los de lejos sale de sus habilidades.
+
+**Con las stats nuevas (4 dic 2026):** a nivel 50 se hacen unos 4.000 de daño por segundo (el daño crece con la curva de poder y el equipo), así que el muñeco sube a 280.000 de vida y la barra de definitiva cuenta los puntos en proporción (los 1.500 de nivel 1 crecen con la curva de poder; sin eso se llenaba en un segundo). Medido con equipo Raro de nivel 50, dos corridas en las ramas que se tocaron: Castigo pegaba un 25% sobre el promedio y bajó (Veredicto de 75 a 50, Martillo de ira de 65 a 45, Tormenta divina de 45 a 40); también bajaron Arcano (Explosión arcana de 30 a 27, Misiles de 16 a 14 por misil) y Furia (Sed de sangre de 38 a 34, Frenesí de 20% a 15%). Subieron Trampero (Bomba de veneno de 15 a 22 por pulso, Trampa de hielo de 40 a 65, Red de 30 a 45, Flechas envenenadas de 4 a 6 por segundo), Bestias (mordida de 9 a 11, Orden de ataque de 36 a 46), Invocación (diablillo de 7 a 10, guardián de 11 a 15), Maldiciones (Maldición de debilidad de 5 a 7 por segundo, Semilla de 40 a 70 y 50 alrededor, Malignidad de 30% a 40%) y Sombra (Tortura mental de 22 a 24). Las 13 de daño quedan entre −7% y +6% de los 70 s de promedio, con las tres de cuerpo a cuerpo arriba; los tanks, a ±2% de 98 s, y los sanadores, de −7% a +5% de 133 s.
 
 #### Paladín: sus 3 ramas
 
@@ -807,7 +809,7 @@ Las 3 usan las mismas habilidades de clase (Disparo potente, Lluvia de flechas y
 |---|---|---|---|---|---|
 |Nivel|Habilidad|Tipo|Qué hace|Energía|Espera|
 |10|Trampa de hielo|Activa|Cae a los pies del objetivo, se arma en 0,5 s y estalla cuando un enemigo la pisa: daña y congela 3 s en el área. Una a la vez; sin estallar dura 20 s.|15|12 s|
-|15|Flechas envenenadas|Pasiva|El disparo rápido envenena: 4 de daño por segundo durante 3 s.|—|—|
+|15|Flechas envenenadas|Pasiva|El disparo rápido envenena: 6 de daño por segundo durante 3 s.|—|—|
 |20|Bomba de veneno|Activa|Nube de 5 s en el área del objetivo que daña y envenena.|25|10 s|
 |25|Toxinas|Pasiva|Los enemigos envenenados reciben 10% más de tu daño.|—|—|
 |30|Red|Activa|El objetivo queda enredado 4 s: no camina, pero sí ataca. A los jefes solo los frena a la mitad.|10|15 s|
@@ -917,7 +919,7 @@ Las 3 usan las mismas habilidades de clase (Corrupción, Drenar vida y Explosió
 |---|---|---|---|---|---|
 |Nivel|Habilidad|Tipo|Qué hace|Maná|Espera|
 |10|Maldición de debilidad|Activa|El objetivo hace 20% menos daño y recibe 5 de daño de sombra por segundo durante 12 s.|15|12 s|
-|15|Malignidad|Pasiva|Tus maldiciones (Corrupción, Maldición de debilidad y Plaga) hacen 30% más daño.|—|—|
+|15|Malignidad|Pasiva|Tus maldiciones (Corrupción, Maldición de debilidad y Plaga) hacen 40% más daño.|—|—|
 |20|Semilla de corrupción|Activa|Siembra una semilla en el objetivo que estalla a los 3 s: daño a él y a los enemigos a menos de 10 studs.|25|10 s|
 |25|Sifón de almas|Pasiva|Drenar vida hace 20% más daño por cada maldición tuya en el objetivo.|—|—|
 |30|Cosecha de almas|Activa|Durante 15 s haces 20% más daño y te curas el 10% del daño que haces.|0|45 s|
@@ -1775,7 +1777,7 @@ Las fichas viven en [fichas/](fichas/), y cada una enlaza a su concepto visual y
 - Árbol de puntos, cambio de especialización y zona de práctica.
 - Íconos de las 18 especializaciones: activas, pasivas y definitivas.
 - **Terminado cuando:** cada especialización mata al muñeco de práctica en un tiempo dentro del 10% del promedio de su rol, y el tank y el sanador cumplen su rol en una prueba de jefe.
-- **Tiempos objetivo contra el muñeco** (5.000 de vida en nivel 50, rangos a medias y 3 pasivas en rango 5): daño 72 s, tank 105 s y sanador 130 s. Sirven de referencia al ajustar una habilidad o sumar una especialización.
+- **Tiempos objetivo contra el muñeco** (280.000 de vida en nivel 50, equipo Raro de nivel 50 con el arma de la rama, rangos a medias y 3 pasivas en rango 5, sin definitiva): daño 70 s, tank 98 s y sanador 133 s. Sirven de referencia al ajustar una habilidad o sumar una especialización; se miden con `tools/dummy`. Hasta las stats nuevas eran 72, 105 y 130 s con un muñeco de 5.000.
 
 ### Fase 3 — Mundo y mazmorras (mes 4,5 a 7)
 

@@ -9,7 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local World = require(ReplicatedStorage.Shared.Data.World)
 
-local MAX_HEALTH = 5000
+local MAX_HEALTH = 280000
 local REGEN_DELAY = 5
 
 local DummyService = {}
