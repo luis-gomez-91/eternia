@@ -1794,7 +1794,17 @@ local function updateChase(mob: Mob, now: number)
 		end
 	end
 	local leash = mob.def.LeashRange + TARGET_LEASH_MARGIN
-	local best = Threat.Top(mob.threat, target, ThreatData.SwitchMargin, function(who)
+	-- Margen para quitarle el objetivo al actual: chico cuerpo a cuerpo (desde
+	-- el borde del enemigo) y mayor a distancia (Data/Threat).
+	local function switchMargin(who: Player): number
+		local root = aliveRoot(who)
+		local reach = ThreatData.MeleeRange + mob.def.HitRadius
+		if root and flatDistance(root.Position, position) <= reach then
+			return ThreatData.SwitchMargin
+		end
+		return ThreatData.RangedSwitchMargin
+	end
+	local best = Threat.Top(mob.threat, target, switchMargin, function(who)
 		local root = aliveRoot(who)
 		return root ~= nil and flatDistance(root.Position, mob.home) <= leash
 	end)

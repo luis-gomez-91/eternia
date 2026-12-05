@@ -11,8 +11,14 @@ return table.freeze({
 	-- Amenaza al ser detectado de cerca o por un enemigo vecino que se suma.
 	OnDetect = 1,
 	-- Para cambiar de objetivo, el otro tiene que superar al actual en esta
-	-- proporción (evita que el enemigo salte de un jugador a otro a cada golpe).
+	-- proporción (evita que el enemigo salte de un jugador a otro a cada golpe):
+	-- 10% si está cuerpo a cuerpo (a MeleeRange studs o menos del enemigo) y
+	-- 30% si está a distancia, como en WoW. Sin el de distancia, en nivel bajo
+	-- el primer hechizo del Mage o la curación del sanador se llevaban al jefe
+	-- en cuanto el tank quedaba unos segundos sin pegar (enraizado, arrastrado).
 	SwitchMargin = 1.1,
+	RangedSwitchMargin = 1.3,
+	MeleeRange = 8,
 	-- Los tanks generan 3 veces más amenaza (PLAN.md): las especializaciones
 	-- de tank (Data/Specs, rol Tank).
 	TankMultiplier = 3,

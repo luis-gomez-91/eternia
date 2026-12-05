@@ -12,7 +12,7 @@ Los pilotos no esquivan: el daño recibido es el peor caso. El daño, a 10 studs
 
 ## Jefes de mazmorra
 
-Los pilotos caminan en línea recta: si un pilar queda entre el grupo y el jefe (Gruñón, en la Guarida), el tank no llega. Antes de `Pilot.Start()`, poner a los 3 a la vista del jefe, a unos 22 studs.
+Los pilotos caminan en línea recta: si un pilar queda entre el grupo y el jefe (Gruñón, en la Guarida), el tank no llega y queda sin pegar, y el jefe se va con otro. `_G.TrialStage` ya pone a los 3 a la vista del jefe, a 22 studs (busca con rayos una dirección sin nada en el medio). El tank usa Provocar cuando el último aviso del jefe apunta a otro.
 
 Mismos pilotos contra los 3 jefes de una mazmorra en difícil (`Dungeon.luau`), con el nivel del jefe en difícil: 12 en la Guarida y 22 en la Tumba, equipo Raro de ese nivel y los puntos de rama repartidos (activas a rango 2 y lo que sobra en las pasivas). Resultado en [PLAN.md](../../docs/PLAN.md#daño-de-los-jefes).
 

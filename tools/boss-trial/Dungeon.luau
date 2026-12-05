@@ -104,6 +104,42 @@ for index, room in Dungeons.ById[CONFIG.Id].Rooms do
 end
 _G.TrialBossRooms = bossRooms
 
+-- Pone al grupo a 22 studs del jefe, en la dirección más cercana a +Z sin nada
+-- en el medio (rayos de 28 studs): los pilotos caminan en línea recta y detrás
+-- de un pilar el tank no llega (en la sala de Gruñón quedaba trabado y sin pegar).
+local function placeInSight(name: string)
+	local b = workspace.Enemies[name].HumanoidRootPart.Position
+	local params = RaycastParams.new()
+	local ignore: { Instance } = { workspace.Enemies }
+	for _, player in group do
+		if player.Character then
+			table.insert(ignore, player.Character)
+		end
+	end
+	params.FilterDescendantsInstances = ignore
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local best, bestScore = Vector3.new(0, 0, 1), math.huge
+	for angle = 0, 345, 15 do
+		local dir = Vector3.new(math.sin(math.rad(angle)), 0, math.cos(math.rad(angle)))
+		local side = Vector3.new(-dir.Z, 0, dir.X)
+		local clear = true
+		for _, offset in { -5, 0, 5 } do
+			if workspace:Raycast(b + Vector3.new(0, 1, 0) + side * offset, dir * 28, params) then
+				clear = false
+				break
+			end
+		end
+		local score = math.min(angle, 360 - angle)
+		if clear and score < bestScore then
+			best, bestScore = dir, score
+		end
+	end
+	local side = Vector3.new(-best.Z, 0, best.X)
+	for i, player in group do
+		player.Character:PivotTo(CFrame.lookAt(b + best * 22 + side * (i - 2) * 4, b))
+	end
+end
+
 -- Vuelve a poner al jefe número `n` (1 a 3), lleva al grupo a la entrada de
 -- su sala, llena vida y recurso y registra la vida y el maná más bajos. Con
 -- `damage`, el daño de sus ataques se multiplica por él (con el atributo
@@ -177,6 +213,7 @@ _G.TrialStage = function(n: number, damage: number?)
 			end)
 		)
 	end
+	placeInSight(boss.mob)
 	return boss.mob
 end
 

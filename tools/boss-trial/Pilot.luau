@@ -106,6 +106,32 @@ local function nearestAdd(from, boss)
 	return best
 end
 
+-- A quién apuntó el último ataque del jefe (por su aviso): el tank usa Provocar
+-- si el jefe se va con otro.
+local lastAim = { who = nil, at = 0 }
+RS.Remotes.MobCue.OnClientEvent:Connect(function(model, event, data)
+	if event ~= "Warn" or not model or model.Name ~= (_G.PilotBoss or "TrialOgre") then
+		return
+	end
+	if type(data) ~= "table" or not data.Origin or not data.Direction or data.Direction.Magnitude < 1e-3 then
+		return
+	end
+	local direction = data.Direction.Unit
+	local best, bestOff = nil, 4
+	for _, p in Players:GetPlayers() do
+		local r = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+		if r then
+			local offset = r.Position - data.Origin
+			local along = offset:Dot(direction)
+			local off = (offset - direction * along).Magnitude
+			if along > 0 and off < bestOff then
+				best, bestOff = p, off
+			end
+		end
+	end
+	lastAim.who, lastAim.at = best, os.clock()
+end)
+
 local function run()
 	local spec = attr("Spec")
 	local class = string.split(spec, ".")[1]
@@ -244,7 +270,12 @@ local function run()
 				log.Kick = (log.Kick or 0) + 1
 				done = true
 			elseif role == "Tank" then
-				if hp < 0.35 and ultimate() then
+				local lost = lastAim.who ~= nil and lastAim.who ~= player and now - lastAim.at < 3
+				if lost and canUse("Taunt") then
+					fire("Taunt", boss)
+					lastAim.who = nil
+					done = true
+				elseif hp < 0.35 and ultimate() then
 					done = true
 				elseif hp < 0.5 and canUse("ShieldWall") then
 					fire("ShieldWall", boss)

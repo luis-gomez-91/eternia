@@ -37,8 +37,10 @@ end
 
 -- A quién perseguir: el que más amenaza tiene entre los que `valid` acepta.
 -- Si `current` sigue siendo válido, solo se cambia cuando otro lo supera en
--- `margin` veces (por ejemplo 1,1 = 10% más). nil si no queda nadie válido.
-function Threat.Top(threat: Table, current: any?, margin: number, valid: (any) -> boolean): any?
+-- `margin` veces (por ejemplo 1,1 = 10% más). `margin` puede ser una función
+-- que da el margen de quien quiere quitarle el objetivo (más a distancia).
+-- nil si no queda nadie válido.
+function Threat.Top(threat: Table, current: any?, margin: number | (any) -> number, valid: (any) -> boolean): any?
 	local best: any? = nil
 	local bestValue = -math.huge
 	for who, value in threat.values do
@@ -48,7 +50,8 @@ function Threat.Top(threat: Table, current: any?, margin: number, valid: (any) -
 		end
 	end
 	if current ~= nil and best ~= current and threat.values[current] ~= nil and valid(current) then
-		if bestValue <= threat.values[current] * margin then
+		local needed = if type(margin) == "function" then margin(best) else margin
+		if bestValue <= threat.values[current] * needed then
 			return current
 		end
 	end
