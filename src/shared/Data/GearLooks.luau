@@ -265,6 +265,10 @@ local UNIQUES: { [string]: CFrame } = {
 	KragGreatsword = CFrame.Angles(0, math.rad(90), 0), -- la hoja de canto
 	KragBow = BOW_TURN,
 	KragStaff = CFrame.identity,
+	PharaohMace = CFrame.Angles(0, math.rad(90), 0), -- el disco de canto
+	PharaohGreatsword = CFrame.Angles(0, math.rad(90), 0),
+	PharaohBow = BOW_TURN,
+	PharaohStaff = CFrame.identity,
 }
 
 -- Las piezas de mano de ese texto (formato de Feedback.WeaponPart, más

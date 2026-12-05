@@ -1,6 +1,6 @@
 # Objetos
 
-**Estado:** Borrador (3 dic 2026) · Reglas en [PLAN.md](../../PLAN.md#equipo-loot-y-herrero) · Qué da cada mob: [Bestiario](../mobs/BESTIARIO.md#botín) · En código están el equipo normal, los materiales (`Data/MobLoot`) y los 44 únicos (`Data/Uniques`) de las zonas 1 y 2, con los efectos de sus armas; tienen modelo propio las 4 armas de Krag y faltan las otras 12 piezas
+**Estado:** Borrador (3 dic 2026) · Reglas en [PLAN.md](../../PLAN.md#equipo-loot-y-herrero) · Qué da cada mob: [Bestiario](../mobs/BESTIARIO.md#botín) · En código están el equipo normal, los materiales (`Data/MobLoot`) y los 44 únicos (`Data/Uniques`) de las zonas 1 y 2, con los efectos de sus armas; tienen modelo propio las 4 armas de Krag y las 4 del Faraón, y faltan las otras 8 piezas
 
 ## Quién usa qué
 
