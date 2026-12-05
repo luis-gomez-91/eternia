@@ -101,5 +101,13 @@
  "PharaohMace": { "mesh": "118580033830135", "texture": "88517441703404" },
  "PharaohGreatsword": { "mesh": "112826874480268", "texture": "106785891536348" },
  "PharaohBow": { "mesh": "74668625354087", "texture": "127349954606350" },
- "PharaohStaff": { "mesh": "98975400742623", "texture": "104060559157456" }
+ "PharaohStaff": { "mesh": "98975400742623", "texture": "104060559157456" },
+ "SpiderShield": { "mesh": "99292786358756", "texture": "79716144313533" },
+ "SpiderBook": { "mesh": "95418696159833", "texture": "98274621112673" },
+ "SpiderDagger": { "mesh": "102864110739626", "texture": "103793833959749" },
+ "SpiderWand": { "mesh": "115275945152137", "texture": "120823376709971" },
+ "PriestessShield": { "mesh": "96732267762225", "texture": "82066605225975" },
+ "PriestessBook": { "mesh": "137307462021042", "texture": "95930630218872" },
+ "PriestessDagger": { "mesh": "90332279346469", "texture": "99820838340993" },
+ "PriestessWand": { "mesh": "86429549390073", "texture": "115493630977318" }
 }

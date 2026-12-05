@@ -4,7 +4,8 @@ Toma el original de 1024 px (assets/icons/items/candidates/<Id>/), lo gira hasta
 dejar el arma de pie, quita el fondo y lo cambia por gris liso. El resultado va a
 assets/models/uniques/<Id>.png; de ahí, a `store_image` y `generate_mesh`
 (hintImage) del MCP de Studio. El resplandor que quede alrededor se vuelve
-geometría: mirar el recorte antes de generar.
+geometría: mirar el recorte antes de generar. Si generate_mesh no muestra
+hintImage, ver en CLAUDE.md cómo se hace solo con texto.
 
 Los de la Tumba (oro y turquesa con franjas azules sobre fondo azul) van con
 --gold: el azul solo cuenta como arma si queda entre partes doradas.
