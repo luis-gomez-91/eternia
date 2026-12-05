@@ -1,6 +1,6 @@
 # Objetos
 
-**Estado:** Borrador (3 dic 2026) · Reglas en [PLAN.md](../../PLAN.md#equipo-loot-y-herrero) · Qué da cada mob: [Bestiario](../mobs/BESTIARIO.md#botín) · En código están el equipo normal, los materiales (`Data/MobLoot`) y los 44 únicos (`Data/Uniques`) de las zonas 1 y 2, con los efectos de sus armas; faltan los modelos de las armas únicas
+**Estado:** Borrador (3 dic 2026) · Reglas en [PLAN.md](../../PLAN.md#equipo-loot-y-herrero) · Qué da cada mob: [Bestiario](../mobs/BESTIARIO.md#botín) · En código están el equipo normal, los materiales (`Data/MobLoot`) y los 44 únicos (`Data/Uniques`) de las zonas 1 y 2, con los efectos de sus armas; tienen modelo propio las 4 armas de Krag y faltan las otras 12 piezas
 
 ## Quién usa qué
 
@@ -43,7 +43,7 @@ Los únicos objetos con nombre propio. Cada mazmorra tiene 22, repartidos para c
 - **Armas de varias clases:** cae en la versión de la clase a la que le toca (la Maza, de Paladín o de Sacerdote).
 - **Efecto propio:** solo las armas del jefe final; el efecto se define antes de programarlas.
 - **Placa:** su stat principal es Fuerza, o Intelecto si quien la lleva es Paladín Sagrado.
-- **Arte:** un ícono por objeto (PNG de 256 px en `assets/icons/items/`, instrucciones en su `prompts.json`; los de un jefe comparten paleta y fondo); modelo 3D propio solo para armas y secundarias.
+- **Arte:** un ícono por objeto (PNG de 256 px en `assets/icons/items/`, instrucciones en su `prompts.json`; los de un jefe comparten paleta y fondo); modelo 3D propio solo para armas y secundarias, sacado de su ícono y con los mismos colores en todas las rarezas.
 
 ### Guarida de Raíz Negra
 

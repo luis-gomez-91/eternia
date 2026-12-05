@@ -2,9 +2,9 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 4 dic 2026 (efectos de las armas únicas)
+**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 4 dic 2026 (modelos de las armas de Krag)
 
-**Próxima sesión:** "Sigue E2: modelos 3D propios de las armas y secundarias únicas de la Guarida y la Tumba (16, docs/fichas/objetos/OBJETOS.md), empezando por las 4 armas de Krag: que se vean en la mano en vez de la malla de su tipo. Pruébalo en Studio y cierra con cerrar-cambio."
+**Próxima sesión:** "Sigue E2: modelos 3D propios de las 4 armas del Faraón (docs/fichas/objetos/OBJETOS.md), como las de Krag: recortar su ícono con assets/models/uniques/cut_icon.py (a los del Faraón les queda resplandor azul que hay que limpiar), generate_mesh, ServerStorage.Gear y su línea en UNIQUES de Data/GearLooks. Pruébalo en Studio y cierra con cerrar-cambio."
 
 ## Fases
 
@@ -393,7 +393,10 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
   - [x] Datos, nombres, íconos, botín de su jefe e Insignias para comprarlos (4 dic 2026; falta celular real)
   - [x] Efectos de las armas de [Krag](fichas/objetos/OBJETOS.md#efectos-de-las-armas-de-krag) y del [Faraón](fichas/objetos/OBJETOS.md#efectos-de-las-armas-del-faraón) (4 dic 2026; falta celular real)
   - [ ] Que se vea en pantalla cuándo actúa el efecto de un arma (hoy solo se ven el escudo y el enraizado)
-  - [ ] Modelos 3D propios de las armas y secundarias (hoy se ven como las de su tipo)
+  - [ ] Modelos 3D propios de las armas y secundarias (16)
+    - [x] Las 4 armas de Krag (4 dic 2026; falta celular real y verlas con 2 clientes)
+    - [ ] Las 4 armas del Faraón
+    - [ ] Las secundarias, dagas y varitas de la Madre Araña y la Sacerdotisa Momia (8)
   - [ ] Medir cuántas partidas cuesta cada pieza y ajustar los precios en Insignias
   - [x] Íconos de los 7 objetos de Gruñón (3 dic 2026, `assets/icons/items/`, sin subir a Roblox): fijan el estilo
   - [x] Íconos de los otros 37 (3 dic 2026), una sola opción cada uno
@@ -699,3 +702,5 @@ Ninguna por ahora.
 | 4 dic 2026 | E2: los 44 únicos de jefes de la Guarida y la Tumba en código, y las Insignias (rama `e2-boss-uniques`, `Data/Uniques`). Decidido por Claude: el único sale en vez de la pieza normal del jefe; en normal, 90% Raro y 10% Épico, y en difícil, 95% Épico y 5% Legendario; el cofre da 10 o 20 Insignias y la Vigía Sela vende la pieza Rara por 100 o la Épica por 200, solo de la clase del comprador; las armas que usan varias clases caen en la versión de cada una. Sin efectos ni modelos propios todavía. Pruebas 229/229; en Studio (PC), compra, rechazos del servidor, equipar, y una partida entera de la Guarida en difícil y de la Tumba en normal (los mobs, bajándoles la vida desde el servidor) con sus únicos y el cofre de la Guarida; en el simulador de iPhone 17 Pro, la tienda. En consola, el aviso conocido del asset 203785492. Al abrir el place por enlace, Rojo quedó esperando que el dueño pulsara Accept. Sin assets nuevos. El perfil del dueño quedó como estaba |
 | 4 dic 2026 | Merge del PR #110 |
 | 4 dic 2026 | E2: efectos propios de las 8 armas únicas de Krag y del Faraón (rama `e2-weapon-effects`, `Uniques.Effects` y `Combat/WeaponEffects`), con su texto en el detalle de la pieza y en la tienda. Decidido por Claude: solo cuentan los golpes que aciertan; las definitivas no gastan ni dan el descuento del Bastón de Krag; el Mandoble del Faraón suma una vez por activa usada, aunque les pegue a varios; congelar también cuenta como interrumpir; cambiar de arma empieza de cero. El detalle del panel de equipo es más alto en PC. Pruebas 236/236. En Studio (PC), las 8 armas compradas y puestas: mandobles 115 → 124 y 121 → 126 de daño, arco de Krag enraíza en los disparos 6 y 12 y a un jefe no, arco del Faraón 57 → 69 contra escudo, bastón de Krag 30 → 15 de maná, el del Faraón devuelve 15,9 de 159 al interrumpir a un Chamán, maza de Krag 58 de escudo al quinto golpe y la del Faraón, 90. Las probabilidades del 10% no se midieron (1 vez en 30 lanzamientos el bastón, 2 en 16 curaciones la maza). En el simulador de iPhone 17 Pro, el detalle de la pieza. En consola, el aviso conocido del asset 203785492 y el de las texturas la primera vez que se ven. Sin assets nuevos. El perfil del dueño quedó como estaba |
+| 4 dic 2026 | Merge del PR #111 |
+| 4 dic 2026 | E2: modelos 3D propios de las 4 armas de Krag (rama `e2-krag-weapon-models`): se ven en la mano en vez de la malla de su tipo, con su mismo agarre, postura y gestos (`UNIQUES` en `Data/GearLooks`). Hechas con `generate_mesh` de Studio (Meshy sin créditos), con el ícono recortado como imagen de referencia (`assets/models/uniques/`): solo con texto salió de juguete y con la corona naranja, y con el fondo del ícono puesto, el resplandor se volvió geometría. Decidido por Claude: la rareza no las tiñe (el azul de Raro borraba el morado y el oro del set). Pruebas 237/237. En Studio (PC), las 4 compradas a la Vigía Sela y puestas con Warrior, Paladín, Ranger y Mage, golpes al muñeco con el arco y el mandoble, y el panel de equipo; en el simulador de iPhone 17 Pro, solo la maza en la mano. Sin probar: las versiones de Sacerdote y Brujo compradas (la maza de una mano se miró poniendo el aspecto a mano) y 2 clientes. En consola, el aviso conocido del asset 203785492 y el de las texturas la primera vez que se ven. Assets en uso Approved. El perfil del dueño quedó como estaba |

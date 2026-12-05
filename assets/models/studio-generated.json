@@ -93,5 +93,9 @@
  "GreatAxeWeapon3": { "mesh": "136069314857407", "texture": "93675645164979" },
  "HammerWeapon1": { "mesh": "86593695560957", "texture": "109090493196769" },
  "HammerWeapon2": { "mesh": "84967635242637", "texture": "118694328420485" },
- "HammerWeapon3": { "mesh": "132340253114364", "texture": "123116361142439" }
+ "HammerWeapon3": { "mesh": "132340253114364", "texture": "123116361142439" },
+ "KragMace": { "mesh": "99593740636296", "texture": "109462962214923" },
+ "KragGreatsword": { "mesh": "134123517941477", "texture": "79673977930721" },
+ "KragBow": { "mesh": "135664575834755", "texture": "134325155331983" },
+ "KragStaff": { "mesh": "115426470509232", "texture": "85370098269946" }
 }

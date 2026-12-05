@@ -26,9 +26,10 @@ GearLooks.Tints = {
 	Legendary = Color3.fromRGB(255, 198, 135),
 } :: { [string]: Color3 }
 
--- Parte un elemento del texto de Describe: ranura, tipo, escalón y rareza.
-local function parse(entry: string): (string?, string?, string?, string?)
-	return string.match(entry, "^(%a+)%.(%a+)%.(%d)%.(%a+)$")
+-- Parte un elemento del texto de Describe: ranura, tipo, escalón, rareza y, en las
+-- armas con malla propia, el Id del único (vacío en las demás).
+local function parse(entry: string): (string?, string?, string?, string?, string?)
+	return string.match(entry, "^(%a+)%.(%a+)%.(%d)%.(%a+)%.?(%a*)$")
 end
 
 -- El mismo texto sin el casco (opción "Ocultar el casco").
@@ -256,16 +257,34 @@ for _, kind in { "Axe", "GreatAxe", "Hammer" } do
 	end
 end
 
+-- Únicos (Data/Uniques) con malla propia, que se llama como su Id, y su giro. Se
+-- toman como las de su tipo; los que no están aquí usan la malla del tipo. La
+-- rareza no los tiñe: perderían los colores de su jefe.
+local UNIQUES: { [string]: CFrame } = {
+	KragMace = CFrame.identity,
+	KragGreatsword = CFrame.Angles(0, math.rad(90), 0), -- la hoja de canto
+	KragBow = BOW_TURN,
+	KragStaff = CFrame.identity,
+}
+
 -- Las piezas de mano de ese texto (formato de Feedback.WeaponPart, más
 -- `Length`), y qué ranuras cubren. `raised`: con la secundaria o el bastón en guardia.
 function GearLooks.Held(description: string, raised: boolean?): ({ any }, { [string]: boolean })
 	local parts, slots = {}, {}
 	for _, entry in string.split(description, ",") do
-		local slot, kind, tier, rarity = parse(entry)
-		local tint = GearLooks.Tints[rarity or ""]
+		local slot, kind, tier, rarity, unique = parse(entry)
+		local uniqueTurn = UNIQUES[unique or ""]
+		local tint = if uniqueTurn then nil else GearLooks.Tints[rarity or ""]
+		-- La malla: la del único, o la de su tipo y escalón.
+		local function mesh(name: string): (string, CFrame)
+			if uniqueTurn then
+				return unique :: string, uniqueTurn
+			end
+			return name, TURNS[name] or CFrame.identity
+		end
 		if slot == "MainHand" and WEAPONS[kind :: string] then
 			local shape = WEAPONS[kind :: string]
-			local model = `{shape.Model or kind}Weapon{tier}`
+			local model, turn = mesh(`{shape.Model or kind}Weapon{tier}`)
 			local standing = raised and shape.Held == "Upright"
 			local along = CFrame.new(0, shape.Length * (if standing then STAFF_GRIP else shape.Grip), 0)
 			table.insert(parts, {
@@ -275,41 +294,40 @@ function GearLooks.Held(description: string, raised: boolean?): ({ any }, { [str
 				Length = shape.Length,
 				Offset = (if standing or shape.Held == "Forward"
 					then CFrame.Angles(math.rad(-90), 0, 0) * along
-					else along) * (TURNS[model] or CFrame.identity),
+					else along) * turn,
 			})
 			slots.MainHand = true
 		elseif slot == "OffHand" and WEAPONS[kind :: string] then
 			-- La segunda arma: la misma malla y el mismo agarre, en la izquierda.
 			local shape = WEAPONS[kind :: string]
-			local model = `{kind}Weapon{tier}`
+			local model, turn = mesh(`{kind}Weapon{tier}`)
 			table.insert(parts, {
 				Hand = "LeftHand",
 				Model = model,
 				Tint = tint,
 				Length = shape.Length,
-				Offset = CFrame.Angles(math.rad(-90), 0, 0)
-					* CFrame.new(0, shape.Length * shape.Grip, 0)
-					* (TURNS[model] or CFrame.identity),
+				Offset = CFrame.Angles(math.rad(-90), 0, 0) * CFrame.new(0, shape.Length * shape.Grip, 0) * turn,
 			})
 			slots.OffHand = true
 		elseif slot == "OffHand" and FOCUSES[kind :: string] then
 			local focus = FOCUSES[kind :: string]
+			local model, turn = mesh(`{kind}{tier}`)
 			table.insert(parts, {
 				Hand = "LeftHand",
-				Model = `{kind}{tier}`,
+				Model = model,
 				Tint = tint,
 				Length = focus.Length,
-				Offset = if raised then focus.Raised else focus.Hung,
+				Offset = (if raised then focus.Raised else focus.Hung) * turn,
 			})
 			slots.OffHand = true
 		elseif slot == "OffHand" then
-			local model = `Shield{tier}`
+			local model, turn = mesh(`Shield{tier}`)
 			table.insert(parts, {
 				Hand = "LeftHand",
 				Model = model,
 				Tint = tint,
 				Length = SHIELD_HEIGHT,
-				Offset = (if raised then SHIELD_RAISED else SHIELD_HUNG) * (TURNS[model] or CFrame.identity),
+				Offset = (if raised then SHIELD_RAISED else SHIELD_HUNG) * turn,
 			})
 			slots.OffHand = true
 		end
@@ -327,18 +345,23 @@ function GearLooks.Describe(items: {
 		Weapon: string?,
 		Level: number,
 		Rarity: string,
+		Unique: string?,
 	}
 }): string
 	local list = {}
 	for _, item in items do
 		local key = `{item.Slot}.{item.Armor or ""}`
 		local weapon = item.Weapon or item.Class or ""
+		local look = `{GearLooks.Tier(item.Level)}.{item.Rarity}`
+		if UNIQUES[item.Unique or ""] then
+			look ..= `.{item.Unique}`
+		end
 		if item.Slot == "MainHand" and WEAPONS[weapon] then
-			table.insert(list, `MainHand.{weapon}.{GearLooks.Tier(item.Level)}.{item.Rarity}`)
+			table.insert(list, `MainHand.{weapon}.{look}`)
 		elseif item.Slot == "OffHand" then
-			table.insert(list, `OffHand.{item.Weapon or "Shield"}.{GearLooks.Tier(item.Level)}.{item.Rarity}`)
+			table.insert(list, `OffHand.{item.Weapon or "Shield"}.{look}`)
 		elseif PIECES[key] then
-			table.insert(list, `{key}.{GearLooks.Tier(item.Level)}.{item.Rarity}`)
+			table.insert(list, `{key}.{look}`)
 		end
 	end
 	table.sort(list)

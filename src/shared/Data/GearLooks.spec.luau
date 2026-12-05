@@ -2,6 +2,7 @@
 -- Pruebas de Data/GearLooks: escalones, rareza y casco oculto.
 
 local GearLooks = require(script.Parent.GearLooks)
+local Stances = require(script.Parent.Stances)
 
 return function(t: any)
 	local expect = t.expect
@@ -27,6 +28,28 @@ return function(t: any)
 		expect.equal(parts[2].Tint, nil)
 		expect.truthy(slots.Chest and slots.Helmet)
 		expect.equal(GearLooks.Held(text)[1].Tint, GearLooks.Tints.Rare)
+	end)
+
+	t.test("un único con malla propia se ve con ella y se toma como los de su tipo", function()
+		local function held(unique: string?)
+			local text = GearLooks.Describe({
+				{
+					Slot = "MainHand",
+					Class = "Warrior",
+					Weapon = "Greatsword",
+					Level = 20,
+					Rarity = "Epic",
+					Unique = unique,
+				},
+			})
+			expect.equal(Stances.Of("Warrior", text), "TwoHand")
+			return GearLooks.Held(text)[1]
+		end
+		expect.equal(held("KragGreatsword").Model, "KragGreatsword")
+		expect.equal(held("KragGreatsword").Length, held().Length)
+		expect.equal(held("KragGreatsword").Tint, nil)
+		expect.equal(held("SinMalla").Model, "GreatswordWeapon2")
+		expect.equal(held("SinMalla").Tint, GearLooks.Tints.Epic)
 	end)
 
 	t.test("el casco se puede ocultar", function()
