@@ -343,6 +343,12 @@ Hay una mazmorra por zona, para 1 a 4 jugadores, con 3 jefes cada una: 2 interme
 - **Abandono:** salir (o desconectarse) de una mazmorra del buscador antes de terminar da 15 minutos de espera para volver a la cola.
 - **Loot personal:** cada jugador recibe su propio cofre; nadie pelea por el botín.
 
+### Daño de los jefes
+
+- **Golpe básico sin aviso:** todo jefe tiene, además de sus golpes grandes con zona roja (que se esquivan), un golpe básico cuerpo a cuerpo sobre su objetivo, sin zona roja, como los mobs. Es el daño que el tank aguanta y el sanador cura; sin él, un grupo que esquiva bien no necesita ni tank ni sanador.
+- **Cuánto exige (referencia, el Ogro de la Prueba en nivel 50 con equipo Raro de nivel 50):** sin esquivar nada, el tank recibe unos 9% de su vida por segundo (sin curación caería en unos 11 s) y baja hasta el 55-60%; el sanador cura entre 1.000 y 1.500 por segundo, llega a quedarse con un 30% del maná y usa su curación grande (Palabra sagrada, Luz sagrada). Un golpe grande que no se esquiva le quita a uno de tela entre la mitad y dos tercios de la vida (rocas 55%, Pisotón 68%); quedarse en dos seguidos lo mata.
+- El Ogro de la Prueba: golpe básico de 12 cada 2,5 s y escala de daño ×4 (`DamageScale`). Los jefes de mazmorra se ajustan a esta referencia con su golpe básico (pendiente en [ESTADO.md](ESTADO.md)).
+
 ### Recompensas
 
 |   |   |   |   |

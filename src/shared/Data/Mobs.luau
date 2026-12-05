@@ -451,6 +451,20 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Heavy",
 		Cue = "OgreSmash",
 	},
+	-- Golpe básico del Ogro de la Prueba: sin zona roja, al que tiene de
+	-- objetivo (el tank lo aguanta y el sanador lo cura; los otros ataques del
+	-- ogro se esquivan).
+	OgreFist = {
+		Id = "OgreFist",
+		Kind = "Melee",
+		Damage = 12,
+		WindUp = 0.4,
+		Recovery = 0.8,
+		Cooldown = 2.5,
+		Range = 6,
+		Impact = "Heavy",
+		Cue = "OgreSmash",
+	},
 	OgreStomp = {
 		Id = "OgreStomp",
 		Kind = "Slam",
@@ -2463,15 +2477,15 @@ local Mobs: { [string]: MobDef } = {
 		LeashRange = 38,
 		RespawnTime = 45,
 		Boss = true,
-		DamageScale = 0.52,
+		DamageScale = 4,
 		AggroCue = "OgreAggro",
 		DeathCue = "OgreDeath",
-		Attacks = { "OgreStomp", "OgreSmash" },
+		Attacks = { "OgreStomp", "OgreSmash", "OgreFist" },
 		Phases = {
-			{ Below = 1, Attacks = { "OgreStomp", "OgreSmash" } },
+			{ Below = 1, Attacks = { "OgreStomp", "OgreSmash", "OgreFist" } },
 			{
 				Below = 0.5,
-				Attacks = { "OgreRocks", "OgreStomp", "OgreSmash" },
+				Attacks = { "OgreRocks", "OgreStomp", "OgreSmash", "OgreFist" },
 				SpeedMultiplier = 1.2,
 				CooldownMultiplier = 0.8,
 				OnEnter = "OgreCall",

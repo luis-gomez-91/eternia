@@ -2080,6 +2080,8 @@ end
 -- Solo en Studio: prueba de jefe de la Fase 2 (PLAN.md). Desde la barra de
 -- comandos del servidor, ServerStorage.BossTrial:Invoke(acción):
 --   "Spawn": quita al jefe de la arena y pone al Ogro de la Prueba (nivel 50).
+--     Con un número, su daño (no el de sus ayudantes) se multiplica por él,
+--     para buscar el número bueno sin reiniciar el Play.
 --   "Report": resumen de la última pelea contra un jefe (también va a la consola).
 --   "Restore": quita al de la prueba y vuelve a poner al jefe de la arena.
 -- Todos los sitios de mobs del mundo (Data/World).
@@ -2094,7 +2096,7 @@ end
 local function createTrialTool()
 	local bindable = Instance.new("BindableFunction")
 	bindable.Name = "BossTrial"
-	bindable.OnInvoke = function(action: string): any
+	bindable.OnInvoke = function(action: string, damage: number?): any
 		if action == "Report" then
 			return lastSummary
 		end
@@ -2114,7 +2116,10 @@ local function createTrialTool()
 		end
 		trialActive = action == "Spawn"
 		if trialActive then
-			spawnMob(MobData.Mobs.TrialOgre, ArenaService.BossCenter, nil)
+			local ogre = spawnMob(MobData.Mobs.TrialOgre, ArenaService.BossCenter, nil)
+			if typeof(damage) == "number" then
+				ogre.damageScale *= damage -- solo el ogro, no los goblins que llama
+			end
 			return "TrialOgre"
 		end
 		for _, spawn in allSpawns() do
