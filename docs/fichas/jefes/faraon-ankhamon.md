@@ -37,6 +37,7 @@ Si el escudo de la fase 2 no se rompe en 25 s, se reabsorbe y lo cura 10%; si lo
 | Ankh de piedra | 3 | Dos estatuas aparecen en bordes opuestos de la sala (800 de vida cada una, con la escala del grupo) y se unen a él con un rayo dorado | Cada una lo cura 1,5% por segundo | Romperlas; con grupo, conviene repartirse |
 
 ## Qué cambia en difícil
+- Golpe básico: **Cayado** (cuerpo a cuerpo, 18 cada 2,5 s, en las 3 fases). Su daño en difícil va ×1,8 (`HardDamage`) en vez de ×1,3 ([referencia](../../PLAN.md#daño-de-los-jefes)).
 - Mecánica extra: **Sentencia del faraón** (fases 1 y 3, cada 35 s). Marca al jugador con más vida (en general, el tank) con un círculo de luz bajo los pies; 4 s después cae un rayo del Sol eterno en ese punto: 90 de daño y un charco de luz de radio 6 que dura 8 s y hace 12 por segundo. Hay que llevar la marca a un borde de la sala, lejos del grupo, antes de que caiga.
 - En la fase 2, los dos sacerdotes se reviven si el otro vive más de 10 s después de la muerte del primero: el grupo tiene que matarlos casi a la vez.
 - Vida y daño de los jefes y mobs de la mazmorra: ver la [ficha de la mazmorra](../mazmorras/tumba-del-faraon-olvidado.md#qué-cambia-en-difícil).

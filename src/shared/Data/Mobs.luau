@@ -281,6 +281,10 @@ export type MobDef = {
 	-- Multiplica el daño de sus ataques (sirve para hacer otra versión de un jefe
 	-- con los mismos ataques).
 	DamageScale: number?,
+	-- Jefes de mazmorra: su daño en difícil se multiplica por esto en vez de por
+	-- Dungeons.Hard.Damage (sus ayudantes siguen con el del modo). Lleva al jefe
+	-- a la referencia de PLAN.md, "Daño de los jefes"; normal no cambia.
+	HardDamage: number?,
 	Family: string?, -- grupo para las auras de curación ("Goblin")
 	SpawnShield: ShieldDef?, -- aparece con este escudo puesto (canopes)
 	Aura: AuraDef?,
@@ -786,6 +790,23 @@ local Attacks: { [string]: AttackDef } = {
 		Cue = "SpiderSpit",
 		WarnCue = "BossWarn",
 	},
+	-- Golpe básico de la Madre Araña en difícil (jefes: PLAN.md, "Daño de los
+	-- jefes"): dardo de veneno sin zona roja que sigue a su objetivo.
+	BroodFang = {
+		Id = "BroodFang",
+		Kind = "Bolt",
+		Damage = 20,
+		WindUp = 0.4,
+		Recovery = 0.6,
+		Cooldown = 2.5,
+		Range = 35,
+		Length = 40,
+		Width = 1.5,
+		Speed = 55,
+		Homing = true,
+		Impact = "Venom",
+		Cue = "SpiderSpit",
+	},
 	BroodRain = {
 		Id = "BroodRain",
 		Kind = "Barrage",
@@ -858,6 +879,18 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Heavy",
 		Cue = "OgreSmash",
 		WarnCue = "BossWarn",
+	},
+	-- Golpe básico de Krag en difícil: porrazo sin zona roja a su objetivo.
+	KragJab = {
+		Id = "KragJab",
+		Kind = "Melee",
+		Damage = 20,
+		WindUp = 0.4,
+		Recovery = 0.8,
+		Cooldown = 2.5,
+		Range = 6,
+		Impact = "Heavy",
+		Cue = "GoblinClub",
 	},
 	KragRoots = {
 		Id = "KragRoots",
@@ -1183,6 +1216,18 @@ local Attacks: { [string]: AttackDef } = {
 		Cue = "OgreSmash",
 		WarnCue = "BossWarn",
 	},
+	-- Golpe básico del Guardián de Arena en difícil: estocada sin zona roja.
+	GuardianThrust = {
+		Id = "GuardianThrust",
+		Kind = "Melee",
+		Damage = 18,
+		WindUp = 0.4,
+		Recovery = 0.8,
+		Cooldown = 2.5,
+		Range = 7,
+		Impact = "Heavy",
+		Cue = "GuardianPunch",
+	},
 	GuardianStomp = {
 		Id = "GuardianStomp",
 		Kind = "Slam",
@@ -1286,6 +1331,23 @@ local Attacks: { [string]: AttackDef } = {
 		Cue = "ShamanThorn",
 		WarnCue = "BossWarn",
 	},
+	-- Golpe básico de la Sacerdotisa en difícil: chispa del ankh sin zona roja
+	-- que sigue a su objetivo.
+	AnkhSpark = {
+		Id = "AnkhSpark",
+		Kind = "Bolt",
+		Damage = 24,
+		WindUp = 0.4,
+		Recovery = 0.6,
+		Cooldown = 2.5,
+		Range = 38,
+		Length = 40,
+		Width = 1.5,
+		Speed = 55,
+		Homing = true,
+		Impact = "Holy",
+		Cue = "ShamanBolt",
+	},
 	AnkhBinding = {
 		Id = "AnkhBinding",
 		Kind = "Bolt",
@@ -1367,6 +1429,18 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Heavy",
 		Cue = "PharaohScepter",
 		WarnCue = "BossWarn",
+	},
+	-- Golpe básico del Faraón en difícil: golpe de cayado sin zona roja.
+	PharaohCrook = {
+		Id = "PharaohCrook",
+		Kind = "Melee",
+		Damage = 18,
+		WindUp = 0.4,
+		Recovery = 0.8,
+		Cooldown = 2.5,
+		Range = 7,
+		Impact = "Heavy",
+		Cue = "PharaohScepter",
 	},
 	PharaohFlail = {
 		Id = "PharaohFlail",
@@ -1756,6 +1830,7 @@ local Mobs: { [string]: MobDef } = {
 		LeashRange = 80,
 		RespawnTime = 600,
 		Boss = true,
+		HardDamage = 3,
 		AggroCue = "GoblinAggro",
 		DeathCue = "OgreDeath",
 		Attacks = { "GrunonTraps", "GrunonHarpoon", "GrunonKnife" },
@@ -1787,14 +1862,16 @@ local Mobs: { [string]: MobDef } = {
 		KeepDistance = 14,
 		RespawnTime = 600,
 		Boss = true,
+		HardDamage = 3,
 		AggroCue = "SpiderAggro",
 		DeathCue = "SpiderDeath",
 		Attacks = { "BroodSpit", "BroodCall", "BroodWeb" },
 		Phases = {
-			{ Below = 1, Attacks = { "BroodSpit", "BroodCall", "BroodWeb" } },
+			{ Below = 1, Attacks = { "BroodSpit", "BroodCall", "BroodWeb" }, HardAttacks = { "BroodFang" } },
 			{
 				Below = 0.4,
 				Attacks = { "BroodRain", "BroodSpit", "BroodCall", "BroodWeb", "BroodFall" },
+				HardAttacks = { "BroodFang" },
 				CooldownMultiplier = 0.8,
 				OnEnter = "BroodFall",
 				Pause = 6,
@@ -1873,14 +1950,16 @@ local Mobs: { [string]: MobDef } = {
 		LeashRange = 90,
 		RespawnTime = 600,
 		Boss = true,
+		HardDamage = 1.7,
 		AggroCue = "OgreAggro",
 		DeathCue = "OgreDeath",
 		Attacks = { "KragRoots", "KragScepter" },
 		Phases = {
-			{ Below = 1, Attacks = { "KragRoots", "KragScepter" }, HardAttacks = { "KragCrush" } },
+			{ Below = 1, Attacks = { "KragRoots", "KragScepter" }, HardAttacks = { "KragCrush", "KragJab" } },
 			{
 				Below = 0.7,
 				Attacks = { "KragCourtRaiders", "KragCourtShaman", "KragWaves", "KragScepter" },
+				HardAttacks = { "KragJab" },
 				OnEnter = "KragCourtRaiders",
 				Pause = 1.5,
 				Shield = {
@@ -1894,7 +1973,7 @@ local Mobs: { [string]: MobDef } = {
 			{
 				Below = 0.35,
 				Attacks = { "KragCrown", "KragRoots", "KragScepter" },
-				HardAttacks = { "KragCrush" },
+				HardAttacks = { "KragCrush", "KragJab" },
 				CooldownMultiplier = 0.75,
 				SpeedMultiplier = 1.1,
 				Pause = 2,
@@ -2161,14 +2240,20 @@ local Mobs: { [string]: MobDef } = {
 		KeepDistance = 0,
 		RespawnTime = 600,
 		Boss = true,
+		HardDamage = 1.8,
 		AggroCue = "GuardianWake",
 		DeathCue = "GuardianDeath",
 		Attacks = { "GuardianSpear", "GuardianStomp", "GuardianShield" },
 		Phases = {
-			{ Below = 1, Attacks = { "GuardianSpear", "GuardianStomp", "GuardianShield" } },
+			{
+				Below = 1,
+				Attacks = { "GuardianSpear", "GuardianStomp", "GuardianShield" },
+				HardAttacks = { "GuardianThrust" },
+			},
 			{
 				Below = 0.5,
 				Attacks = { "GuardianSpear", "GuardianStomp", "GuardianShieldFast", "GuardianWhirl", "GuardianRain" },
+				HardAttacks = { "GuardianThrust" },
 				SpeedMultiplier = 13 / 12,
 				Pause = 1.5,
 				Cue = "GuardianQuake",
@@ -2192,14 +2277,20 @@ local Mobs: { [string]: MobDef } = {
 		KeepDistance = 12,
 		RespawnTime = 600,
 		Boss = true,
+		HardDamage = 2.2,
 		AggroCue = "MummyAggro",
 		DeathCue = "MummyDeath",
 		Attacks = { "AnkhBolt", "AnkhBinding", "AnkhLight", "AnkhCourt" },
 		Phases = {
-			{ Below = 1, Attacks = { "AnkhBolt", "AnkhBinding", "AnkhLight", "AnkhCourt" } },
+			{
+				Below = 1,
+				Attacks = { "AnkhBolt", "AnkhBinding", "AnkhLight", "AnkhCourt" },
+				HardAttacks = { "AnkhSpark" },
+			},
 			{
 				Below = 0.4,
 				Attacks = { "AnkhBolt", "AnkhBinding", "AnkhLightFast", "AnkhCourt", "AnkhPlague" },
+				HardAttacks = { "AnkhSpark" },
 				CooldownMultiplier = 0.8,
 				Pause = 1.5,
 				Cue = "ShamanAggro",
@@ -2221,6 +2312,7 @@ local Mobs: { [string]: MobDef } = {
 		LeashRange = 90,
 		RespawnTime = 600,
 		Boss = true,
+		HardDamage = 1.8,
 		AggroCue = "PharaohRoar",
 		DeathCue = "PharaohDeath",
 		Attacks = { "PharaohScepter", "PharaohFlail", "PharaohOrbs" },
@@ -2228,11 +2320,12 @@ local Mobs: { [string]: MobDef } = {
 			{
 				Below = 1,
 				Attacks = { "PharaohScepter", "PharaohFlail", "PharaohOrbs" },
-				HardAttacks = { "PharaohSentence" },
+				HardAttacks = { "PharaohSentence", "PharaohCrook" },
 			},
 			{
 				Below = 0.65,
 				Attacks = { "PharaohScepter", "PharaohOrbs" },
+				HardAttacks = { "PharaohCrook" },
 				Pause = 3,
 				Cue = "PharaohRoar",
 				Absorb = { Percent = 0.25, Duration = 25, Target = "Self", Stun = 5, Vulnerable = 1.4, Heal = 0.1 },
@@ -2248,7 +2341,7 @@ local Mobs: { [string]: MobDef } = {
 			{
 				Below = 0.35,
 				Attacks = { "PharaohScepter", "PharaohFlail", "PharaohWall", "PharaohCurse" },
-				HardAttacks = { "PharaohSentence" },
+				HardAttacks = { "PharaohSentence", "PharaohCrook" },
 				CooldownMultiplier = 0.75,
 				Pause = 3,
 				Cue = "PharaohRoar",

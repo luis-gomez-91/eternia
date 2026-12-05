@@ -69,6 +69,9 @@ local RETURN_TIMEOUT = 10
 local HOME_RADIUS = 2.5
 -- Un jugador más lejos que esto (más allá del límite del mob) deja de ser su objetivo.
 local TARGET_LEASH_MARGIN = 10
+-- Los que pelean de lejos (KeepDistance) no retroceden más allá de esta parte
+-- de su límite: si no, un tank pegado los arrastra fuera de su sala y se reinician.
+local KITE_LEASH = 0.4
 -- Lo que queda el cuerpo antes de desaparecer.
 local DEATH_LINGER = 1.2
 local SUMMON_DISTANCE = 8
@@ -142,6 +145,9 @@ type Mob = {
 	level: number, -- el del sitio (o el base si no tiene); de él salen los tres de abajo
 	maxHealth: number,
 	damageScale: number, -- escala por nivel × DamageScale del mob
+	-- Lo que deja en el suelo (charcos, cepos) va por esto: en difícil, un jefe
+	-- pega con su HardDamage pero sus charcos siguen con el multiplicador del modo.
+	groundFactor: number,
 	xp: number,
 	state: State,
 	target: Player?,
@@ -544,6 +550,15 @@ local spawnMob: (
 -- El jugador dueño de un personaje (para los avisos que van solo a él).
 local function playerOf(character: Model): Player?
 	return Players:GetPlayerFromCharacter(character)
+end
+
+-- Multiplicador de daño del modo de mazmorra: el del modo, o el del jefe en
+-- difícil (`HardDamage`, PLAN.md "Daño de los jefes").
+local function modeDamage(def: MobDef, scaling: Scaling?): number
+	if not scaling then
+		return 1
+	end
+	return if scaling.Hard and def.HardDamage then def.HardDamage else scaling.Damage
 end
 
 -- Daño del ataque del mob: según su nivel y su DamageScale, y menos si está
@@ -1278,14 +1293,15 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 			-- Lo que se queda en el suelo: cepos y charcos.
 			local linger = attack.Linger
 			if linger then
-				local scale = if attack.Damage > 0 then damage / attack.Damage else 1
+				local ground = mob.groundFactor
+				local scale = (if attack.Damage > 0 then damage / attack.Damage else 1) * ground
 				HazardService.Add({
 					Kind = linger.Kind,
 					Position = position,
 					Radius = attack.Radius,
 					Arm = linger.Arm,
 					Life = linger.Life,
-					Damage = damage,
+					Damage = damage * ground,
 					Dps = if linger.Dps then linger.Dps * scale else nil,
 					Root = attack.Root,
 					Impact = attack.Impact,
@@ -1362,14 +1378,15 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 			-- Charco o cepo que queda donde estaba la marca.
 			local linger = attack.Linger
 			if linger then
-				local scale = if attack.Damage > 0 then damage / attack.Damage else mob.damageScale
+				local ground = mob.groundFactor
+				local scale = (if attack.Damage > 0 then damage / attack.Damage else mob.damageScale) * ground
 				HazardService.Add({
 					Kind = linger.Kind,
 					Position = center,
 					Radius = attack.Radius,
 					Arm = linger.Arm,
 					Life = linger.Life,
-					Damage = if linger.Kind == "Trap" then (linger.Dps or 0) * scale else damage,
+					Damage = if linger.Kind == "Trap" then (linger.Dps or 0) * scale else damage * ground,
 					Dps = if linger.Dps and linger.Kind == "Pool" then linger.Dps * scale else nil,
 					Root = attack.Root,
 					Impact = attack.Impact,
@@ -1814,11 +1831,15 @@ local function updateChase(mob: Mob, now: number)
 	end
 
 	setSpeed(mob, mob.def.WalkSpeed)
-	if mob.def.KeepDistance and edge < mob.def.KeepDistance then
-		local away = (position - goal) * FLAT
-		if away.Magnitude > 1e-3 then
-			mob.humanoid:MoveTo(position + away.Unit * 6)
-		end
+	local away = (position - goal) * FLAT
+	local retreat = if away.Magnitude > 1e-3 then position + away.Unit * 6 else nil
+	if
+		mob.def.KeepDistance
+		and edge < mob.def.KeepDistance
+		and retreat
+		and flatDistance(retreat, mob.home) <= mob.def.LeashRange * KITE_LEASH
+	then
+		mob.humanoid:MoveTo(retreat)
 	elseif edge > approachRange(mob) then
 		moveToward(mob, goal, now)
 	else
@@ -1997,7 +2018,8 @@ spawnMob = function(
 		scaling = scaling,
 		level = level,
 		maxHealth = maxHealth,
-		damageScale = power * MobData.BaseDamage(def) * (if scaling then scaling.Damage else 1) * (if rankDef
+		groundFactor = if scaling then scaling.Damage / modeDamage(def, scaling) else 1,
+		damageScale = power * MobData.BaseDamage(def) * modeDamage(def, scaling) * (if rankDef
 			then rankDef.Damage
 			else 1),
 		xp = math.round(

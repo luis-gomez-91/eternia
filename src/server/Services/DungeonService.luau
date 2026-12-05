@@ -944,20 +944,59 @@ function DungeonService:Start()
 
 	if STUDIO and not ServerRole.Dungeon then
 		-- Herramienta de pruebas (solo en Studio): Dungeon:Invoke("Start", player,
-		-- modo, id) arma la partida (id: BlackrootDen o ForgottenTomb) sin puerta, nivel ni historia; ("Goto", player,
-		-- sala) lleva al jugador al centro de esa sala (1 a N, 0 = entrada).
+		-- modo, id) arma la partida (id: BlackrootDen o ForgottenTomb) sin puerta, nivel ni historia
+		-- (con una lista de jugadores en vez de uno, para todo el grupo); ("Goto", player,
+		-- sala) lleva al jugador al centro de esa sala (1 a N, 0 = entrada); ("Respawn",
+		-- player, sala) quita los mobs de la partida, da por limpias las otras salas y
+		-- vuelve a poner los de esa (para repetir la pelea de un jefe, tools/boss-trial).
 		local bindable = Instance.new("BindableFunction")
 		bindable.Name = "Dungeon"
-		bindable.OnInvoke = function(action: string, player: Player, arg: any, extra: string?): any
+		bindable.OnInvoke = function(action: string, player: Player | { Player }, arg: any, extra: string?): any
 			if action == "Start" then
+				local group: { Player } = if typeof(player) == "table" then player else { player }
 				local def = Dungeons.ById[extra or "BlackrootDen"]
 				local mode: Dungeons.Mode = if arg == "Hard" then "Hard" else "Normal"
-				local run = createRun(
-					def,
-					mode,
-					{ Dungeon = def.Id, Mode = mode, Leader = player.UserId, Members = { player.UserId } }
-				)
-				addMember(run, player)
+				local ids = {}
+				for _, member in group do
+					table.insert(ids, member.UserId)
+				end
+				local run = createRun(def, mode, { Dungeon = def.Id, Mode = mode, Leader = ids[1], Members = ids })
+				for _, member in group do
+					addMember(run, member)
+				end
+				return true
+			end
+			if typeof(player) ~= "Instance" then
+				return nil
+			end
+			if action == "Respawn" then
+				local run = runOf[player]
+				if not run then
+					return false
+				end
+				removeMobs(run)
+				for _, placed in Dungeons.Layout(run.def) do
+					local room = run.rooms[placed.Index]
+					HazardService.ClearGroup(room)
+					if placed.Index ~= arg then
+						room.models = {}
+						room.cleared = true
+						run.cleared[placed.Index] = true
+						local gate = run.built.gates[placed.Index]
+						if gate then
+							Build.Open(gate)
+						end
+						continue
+					end
+					room.cleared = false
+					run.cleared[placed.Index] = nil
+					room.models = {}
+					for _, spawnDef in Dungeons.SpawnsOf(placed.Room, run.mode) do
+						local position = run.origin
+							+ Vector3.new(spawnDef.Offset.X, 0, placed.Center + spawnDef.Offset.Z)
+						table.insert(room.models, spawnOne(run, placed.Room, spawnDef, position))
+					end
+				end
 				return true
 			elseif action == "Goto" then
 				local run = runOf[player]

@@ -1,0 +1,225 @@
+-- Prueba de jefe de mazmorra (solo para desarrollo, fuera del juego), parte del
+-- servidor. Se pega en execute_luau del servidor de Play, con
+-- _G.TrialDungeon = { Id = "BlackrootDen", Level = 12 } antes (o
+-- "ForgottenTomb" y 22). Guarda una copia de cada perfil en ServerStorage
+-- (TrialBackup_<nombre>: copiarla afuera), pone el nivel, la rama de
+-- _G.TrialRoles (en el orden de los nombres), equipo Raro de ese nivel y los
+-- puntos de rama repartidos (activas a rango 2 y lo que sobre en las pasivas),
+-- y arma la partida en difícil con los 3. Ver README.md.
+local RS = game:GetService("ReplicatedStorage")
+local SS = game:GetService("ServerStorage")
+local Http = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local Loadout = require(RS.Shared.Loadout)
+local Dungeons = require(RS.Shared.Data.Dungeons)
+
+local CONFIG = _G.TrialDungeon or { Id = "BlackrootDen", Level = 12 }
+local LEVEL = CONFIG.Level
+local ROLES = _G.TrialRoles or { "Warrior.Guardian", "Priest.Light", "Mage.Fire" }
+local WEAPONS = {
+	["Warrior.Guardian"] = { nil, "Shield" },
+	["Paladin.Protection"] = { nil, "Shield" },
+	["Paladin.Holy"] = { nil, "Shield" },
+}
+local ARMOR =
+	{ Warrior = "Plate", Paladin = "Plate", Ranger = "Leather", Mage = "Cloth", Priest = "Cloth", Warlock = "Cloth" }
+
+local function sorted(): { Player }
+	local players = Players:GetPlayers()
+	table.sort(players, function(a, b)
+		return a.Name < b.Name
+	end)
+	return players
+end
+
+local group = {}
+for i, player in sorted() do
+	local spec = ROLES[i]
+	if not spec then
+		continue
+	end
+	table.insert(group, player)
+	local class = string.split(spec, ".")[1]
+	local backupName = "TrialBackup_" .. player.Name
+	if not SS:FindFirstChild(backupName) then
+		local v = Instance.new("StringValue")
+		v.Name = backupName
+		v.Value = Http:JSONEncode(SS.DevData:Invoke("Snapshot", player))
+		v.Parent = SS
+	end
+	local data = SS.DevData:Invoke("Snapshot", player)
+	data.Level = LEVEL
+	data.XP = 0
+	data.Class = class
+	data.Specs[class] = spec
+	local own = WEAPONS[spec] or {}
+	local equipped = {}
+	local function add(slot, weapon)
+		local item = { Id = Http:GenerateGUID(false), Slot = slot, Rarity = "Rare", Level = LEVEL }
+		if slot == "MainHand" or slot == "OffHand" then
+			item.Class = class
+			if weapon ~= "Shield" then
+				item.Weapon = weapon
+			end
+		elseif slot ~= "Amulet" then
+			item.Armor = ARMOR[class]
+		end
+		equipped[slot] = item
+	end
+	add("MainHand", own[1])
+	if own[2] then
+		add("OffHand", own[2])
+	end
+	for _, slot in { "Helmet", "Shoulders", "Chest", "Gloves", "Boots", "Amulet" } do
+		add(slot)
+	end
+	data.Equipped = equipped
+	-- Puntos de rama: primero las activas a rango 2, después las pasivas.
+	local ranks = {}
+	for _, kind in { "Active", "Passive" } do
+		for _, entry in Loadout.Rankables(class, spec, LEVEL) do
+			local cap = if kind == "Active" then 2 else entry.Max
+			while
+				entry.Kind == kind
+				and (ranks[entry.Id] or entry.Min) < cap
+				and Loadout.CanRaise(class, spec, LEVEL, ranks, entry.Id)
+			do
+				ranks[entry.Id] = (ranks[entry.Id] or entry.Min) + 1
+			end
+		end
+	end
+	data.Ranks[spec] = ranks
+	SS.DevData:Invoke("Restore", player, data)
+end
+
+task.wait(2) -- que reaparezcan con el perfil nuevo
+SS.Dungeon:Invoke("Start", group, "Hard", CONFIG.Id)
+
+-- Salas de jefe de la mazmorra, en orden (1, 2 y 3 = su índice de sala).
+local bossRooms = {}
+for index, room in Dungeons.ById[CONFIG.Id].Rooms do
+	if room.Boss then
+		table.insert(bossRooms, { index = index, mob = room.Spawns[1].Mob })
+	end
+end
+_G.TrialBossRooms = bossRooms
+
+-- Vuelve a poner al jefe número `n` (1 a 3), lleva al grupo a la entrada de
+-- su sala, llena vida y recurso y registra la vida y el maná más bajos. Con
+-- `damage`, el daño de sus ataques se multiplica por él (con el atributo
+-- BoostAmount; los charcos que deja no cambian), para buscar su HardDamage
+-- sin reiniciar el Play: el número bueno es HardDamage × damage.
+_G.TrialStage = function(n: number, damage: number?)
+	local boss = bossRooms[n]
+	_G.TrialBoss = boss.mob
+	for _, conn in _G.TrialConns or {} do
+		conn:Disconnect()
+	end
+	_G.TrialConns = {}
+	_G.TrialStats = {}
+	_G.TrialOn = false
+	for _, player in group do
+		if not player.Character or player.Character:FindFirstChildOfClass("Humanoid").Health <= 0 then
+			player:LoadCharacter()
+			task.wait(1)
+		end
+	end
+	SS.Dungeon:Invoke("Respawn", group[1], boss.index)
+	if damage then
+		local model = workspace.Enemies:FindFirstChild(boss.mob)
+		model:SetAttribute("BoostAmount", damage - 1)
+		model:SetAttribute("BoostUntil", math.huge)
+	end
+	for i, player in group do
+		SS.Dungeon:Invoke("Goto", player, boss.index)
+		local char = player.Character
+		char:PivotTo(char:GetPivot() + Vector3.new((i - 2) * 4, 0, 0))
+		local hum = char:FindFirstChildOfClass("Humanoid")
+		hum.Health = hum.MaxHealth
+		local mana = player:GetAttribute("ResourceKind") == "Mana"
+		player:SetAttribute("Resource", if mana then player:GetAttribute("MaxResource") else 0)
+		player:SetAttribute("UltimateCharge", 0)
+		local s = { min = 1, minRes = math.huge, below50 = 0, deaths = 0 }
+		_G.TrialStats[player.Name] = s
+		-- Cada personaje (también el que reaparece) cuenta una sola muerte.
+		local function watch(character: Model)
+			local humanoid = character:WaitForChild("Humanoid") :: Humanoid
+			local low, dead = false, false
+			table.insert(
+				_G.TrialConns,
+				humanoid.HealthChanged:Connect(function(h)
+					if not _G.TrialOn then
+						return
+					end
+					local f = h / humanoid.MaxHealth
+					s.min = math.min(s.min, math.max(f, 0))
+					if h <= 0 and not dead then
+						dead = true
+						s.deaths += 1
+					end
+					if f < 0.5 and not low then
+						low = true
+						s.below50 += 1
+					elseif f > 0.7 then
+						low = false
+					end
+				end)
+			)
+		end
+		watch(char)
+		table.insert(_G.TrialConns, player.CharacterAdded:Connect(watch))
+		table.insert(
+			_G.TrialConns,
+			player:GetAttributeChangedSignal("Resource"):Connect(function()
+				if _G.TrialOn and mana then
+					s.minRes = math.min(s.minRes, player:GetAttribute("Resource"))
+				end
+			end)
+		)
+	end
+	return boss.mob
+end
+
+-- Espera a que muera el jefe, se reinicie (cayó el grupo) o pasen `limit`
+-- segundos; en ese caso lo quita, para tener el resumen de lo peleado (los
+-- jefes de la Tumba en difícil para 3 duran varios minutos). Devuelve el
+-- estado de cada uno y el resumen del jefe.
+_G.TrialFight = function(limit: number?)
+	local model = workspace.Enemies:FindFirstChild(_G.TrialBoss)
+	local before = SS.BossTrial:Invoke("Report")
+	_G.TrialOn = true
+	local began = os.clock()
+	while os.clock() - began < (limit or 300) do
+		task.wait(1)
+		if not model.Parent or (model:GetAttribute("Health") or 1) <= 0 then
+			break
+		end
+		if SS.BossTrial:Invoke("Report") ~= before then
+			break
+		end
+	end
+	_G.TrialOn = false
+	if model.Parent and (model:GetAttribute("Health") or 0) > 0 and SS.BossTrial:Invoke("Report") == before then
+		SS.BossTrial:Invoke("Restore") -- quita a los jefes y cierra su resumen
+	end
+	task.wait(1.5)
+	local lines = { string.format("%s en %.0f s", _G.TrialBoss, os.clock() - began) }
+	for _, p in group do
+		local s = _G.TrialStats[p.Name]
+		table.insert(
+			lines,
+			string.format(
+				"%s %s vida mínima %.0f%% · bajo 50%% %d veces · muertes %d · maná mínimo %s",
+				p.Name,
+				p:GetAttribute("Spec") or "?",
+				s.min * 100,
+				s.below50,
+				s.deaths,
+				tostring(s.minRes)
+			)
+		)
+	end
+	return table.concat(lines, "\n") .. "\n" .. SS.BossTrial:Invoke("Report")
+end
+
+return "listo"

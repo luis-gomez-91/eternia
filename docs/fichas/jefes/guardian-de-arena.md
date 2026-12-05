@@ -32,6 +32,7 @@ Rol principal: **Daño** (concentrar para romper el escudo) con el **Tank** sost
 | Lluvia de lanzas | 2 | 6 círculos rojos de radio 3 al azar, 1 s; 2 tandas | 35 de daño | Salir de los círculos |
 
 ## Qué cambia en difícil
+- Golpe básico: **Estocada** (cuerpo a cuerpo, 18 cada 2,5 s). Su daño en difícil va ×1,8 (`HardDamage`) en vez de ×1,3 ([referencia](../../PLAN.md#daño-de-los-jefes)).
 - Mecánica extra: **Escudo con explosión.** El Escudo de arena absorbe **20%** de su vida máxima (no 12%) y, si no se rompe en los 10 s, además de curarlo explota: 60 de daño a todo el grupo y empuja. Hay que concentrar todo el daño, no repartirlo.
 - Vida y daño de los jefes y mobs de la mazmorra: ver la [ficha de la mazmorra](../mazmorras/tumba-del-faraon-olvidado.md#qué-cambia-en-difícil).
 

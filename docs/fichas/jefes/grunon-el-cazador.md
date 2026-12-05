@@ -32,6 +32,7 @@ Rol principal: **Daño** (moverse sin dejar de pegar). En normal se puede jugar 
 | Jauría | 2 (al entrar) | Silbido | 2 Lobos Grises que embisten (su ficha: [mob-de-carga.md](../mobs/mob-de-carga.md)). Un lobo que pisa un cepo queda atrapado 4 s | Matarlos o hacerlos embestir a través de un cepo; mueren si muere Gruñón |
 
 ## Qué cambia en difícil
+- Golpe básico: el Cuchillo (cuerpo a cuerpo, 10 cada 2,5 s), el mismo de normal. Su daño en difícil va ×3 (`HardDamage`) en vez de ×1,3; los cepos siguen con ×1,3 ([referencia](../../PLAN.md#daño-de-los-jefes)).
 - Mecánica extra: **Presa marcada.** Cada 20 s marca a un jugador con un ícono de diana; 4 s después cae un cepo grande de radio 6 donde esté. El marcado debe alejarse del grupo, y si deja el cepo grande sobre un lobo, el lobo queda atrapado 8 s.
 
 ## Recompensas

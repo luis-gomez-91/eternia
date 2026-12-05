@@ -34,6 +34,7 @@ Rol principal: **Tank** en difícil (el Golpe aplastante tiene que recibirlo alg
 | Corona de espinas | 3 | Toda la sala en rojo salvo 3 círculos seguros de radio 5 que se mueven despacio, 1,8 s, con sonido de aviso; cada 15 s | 40 de daño a quien no está en un círculo seguro | Entrar en un círculo seguro, o esquivar con Q justo antes del golpe |
 
 ## Qué cambia en difícil
+- Golpe básico: **Puñetazo del rey** (cuerpo a cuerpo, 20 cada 2,5 s, en las 3 fases). Su daño en difícil va ×1,7 (`HardDamage`) en vez de ×1,3 ([referencia](../../PLAN.md#daño-de-los-jefes)).
 - Mecánica extra: **Golpe aplastante** (fases 1 y 3, cada 20 s). Cono angosto rojo oscuro de 30° y radio 10, 1,5 s. Si alguien está en el cono, recibe 60 de daño (el tank, con su defensa). Si no hay nadie, el golpe sacude toda la sala con 30 de daño para todos.
 - En la fase 2, una Raíz viva que queda sola se cura entera si las otras se rompen con más de 10 s de diferencia: el grupo tiene que repartirse.
 
