@@ -235,6 +235,9 @@ local FOCUSES: { [string]: { Length: number, Hung: CFrame, Raised: CFrame } } = 
 local BOW_TURN = CFrame.Angles(0, math.rad(90), 0) -- la cuerda hacia el personaje
 -- La hoja de canto, en las que salieron con la punta hacia abajo.
 local BLADE_FLIP = CFrame.Angles(0, math.rad(90), 0) * CFrame.Angles(0, 0, math.pi)
+-- Media vuelta: el frente del escudo hacia afuera y la tapa del libro hacia el
+-- jugador, que es el lado que ve la cámara.
+local HALF_TURN = CFrame.Angles(0, math.pi, 0)
 local TURNS: { [string]: CFrame } = {
 	RangerWeapon1 = BOW_TURN,
 	RangerWeapon2 = BOW_TURN,
@@ -269,6 +272,14 @@ local UNIQUES: { [string]: CFrame } = {
 	PharaohGreatsword = CFrame.Angles(0, math.rad(90), 0),
 	PharaohBow = BOW_TURN,
 	PharaohStaff = CFrame.identity,
+	SpiderShield = HALF_TURN,
+	SpiderBook = HALF_TURN,
+	SpiderDagger = BLADE_FLIP,
+	SpiderWand = CFrame.identity,
+	PriestessShield = HALF_TURN,
+	PriestessBook = HALF_TURN,
+	PriestessDagger = BLADE_FLIP,
+	PriestessWand = CFrame.identity,
 }
 
 -- Las piezas de mano de ese texto (formato de Feedback.WeaponPart, más
