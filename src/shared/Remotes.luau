@@ -36,6 +36,7 @@ local EVENTS: { [string]: Limit | false } = {
 	RequestQuests = { rate = 1, burst = 3 }, -- cliente -> servidor: pide sus encargos (al arrancar)
 	TutorialAction = { rate = 2, burst = 4 }, -- cliente -> servidor: eligió clase en el tutorial ("ChooseClass") o lo salta ("Skip")
 	CombatFeedback = false, -- servidor -> clientes: daño aplicado, para números y efectos
+	WeaponProc = false, -- servidor -> cliente: actuó el efecto de su arma única (Id y acumulaciones)
 	CombatCue = false, -- servidor -> clientes: un jugador hizo un ataque (animación, efectos, sonido)
 	InventorySync = false, -- servidor -> cliente: inventario y equipo completos tras cada cambio
 	LootReceived = false, -- servidor -> cliente: ítem nuevo (o que no entró por inventario lleno)

@@ -52,8 +52,9 @@ return function(t: any)
 		for use = 1, 5 do
 			state.armed.Cleave = true
 			-- Un uso que les pega a tres cuenta una vez.
-			for _ = 1, 3 do
-				WeaponEffects.ActiveHit(effect, state, "Cleave", use)
+			expect.equal(WeaponEffects.ActiveHit(effect, state, "Cleave", use), math.min(use, 3))
+			for _ = 1, 2 do
+				expect.equal(WeaponEffects.ActiveHit(effect, state, "Cleave", use), nil)
 			end
 			near(WeaponEffects.Damage(effect, state, 1, false, use), 1 + 0.02 * math.min(use, 3))
 		end

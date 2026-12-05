@@ -88,6 +88,8 @@ Los únicos objetos con nombre propio. Cada mazmorra tiene 22, repartidos para c
 
 Números de partida. Un efecto por arma; no se acumula consigo mismo y no actúa en el PvP. Solo cuentan los golpes que aciertan, las definitivas no gastan ni dan el descuento del bastón, y cambiar de arma empieza la cuenta de cero.
 
+Al actuar, el ícono del arma aparece a la izquierda de la barra de carga con lo que hizo ("Escudo", "+8% de daño"); solo lo ve quien la lleva. El descuento del bastón de Krag se queda a la vista hasta gastarlo, y las acumulaciones del mandoble del Faraón, mientras duran.
+
 |Arma|Efecto|
 |---|---|
 |Maza del Rey Goblin|Cada 5.º golpe básico da un escudo del 5% de tu vida por 6 s|
