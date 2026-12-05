@@ -208,7 +208,9 @@ local function dress(folder: Folder, origin: Vector3, placed: Dungeons.PlacedRoo
 	elseif id == "Throne" then
 		for _, side in { -1, 1 } do
 			put("GoblinTotem", side * (half - 6), room.Length / 2 - 10, side * 90)
-			put("RootPillar", side * (half - 8), -room.Length / 4, 0, 0.55)
+			-- En las esquinas del fondo: donde salen las Raíces vivas de Krag (a
+			-- 24 studs a los lados) no puede haber nada, o aparecen encima.
+			put("RootPillar", side * (half - 5), -room.Length / 2 + 6, 0, 0.55)
 		end
 	end
 end

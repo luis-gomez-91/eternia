@@ -90,6 +90,22 @@ local function priorityAdd(from)
 	return best
 end
 
+-- Mientras el jefe es inmune (escudo de raíces de Krag), el tank junta a los
+-- ayudantes que llama: el más cercano que no sea el jefe ni uno de PRIORITY.
+local function nearestAdd(from, boss)
+	local best, bestDistance = nil, 40
+	for _, model in workspace.Enemies:GetChildren() do
+		local root = model:FindFirstChild("HumanoidRootPart")
+		if model ~= boss and not PRIORITY[model.Name] and root and (model:GetAttribute("Health") or 0) > 0 then
+			local distance = (root.Position - from).Magnitude
+			if distance < bestDistance then
+				best, bestDistance = model, distance
+			end
+		end
+	end
+	return best
+end
+
 local function run()
 	local spec = attr("Spec")
 	local class = string.split(spec, ".")[1]
@@ -171,6 +187,8 @@ local function run()
 		local foe = boss
 		if role ~= "Tank" then
 			foe = priorityAdd(root.Position) or boss
+		elseif boss:GetAttribute("Shielded") then
+			foe = nearestAdd(root.Position, boss) or boss
 		end
 		local foeRoot = foe:FindFirstChild("HumanoidRootPart") or bossRoot
 		-- El sanador se ubica según el jefe (cerca del tank) aunque le pegue a otro.

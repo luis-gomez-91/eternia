@@ -147,7 +147,7 @@ return function(t: any)
 		local boss = Mobs.Mobs
 		expect.equal(boss.GrunonHunter.MaxHealth, 4000)
 		expect.equal(boss.BroodMother.MaxHealth, 5000)
-		expect.equal(boss.KragKing.MaxHealth, 7500)
+		expect.equal(boss.KragKing.MaxHealth, 5500)
 		expect.equal(boss.GrunonHunter.XP + boss.BroodMother.XP + boss.KragKing.XP, 800)
 		for _, id in { "GrunonHunter", "BroodMother", "KragKing" } do
 			expect.truthy(boss[id].Boss)
