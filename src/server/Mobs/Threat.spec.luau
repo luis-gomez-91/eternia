@@ -100,4 +100,28 @@ return function(t: any)
 		Threat.Clear(threat)
 		expect.equal(Threat.Top(threat, nil, 1.1, always), nil)
 	end)
+
+	-- El margen puede depender de quién quiere quitarle el objetivo (a distancia, 30%).
+	t.test("el margen por jugador pide más a distancia", function()
+		local threat = Threat.new()
+		Threat.Add(threat, "tank", 100)
+		Threat.Add(threat, "mago", 120)
+		local function margin(who: any): number
+			return if who == "mago" then 1.3 else 1.1
+		end
+		expect.equal(Threat.Top(threat, "tank", margin, always), "tank")
+		Threat.Add(threat, "mago", 11)
+		expect.equal(Threat.Top(threat, "tank", margin, always), "mago")
+	end)
+
+	-- Cuerpo a cuerpo sigue con el margen chico aunque el de distancia sea mayor.
+	t.test("cuerpo a cuerpo cambia con el margen chico", function()
+		local threat = Threat.new()
+		Threat.Add(threat, "tank", 100)
+		Threat.Add(threat, "picaro", 115)
+		local function margin(who: any): number
+			return if who == "picaro" then 1.1 else 1.3
+		end
+		expect.equal(Threat.Top(threat, "tank", margin, always), "picaro")
+	end)
 end

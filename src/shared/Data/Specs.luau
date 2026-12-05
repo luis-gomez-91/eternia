@@ -49,7 +49,7 @@ local LIST: { SpecDef } = {
 		Ultimate = "Massacre",
 	}),
 	spec("Warrior", "Guardian", 3, "Tank", {
-		Actives = { "ShieldSlam", "Taunt", "ShieldWall" },
+		Actives = { "Taunt", "ShieldSlam", "ShieldWall" },
 		Passives = { "Block", "IronSkin", "Revenge", "Unbreakable" },
 		Ultimate = "Bastion",
 	}),

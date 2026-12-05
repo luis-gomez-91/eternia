@@ -325,13 +325,15 @@ Hay una mazmorra por zona, para 1 a 4 jugadores, con 3 jefes cada una: 2 interme
 
 ### Estructura de una mazmorra
 
-1. Entrada con grupo de mobs de calentamiento.
-2. Pasillo con mobs y una trampa o mecánica del entorno.
-3. Jefe 1: enseña la mecánica básica de la mazmorra.
-4. Zona intermedia con un evento corto (puzzle, defender un punto, escapar).
-5. Jefe 2: combina dos mecánicas.
-6. Sala final con atajo de regreso.
-7. Jefe final: 2 o 3 fases, cada una cambia el combate.
+Pasillos que llevan a recámaras grandes, una por jefe, y que no son una sola fila (decidido el 5 dic 2026; las mazmorras hechas todavía son salas en fila):
+
+- **Pasillos** con mobs comunes, algún élite y una trampa o mecánica del entorno, que llevan a cada recámara.
+- **Recámaras de jefe** grandes y cada una con su forma (pilares, desniveles, agua, un puente), porque ahí viven las mecánicas. Al entrar, la puerta se cierra detrás del grupo; al matar al jefe se abre la salida: no se sigue sin matar al jefe que toca.
+- **2 o 3 jefes menores y el final** al fondo, con 2 o 3 fases que cambian el combate. El primero enseña la mecánica de la mazmorra y los siguientes combinan dos.
+- **Rutas no lineales con orden:** desde un salón central salen dos alas, cada una con su jefe menor, en el orden que el grupo quiera; la puerta del jefe final pide haber matado a los de las dos alas.
+- **Caminos opcionales:** una sala lateral con un élite, un cofre o un jefe secreto que da algo extra; quien va rápido la salta.
+- **Atajos:** al matar a un jefe se abre un paso de vuelta al salón central, para no recorrer lo mismo después de morir.
+- Más adelante, variación por partida (qué ala tiene el élite, qué sala opcional está abierta).
 
 ### Reglas
 
@@ -349,6 +351,9 @@ Hay una mazmorra por zona, para 1 a 4 jugadores, con 3 jefes cada una: 2 interme
 - **Cuánto exige (referencia, el Ogro de la Prueba en nivel 50 con equipo Raro de nivel 50):** sin esquivar nada, el tank recibe unos 9% de su vida por segundo (sin curación caería en unos 11 s) y baja hasta el 55-60%; el sanador cura entre 1.000 y 1.500 por segundo, llega a quedarse con un 30% del maná y usa su curación grande (Palabra sagrada, Luz sagrada). Un golpe grande que no se esquiva le quita a uno de tela entre la mitad y dos tercios de la vida (rocas 55%, Pisotón 68%); quedarse en dos seguidos lo mata.
 - El Ogro de la Prueba: golpe básico de 12 cada 2,5 s y escala de daño ×4 (`DamageScale`).
 - **Jefes de mazmorra:** la referencia vale en difícil, que es la dificultad que pide tank y sanador; en normal no cambian (se juegan de a 1 o 2 sin roles). En difícil cada jefe suma un golpe básico sin zona roja (cuerpo a cuerpo, o un proyectil que sigue al objetivo en los que pelean de lejos: la Madre Araña y la Sacerdotisa Momia) y pega con su propio multiplicador (`HardDamage` en `Data/Mobs`) en vez del ×1,3 del modo; sus ayudantes y lo que deja en el suelo (charcos, cepos) siguen con ×1,3. Con el nivel de la mazmorra (12 en la Guarida, 22 en la Tumba) el sanador todavía no tiene su curación grande, así que el objetivo es más suave que con el ogro: el tank recibe un 5 a 7% de su vida por segundo, baja al 40-70% y el sanador no se queda sin maná en la primera fase.
+- **Fallar se paga (difícil):** el daño que no se esquiva (golpe básico, áreas constantes) es fijo y depende del equipo, como premio a mejorar el personaje; el de las mecánicas que se esquivan es un % de la vida máxima de quien lo recibe (un golpe grande, alrededor del 60%), así que fallar dos seguidas mata con cualquier equipo.
+- **Menos predecibles (difícil):** el jefe elige sus ataques con algo de azar en vez de un ciclo fijo, encadena combos (una zona y, al salir, otro ataque hacia donde fuiste), algunos ataques van al sanador, al más lejano o a uno al azar, y en la última fase ataca más seguido. Los avisos son un 30 a 40% más cortos que en normal, nunca menos de 0,7 s (latencia de Roblox y móvil). Las zonas obligan a decidir (anillo con centro seguro, cono de media sala, franjas con pasillos, suelo que se achica), no solo son más grandes, y se ven y se oyen imponentes. Normal queda como está, para aprender.
+- **Cómo se mide:** con los pilotos de `tools/boss-trial` en dos versiones, uno que no esquiva (peor caso) y otro que esquiva como un jugador normal (reacción de 0,4 a 0,6 s y fallos a veces): el normal sobrevive y el que no esquiva muere.
 - **Duración de las peleas (difícil, 3 jugadores del nivel de la mazmorra con tank, sanador y daño y equipo Raro):** los jefes 1 y 2, de 1,5 a 2,5 minutos; el final, de 2,5 a 3,5 minutos con sus fases. Con 4 (dos de daño) un poco menos. La curva de poder ya sube por igual la vida de los jefes y el daño de los jugadores, así que la vida de nivel 1 de los jefes (`MaxHealth`) es parecida en todas las mazmorras (entre 4.000 y 7.500) y solo cambia con lo que dura cada mecánica. Las mecánicas que dependen de un % de su vida (escudos, cortar una canalización con daño, ayudantes que lo curan) tienen que poder ganarse con ese daño: un escudo de `x`% en `t` s solo se rompe si la pelea pegando sin parar dura menos de `t / x` s, y un ayudante que cura no le devuelve más de lo que le pega el grupo. Los que curan a un jefe son solo los ayudantes de su fase: las auras de curación de los mobs comunes (tótem del Chamán, estandarte) no curan jefes, porque un % de su vida por segundo es mucho y mientras es inmune el grupo no puede devolvérselo.
 
 ### Recompensas
@@ -424,7 +429,7 @@ La Energía se regenera rápido y se gasta en golpes; el Maná es una reserva m�
 - Se elige en el nivel 10 con el Maestro Oren, en el salón de clases de la Ciudadela (marcador "!" sobre su cabeza hasta elegirla); más adelante, con una misión corta del entrenador de clase.
 - Se puede cambiar gratis en la ciudad, fuera de combate (5 s sin hacer ni recibir daño) y fuera de mazmorras. Cada especialización guarda sus propios puntos, así que cambiar no obliga a repartirlos de nuevo.
 - El equipo sirve para todas las especializaciones de la clase; no hay que farmear otro set.
-- **Amenaza (aggro):** los tanks generan 3 veces más amenaza; los jefes atacan a quien tenga más amenaza, salvo en mecánicas especiales. El daño da 1 de amenaza por punto y curar a alguien que pelea con el enemigo, 0,5 por punto curado; para quitarle el objetivo a otro hay que superarlo en un 10%. Cuentan como tanks las especializaciones de tank (Guardián y Protección); antes del nivel 10, sin especialización, Warrior y Paladín.
+- **Amenaza (aggro):** los tanks generan 3 veces más amenaza; los jefes atacan a quien tenga más amenaza, salvo en mecánicas especiales. El daño da 1 de amenaza por punto y curar a alguien que pelea con el enemigo, 0,5 por punto curado; para quitarle el objetivo a otro hay que superarlo en un 10% cuerpo a cuerpo (a 8 studs o menos del borde del enemigo) y en un 30% a distancia, como en WoW. Cuentan como tanks las especializaciones de tank (Guardián y Protección); antes del nivel 10, sin especialización, Warrior y Paladín.
 
 ## Niveles y habilidades
 
@@ -678,9 +683,9 @@ Las 3 usan las mismas habilidades de clase (Tajo, Grito de batalla y Embestida) 
 |   |   |   |   |   |   |
 |---|---|---|---|---|---|
 |Nivel|Habilidad|Tipo|Qué hace|Energía|Espera|
-|10|Golpe de escudo|Activa|Golpe con el escudo que genera 3 veces más amenaza.|15|5 s|
+|10|Provocar|Activa|El enemigo pasa a atacarte: quedas con más amenaza que nadie, lo justo para que otro tenga que superarte por el margen de cambio (10%). Llega en el 10 para recuperar al jefe si quedas sin pegar (enraizado, arrastrado).|0|8 s|
 |15|Bloqueo|Pasiva|20% de bloquear un golpe: ese golpe hace la mitad de daño.|—|—|
-|20|Provocar|Activa|El enemigo pasa a atacarte: quedas con más amenaza que nadie, lo justo para que otro tenga que superarte por el margen de cambio (10%).|0|8 s|
+|20|Golpe de escudo|Activa|Golpe con el escudo que genera 3 veces más amenaza.|15|5 s|
 |25|Piel de hierro|Pasiva|Recibes 10% menos daño.|—|—|
 |30|Muro de escudo|Activa|Recibes 40% menos daño durante 8 s.|0|40 s|
 |35|Revancha|Pasiva|Cada golpe bloqueado te da 10 de Energía.|—|—|
