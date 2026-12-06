@@ -6,6 +6,10 @@
 --     título y queda como se dejó (Settings, FoldQuests): cada
 --     encargo aceptado con su objetivo en curso ("Lobos Grises 3/6") o a quién
 --     entregarlo. Los de historia, en dorado.
+--   * Misión seguida (QuestController.Tracked): la que se toca en la lista o,
+--     si no, la primera historia aceptada (o el primer encargo). Lleva un ◆
+--     en la lista, la flecha en pantalla (QuestArrowController) y su marca
+--     propia en el minimapa (MapController).
 --   * Avisos al avanzar, al terminar un objetivo, al quedar para entregar y al
 --     entregar (+XP y oro); y los de QuestNotice (escolta empezada o cortada).
 --   * Tablones (etiqueta "QuestBoard"): cartel, marcador ("!" hay algo nuevo,
@@ -75,6 +79,25 @@ local function level(): number
 	return Progression.LevelOf(player)
 end
 
+-- Misión elegida en la lista (puede ya no estar aceptada).
+local chosen: string? = nil
+
+-- Misión seguida: la elegida si sigue aceptada; si no, la primera historia
+-- aceptada y, sin historias, el primer encargo (en el orden de los datos).
+function QuestController.Tracked(): string?
+	if chosen and state.Active[chosen] then
+		return chosen
+	end
+	for _, kind in { "Story", "Task" } do
+		for _, def in Quests.List do
+			if def.Kind == kind and state.Active[def.Id] then
+				return def.Id
+			end
+		end
+	end
+	return nil
+end
+
 -- Estado de los encargos del jugador (vacío hasta que llega del servidor).
 function QuestController.State(): Quests.State
 	return state
@@ -110,7 +133,7 @@ function QuestController.GoalText(def: Quests.QuestDef, progress: Quests.Progres
 end
 
 local function rewardText(def: Quests.QuestDef): string
-	return Locale.T("Quest.Reward", { xp = Locale.Number(def.Xp), gold = Locale.Number(def.Gold) })
+	return Locale.T("Quest.Reward", { xp = Locale.Number(Quests.XpOf(def)), gold = Locale.Number(def.Gold) })
 end
 
 -- Avisos ------------------------------------------------------------------
@@ -118,6 +141,9 @@ end
 local toastStamp = 0
 
 local function showToast(text: string, color: Color3?, sound: string?)
+	-- En PC el panel del tutorial ocupa arriba al centro: el aviso va encima.
+	local tutorial = not TOUCH and player:GetAttribute("TutorialPanel") == true
+	toast.Position = if tutorial then UDim2.new(0.5, 0, 0, 24) else UDim2.fromScale(0.5, 0.16)
 	toast.Text = text
 	toast.TextColor3 = color or TEXT
 	toast.TextTransparency = 0
@@ -181,18 +207,22 @@ local function renderTracker()
 	trackerTitle.Text = `{if fold then "+" else "–"}  {Locale.T("Quest.Tracker", { count = active })}`
 	trackerList.Size = UDim2.fromOffset(if fold then TRACKER_FOLDED else TRACKER_WIDTH, 0)
 	for _, child in trackerList:GetChildren() do
-		if child:IsA("Frame") then
+		if child:IsA("GuiObject") and child ~= trackerTitle then
 			child:Destroy()
 		end
 	end
 	local shown = 0
+	local tracked = QuestController.Tracked()
 	-- La historia primero, después los encargos, en el orden de los datos.
 	for _, kind in { "Story", "Task" } do
 		for _, def in Quests.List do
 			local progress = state.Active[def.Id]
 			if not fold and def.Kind == kind and progress and shown < TRACKER_MAX then
 				shown += 1
-				local entry = Instance.new("Frame")
+				local entry = Instance.new("TextButton")
+				entry.Name = def.Id
+				entry.Text = ""
+				entry.AutoButtonColor = false
 				entry.LayoutOrder = shown
 				entry.BackgroundTransparency = 1
 				entry.Size = UDim2.fromScale(1, 0)
@@ -219,8 +249,16 @@ local function renderTracker()
 				local ready = progress.Step > #def.Objectives
 				local nameColor = if def.Kind == "Story" then STORY else TEXT
 				local goalColor = if ready then DONE else MUTED
-				line(1, Locale.T(`Quest.{def.Id}`), if TOUCH then 13 else 14, nameColor, Enum.Font.GothamBold)
+				local name = Locale.T(`Quest.{def.Id}`)
+				if def.Id == tracked then
+					name = `◆ {name}`
+				end
+				line(1, name, if TOUCH then 13 else 14, nameColor, Enum.Font.GothamBold)
 				line(2, QuestController.GoalText(def, progress), if TOUCH then 12 else 13, goalColor, Enum.Font.Gotham)
+				-- Tocarla la vuelve la misión seguida.
+				entry.Activated:Connect(function()
+					QuestController.Track(def.Id)
+				end)
 			end
 		end
 	end
@@ -559,6 +597,15 @@ local function buildUi()
 	toast.TextStrokeTransparency = 1
 	toast.Text = ""
 	toast.Parent = gui
+end
+
+-- Sigue esa misión (si está aceptada).
+function QuestController.Track(id: string)
+	if state.Active[id] and QuestController.Tracked() ~= id then
+		chosen = id
+		FeedbackController.PlayUi("Click")
+		refresh()
+	end
 end
 
 function QuestController:Start()

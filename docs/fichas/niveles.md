@@ -1,6 +1,6 @@
 # Tabla de niveles 1 a 50
 
-**Estado:** Borrador para revisar (3 dic 2026) · Reglas en [PLAN.md](../PLAN.md#curva-de-poder) · El código ya usa estas stats para el jugador (3 dic 2026); y los mobs, sus plantillas. XP para subir y mobs por nivel [medidos en el juego](#medido-en-el-juego-la-vuelta-por-mob-6-dic-2026) (6 dic 2026)
+**Estado:** Borrador para revisar (3 dic 2026) · Reglas en [PLAN.md](../PLAN.md#curva-de-poder) · El código ya usa estas stats para el jugador (3 dic 2026); y los mobs, sus plantillas. XP para subir y mobs por nivel [medidos en el juego](#medido-en-el-juego-la-vuelta-por-mob-6-dic-2026) (6 dic 2026); la de encargos, historias, mazmorras, eventos y tutorial, como parte de la banda (6 dic 2026)
 
 Jugador con el set Común completo de su nivel y arma Común. Mobs: golpe de un Bruto (cada 2 s); los otros tipos cambian el ritmo, no el daño por segundo.
 
@@ -126,7 +126,7 @@ Con el medidor de [tools/travel](../../tools/travel/README.md): un piloto que ca
 
 En total, unas 29 horas matando solo mobs y unas 23 jugando de todo. La primera banda queda algo más corta a propósito: ahí pesan el tutorial, la historia y la primera mazmorra.
 
-**Lo que queda:** la XP de encargos, mazmorras, eventos y tutorial sigue con los números viejos y ahora vale menos de la mitad de lo pensado (el tutorial da 80 y subir del 1 al 2 cuesta 380); se recalcula en la tarea siguiente. Sin medir: otras clases (un tirador camina menos), el Mage y el móvil. Las Ruinas del Templo y la Ciudad Enterrada matan bastante a un Warrior que no esquiva: mirarlo cuando se midan los rangos en peleas de verdad.
+**Recalculado el 6 dic 2026:** la XP de encargos, historias, mazmorras, eventos y tutorial es una parte de la XP de su banda (`Progression.ShareXp`): historia 16%, encargos 24%, cofre de la mazmorra 6 a 7% (doble la primera victoria del día) y eventos 1 / 2 / 3%; con 2 eventos, unos 58 a 59% de cada banda ([reparto del Bosque](zonas/bosque-sombrio.md#xp-del-1-al-10), [de las Arenas](zonas/arenas-rojas.md#xp-del-10-al-20)). El tutorial (1,2%), los 3 lobos y la primera misión (1,6%) suben al nivel 2. Sin medir: otras clases (un tirador camina menos), el Mage y el móvil. Las Ruinas del Templo y la Ciudad Enterrada matan bastante a un Warrior que no esquiva: mirarlo cuando se midan los rangos en peleas de verdad.
 
 ## Medido en el juego (3 dic 2026)
 

@@ -12,6 +12,7 @@
 -- Textos en Eternia.csv: Event.<Id> (nombre), Event.<Id>.Warning,
 -- Event.<Id>.Start, Event.<Id>.Saved y Event.<Id>.Lost.
 
+local Progression = require(script.Parent.Progression)
 local World = require(script.Parent.World)
 
 export type Tier = "Bronze" | "Silver" | "Gold"
@@ -48,7 +49,8 @@ export type EventDef = {
 	-- Puntos: por punto de daño, por punto de curación y por golpe al estandarte.
 	Points: { Damage: number, Heal: number, BannerHit: number },
 	BannerMob: string,
-	Rewards: { [Tier]: { Xp: number, Gold: number, ItemChance: number } },
+	-- XpShare: parte de la XP de la banda de MinLevel (ZoneEvents.RewardXp).
+	Rewards: { [Tier]: { XpShare: number, Gold: number, ItemChance: number } },
 }
 
 local ZoneEvents = {}
@@ -89,9 +91,9 @@ ZoneEvents.List = {
 		Points = { Damage = 1, Heal = 1, BannerHit = 40 },
 		BannerMob = "WarDrum",
 		Rewards = {
-			Bronze = { Xp = 200, Gold = 60, ItemChance = 0 },
-			Silver = { Xp = 400, Gold = 120, ItemChance = 0.25 },
-			Gold = { Xp = 700, Gold = 200, ItemChance = 0.5 },
+			Bronze = { XpShare = 0.01, Gold = 60, ItemChance = 0 },
+			Silver = { XpShare = 0.02, Gold = 120, ItemChance = 0.25 },
+			Gold = { XpShare = 0.03, Gold = 200, ItemChance = 0.5 },
 		},
 	},
 	{
@@ -128,9 +130,9 @@ ZoneEvents.List = {
 		Points = { Damage = 1, Heal = 1, BannerHit = 40 },
 		BannerMob = "WarBanner",
 		Rewards = {
-			Bronze = { Xp = 40, Gold = 20, ItemChance = 0 },
-			Silver = { Xp = 80, Gold = 40, ItemChance = 0.25 },
-			Gold = { Xp = 140, Gold = 70, ItemChance = 0.5 },
+			Bronze = { XpShare = 0.01, Gold = 20, ItemChance = 0 },
+			Silver = { XpShare = 0.02, Gold = 40, ItemChance = 0.25 },
+			Gold = { XpShare = 0.03, Gold = 70, ItemChance = 0.5 },
 		},
 	},
 } :: { EventDef }
@@ -175,6 +177,11 @@ function ZoneEvents.WavesBetween(def: EventDef, from: number, to: number): { num
 		end
 	end
 	return list
+end
+
+-- XP del cofre de ese escalón.
+function ZoneEvents.RewardXp(def: EventDef, tier: Tier): number
+	return Progression.ShareXp(def.Rewards[tier].XpShare, def.MinLevel)
 end
 
 return ZoneEvents

@@ -26,7 +26,7 @@ En línea, 12 a 15 min en normal, 15 a 20 en difícil.
 Mobs de nivel 48 en normal (50 en difícil). La vida sube ×1, ×1,8, ×2,5 y ×3,2 con 1 a 4 jugadores.
 
 ## Recompensas
-- XP: como parte de la banda ([zona](../zonas/volcan-infernal.md#xp-del-40-al-50)): un tercio mobs y dos tercios jefes.
+- XP: cofre final 7% de la banda en normal (26.890 XP), ×1,5 en difícil, más la XP de los mobs; la primera victoria del día duplica toda la XP de la partida ([zona](../zonas/volcan-infernal.md#xp-del-40-al-50)).
 - Normal: Comunes y Raras, a veces Épica; 10 insignias; apariencia **Escama de Ignaroth** ([sets.md](../apariencias/sets.md)).
 - Difícil: XP ×1,5, oro ×2, 20 insignias, el set en otro color, montura **Cría de Dragón** (0,5%, Ignaroth) y título "Vencedor de la Guarida del Dragón".
 - [Objetos únicos](../objetos/OBJETOS.md#guarida-del-dragón) (22).

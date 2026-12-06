@@ -64,45 +64,44 @@ Ficha: [yeti-ancestral.md](../mobs/yeti-ancestral.md).
 
 ## Evento de zona
 - **Qué pasa (cada 30 min, dura 5 min):** **Avalancha y ataque de gigantes.** Aviso 30 s antes. Cada 20 s una franja de nieve (10 studs de ancho) baja hacia el pueblo, con aviso en el suelo. En 3 oleadas llegan Enanos Corruptos y Lobos de Hielo; en la tercera, un Gigante de Escarcha que camina hacia la forja y arroja rocas de hielo a marcas en el suelo. La forja tiene vida: si el gigante la apaga, no hay cofre de oro.
-- **Participación:** daño, curación a otros y golpes al gigante, en puntos. Bronce desde 10% del mejor, plata desde 40%, oro desde 70% con la forja en pie.
+- **Participación:** daño, curación a otros y golpes al gigante, en puntos. Bronce desde 10% del mejor, plata desde 40%, oro desde 70% con la forja en pie. El cofre da XP: bronce 1% de la banda (1.330 XP), plata 2% (2.655 XP) y oro 3% (3.985 XP).
 
 ## Encargos (12)
 Tablón en las fogatas del pueblo, el refugio y el santuario, 4 por subárea. Recolectar: botín personal, 60% por mob. Oro provisorio hasta la Fase 4.
 
 | # | Tipo | Descripción | Recompensa |
 |---|---|---|---|
-| 1 | Matar | Aullidos en el lago: 8 Lobos de Hielo | 1.400 XP |
-| 2 | Recolectar | Abrigo para el valle: 6 pieles de Lobo de Hielo | 1.400 XP |
-| 3 | Matar | La mina es nuestra: 10 Enanos Corruptos | 1.400 XP |
-| 4 | Altar | Que no se apague: encender 3 braseros del valle | 1.400 XP |
-| 5 | Matar | Virotes en la ventisca: 10 Ballesteros Enanos | 1.900 XP |
-| 6 | Recolectar | Esquirlas azules: 6 esquirlas de Enanos Corruptos del Paso | 1.900 XP |
-| 7 | Escoltar | El trineo de víveres: del pueblo al refugio, 2 emboscadas | 1.900 XP |
-| 8 | Matar | Huéspedes de las cuevas: 6 Yetis Jóvenes | 1.900 XP |
-| 9 | Altar | Faros del paso: encender 4 faroles en la subida | 2.200 XP |
-| 10 | Matar | Cantos de hielo: 8 Chamanes de Escarcha | 2.200 XP |
-| 11 | Recolectar | Runas robadas: 5 runas de los Chamanes de Escarcha | 2.200 XP |
-| 12 | Altar | Romper el santuario: 4 pilares de hielo (cada uno despierta a un Yeti Joven) | 2.200 XP |
+| 1 | Matar | Aullidos en el lago: 8 Lobos de Hielo | 1,6% de la banda (2.125 XP) |
+| 2 | Recolectar | Abrigo para el valle: 6 pieles de Lobo de Hielo | 1,6% de la banda (2.125 XP) |
+| 3 | Matar | La mina es nuestra: 10 Enanos Corruptos | 1,6% de la banda (2.125 XP) |
+| 4 | Altar | Que no se apague: encender 3 braseros del valle | 1,6% de la banda (2.125 XP) |
+| 5 | Matar | Virotes en la ventisca: 10 Ballesteros Enanos | 2,4% de la banda (3.190 XP) |
+| 6 | Recolectar | Esquirlas azules: 6 esquirlas de Enanos Corruptos del Paso | 2,4% de la banda (3.190 XP) |
+| 7 | Escoltar | El trineo de víveres: del pueblo al refugio, 2 emboscadas | 2,4% de la banda (3.190 XP) |
+| 8 | Matar | Huéspedes de las cuevas: 6 Yetis Jóvenes | 2,4% de la banda (3.190 XP) |
+| 9 | Altar | Faros del paso: encender 4 faroles en la subida | 2,0% de la banda (2.655 XP) |
+| 10 | Matar | Cantos de hielo: 8 Chamanes de Escarcha | 2,0% de la banda (2.655 XP) |
+| 11 | Recolectar | Runas robadas: 5 runas de los Chamanes de Escarcha | 2,0% de la banda (2.655 XP) |
+| 12 | Altar | Romper el santuario: 4 pilares de hielo (cada uno despierta a un Yeti Joven) | 2,0% de la banda (2.655 XP) |
 
 ## Misión de historia (4)
-1. **Los ojos azules** (nivel 20, Maestra de forja Dagna): recuperar la entrada de la mina y traer una esquirla de un enano corrupto. 1.700 XP.
-2. **El capataz** (nivel 23, Dagna): derrotar al Capataz Durgan en el fondo de la mina; guardaba órdenes del Capitán Borin. Llevarlas al Rastreador Ulf. 2.600 XP.
-3. **El capitán que no volvió** (nivel 25, Ulf y la Vidente Eira): seguir las marcas de Borin por el Paso hasta el santuario; Eira cuenta quién es la Reina y cómo corrompió al capitán. 3.400 XP.
-4. **El fuego que abre** (nivel 27, Eira): juntar el colmillo del Yeti Ancestral y 3 brasas (en los braseros del santuario) para derretir el sello; escena corta de la Reina en su trono y Borin a su lado. 4.300 XP. Abre la Fortaleza de Escarcha (nivel 27, élite derrotado).
+1. **Los ojos azules** (nivel 20, Maestra de forja Dagna): recuperar la entrada de la mina y traer una esquirla de un enano corrupto. 2,5% de la banda (3.320 XP).
+2. **El capataz** (nivel 23, Dagna): derrotar al Capataz Durgan en el fondo de la mina; guardaba órdenes del Capitán Borin. Llevarlas al Rastreador Ulf. 3,5% de la banda (4.650 XP).
+3. **El capitán que no volvió** (nivel 25, Ulf y la Vidente Eira): seguir las marcas de Borin por el Paso hasta el santuario; Eira cuenta quién es la Reina y cómo corrompió al capitán. 4,5% de la banda (5.975 XP).
+4. **El fuego que abre** (nivel 27, Eira): juntar el colmillo del Yeti Ancestral y 3 brasas (en los braseros del santuario) para derretir el sello; escena corta de la Reina en su trono y Borin a su lado. 5,5% de la banda (7.305 XP). Abre la Fortaleza de Escarcha (nivel 27, élite derrotado).
 
 ## XP del 20 al 30
-Hacen falta 60.123 XP ([tabla de niveles](../niveles.md#por-nivel): 19.007 en el Campamento, 25.568 en el Paso y 15.548 en la Cumbre).
+Hacen falta 132.829 XP ([tabla de niveles](../niveles.md#por-nivel)).
 
-| Fuente | XP | Parte |
+| Fuente | Parte | XP |
 |---|---|---|
-| Encargos (12) | 22.000 | 37% |
-| Historia (4) | 12.000 | 20% |
-| Mazmorra normal (4.500, doble en la primera victoria del día) | 9.000 | 15% |
-| Mobs (unos 130, a 115 de media) | 15.000 | 25% |
-| Élite y 2 eventos | 2.100 | 3% |
-| **Total** | **60.100** | |
+| Encargos (12) | 24% | 31.880 |
+| Historia (4) | 16% | 21.255 |
+| Mazmorra normal (una pasada, con la primera victoria del día) | 14% | 18.595 |
+| 2 eventos en plata | 4% | 5.315 |
+| Mobs y élite | ~42% | ~55.790 |
 
-Son números de partida: hay que medir el recorrido y comprobar que dure unas 4,5 horas ([curva de XP](../../PLAN.md#curva-de-xp)).
+Son partes de la banda, así que siguen solas a la tabla de niveles (`XpShare` en `Data/Quests`, `Data/ZoneEvents` y el `Chest` de `Data/Dungeons`). Hay que medir el recorrido y comprobar que dure unas 4,5 horas ([curva de XP](../../PLAN.md#curva-de-xp)).
 
 ## Cofres escondidos (10)
 3 en el Campamento (bajo el puente, en una isla de pinos del lago, en una galería de la mina), 4 en el Paso (dos en cuevas de hielo, uno tras un muro de hielo que se rompe con el encargo 6, uno en una cornisa) y 3 en la Cumbre (en el mirador, detrás de la cascada, en una cripta que se abre con el encargo 12). 400 a 800 de oro y puntos de colección; los 2 que se abren con encargos dan además un cosmético.

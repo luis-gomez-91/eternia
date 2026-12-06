@@ -60,7 +60,8 @@ El jugador aparece en un barco que llega a la Ciudadela. Elige clase, aprende a 
 
 - En el barco de la Capitana Mara, paso a paso: elegir clase (6 tarjetas con sus roles), moverse, matar un goblin de abordaje con el ataque básico, esquivar (el paso se cumple al usar el esquive) y usar una activa y la definitiva (el tutorial llena la barra) contra el segundo y el tercero. Los goblins de abordaje tienen poca vida y no dan XP ni botín.
 - Con los 3 goblins el barco llega al muelle y Mara camina delante del jugador hasta el herrero, el tablón de mazmorras y el portal del Bosque Sombrío; cada parada se marca con un aro dorado y cuenta al llegar el jugador.
-- Terminarlo da la XP justa para pasar del 1 al 2; saltarlo (botón siempre visible) lleva a la plaza central sin XP. Un jugador que sale a la mitad lo empieza de nuevo al volver. Los que ya jugaban antes del tutorial no lo ven.
+- Al cruzar el portal termina la parte de Mara (1,2% de la banda) y sigue con la primera misión del Claro del Molino: el panel pasa a la Molinera Hilda, explica que el "!" sobre su cabeza es una misión para dar y la flecha lleva hasta ella; se acepta, se matan 3 lobos de los campos y, al volver, explica que el "?" es algo para entregar. Con la XP del tutorial, la de los lobos y la de la misión (1,6%) se sube al nivel 2 al entregarla. Para hablar: la E en PC y, en táctil, un botón "Hablar" propio que aparece cerca de un NPC.
+- Saltarlo (botón siempre visible) lleva a la plaza central sin XP si todavía no se cruzó el portal. Un jugador que sale antes del portal lo empieza de nuevo al volver; después, la misión sigue en su lista con la flecha. Los que ya jugaban antes del tutorial no lo ven.
 
 ## Las 5 zonas
 
@@ -363,7 +364,7 @@ Pasillos que llevan a recámaras grandes, una por jefe, y que no son una sola fi
 |   |   |   |   |
 |---|---|---|---|
 |Recompensa|Normal|Difícil|Sellos de Eternia|
-|XP|Base|×1.5|No aplica (nivel 50)|
+|XP|Base (mobs y el cofre final, parte de la banda)|×1.5|No aplica (nivel 50)|
 |Oro|Base|×2|Según nivel del sello|
 |Equipo|Común y Raro, a veces Épico|Raro y Épico, a veces Legendario|Épico y Legendario, poder según el nivel del sello|
 |Materiales del herrero|Básicos|Avanzados|Raros|
@@ -455,6 +456,8 @@ En `Data/Mobs` todos los números son de nivel 1. Los jefes llevan su propia vid
 XP para pasar del nivel n al siguiente = XP de un mob común de ese nivel (15 + 4 × n) × los mobs que cuesta ese nivel (20 + 4,1 × (n − 1)): 20 mobs al principio y unos 217 al final, redondeado. Los encargos y las mazmorras dan la mayor parte (cerca del 60%), así que matando solo mobs se avanza, pero más lento. Es como WoW, pero bastante más rápido.
 
 **Los mobs por nivel salen de medir en el juego** cuánto se tarda de un mob al siguiente (unos 15 s; se toman 18 para un jugador de verdad, [medición](fichas/niveles.md#medido-en-el-juego-la-vuelta-por-mob-6-dic-2026)): matando solo mobs, cada banda dura un 25% más que su meta (unas 29 horas hasta el 50), y quien hace también encargos y mazmorras llega en la meta. Van en un solo lugar del código, y la XP de encargos y mazmorras se define como parte de la XP de su banda, para que un cambio no obligue a rehacerlas.
+
+**Parte de cada banda (desde el 6 dic 2026, `Progression.ShareXp`):** historia 16% (2,5 / 3,5 / 4,5 / 5,5% en las zonas 2 a 5; en el Bosque 1,5 / 3 / 5 / 6,5%), encargos 24% (por subárea, más los de adentro), el cofre final de la mazmorra 6% en la Guarida y 7% en las demás (×1,5 en difícil; la primera victoria del día duplica toda la XP de la partida) y el cofre del evento 1 / 2 / 3% en bronce, plata y oro. Con una pasada de la mazmorra y 2 eventos en plata da un 58 a 59% de la banda; el resto sale de los mobs (los de los encargos y el élite incluidos). Los números de cada zona están en su ficha.
 
 La XP de un mob es personal: cada jugador que le hizo daño recibe la XP completa (campo `XP` de cada mob), sin repartirla. La XP cambia con el color del mob ([reglas](#reglas-de-dificultad)), y los ayudantes que llama un jefe tampoco dan.
 
@@ -1257,6 +1260,8 @@ El PvP no da oro ni equipo de poder, para que no se use como granja.
 - **Mapa grande:** tecla M o su botón, en PC y móvil. Muestra la zona entera, sus subáreas y una leyenda.
 - **Qué marca:** tu lugar, tu grupo, fogatas, NPCs y tablones con algo para ti, la puerta de la mazmorra, los portales y servicios de la ciudad y el objetivo más cercano de cada misión. Los enemigos no se marcan. En las mazmorras no hay mapa.
 - **Misiones en pantalla:** la lista se pliega tocando su título y queda como se dejó; en móvil empieza plegada.
+- **Misión seguida:** la que se toca en la lista o, si no, la primera historia aceptada (o el primer encargo); lleva un ◆ en la lista y su marca propia, más grande, en el minimapa. Una flecha en pantalla lleva a su objetivo más cercano: un rombo con la distancia sobre él si se ve, o una flecha en un anillo alrededor del centro si no (arriba es hacia donde mira la cámara), en PC y en móvil.
+- **Aviso del "!":** quien pasa un minuto en una zona sin ninguna misión y con un "!" cerca (a 90 studs) ve un texto que explica el "!" y la flecha hacia él; no se repite en 5 minutos.
 - **Diálogos:** se cierran con una X. En PC salen a la derecha para no tapar al personaje; con un panel abierto se esconden la lista y el minimapa.
 
 ## Social y grupos

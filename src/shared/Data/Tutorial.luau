@@ -3,18 +3,36 @@
 -- la Capitana Mara): el jugador llega en el barco de Mara, elige clase, se
 -- mueve, pelea con 3 goblins de abordaje (ataque básico, esquivar, una
 -- activa y la definitiva) y, ya en el muelle, Mara lo lleva por la ciudad
--- (herrero, tablón de mazmorras) hasta el portal del Bosque Sombrío. Se puede
--- saltar en cualquier momento; dura menos de 3 minutos.
+-- (herrero, tablón de mazmorras) hasta el portal del Bosque Sombrío. Al otro
+-- lado termina con la primera misión del Claro del Molino: aceptarla de Hilda
+-- (se explica el "!"), matar los lobos y entregarla (se explica el "?"); con la
+-- XP del tutorial, la de los lobos y la de la misión sube al nivel 2. Se puede
+-- saltar en cualquier momento; el barco y la ciudad duran menos de 3 minutos.
 --
 -- Este módulo tiene las reglas puras (qué paso sigue con cada cosa que hace el
 -- jugador y cuántos goblins tiene que haber vivos) y el plano del barco y del
 -- recorrido. TutorialService las aplica en el servidor y TutorialController
 -- las muestra (panel de Mara, objetivo, selector de clase y la guía).
--- Textos: Tutorial.<Paso> y las líneas de Mara en Npc.CaptainMara.<Key>.
+-- Textos: Tutorial.<Paso>, las líneas de Mara en Npc.CaptainMara.<Key> y las
+-- de Hilda en Npc.MillerHilda.<Key>.
 
+local Progression = require(script.Parent.Progression)
 local World = require(script.Parent.World)
 
-export type Step = "Class" | "Move" | "Attack" | "Dodge" | "Abilities" | "Smith" | "Board" | "Portal" | "Done"
+export type Step =
+	"Class"
+	| "Move"
+	| "Attack"
+	| "Dodge"
+	| "Abilities"
+	| "Smith"
+	| "Board"
+	| "Portal"
+	| "Travel"
+	| "Accept"
+	| "Hunt"
+	| "TurnIn"
+	| "Done"
 
 -- Lo que el servidor ve hacer al jugador durante el tutorial.
 export type Event =
@@ -25,6 +43,8 @@ export type Event =
 	| { Kind: "Active" } -- usó una activa (no la definitiva)
 	| { Kind: "Ultimate" }
 	| { Kind: "Arrive", Stop: Step } -- llegó a la parada del recorrido
+	| { Kind: "Zone", Zone: string } -- está en esa zona (atributo "Zone")
+	| { Kind: "Quest", Status: string } -- estado de la primera misión (Quests.StatusOf)
 
 export type Progress = {
 	Step: Step,
@@ -40,13 +60,37 @@ export type StopDef = { Step: Step, Position: Vector3, Path: { Vector3 }, Line: 
 
 local Tutorial = {}
 
-Tutorial.Steps = { "Class", "Move", "Attack", "Dodge", "Abilities", "Smith", "Board", "Portal", "Done" } :: { Step }
--- Pasos que se hacen en el barco (el resto, en la ciudad).
+Tutorial.Steps = {
+	"Class",
+	"Move",
+	"Attack",
+	"Dodge",
+	"Abilities",
+	"Smith",
+	"Board",
+	"Portal",
+	"Travel",
+	"Accept",
+	"Hunt",
+	"TurnIn",
+	"Done",
+} :: { Step }
+-- Pasos que se hacen en el barco, y los de la primera misión, en el Bosque
+-- (el resto, en la ciudad).
 Tutorial.OnShip = { Class = true, Move = true, Attack = true, Dodge = true, Abilities = true } :: { [Step]: boolean }
+Tutorial.InClearing = { Accept = true, Hunt = true, TurnIn = true } :: { [Step]: boolean }
 
 -- Atributo "Zone" del jugador mientras está en el barco (se pelea como en una zona).
 Tutorial.Zone = "Tutorial"
-Tutorial.XP = 80 -- al terminarlo (ficha del Bosque Sombrío, "XP del 1 al 10"); saltarlo no da nada
+-- XP al cruzar el portal (barco y ciudad hechos): parte de la XP de la banda
+-- del 1 al 10 (fichas/zonas/bosque-sombrio.md, "XP del 1 al 10"). Saltarlo
+-- antes no da nada. Con los lobos y la misión alcanza para el nivel 2.
+Tutorial.XpShare = 0.012
+Tutorial.XP = Progression.ShareXp(Tutorial.XpShare, 1)
+-- La primera misión, la zona donde se hace y la NPC que la da.
+Tutorial.Quest = "WolvesAtTheMill"
+Tutorial.QuestZone = "Shadowwood"
+Tutorial.QuestNpc = "MillerHilda"
 Tutorial.MaxSeconds = 180 -- duración objetivo (se mide en las pruebas, no corta nada)
 Tutorial.MoveDistance = 10
 Tutorial.Goblins = 3
@@ -137,8 +181,13 @@ Tutorial.Objective = {
 	Smith = "Tutorial.Follow",
 	Board = "Tutorial.Follow",
 	Portal = "Tutorial.Follow",
+	Travel = "Tutorial.Travel",
+	Accept = "Tutorial.Accept",
+	Hunt = "Tutorial.Hunt",
+	TurnIn = "Tutorial.TurnIn",
 } :: { [Step]: string }
-Tutorial.TouchObjective = { Move = true, Attack = true, Dodge = true, Abilities = true } :: { [Step]: boolean }
+Tutorial.TouchObjective =
+	{ Move = true, Attack = true, Dodge = true, Abilities = true, Accept = true, TurnIn = true } :: { [Step]: boolean }
 -- Lo que dice Mara al empezar cada paso (Npc.CaptainMara.<Key>); en el
 -- recorrido, además, la línea de cada parada al llegar.
 Tutorial.MaraLine = {
@@ -147,6 +196,12 @@ Tutorial.MaraLine = {
 	Dodge = "DodgeTip",
 	Abilities = "AbilitiesTip",
 	Smith = "AfterFight",
+} :: { [Step]: string }
+-- Lo que dice Hilda en los pasos de la primera misión (Npc.MillerHilda.<Key>).
+Tutorial.HildaLine = {
+	Accept = "TutorialCall",
+	Hunt = "TutorialHunt",
+	TurnIn = "TutorialBack",
 } :: { [Step]: string }
 
 Tutorial.StopOf = {} :: { [Step]: StopDef }
@@ -185,6 +240,14 @@ function Tutorial.Apply(progress: Progress, event: Event): boolean
 			progress.UsedUltimate = true
 		end
 		done = progress.UsedActive and progress.UsedUltimate and progress.Kills >= Tutorial.Goblins
+	elseif step == "Travel" then
+		done = event.Kind == "Zone" and event.Zone == Tutorial.QuestZone
+	elseif step == "Accept" then
+		done = event.Kind == "Quest" and event.Status ~= "Available" and event.Status ~= "Locked"
+	elseif step == "Hunt" then
+		done = event.Kind == "Quest" and (event.Status == "Ready" or event.Status == "Done")
+	elseif step == "TurnIn" then
+		done = event.Kind == "Quest" and event.Status == "Done"
 	elseif event.Kind == "Arrive" then
 		done = event.Stop == step
 	end

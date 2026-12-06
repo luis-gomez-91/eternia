@@ -22,7 +22,7 @@ En línea, unos 700 studs, bajando. 12 a 15 min en normal, 15 a 20 en difícil.
 Mobs de nivel 38 en normal (40 en difícil). La vida sube ×1, ×1,8, ×2,5 y ×3,2 con 1 a 4 jugadores. Los ayudantes de jefes no dan XP.
 
 ## Recompensas
-- XP: como parte de la banda ([zona](../zonas/pantano-maldito.md#xp-del-30-al-40)): un tercio mobs y dos tercios jefes.
+- XP: cofre final 7% de la banda en normal (16.945 XP), ×1,5 en difícil, más la XP de los mobs; la primera victoria del día duplica toda la XP de la partida ([zona](../zonas/pantano-maldito.md#xp-del-30-al-40)).
 - Normal: Comunes y Raras, a veces Épica; 10 insignias; apariencia **Penitente de la Catedral**.
 - Difícil: XP ×1,5, oro ×2, 20 insignias, el set en otro color, montura **Araña Espectral** (1%, el Lich) y título "Vencedor de la Catedral Hundida".
 - [Objetos únicos](../objetos/OBJETOS.md#catedral-hundida) (22).

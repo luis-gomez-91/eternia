@@ -13,8 +13,11 @@
 --     ciudad, solo para él (los demás la siguen viendo en el muelle). Espera si
 --     el jugador se queda atrás, y al terminar vuelve al muelle. Mientras guía,
 --     su "Hablar" está apagado.
---   * Un aro dorado marca la parada a la que hay que llegar, y una cortina
---     negra tapa el viaje del barco al muelle.
+--   * Un aro dorado marca la parada a la que hay que llegar (y el portal), y
+--     una cortina negra tapa el viaje del barco al muelle.
+--   * En el Claro, el panel pasa a Hilda: explica el "!" (aceptar) y el "?"
+--     (entregar), con la tecla de hablar en PC o el botón Hablar en táctil; la
+--     flecha (QuestArrowController) lleva a Hilda y después sigue la misión.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -26,9 +29,13 @@ local UserInputService = game:GetService("UserInputService")
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Locale = require(ReplicatedStorage.Shared.Locale)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
+local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Tutorial = require(ReplicatedStorage.Shared.Data.Tutorial)
+local World = require(ReplicatedStorage.Shared.Data.World)
 local FeedbackController = require(script.Parent.FeedbackController)
+local QuestArrowController = require(script.Parent.QuestArrowController)
+local QuestController = require(script.Parent.QuestController)
 local SettingsController = require(script.Parent.SettingsController)
 
 local TOUCH = UserInputService.TouchEnabled
@@ -39,6 +46,9 @@ local GOLD = Color3.fromRGB(255, 205, 60)
 local NAME = Color3.fromRGB(255, 225, 150)
 local PANEL_WIDTH = if TOUCH then 215 else 460
 local MARA = "CaptainMara"
+local HILDA = Tutorial.QuestNpc
+-- Tecla del "Hablar" de los NPCs (ProximityPrompt, la de siempre de Roblox).
+local TALK_KEY = "E"
 local WALK_SPEED = 13
 -- Mara se para si el jugador queda más lejos que esto y sigue al acercarse.
 local WAIT_DISTANCE = 26
@@ -53,6 +63,7 @@ local TutorialController = {}
 
 local gui: ScreenGui
 local panel: Frame
+local nameLabel: TextLabel
 local lineLabel: TextLabel
 local objectiveLabel: TextLabel
 local countLabel: TextLabel
@@ -241,8 +252,8 @@ local function buildPanel()
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = panel
 
-	local name = label(panel, 1, if TOUCH then 13 else 15, NAME, Enum.Font.GothamBold)
-	name.Text = Locale.T(`Npc.{MARA}`)
+	nameLabel = label(panel, 1, if TOUCH then 13 else 15, NAME, Enum.Font.GothamBold)
+	nameLabel.Text = Locale.T(`Npc.{MARA}`)
 	lineLabel = label(panel, 2, if TOUCH then 12 else 16, TEXT, Enum.Font.Gotham)
 	objectiveLabel = label(panel, 3, if TOUCH then 13 else 16, GOLD, Enum.Font.GothamBold)
 	countLabel = label(panel, 4, if TOUCH then 12 else 14, MUTED, Enum.Font.GothamMedium)
@@ -266,6 +277,18 @@ local function buildPanel()
 	skipButton.Activated:Connect(function()
 		Remotes.Event("TutorialAction"):FireServer("Skip")
 	end)
+end
+
+-- En PC el panel va arriba al centro; en el Claro, a la izquierda, para no
+-- tapar el "!" y el "?" de Hilda que explica. En táctil, siempre a la izquierda.
+local function placePanel(step: Tutorial.Step?)
+	if TOUCH then
+		return
+	end
+	local left = step ~= nil and Tutorial.InClearing[step] == true
+	panel.AnchorPoint = if left then Vector2.zero else Vector2.new(0.5, 0)
+	panel.Position = if left then UDim2.fromOffset(12, 170) else UDim2.new(0.5, 0, 0, 64)
+	panel.Size = UDim2.fromOffset(if left then 340 else PANEL_WIDTH, 0)
 end
 
 local function buildClassPanel()
@@ -447,8 +470,11 @@ local function objectiveText(step: Tutorial.Step): string
 	if TOUCH and Tutorial.TouchObjective[step] then
 		return Locale.T(`{key}.Touch`)
 	end
+	local talk = step == "Accept" or step == "TurnIn"
 	return Locale.T(key, {
-		key = SettingsController.ActionLabel(if step == "Dodge" then "Dodge" else "Ability1"),
+		key = if talk
+			then TALK_KEY
+			else SettingsController.ActionLabel(if step == "Dodge" then "Dodge" else "Ability1"),
 		ultimate = SettingsController.ActionLabel("Ultimate"),
 	})
 end
@@ -456,7 +482,11 @@ end
 local function refreshCount()
 	local step = currentStep
 	local kills = player:GetAttribute("TutorialKills")
-	if step == "Attack" or step == "Dodge" or step == "Abilities" then
+	local quest = QuestController.State().Active[Tutorial.Quest]
+	if step == "Hunt" and quest then
+		countLabel.Visible = true
+		countLabel.Text = QuestController.GoalText(Quests.ById[Tutorial.Quest], quest)
+	elseif step == "Attack" or step == "Dodge" or step == "Abilities" then
 		countLabel.Visible = true
 		countLabel.Text = Locale.T("Tutorial.Goblins", {
 			kills = math.min(if typeof(kills) == "number" then kills else 0, Tutorial.Goblins),
@@ -467,9 +497,24 @@ local function refreshCount()
 	end
 end
 
-local function say(key: string?)
+-- Lo que dice `npc` (Mara si no se dice), con su nombre en el panel.
+local function say(key: string?, npc: string?)
 	if key then
-		lineLabel.Text = Locale.T(`Npc.{MARA}.{key}`)
+		local who = npc or MARA
+		nameLabel.Text = Locale.T(`Npc.{who}`)
+		lineLabel.Text = Locale.T(`Npc.{who}.{key}`)
+	end
+end
+
+-- La flecha: a Hilda hasta aceptar la misión; después sigue la misión.
+local function pointArrow(step: Tutorial.Step?)
+	if step == "Accept" then
+		QuestArrowController.Point(Npcs.ById[HILDA].Position)
+	else
+		QuestArrowController.Point(nil)
+	end
+	if step == "Hunt" or step == "TurnIn" then
+		QuestController.Track(Tutorial.Quest)
 	end
 end
 
@@ -484,6 +529,7 @@ local function onStep()
 	local previous = currentStep
 	local step: Tutorial.Step? = if typeof(value) == "string" then value :: Tutorial.Step else nil
 	currentStep = step
+	pointArrow(step)
 
 	if step == nil then
 		-- Lo saltó (o no lo hace).
@@ -502,8 +548,9 @@ local function onStep()
 		end
 		classPanel.Visible = false
 		setRing(nil)
-		say(Tutorial.StopOf.Portal.Line)
-		objectiveLabel.Text = Locale.T("Tutorial.Done", { xp = Tutorial.XP })
+		nameLabel.Text = Locale.T(`Npc.{HILDA}`)
+		lineLabel.Text = Locale.T(`Quest.{Tutorial.Quest}.Done`)
+		objectiveLabel.Text = Locale.T("Tutorial.Done")
 		countLabel.Visible = false
 		skipButton.Visible = false
 		FeedbackController.PlayUi("QuestComplete")
@@ -518,13 +565,20 @@ local function onStep()
 
 	panel.Visible = true
 	skipButton.Visible = true
+	placePanel(step)
 	classPanel.Visible = step == "Class"
 	objectiveLabel.Text = objectiveText(step)
 	refreshCount()
 
 	local stop = Tutorial.StopOf[step]
 	local previousStop = previous and Tutorial.StopOf[previous :: Tutorial.Step]
-	if previousStop then
+	if Tutorial.InClearing[step] then
+		say(Tutorial.HildaLine[step], HILDA)
+		if previous and not Tutorial.InClearing[previous :: Tutorial.Step] then
+			-- Cruzó el portal: Mara vuelve al muelle.
+			sendMaraHome()
+		end
+	elseif previousStop then
 		-- Llegó a la parada anterior: Mara dice lo suyo y sigue a la próxima.
 		say(previousStop.Line)
 	else
@@ -551,6 +605,11 @@ local function onStep()
 	if stop and player:GetAttribute("Zone") ~= Tutorial.Zone then
 		setRing(stop.Position)
 		walk(stop.Path, stop.Position)
+	elseif step == "Travel" then
+		-- El aro, en el portal mismo; Mara se queda donde está.
+		setRing(World.CityDef.Portals[1].Position)
+	elseif Tutorial.InClearing[step] then
+		setRing(nil)
 	end
 end
 
@@ -591,6 +650,7 @@ function TutorialController:Start()
 
 	player:GetAttributeChangedSignal("TutorialStep"):Connect(onStep)
 	player:GetAttributeChangedSignal("TutorialKills"):Connect(refreshCount)
+	QuestController.OnChanged(refreshCount)
 	player:GetAttributeChangedSignal("Zone"):Connect(onZone)
 	SettingsController.OnChanged(function()
 		if currentStep and currentStep ~= "Done" then

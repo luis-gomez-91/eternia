@@ -10,22 +10,28 @@
 --     (CombatService.OnActiveUsed; al llegar a ese paso la barra se llena).
 --   * Con los 3 goblins, a los pocos segundos baja al muelle de la Ciudadela y
 --     Mara lo guía (el cliente la mueve, TutorialController); cada parada
---     cuenta al llegar el jugador cerca. En el portal del Bosque termina: da la
---     XP y queda anotado en el perfil.
---   * "Skip" lo termina en cualquier paso, sin XP, y del barco lo lleva a la
---     plaza central.
+--     cuenta al llegar el jugador cerca. Al cruzar el portal del Bosque da la
+--     XP del tutorial y queda anotado en el perfil (quien sale después ya no
+--     vuelve al barco: la misión sigue en su lista, con la flecha).
+--   * En el Claro sigue con la primera misión (Tutorial.Quest): aceptarla,
+--     cumplirla y entregarla, según su estado en el perfil. Al entregarla
+--     termina.
+--   * "Skip" lo termina en cualquier paso, sin XP si todavía no cruzó el
+--     portal, y del barco lo lleva a la plaza central.
 -- Atributos del jugador: "TutorialStep" (el paso; "Done" al terminarlo, nada
 -- si nunca lo hizo o lo saltó) y "TutorialKills".
 --
 -- Solo en Studio: ServerStorage.Tutorial:Invoke("Start", player) lo empieza de
--- nuevo (los perfiles de prueba de Studio lo traen hecho) y "Report" devuelve
--- el paso y los segundos que lleva.
+-- nuevo (los perfiles de prueba de Studio lo traen hecho), "Report" devuelve
+-- el paso y los segundos que lleva y "Jump" (player, paso) salta a un paso del
+-- recorrido o del Claro (lo deja en el muelle si estaba en el barco).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
+local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Tutorial = require(ReplicatedStorage.Shared.Data.Tutorial)
 local World = require(ReplicatedStorage.Shared.Data.World)
@@ -93,9 +99,7 @@ local function finish(player: Player, completed: boolean)
 	if data then
 		data.Tutorial = true
 	end
-	if completed then
-		DataService.AddXP(player, Tutorial.XP)
-	elseif player:GetAttribute("Zone") == Tutorial.Zone then
+	if not completed and player:GetAttribute("Zone") == Tutorial.Zone then
 		WorldService.Travel(player, ArenaService.CitySpawn, World.CityDef.PortalPlaza)
 	end
 	player:SetAttribute("TutorialStep", if completed then "Done" else nil)
@@ -129,6 +133,13 @@ local function onStep(player: Player, session: Session)
 				Tutorial.DockArrival
 			)
 		end)
+	elseif step == "Accept" then
+		-- Cruzó el portal: barco y ciudad hechos.
+		local data = DataService.Get(player)
+		if data and not data.Tutorial then
+			data.Tutorial = true
+			DataService.AddXP(player, Tutorial.XP)
+		end
 	elseif step == "Done" then
 		finish(player, true)
 	end
@@ -205,6 +216,20 @@ local function update(player: Player, session: Session)
 			apply(player, { Kind = "Moved", Distance = ((root.Position - moveFrom) * FLAT).Magnitude })
 		end
 		updateMobs(player, session)
+	elseif step == "Travel" then
+		local zone = player:GetAttribute("Zone")
+		apply(player, { Kind = "Zone", Zone = if typeof(zone) == "string" then zone else "" })
+	elseif Tutorial.InClearing[step] then
+		-- Según el estado de la misión (puede saltar varios pasos de una vez).
+		local data = DataService.Get(player)
+		local def = Quests.ById[Tutorial.Quest]
+		while data and sessions[player] == session and Tutorial.InClearing[session.progress.Step] do
+			local before = session.progress.Step
+			apply(player, { Kind = "Quest", Status = Quests.StatusOf(def, data.Quests, data.Level) })
+			if session.progress.Step == before then
+				break
+			end
+		end
 	elseif session.docked and root then
 		local stop = Tutorial.StopOf[step]
 		if stop and ((root.Position - stop.Position) * FLAT).Magnitude <= Tutorial.ArriveRadius then
@@ -224,13 +249,28 @@ end
 local function createDevTools()
 	local bindable = Instance.new("BindableFunction")
 	bindable.Name = "Tutorial"
-	bindable.OnInvoke = function(action: string, player: Player): any
+	bindable.OnInvoke = function(action: string, player: Player, ...: any): any
 		if action == "Start" then
 			if sessions[player] then
 				finish(player, false)
 			end
 			start(player)
 			return sessions[player] ~= nil
+		elseif action == "Jump" then
+			local session = sessions[player]
+			local step = ...
+			if not session or not table.find(Tutorial.Steps, step) or Tutorial.OnShip[step] then
+				return false
+			end
+			clearMobs(session)
+			session.docked = true
+			if player:GetAttribute("Zone") == Tutorial.Zone then
+				WorldService.Travel(player, ArenaService.CitySpawn, Tutorial.DockArrival)
+			end
+			session.progress.Step = step
+			publish(player, session)
+			onStep(player, session)
+			return true
 		elseif action == "Report" then
 			local session = sessions[player]
 			return session and { Step = session.progress.Step, Seconds = os.clock() - session.startedAt }

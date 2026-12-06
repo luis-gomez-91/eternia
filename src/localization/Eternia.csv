@@ -657,10 +657,16 @@ Tutorial.Dodge,Dodge its blow with {key} when the red zone appears,"Objetivo del
 Tutorial.Dodge.Touch,Dodge its blow with the dodge button when the red zone appears,Objetivo del tutorial (táctil),,Esquiva su golpe con el botón de esquivar cuando aparezca la zona roja
 Tutorial.Abilities,Use a skill ({key}) and your ultimate ({ultimate}),"Objetivo del tutorial (PC, con las teclas)",,Usa una habilidad ({key}) y tu definitiva ({ultimate})
 Tutorial.Abilities.Touch,Use a skill and your ultimate (the glowing button),Objetivo del tutorial (táctil),,Usa una habilidad y tu definitiva (el botón que brilla)
+Tutorial.Travel,Step through the portal to the Shadowwood,Objetivo del tutorial: cruzar el portal,,Cruza el portal al Bosque Sombrío
+Tutorial.Accept,"The ! above Hilda means she has a quest for you. Follow the arrow and talk to her ({key}).","Objetivo del tutorial (PC, con la tecla de hablar)",,"El ! sobre Hilda quiere decir que tiene una misión para ti. Sigue la flecha y habla con ella ({key})."
+Tutorial.Accept.Touch,"The ! above Hilda means she has a quest for you. Follow the arrow and tap the Talk button that appears near her.",Objetivo del tutorial (táctil),,"El ! sobre Hilda quiere decir que tiene una misión para ti. Sigue la flecha y toca el botón Hablar que aparece al acercarte."
+Tutorial.Hunt,"Hunt the wolves in the fields: the gold arrow leads the way.",Objetivo del tutorial: matar los lobos de la primera misión,,"Caza los lobos de los campos: la flecha dorada te lleva."
+Tutorial.TurnIn,"The ? above Hilda means you have something to hand in. Go back and talk to her ({key}).","Objetivo del tutorial (PC, con la tecla de hablar)",,"El ? sobre Hilda quiere decir que tienes algo para entregarle. Vuelve y habla con ella ({key})."
+Tutorial.TurnIn.Touch,"The ? above Hilda means you have something to hand in. Go back and tap the Talk button that appears near her.",Objetivo del tutorial (táctil),,"El ? sobre Hilda quiere decir que tienes algo para entregarle. Vuelve y toca el botón Hablar que aparece al acercarte."
 Tutorial.Goblins,Goblins {kills}/{total},Cuenta de goblins del tutorial,,Goblins {kills}/{total}
 Tutorial.Follow,Follow Captain Mara,Objetivo del recorrido por la ciudad,,Sigue a la Capitana Mara
 Tutorial.Docking,Docking at the Citadel…,Pantalla al bajar del barco,,Llegando a la Ciudadela…
-Tutorial.Done,Tutorial complete! +{xp} XP,Aviso al terminar el tutorial,,¡Tutorial terminado! +{xp} XP
+Tutorial.Done,"Tutorial complete! Look for more ! in the clearing.",Aviso al terminar el tutorial (con la primera misión),,"¡Tutorial terminado! Busca más ! por el claro."
 Role.Tank,Tank,Rol de clase (selector del tutorial),,Tanque
 Role.Healer,Healer,Rol de clase (selector del tutorial),,Sanador
 Role.Damage,Damage,Rol de clase (selector del tutorial),,Daño
@@ -681,6 +687,9 @@ Npc.LookoutSela.BeforeTen,Earn some experience in the forest first. I'll see you
 Npc.LookoutSela.HardMode,"Hard mode takes four, with a tank and a healer. The bosses have one more trick.",Vigía Sela sobre el modo difícil,,"En difícil van 4, con tank y sanador. Los jefes guardan un truco más."
 Npc.MillerHilda,Hilda the Miller,Nombre de NPC (Claro del Molino),,Molinera Hilda
 Npc.MillerHilda.Greeting,"Finally, someone with a blade! Those goblins steal my grain every night.",Saludo de la molinera,,¡Por fin alguien con espada! Esos goblins me roban el grano cada noche.
+Npc.MillerHilda.TutorialCall,"Hey, traveler! Over here, by the mill!",Hilda llama al jugador al llegar del tutorial,,"¡Eh, viajero! ¡Por aquí, junto al molino!"
+Npc.MillerHilda.TutorialHunt,"The wolves prowl the wheat. Three will do!",Hilda mientras el tutorial pide los lobos,,"Los lobos rondan el trigo. ¡Con tres me basta!"
+Npc.MillerHilda.TutorialBack,"You did it! Come back, I've got your pay.",Hilda cuando el tutorial pide entregar la misión,,"¡Lo lograste! Vuelve, que tengo tu paga."
 Npc.MillerHilda.Invasion,Every half hour they come out of the woods for the mill. Help me hold them off and I'll pay you well.,Hilda presenta el evento de zona,,Cada media hora salen del bosque a por el molino. Ayúdame a frenarlos y te pagaré bien.
 Npc.ScoutNara,Nara the Scout,Nombre de NPC (Bosque Profundo),,Exploradora Nara
 Npc.ScoutNara.Greeting,Quiet. The spiders hear more than you think.,Saludo de la exploradora,,Silencio. Las arañas oyen más de lo que crees.
@@ -723,6 +732,11 @@ Quest.LockedLevel,{quest} (Lv {level}),Encargo que pide más nivel,,{quest} (Nv 
 Quest.EscortStarted,The cart is moving. Stay close!,Aviso al empezar la escolta,,La carreta arranca. ¡No te alejes!
 Quest.EscortFailed,The escort turned back. Start again from where it set out.,Aviso al cortarse la escolta,,La escolta se volvió. Empieza de nuevo desde donde salió.
 Quest.Ambush,Ambush!,Aviso de emboscada en una escolta,,¡Emboscada!
+Quest.WolvesAtTheMill,Wolves at the Mill,"Primera historia del Bosque Sombrío (cierra el tutorial)",,Lobos junto al molino
+Quest.WolvesAtTheMill.Offer,"You came through the portal? Good. The wolves came down from the woods and won't let me near the wheat. Thin out three of them in the fields, east of the mill.",Hilda ofrece la primera historia,,"¿Llegaste por el portal? Bien. Los lobos bajaron del bosque y no me dejan acercarme al trigo. Espanta a tres en los campos, al este del molino."
+Quest.WolvesAtTheMill.Active,"The wheat fields are just east of here. Mind their bites!",Hilda mientras se hace la primera historia,,"Los campos de trigo están aquí al este. ¡Cuidado con los mordiscos!"
+Quest.WolvesAtTheMill.Done,"You're no ordinary traveler. Stay a while: this clearing needs hands like yours.",Hilda al entregar la primera historia,,"No eres un viajero cualquiera. Quédate un tiempo: este claro necesita manos como las tuyas."
+Quest.WolvesAtTheMill.Goal1,Grey Wolves: {done}/{total},Objetivo,,Lobos Grises: {done}/{total}
 Quest.SmokeAtTheMill,Smoke at the Mill,Historia 1 del Bosque Sombrío,,Humo en el molino
 Quest.SmokeAtTheMill.Offer,"The goblins from the camp raid my fields every night. Drive them off, and see what their leader carries.",Hilda ofrece la historia 1,,Los goblins del campamento saquean mis campos cada noche. Échalos y mira qué lleva encima su jefe.
 Quest.SmokeAtTheMill.Active,Those goblins won't leave on their own.,Hilda mientras se hace la historia 1,,Esos goblins no se van a ir solos.
@@ -850,7 +864,7 @@ Dungeon.ChestObject,Your chest,Texto del ProximityPrompt del cofre personal de l
 Dungeon.Checkpoint,Checkpoint lit: you'll respawn here,Aviso al prender un punto de control,,Punto de control encendido: reaparecerás aquí
 Dungeon.GateOpen,The way is open,Aviso al abrirse la reja de una sala,,El paso está abierto
 Dungeon.Complete,Dungeon cleared in {time}! Open your chest.,Aviso al matar al jefe final,,¡Mazmorra completada en {time}! Abre tu cofre.
-Dungeon.Chest,Dungeon chest: +{gold} gold and +{insignias} Insignias,Aviso al abrir el cofre personal,,Cofre de la mazmorra: +{gold} de oro y +{insignias} Insignias
+Dungeon.Chest,"Dungeon chest: +{gold} gold, +{xp} XP and +{insignias} Insignias",Aviso al abrir el cofre personal,,"Cofre de la mazmorra: +{gold} de oro, +{xp} de XP y +{insignias} Insignias"
 Dungeon.ChestFirst,"First win of the day: +{gold} gold, +{xp} XP and +{insignias} Insignias",Aviso al abrir el cofre personal la primera vez del día,,"Primera victoria del día: +{gold} de oro, +{xp} de XP y +{insignias} Insignias"
 Dungeon.Error.Far,You need to be at the door.,Error al entrar a la mazmorra,,Tienes que estar en la puerta.
 Dungeon.Error.Busy,Already on the way to a dungeon.,Error al entrar a la mazmorra,,Ya está en camino a una mazmorra.
@@ -1047,10 +1061,14 @@ Material.Venom,Venom,Material del herrero,,Veneno
 Material.Scrap,Scrap,Material del herrero,,Chatarra
 Material.AncientDust,Ancient Dust,Material del herrero,,Polvo antiguo
 Material.Core,Core,Material del herrero,,Núcleo
+Quest.Distance,{distance} m,Distancia de la flecha de la misión seguida,,{distance} m
+Quest.NudgeNpc,"{npc} has a quest for you: that's what the ! above their head means. Follow the arrow and talk to them.",Aviso tras un minuto sin misiones con un NPC con ! cerca,,"{npc} tiene una misión para ti: eso quiere decir el ! sobre su cabeza. Sigue la flecha y habla con ese personaje."
+Quest.NudgeBoard,"The quest board has new work: that's what the ! means. Follow the arrow to it.",Aviso tras un minuto sin misiones con un tablón con ! cerca,,"El tablón de encargos tiene trabajo nuevo: eso quiere decir el !. Sigue la flecha hasta él."
 Quest.Tracker,Quests ({count}),Título de la lista de encargos en pantalla,,Misiones ({count})
 Action.Map,Map,Acción del menú de teclas,,Mapa
 Map.Party,Party,Leyenda del mapa,,Tu grupo
 Map.Quest,Quest goal,Leyenda del mapa,,Objetivo de misión
+Map.Tracked,Followed quest,Leyenda del mapa: objetivo de la misión seguida (la de la flecha),,Misión seguida
 Map.Campfire,Campfire,Leyenda del mapa,,Fogata
 Map.Dungeon,Dungeon,Leyenda del mapa,,Mazmorra
 Map.Portal,Portal,Leyenda del mapa,,Portal

@@ -117,7 +117,7 @@ local function turnIn(player: Player, id: string): boolean
 		return false
 	end
 	DataService.AddGold(player, def.Gold)
-	DataService.AddXP(player, def.Xp)
+	DataService.AddXP(player, Quests.XpOf(def))
 	sync(player)
 	return true
 end

@@ -295,12 +295,13 @@ local function rewardPlayers(run: Run, saved: boolean)
 			local tier = ZoneEvents.Tier(score, best, saved)
 			if tier then
 				local reward = run.def.Rewards[tier]
-				DataService.AddXP(player, reward.Xp)
+				local xp = ZoneEvents.RewardXp(run.def, tier)
+				DataService.AddXP(player, xp)
 				DataService.AddGold(player, reward.Gold)
 				if rng:NextNumber() < reward.ItemChance then
 					InventoryService.RollLootFrom(player, EVENT_LOOT, run.level, run.def.Id)
 				end
-				notify(player, "Event.Reward", { xp = reward.Xp, gold = reward.Gold }, { tier = `Event.Tier.{tier}` })
+				notify(player, "Event.Reward", { xp = xp, gold = reward.Gold }, { tier = `Event.Tier.{tier}` })
 			else
 				notify(player, "Event.NoReward")
 			end

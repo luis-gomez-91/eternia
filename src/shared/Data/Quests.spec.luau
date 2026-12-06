@@ -43,41 +43,43 @@ return function(t: any)
 		end
 	end)
 
-	t.test("el tablón del Claro tiene 4 encargos y Hilda las historias 1 y 2", function()
+	t.test("el tablón del Claro tiene 4 encargos y Hilda la primera misión y las historias 1 y 2", function()
 		expect.equal(#Quests.ForBoard("MillClearing"), 4)
 		local hilda = Quests.ForNpc("MillerHilda")
-		expect.equal(#hilda, 2)
-		expect.equal(hilda[1].Id, "SmokeAtTheMill")
-		expect.equal(hilda[2].Id, "TheRoadWarden")
-		-- La recompensa de XP de la ficha del Bosque Sombrío.
-		expect.equal(Quests.ById.SmokeAtTheMill.Xp, 60)
-		expect.equal(Quests.ById.TheRoadWarden.Xp, 220)
+		expect.equal(#hilda, 3)
+		expect.equal(hilda[1].Id, "WolvesAtTheMill")
+		expect.equal(hilda[2].Id, "SmokeAtTheMill")
+		expect.equal(hilda[3].Id, "TheRoadWarden")
+		expect.equal(Quests.ById.SmokeAtTheMill.Requires, "WolvesAtTheMill")
+		-- La XP es parte de la banda del 1 al 10 (12.450).
+		expect.equal(Quests.XpOf(Quests.ById.SmokeAtTheMill), 185)
+		expect.equal(Quests.XpOf(Quests.ById.TheRoadWarden), 375)
 		for _, def in Quests.ForBoard("MillClearing") do
-			expect.equal(def.Xp, 40)
+			expect.equal(Quests.XpOf(def), 110)
 		end
 	end)
 
 	t.test("el Bosque Sombrío tiene los 12 encargos y las 4 historias de su ficha", function()
-		local xp = { MillClearing = 40, DeepForest = 180, TempleRuins = 280 }
+		local share = { MillClearing = 0.009, DeepForest = 0.023, TempleRuins = 0.028 }
 		local tasks = 0
-		for subarea, reward in xp do
+		for subarea, reward in share do
 			local board = Quests.ForBoard(subarea)
 			expect.equal(#board, 4)
 			for _, def in board do
 				tasks += 1
-				expect.equal(def.Xp, reward)
+				expect.equal(def.XpShare, reward)
 				expect.truthy(def.MinLevel >= World.Subareas[subarea].MinLevel - 1)
 			end
 		end
 		expect.equal(tasks, 12)
 		-- La historia en cadena: Hilda, Nara y Tobías.
 		local chain = { "SmokeAtTheMill", "TheRoadWarden", "BlackRoots", "BlackrootGate" }
-		local storyXp = { 60, 220, 410, 550 }
+		local storyShare = { 0.015, 0.03, 0.05, 0.065 }
 		for i, id in chain do
 			local def = Quests.ById[id]
 			expect.equal(def.Kind, "Story")
-			expect.equal(def.Xp, storyXp[i])
-			expect.equal(def.Requires, chain[i - 1])
+			expect.equal(def.XpShare, storyShare[i])
+			expect.equal(def.Requires, chain[i - 1] or "WolvesAtTheMill")
 		end
 		expect.equal(Quests.ById.TheRoadWarden.TurnIn, "ScoutNara")
 		expect.equal(Quests.ById.BlackRoots.Giver, "ScoutNara")
@@ -150,6 +152,9 @@ return function(t: any)
 
 	t.test("se acepta solo con el nivel y la historia anterior", function()
 		local state = Quests.NewState()
+		-- La 1 pide la primera misión (la del tutorial) entregada.
+		expect.falsy(Quests.Accept(state, "SmokeAtTheMill", 2))
+		state.Done.WolvesAtTheMill = true
 		expect.falsy(Quests.Accept(state, "SmokeAtTheMill", 1))
 		expect.equal(Quests.StatusOf(Quests.ById.SmokeAtTheMill, state, 1), "Locked")
 		expect.truthy(Quests.Accept(state, "SmokeAtTheMill", 2))
@@ -162,6 +167,7 @@ return function(t: any)
 
 	t.test("los objetivos avanzan en orden y solo con los mobs pedidos", function()
 		local state = Quests.NewState()
+		state.Done.WolvesAtTheMill = true
 		Quests.Accept(state, "SmokeAtTheMill", 2)
 		-- Otro mob u otra subárea no cuentan.
 		expect.equal(#Quests.OnKill(state, "GreyWolf", "MillClearing", always), 0)
@@ -199,6 +205,7 @@ return function(t: any)
 
 	t.test("una muerte avanza todos los encargos que la piden", function()
 		local state = Quests.NewState()
+		state.Done.WolvesAtTheMill = true
 		Quests.Accept(state, "StolenGrain", 2)
 		Quests.Accept(state, "SmokeAtTheMill", 2)
 		local changed = Quests.OnKill(state, "GoblinRaider", "MillClearing", always)
@@ -310,31 +317,31 @@ return function(t: any)
 	end)
 
 	t.test("las Arenas Rojas tienen los 12 encargos y las 4 historias de su ficha", function()
-		local xp = { SaltOasis = 600, DuneSea = 900, BuriedCity = 900 }
+		local share = { SaltOasis = 0.016, DuneSea = 0.024, BuriedCity = 0.02 }
 		local tasks = 0
-		for subarea, reward in xp do
+		for subarea, reward in share do
 			local board = Quests.ForBoard(subarea)
 			expect.equal(#board, 4)
 			for _, def in board do
 				tasks += 1
-				expect.equal(def.Xp, reward)
+				expect.equal(def.XpShare, reward)
 			end
 		end
 		expect.equal(tasks, 12)
-		-- 9.600 XP de encargos y 5.070 de historia, como el reparto de la ficha.
+		-- La historia da el 16% de la banda del 10 al 20, como el reparto de la ficha.
 		local chain = { "ThirstAtTheOasis", "TheRoadCloser", "CityUnderTheSand", "KeyOfAnkhamon" }
-		local storyXp = { 700, 1090, 1490, 1790 }
+		local storyShare = { 0.025, 0.035, 0.045, 0.055 }
 		local total = 0
 		for i, id in chain do
 			local def = Quests.ById[id]
 			expect.equal(def.Kind, "Story")
-			expect.equal(def.Xp, storyXp[i])
-			total += def.Xp
+			expect.equal(def.XpShare, storyShare[i])
+			total += def.XpShare
 			if i > 1 then
 				expect.equal(def.Requires, chain[i - 1])
 			end
 		end
-		expect.equal(total, 5070)
+		expect.truthy(math.abs(total - 0.16) < 1e-9)
 		expect.equal(Quests.ById.TheRoadCloser.TurnIn, "GuideSafia")
 		expect.equal(Quests.ById.CityUnderTheSand.Giver, "GuideSafia")
 		expect.equal(Quests.ById.CityUnderTheSand.TurnIn, "ArchaeologistNeith")

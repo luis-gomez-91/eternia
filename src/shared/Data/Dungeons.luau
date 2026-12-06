@@ -26,6 +26,7 @@
 
 local Hazards = require(script.Parent.Hazards)
 local Items = require(script.Parent.Items)
+local Progression = require(script.Parent.Progression)
 
 export type Mode = "Normal" | "Hard"
 export type Theme = "Roots" | "Sand"
@@ -130,6 +131,9 @@ export type DungeonDef = {
 	BossLoot: { Normal: Items.LootTable, Hard: Items.LootTable },
 	Chest: {
 		Gold: number, -- en normal
+		-- XP de terminarla en normal: parte de la XP de la banda de su nivel
+		-- mínimo (Progression.ShareXp); en difícil, × Hard.Xp.
+		XpShare: number,
 		Items: number, -- piezas seguras
 		ExtraItemChance: number, -- probabilidad de una pieza más
 		Loot: { Normal: Items.LootTable, Hard: Items.LootTable },
@@ -147,7 +151,7 @@ export type PlacedRoom = {
 export type Member = { Level: number, Done: { [string]: boolean } }
 export type EntryError = "Mode" | "TooMany" | "NeedFull" | "Level" | "Locked"
 
-export type ChestReward = { Gold: number, Items: number, XpBonus: boolean }
+export type ChestReward = { Gold: number, Items: number, Xp: number, XpBonus: boolean }
 
 local Dungeons = {}
 
@@ -406,6 +410,7 @@ local BlackrootDen: DungeonDef = {
 	},
 	Chest = {
 		Gold = 80,
+		XpShare = 0.06,
 		Items = 1,
 		ExtraItemChance = 0.5,
 		Loot = {
@@ -649,6 +654,7 @@ local ForgottenTomb: DungeonDef = {
 	},
 	Chest = {
 		Gold = 300,
+		XpShare = 0.07,
 		Items = 1,
 		ExtraItemChance = 0.5,
 		Loot = {
@@ -1112,15 +1118,16 @@ function Dungeons.Checkpoint(def: DungeonDef, cleared: { [number]: boolean }): n
 	return last
 end
 
--- Lo que da el cofre personal: oro, piezas y si la XP de la partida se repite
--- (primera victoria del día). `roll` da un número entre 0 y 1.
+-- Lo que da el cofre personal: oro, piezas, la XP de terminarla y si la XP
+-- de la partida (la de los mobs y esta) se repite (primera victoria del día). `roll` da un número entre 0 y 1.
 function Dungeons.ChestReward(def: DungeonDef, mode: Mode, firstToday: boolean, roll: () -> number): ChestReward
 	local gold = def.Chest.Gold * (if mode == "Hard" then Dungeons.Hard.Gold else 1)
 	if firstToday then
 		gold *= Dungeons.FirstWinBonus
 	end
 	local items = def.Chest.Items + (if roll() < def.Chest.ExtraItemChance then 1 else 0)
-	return { Gold = gold, Items = items, XpBonus = firstToday }
+	local xp = Progression.ShareXp(def.Chest.XpShare, def.MinLevel.Normal) * Dungeons.XpScale(mode)
+	return { Gold = gold, Items = items, Xp = math.round(xp), XpBonus = firstToday }
 end
 
 -- Origen de la partida número `slot` (0 en un servidor de mazmorra).

@@ -70,6 +70,30 @@ function Progression.XpToNext(level: number): number
 	return math.floor((15 + 4 * level) * mobs + 0.5 + 1e-6)
 end
 
+-- Banda de 10 niveles de `level` (PLAN.md, "Curva de XP"): del 1 al 10, del 10
+-- al 20... Devuelve su primer nivel y el último que todavía pide XP.
+function Progression.Band(level: number): (number, number)
+	local start = math.floor(math.clamp(level, 1, Progression.MaxLevel - 1) / 10) * 10
+	return math.max(1, start), start + 9
+end
+
+-- XP para cruzar toda la banda de `level` (12.450 la del 1 al 10).
+function Progression.BandXp(level: number): number
+	local first, last = Progression.Band(level)
+	local total = 0
+	for n = first, last do
+		total += Progression.XpToNext(n)
+	end
+	return total
+end
+
+-- XP de una recompensa que vale `share` de la banda de `level` (encargos,
+-- historias, eventos, cofres de mazmorra y tutorial: cerca del 60% de cada
+-- banda sale de ahí). Redondeada a 5.
+function Progression.ShareXp(share: number, level: number): number
+	return math.round(share * Progression.BandXp(level) / 5) * 5
+end
+
 -- Puntos de habilidad que da `level` en total (41 en el nivel 50).
 function Progression.SpecPoints(level: number): number
 	return math.max(0, math.min(level, Progression.MaxLevel) - Progression.SpecLevel + 1)

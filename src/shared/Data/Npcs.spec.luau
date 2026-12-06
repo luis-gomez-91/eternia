@@ -108,7 +108,11 @@ return function(t: any)
 	t.test("la Molinera Hilda marca sus historias: ! para dar y ? para entregar", function()
 		local hilda = Npcs.ById.MillerHilda
 		local state = Quests.NewState()
-		-- Nivel 1: la historia 1 pide nivel 2.
+		-- Nivel 1: la primera misión (la del tutorial).
+		expect.equal(Npcs.Marker(hilda, { Level = 1, Quests = state }), "Available")
+		expect.equal((Npcs.Quest(hilda, { Level = 1, Quests = state })).Id, "WolvesAtTheMill")
+		state.Done.WolvesAtTheMill = true
+		-- Entregada en el nivel 1: la historia 1 pide nivel 2.
 		expect.equal(Npcs.Marker(hilda, { Level = 1, Quests = state }), nil)
 		expect.equal(Npcs.Marker(hilda, { Level = 2, Quests = state }), "Available")
 		expect.equal((Npcs.Quest(hilda, { Level = 2, Quests = state })).Id, "SmokeAtTheMill")
