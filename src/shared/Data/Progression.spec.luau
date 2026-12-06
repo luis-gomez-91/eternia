@@ -2,7 +2,11 @@
 -- Pruebas de Data/Progression (mismo formato que Mobs/Threat.spec): escala de
 -- los mobs por nivel, XP por nivel y color de dificultad.
 
+local Dungeons = require(script.Parent.Dungeons)
 local Progression = require(script.Parent.Progression)
+local Quests = require(script.Parent.Quests)
+local Tutorial = require(script.Parent.Tutorial)
+local ZoneEvents = require(script.Parent.ZoneEvents)
 
 local function near(a: number, b: number): boolean
 	return math.abs(a - b) < 1e-6
@@ -70,6 +74,43 @@ return function(t: any)
 		for gap = -8, 8 do
 			local gray = Progression.Difficulty(10 + gap, 10) == "Gray"
 			expect.equal(gray, Progression.KillXp(20, 10 + gap, 10) == 0)
+		end
+	end)
+
+	t.test("las bandas: del 1 al 10, del 10 al 20...", function()
+		expect.equal(Progression.BandXp(1), 12450)
+		expect.equal(Progression.BandXp(9), 12450)
+		expect.equal(Progression.BandXp(10), 56359)
+		expect.equal(Progression.BandXp(19), 56359)
+		local first, last = Progression.Band(49)
+		expect.equal(first, 40)
+		expect.equal(last, 49)
+		expect.equal(Progression.ShareXp(0.1, 1), 1245)
+	end)
+
+	-- Cerca del 60% de cada banda sale de encargos, historias, mazmorra,
+	-- eventos y tutorial (PLAN.md, "Curva de XP"): una pasada de la mazmorra en
+	-- normal con la primera victoria del día (la XP del cofre, doble) y 2
+	-- eventos en plata.
+	t.test("encargos, historias, mazmorra, eventos y tutorial dan cerca del 60% de su banda", function()
+		local shares: { [number]: number } = {}
+		local function add(level: number, share: number)
+			local first = Progression.Band(level)
+			shares[first] = (shares[first] or 0) + share
+		end
+		for _, def in Quests.List do
+			add(def.MinLevel, def.XpShare)
+		end
+		add(1, Tutorial.XpShare)
+		for _, def in Dungeons.ById do
+			add(def.MinLevel.Normal, def.Chest.XpShare * Dungeons.FirstWinBonus)
+		end
+		for _, def in ZoneEvents.List do
+			add(def.MinLevel, def.Rewards.Silver.XpShare * 2)
+		end
+		for _, first in { 1, 10 } do
+			local share = shares[first]
+			expect.truthy(share >= 0.55 and share <= 0.62)
 		end
 	end)
 end

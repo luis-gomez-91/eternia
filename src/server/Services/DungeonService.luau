@@ -331,14 +331,13 @@ local function openChest(run: Run, player: Player, lid: BasePart)
 	for _ = 1, itemCount do
 		InventoryService.RollLootFrom(player, run.def.Chest.Loot[run.mode], level, `Dungeon.{run.def.Id}`)
 	end
-	local bonusXp = if reward.XpBonus then (run.xp[id] or 0) * (Dungeons.FirstWinBonus - 1) else 0
-	if bonusXp > 0 then
-		DataService.AddXP(player, bonusXp)
-	end
+	-- La primera victoria del día repite la XP de la partida, la del cofre incluida.
+	local bonusXp = if reward.XpBonus then ((run.xp[id] or 0) + reward.Xp) * (Dungeons.FirstWinBonus - 1) else 0
+	DataService.AddXP(player, reward.Xp + bonusXp)
 	if reward.XpBonus then
-		notify(player, "Dungeon.ChestFirst", { gold = reward.Gold, xp = bonusXp, insignias = insignias })
+		notify(player, "Dungeon.ChestFirst", { gold = reward.Gold, xp = reward.Xp + bonusXp, insignias = insignias })
 	else
-		notify(player, "Dungeon.Chest", { gold = reward.Gold, insignias = insignias })
+		notify(player, "Dungeon.Chest", { gold = reward.Gold, xp = reward.Xp, insignias = insignias })
 	end
 	sync(run, player)
 end

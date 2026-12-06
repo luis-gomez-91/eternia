@@ -3,7 +3,7 @@
 **Estado:** Aprobada (por Claude, 30 nov 2026) · **Fase:** 3 · **Niveles:** 1–10
 **Concepto visual:** rincón del Claro del Molino aprobado (`Workspace.ClaroConcepto`, [assets/concepts/](../../../assets/concepts/)); falta el del Bosque Profundo y las Ruinas · **Caja gris:** mapa abierto (2 dic 2026): las 3 subáreas como regiones en `Data/World` (`MillClearing`, `DeepForest`, `TempleRuins`, plano en `World.Shadowwood`) y su geometría en `ArenaService`; evento en `Data/ZoneEvents`
 
-**XP con la curva nueva (3 dic 2026, rama `e2-progression`):** las cifras de XP de esta ficha son de la curva vieja. En el código de la rama, encargos, historia y eventos son los de antes × 0,28, redondeados a decenas.
+**XP (6 dic 2026):** cada recompensa es una parte de la XP de la banda del 1 al 10 (12.450, [tabla de niveles](../niveles.md#por-nivel)); en el código, `XpShare` en `Data/Quests`, `Data/ZoneEvents`, el cofre de `Data/Dungeons` y `Data/Tutorial`, así que siguen solas a la tabla. Reparto en [XP del 1 al 10](#xp-del-1-al-10).
 
 ## Idea
 La primera zona: un bosque viejo donde unas raíces negras salen del templo en ruinas y los goblins del Rey Krag las usan para crecer. El jugador entra por un claro tranquilo con un molino y baja hacia la niebla y las ruinas. Enseña lo básico en orden: leer avisos (lobos), cubrirse de lo que dispara (arañas), matar primero al que cura (chamanes) y pegarle a un enemigo duro en sus ventanas (guardianes de musgo).
@@ -64,50 +64,50 @@ Vida y daño salen de la plantilla de cada mob en `Data/Mobs` y suben 8% por niv
 ## Élite raro
 - **Nombre y punto donde aparece (cada 10 min):** Colmillo Gris, lobo alfa de nivel 7, en su guarida del Bosque Profundo (una hondonada con huesos de animales y raíces). Ficha: [colmillo-gris.md](../mobs/colmillo-gris.md).
 - **Mecánica:** embestida triple encadenada y aullido que llama a 2 Lobos Grises; con poca vida se esconde en la niebla y vuelve a embestir desde otro lado.
-- **Loot asegurado:** la primera vez al día, una pieza Rara; siempre, 300 XP y el colmillo que pide la misión de historia 4. Derrotarlo una vez abre la mazmorra.
+- **Loot asegurado:** la primera vez al día, una pieza Rara; siempre, su XP de élite (la de los mobs) y el colmillo que pide la misión de historia 4. Derrotarlo una vez abre la mazmorra.
 
 ## Evento de zona
 - **Qué pasa (cada 30 min, dura 5 min):** **Invasión goblin.** Aviso en toda la zona 30 s antes ("¡Los goblins atacan el molino!"). Llegan 3 oleadas de Goblins Saqueadores y Chamanes (al nivel de quien está en el Claro, mínimo 3) desde el bosque hacia el molino; con la tercera, un Goblin Portaestandarte (un Saqueador de élite con más vida que planta un estandarte que cura a los goblins cercanos hasta que alguien lo rompe). Si el molino llega a 0 de vida o se acaba el tiempo, termina sin cofre de oro.
-- **Cómo se mide la participación:** daño a los goblins, curación a otros jugadores y golpes al estandarte, sumados en puntos. Bronce desde 10% del puntaje del mejor, plata desde 40% y oro desde 70% si se salvó el molino. El cofre da oro, XP (150 / 300 / 500) y a veces una pieza.
+- **Cómo se mide la participación:** daño a los goblins, curación a otros jugadores y golpes al estandarte, sumados en puntos. Bronce desde 10% del puntaje del mejor, plata desde 40% y oro desde 70% si se salvó el molino. El cofre da oro, XP (1% / 2% / 3% de la banda: 125 / 250 / 375) y a veces una pieza.
 
 ## Encargos (12)
 Tablón junto a cada fogata, 4 por subárea. Recolectar sale de lo que sueltan los mobs (botín personal, 60% por mob de la clase pedida). La XP es la de la tabla de abajo; el oro, provisorio hasta la Fase 4.
 
 | # | Tipo (matar, recolectar, escoltar, altar) | Descripción | Recompensa |
 |---|---|---|---|
-| 1 | Matar | Lobos en los campos: matar 6 Lobos Grises | 150 XP |
-| 2 | Recolectar | Grano robado: recuperar 5 sacos de grano de los Goblins Saqueadores | 150 XP |
-| 3 | Escoltar | La carreta de harina: acompañar la carreta del molino hasta el portal; 2 emboscadas goblin en el camino | 150 XP |
-| 4 | Altar | Espantapájaros: encender 3 faroles en los campos (3 s de canalizar, se corta al recibir daño) | 150 XP |
-| 5 | Recolectar | Antídoto: 6 glándulas de veneno de Arañas Escupidoras para la exploradora | 650 XP |
-| 6 | Matar | Telarañas en el camino: matar 10 Arañas Escupidoras | 650 XP |
-| 7 | Altar | Camino de luz: encender 4 faroles de luciérnagas por el Bosque Profundo | 650 XP |
-| 8 | Escoltar | Explorador perdido: llevar a un explorador herido desde las telarañas hasta la fogata | 650 XP |
-| 9 | Matar | Piedra que camina: matar 6 Guardianes de Musgo | 1.000 XP |
-| 10 | Recolectar | Tótems goblin: quitar 5 tótems a los Chamanes Goblin | 1.000 XP |
-| 11 | Altar | Raíces negras: purificar 4 raíces (5 s de canalizar; cada una despierta a 2 Guardianes de Musgo) | 1.000 XP |
-| 12 | Matar | Capataces: matar a los 3 Goblins Capataces de las Ruinas (Saqueadores con nombre y más vida, uno por campamento) | 1.000 XP |
+| 1 | Matar | Lobos en los campos: matar 6 Lobos Grises | 0,9% (110 XP) |
+| 2 | Recolectar | Grano robado: recuperar 5 sacos de grano de los Goblins Saqueadores | 0,9% (110 XP) |
+| 3 | Escoltar | La carreta de harina: acompañar la carreta del molino hasta el portal; 2 emboscadas goblin en el camino | 0,9% (110 XP) |
+| 4 | Altar | Espantapájaros: encender 3 faroles en los campos (3 s de canalizar, se corta al recibir daño) | 0,9% (110 XP) |
+| 5 | Recolectar | Antídoto: 6 glándulas de veneno de Arañas Escupidoras para la exploradora | 2,3% (285 XP) |
+| 6 | Matar | Telarañas en el camino: matar 10 Arañas Escupidoras | 2,3% (285 XP) |
+| 7 | Altar | Camino de luz: encender 4 faroles de luciérnagas por el Bosque Profundo | 2,3% (285 XP) |
+| 8 | Escoltar | Explorador perdido: llevar a un explorador herido desde las telarañas hasta la fogata | 2,3% (285 XP) |
+| 9 | Matar | Piedra que camina: matar 6 Guardianes de Musgo | 2,8% (350 XP) |
+| 10 | Recolectar | Tótems goblin: quitar 5 tótems a los Chamanes Goblin | 2,8% (350 XP) |
+| 11 | Altar | Raíces negras: purificar 4 raíces (5 s de canalizar; cada una despierta a 2 Guardianes de Musgo) | 2,8% (350 XP) |
+| 12 | Matar | Capataces: matar a los 3 Goblins Capataces de las Ruinas (Saqueadores con nombre y más vida, uno por campamento) | 2,8% (350 XP) |
 
-## Misión de historia (4)
-1. **Humo en el molino** (nivel 2, Molinera Hilda): los goblins saquean el Claro. Echar a los goblins del campamento y encontrar en su jefe un mapa con el templo marcado. 200 XP.
-2. **El que guarda el camino** (nivel 4, Molinera Hilda): el Ogro del Claro, al servicio de Krag, cierra el paso al bosque. Derrotarlo (el jefe de prueba de la Fase 0, nivel 5) y llevar su collar a la exploradora. 800 XP.
-3. **Raíces negras** (nivel 7, Exploradora Nara y Ermitaño Tobías): seguir el rastro de las raíces hasta las Ruinas; el ermitaño cuenta que las raíces salen de la guarida bajo el templo y que el Rey Krag las alimenta. Activar los 4 altares para ver la raíz madre. 1.500 XP.
-4. **La puerta de Raíz Negra** (nivel 8, Ermitaño Tobías): juntar el colmillo de Colmillo Gris y los tótems de los 3 capataces para hacer la llave; al abrir la puerta, una escena corta muestra al Rey Goblin Krag en su trono de raíces. 2.000 XP. Al terminar se abre la puerta de la Guarida de Raíz Negra (nivel 7, élite derrotado).
+## Misión de historia (4, y la primera misión)
+0. **Lobos junto al molino** (nivel 1, Molinera Hilda; cierra el [tutorial](../../PLAN.md#primera-sesión-tutorial)): espantar 3 Lobos Grises de los campos de trigo. 1,6% (200 XP); con la XP del tutorial (1,2%, 150) y la de los lobos sube al nivel 2 al entregarla. La historia 1 la pide.
+1. **Humo en el molino** (nivel 2, Molinera Hilda): los goblins saquean el Claro. Echar a los goblins del campamento y encontrar en su jefe un mapa con el templo marcado. 1,5% (185 XP).
+2. **El que guarda el camino** (nivel 4, Molinera Hilda): el Ogro del Claro, al servicio de Krag, cierra el paso al bosque. Derrotarlo (el jefe de prueba de la Fase 0, nivel 5) y llevar su collar a la exploradora. 3% (375 XP).
+3. **Raíces negras** (nivel 7, Exploradora Nara y Ermitaño Tobías): seguir el rastro de las raíces hasta las Ruinas; el ermitaño cuenta que las raíces salen de la guarida bajo el templo y que el Rey Krag las alimenta. Activar los 4 altares para ver la raíz madre. 5% (620 XP).
+4. **La puerta de Raíz Negra** (nivel 8, Ermitaño Tobías): juntar el colmillo de Colmillo Gris y los tótems de los 3 capataces para hacer la llave; al abrir la puerta, una escena corta muestra al Rey Goblin Krag en su trono de raíces. 6,5% (810 XP). Al terminar se abre la puerta de la Guarida de Raíz Negra (nivel 7, élite derrotado).
 
 ## XP del 1 al 10
-Para pasar del 1 al 10 hacen falta 19.473 XP (curva del plan). Reparto propuesto para unas 2 horas, con la mayor parte en encargos, historia y mazmorra:
+Para pasar del 1 al 10 hacen falta 12.450 XP ([tabla de niveles](../niveles.md#por-nivel): 1.695 en el Claro, 3.855 en el Bosque Profundo y 6.900 en las Ruinas). Cerca del 60% sale de encargos, historia, tutorial, mazmorra y eventos ([curva de XP](../../PLAN.md#curva-de-xp)), como parte de la banda:
 
-| Fuente | XP | Parte |
+| Fuente | Parte | XP |
 |---|---|---|
-| Tutorial | 300 | 2% |
-| Encargos (12) | 7.200 | 37% |
-| Historia (4) y Ogro | 4.650 | 24% |
-| Mazmorra normal (una pasada con la primera victoria del día doble, 1.500 de base) | 3.000 | 15% |
-| Mobs (unos 110 en todo el recorrido) | 4.000 | 20% |
-| Élite y un evento | 600 | 3% |
-| **Total** | **19.750** | |
+| Tutorial y primera misión | 2,8% | 350 |
+| Encargos (12: 0,9% en el Claro, 2,3% en el Bosque Profundo y 2,8% en las Ruinas) | 24% | 3.000 |
+| Historia (4) | 16% | 1.990 |
+| Mazmorra normal (cofre del 6%, una pasada con la primera victoria del día doble) | 12% | 1.490 |
+| 2 eventos en plata | 4% | 500 |
+| Mobs (los de los encargos y el élite incluidos) | ~41% | ~5.100 |
 
-Llega al nivel 4 al salir del Claro, al 7 en el Bosque Profundo y al 10 con la mazmorra. Un jugador que no hace la mazmorra llega al 10 con 2 o 3 eventos más y los mobs.
+Matando solo mobs la banda dura 1,6 horas (18 s por mob); jugando de todo, cerca de 1,3. Al salir del Claro se llega al nivel 4 y la mazmorra se hace hacia el 8 o 9.
 
 ## Cofres escondidos (10) y fogatas
 - **Cofres:** 3 en el Claro (detrás del molino, bajo el puente, en el campamento goblin), 4 en el Bosque Profundo (en lo alto de un tronco caído, tras una cortina de telarañas, en la guarida de Colmillo Gris, junto a un arroyo escondido) y 3 en las Ruinas (en la cima de la colina, detrás del templo, bajo una columna caída, en una sala tapada por raíces que se abre al purificarlas). Cada uno una vez por cuenta: 50 a 150 de oro y puntos de colección; 2 de ellos (telarañas y sala de raíces) dan además un cosmético.

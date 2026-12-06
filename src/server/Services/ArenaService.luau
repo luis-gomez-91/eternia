@@ -311,6 +311,10 @@ local function buildNpc(def: Npcs.NpcDef)
 	local position = def.Position + Vector3.new(0, FLOOR_TOP + humanoid.HipHeight + root.Size.Y / 2, 0)
 	model:PivotTo(CFrame.lookAt(position, Vector3.new(def.LookAt.X, position.Y, def.LookAt.Z)))
 	model:SetAttribute("Npc", def.Id)
+	-- Llega entero al cliente o no llega: con el streaming normal, un NPC lejos
+	-- de donde se aparece (el Claro) llegaba sin cabeza y NpcController no le
+	-- ponía cartel, marcador ni "Hablar".
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	CollectionService:AddTag(model, "Npc")
 	model.Parent = folder
 end

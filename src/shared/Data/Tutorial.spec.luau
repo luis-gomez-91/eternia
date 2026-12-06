@@ -3,6 +3,8 @@
 -- goblins que tiene que haber vivos y el plano del barco y del recorrido.
 
 local Mobs = require(script.Parent.Mobs)
+local Progression = require(script.Parent.Progression)
+local Quests = require(script.Parent.Quests)
 local Tutorial = require(script.Parent.Tutorial)
 local World = require(script.Parent.World)
 
@@ -32,6 +34,13 @@ return function(t: any)
 		apply({ Kind = "Arrive", Stop = "Smith" })
 		apply({ Kind = "Arrive", Stop = "Board" })
 		apply({ Kind = "Arrive", Stop = "Portal" })
+		apply({ Kind = "Zone", Zone = "City" })
+		apply({ Kind = "Zone", Zone = Tutorial.QuestZone })
+		apply({ Kind = "Quest", Status = "Available" })
+		apply({ Kind = "Quest", Status = "Active" })
+		apply({ Kind = "Quest", Status = "Active" })
+		apply({ Kind = "Quest", Status = "Ready" })
+		apply({ Kind = "Quest", Status = "Done" })
 		expect.equal(table.concat(seen, ","), table.concat(Tutorial.Steps, ","))
 		expect.equal(progress.Kills, 3)
 	end)
@@ -77,10 +86,27 @@ return function(t: any)
 		expect.equal(Tutorial.MobsWanted(progress), 1)
 		progress.Step = "Dodge"
 		expect.equal(Tutorial.MobsWanted(progress), 1)
-		for _, step in { "Smith", "Board", "Portal", "Done" } :: { Tutorial.Step } do
+		for _, step in { "Smith", "Board", "Portal", "Travel", "Accept", "Hunt", "TurnIn", "Done" } :: { Tutorial.Step } do
 			progress.Step = step
 			expect.equal(Tutorial.MobsWanted(progress), 0)
 		end
+	end)
+
+	t.test("con el tutorial, los lobos y la primera misión se llega justo al nivel 2", function()
+		local quest = Quests.ById[Tutorial.Quest]
+		expect.equal(quest.Giver, Tutorial.QuestNpc)
+		expect.equal(quest.TurnIn, Tutorial.QuestNpc)
+		expect.equal(quest.MinLevel, 1)
+		expect.equal(World.Subareas[quest.Subarea].Zone, Tutorial.QuestZone)
+		local wolves = quest.Objectives[1]
+		local wolf = Mobs.Mobs[wolves.Mob :: string]
+		local need = Progression.XpToNext(1)
+		-- Lobos de nivel 1 (los más baratos) y, antes de entregar, de nivel 2.
+		local cheap = wolves.Count * Progression.MobXp(wolf.XP, wolf.Level, 1)
+		local dear = wolves.Count * Progression.MobXp(wolf.XP, wolf.Level, 2)
+		expect.truthy(Tutorial.XP + cheap + Quests.XpOf(quest) >= need)
+		-- Sin entregarla todavía no sube (le quedan unos cuantos lobos de margen).
+		expect.truthy(Tutorial.XP + dear * 2 < need)
 	end)
 
 	t.test("el barco queda en el mar, fuera de la terraza y cerca del muelle", function()
@@ -136,6 +162,9 @@ return function(t: any)
 		end
 		for _, key in Tutorial.MaraLine do
 			has(`Npc.CaptainMara.{key}`)
+		end
+		for _, key in Tutorial.HildaLine do
+			has(`Npc.{Tutorial.QuestNpc}.{key}`)
 		end
 		for _, stop in Tutorial.Stops do
 			has(`Npc.CaptainMara.{stop.Line}`)

@@ -17,7 +17,8 @@
 --            despiertan a 2 Guardianes de Musgo).
 --   Escort:  acompañar una carreta por `Route`; en los puntos de `Ambushes`
 --            salen mobs y la carreta espera a que mueran.
--- La XP y el oro se dan al entregar. Lo hecho queda en el perfil (State).
+-- La XP (`XpShare`: parte de la XP de la banda de su nivel, Quests.XpOf) y
+-- el oro se dan al entregar. Lo hecho queda en el perfil (State).
 --
 -- Textos en Eternia.csv: Quest.<Id> (nombre), Quest.<Id>.Offer (al ofrecerlo),
 -- Quest.<Id>.Active (mientras se hace), Quest.<Id>.Done (al entregarlo) y
@@ -26,6 +27,7 @@
 -- Este módulo no usa servicios: el servidor (QuestService) y el cliente
 -- (QuestController, NpcController) llaman a las mismas reglas.
 
+local Progression = require(script.Parent.Progression)
 local World = require(script.Parent.World)
 
 -- Punto del plano del Bosque Sombrío (World.Shadowwood.At).
@@ -58,7 +60,7 @@ export type QuestDef = {
 	MinLevel: number,
 	Requires: string?, -- Id de otro que debe estar entregado
 	Objectives: { ObjectiveDef },
-	Xp: number,
+	XpShare: number, -- parte de la XP de la banda de MinLevel (Quests.XpOf)
 	Gold: number,
 }
 
@@ -91,6 +93,19 @@ end
 
 Quests.List = {
 	-- Historia del Claro del Molino (Molinera Hilda) ------------------------
+	-- La primera: cierra el tutorial (Data/Tutorial, `Quest`) y, con la XP
+	-- del tutorial y la de los lobos, sube al nivel 2.
+	quest({
+		Id = "WolvesAtTheMill",
+		Kind = "Story",
+		Subarea = "MillClearing",
+		Giver = "MillerHilda",
+		TurnIn = "MillerHilda",
+		MinLevel = 1,
+		Objectives = { { Kind = "Kill", Mob = "GreyWolf", Subarea = "MillClearing", Count = 3 } },
+		XpShare = 0.016,
+		Gold = 10,
+	}),
 	quest({
 		Id = "SmokeAtTheMill",
 		Kind = "Story",
@@ -98,11 +113,12 @@ Quests.List = {
 		Giver = "MillerHilda",
 		TurnIn = "MillerHilda",
 		MinLevel = 2,
+		Requires = "WolvesAtTheMill",
 		Objectives = {
 			{ Kind = "Kill", Mob = "GoblinRaider", Subarea = "MillClearing", Count = 4 },
 			{ Kind = "Collect", Mob = "GoblinRaider", Subarea = "MillClearing", Chance = 1, Count = 1 },
 		},
-		Xp = 60,
+		XpShare = 0.015,
 		Gold = 25,
 	}),
 	quest({
@@ -117,7 +133,7 @@ Quests.List = {
 		Objectives = {
 			{ Kind = "Collect", Mob = "ClearingOgre", Subarea = "MillClearing", Chance = 1, Count = 1 },
 		},
-		Xp = 220,
+		XpShare = 0.03,
 		Gold = 60,
 	}),
 
@@ -140,7 +156,7 @@ Quests.List = {
 				Points = { sw(165, -225), sw(200, -222), sw(164, -252), sw(198, -254) },
 			},
 		},
-		Xp = 410,
+		XpShare = 0.05,
 		Gold = 100,
 	}),
 	quest({
@@ -155,7 +171,7 @@ Quests.List = {
 			{ Kind = "Collect", Mob = "GreyFang", Subarea = "DeepForest", Chance = 1, Count = 1 },
 			{ Kind = "Collect", Mob = "GoblinForeman", Subarea = "TempleRuins", Chance = 1, Count = 3 },
 		},
-		Xp = 550,
+		XpShare = 0.065,
 		Gold = 150,
 	}),
 
@@ -166,7 +182,7 @@ Quests.List = {
 		Subarea = "MillClearing",
 		MinLevel = 1,
 		Objectives = { { Kind = "Kill", Mob = "GreyWolf", Subarea = "MillClearing", Count = 6 } },
-		Xp = 40,
+		XpShare = 0.009,
 		Gold = 15,
 	}),
 	quest({
@@ -177,7 +193,7 @@ Quests.List = {
 		Objectives = {
 			{ Kind = "Collect", Mob = "GoblinRaider", Subarea = "MillClearing", Chance = 0.6, Count = 5 },
 		},
-		Xp = 40,
+		XpShare = 0.009,
 		Gold = 15,
 	}),
 	quest({
@@ -198,7 +214,7 @@ Quests.List = {
 				},
 			},
 		},
-		Xp = 40,
+		XpShare = 0.009,
 		Gold = 15,
 	}),
 	quest({
@@ -215,7 +231,7 @@ Quests.List = {
 				Points = { sw(95, 85), sw(70, 190), sw(215, 15) },
 			},
 		},
-		Xp = 40,
+		XpShare = 0.009,
 		Gold = 15,
 	}),
 
@@ -228,7 +244,7 @@ Quests.List = {
 		Objectives = {
 			{ Kind = "Collect", Mob = "VenomSpider", Subarea = "DeepForest", Chance = 0.6, Count = 6 },
 		},
-		Xp = 180,
+		XpShare = 0.023,
 		Gold = 25,
 	}),
 	quest({
@@ -237,7 +253,7 @@ Quests.List = {
 		Subarea = "DeepForest",
 		MinLevel = 4,
 		Objectives = { { Kind = "Kill", Mob = "VenomSpider", Subarea = "DeepForest", Count = 10 } },
-		Xp = 180,
+		XpShare = 0.023,
 		Gold = 25,
 	}),
 	quest({
@@ -254,7 +270,7 @@ Quests.List = {
 				Points = { sw(-100, -40), sw(-282, 20), sw(-205, -165), sw(-40, -240) },
 			},
 		},
-		Xp = 180,
+		XpShare = 0.023,
 		Gold = 25,
 	}),
 	quest({
@@ -275,7 +291,7 @@ Quests.List = {
 				},
 			},
 		},
-		Xp = 180,
+		XpShare = 0.023,
 		Gold = 25,
 	}),
 
@@ -286,7 +302,7 @@ Quests.List = {
 		Subarea = "TempleRuins",
 		MinLevel = 8,
 		Objectives = { { Kind = "Kill", Mob = "MossGuardian", Subarea = "TempleRuins", Count = 6 } },
-		Xp = 280,
+		XpShare = 0.028,
 		Gold = 40,
 	}),
 	quest({
@@ -297,7 +313,7 @@ Quests.List = {
 		Objectives = {
 			{ Kind = "Collect", Mob = "GoblinShaman", Subarea = "TempleRuins", Chance = 0.6, Count = 5 },
 		},
-		Xp = 280,
+		XpShare = 0.028,
 		Gold = 40,
 	}),
 	quest({
@@ -316,7 +332,7 @@ Quests.List = {
 				Points = { sw(60, -110), sw(230, -100), sw(296, -190), sw(60, -212) },
 			},
 		},
-		Xp = 280,
+		XpShare = 0.028,
 		Gold = 40,
 	}),
 	quest({
@@ -325,7 +341,7 @@ Quests.List = {
 		Subarea = "TempleRuins",
 		MinLevel = 8,
 		Objectives = { { Kind = "Kill", Mob = "GoblinForeman", Subarea = "TempleRuins", Count = 3 } },
-		Xp = 280,
+		XpShare = 0.028,
 		Gold = 40,
 	}),
 
@@ -341,7 +357,7 @@ Quests.List = {
 			{ Kind = "Kill", Mob = "Bandit", Subarea = "SaltOasis", Count = 6 },
 			{ Kind = "Collect", Mob = "Bandit", Subarea = "SaltOasis", Chance = 1, Count = 1 },
 		},
-		Xp = 700,
+		XpShare = 0.025,
 		Gold = 150,
 	}),
 	quest({
@@ -356,7 +372,7 @@ Quests.List = {
 		Objectives = {
 			{ Kind = "Collect", Mob = "BanditChief", Subarea = "SaltOasis", Chance = 1, Count = 1 },
 		},
-		Xp = 1090,
+		XpShare = 0.035,
 		Gold = 200,
 	}),
 	quest({
@@ -378,7 +394,7 @@ Quests.List = {
 				Points = { rs(195, -225), rs(265, -225), rs(195, -300), rs(265, -300) },
 			},
 		},
-		Xp = 1490,
+		XpShare = 0.045,
 		Gold = 250,
 	}),
 	quest({
@@ -393,7 +409,7 @@ Quests.List = {
 			{ Kind = "Collect", Mob = "ScorpionKing", Subarea = "DuneSea", Chance = 1, Count = 1 },
 			{ Kind = "Collect", Mob = "Centurion", Subarea = "BuriedCity", Chance = 1, Count = 3 },
 		},
-		Xp = 1790,
+		XpShare = 0.055,
 		Gold = 300,
 	}),
 
@@ -404,7 +420,7 @@ Quests.List = {
 		Subarea = "SaltOasis",
 		MinLevel = 10,
 		Objectives = { { Kind = "Kill", Mob = "Scorpion", Subarea = "SaltOasis", Count = 8 } },
-		Xp = 600,
+		XpShare = 0.016,
 		Gold = 60,
 	}),
 	quest({
@@ -415,7 +431,7 @@ Quests.List = {
 		Objectives = {
 			{ Kind = "Collect", Mob = "Bandit", Subarea = "SaltOasis", Chance = 0.6, Count = 6 },
 		},
-		Xp = 600,
+		XpShare = 0.016,
 		Gold = 60,
 	}),
 	quest({
@@ -436,7 +452,7 @@ Quests.List = {
 				},
 			},
 		},
-		Xp = 600,
+		XpShare = 0.016,
 		Gold = 60,
 	}),
 	quest({
@@ -453,7 +469,7 @@ Quests.List = {
 				Points = { rs(60, 140), rs(120, -20), rs(-200, 150) },
 			},
 		},
-		Xp = 600,
+		XpShare = 0.016,
 		Gold = 60,
 	}),
 
@@ -466,7 +482,7 @@ Quests.List = {
 		Objectives = {
 			{ Kind = "Collect", Mob = "Scorpion", Subarea = "DuneSea", Chance = 0.6, Count = 6 },
 		},
-		Xp = 900,
+		XpShare = 0.024,
 		Gold = 90,
 	}),
 	quest({
@@ -475,7 +491,7 @@ Quests.List = {
 		Subarea = "DuneSea",
 		MinLevel = 14,
 		Objectives = { { Kind = "Kill", Mob = "BanditArcher", Subarea = "DuneSea", Count = 10 } },
-		Xp = 900,
+		XpShare = 0.024,
 		Gold = 90,
 	}),
 	quest({
@@ -493,7 +509,7 @@ Quests.List = {
 				Points = { rs(-355, 45), rs(-20, -150), rs(-228, -128), rs(-230, -280) },
 			},
 		},
-		Xp = 900,
+		XpShare = 0.024,
 		Gold = 90,
 	}),
 	quest({
@@ -514,7 +530,7 @@ Quests.List = {
 				},
 			},
 		},
-		Xp = 900,
+		XpShare = 0.024,
 		Gold = 90,
 	}),
 
@@ -525,7 +541,7 @@ Quests.List = {
 		Subarea = "BuriedCity",
 		MinLevel = 18,
 		Objectives = { { Kind = "Kill", Mob = "Mummy", Subarea = "BuriedCity", Count = 8 } },
-		Xp = 900,
+		XpShare = 0.02,
 		Gold = 120,
 	}),
 	quest({
@@ -536,7 +552,7 @@ Quests.List = {
 		Objectives = {
 			{ Kind = "Collect", Mob = "MummyPriest", Subarea = "BuriedCity", Chance = 0.6, Count = 5 },
 		},
-		Xp = 900,
+		XpShare = 0.02,
 		Gold = 120,
 	}),
 	quest({
@@ -555,7 +571,7 @@ Quests.List = {
 				Points = { rs(135, -295), rs(330, -222), rs(300, -328), rs(160, -312) },
 			},
 		},
-		Xp = 900,
+		XpShare = 0.02,
 		Gold = 120,
 	}),
 	quest({
@@ -564,7 +580,7 @@ Quests.List = {
 		Subarea = "BuriedCity",
 		MinLevel = 18,
 		Objectives = { { Kind = "Kill", Mob = "Centurion", Subarea = "BuriedCity", Count = 3 } },
-		Xp = 900,
+		XpShare = 0.02,
 		Gold = 120,
 	}),
 } :: { QuestDef }
@@ -582,6 +598,11 @@ for _, def in Quests.List do
 		end
 	end
 	Quests.ById[def.Id] = def
+end
+
+-- XP que da al entregarlo.
+function Quests.XpOf(def: QuestDef): number
+	return Progression.ShareXp(def.XpShare, def.MinLevel)
 end
 
 function Quests.NewState(): State

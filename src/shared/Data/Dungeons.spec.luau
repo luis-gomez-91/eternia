@@ -94,10 +94,13 @@ return function(t: any)
 		expect.equal(normal.Gold, Den.Chest.Gold)
 		expect.equal(normal.Items, Den.Chest.Items)
 		expect.falsy(normal.XpBonus)
+		-- El 6% de la banda del 1 al 10 (12.450), y ×1,5 en difícil.
+		expect.equal(normal.Xp, 745)
 		local hardFirst = Dungeons.ChestReward(Den, "Hard", true, always)
 		expect.equal(hardFirst.Gold, Den.Chest.Gold * 4)
 		expect.equal(hardFirst.Items, Den.Chest.Items + 1)
 		expect.truthy(hardFirst.XpBonus)
+		expect.equal(hardFirst.Xp, math.round(745 * Dungeons.Hard.Xp))
 	end)
 
 	t.test("las partidas de un mismo servidor no se pisan", function()

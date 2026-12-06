@@ -101,10 +101,10 @@ El daño no cambia; la vida de jefes, mobs y sacos sube con el grupo: **×1 con 
 - Si muere todo el grupo, el jefe de la sala vuelve a tener toda su vida y la puerta de su recámara se abre; los jefes ya derrotados siguen muertos ([PLAN.md](../../PLAN.md#reglas)).
 
 ## Recompensas
-XP: **unos 1.500 de base** en normal (presupuesto de la [ficha del Bosque](../zonas/bosque-sombrio.md#xp-del-1-al-10)): 718 de los 14 mobs (8 goblins y 4 arañas de nivel 8, a 47; 2 guardianes de nivel 9, a 77) y 800 de los jefes (150, 200 y 450); la perrera suma unos 190 (4 mobs de nivel 8) y la sala opcional unos 220. **Botín de Krag:** cofre por jugador con 30 de oro (×2 en difícil) y una pieza de la tabla de los jefes. La primera victoria del día da XP y oro dobles. Loot personal: cada jugador recibe lo suyo.
+XP (6 dic 2026): el cofre final da **el 6% de la banda del 1 al 10 (745)** en normal (`Chest.XpShare` en `Data/Dungeons`; [reparto de la zona](../zonas/bosque-sombrio.md#xp-del-1-al-10)), más la de los mobs y jefes (15 + 4 × nivel por mob común; los jefes, la suya). La primera victoria del día duplica toda la XP de la partida, la del cofre incluida. **Botín de Krag:** cofre por jugador con 30 de oro (×2 en difícil) y una pieza de la tabla de los jefes. La primera victoria del día da XP y oro dobles. Loot personal: cada jugador recibe lo suyo.
 
 - **Normal:** cada jefe deja 1 pieza (Común o Rara, a veces Épica); el cofre final de Krag, 1 o 2 piezas más, oro (provisorio hasta la Fase 4), 10 insignias y a veces una pieza de la apariencia **Guardián de Raíz Negra** en su color base ([sets.md](../apariencias/sets.md)).
-- **Difícil:** XP ×1,5 (unos 2.250), oro ×2, piezas Raras y Épicas, a veces Legendaria; 20 insignias; la apariencia en otro color; 1% de la montura **Lobo de Raíz Negra** en Krag; título "Vencedor de la Guarida de Raíz Negra".
+- **Difícil:** XP ×1,5 (el cofre, 1.120), oro ×2, piezas Raras y Épicas, a veces Legendaria; 20 insignias; la apariencia en otro color; 1% de la montura **Lobo de Raíz Negra** en Krag; título "Vencedor de la Guarida de Raíz Negra".
 
 ## Qué cambia en difícil
 - Nivel 10 y grupo de 4 (se recomiendan un tank y un sanador; el Poder de equipo mínimo lo fija la Fase 4). Vida de jefes y mobs ×1,5 sobre la normal de 4 jugadores y daño ×1,3.

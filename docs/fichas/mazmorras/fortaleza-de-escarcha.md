@@ -43,7 +43,7 @@ La vida de jefes, mobs, estatuas y espejos sube ×1, ×1,8, ×2,5 y ×3,2 con 1 
 Controles tras el Capitán, tras el Gólem y antes del salón. Un montacargas enano une la sala 6 con la entrada. Salida: el mismo montacargas, hasta el santuario.
 
 ## Recompensas
-- **XP:** 4.500 de base en normal (presupuesto de la [zona](../zonas/picos-helados.md#xp-del-20-al-30)): 1.500 de mobs y 700, 900 y 1.400 de los jefes.
+- **XP:** cofre final 7% de la banda en normal (9.300 XP), ×1,5 en difícil, más la XP de los mobs; la primera victoria del día duplica toda la XP de la partida ([zona](../zonas/picos-helados.md#xp-del-20-al-30)).
 - **Normal:** piezas Comunes y Raras, a veces Épica; 10 insignias; a veces apariencia **Centinela de Escarcha** ([sets.md](../apariencias/sets.md)).
 - **Difícil:** XP ×1,5, oro ×2, Raras y Épicas, a veces Legendaria; 20 insignias; el set en otro color; montura **Oso de Escarcha** (1%, Reina); título "Vencedor de la Fortaleza de Escarcha".
 - Objetos únicos de sus jefes (22): [OBJETOS.md](../objetos/OBJETOS.md#fortaleza-de-escarcha).

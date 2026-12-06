@@ -3,7 +3,7 @@
 **Estado:** Aprobada (por Claude, 2 dic 2026) · **Fase:** 3 · **Niveles:** 10–20
 **Concepto visual:** pendiente (rincón del Oasis de Sal, antes del arte final: tarea 15 y 16 de [ESTADO.md](../../ESTADO.md)) · **Caja gris:** mapa abierto (2 dic 2026): las 3 subáreas como regiones en `Data/World` (`SaltOasis`, `DuneSea`, `BuriedCity`, plano en `World.RedSands`) y su geometría en `ArenaService` (`buildRedSands`); evento en `Data/ZoneEvents`
 
-**XP con la curva nueva (3 dic 2026, rama `e2-progression`):** las cifras de XP de esta ficha son de la curva vieja. En el código de la rama, encargos, historia y eventos son los de antes × 0,20, redondeados a decenas.
+**XP (6 dic 2026):** cada recompensa es una parte de la XP de la banda del 10 al 20 (56.359, [tabla de niveles](../niveles.md#por-nivel)); en el código, `XpShare` en `Data/Quests`, `Data/ZoneEvents` y el cofre de `Data/Dungeons`, así que siguen solas a la tabla. Reparto en [XP del 10 al 20](#xp-del-10-al-20).
 
 ## Idea
 La segunda zona: un desierto de dunas rojas donde las tormentas desentierran de a poco una ciudad antigua, la capital del Faraón Ankhamon, y con ella a sus guardias vendados. Mientras tanto, los bandidos asaltan las caravanas que cruzan entre oasis. Enseña lo siguiente en orden: pelear contra grupos que mezclan cuerpo a cuerpo y distancia (bandidos y ballesteros), cuidarse de lo que sale de la arena (escarabajos, escorpiones), romper los **escudos** que se ponen los enemigos (sacerdotes vendados) y cortar las **curaciones** del que está detrás. Es la preparación de la mecánica de la Tumba.
@@ -74,49 +74,48 @@ Vida y daño salen de la plantilla de cada mob en `Data/Mobs` y suben 8% por niv
 ## Élite raro
 - **Nombre y punto donde aparece (cada 10 min):** Escorpión Rey, de nivel 16, en su nido del Mar de Dunas (una hondonada con huesos y un círculo de rocas). Ficha: [escorpion-rey.md](../mobs/escorpion-rey.md).
 - **Mecánica:** Embestida de tenazas y cola con veneno que deja nubes; se entierra al 50% y sale del otro lado llamando 2 Escorpiones de Arena.
-- **Loot asegurado:** la primera vez al día, una pieza Rara; siempre, 1.500 XP y el aguijón que pide la historia 4. Derrotarlo una vez abre la mazmorra.
+- **Loot asegurado:** la primera vez al día, una pieza Rara; siempre, su XP de élite (la de los mobs) y el aguijón que pide la historia 4. Derrotarlo una vez abre la mazmorra.
 
 ## Evento de zona
 - **Qué pasa (cada 30 min, dura 5 min):** **Tormenta de arena con bandidos.** Aviso en toda la zona 30 s antes ("¡Una tormenta de arena cae sobre el oasis!"). La niebla naranja cubre el Oasis de Sal y cada 20 s una ráfaga cruza de lado a lado con aviso en el suelo (línea ancha de 8 studs que empuja y hace 42 de daño en nivel 10). Los bandidos asaltan la caravana en 3 oleadas (al nivel del mejor jugador en el Oasis, entre 10 y 13): Bandidos del Desierto y Ballesteros; con la tercera llega el **Cabecilla del Tambor** (un Bandido de élite con más vida que planta un tambor de guerra, +20% de daño a los bandidos cercanos, hasta que alguien lo rompe). Las 3 carretas de la caravana tienen 1.500 de vida cada una y pierden 5 por segundo por bandido a su lado; si caen las 3 o se acaba el tiempo, termina sin cofre de oro.
-- **Cómo se mide la participación:** daño a los bandidos, curación a otros jugadores y golpes al tambor, sumados en puntos. Bronce desde 10% del puntaje del mejor, plata desde 40% y oro desde 70% si se salvó al menos una carreta. El cofre da oro, XP (1.000 / 2.000 / 3.500) y a veces una pieza.
+- **Cómo se mide la participación:** daño a los bandidos, curación a otros jugadores y golpes al tambor, sumados en puntos. Bronce desde 10% del puntaje del mejor, plata desde 40% y oro desde 70% si se salvó al menos una carreta. El cofre da oro, XP (1% / 2% / 3% de la banda: 565 / 1.125 / 1.690) y a veces una pieza.
 
 ## Encargos (12)
-Tablón junto a cada fogata, 4 por subárea. Recolectar sale de lo que sueltan los mobs (botín personal, 60% por mob de la clase pedida). La XP sale de la tabla de abajo; el oro es provisorio hasta la Fase 4 (60 / 90 / 120 por encargo según la subárea).
+Tablón junto a cada fogata, 4 por subárea. Recolectar sale de lo que sueltan los mobs (botín personal, 60% por mob de la clase pedida). La XP es parte de la banda (tabla de abajo); el oro es provisorio hasta la Fase 4 (60 / 90 / 120 por encargo según la subárea).
 
 | # | Tipo | Descripción | Recompensa |
 |---|---|---|---|
-| 1 | Matar | Escorpiones en el pozo: matar 8 Escorpiones de Arena | 3.000 XP |
-| 2 | Recolectar | Agua robada: recuperar 6 odres de los Bandidos del Desierto | 3.000 XP |
-| 3 | Escoltar | La caravana de sal: acompañar el camello de Idris hasta el mojón del Mar de Dunas; 2 emboscadas de bandidos | 3.000 XP |
-| 4 | Altar | Humo para las caravanas: encender 3 braseros de señal en el Oasis (3 s de canalizar, se corta al recibir daño) | 3.000 XP |
-| 5 | Recolectar | Antídoto para la tormenta: 6 aguijones de Escorpiones de Arena para Safia | 4.500 XP |
-| 6 | Matar | Ballesteros en las dunas: matar 10 Ballesteros Bandidos | 4.500 XP |
-| 7 | Altar | Balizas de la ruta: encender 4 balizas en las dunas (3 s de canalizar) | 4.500 XP |
-| 8 | Escoltar | Camellero perdido: llevar a un camellero herido desde un mojón hasta la fogata del oasis chico | 4.500 XP |
-| 9 | Matar | Vendas inquietas: matar 8 Momias Vendadas | 4.500 XP |
-| 10 | Recolectar | Amuletos de ankh: 5 amuletos de los Sacerdotes Vendados | 4.500 XP |
-| 11 | Altar | Sellos de arena: romper 4 sellos en los barrios hundidos (5 s de canalizar; cada uno despierta a 2 Guardias de Arena) | 4.500 XP |
-| 12 | Matar | Centuriones: matar a los 3 Centuriones Vendados de la ciudad (Momias con nombre y más vida, uno por barrio) | 4.500 XP |
+| 1 | Matar | Escorpiones en el pozo: matar 8 Escorpiones de Arena | 1,6% (900 XP) |
+| 2 | Recolectar | Agua robada: recuperar 6 odres de los Bandidos del Desierto | 1,6% (900 XP) |
+| 3 | Escoltar | La caravana de sal: acompañar el camello de Idris hasta el mojón del Mar de Dunas; 2 emboscadas de bandidos | 1,6% (900 XP) |
+| 4 | Altar | Humo para las caravanas: encender 3 braseros de señal en el Oasis (3 s de canalizar, se corta al recibir daño) | 1,6% (900 XP) |
+| 5 | Recolectar | Antídoto para la tormenta: 6 aguijones de Escorpiones de Arena para Safia | 2,4% (1.355 XP) |
+| 6 | Matar | Ballesteros en las dunas: matar 10 Ballesteros Bandidos | 2,4% (1.355 XP) |
+| 7 | Altar | Balizas de la ruta: encender 4 balizas en las dunas (3 s de canalizar) | 2,4% (1.355 XP) |
+| 8 | Escoltar | Camellero perdido: llevar a un camellero herido desde un mojón hasta la fogata del oasis chico | 2,4% (1.355 XP) |
+| 9 | Matar | Vendas inquietas: matar 8 Momias Vendadas | 2% (1.125 XP) |
+| 10 | Recolectar | Amuletos de ankh: 5 amuletos de los Sacerdotes Vendados | 2% (1.125 XP) |
+| 11 | Altar | Sellos de arena: romper 4 sellos en los barrios hundidos (5 s de canalizar; cada uno despierta a 2 Guardias de Arena) | 2% (1.125 XP) |
+| 12 | Matar | Centuriones: matar a los 3 Centuriones Vendados de la ciudad (Momias con nombre y más vida, uno por barrio) | 2% (1.125 XP) |
 
 ## Misión de historia (4)
-1. **Sed en el oasis** (nivel 10, Mercader Idris): los bandidos controlan el pozo y cobran el agua. Echar a los bandidos del campamento y hallar el sello de su cabecilla. 3.500 XP.
-2. **El que cierra el camino** (nivel 14, Mercader Idris): el Cabecilla Rashid corta la ruta al Mar de Dunas. Derrotarlo (nivel 15) y llevar su sello a la guía Safia. 5.500 XP.
-3. **La ciudad bajo la arena** (nivel 16, Safia y Arqueóloga Neith): seguir los obeliscos hasta la Ciudad Enterrada; Neith cuenta quién fue Ankhamon y por qué lo sellaron. Encender los 4 obeliscos para ver el camino a la tumba. 7.500 XP.
-4. **La llave de Ankhamon** (nivel 17, Arqueóloga Neith): juntar el aguijón del Escorpión Rey y los sellos de los 3 Centuriones para forjar la llave; al abrir la puerta, una escena corta muestra al Faraón en su trono de oro. 9.000 XP. Al terminar se abre la puerta de la Tumba (nivel 17, élite derrotado).
+1. **Sed en el oasis** (nivel 10, Mercader Idris): los bandidos controlan el pozo y cobran el agua. Echar a los bandidos del campamento y hallar el sello de su cabecilla. 2,5% (1.410 XP).
+2. **El que cierra el camino** (nivel 14, Mercader Idris): el Cabecilla Rashid corta la ruta al Mar de Dunas. Derrotarlo (nivel 15) y llevar su sello a la guía Safia. 3,5% (1.975 XP).
+3. **La ciudad bajo la arena** (nivel 16, Safia y Arqueóloga Neith): seguir los obeliscos hasta la Ciudad Enterrada; Neith cuenta quién fue Ankhamon y por qué lo sellaron. Encender los 4 obeliscos para ver el camino a la tumba. 4,5% (2.535 XP).
+4. **La llave de Ankhamon** (nivel 17, Arqueóloga Neith): juntar el aguijón del Escorpión Rey y los sellos de los 3 Centuriones para forjar la llave; al abrir la puerta, una escena corta muestra al Faraón en su trono de oro. 5,5% (3.100 XP). Al terminar se abre la puerta de la Tumba (nivel 17, élite derrotado).
 
 ## XP del 10 al 20
-Para pasar del 10 al 20 hacen falta 126.642 XP (curva del plan: 32.678 en el Oasis, 55.755 en el Mar de Dunas y 38.209 en la Ciudad Enterrada). Reparto propuesto para unas 4 horas:
+Para pasar del 10 al 20 hacen falta 56.359 XP ([tabla de niveles](../niveles.md#por-nivel): 10.830 en el Oasis, 22.084 en el Mar de Dunas y 23.445 en la Ciudad Enterrada). Como parte de la banda:
 
-| Fuente | XP | Parte |
+| Fuente | Parte | XP |
 |---|---|---|
-| Encargos (12) | 48.000 | 38% |
-| Historia (4) y Rashid | 25.500 | 20% |
-| Mazmorra normal (una pasada con la primera victoria del día doble, 9.500 de base) | 19.000 | 15% |
-| Mobs (unos 350 en todo el recorrido) | 25.300 | 20% |
-| Élite (1.500) y 2 eventos en oro | 8.500 | 7% |
-| **Total** | **126.300** | |
+| Encargos (12: 1,6% en el Oasis, 2,4% en el Mar de Dunas y 2% en la Ciudad Enterrada) | 24% | 13.520 |
+| Historia (4) | 16% | 9.020 |
+| Mazmorra normal (cofre del 7%, una pasada con la primera victoria del día doble) | 14% | 7.890 |
+| 2 eventos en plata | 4% | 2.250 |
+| Mobs (los de los encargos y el élite incluidos) | ~42% | ~23.700 |
 
-Llega al nivel 14 al salir del Oasis, al 18 en el Mar de Dunas y al 20 con la Ciudad Enterrada y la mazmorra. Un jugador que no hace la mazmorra llega al 20 con 3 o 4 eventos más y los mobs.
+Matando solo mobs la banda dura 3,8 horas (18 s por mob); jugando de todo, cerca de 3. La mazmorra queda al final (nivel 17), así que la Ciudad Enterrada es la subárea con más XP fuera de los mobs.
 
 ## Cofres escondidos (10) y fogatas
 - **Cofres:** 3 en el Oasis (bajo una palmera caída, detrás de las carpas, en el campamento bandido), 4 en el Mar de Dunas (en la cima de la meseta, en un esqueleto de camello, en el nido del Escorpión Rey, tras una cortina de arena que se abre al encender las balizas) y 3 en la Ciudad Enterrada (en la cima de una columna, bajo una casa hundida, en una sala sellada que se abre al romper los sellos). Cada uno una vez por cuenta: 150 a 400 de oro y puntos de colección; 2 de ellos (la cortina de arena y la sala sellada) dan además un cosmético.
@@ -141,4 +140,3 @@ Ver [AUDIO.md](../../AUDIO.md).
 - Alturas en la Ciudad Enterrada (2 dic 2026, reemplazada el mismo día por el relieve de Terrain): primera prueba de pisos ([PLAN.md](../../PLAN.md#mapas-abiertos), "Alturas y rincones"). El barrio del noroeste bajó 10 studs al sur (centro en v = -350) para que su recuadro entre en la grilla. Probado en Play (PC y simulador del iPhone 17 Pro): se sube a la avenida y a la plaza caminando, se baja al barrio oeste y se sale por su rampa; las momias de abajo pelean ahí y no siguen al que sube; la cámara se ve bien dentro del barrio
 - Mapa abierto (2 dic 2026): de 3 franjas en fila a 180 studs de la ciudad a un mapa abierto y cerrado de 840 × 840 al norte (centro en z = -2300). Los sitios, cofres, braseros, balizas, sellos, obeliscos, escoltas y el evento pasaron al plano nuevo con los mismos mobs y niveles. Cambios decididos al armarlo: 9 escorpiones en el Oasis (3 rocas, para el encargo de 8), un campamento más en las Dunas junto al oasis chico (8 ballesteros en total, para el encargo de 10), un cuarto barrio hundido al noroeste de la ciudad, la torre de vigía como hito, la fogata 4 en el cementerio y el pozo y el oasis chico como piletas cuadradas de agua de verdad. La caravana de sal va del pozo al mojón del borde oeste; el camellero, de un mojón del norte a la fogata del oasis chico. Las ráfagas de la tormenta cruzan 240 studs (antes 190) por el pueblo más ancho; los bandidos salen al oeste, este y sur del pueblo. Probado en Play (PC, 1 jugador): las 4 fogatas, la puerta en su grieta, el cañón con Rashid y la tormenta (los bandidos llegan a las carretas). Falta recorrerla del 10 al 20 y en el simulador de móvil
 - Ficha escrita el 2 dic 2026 (tarea 13) sin caja gris. Pendiente en la tarea 14 (hecho): los sitios y niveles en `Data/World`, `World.RedSands` con el plano, los encargos, las historias y los NPCs en `Data/Quests` y `Data/Npcs`, las claves de texto, y el evento en `Data/ZoneEvents` (ráfagas y tambor son mecánicas nuevas para el motor).
-- La XP de los mobs sigue la regla de la zona 1: unos 70 en promedio; los 350 mobs son más que los 110 del Bosque porque la banda dura el doble de horas. Revisarlo con el recorrido del 10 al 20.

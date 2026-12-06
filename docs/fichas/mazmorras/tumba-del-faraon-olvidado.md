@@ -119,10 +119,10 @@ La vida de la tabla es la de nivel 1: crece con la curva de poder (×1,08 por ni
 - **Cámara del escriba:** su cofre da a cada jugador 100 de oro (×2 en difícil) y una pieza de la tabla de los jefes.
 
 ## Recompensas
-XP: **9.500 de base** en normal (presupuesto de la [ficha de las Arenas Rojas](../zonas/arenas-rojas.md#xp-del-10-al-20)): unos 1.500 de los 17 mobs (8 momias y sacerdotes de nivel 18 a 87, 4 escarabajos a 87 y 2 guardias de nivel 19 a 91; las momias de los sarcófagos suman 3 más) y 8.000 de los jefes (1.600, 2.400 y 4.000). La primera victoria del día da XP y oro dobles. Loot personal: cada jugador recibe lo suyo.
+XP (6 dic 2026): el cofre final da **el 7% de la banda del 10 al 20 (3.945)** en normal (`Chest.XpShare` en `Data/Dungeons`; [reparto de la zona](../zonas/arenas-rojas.md#xp-del-10-al-20)), más la de los mobs y jefes (15 + 4 × nivel por mob común; los jefes, la suya). La primera victoria del día duplica toda la XP de la partida, la del cofre incluida. La primera victoria del día da XP y oro dobles. Loot personal: cada jugador recibe lo suyo.
 
 - **Normal:** cada jefe deja 1 pieza (Común o Rara, a veces Épica); el cofre final de Ankhamon, 1 o 2 piezas más, oro (300 provisorio hasta la Fase 4), 10 insignias y a veces una pieza de la apariencia **Custodio de Ankhamon** en su color base ([sets.md](../apariencias/sets.md)).
-- **Difícil:** XP ×1,5 (unos 14.250), oro ×2, piezas Raras y Épicas, a veces Legendaria; 20 insignias; la apariencia en otro color; 1,5% de la montura **Escarabajo Dorado** en Ankhamon; título "Vencedor de la Tumba del Faraón Olvidado".
+- **Difícil:** XP ×1,5 (el cofre, 5.920), oro ×2, piezas Raras y Épicas, a veces Legendaria; 20 insignias; la apariencia en otro color; 1,5% de la montura **Escarabajo Dorado** en Ankhamon; título "Vencedor de la Tumba del Faraón Olvidado".
 
 ## Qué cambia en difícil
 - Nivel 20 y grupo de 4 (se recomiendan un tank y un sanador; el Poder de equipo mínimo lo fija la Fase 4). Vida de jefes y mobs ×1,5 sobre la normal de 4 jugadores y daño ×1,3 (los jefes pegan con el suyo y suman un golpe básico: ver su ficha).

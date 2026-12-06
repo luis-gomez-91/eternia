@@ -4,7 +4,8 @@
 --   * Cartel con el nombre (Npc.<Id>) y marcador sobre la cabeza: "!" dorado
 --     si tiene algo nuevo para el jugador y "?" si tiene algo para entregar
 --     (Npcs.Marker: sus historias, Data/Quests, y si no el saludo).
---   * Hablar: un ProximityPrompt (E en PC; tocarlo en móvil) abre el diálogo
+--   * Hablar: un ProximityPrompt (E en PC; en táctil, un botón "Hablar" propio
+--     abajo al centro, más grande que el de Roblox y siempre visible) abre el diálogo
 --     (Util/Dialogue). Si tiene una historia pendiente, la muestra con su
 --     botón (aceptar o entregar); si no, el saludo que toca, los temas para
 --     preguntar, su función y "Adiós". Funciones: el Maestro Oren elige la
@@ -17,6 +18,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local Dungeons = require(ReplicatedStorage.Shared.Data.Dungeons)
 local ItemIcons = require(ReplicatedStorage.Shared.Data.ItemIcons)
@@ -24,6 +26,7 @@ local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Locale = require(ReplicatedStorage.Shared.Locale)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
+local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local SpecData = require(ReplicatedStorage.Shared.Data.Specs)
 local Uniques = require(ReplicatedStorage.Shared.Data.Uniques)
@@ -34,6 +37,7 @@ local InventoryController = require(script.Parent.InventoryController)
 local QuestController = require(script.Parent.QuestController)
 local SkillsController = require(script.Parent.SkillsController)
 
+local TOUCH = UserInputService.TouchEnabled
 local GOLD = Color3.fromRGB(255, 205, 60)
 local NAME = Color3.fromRGB(255, 225, 150)
 local MARKER_TEXT: { [Npcs.Marker]: string } = { Available = "!", Ready = "?" }
@@ -96,6 +100,8 @@ local function goldText(amount: number): string
 end
 
 local render: () -> ()
+local showTalk: (Shown) -> ()
+local hideTalk: (Shown) -> ()
 
 local function show(newView: View)
 	view = newView
@@ -309,7 +315,8 @@ render = function()
 			end,
 		})
 	elseif quest and status == "Available" then
-		local reward = Locale.T("Quest.Reward", { xp = Locale.Number(quest.Xp), gold = Locale.Number(quest.Gold) })
+		local reward =
+			Locale.T("Quest.Reward", { xp = Locale.Number(Quests.XpOf(quest)), gold = Locale.Number(quest.Gold) })
 		text = Locale.T(`Quest.{quest.Id}.Offer`) .. `\n<font color="#{GOLD:ToHex()}">{reward}</font>`
 		table.insert(buttons, {
 			Text = Locale.T("Quest.AcceptNamed", { quest = Locale.T(`Quest.{quest.Id}`) }),
@@ -399,6 +406,62 @@ local function openDialog(entry: Shown)
 	render()
 end
 
+-- Botón "Hablar" de táctil: lo enciende el prompt del NPC más cercano.
+local talkButton: TextButton? = nil
+local talkTarget: Shown? = nil
+
+local function buildTalkButton()
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "NpcTalk"
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 4
+	local button = Instance.new("TextButton")
+	button.Name = "Talk"
+	-- Abajo al centro, encima de la barra de vida (a la derecha está el arco
+	-- de habilidades y a la izquierda el joystick).
+	button.AnchorPoint = Vector2.new(0.5, 1)
+	button.Position = UDim2.new(0.5, 0, 1, -78)
+	button.Size = UDim2.fromOffset(140, 46)
+	button.BackgroundColor3 = Color3.fromRGB(40, 36, 34)
+	button.BackgroundTransparency = 0.1
+	button.Font = Enum.Font.GothamBold
+	button.TextSize = 18
+	button.TextColor3 = GOLD
+	button.Text = `💬 {Locale.T("Npc.Talk")}`
+	button.Visible = false
+	button.Parent = gui
+	Instance.new("UICorner", button).CornerRadius = UDim.new(0, 10)
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = GOLD
+	stroke.Thickness = 1.5
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Parent = button
+	button.Activated:Connect(function()
+		if talkTarget then
+			FeedbackController.PlayUi("Click")
+			openDialog(talkTarget)
+		end
+	end)
+	gui.Parent = player:WaitForChild("PlayerGui")
+	talkButton = button
+end
+
+showTalk = function(entry: Shown)
+	talkTarget = entry
+	if talkButton then
+		talkButton.Visible = true
+	end
+end
+
+hideTalk = function(entry: Shown)
+	if talkTarget == entry then
+		talkTarget = nil
+		if talkButton then
+			talkButton.Visible = false
+		end
+	end
+end
+
 local function addNpc(instance: Instance)
 	if not instance:IsA("Model") or shown[instance] then
 		return
@@ -446,11 +509,21 @@ local function addNpc(instance: Instance)
 	prompt.MaxActivationDistance = TALK_DISTANCE
 	prompt.RequiresLineOfSight = false
 	prompt.HoldDuration = 0
+	if TOUCH then
+		-- En táctil se ve el botón "Hablar" propio (talkButton).
+		prompt.Style = Enum.ProximityPromptStyle.Custom
+	end
 	prompt.Parent = root
 
 	local entry: Shown = { model = instance, def = def, gui = gui, marker = marker, prompt = prompt }
 	prompt.Triggered:Connect(function()
 		openDialog(entry)
+	end)
+	prompt.PromptShown:Connect(function()
+		showTalk(entry)
+	end)
+	prompt.PromptHidden:Connect(function()
+		hideTalk(entry)
 	end)
 	shown[instance] = entry
 	paintMarker(entry)
@@ -464,6 +537,7 @@ local function removeNpc(instance: Instance)
 	if talking == entry then
 		Dialogue.Close(true)
 	end
+	hideTalk(entry)
 	entry.gui:Destroy()
 	entry.prompt:Destroy()
 	shown[instance :: Model] = nil
@@ -479,6 +553,9 @@ local function refresh()
 end
 
 function NpcController:Start()
+	if TOUCH then
+		buildTalkButton()
+	end
 	CollectionService:GetInstanceAddedSignal("Npc"):Connect(function(instance)
 		task.spawn(addNpc, instance)
 	end)

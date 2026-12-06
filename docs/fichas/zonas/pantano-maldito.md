@@ -35,10 +35,10 @@ Unos 1.000 studs, cerrado por bosque muerto y riscos ([plano en PLAN.md](../../P
 [Bruja Mor'gana](../mobs/bruja-morgana.md), nivel 38, en su cabaña, cada 10 minutos. Vencerla una vez abre la mazmorra.
 
 ## Evento de zona: Luna de sangre
-Cada 30 min, dura 5. La luna se agranda y 3 oleadas de Ahogados y Sapos atacan el refugio; en la tercera llega el Coloso de Fango. Si caen los 3 pilotes no hay cofre de oro. Participación como en las otras zonas (bronce 10%, plata 40%, oro 70% del mejor).
+Cada 30 min, dura 5. La luna se agranda y 3 oleadas de Ahogados y Sapos atacan el refugio; en la tercera llega el Coloso de Fango. Si caen los 3 pilotes no hay cofre de oro. Participación como en las otras zonas (bronce 10%, plata 40%, oro 70% del mejor). El cofre da XP: bronce 1% de la banda (2.420 XP), plata 2% (4.840 XP) y oro 3% (7.265 XP).
 
 ## Encargos (12)
-4 por subárea; la XP es parte de la XP de la banda (ver abajo).
+4 por subárea. XP de cada uno: Aldea (1 a 4) 1,6% de la banda (3.875 XP), Ciénaga (5 a 8) 2,4% (5.810 XP) y Cementerio (9 a 12) 2,0% (4.840 XP).
 
 | # | Tipo | Descripción |
 |---|---|---|
@@ -56,21 +56,23 @@ Cada 30 min, dura 5. La luna se agranda y 3 oleadas de Ahogados y Sapos atacan e
 | 12 | Altar | Tocar 3 campanas hundidas |
 
 ## Misión de historia (4)
-1. **Los que no descansan** (30, Aldo): calmar a los ahogados de la aldea.
-2. **La campana del molino** (33, Aldo): romperla y llevar el badajo a Mirta.
-3. **El rastro de luces** (35, Mirta y Beno): seguir los fuegos fatuos; Beno cuenta quién fue el Lich.
-4. **Tres campanadas** (37, Beno): el farol de Mor'gana y las campanas hundidas abren la Catedral (nivel 37, élite derrotada).
+1. **Los que no descansan** (30, Aldo): calmar a los ahogados de la aldea. 2,5% de la banda (6.050 XP).
+2. **La campana del molino** (33, Aldo): romperla y llevar el badajo a Mirta. 3,5% de la banda (8.475 XP).
+3. **El rastro de luces** (35, Mirta y Beno): seguir los fuegos fatuos; Beno cuenta quién fue el Lich. 4,5% de la banda (10.895 XP).
+4. **Tres campanadas** (37, Beno): el farol de Mor'gana y las campanas hundidas abren la Catedral (nivel 37, élite derrotada). 5,5% de la banda (13.315 XP).
 
 ## XP del 30 al 40
-110.253 XP con la [tabla actual](../niveles.md#por-nivel), que es provisional. Reparto como porcentaje de la banda:
+Hacen falta 242.099 XP ([tabla de niveles](../niveles.md#por-nivel)).
 
-| Fuente | Parte |
-|---|---|
-| Encargos (12; 3% cada uno) | 36% |
-| Historia (4: 3, 4, 6 y 7%) | 20% |
-| Mazmorra normal con la primera victoria del día | 14% |
-| Mobs | 26% |
-| Élite y eventos | 4% |
+| Fuente | Parte | XP |
+|---|---|---|
+| Encargos (12) | 24% | 58.105 |
+| Historia (4) | 16% | 38.735 |
+| Mazmorra normal (una pasada, con la primera victoria del día) | 14% | 33.895 |
+| 2 eventos en plata | 4% | 9.685 |
+| Mobs y élite | ~42% | ~101.680 |
+
+Son partes de la banda, así que siguen solas a la tabla de niveles (`XpShare` en `Data/Quests`, `Data/ZoneEvents` y el `Chest` de `Data/Dungeons`).
 
 ## Cofres y NPCs
 10 cofres (3 en la Aldea, 4 en la Ciénaga, 3 en el Cementerio). NPCs: [Barquero Aldo](../npcs/barquero-aldo.md), [Herbolaria Mirta](../npcs/herbolaria-mirta.md) y [Guardián Beno](../npcs/guardian-beno.md).

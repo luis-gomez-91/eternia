@@ -48,11 +48,13 @@ local BIG_MAX = 640
 local UPDATE = 1 / 15
 local PANEL_NAME = "Map"
 
-type Kind = "You" | "Party" | "Quest" | "Npc" | "Boss" | "Optional" | "Cleared" | "Door" | Maps.PointKind
+type Kind = "You" | "Party" | "Tracked" | "Quest" | "Npc" | "Boss" | "Optional" | "Cleared" | "Door" | Maps.PointKind
 
 -- `Square`: rombo en vez de círculo. El orden es el de la leyenda.
 local KINDS: { [Kind]: { Color: Color3, Size: number, Square: boolean? } } = {
 	Party = { Color = Color3.fromRGB(90, 190, 255), Size = 10 },
+	-- La misión seguida (QuestController.Tracked), más grande y clara.
+	Tracked = { Color = Color3.fromRGB(255, 240, 150), Size = 14, Square = true },
 	Quest = { Color = Color3.fromRGB(255, 205, 60), Size = 10, Square = true },
 	Campfire = { Color = Color3.fromRGB(255, 130, 50), Size = 9 },
 	Dungeon = { Color = Color3.fromRGB(190, 60, 70), Size = 12, Square = true },
@@ -65,7 +67,7 @@ local KINDS: { [Kind]: { Color: Color3, Size: number, Square: boolean? } } = {
 	Cleared = { Color = Color3.fromRGB(110, 170, 110), Size = 9 },
 	Door = { Color = Color3.fromRGB(235, 90, 80), Size = 8, Square = true },
 }
-local LEGEND: { Kind } = { "Quest", "Party", "Campfire", "Npc", "Dungeon", "Portal", "Place" }
+local LEGEND: { Kind } = { "Tracked", "Quest", "Party", "Campfire", "Npc", "Dungeon", "Portal", "Place" }
 local CAVE_LEGEND: { Kind } = { "Party", "Campfire", "Boss", "Optional", "Cleared", "Door" }
 -- Colores del dibujo de la cueva.
 local CAVE_TUNNEL = Color3.fromRGB(78, 64, 74)
@@ -198,6 +200,7 @@ local function collect(zone: string, map: Maps.MapDef): { Marker }
 			fixed("Npc", subarea.Board, nil, if mark == "Ready" then "?" else "!")
 		end
 	end
+	local tracked = QuestController.Tracked()
 	for id, progress in state.Active do
 		local def = Quests.ById[id]
 		local targets: { Vector3 } = {}
@@ -208,7 +211,7 @@ local function collect(zone: string, map: Maps.MapDef): { Marker }
 		end
 		if #targets > 0 then
 			table.insert(markers, {
-				Kind = "Quest",
+				Kind = if id == tracked then "Tracked" else "Quest",
 				Edge = true,
 				-- El más cercano al jugador.
 				At = function()

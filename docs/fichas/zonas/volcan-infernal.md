@@ -34,9 +34,11 @@ Unos 1.100 studs, cerrado por paredes volcánicas ([plano en PLAN.md](../../PLAN
 [Señor de Lava](../mobs/senor-de-lava.md), nivel 48, cada 10 minutos. Vencerlo una vez abre la mazmorra.
 
 ## Evento de zona: Erupción
-Cada 30 min, dura 5. Llueven rocas sobre las Faldas (marcas en el suelo), 3 oleadas de Diablillos y Elementales atacan el Bastión y al final llega el Titán de Ceniza. Si cae la muralla no hay cofre de oro. Participación como en las otras zonas.
+Cada 30 min, dura 5. Llueven rocas sobre las Faldas (marcas en el suelo), 3 oleadas de Diablillos y Elementales atacan el Bastión y al final llega el Titán de Ceniza. Si cae la muralla no hay cofre de oro. Participación como en las otras zonas. El cofre da XP: bronce 1% de la banda (3.840 XP), plata 2% (7.685 XP) y oro 3% (11.525 XP).
 
 ## Encargos (12)
+4 por subárea. XP de cada uno: Faldas (1 a 4) 1,6% de la banda (6.145 XP), Forja (5 a 8) 2,4% (9.220 XP) y Cráter (9 a 12) 2,0% (7.685 XP).
+
 | # | Tipo | Descripción |
 |---|---|---|
 | 1 | Matar | 12 Diablillos |
@@ -53,21 +55,23 @@ Cada 30 min, dura 5. Llueven rocas sobre las Faldas (marcas en el suelo), 3 olea
 | 12 | Altar | Encender 3 balizas del cráter |
 
 ## Misión de historia (4)
-1. **Víveres en la ceniza** (40, Ilse): cortar el paso a los diablillos.
-2. **Los fuelles** (44, Ilse): detener la forja y avisar a Tarek.
-3. **Para quién forjan** (46, Tarek y Anwen): subir al cráter; Anwen habla de Ignaroth.
-4. **La puerta de brasa** (47, Anwen): el corazón del Señor de Lava y las runas abren la Guarida (nivel 47, élite derrotado).
+1. **Víveres en la ceniza** (40, Ilse): cortar el paso a los diablillos. 2,5% de la banda (9.605 XP).
+2. **Los fuelles** (44, Ilse): detener la forja y avisar a Tarek. 3,5% de la banda (13.445 XP).
+3. **Para quién forjan** (46, Tarek y Anwen): subir al cráter; Anwen habla de Ignaroth. 4,5% de la banda (17.290 XP).
+4. **La puerta de brasa** (47, Anwen): el corazón del Señor de Lava y las runas abren la Guarida (nivel 47, élite derrotado). 5,5% de la banda (21.130 XP).
 
 ## XP del 40 al 50
-175.583 XP con la [tabla actual](../niveles.md#por-nivel), provisional. Como porcentaje de la banda:
+Hacen falta 384.169 XP ([tabla de niveles](../niveles.md#por-nivel)).
 
-| Fuente | Parte |
-|---|---|
-| Encargos (12; 3% cada uno) | 36% |
-| Historia (4: 3, 4, 6 y 7%) | 20% |
-| Mazmorra normal con la primera victoria del día | 14% |
-| Mobs | 26% |
-| Élite y eventos | 4% |
+| Fuente | Parte | XP |
+|---|---|---|
+| Encargos (12) | 24% | 92.200 |
+| Historia (4) | 16% | 61.465 |
+| Mazmorra normal (una pasada, con la primera victoria del día) | 14% | 53.785 |
+| 2 eventos en plata | 4% | 15.365 |
+| Mobs y élite | ~42% | ~161.350 |
+
+Son partes de la banda, así que siguen solas a la tabla de niveles (`XpShare` en `Data/Quests`, `Data/ZoneEvents` y el `Chest` de `Data/Dungeons`).
 
 ## Cofres y NPCs
 10 cofres (3 en las Faldas, 4 en la Forja, 3 en el Cráter). NPCs: [Comandante Ilse](../npcs/comandante-ilse.md), [Forjador Tarek](../npcs/forjador-tarek.md) y [Sabia Anwen](../npcs/sabia-anwen.md).
