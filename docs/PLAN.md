@@ -328,7 +328,7 @@ Hay una mazmorra por zona, para 1 a 4 jugadores, con 3 jefes cada una: 2 interme
 Pasillos que llevan a recámaras grandes, una por jefe, y que no son una sola fila (decidido el 5 dic 2026; las mazmorras hechas todavía son salas en fila):
 
 - **Pasillos** con mobs comunes, algún élite y una trampa o mecánica del entorno, que llevan a cada recámara.
-- **Recámaras de jefe** grandes y cada una con su forma (pilares, desniveles, agua, un puente), porque ahí viven las mecánicas. Al entrar, la puerta se cierra detrás del grupo; al matar al jefe se abre la salida: no se sigue sin matar al jefe que toca.
+- **Recámaras de jefe** grandes y cada una con su forma (pilares, desniveles, agua, un puente), porque ahí viven las mecánicas. El jefe no ataca al que se acerca: espera quieto hasta que alguien lo ataca (decidido el 6 dic 2026, para que el grupo se prepare y elija cuándo empezar; vale para todos los jefes, de mazmorra y del mundo, no para sus ayudantes ni los mobs de la sala). Al empezar la pelea, la puerta se cierra detrás del grupo; al matar al jefe se abre la salida: no se sigue sin matar al jefe que toca.
 - **2 o 3 jefes menores y el final** al fondo, con 2 o 3 fases que cambian el combate. El primero enseña la mecánica de la mazmorra y los siguientes combinan dos.
 - **Rutas no lineales con orden:** desde un salón central salen dos alas, cada una con su jefe menor, en el orden que el grupo quiera; la puerta del jefe final pide haber matado a los de las dos alas.
 - **Caminos opcionales:** una sala lateral con un élite, un cofre o un jefe secreto que da algo extra; quien va rápido la salta.
