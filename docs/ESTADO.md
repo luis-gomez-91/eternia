@@ -761,3 +761,4 @@ Ninguna por ahora.
 | 6 dic 2026 | Decidido con el dueño: se deja de medir jefes (la nueva medición de Gruñón, el Guardián y el Faraón queda postergada para cuando se rehagan las mazmorras, una vez por jefe) y lo siguiente es rehacer las mazmorras con recámaras y rutas y con aspecto de zona: Terrain con relieve en vez de salas de bloques con paredes rectas y suelo plano, recámaras de jefe del mismo tamaño ([PLAN.md](PLAN.md#estructura-de-una-mazmorra)). Primero la Guarida |
 | 6 dic 2026 | Merge del PR #128 |
 | 6 dic 2026 | Decidido con el dueño: los jefes (de mazmorra y del mundo) no atacan al que se acerca, solo cuando alguien los ataca; la puerta de la recámara se cierra al empezar la pelea ([PLAN.md](PLAN.md#estructura-de-una-mazmorra)). Va primero en la próxima sesión |
+| 6 dic 2026 | Merge del PR #129 |
