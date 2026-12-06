@@ -347,4 +347,11 @@ function Loadout.ThreatMultiplier(player: Player): number
 	return ThreatData.ClassMultiplier[classId] or 1
 end
 
+-- Rol de la especialización (Tank, Healer, Damage o Support); nil sin elegirla.
+function Loadout.RoleOf(player: Player): string?
+	local classId, specId = Loadout.Of(player)
+	local spec = if classId then specOf(classId, specId) else nil
+	return if spec then spec.Role else nil
+end
+
 return Loadout

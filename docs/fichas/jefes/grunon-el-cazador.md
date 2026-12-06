@@ -33,6 +33,7 @@ Rol principal: **Daño** (moverse sin dejar de pegar). En normal se puede jugar 
 
 ## Qué cambia en difícil
 - Golpe básico: el Cuchillo (cuerpo a cuerpo, 10 cada 2,5 s), el mismo de normal. Su daño en difícil va ×3 (`HardDamage`) en vez de ×1,3; los cepos siguen con ×1,3 ([referencia](../../PLAN.md#daño-de-los-jefes)).
+- Menos predecible ([PLAN.md](../../PLAN.md#daño-de-los-jefes)): elige al azar entre sus mecánicas listas; tras los Cepos encadena el Arpón hacia donde fue su objetivo; el Arpón va al más lejano; en la fase 2 ataca un 25% más seguido. Arpón 35%, Cepos 30% y Anillo de cepos 45% de la vida máxima de quien los recibe; avisos un 35% más cortos (mínimo 0,7 s).
 - Mecánica extra: **Presa marcada.** Cada 20 s marca a un jugador con un ícono de diana; 4 s después cae un cepo grande de radio 6 donde esté. El marcado debe alejarse del grupo, y si deja el cepo grande sobre un lobo, el lobo queda atrapado 8 s.
 
 ## Recompensas
