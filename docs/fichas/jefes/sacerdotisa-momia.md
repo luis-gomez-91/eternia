@@ -36,6 +36,7 @@ Rol principal: **Sanador y Daño** (el sanador sostiene al grupo y el daño cort
 - Mecánica extra: **Vínculo de ankh.** Cada vez que llama la Corte, une a la sacerdotisa con una de sus momias con un haz dorado visible; mientras el vínculo está, la sacerdotisa recibe **50% menos** de daño. Hay que matar a la momia vinculada (con su escudo) para dejarla vulnerable; si el vínculo dura 15 s, la momia se disuelve y la sacerdotisa se cura 5%. En la fase 2, la Corte y la Luz de ankh no se aceleran: solo los ataques que pegan.
 - Menos predecible ([PLAN.md](../../PLAN.md#daño-de-los-jefes)): elige al azar entre sus mecánicas listas; el Rayo del ankh va a uno al azar y la Atadura al sanador; tras la Plaga de escarabajos encadena el Rayo; en la fase 2 ataca un 35% más seguido. Rayo 30%, Atadura 10% y Plaga 35% de la vida máxima de quien los recibe; la Plaga cae dos veces, la segunda donde está cada uno (`HardRepeat`); avisos un 35% más cortos (mínimo 0,7 s). Medido en nivel 22 (6 dic 2026): esquivando muere en 98 s sin bajas (tank al 34%); sin esquivar, el tank muere y el sanador llega a 0%.
 - Vida y daño de los jefes y mobs de la mazmorra: ver la [ficha de la mazmorra](../mazmorras/tumba-del-faraon-olvidado.md#qué-cambia-en-difícil).
+- **Halo del ankh** (zona con forma, de más en sus dos fases): la luz quema toda la sala (34 studs) menos un hueco de 8 a su pie, aviso entero de 2,2 s; 50% de la vida. Los de lejos tienen que acercarse a ella. Encadena el Rayo del ankh. (Reemplazar la Plaga la dejaba sin escarabajos y blanda: 84 s y nadie moría sin esquivar.)
 
 ## Recompensas
 - Normal: 1 pieza personal (Común o Rara, a veces Épica); báculos, amuletos y túnicas con más probabilidad.
@@ -52,6 +53,7 @@ Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Cambio de fase | Se envuelve en luz | Por generar |
 | Recibe golpe | | Usa los impactos de la clase que pega |
 | Muere | La luz del ankh se apaga | En juego: reusa `MummyDeath` |
+- Halo del ankh: aviso `RingWarn` (137385962558509) y golpe `QuakeBoom` (113922457324827), con temblor de cámara.
 
 ## Notas de prueba
 - Sin caja gris. Para hacerla el motor necesita: **canalización que se corta** (ataque con `Channel` y reglas de corte por efecto de control y por daño en una ventana, en `Combat/Status` y `DamageService`), el escudo que absorbe de los mobs (ver [Guardián de Arena](guardian-de-arena.md#notas-de-prueba)) y el vínculo entre la sacerdotisa y una momia (atributo de reducción de daño con un enlace al mob vinculado). La Corte y la Plaga usan `Summon` con escala de grupo como la de Krag.

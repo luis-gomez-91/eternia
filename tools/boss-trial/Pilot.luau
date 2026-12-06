@@ -573,11 +573,14 @@ local function run(gen)
 				if troot then
 					local back = ((troot.Position - bpos) * flat)
 					back = if back.Magnitude > 0.1 then back.Unit else Vector3.new(1, 0, 0)
+					local side = Vector3.new(-back.Z, 0, back.X)
 					if role == "Healer" then
+						-- En diagonal detrás del tank, del otro lado que el daño: en
+						-- fila, lo que el jefe le tira al sanador (Arpón al más
+						-- lejano) choca con el tank.
 						local dist = if plan[1] > 0 then plan[1] else (_G.HealerDistance or 22)
-						want = bpos + back * dist
+						want = bpos + (back * 0.6 - side * 0.8).Unit * dist
 					else
-						local side = Vector3.new(-back.Z, 0, back.X)
 						want = bpos + (side * 0.8 + back * 0.6).Unit * plan[1]
 					end
 				end

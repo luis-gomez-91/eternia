@@ -1490,7 +1490,6 @@ local Attacks: { [string]: AttackDef } = {
 		HardPercent = 0.35,
 		HardRepeat = 2,
 		Combo = "AnkhBolt",
-		HardAs = "AnkhHalo",
 	},
 	-- Faraón Ankhamon (fichas/jefes/faraon-ankhamon.md).
 	PharaohScepter = {
@@ -1631,7 +1630,7 @@ local Attacks: { [string]: AttackDef } = {
 		WindUp = 1.8,
 		FullWindUp = true,
 		Recovery = 0.8,
-		Cooldown = 10,
+		Cooldown = 14,
 		Range = 45,
 		Width = 6,
 		Length = 70,
@@ -1641,7 +1640,7 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Venom",
 		Cue = "RayBlast",
 		WarnCue = "StripeWarn",
-		HardPercent = 0.4,
+		HardPercent = 0.3,
 		Combo = "BroodSpit",
 	},
 	-- Zarzal de Krag: las raíces cierran la sala en tres golpes hacia su trono.
@@ -1655,14 +1654,14 @@ local Attacks: { [string]: AttackDef } = {
 		Cooldown = 18,
 		Range = 60,
 		Radius = 60,
-		Holes = { 26, 17, 9 },
+		Holes = { 22, 14, 7 },
 		AtHome = true,
 		Repeat = 3,
 		RepeatWindUp = 1.6,
 		Impact = "Heavy",
 		Cue = "QuakeBoom",
 		WarnCue = "ShrinkWarn",
-		HardPercent = 0.3,
+		HardPercent = 0.4,
 		Combo = "KragRoots",
 	},
 	-- Barrido del Guardián: la lanza barre la media sala de adelante.
@@ -1683,7 +1682,8 @@ local Attacks: { [string]: AttackDef } = {
 		HardPercent = 0.5,
 		Combo = "GuardianRain",
 	},
-	-- Halo del ankh: la luz quema toda la sala menos al pie de la Sacerdotisa.
+	-- Halo del ankh (solo difícil, en sus dos fases): la luz quema toda la sala
+	-- menos al pie de la Sacerdotisa.
 	AnkhHalo = {
 		Id = "AnkhHalo",
 		Kind = "Slam",
@@ -2059,7 +2059,7 @@ local Mobs: { [string]: MobDef } = {
 		Level = 9,
 		XP = 200,
 		Body = "BroodMother",
-		MaxHealth = 5000,
+		MaxHealth = 4300,
 		HitRadius = 3.5,
 		WalkSpeed = 12,
 		PatrolSpeed = 0,
@@ -2496,12 +2496,12 @@ local Mobs: { [string]: MobDef } = {
 			{
 				Below = 1,
 				Attacks = { "AnkhBolt", "AnkhBinding", "AnkhLight", "AnkhCourt" },
-				HardAttacks = { "AnkhSpark" },
+				HardAttacks = { "AnkhSpark", "AnkhHalo" },
 			},
 			{
 				Below = 0.4,
 				Attacks = { "AnkhBolt", "AnkhBinding", "AnkhLightFast", "AnkhCourt", "AnkhPlague" },
-				HardAttacks = { "AnkhSpark" },
+				HardAttacks = { "AnkhSpark", "AnkhHalo" },
 				CooldownMultiplier = 0.8,
 				HardCooldown = 0.65,
 				Pause = 1.5,

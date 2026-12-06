@@ -38,6 +38,7 @@ Rol principal: **Tank** en difícil (el Golpe aplastante tiene que recibirlo alg
 - Menos predecible ([PLAN.md](../../PLAN.md#daño-de-los-jefes)): elige al azar entre sus mecánicas listas; tras la Corona de espinas encadena las Raíces hacia su objetivo; las Raíces van al más lejano; en la fase 3 ataca un 40% más seguido. Cetrazo 20%, Raíces 45%, Ondas 40% y Corona 60% de la vida máxima de quien los recibe (el Golpe aplastante sigue fijo: es para el tank); avisos un 35% más cortos (mínimo 0,7 s).
 - Mecánica extra: **Golpe aplastante** (fases 1 y 3, cada 20 s). Cono angosto rojo oscuro de 30° y radio 10, 1,5 s. Si alguien está en el cono, recibe 60 de daño (el tank, con su defensa). Si no hay nadie, el golpe sacude toda la sala con 30 de daño para todos.
 - En la fase 2, una Raíz viva que queda sola se cura entera si las otras se rompen con más de 10 s de diferencia: el grupo tiene que repartirse.
+- **Zarzal** (fase 3, el suelo que se achica, en vez de la Corona de espinas): las raíces cierran la sala hacia el trono (el sitio de Krag, no donde pelea) en tres golpes seguidos, con huecos seguros de 22, 14 y 7 studs (aviso de 2,2 s y 1,6 s, enteros); 40% de la vida en cada golpe para quien queda afuera. Encadena las Raíces.
 
 ## Recompensas
 - Normal: cofre personal con 1 o 2 piezas (Rara, a veces Épica), oro, 10 insignias y a veces una pieza de la apariencia **Guardián de Raíz Negra** en su color base.
@@ -54,6 +55,7 @@ Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Cambio de fase | Raíz madre que lo cubre (fase 2) / latido y grito (fase 3) | Por generar |
 | Recibe golpe | | Usa los impactos de la clase que pega |
 | Muere | Grito y la raíz madre que se seca | En juego: reusa `OgreDeath` |
+- Zarzal: aviso `ShrinkWarn` (92770625437116) y golpe `QuakeBoom` (113922457324827), con temblor de cámara.
 
 ## Notas de prueba
 - Caja gris (1 dic 2026): Cetrazo (rectángulo de 12 × 11, sin grieta), Raíces del trono (un dardo, sin muro), al 70% la Corte (2 Saqueadores y 1 Chamán de nivel 9 cada 25 s) y Ondas de raíz como círculos al azar, al 35% la Corona de espinas. Parado sin esquivar, unos 9 de daño por segundo.

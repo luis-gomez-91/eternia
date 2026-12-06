@@ -146,7 +146,7 @@ return function(t: any)
 	t.test("vida y XP de los jefes y de los mobs cuadran con la ficha", function()
 		local boss = Mobs.Mobs
 		expect.equal(boss.GrunonHunter.MaxHealth, 4000)
-		expect.equal(boss.BroodMother.MaxHealth, 5000)
+		expect.equal(boss.BroodMother.MaxHealth, 4300)
 		expect.equal(boss.KragKing.MaxHealth, 4000)
 		expect.equal(boss.GrunonHunter.XP + boss.BroodMother.XP + boss.KragKing.XP, 800)
 		for _, id in { "GrunonHunter", "BroodMother", "KragKing" } do

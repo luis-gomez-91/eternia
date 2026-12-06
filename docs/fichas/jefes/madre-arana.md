@@ -12,7 +12,7 @@ Araña enorme (unas 3 veces el largo de un jugador) de la misma familia que la A
 ## Qué pone a prueba
 Rol principal: **Sanador** (el veneno y las crías le hacen daño a todo el grupo de a poco). El daño también se prueba: matar las crías antes de que lleguen. En normal no exige roles.
 
-**Duración objetivo:** 2,5 a 3 min. Con 5.000 de vida para un jugador y 8 s en el techo.
+**Duración objetivo:** 2,5 a 3 min. Con 4.300 de vida de nivel 1 (5.000 hasta el 6 dic 2026) y 8 s en el techo.
 
 **XP:** 200.
 
@@ -33,8 +33,9 @@ Rol principal: **Sanador** (el veneno y las crías le hacen daño a todo el grup
 
 ## Qué cambia en difícil
 - Golpe básico: **Colmillo** (proyectil que sigue al objetivo, 20 cada 2,5 s, con veneno), sin zona roja. Su daño en difícil va ×3 (`HardDamage`) en vez de ×1,3; los charcos de ácido siguen con ×1,3 ([referencia](../../PLAN.md#daño-de-los-jefes)).
-- Menos predecible ([PLAN.md](../../PLAN.md#daño-de-los-jefes)): elige al azar entre sus mecánicas listas; tras la Lluvia de huevos encadena un Escupitajo; el Capullo va al sanador; en la fase 2 ataca un 35% más seguido. Escupitajo 30%, Capullo 15%, Lluvia 40% y Caída 60% de la vida máxima de quien los recibe; avisos un 35% más cortos (mínimo 0,7 s).
+- Menos predecible ([PLAN.md](../../PLAN.md#daño-de-los-jefes)): elige al azar entre sus mecánicas listas; tras la Lluvia de huevos encadena un Escupitajo; el Capullo va al sanador; en la fase 2 ataca un 35% más seguido. Escupitajo 30%, Capullo 15%, Lluvia 40% (en normal; en difícil la reemplazan las Hebras) y Caída 60% de la vida máxima de quien los recibe; avisos un 35% más cortos (mínimo 0,7 s).
 - Mecánica extra: **Charcos que se juntan.** Dos charcos que se tocan forman uno más grande que dura 30 s. Si el grupo suelta los escupitajos en el centro, se queda sin lugar; hay que dejarlos en el borde, uno al lado del otro.
+- **Hebras** (zona con forma, en vez de la Lluvia de huevos): 6 franjas de 6 studs y 70 de largo con pasillos de 6, hacia su objetivo y corridas al azar; caen dos veces (aviso de 1,8 y 1,4 s, enteros) y la segunda tanda cae sobre los pasillos de la primera. 30% de la vida por tanda, cada 14 s (9 s en la fase 2); encadena el Escupitajo. Vida de nivel 1 de 5.000 a 4.300 (6 dic 2026: 166 a 172 s con 5.000).
 
 ## Recompensas
 - Normal: 1 pieza personal (Común o Rara, a veces Épica); guantes, botas y amuletos con más probabilidad.
@@ -50,6 +51,7 @@ Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Cambio de fase | Sube al techo | En juego: reusa `SpiderAggro` |
 | Recibe golpe | | Usa los impactos de la clase que pega |
 | Muere | | En juego: reusa `SpiderDeath` |
+- Hebras: aviso `StripeWarn` (114511436715482) y golpe `RayBlast` (122995624913095), con temblor de cámara.
 
 ## Notas de prueba
 - Caja gris (1 dic 2026): Escupitajo (círculo bajo cada jugador que deja un charco de 10 s y 5 de daño por segundo), Crías (4 por tanda que reventan), Capullo (dardo que ralentiza al 85%, no envuelve) y, al 40%, 6 s inmune, Lluvia de huevos y Caída de radio 10. Falta: capullo con vida y los charcos que se juntan de difícil. Parada sin esquivar, unos 7 de daño por segundo en fase 1 y unos 5 en fase 2.

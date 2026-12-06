@@ -42,6 +42,7 @@ Si el escudo de la fase 2 no se rompe en 40 s, se reabsorbe y lo cura 10% (con 3
 - Menos predecible ([PLAN.md](../../PLAN.md#daño-de-los-jefes)): elige al azar entre sus mecánicas listas; los Orbes caen dos veces seguidas donde está cada uno; tras el Mangual encadena los Orbes y tras el Muro el Mangual; el Muro cruza la sala a la altura del más lejano; en la fase 3 ataca un 40% más seguido. Cetro 20%, Mangual 50%, Orbes 55% por tanda, Muro 60% y Maldición 50% de la vida máxima de quien los recibe (la Sentencia, que siempre alcanza al marcado, sigue con daño fijo); avisos un 35% más cortos (mínimo 0,7 s). Medido en nivel 22 (5 dic 2026): esquivando muere en 183 s sin bajas (tank al 16%); sin esquivar, el grupo cae en 9 a 17 s.
 - En la fase 2, los dos sacerdotes se reviven si el otro vive más de 10 s después de la muerte del primero: el grupo tiene que matarlos casi a la vez.
 - Vida y daño de los jefes y mobs de la mazmorra: ver la [ficha de la mazmorra](../mazmorras/tumba-del-faraon-olvidado.md#qué-cambia-en-difícil).
+- **Rayos del sol eterno** (zona con forma, en vez de los Orbes): 6 franjas de luz de 6 studs y 80 de largo con pasillos de 6, dos tandas (aviso de 1,8 y 1,3 s, enteros), la segunda sobre los pasillos de la primera; 45% de la vida por tanda. Sigue al Mayal como combo.
 
 ## Recompensas
 - Normal: cofre personal con 1 o 2 piezas (Rara, a veces Épica), oro, 10 insignias y a veces una pieza de la apariencia **Custodio de Ankhamon** en su color base.
@@ -60,6 +61,7 @@ Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Cambio de fase | Vuelve al trono (fase 2) / tormenta que despierta (fase 3) | En juego: reusa `PharaohRoar` |
 | Recibe golpe | | Usa los impactos de la clase que pega |
 | Muere | Grito grave y el Sol eterno que se apaga | En juego: `PharaohDeath` |
+- Rayos del sol eterno: aviso `StripeWarn` (114511436715482) y golpe `RayBlast` (122995624913095), con temblor de cámara.
 
 ## Notas de prueba
 - Sin caja gris. Necesita del motor: el escudo que absorbe y la canalización que se corta (ver [Sacerdotisa Momia](sacerdotisa-momia.md#notas-de-prueba)), un Slam con círculos seguros (ya existe: Corona de Krag), el Muro de arena como ataque con hueco, y marcas sobre jugadores con explosión. En un solo jugador (normal) se pone 1 sacerdote en la fase 2 y 1 solo Ankh de piedra en la fase 3.

@@ -114,9 +114,19 @@ return function(t: any)
 		for _, id in { "GrunonHunter", "BroodMother", "KragKing", "SandGuardian", "MummyPriestess", "Pharaoh" } do
 			local found = false
 			for _, phase in Mobs.Mobs[id].Phases do
+				-- La zona reemplaza a otro ataque (`HardAs`) o se suma en difícil.
+				local candidates = {}
 				for _, attackId in phase.Attacks do
-					local swap = Mobs.Attacks[attackId].HardAs
-					local attack = swap and Mobs.Attacks[swap]
+					table.insert(candidates, Mobs.Attacks[attackId].HardAs)
+				end
+				for _, attackId in phase.HardAttacks or {} do
+					table.insert(candidates, attackId)
+				end
+				for _, attackId in candidates do
+					local attack = Mobs.Attacks[attackId]
+					if attack and not attack.FullWindUp then
+						continue
+					end
 					if attack then
 						found = true
 						shaped += 1
