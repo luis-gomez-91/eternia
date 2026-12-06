@@ -10,27 +10,61 @@ Bajo el templo, el Rey Goblin Krag alimenta la raíz madre que pudre el bosque, 
 Cuevas de tierra y piedra del templo atravesadas por raíces negras gruesas que brillan en morado (el color de la zona, como en las Ruinas). Luz baja de cristales morados y antorchas goblin naranjas; el camino se lee por las antorchas. Va de lo goblin (empalizadas, tótems, botín apilado) a lo salvaje (nido de telarañas) y termina en una sala del templo tomada por la raíz madre, con el trono de Krag.
 
 ## Mapa
-Recorrido en línea, de unos 600 studs, que baja en espiral. Duración objetivo: **12 a 15 min en normal** y 15 a 20 en difícil.
+Cueva de raíces con un salón central y dos alas (rehecha el 6 dic 2026, [estructura](../../PLAN.md#estructura-de-una-mazmorra)). Se entra por el sur y se baja hacia el norte: la empalizada y el túnel llevan al **Salón de la Raíz**; de ahí salen el **ala del cazador** (oeste, sube) con Gruñón y el **ala del nido** (este, baja) con la Madre Araña, en el orden que el grupo quiera; la puerta del norte se abre con los dos muertos y lleva a la galería y al trono de Krag. Duración objetivo: **13 a 16 min en normal** (2 más con la sala opcional) y 16 a 20 en difícil.
+
+Plano visto desde arriba (u al este y v al sur, en studs desde la entrada; entre corchetes, la altura del suelo):
 
 ```
-[Puerta de Raíz Negra] (desde las Ruinas)
-   1 Empalizada goblin ── 2 Túnel de las raíces ── 3 Coto de caza (Gruñón)  ◆ control
-                                                          |
-   6 Galería de las estatuas ── 5 Cámara del nido (Madre Araña)  ◆ control ── 4 Puente del nido
-   ◆ control (antes del trono)
-          |
-   7 Trono de Raíz (Rey Goblin Krag) ── salida: raíz que sube a las Ruinas
+ v
+-515        ┌──────────────────────┐
+            │  9 TRONO DE RAÍZ     │  Krag  [-16]  sala hundida, techo 40
+            │  (72 × 90)           │
+-425        └─────────┬────────────┘
+                      │ bajada ▼   ◆ control (antes del trono)
+-392          ┌───────┴───────┐
+              │ 8 GALERÍA     │ [-8]  2 guardianes, charcos
+-328          └───────┬───────┘
+ ┌──────────┐         ║ PUERTA DE KRAG (pide Gruñón y Madre Araña)
+ │4 COTO    │  atajo  ║                         atajo  ┌───────────┐
+ │Gruñón    │╲┄┄┄┄┄┄┄┄║┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄╱│7 NIDO     │
+ │[+4]      │  ╲    ╭─┴─╮                       ╱   │Madre Araña│
+ │(60 × 80) │    ╲  │ ✦ │                           │[-22]      │
+ └────┬─────┘      ╲│SALÓN DE LA RAÍZ│[-12]        │(70 × 80)  │
+      │ sube ▲      ╰─┬─╯ ◆ control                 └─────┬─────┘
+ ┌────┴──────┐  ◄─────┤─────►  ┌──────────────────┐ baja ▼│
+ │3 PERRERA  │◄───────┘└──────►│6 PUENTE DEL NIDO │───────┘
+ │[-4] lobos │    ala oeste    │[-18] sobre el foso│  ala este
+ └────┬──────┘                 └──────────────────┘
+      │ rampa angosta ▲
+ ┌────┴─────┐                ┌─────────┐
+ │5 BOTÍN DE│ (opcional)     │ 2 TÚNEL │ [-8] techo bajo, franjas de raíz
+ │KRAG [+6] │                └────┬────┘
+ └──────────┘                ┌────┴────┐
+                             │1 EMPAL. │ [0]
+-30                          └────┬────┘
+  0                            ENTRADA
+     -150      -95            0            90       150   u
 ```
 
-| # | Sala | Qué pasa | Duración |
-|---|---|---|---|
-| 1 | Empalizada goblin (entrada) | 2 grupos de goblins junto a fogatas: se aprende a matar primero al Chamán | 2 min |
-| 2 | Túnel de las raíces | Trampa: las raíces del techo azotan el suelo en franjas marcadas mientras las Arañas Escupidoras disparan desde nichos | 2 min |
-| 3 | Coto de caza | **Jefe 1: Gruñón el Cazador.** Cepos que quedan en el suelo como zonas a evitar | 2,5 min |
-| 4 | Puente del nido | Evento: romper 3 sacos de huevos que bloquean el puente mientras salen Crías de Araña | 1,5 min |
-| 5 | Cámara del nido | **Jefe 2: Madre Araña.** Charcos de veneno que quedan, crías que explotan y capullos | 2,5 min |
-| 6 | Galería de las estatuas | 2 Guardianes de Musgo dormidos entre estatuas iguales y suelo con raíces que laten; al fondo se abre el atajo | 1,5 min |
-| 7 | Trono de Raíz | **Jefe final: Rey Goblin Krag**, 3 fases | 3,5 min |
+| # | Sala | Centro (u, v), suelo | Tamaño | Qué pasa |
+|---|---|---|---|---|
+| 1 | Empalizada goblin | (0, -62), 0 | 44 × 64 | 2 grupos de goblins junto a fogatas: se aprende a matar primero al Chamán |
+| 2 | Túnel de las raíces | (0, -170), -8 | 30 × 72, techo 18 | Franjas de raíz de pared a pared y Arañas Escupidoras. Al limpiarlo se prende el control del salón |
+| — | Salón de la Raíz | (0, -270), -12 | redondo, 68 | Centro de la mazmorra: punto de control, la puerta de Krag al norte y los dos atajos que vuelven de las recámaras |
+| 3 | Perrera de Gruñón | (-100, -250), -4 | 36 × 48 | Ala oeste: los lobos del cazador y un saqueador. Reja hacia el coto |
+| 4 | Coto de caza | (-140, -350), +4 | 60 × 80 | **Jefe 1: Gruñón el Cazador** (la sala alta) |
+| 5 | Botín de Krag (opcional) | (-95, -185), +6 | redonda, 34 | Repisa sobre la perrera, por una rampa angosta: Capataz, Portaestandarte y 2 Saqueadores cuidan un cofre (oro y una pieza por jugador) |
+| 6 | Puente del nido | (90, -255), -18 | 44 × 64 | Ala este: un puente de tierra de 18 de ancho sobre un foso de 14 de hondo (se sale por las rampas de los extremos); 3 sacos de huevos lo tapan |
+| 7 | Cámara del nido | (150, -350), -22 | 70 × 80 | **Jefe 2: Madre Araña** (la sala hundida) |
+| 8 | Galería de las estatuas | (0, -360), -8 | 40 × 64 | 2 Guardianes de Musgo y suelo con raíces que laten; su reja lleva al trono |
+| 9 | Trono de Raíz | (0, -470), -16 | 72 × 90, techo 40 | **Jefe final: Rey Goblin Krag**, 3 fases |
+
+- **Recámaras de jefe:** las tres conservan el tamaño y lo que estorba de la caja gris (pilar de Gruñón, los dos pilares de la Madre Araña, los del fondo del trono), con el suelo llano para no cambiar las mecánicas medidas; cambia el aspecto (paredes de roca con curvas, techo alto) y no el espacio. Las paredes salen hacia afuera con el ruido, nunca hacia adentro.
+- **Puertas que se cierran:** un muro de raíces tapa la entrada de la recámara cuando el jefe entra en combate (alguien le pegó) y se abre cuando muere o se reinicia. Quien quedó afuera, o murió y reaparece, espera. El jefe no ataca al que se acerca.
+- **Puerta de Krag:** al norte del salón, se abre cuando Gruñón y la Madre Araña están muertos.
+- **Atajos:** al morir Gruñón o la Madre Araña se abre un túnel directo de su recámara al salón (sin volver por la perrera ni por el puente).
+- **Alturas:** el ala oeste sube (el coto es la sala alta, a 16 sobre el salón) y la este baja (el nido, 10 por debajo, y el foso del puente); la galería sube un poco y el trono está hundido. Todas las rampas, de 30° o menos.
+- **Aspecto:** paredes, techo y suelo de Terrain (roca `Slate`, como los riscos del Bosque; suelo de tierra `Ground` con manchas de barro `Mud` y la galería empedrada `Rock`), techo bajo en los pasillos (16 a 18) y alto en las recámaras (34 a 40), arcos de raíz a lo largo de los túneles, braseros goblin y cristales morados con luz.
 
 ## Grupos de mobs entre jefes
 Mobs de nivel 8 en normal (10 en difícil), con la vida y la XP de su ficha; los ayudantes que llaman los jefes y las Crías de Araña no dan XP.
@@ -39,14 +73,16 @@ Mobs de nivel 8 en normal (10 en difícil), con la vida y la XP de su ficha; los
 |---|---|---|
 | 1 Empalizada (2 grupos) | [Goblin Saqueador](../mobs/mob-cuerpo-a-cuerpo.md) + [Chamán Goblin](../mobs/chaman-goblin.md) | 3 + 1 por grupo (8) |
 | 2 Túnel de las raíces | [Araña Escupidora](../mobs/mob-a-distancia.md) en nichos de las paredes | 4 |
-| 4 Puente del nido | [Cría de Araña](../mobs/cria-de-arana.md), de los sacos | Sin tope: 2 por saco cada 8 s hasta romperlo |
-| 6 Galería | [Guardián de Musgo](../mobs/guardian-de-musgo.md) de nivel 9 | 2 |
+| 3 Perrera | Lobo Gris (hostil en la mazmorra) y Goblin Saqueador | 3 + 1 (un lobo más en difícil) |
+| 5 Botín de Krag (opcional) | Capataz Goblin de nivel 9, Portaestandarte y 2 Saqueadores | 4 |
+| 6 Puente del nido | [Cría de Araña](../mobs/cria-de-arana.md), de los sacos | Sin tope: 2 por saco cada 8 s hasta romperlo |
+| 8 Galería | [Guardián de Musgo](../mobs/guardian-de-musgo.md) de nivel 9 | 2 |
 
 **Trampa del túnel (sala 2):** cada 4 s se marcan 2 franjas rojas de 5 studs de ancho, de pared a pared, que se llenan en 1 s; la raíz azota y hace 18 de daño y derriba 1 s. Las franjas cambian de lugar; las arañas disparan a quien se queda quieto.
 
-**Evento del puente (sala 4):** 3 sacos de huevos (300 de vida para un jugador, con la misma escala del grupo que los jefes) tapan el puente. Cada saco suelta 2 crías cada 8 s mientras esté entero. No hay derrota: si se tarda, se juntan más crías.
+**Evento del puente (sala 6):** 3 sacos de huevos (300 de vida para un jugador, con la misma escala del grupo que los jefes) tapan el puente. Cada saco suelta 2 crías cada 8 s mientras esté entero. No hay derrota: si se tarda, se juntan más crías.
 
-**Suelo de la galería (sala 6):** charcos morados de radio 4 que aparecen con 1 s de aviso, duran 5 s y hacen 6 de daño por segundo. Los guardianes se pueden rodear (detectan a 14 studs), pero la puerta del trono se abre al matarlos.
+**Suelo de la galería (sala 8):** charcos morados de radio 4 que aparecen con 1 s de aviso, duran 5 s y hacen 6 de daño por segundo. La reja hacia el trono se abre al matar a los guardianes.
 
 ## Escala por grupo (normal)
 El daño no cambia; la vida de jefes, mobs y sacos sube con el grupo: **×1 con 1 jugador, ×1,8 con 2, ×2,5 con 3 y ×3,2 con 4**. Puesta así en `Data/Dungeons` (tarea 10); se ajusta con la prueba de los 3 jefes en caja gris (tarea 11).
@@ -59,13 +95,13 @@ El daño no cambia; la vida de jefes, mobs y sacos sube con el grupo: **×1 con 
 | Rey Goblin Krag | 10 | 4.000 | [rey-goblin-krag.md](../jefes/rey-goblin-krag.md) |
 
 ## Atajos y puntos de control
-- **Puntos de control** (fogata de raíz donde se reaparece): después de Gruñón, después de la Madre Araña y antes del Trono de Raíz.
-- **Atajo:** al matar a los guardianes de la galería, una raíz se levanta y une la sala 6 con la entrada; quien entra tarde al grupo o reaparece llega al trono en 20 s.
-- **Salida:** al morir Krag, la raíz madre se seca y abre una subida a las Ruinas, junto a la fogata 3. También vale volver a la ciudad.
-- Si muere todo el grupo, el jefe de la sala vuelve a tener toda su vida; los jefes ya derrotados siguen muertos ([PLAN.md](../../PLAN.md#reglas)).
+- **Puntos de control** (fogata de raíz donde se reaparece): en el Salón de la Raíz (se prende al limpiar el túnel) y antes del Trono de Raíz (al limpiar la galería).
+- **Atajos:** un túnel de cada recámara de las alas al salón, que se abre al matar a su jefe.
+- **Salida:** al morir Krag, portal de salida y cofre en el trono. También vale volver a la ciudad.
+- Si muere todo el grupo, el jefe de la sala vuelve a tener toda su vida y la puerta de su recámara se abre; los jefes ya derrotados siguen muertos ([PLAN.md](../../PLAN.md#reglas)).
 
 ## Recompensas
-XP: **unos 1.500 de base** en normal (presupuesto de la [ficha del Bosque](../zonas/bosque-sombrio.md#xp-del-1-al-10)): 718 de los 14 mobs (8 goblins y 4 arañas de nivel 8, a 47; 2 guardianes de nivel 9, a 77) y 800 de los jefes (150, 200 y 450). La primera victoria del día da XP y oro dobles. Loot personal: cada jugador recibe lo suyo.
+XP: **unos 1.500 de base** en normal (presupuesto de la [ficha del Bosque](../zonas/bosque-sombrio.md#xp-del-1-al-10)): 718 de los 14 mobs (8 goblins y 4 arañas de nivel 8, a 47; 2 guardianes de nivel 9, a 77) y 800 de los jefes (150, 200 y 450); la perrera suma unos 190 (4 mobs de nivel 8) y la sala opcional unos 220. **Botín de Krag:** cofre por jugador con 30 de oro (×2 en difícil) y una pieza de la tabla de los jefes. La primera victoria del día da XP y oro dobles. Loot personal: cada jugador recibe lo suyo.
 
 - **Normal:** cada jefe deja 1 pieza (Común o Rara, a veces Épica); el cofre final de Krag, 1 o 2 piezas más, oro (provisorio hasta la Fase 4), 10 insignias y a veces una pieza de la apariencia **Guardián de Raíz Negra** en su color base ([sets.md](../apariencias/sets.md)).
 - **Difícil:** XP ×1,5 (unos 2.250), oro ×2, piezas Raras y Épicas, a veces Legendaria; 20 insignias; la apariencia en otro color; 1% de la montura **Lobo de Raíz Negra** en Krag; título "Vencedor de la Guarida de Raíz Negra".

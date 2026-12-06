@@ -75,22 +75,22 @@ return function(t: any)
 		expect.equal(Dungeons.EntryError(Den, "Normal", five, 4), "TooMany")
 	end)
 
-	t.test("las salas van seguidas hacia -Z desde la entrada", function()
-		local layout = Dungeons.Layout(Den)
-		expect.equal(#layout, #Den.Rooms)
-		expect.equal(layout[1].Start, -Den.EntranceLength)
-		for i = 2, #layout do
-			expect.equal(layout[i].Start, layout[i - 1].End)
+	t.test("en fila, las salas van seguidas hacia -Z desde la entrada", function()
+		local Tomb = Dungeons.ById.ForgottenTomb
+		local layout = Dungeons.Layout(Tomb)
+		expect.equal(#layout, #Tomb.Rooms)
+		local z = -Tomb.EntranceLength
+		for _, placed in layout do
+			expect.equal(placed.Frame.Position.Z, z - placed.Room.Length / 2)
+			z -= placed.Room.Length
 		end
-		local last = layout[#layout]
-		expect.equal(last.Center, (last.Start + last.End) / 2)
 	end)
 
 	t.test("se reaparece en el último punto de control prendido", function()
 		expect.equal(Dungeons.Checkpoint(Den, {}), 0)
 		expect.equal(Dungeons.Checkpoint(Den, { [1] = true }), 0)
-		expect.equal(Dungeons.Checkpoint(Den, { [1] = true, [2] = true }), 0)
-		expect.equal(Dungeons.Checkpoint(Den, { [1] = true, [2] = true, [3] = true }), 3)
+		expect.equal(Dungeons.Checkpoint(Den, { [1] = true, [2] = true }), 2)
+		expect.equal(Dungeons.Checkpoint(Den, { [2] = true, [8] = true }), 8)
 		expect.equal(Dungeons.BossCount(Den), 3)
 	end)
 
@@ -113,17 +113,22 @@ return function(t: any)
 
 	t.test("las partidas de un mismo servidor no se pisan", function()
 		local a, b = Dungeons.Origin(0), Dungeons.Origin(1)
+		-- La cueva con su roca (Build: 12 studs) y la Tumba en fila.
+		local min, max = Dungeons.Bounds(Den, 12)
+		expect.truthy(b.X - a.X > max.X - min.X + 20)
 		local widest = 0
-		for _, room in Den.Rooms do
+		for _, room in Dungeons.ById.ForgottenTomb.Rooms do
 			widest = math.max(widest, room.Width)
 		end
-		expect.truthy((b - a).Magnitude > widest + 100)
-		-- Lejos del mundo (el Bosque llega a x = ±71 y la ciudad cerca de x = 0).
-		expect.truthy(a.X - widest / 2 > 500)
+		expect.truthy(b.X - a.X > widest + 100)
+		-- Lejos del mundo (la ciudad llega a x = 380) y en la grilla de Terrain.
+		expect.truthy(a.X + min.X > 900)
+		expect.equal(a.X % 4, 0)
+		expect.equal(b.X % 4, 0)
 	end)
 
-	t.test("la Guarida tiene las 7 salas y los 3 jefes de la ficha", function()
-		expect.equal(#Den.Rooms, 7)
+	t.test("la Guarida tiene 9 salas, los 3 jefes de la ficha y una sala opcional", function()
+		expect.equal(#Den.Rooms, 9)
 		expect.equal(Dungeons.BossCount(Den), 3)
 		local bosses = {}
 		for index, room in Den.Rooms do
@@ -131,16 +136,165 @@ return function(t: any)
 				table.insert(bosses, { Index = index, Mob = room.Spawns[1].Mob })
 			end
 		end
-		expect.equal(bosses[1].Index, 3)
+		expect.equal(bosses[1].Index, 4)
 		expect.equal(bosses[1].Mob, "GrunonHunter")
-		expect.equal(bosses[2].Index, 5)
+		expect.equal(bosses[2].Index, 7)
 		expect.equal(bosses[2].Mob, "BroodMother")
-		expect.equal(bosses[3].Index, 7)
+		expect.equal(bosses[3].Index, 9)
 		expect.equal(bosses[3].Mob, "KragKing")
-		-- Puntos de control: tras Gruñón, tras la Madre Araña y antes del trono.
-		expect.equal(Dungeons.Checkpoint(Den, { [3] = true }), 3)
-		expect.equal(Dungeons.Checkpoint(Den, { [3] = true, [5] = true }), 5)
-		expect.equal(Dungeons.Checkpoint(Den, { [3] = true, [5] = true, [6] = true }), 6)
+		local optional = Den.Rooms[Dungeons.RoomIndex(Den, "Hoard") :: number]
+		expect.truthy(optional.Optional and optional.Chest)
+		-- Puntos de control: el salón (al limpiar el túnel) y antes del trono.
+		local cave = Den.Cave :: Dungeons.CaveDef
+		expect.truthy(cave.Checkpoints.RootTunnel and cave.Checkpoints.StatueGallery)
+	end)
+
+	t.test("las recámaras de los jefes conservan el tamaño de la caja gris medida", function()
+		local sizes = { HuntingGround = { 60, 80 }, NestChamber = { 70, 80 }, Throne = { 72, 90 } }
+		for id, size in sizes do
+			local room = Den.Rooms[Dungeons.RoomIndex(Den, id) :: number]
+			expect.equal(room.Width, size[1])
+			expect.equal(room.Length, size[2])
+		end
+	end)
+
+	t.test(
+		"puertas: Krag pide los dos jefes, la pelea sella la recámara y la sala opcional no la pide nadie",
+		function()
+			local cave = Den.Cave :: Dungeons.CaveDef
+			local doors: { [string]: Dungeons.DoorDef } = {}
+			for _, door in cave.Doors do
+				doors[door.Id] = door
+				for _, id in door.Opens or {} do
+					expect.truthy(Dungeons.RoomIndex(Den, id))
+					expect.truthy(id ~= "Hoard")
+				end
+				if door.Seal then
+					local index = Dungeons.RoomIndex(Den, door.Seal) :: number
+					expect.truthy(Den.Rooms[index].Boss)
+				end
+			end
+			local krag = doors.KragDoor
+			expect.falsy(Dungeons.DoorOpen(krag, {}, {}))
+			expect.falsy(Dungeons.DoorOpen(krag, { HuntingGround = true }, {}))
+			expect.falsy(Dungeons.DoorOpen(krag, { NestChamber = true }, {}))
+			expect.truthy(Dungeons.DoorOpen(krag, { HuntingGround = true, NestChamber = true }, {}))
+			expect.truthy(Dungeons.DoorOpen(doors.GrunonSeal, {}, {}))
+			expect.falsy(Dungeons.DoorOpen(doors.GrunonSeal, {}, { HuntingGround = true }))
+			-- Cada recámara de jefe se sella y las de las alas tienen atajo al salón.
+			for _, id in { "HuntingGround", "NestChamber", "Throne" } do
+				local sealed = false
+				for _, door in cave.Doors do
+					sealed = sealed or door.Seal == id
+				end
+				expect.truthy(sealed)
+			end
+			local shortcuts = 0
+			for _, tunnel in cave.Tunnels do
+				if tunnel.Shortcut then
+					shortcuts += 1
+					expect.truthy(doors[tunnel.Shortcut])
+				end
+			end
+			expect.equal(shortcuts, 2)
+			for id in cave.Checkpoints do
+				local index = Dungeons.RoomIndex(Den, id) :: number
+				expect.truthy(Den.Rooms[index].Checkpoint)
+			end
+		end
+	)
+
+	t.test("cueva: salas, mobs, puertas y puntos de control caen adentro, con techo", function()
+		local cave = Den.Cave :: Dungeons.CaveDef
+		local function check(point: Vector3, headroom: number)
+			local column = Dungeons.Column(Den, point.X, point.Z)
+			expect.truthy(column.Inside)
+			expect.truthy(column.Ceiling - column.Floor >= headroom)
+			return column
+		end
+		for _, placed in Dungeons.Layout(Den) do
+			local room = placed.Room
+			check(placed.Frame.Position, 14)
+			for _, spawnDef in room.Spawns do
+				local point = placed.Frame:PointToWorldSpace(spawnDef.Offset)
+				expect.truthy((Dungeons.InRoom(placed, point)))
+				local column = check(point, 10)
+				-- Nadie aparece en el foso del puente.
+				expect.falsy(column.Pit)
+			end
+		end
+		for _, door in cave.Doors do
+			check(door.At, 12)
+		end
+		for _, spot in cave.Checkpoints do
+			check(spot, 12)
+		end
+		check(cave.Entrance, 12)
+	end)
+
+	t.test("cueva: las recámaras de los jefes son llanas y enteras", function()
+		for _, placed in Dungeons.Layout(Den) do
+			local room = placed.Room
+			if not room.Boss then
+				continue
+			end
+			for x = -room.Width / 2 + 2, room.Width / 2 - 2, 4 do
+				for z = -room.Length / 2 + 2, room.Length / 2 - 2, 4 do
+					local point = placed.Frame:PointToWorldSpace(Vector3.new(x, 0, z))
+					local column = Dungeons.Column(Den, point.X, point.Z)
+					expect.truthy(column.Inside)
+					expect.equal(column.Floor, placed.Frame.Position.Y)
+					expect.truthy(column.Ceiling - column.Floor >= 8)
+				end
+			end
+		end
+	end)
+
+	t.test("cueva: se llega caminando a todas las salas (pendientes que se suben)", function()
+		-- Recorre las columnas de la cueva desde la entrada: se pasa a la vecina si
+		-- el escalón se sube (MaxSlope) y queda lugar para pasar.
+		local cave = Den.Cave :: Dungeons.CaveDef
+		local step = 4
+		local climb = step * math.tan(math.rad(World.MaxSlope - 5))
+		local function key(i: number, k: number): number
+			return i * 100000 + k
+		end
+		local seen: { [number]: number } = {}
+		local queue = { { math.round(cave.Entrance.X / step), math.round(cave.Entrance.Z / step) } }
+		local start = Dungeons.Column(Den, queue[1][1] * step, queue[1][2] * step)
+		seen[key(queue[1][1], queue[1][2])] = start.Floor
+		local head = 1
+		while head <= #queue do
+			local i, k = queue[head][1], queue[head][2]
+			head += 1
+			local floor = seen[key(i, k)]
+			for _, d in { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
+				local ni, nk = i + d[1], k + d[2]
+				if not seen[key(ni, nk)] then
+					local column = Dungeons.Column(Den, ni * step, nk * step)
+					if column.Inside and column.Floor - floor <= climb and column.Ceiling - column.Floor >= 6 then
+						seen[key(ni, nk)] = column.Floor
+						table.insert(queue, { ni, nk })
+					end
+				end
+			end
+		end
+		for _, placed in Dungeons.Layout(Den) do
+			local center = placed.Frame.Position
+			expect.truthy(seen[key(math.round(center.X / step), math.round(center.Z / step))] ~= nil)
+		end
+	end)
+
+	t.test("cueva: el puente tiene foso a los lados y se sale por las rampas", function()
+		local index = Dungeons.RoomIndex(Den, "NestBridge") :: number
+		local placed = Dungeons.Layout(Den)[index]
+		local floor = placed.Frame.Position.Y
+		local middle = placed.Frame.Position
+		expect.equal(Dungeons.Column(Den, middle.X, middle.Z).Floor, floor)
+		local side = placed.Frame:PointToWorldSpace(Vector3.new(16, 0, 0))
+		local pit = Dungeons.Column(Den, side.X, side.Z)
+		expect.truthy(pit.Pit)
+		expect.truthy(pit.Floor < floor - Dungeons.Cave.PitDepth + 1)
 	end)
 
 	t.test("vida y XP de los jefes y de los mobs cuadran con la ficha", function()

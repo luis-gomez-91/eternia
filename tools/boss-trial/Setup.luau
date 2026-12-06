@@ -94,8 +94,8 @@ local center = World.Shadowwood.OgreClearing
 local zone = (World.SubareaAt(center) :: any).Zone
 
 -- Quita al ogro, llena vida y recurso y pone al grupo a `base` studs al este
--- del claro (a más de 20, o el ogro toma al primero que ve; a menos de unos 25,
--- o lo arrastran más allá de su límite de 38 y se reinicia). Registra la vida
+-- del claro (a menos de unos 25, o lo arrastran más allá de su límite de 38 y
+-- se reinicia; el ogro espera hasta que el tank le pega). Registra la vida
 -- y el maná más bajos de cada uno.
 _G.TrialStage = function(base: number)
 	SS.BossTrial:Invoke("Restore")

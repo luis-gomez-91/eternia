@@ -427,6 +427,7 @@ local function aggro(mob: Mob, player: Player)
 		if
 			other ~= mob
 			and other.state == "Idle"
+			and not other.def.Boss
 			and other.neutral == mob.neutral
 			and (not mob.neutral or (pack and other.def.Id == mob.def.Id))
 			and flatDistance(other.root.Position, mob.root.Position) <= mob.def.LinkRange
@@ -1127,6 +1128,7 @@ local function checkPassives(mob: Mob, attacker: Player?)
 				if
 					other ~= mob
 					and other.state == "Idle"
+					and not other.def.Boss
 					and other.neutral == mob.neutral
 					and flatDistance(other.root.Position, mob.root.Position) <= rules.Flee.Call
 				then
@@ -1942,7 +1944,8 @@ local function approachRange(mob: Mob): number
 end
 
 local function updateIdle(mob: Mob, now: number)
-	local target = findTarget(mob)
+	-- Un jefe espera quieto hasta que alguien lo ataca (DamageService.OnDamaged).
+	local target = if mob.def.Boss then nil else findTarget(mob)
 	if target then
 		aggro(mob, target)
 		return

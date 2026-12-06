@@ -727,6 +727,10 @@ local function run(gen)
 				root.CFrame = CFrame.lookAt(root.Position, Vector3.new(bpos.X, root.Position.Y, bpos.Z))
 			end
 		end
+		-- El jefe espera hasta que alguien lo ataca: empieza el tank.
+		if role ~= "Tank" and not boss:GetAttribute("InCombat") then
+			continue
+		end
 		if now < busy then
 			continue
 		end
