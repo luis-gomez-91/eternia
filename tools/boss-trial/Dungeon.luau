@@ -396,4 +396,64 @@ _G.TrialReset = function()
 	task.wait(2)
 end
 
+-- Golpes grandes de la pelea (cada bajada de 10% o más de la vida de un
+-- jugador), con el segundo, quién, cuánto, la vida del jefe y la distancia al
+-- jefe: dice qué fase castiga a quién. Llamarlo justo después de
+-- _G.TrialStart(n); el registro queda en _G.TrialHitLog.
+_G.TrialHits = function(bossName: string)
+	local log = {}
+	_G.TrialHitLog = log
+	for _, conn in _G.TrialHitConns or {} do
+		conn:Disconnect()
+	end
+	_G.TrialHitConns = {}
+	local began = os.clock()
+	local function watch(player: Player, character: Model)
+		local humanoid = character:WaitForChild("Humanoid") :: Humanoid
+		local last = humanoid.Health
+		table.insert(
+			_G.TrialHitConns,
+			humanoid.HealthChanged:Connect(function(health)
+				local drop = (last - health) / humanoid.MaxHealth
+				last = health
+				if drop < 0.1 then
+					return
+				end
+				local boss = workspace.Enemies:FindFirstChild(bossName)
+				local fraction = if boss
+					then (boss:GetAttribute("Health") or 0) / (boss:GetAttribute("MaxHealth") or 1)
+					else -1
+				local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+				local bossRoot = boss and boss:FindFirstChild("HumanoidRootPart") :: BasePart?
+				local distance = if root and bossRoot
+					then ((root.Position - bossRoot.Position) * Vector3.new(1, 0, 1)).Magnitude
+					else -1
+				table.insert(
+					log,
+					string.format(
+						"%3.0fs %s -%2.0f%% →%2.0f%% jefe %2.0f%% a %2.0f",
+						os.clock() - began,
+						player.Name,
+						drop * 100,
+						health / humanoid.MaxHealth * 100,
+						fraction * 100,
+						distance
+					)
+				)
+			end)
+		)
+	end
+	for _, player in group do
+		if player.Character then
+			watch(player, player.Character)
+		end
+		table.insert(
+			_G.TrialHitConns,
+			player.CharacterAdded:Connect(function(character)
+				watch(player, character)
+			end)
+		)
+	end
+end
+
 return "listo"
