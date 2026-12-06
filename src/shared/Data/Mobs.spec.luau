@@ -79,4 +79,34 @@ return function(t: any)
 		-- El Golpe aplastante es para que lo reciba el tank: daño fijo.
 		expect.equal(Mobs.Attacks.KragCrush.HardPercent, nil)
 	end)
+
+	t.test("las mecánicas que se esquivan de los jefes de la Tumba pegan en % de la vida", function()
+		for _, id in
+			{
+				"GuardianSpear",
+				"GuardianStomp",
+				"GuardianWhirl",
+				"GuardianRain",
+				"AnkhBolt",
+				"AnkhBinding",
+				"AnkhPlague",
+				"PharaohScepter",
+				"PharaohFlail",
+				"PharaohOrbs",
+				"PharaohWall",
+				"PharaohCurse",
+			}
+		do
+			local percent = Mobs.Attacks[id].HardPercent
+			expect.truthy(percent ~= nil and percent > 0 and percent <= 0.6)
+		end
+		-- La Sentencia cae siempre sobre el marcado (el de más vida): daño fijo.
+		expect.equal(Mobs.Attacks.PharaohSentence.HardPercent, nil)
+		-- La última fase de cada uno ataca más seguido en difícil.
+		for _, id in { "SandGuardian", "MummyPriestess", "Pharaoh" } do
+			local phases = Mobs.Mobs[id].Phases
+			local last = phases[#phases]
+			expect.truthy(last.HardCooldown ~= nil and last.HardCooldown < 1)
+		end
+	end)
 end

@@ -121,6 +121,9 @@ export type AttackDef = {
 	-- está el objetivo al empezarla y se avisa `RepeatWindUp` segundos.
 	Repeat: number?,
 	RepeatWindUp: number?,
+	-- Jefes en difícil: veces seguidas en vez de `Repeat` (una lluvia que vuelve
+	-- a caer donde está cada uno: el que no se mueve recibe las dos).
+	HardRepeat: number?,
 	Impact: string?, -- tipo de impacto que se ve en el jugador (Data/Feedback.Impacts)
 	Cue: string?, -- señal de Data/Feedback al soltar el ataque
 	WarnCue: string?, -- señal al empezar el aviso (sonido de aviso)
@@ -174,7 +177,8 @@ export type AttackDef = {
 	-- recibe (sin contar la armadura), así que fallar dos seguidas mata con
 	-- cualquier equipo. `Combo`: al soltarlo encadena este otro ataque (si
 	-- ya está listo), apuntado de nuevo a donde fue el objetivo. `Aim`: a quién apunta en vez
-	-- de a su objetivo (el sanador, el más lejano o uno al azar).
+	-- de a su objetivo (el sanador, el más lejano o uno al azar); no en una
+	-- lluvia (`Barrage`), que ya cae sobre todos.
 	HardPercent: number?,
 	Combo: string?,
 	Aim: ("Healer" | "Farthest" | "Random")?,
@@ -1242,6 +1246,7 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Heavy",
 		Cue = "OgreSmash",
 		WarnCue = "BossWarn",
+		HardPercent = 0.2,
 	},
 	-- Golpe básico del Guardián de Arena en difícil: estocada sin zona roja.
 	GuardianThrust = {
@@ -1268,6 +1273,8 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Heavy",
 		Cue = "OgreStomp",
 		WarnCue = "BossWarn",
+		HardPercent = 0.5,
+		Combo = "GuardianWhirl",
 	},
 	GuardianShield = {
 		Id = "GuardianShield",
@@ -1325,6 +1332,8 @@ local Attacks: { [string]: AttackDef } = {
 		Linger = { Kind = "Pool", Life = 8, Dps = 2, Color = Color3.fromRGB(205, 160, 90) },
 		Impact = "Heavy",
 		Cue = "OgreRock",
+		HardPercent = 0.45,
+		Combo = "GuardianRain",
 	},
 	GuardianRain = {
 		Id = "GuardianRain",
@@ -1341,6 +1350,7 @@ local Attacks: { [string]: AttackDef } = {
 		RepeatWindUp = 1,
 		Impact = "Heavy",
 		Cue = "OgreRock",
+		HardPercent = 0.4,
 	},
 	-- Sacerdotisa Momia (fichas/jefes/sacerdotisa-momia.md).
 	AnkhBolt = {
@@ -1357,6 +1367,8 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Holy",
 		Cue = "ShamanThorn",
 		WarnCue = "BossWarn",
+		HardPercent = 0.3,
+		Aim = "Random",
 	},
 	-- Golpe básico de la Sacerdotisa en difícil: chispa del ankh sin zona roja
 	-- que sigue a su objetivo.
@@ -1390,6 +1402,8 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Holy",
 		Cue = "SpiderSpit",
 		WarnCue = "BossWarn",
+		HardPercent = 0.1,
+		Aim = "Healer",
 	},
 	AnkhLight = {
 		Id = "AnkhLight",
@@ -1441,6 +1455,8 @@ local Attacks: { [string]: AttackDef } = {
 		Spawn = { Mob = "Beetle", Level = 19 },
 		Impact = "Heavy",
 		Cue = "OgreRock",
+		HardPercent = 0.35,
+		Combo = "AnkhBolt",
 	},
 	-- Faraón Ankhamon (fichas/jefes/faraon-ankhamon.md).
 	PharaohScepter = {
@@ -1456,6 +1472,7 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Heavy",
 		Cue = "PharaohScepter",
 		WarnCue = "BossWarn",
+		HardPercent = 0.2,
 	},
 	-- Golpe básico del Faraón en difícil: golpe de cayado sin zona roja.
 	PharaohCrook = {
@@ -1482,6 +1499,8 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Heavy",
 		Cue = "OgreStomp",
 		WarnCue = "BossWarn",
+		HardPercent = 0.5,
+		Combo = "PharaohOrbs",
 	},
 	PharaohOrbs = {
 		Id = "PharaohOrbs",
@@ -1497,6 +1516,9 @@ local Attacks: { [string]: AttackDef } = {
 		Linger = { Kind = "Pool", Life = 6, Dps = 4, Color = Color3.fromRGB(255, 225, 130) },
 		Impact = "Holy",
 		Cue = "OgreRock",
+		HardPercent = 0.55,
+		HardRepeat = 2,
+		RepeatWindUp = 1,
 	},
 	PharaohWall = {
 		Id = "PharaohWall",
@@ -1512,6 +1534,9 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Heavy",
 		Cue = "OgreSmash",
 		WarnCue = "BossWarn",
+		HardPercent = 0.6,
+		Aim = "Farthest",
+		Combo = "PharaohFlail",
 	},
 	PharaohCurse = {
 		Id = "PharaohCurse",
@@ -1526,6 +1551,7 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Holy",
 		Cue = "OgreStomp",
 		WarnCue = "BossWarn",
+		HardPercent = 0.5,
 	},
 	PharaohSentence = {
 		Id = "PharaohSentence",
@@ -2285,6 +2311,7 @@ local Mobs: { [string]: MobDef } = {
 				Attacks = { "GuardianSpear", "GuardianStomp", "GuardianShieldFast", "GuardianWhirl", "GuardianRain" },
 				HardAttacks = { "GuardianThrust" },
 				SpeedMultiplier = 13 / 12,
+				HardCooldown = 0.7,
 				Pause = 1.5,
 				Cue = "GuardianQuake",
 			},
@@ -2322,6 +2349,7 @@ local Mobs: { [string]: MobDef } = {
 				Attacks = { "AnkhBolt", "AnkhBinding", "AnkhLightFast", "AnkhCourt", "AnkhPlague" },
 				HardAttacks = { "AnkhSpark" },
 				CooldownMultiplier = 0.8,
+				HardCooldown = 0.65,
 				Pause = 1.5,
 				Cue = "ShamanAggro",
 			},
@@ -2373,6 +2401,7 @@ local Mobs: { [string]: MobDef } = {
 				Attacks = { "PharaohScepter", "PharaohFlail", "PharaohWall", "PharaohCurse" },
 				HardAttacks = { "PharaohSentence", "PharaohCrook" },
 				CooldownMultiplier = 0.75,
+				HardCooldown = 0.6,
 				Pause = 3,
 				Cue = "PharaohRoar",
 				Healers = {
@@ -2652,6 +2681,7 @@ end
 local KNOWN_PASSIVES = { Pack = true, Flee = true, Enrage = true, Tough = true, Venom = true, Burst = true }
 for id, attack in Attacks do
 	assert(attack.Combo == nil or Attacks[attack.Combo], `{id}: combo desconocido`)
+	assert(attack.Aim == nil or attack.Kind ~= "Barrage", `{id}: una lluvia no apunta (Aim)`)
 end
 
 for id, mob in Mobs do
