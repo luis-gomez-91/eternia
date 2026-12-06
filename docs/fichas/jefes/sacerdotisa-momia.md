@@ -34,6 +34,7 @@ Rol principal: **Sanador y Daño** (el sanador sostiene al grupo y el daño cort
 ## Qué cambia en difícil
 - Golpe básico: **Chispa del ankh** (proyectil sagrado que sigue al objetivo, 24 cada 2,5 s). Su daño en difícil va ×2,2 (`HardDamage`) en vez de ×1,3 ([referencia](../../PLAN.md#daño-de-los-jefes)).
 - Mecánica extra: **Vínculo de ankh.** Cada vez que llama la Corte, une a la sacerdotisa con una de sus momias con un haz dorado visible; mientras el vínculo está, la sacerdotisa recibe **50% menos** de daño. Hay que matar a la momia vinculada (con su escudo) para dejarla vulnerable; si el vínculo dura 15 s, la momia se disuelve y la sacerdotisa se cura 5%.
+- Menos predecible ([PLAN.md](../../PLAN.md#daño-de-los-jefes)): elige al azar entre sus mecánicas listas; el Rayo del ankh va a uno al azar y la Atadura al sanador; tras la Plaga de escarabajos encadena el Rayo; en la fase 2 ataca un 35% más seguido. Rayo 30%, Atadura 10% y Plaga 35% de la vida máxima de quien los recibe; avisos un 35% más cortos (mínimo 0,7 s). Medido en nivel 22 (5 dic 2026): esquivando muere en 206 s sin bajas (sanador al 11%); sin esquivar, el grupo cae a los 125 s.
 - Vida y daño de los jefes y mobs de la mazmorra: ver la [ficha de la mazmorra](../mazmorras/tumba-del-faraon-olvidado.md#qué-cambia-en-difícil).
 
 ## Recompensas

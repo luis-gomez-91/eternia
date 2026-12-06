@@ -1688,7 +1688,8 @@ local function startAttack(mob: Mob, attack: AttackDef, targetRoot: BasePart?, c
 		cue(mob, "Release", data)
 		resolve(mob, attack, data, token)
 		-- Embestidas seguidas: cada una apunta de nuevo al objetivo.
-		for _ = 2, attack.Repeat or 1 do
+		local repeats = if hardBoss(mob) and attack.HardRepeat then attack.HardRepeat else attack.Repeat
+		for _ = 2, repeats or 1 do
 			local target = mob.target
 			local root = target and aliveRoot(target)
 			if mob.token ~= token or not root then
@@ -1707,8 +1708,15 @@ local function startAttack(mob: Mob, attack: AttackDef, targetRoot: BasePart?, c
 		end
 		-- Combo (difícil): enseguida otro ataque hacia donde fue el objetivo,
 		-- si ese ya está listo (no se encadena cada vez).
+		-- Solo si es de la fase en que está (Pisotón → Torbellino del Guardián
+		-- recién en la fase 2).
 		local follow = attack.Combo
-		if follow and hardBoss(mob) and os.clock() >= (mob.readyAt[follow] or 0) then
+		if
+			follow
+			and hardBoss(mob)
+			and os.clock() >= (mob.readyAt[follow] or 0)
+			and table.find(currentAttacks(mob), follow)
+		then
 			task.wait(COMBO_GAP)
 			local root = mob.target and aliveRoot(mob.target)
 			if mob.token ~= token then
