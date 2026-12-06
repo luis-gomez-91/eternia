@@ -492,6 +492,10 @@ table.insert(
 	end)
 )
 
+-- Cada Start() sube la generación: los bucles de un Start anterior terminan.
+-- (Va antes de walkBack: declarada después, ahí era una global nil y nunca caminaba.)
+local generation = 0
+
 -- Al reaparecer en el punto de control, vuelve caminando a la sala del jefe
 -- con PathfindingService (en línea recta se traba en las paredes). Llega a
 -- 30 studs del jefe o se rinde a los 90 s.
@@ -513,11 +517,17 @@ local function walkBack(boss, gen)
 	end
 	hum.AutoRotate = true
 	while gen == generation and hum.Health > 0 and boss.Parent and not near() and os.clock() - started < 90 do
+		-- El jefe puede desaparecer en medio (_G.TrialStage lo vuelve a poner):
+		-- MoveTo(nil) cortaba el piloto con error.
+		local goal = bossPos()
+		if not goal then
+			break
+		end
 		local path = Paths:CreatePath({ AgentRadius = 2, AgentHeight = 5, AgentCanJump = true, WaypointSpacing = 6 })
-		local ok = pcall(path.ComputeAsync, path, root.Position, bossPos())
+		local ok = pcall(path.ComputeAsync, path, root.Position, goal)
 		if not ok or path.Status ~= Enum.PathStatus.Success then
 			-- Sin camino: un tramo en línea recta y probar de nuevo.
-			hum:MoveTo(bossPos())
+			hum:MoveTo(goal)
 			task.wait(1)
 			continue
 		end
@@ -543,11 +553,10 @@ local function walkBack(boss, gen)
 		end
 	end
 	hum:MoveTo(root.Position)
+	_G.PilotWalkBack = (_G.PilotWalkBack or 0) + 1
+	_G.PilotWalkBackTime = os.clock() - started
 	return true
 end
-
--- Cada Start() sube la generación: los bucles de un Start anterior terminan.
-local generation = 0
 
 local function run(gen)
 	-- Al reaparecer o cambiar de clase, Spec tarda un momento.

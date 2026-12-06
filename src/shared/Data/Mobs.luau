@@ -966,6 +966,8 @@ local Attacks: { [string]: AttackDef } = {
 		Aim = "Farthest",
 	},
 	-- Ondas de raíz: una banda que cruza la sala con un hueco por donde pasar.
+	-- En difícil cruza por uno al azar: por el tank solo, la fase 2 no le
+	-- llegaba ni al sanador ni al daño.
 	KragWaves = {
 		Id = "KragWaves",
 		Kind = "Wall",
@@ -981,6 +983,7 @@ local Attacks: { [string]: AttackDef } = {
 		Cue = "OgreRock",
 		WarnCue = "BossWarn",
 		HardPercent = 0.4,
+		Aim = "Random",
 	},
 	-- Golpe aplastante (solo difícil, fases 1 y 3): cono angosto sobre el tank;
 	-- si no hay nadie, sacude toda la sala.
