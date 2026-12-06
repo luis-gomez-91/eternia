@@ -334,6 +334,8 @@ Pasillos que llevan a recámaras grandes, una por jefe, y que no son una sola fi
 - **Caminos opcionales:** una sala lateral con un élite, un cofre o un jefe secreto que da algo extra; quien va rápido la salta.
 - **Atajos:** al matar a un jefe se abre un paso de vuelta al salón central, para no recorrer lo mismo después de morir.
 - Más adelante, variación por partida (qué ala tiene el élite, qué sala opcional está abierta).
+- **Aspecto (decidido el 6 dic 2026):** nada de salas de bloques con paredes rectas y suelo plano; las mazmorras se ven como las zonas. Paredes y suelo de Terrain con relieve por datos (como `GroundAt` de las zonas), con desniveles, rampas, puentes y salas hundidas o altas. La Guarida es una cueva de raíces (roca y tierra con curvas, raíces que cruzan, techo bajo en los pasillos y salas altas para los jefes); la Tumba es piedra tallada, con líneas rectas pero muros rotos, arena que entra por las grietas, escalones y desniveles. Se reusan los objetos y la luz ya aprobados.
+- **Las recámaras de los jefes ya medidos** mantienen su tamaño y lo que estorba al pelear (pilares, bordes): cambia el aspecto, no el espacio, para no tener que volver a ajustarlos; al terminar cada mazmorra se mide una vez cada jefe y nada más.
 
 ### Reglas
 
