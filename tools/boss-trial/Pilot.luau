@@ -16,6 +16,7 @@
 local RS = game:GetService("ReplicatedStorage")
 local Run = game:GetService("RunService")
 local Players = game:GetService("Players")
+local Paths = game:GetService("PathfindingService")
 local player = Players.LocalPlayer
 local Abilities = require(RS.Shared.Data.Abilities)
 local Gear = require(RS.Shared.Data.Gear)
@@ -228,7 +229,51 @@ local function inside(danger, point, pad)
 	return false
 end
 
+-- Charcos, cepos y franjas que quedan en el suelo (workspace.Hazards): con
+-- `_G.PilotDodge`, salen de ellos y no se paran encima.
+local function inHazard(point, pad)
+	local folder = _G.PilotDodge and workspace:FindFirstChild("Hazards")
+	if not folder then
+		return false
+	end
+	for _, part in folder:GetChildren() do
+		if part:IsA("Part") then
+			if part.Shape == Enum.PartType.Cylinder then
+				if ((part.Position - point) * FLAT).Magnitude <= part.Size.Y / 2 + pad then
+					return true
+				end
+			else
+				local local_ = part.CFrame:PointToObjectSpace(point)
+				if math.abs(local_.X) <= part.Size.X / 2 + pad and math.abs(local_.Z) <= part.Size.Z / 2 + pad then
+					return true
+				end
+			end
+		end
+	end
+	return false
+end
+
+-- El punto más cercano a `point` (anillos de 3 a 15 studs) fuera de los charcos.
+local function safeNear(point)
+	if not inHazard(point, MARGIN) then
+		return point
+	end
+	for _, distance in { 3, 5, 7, 9, 12, 15 } do
+		for step = 0, 11 do
+			local angle = step / 12 * 2 * math.pi
+			local q = point + Vector3.new(math.sin(angle), 0, math.cos(angle)) * distance
+			if not inHazard(q, MARGIN) then
+				return q
+			end
+		end
+	end
+	return nil
+end
+
 local function unsafe(point, pad)
+	if inHazard(point, pad) then
+		return true
+	end
 	local now = os.clock()
 	for _, danger in dangers do
 		if danger.ends > now and inside(danger, point, pad) then
@@ -447,6 +492,60 @@ table.insert(
 	end)
 )
 
+-- Al reaparecer en el punto de control, vuelve caminando a la sala del jefe
+-- con PathfindingService (en línea recta se traba en las paredes). Llega a
+-- 30 studs del jefe o se rinde a los 90 s.
+local function walkBack(boss, gen)
+	local char = player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local started = os.clock()
+	local function bossPos()
+		local b = boss:FindFirstChild("HumanoidRootPart")
+		return b and b.Position
+	end
+	local function near()
+		local b = bossPos()
+		return not b or ((b - root.Position) * FLAT).Magnitude < 30
+	end
+	if not hum or not root or near() then
+		return false
+	end
+	hum.AutoRotate = true
+	while gen == generation and hum.Health > 0 and boss.Parent and not near() and os.clock() - started < 90 do
+		local path = Paths:CreatePath({ AgentRadius = 2, AgentHeight = 5, AgentCanJump = true, WaypointSpacing = 6 })
+		local ok = pcall(path.ComputeAsync, path, root.Position, bossPos())
+		if not ok or path.Status ~= Enum.PathStatus.Success then
+			-- Sin camino: un tramo en línea recta y probar de nuevo.
+			hum:MoveTo(bossPos())
+			task.wait(1)
+			continue
+		end
+		local points = path:GetWaypoints()
+		-- Sigue el camino unos 4 s y lo vuelve a calcular (el jefe se mueve).
+		local leg = os.clock()
+		for i = 2, #points do
+			local wp = points[i]
+			if wp.Action == Enum.PathWaypointAction.Jump then
+				hum.Jump = true
+			end
+			hum:MoveTo(wp.Position)
+			local t = os.clock()
+			while ((wp.Position - root.Position) * FLAT).Magnitude > 2.5 and os.clock() - t < 2 do
+				task.wait(0.05)
+				if gen ~= generation or hum.Health <= 0 then
+					return true
+				end
+			end
+			if near() or os.clock() - leg > 4 then
+				break
+			end
+		end
+	end
+	hum:MoveTo(root.Position)
+	return true
+end
+
 -- Cada Start() sube la generación: los bucles de un Start anterior terminan.
 local generation = 0
 
@@ -472,7 +571,8 @@ local function run(gen)
 	if gen ~= generation then
 		return
 	end
-	if role ~= "Tank" then
+	-- Al empezar, el daño y el sanador dejan que el tank tome al jefe.
+	if not walkBack(boss, gen) and role ~= "Tank" then
 		task.wait(3)
 	end
 	local char = player.Character
@@ -484,6 +584,7 @@ local function run(gen)
 	local gcd, busy, nextSwing, swing = 0, 0, 0, 0
 	local pending, pendingTarget
 	local lastMove = 0
+	local poolSince
 	local function fire(id, target)
 		local def = Abilities.Actives[id]
 		local now = os.clock()
@@ -553,6 +654,23 @@ local function run(gen)
 		local foeRoot = foe:FindFirstChild("HumanoidRootPart") or bossRoot
 		-- El sanador se ubica según el jefe (cerca del tank) aunque le pegue a otro.
 		local bpos = if foe == boss or role == "Healer" then bossRoot.Position else foeRoot.Position
+		-- Parado en un charco: sale tras el tiempo de reacción (el tank también, y el
+		-- jefe lo sigue fuera del charco).
+		if now >= dodge.until_ and inHazard(root.Position, 0.5) then
+			poolSince = poolSince or now
+			if now - poolSince > 0.5 then
+				poolSince = nil
+				local goal = escapePoint(root)
+				if goal then
+					dodge.goal = goal
+					-- Envuelto en el capullo la velocidad es 0: sin tope quedaba quieto para siempre.
+					local walk = ((goal - root.Position) * FLAT).Magnitude / math.max(hum.WalkSpeed, 8)
+					dodge.until_ = now + math.min(walk + 0.3, 2.5)
+				end
+			end
+		else
+			poolSince = nil
+		end
 		-- Posición (mientras esquiva, va al lugar seguro).
 		if now < dodge.until_ and dodge.goal then
 			if now - lastMove > 0.15 then
@@ -584,6 +702,11 @@ local function run(gen)
 						want = bpos + (side * 0.8 + back * 0.6).Unit * plan[1]
 					end
 				end
+			end
+			-- No se para en un charco: va al punto libre más cercano a su lugar (quedarse
+			-- quieto lejos deja al tank fuera del alcance de las curas).
+			if want then
+				want = safeNear(want)
 			end
 			-- Girar con CFrame corta la caminata: solo se gira quieto.
 			if want and ((want - root.Position) * flat).Magnitude > 1.5 then
@@ -740,9 +863,10 @@ _G.Pilot = {
 					warn("[Piloto]", err)
 					return
 				end
-				-- Si _G.TrialStage acaba de cambiar al jefe por otro, tarda un momento.
+				-- Si _G.TrialStage acaba de cambiar al jefe por otro, tarda un momento
+				-- (con 3 s, el tank a veces se rendía y el jefe quedaba sin tank).
 				local boss, bossAlive
-				for _ = 1, 15 do
+				for _ = 1, 50 do
 					boss = workspace.Enemies:FindFirstChild(_G.PilotBoss or "TrialOgre")
 					bossAlive = boss and (boss:GetAttribute("Health") or 0) > 0
 					if bossAlive or gen ~= generation then
