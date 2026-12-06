@@ -20,6 +20,7 @@ Claves en `Eternia.csv` con el prefijo `Npc.<Id>.` al hacer la caja gris.
 | Saludo | ¡Por fin alguien con espada! Esos goblins me roban el grano cada noche. | Finally, someone with a blade! Those goblins steal my grain every night. |
 | Tutorial, al llegar | ¡Eh, viajero! ¡Por aquí, junto al molino! | Hey, traveler! Over here, by the mill! |
 | Primera misión, al ofrecerla | ¿Llegaste por el portal? Bien. Los lobos bajaron del bosque y no me dejan acercarme al trigo. Espanta a tres en los campos, al este del molino. | You came through the portal? Good. The wolves came down from the woods and won't let me near the wheat. Thin out three of them in the fields, east of the mill. |
+| Primera misión, mientras caza | Los lobos tienen la barra amarilla: son neutrales y no te atacan hasta que les pegas. La de los goblins es roja: esos van por ti si te acercas. ¡Con tres lobos me basta! | The wolves have a yellow bar: they're neutral and leave you be until you strike. The goblins' bar is red: those come at you if you get close. Three wolves will do! |
 | Primera misión, al entregarla | No eres un viajero cualquiera. Quédate un tiempo: este claro necesita manos como las tuyas. | You're no ordinary traveler. Stay a while: this clearing needs hands like yours. |
 | Historia 1, al terminar | ¿Un mapa del templo viejo? Esto no me gusta nada. | A map of the old temple? I don't like this one bit. |
 | Historia 2 | Un ogro cierra el camino al bosque. Trabaja para el Rey Krag, dicen. | An ogre blocks the road to the forest. Works for King Krag, they say. |

@@ -294,6 +294,32 @@ function InventoryService.GiveShield(player: Player)
 	end
 end
 
+-- Arma inicial: una Común de nivel 1, la de siempre de su clase, que Mara le da
+-- en el tutorial al elegir clase (o al saltarlo). Se la pone. No hace nada si
+-- ya tiene un arma de su clase, puesta o en la mochila.
+function InventoryService.GiveStarterWeapon(player: Player)
+	local data = DataService.Get(player)
+	local classId = classOf(player)
+	if not data or classId == "" then
+		return
+	end
+	local worn = data.Equipped.MainHand
+	if worn and Items.FitsClass(worn, classId) then
+		return
+	end
+	for _, item in data.Inventory do
+		if item.Slot == "MainHand" and Items.FitsClass(item, classId) then
+			return
+		end
+	end
+	local weapon: Items.Item = { Id = "", Slot = "MainHand", Rarity = "Common", Level = 1, Class = classId }
+	local given = InventoryService.Give(player, weapon, "Tutorial")
+	lootRemote:FireClient(player, weapon, given)
+	if given then
+		equip(player, weapon.Id, false)
+	end
+end
+
 local function nextTo(player: Player, npc: Npcs.NpcDef): boolean
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")

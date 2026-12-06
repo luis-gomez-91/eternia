@@ -72,7 +72,10 @@ function Fighter.WalkTo(goal: Vector3, distance: number, interrupt: (() -> any)?
 		local path = PathfindingService:CreatePath({
 			AgentRadius = 2,
 			AgentHeight = 5,
-			AgentCanJump = true,
+			-- Sin saltos en el plan: con ellos manda a trepar paredes del relieve
+			-- (la cima de las Ruinas) en vez de ir por el camino que sube. Si se
+			-- traba, igual salta.
+			AgentCanJump = false,
 			WaypointSpacing = 8,
 		})
 		local ok = pcall(function()

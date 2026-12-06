@@ -643,16 +643,17 @@ Npc.CaptainMara.DungeonBoard,"Once you're stronger, this is where groups form fo
 Npc.CaptainMara.Shadowwood,The Shadowwood awaits. Find Hilda at the mill. Fair winds!,Capitana Mara sobre el portal del Bosque Sombrío,,El Bosque Sombrío te espera. Busca a Hilda en el molino. ¡Buen viento!
 Mob.DeckGoblin,Deck Raider,Glosario: goblins que abordan el barco del tutorial,,Goblin de abordaje
 Npc.CaptainMara.Ship,"Land ho! That's the Citadel of Eternia. Before we dock, show me how you fight.","Capitana Mara en el barco, al empezar el tutorial",,"¡Tierra a la vista! Esa es la Ciudadela de Eternia. Antes de bajar, muéstrame cómo peleas."
-Npc.CaptainMara.Boarders,Goblins on deck! Knock that one overboard.,Capitana Mara cuando sube el primer goblin al barco,,¡Goblins a bordo! Échalo por la borda.
-Npc.CaptainMara.DodgeTip,Watch the red on the deck: that's where the blow lands. Dodge out of it!,Capitana Mara antes de esquivar,,Mira el rojo en la cubierta: ahí cae el golpe. ¡Esquívalo!
-Npc.CaptainMara.AbilitiesTip,"More of them! Use your skills, and when your bar is full, your ultimate.",Capitana Mara antes de usar las habilidades,,"¡Vienen más! Usa tus habilidades y, con la barra llena, tu definitiva."
+Npc.CaptainMara.Weapon,"Here, take this weapon: you'll need it. Now stretch your legs.","Capitana Mara al dar el arma inicial, después de elegir clase",,"Toma esta arma, la vas a necesitar. Ahora estira las piernas."
+Npc.CaptainMara.Boarders,"A goblin climbed aboard at the bow! See its red bar? Red means hostile: step into its red circle and it comes for you. Go get it!",Capitana Mara cuando sube el primer goblin al barco,,"¡Un goblin subió por la proa! ¿Ves su barra roja? Rojo es hostil: si pisas su círculo rojo, va por ti. ¡Ve a buscarlo!"
+Npc.CaptainMara.DodgeTip,"Another one, at the other end! When it swings, red shows on the deck: that's where the blow lands. Dodge out of it!",Capitana Mara antes de esquivar,,"¡Otro, en la otra punta! Cuando ataque, verás rojo en la cubierta: ahí cae el golpe. ¡Esquívalo!"
+Npc.CaptainMara.AbilitiesTip,"Two more over there! Use your skills, and when your bar is full, your ultimate.",Capitana Mara antes de usar las habilidades,,"¡Dos más por allá! Usa tus habilidades y, con la barra llena, tu definitiva."
 Npc.CaptainMara.AfterFight,"Not bad. Come, I'll show you the city.",Capitana Mara tras los 3 goblins del tutorial,,"Nada mal. Ven, te muestro la ciudad."
 Tutorial.Skip,Skip tutorial,Botón para saltar el tutorial,,Saltar tutorial
 Tutorial.Class,Choose your class,Título del selector de clase del tutorial,,Elige tu clase
 Tutorial.Move,"Move with W, A, S and D",Objetivo del tutorial (PC),,"Muévete con W, A, S y D"
 Tutorial.Move.Touch,Move with the joystick,Objetivo del tutorial (táctil),,Muévete con el joystick
-Tutorial.Attack,Defeat the goblin: click to attack,Objetivo del tutorial (PC),,Derrota al goblin: haz clic para atacar
-Tutorial.Attack.Touch,Defeat the goblin: tap the attack button,Objetivo del tutorial (táctil),,Derrota al goblin: toca el botón de ataque
+Tutorial.Attack,"Follow the arrow to the goblin and click to attack",Objetivo del tutorial (PC),,"Sigue la flecha hasta el goblin y haz clic para atacar"
+Tutorial.Attack.Touch,"Follow the arrow to the goblin and tap the attack button",Objetivo del tutorial (táctil),,"Sigue la flecha hasta el goblin y toca el botón de ataque"
 Tutorial.Dodge,Dodge its blow with {key} when the red zone appears,"Objetivo del tutorial (PC, con la tecla de esquivar)",,Esquiva su golpe con {key} cuando aparezca la zona roja
 Tutorial.Dodge.Touch,Dodge its blow with the dodge button when the red zone appears,Objetivo del tutorial (táctil),,Esquiva su golpe con el botón de esquivar cuando aparezca la zona roja
 Tutorial.Abilities,Use a skill ({key}) and your ultimate ({ultimate}),"Objetivo del tutorial (PC, con las teclas)",,Usa una habilidad ({key}) y tu definitiva ({ultimate})
@@ -688,7 +689,7 @@ Npc.LookoutSela.HardMode,"Hard mode takes four, with a tank and a healer. The bo
 Npc.MillerHilda,Hilda the Miller,Nombre de NPC (Claro del Molino),,Molinera Hilda
 Npc.MillerHilda.Greeting,"Finally, someone with a blade! Those goblins steal my grain every night.",Saludo de la molinera,,¡Por fin alguien con espada! Esos goblins me roban el grano cada noche.
 Npc.MillerHilda.TutorialCall,"Hey, traveler! Over here, by the mill!",Hilda llama al jugador al llegar del tutorial,,"¡Eh, viajero! ¡Por aquí, junto al molino!"
-Npc.MillerHilda.TutorialHunt,"The wolves prowl the wheat. Three will do!",Hilda mientras el tutorial pide los lobos,,"Los lobos rondan el trigo. ¡Con tres me basta!"
+Npc.MillerHilda.TutorialHunt,"The wolves have a yellow bar: they're neutral and leave you be until you strike. The goblins' bar is red: those come at you if you get close. Three wolves will do!",Hilda mientras el tutorial pide los lobos,,"Los lobos tienen la barra amarilla: son neutrales y no te atacan hasta que les pegas. La de los goblins es roja: esos van por ti si te acercas. ¡Con tres lobos me basta!"
 Npc.MillerHilda.TutorialBack,"You did it! Come back, I've got your pay.",Hilda cuando el tutorial pide entregar la misión,,"¡Lo lograste! Vuelve, que tengo tu paga."
 Npc.MillerHilda.Invasion,Every half hour they come out of the woods for the mill. Help me hold them off and I'll pay you well.,Hilda presenta el evento de zona,,Cada media hora salen del bosque a por el molino. Ayúdame a frenarlos y te pagaré bien.
 Npc.ScoutNara,Nara the Scout,Nombre de NPC (Bosque Profundo),,Exploradora Nara
@@ -781,7 +782,7 @@ Quest.PathOfLight,Path of Light,Encargo del Bosque Profundo,,Camino de luz
 Quest.PathOfLight.Offer,"Light the 4 firefly lanterns along the Deep Forest. If you get hit while lighting one, start over.",Descripción del encargo,,"Enciende los 4 faroles de luciérnagas del Bosque Profundo. Si te golpean mientras enciendes uno, hay que empezar de nuevo."
 Quest.PathOfLight.Goal1,Lanterns lit: {done}/{total},Objetivo,,Faroles encendidos: {done}/{total}
 Quest.LostScout,Lost Scout,Encargo del Bosque Profundo,,Explorador perdido
-Quest.LostScout.Offer,A wounded scout is stuck behind the webs. Take his barrow to the campfire and keep the beasts away.,Descripción del encargo,,Un explorador herido quedó atrapado tras las telarañas. Lleva su carretilla hasta la fogata y mantén lejos a las bestias.
+Quest.LostScout.Offer,A wounded scout is stranded at the west end of the forest. Take his barrow to the campfire and keep the beasts away.,Descripción del encargo,,Un explorador herido quedó varado en el extremo oeste del bosque. Lleva su carretilla hasta la fogata y mantén lejos a las bestias.
 Quest.LostScout.Goal1,Bring the scout to the campfire,Objetivo,,Lleva al explorador a la fogata
 Quest.WalkingStone,Walking Stone,Encargo de las Ruinas,,Piedra que camina
 Quest.WalkingStone.Offer,The temple statues have woken up. Destroy 6 Moss Guardians. Hit them after they strike.,Descripción del encargo,,Las estatuas del templo despertaron. Destruye 6 Guardianes de Musgo. Pégales después de su golpe.

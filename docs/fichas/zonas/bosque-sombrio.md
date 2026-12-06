@@ -82,7 +82,7 @@ Tablón junto a cada fogata, 4 por subárea. Recolectar sale de lo que sueltan l
 | 5 | Recolectar | Antídoto: 6 glándulas de veneno de Arañas Escupidoras para la exploradora | 2,3% (285 XP) |
 | 6 | Matar | Telarañas en el camino: matar 10 Arañas Escupidoras | 2,3% (285 XP) |
 | 7 | Altar | Camino de luz: encender 4 faroles de luciérnagas por el Bosque Profundo | 2,3% (285 XP) |
-| 8 | Escoltar | Explorador perdido: llevar a un explorador herido desde las telarañas hasta la fogata | 2,3% (285 XP) |
+| 8 | Escoltar | Explorador perdido: llevar a un explorador herido desde el extremo oeste del bosque hasta la fogata, por el sur de las telarañas | 2,3% (285 XP) |
 | 9 | Matar | Piedra que camina: matar 6 Guardianes de Musgo | 2,8% (350 XP) |
 | 10 | Recolectar | Tótems goblin: quitar 5 tótems a los Chamanes Goblin | 2,8% (350 XP) |
 | 11 | Altar | Raíces negras: purificar 4 raíces (5 s de canalizar; cada una despierta a 2 Guardianes de Musgo) | 2,8% (350 XP) |

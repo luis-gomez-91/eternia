@@ -95,6 +95,9 @@ Tutorial.MaxSeconds = 180 -- duración objetivo (se mide en las pruebas, no cort
 Tutorial.MoveDistance = 10
 Tutorial.Goblins = 3
 Tutorial.Mob = "DeckGoblin"
+-- Pasos en los que se pelea: el cliente marca con la flecha al enemigo más
+-- cercano (en el barco) y dibuja el círculo rojo de detección de los hostiles.
+Tutorial.Fights = { Attack = true, Dodge = true, Abilities = true, Hunt = true } :: { [Step]: boolean }
 Tutorial.MobLevel = 1
 -- Distancia (horizontal) a una parada para contar como llegado.
 Tutorial.ArriveRadius = 12
@@ -111,8 +114,14 @@ Tutorial.Ship = {
 	Length = 70, -- en Z
 	Spawn = SHIP + Vector3.new(0, 0, 24), -- popa, mirando a la proa
 	Mara = SHIP + Vector3.new(7, 0, 16),
-	-- Los goblins suben por la proa.
-	MobSpawns = { SHIP + Vector3.new(0, 0, -22), SHIP + Vector3.new(-7, 0, -26), SHIP + Vector3.new(7, 0, -26) },
+	-- Los goblins esperan en la punta del barco más lejos del jugador (la proa al
+	-- empezar), para que vaya él a buscarlos: el primero de cada lista es el del
+	-- paso de atacar.
+	MobSpawns = {
+		-- A un costado de la línea del centro: desde la otra punta, el mástil los tapaba.
+		Bow = { SHIP + Vector3.new(-5, 0, -24), SHIP + Vector3.new(5, 0, -25), SHIP + Vector3.new(0, 0, -29) },
+		Stern = { SHIP + Vector3.new(-5, 0, 27), SHIP + Vector3.new(5, 0, 28), SHIP + Vector3.new(0, 0, 31) },
+	},
 	-- Si el jugador se aleja más que esto del centro (cayó al mar), vuelve a la popa.
 	Bounds = 45,
 }
@@ -192,6 +201,7 @@ Tutorial.TouchObjective =
 -- recorrido, además, la línea de cada parada al llegar.
 Tutorial.MaraLine = {
 	Class = "Ship",
+	Move = "Weapon",
 	Attack = "Boarders",
 	Dodge = "DodgeTip",
 	Abilities = "AbilitiesTip",
@@ -255,6 +265,15 @@ function Tutorial.Apply(progress: Progress, event: Event): boolean
 		progress.Step = NEXT[step] or step
 	end
 	return done
+end
+
+-- Puntos donde aparecen los goblins nuevos: la punta del barco más lejos de
+-- `from` (el jugador), así tiene que ir a buscarlos.
+function Tutorial.SpawnsFor(from: Vector3): { Vector3 }
+	local spawns = Tutorial.Ship.MobSpawns
+	local toBow = ((from - spawns.Bow[1]) * Vector3.new(1, 0, 1)).Magnitude
+	local toStern = ((from - spawns.Stern[1]) * Vector3.new(1, 0, 1)).Magnitude
+	return if toBow >= toStern then spawns.Bow else spawns.Stern
 end
 
 -- Goblins que tiene que haber vivos en este paso: uno para el ataque, otro para

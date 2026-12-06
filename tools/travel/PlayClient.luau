@@ -333,7 +333,9 @@ end
 
 local function altar(def: Quests.QuestDef, objective: Quests.ObjectiveDef, index: number)
 	local point = (objective.Points :: { Vector3 })[index]
-	if go(point, 4) ~= "Arrived" then
+	-- Dentro del alcance del ProximityPrompt (10 studs): los altares grandes
+	-- empujan al personaje y a 4 studs no se llegaba nunca.
+	if go(point, 7) ~= "Arrived" then
 		return
 	end
 	local prompt = findPrompt(def.Id, index)

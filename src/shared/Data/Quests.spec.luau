@@ -137,6 +137,32 @@ return function(t: any)
 		end
 	end)
 
+	t.test("las escoltas pasan lejos de los mobs hostiles de su subárea (solo pelea la emboscada)", function()
+		for _, def in Quests.List do
+			for _, objective in def.Objectives do
+				local route = objective.Route
+				if not route then
+					continue
+				end
+				for _, spawn in World.Subareas[def.Subarea].Spawns do
+					local mob = Mobs.Mobs[spawn.Mob]
+					if mob.Neutral or mob.Boss or mob.Template == "Elite" then
+						continue
+					end
+					for i = 1, #route - 1 do
+						for step = 0, 10 do
+							local point = route[i]:Lerp(route[i + 1], step / 10)
+							local away = ((point - spawn.Position) * Vector3.new(1, 0, 1)).Magnitude
+							if away < mob.AggroRange + 5 then
+								error(`{def.Id}: pasa a {math.round(away)} studs de {spawn.Mob}`)
+							end
+						end
+					end
+				end
+			end
+		end
+	end)
+
 	t.test("la historia 4 pide el colmillo del élite y los tótems de los 3 capataces", function()
 		local state = Quests.NewState()
 		state.Done.BlackRoots = true
