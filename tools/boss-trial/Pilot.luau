@@ -23,6 +23,7 @@ local Loadout = require(RS.Shared.Loadout)
 local Use = RS.Remotes.UseAbility
 local Start = RS.Remotes.StartCast
 local MobData = require(RS.Shared.Data.Mobs)
+local Shapes = require(RS.Shared.Shapes)
 local DODGE = Abilities.Dodge
 local Dash =
 	require(player:WaitForChild("PlayerScripts"):WaitForChild("Client"):WaitForChild("Util"):WaitForChild("Dash"))
@@ -201,6 +202,12 @@ local function inside(danger, point, pad)
 		return math.abs(d) <= danger.width / 2 + pad
 			and math.abs(a) <= danger.span / 2 + pad
 			and math.abs(a - danger.gapOffset) > danger.gap / 2 - pad
+	elseif kind == "Ring" then
+		return Shapes.InRing(danger.center, danger.hole, danger.radius, point, pad)
+	elseif kind == "Cone" then
+		return Shapes.InCone(danger.origin, danger.dir, danger.length, danger.angle, point, pad)
+	elseif kind == "Stripes" then
+		return Shapes.InStripes(danger.stripes, point, pad)
 	elseif kind == "Marks" then
 		-- Marcas: lejos de los marcados (y, si uno está marcado, de los demás).
 		for _, character in danger.marked do
@@ -246,6 +253,18 @@ local function buildDanger(data, attack)
 		if kind == "Bolt" then
 			windUp += (data.Length or 0) / (attack.Speed or 60)
 		end
+	elseif kind == "Slam" and data.Hole then
+		danger = { kind = "Ring", center = data.Origin, hole = data.Hole, radius = data.Radius }
+	elseif kind == "Cone" then
+		danger = {
+			kind = "Cone",
+			origin = data.Origin,
+			dir = (data.Direction * FLAT).Unit,
+			length = data.Length,
+			angle = data.Angle,
+		}
+	elseif kind == "Stripes" then
+		danger = { kind = "Stripes", stripes = data }
 	elseif kind == "Slam" then
 		danger = {
 			kind = "Circles",
@@ -289,7 +308,7 @@ local function escapePoint(root)
 	params.FilterDescendantsInstances = ignore
 	local origin = root.Position
 	local best, bestDistance = nil, math.huge
-	for _, distance in { 3, 5, 7, 9, 12, 15, 18, 22, 26 } do
+	for _, distance in { 3, 5, 7, 9, 12, 15, 18, 22, 26, 30, 36 } do
 		for step = 0, 15 do
 			local angle = step / 16 * 2 * math.pi
 			local offset = Vector3.new(math.sin(angle), 0, math.cos(angle)) * distance

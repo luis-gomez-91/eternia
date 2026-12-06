@@ -147,6 +147,13 @@ local SOUND_IDS = {
 	OgreStomp = "rbxassetid://98681106330906",
 	OgreRock = "rbxassetid://113569782966951",
 	BossWarn = "rbxassetid://107925523957396",
+	RingWarn = "rbxassetid://137385962558509",
+	ConeWarn = "rbxassetid://111796191559552",
+	StripeWarn = "rbxassetid://114511436715482",
+	ShrinkWarn = "rbxassetid://92770625437116",
+	QuakeBoom = "rbxassetid://113922457324827",
+	SweepCrash = "rbxassetid://122907458747864",
+	RayBlast = "rbxassetid://122995624913095",
 	OgreDeath = "rbxassetid://136022581058572",
 	LevelUp = "rbxassetid://85984702288168",
 	WhirlwindSpin = "rbxassetid://120803005244332",
@@ -2140,6 +2147,32 @@ local Cues: { [string]: Cue } = {
 	},
 	WolfDeath = { Effects = { DEATH_PUFF }, Sound = sound("WolfDeath", 0.5, 0.05) },
 	BossWarn = { Sound = sound("BossWarn", 0.65) },
+	-- Zonas con forma de los jefes en difícil: aviso propio de cada forma y golpe grande.
+	RingWarn = { Sound = sound("RingWarn", 0.8) },
+	ConeWarn = { Sound = sound("ConeWarn", 0.8) },
+	StripeWarn = { Sound = sound("StripeWarn", 0.75) },
+	ShrinkWarn = { Sound = sound("ShrinkWarn", 0.85) },
+	QuakeBoom = {
+		Effects = {
+			{ Kind = "Ring", Color = ROCK, Duration = 0.6, Size = 40, Ground = true },
+			{ Kind = "Ring", Color = BRUTE, Delay = 0.12, Duration = 0.6, Size = 26, Ground = true },
+			{ Kind = "Burst", Color = ROCK, Size = 12, Duration = 0.4, Ground = true, Height = 1 },
+		},
+		Sound = sound("QuakeBoom", 0.9, 0.03),
+	},
+	SweepCrash = {
+		Effects = {
+			{ Kind = "Slash", Color = ROCK, Size = 26, Span = 180, Roll = 90, Sweep = 1, Height = 2 },
+			{ Kind = "Ring", Color = ROCK, Delay = 0.1, Duration = 0.5, Size = 20, Ground = true },
+		},
+		Sound = sound("SweepCrash", 0.9, 0.03),
+	},
+	RayBlast = {
+		Effects = {
+			{ Kind = "Ring", Color = Color3.fromRGB(255, 225, 130), Duration = 0.5, Size = 30, Ground = true },
+		},
+		Sound = sound("RayBlast", 0.85, 0.04),
+	},
 	OgreAggro = { Sound = sound("OgreRoar", 0.7, 0, { Pitch = 1.1 }) },
 	OgreDeath = { Effects = { DEATH_PUFF }, Sound = sound("OgreDeath", 0.8) },
 	OgreSmash = {
@@ -2470,6 +2503,7 @@ local Shakes: { [string]: ShakeDef } = {
 	Hit = { Magnitude = 0.35, Duration = 0.12 },
 	Crit = { Magnitude = 0.9, Duration = 0.2 },
 	Hurt = { Magnitude = 0.7, Duration = 0.18 }, -- un mob golpea al propio personaje
+	Quake = { Magnitude = 1.4, Duration = 0.5 }, -- cae una zona con forma de un jefe cerca
 }
 
 -- Arma de cada clase, hecha con piezas pegadas a las manos.
