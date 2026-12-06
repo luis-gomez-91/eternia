@@ -157,6 +157,20 @@ Se cortó en el nivel 7: el piloto no pudo con lo que sigue.
 
 **Decisión (Claude):** la XP por partes de banda queda como está. Lo que desajusta la banda es la dificultad para un personaje nuevo, no la XP: no trae arma, la escolta del explorador y el Ogro le cuestan demasiado, y se sale del Claro en el nivel 3, no en el 4. Sin probar: otras clases, el móvil jugando y la mazmorra en grupo.
 
+### Del 7 al 10 con el arma inicial (6 dic 2026, parcial)
+
+Con `PlayClient` y `Resume`, desde un Warrior armado como el del corte: nivel 7 con 1.670 XP, los encargos del Claro y del Bosque Profundo hechos (menos la escolta), casco, pechera Rara, guantes y botas de nivel 4 a 5 y el arma inicial (Común de nivel 1). Stat principal 19,2 y 231 de vida (sin arma eran 17,7; el set Común del 7 da 23).
+
+| Tramo | Tiempo | Niveles | Muertes | Notas |
+|---|---|---|---|---|
+| Ogro del Claro (historia 2) | 5,5 min | 7 | 3 | Lo mata al cuarto intento, sin esquivar; el segundo murió con el Ogro al 2% |
+| Escolta del explorador (ruta nueva) | 0,6 min | 7 → 8 | 0 | A la primera, sin las arañas del nido |
+| Ruinas: historia 3 y encargos | 7 min útiles | 8 (797 → 1.070 XP) | 3 | Muertes entre los campamentos goblin; no se llegó a los altares |
+
+Se cortó en el nivel 8: el piloto no pudo usar los altares (historia 3 y "Purificar las raíces"). Primero planeaba trepar la pared de la cima con saltos en vez de ir por el camino que sube (corregido: `Fighter.WalkTo` ya no planea saltos) y a 4 studs del altar no llegaba nunca, porque el altar lo empuja (corregido: 7 studs, dentro del `ProximityPrompt`); después, con la vista de Studio sin dibujarse (la cámara quieta en el origen), los `ProximityPrompt` no se activan desde el piloto. Unos 16 min de trabones no cuentan.
+
+**Lo que se sabe:** con el arma inicial, el Ogro se deja matar a un Warrior de nivel 7 que no esquiva (unos 5 min con 3 muertes; esquivando, uno o dos intentos) y la escolta ya no mata. No hace falta tocar al Ogro. **Lo que falta:** medir del 8 al 10 (Ruinas con sus altares, historia 4 y la mazmorra) con Studio a la vista; el estimado de unos 45 min del 7 al 10 sigue sin confirmar.
+
 ## Medido en el juego (3 dic 2026)
 
 Warrior con set Común de placa de su nivel, solo con ataque básico y Tajo, sin esquivar:

@@ -1890,7 +1890,8 @@ local Mobs: { [string]: MobDef } = {
 		WalkSpeed = 12,
 		PatrolSpeed = 5,
 		PatrolRadius = 3,
-		AggroRange = 30,
+		-- Corta: espera en su punta del barco a que el jugador vaya a buscarlo.
+		AggroRange = 12,
 		LinkRange = 0,
 		LeashRange = 40,
 		RespawnTime = 30,

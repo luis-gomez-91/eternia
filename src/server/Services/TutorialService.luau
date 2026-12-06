@@ -4,8 +4,10 @@
 --     de Mara (ArenaService.ShipSpawn, zona Tutorial.Zone: se pelea y se
 --     reaparece ahí). Quien cae al mar vuelve a la popa.
 --   * Avanza con lo que el servidor ve: elegir clase (remoto TutorialAction
---     "ChooseClass", después de SelectClass), moverse, matar sus goblins de
---     abordaje (mobs sueltos de MobService, solo los suyos), esquivar con carga
+--     "ChooseClass", después de SelectClass; Mara le da el arma inicial,
+--     InventoryService.GiveStarterWeapon), moverse, matar sus goblins de
+--     abordaje (mobs sueltos de MobService, solo los suyos, que esperan quietos
+--     en la otra punta del barco hasta que el jugador se acerca), esquivar con carga
 --     (DodgeService.OnDodge) y usar una activa y la definitiva
 --     (CombatService.OnActiveUsed; al llegar a ese paso la barra se llena).
 --   * Con los 3 goblins, a los pocos segundos baja al muelle de la Ciudadela y
@@ -39,6 +41,7 @@ local ArenaService = require(script.Parent.ArenaService)
 local CombatService = require(script.Parent.CombatService)
 local DataService = require(script.Parent.DataService)
 local DodgeService = require(script.Parent.DodgeService)
+local InventoryService = require(script.Parent.InventoryService)
 local MobService = require(script.Parent.MobService)
 local UltimateService = require(script.Parent.UltimateService)
 local WorldService = require(script.Parent.WorldService)
@@ -51,7 +54,6 @@ local FALL_HEIGHT = -4
 type Session = {
 	progress: Tutorial.Progress,
 	mobs: { Model },
-	spawned: number,
 	moveFrom: Vector3?, -- dónde empezó el paso de moverse
 	docked: boolean, -- ya bajó al muelle
 	startedAt: number,
@@ -99,6 +101,8 @@ local function finish(player: Player, completed: boolean)
 	if data then
 		data.Tutorial = true
 	end
+	-- Quien lo salta antes de elegir clase también se va con su arma.
+	InventoryService.GiveStarterWeapon(player)
 	if not completed and player:GetAttribute("Zone") == Tutorial.Zone then
 		WorldService.Travel(player, ArenaService.CitySpawn, World.CityDef.PortalPlaza)
 	end
@@ -169,7 +173,6 @@ local function start(player: Player)
 	local session: Session = {
 		progress = Tutorial.New(),
 		mobs = {},
-		spawned = 0,
 		docked = false,
 		startedAt = os.clock(),
 	}
@@ -189,11 +192,18 @@ local function updateMobs(player: Player, session: Session)
 			end
 		end
 	end
-	local spawns = Tutorial.Ship.MobSpawns
-	while #session.mobs < Tutorial.MobsWanted(session.progress) do
-		local position = spawns[session.spawned % #spawns + 1]
-		session.spawned += 1
-		table.insert(session.mobs, MobService.SpawnLoose(Tutorial.Mob, Tutorial.MobLevel, position, player))
+	local wanted = Tutorial.MobsWanted(session.progress)
+	if #session.mobs >= wanted then
+		return
+	end
+	-- Aparecen quietos en la otra punta del barco: el jugador va a buscarlos.
+	local root = aliveRoot(player)
+	local spawns = Tutorial.SpawnsFor(if root then root.Position else Tutorial.Ship.Spawn)
+	local index = 0
+	while #session.mobs < wanted do
+		index += 1
+		local position = spawns[(index - 1) % #spawns + 1]
+		table.insert(session.mobs, MobService.SpawnLoose(Tutorial.Mob, Tutorial.MobLevel, position))
 	end
 end
 
@@ -240,6 +250,10 @@ end
 
 local function onAction(player: Player, action: unknown)
 	if action == "ChooseClass" then
+		if sessions[player] and sessions[player].progress.Step == "Class" then
+			-- Mara le da un arma Común de nivel 1 de su clase (SelectClass llega antes).
+			InventoryService.GiveStarterWeapon(player)
+		end
 		apply(player, { Kind = "ChooseClass" })
 	elseif action == "Skip" then
 		finish(player, false)

@@ -115,14 +115,35 @@ return function(t: any)
 		expect.truthy(Mobs.Mobs[Tutorial.Mob] ~= nil)
 		expect.truthy(ship.Center.Z - ship.Length / 2 > city.Dock.Z)
 		expect.truthy(ship.Center.Z - ship.Length / 2 - city.Dock.Z < 80)
-		for _, point in { ship.Spawn, ship.Mara, table.unpack(ship.MobSpawns) } do
+		local points = { ship.Spawn, ship.Mara }
+		for _, group in { ship.MobSpawns.Bow, ship.MobSpawns.Stern } do
+			expect.equal(#group, Tutorial.Goblins)
+			table.move(group, 1, #group, #points + 1, points)
+		end
+		for _, point in points do
 			local offset = point - ship.Center
 			expect.truthy(math.abs(offset.X) < ship.Width / 2 - 2)
 			expect.truthy(math.abs(offset.Z) < ship.Length / 2 - 2)
 		end
-		expect.equal(#ship.MobSpawns, Tutorial.Goblins)
 		-- En el barco se pelea (no es la ciudad).
 		expect.truthy(World.CombatAllowed(Tutorial.Zone, ship.Center))
+	end)
+
+	t.test("los goblins esperan en la otra punta del barco, fuera de su distancia de detección", function()
+		local ship = Tutorial.Ship
+		local aggro = Mobs.Mobs[Tutorial.Mob].AggroRange
+		-- Al empezar (en la popa), en la proa; desde la proa, en la popa.
+		expect.equal(Tutorial.SpawnsFor(ship.Spawn), ship.MobSpawns.Bow)
+		expect.equal(Tutorial.SpawnsFor(ship.MobSpawns.Bow[1]), ship.MobSpawns.Stern)
+		for _, from in { ship.Spawn, ship.MobSpawns.Bow[1], ship.MobSpawns.Stern[1] } do
+			for _, point in Tutorial.SpawnsFor(from) do
+				expect.truthy(flat(point - from).Magnitude > aggro * 2)
+			end
+		end
+		-- Desde donde termina el paso de moverse (unos studs hacia la proa), tampoco lo ven.
+		for _, point in ship.MobSpawns.Bow do
+			expect.truthy(flat(point - ship.Spawn).Magnitude - Tutorial.MoveDistance > aggro)
+		end
 	end)
 
 	t.test("las paradas del recorrido están en la terraza y la última frente al portal del Bosque", function()

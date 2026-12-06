@@ -15,6 +15,9 @@
 --     su "Hablar" está apagado.
 --   * Un aro dorado marca la parada a la que hay que llegar (y el portal), y
 --     una cortina negra tapa el viaje del barco al muelle.
+--   * En los pasos de pelea, los hostiles llevan en el suelo su círculo rojo de
+--     detección (los neutrales no) y, en el barco, la flecha dorada lleva al
+--     goblin más cercano: esperan quietos y el jugador va a buscarlos.
 --   * En el Claro, el panel pasa a Hilda: explica el "!" (aceptar) y el "?"
 --     (entregar), con la tecla de hablar en PC o el botón Hablar en táctil; la
 --     flecha (QuestArrowController) lleva a Hilda y después sigue la misión.
@@ -28,6 +31,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Locale = require(ReplicatedStorage.Shared.Locale)
+local MobData = require(ReplicatedStorage.Shared.Data.Mobs)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -54,6 +58,11 @@ local WALK_SPEED = 13
 local WAIT_DISTANCE = 26
 -- Segundos que queda el panel (y Mara en el portal) al terminar.
 local DONE_HOLD = 6
+-- Círculo de detección de los hostiles en los pasos de pelea: hasta qué
+-- distancia del jugador se dibuja, cada cuánto se mueve y su color.
+local AGGRO_SHOW_RANGE = 90
+local AGGRO_TICK = 0.1
+local HOSTILE = Color3.fromRGB(230, 60, 50)
 -- Animación de caminar R15 de Roblox.
 local WALK_ANIMATION = "rbxassetid://507777826"
 
@@ -279,13 +288,14 @@ local function buildPanel()
 	end)
 end
 
--- En PC el panel va arriba al centro; en el Claro, a la izquierda, para no
--- tapar el "!" y el "?" de Hilda que explica. En táctil, siempre a la izquierda.
+-- En PC el panel va arriba al centro; en el Claro y en las peleas, a la
+-- izquierda, para no tapar el "!" y el "?" de Hilda ni la flecha sobre el
+-- enemigo que se busca. En táctil, siempre a la izquierda.
 local function placePanel(step: Tutorial.Step?)
 	if TOUCH then
 		return
 	end
-	local left = step ~= nil and Tutorial.InClearing[step] == true
+	local left = step ~= nil and (Tutorial.InClearing[step] == true or Tutorial.Fights[step] == true)
 	panel.AnchorPoint = if left then Vector2.zero else Vector2.new(0.5, 0)
 	panel.Position = if left then UDim2.fromOffset(12, 170) else UDim2.new(0.5, 0, 0, 64)
 	panel.Size = UDim2.fromOffset(if left then 340 else PANEL_WIDTH, 0)
@@ -456,6 +466,108 @@ local function setRing(position: Vector3?)
 	part.Transparency = 0.4
 	part.Parent = workspace
 	ring = part
+end
+
+-- Enemigos en los pasos de pelea ---------------------------------------------
+-- Los hostiles (barra roja) llevan en el suelo un círculo rojo con su distancia
+-- de detección: si el jugador entra, lo atacan. Los neutrales (barra amarilla)
+-- no lo llevan: no atacan hasta que se les pega. En el barco, la flecha dorada
+-- lleva al goblin más cercano (esperan en la otra punta).
+
+local aggroRings: { [Model]: BasePart } = {}
+local groundParams = RaycastParams.new()
+groundParams.FilterType = Enum.RaycastFilterType.Exclude
+
+local function alive(model: Model): boolean
+	local health = model:GetAttribute("Health")
+	return model.Parent ~= nil and typeof(health) == "number" and health > 0
+end
+
+local function dropRing(model: Model)
+	local part = aggroRings[model]
+	if part then
+		part:Destroy()
+		aggroRings[model] = nil
+	end
+end
+
+local function ringFor(model: Model, radius: number): BasePart
+	local part = aggroRings[model]
+	if part then
+		return part
+	end
+	part = Instance.new("Part")
+	part.Name = "TutorialAggro"
+	part.Shape = Enum.PartType.Cylinder
+	part.Size = Vector3.new(0.15, radius * 2, radius * 2)
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.CastShadow = false
+	part.Material = Enum.Material.Neon
+	part.Color = HOSTILE
+	part.Transparency = 0.85
+	part.Parent = workspace
+	aggroRings[model] = part
+	return part
+end
+
+-- Suelo bajo `position` (sin contar mobs, personajes ni los círculos).
+local function groundBelow(position: Vector3): number
+	local ignore: { Instance } = CollectionService:GetTagged("Enemy")
+	for _, other in Players:GetPlayers() do
+		if other.Character then
+			table.insert(ignore, other.Character)
+		end
+	end
+	for _, part in aggroRings do
+		table.insert(ignore, part)
+	end
+	groundParams.FilterDescendantsInstances = ignore
+	-- Desde un poco arriba: el pivote de algunos mobs ya está en el suelo.
+	local hit = workspace:Raycast(position + Vector3.new(0, 4, 0), Vector3.new(0, -30, 0), groundParams)
+	return if hit then hit.Position.Y else position.Y
+end
+
+local function updateFight(step: string?)
+	local me = playerPosition()
+	local fighting = step ~= nil and Tutorial.Fights[step :: Tutorial.Step] == true
+	local seen: { [Model]: boolean } = {}
+	local nearest: Vector3? = nil
+	local nearestDistance = math.huge
+	if fighting and me then
+		for _, instance in CollectionService:GetTagged("Enemy") do
+			if not instance:IsA("Model") or not alive(instance) then
+				continue
+			end
+			local model = instance :: Model
+			local position = model:GetPivot().Position
+			local distance = ((position - me) * Vector3.new(1, 0, 1)).Magnitude
+			if distance > AGGRO_SHOW_RANGE then
+				continue
+			end
+			if distance < nearestDistance then
+				nearest, nearestDistance = position, distance
+			end
+			local def = MobData.Mobs[model:GetAttribute("MobId") :: string]
+			if def and model:GetAttribute("Neutral") ~= true and model:GetAttribute("InCombat") ~= true then
+				seen[model] = true
+				local part = ringFor(model, def.AggroRange)
+				part.CFrame = CFrame.new(position.X, groundBelow(position) + 0.1, position.Z)
+					* CFrame.Angles(0, 0, math.rad(90))
+			end
+		end
+	end
+	for model in aggroRings do
+		if not seen[model] then
+			dropRing(model)
+		end
+	end
+	-- En el barco, la flecha va al goblin más cercano (en el Claro sigue la misión).
+	if fighting and Tutorial.OnShip[step :: Tutorial.Step] then
+		QuestArrowController.Point(nearest)
+	end
 end
 
 -- Pasos -----------------------------------------------------------------------
@@ -664,6 +776,12 @@ function TutorialController:Start()
 		end
 	end)
 	onStep()
+	task.spawn(function()
+		while true do
+			task.wait(AGGRO_TICK)
+			updateFight(currentStep)
+		end
+	end)
 end
 
 -- El tutorial está en curso (sin terminar ni saltar).

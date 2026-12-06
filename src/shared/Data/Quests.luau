@@ -282,9 +282,11 @@ Quests.List = {
 			{
 				Kind = "Escort",
 				Count = 1,
-				-- El explorador herido va en una carretilla desde detrás de las
-				-- telarañas hasta la fogata del claro de las luciérnagas.
-				Route = { sw(-240, 115), sw(-215, 72), sw(-190, 45), sw(-170, 30), sw(-158, 22) },
+				-- El explorador herido va en una carretilla desde el extremo oeste
+				-- del bosque hasta la fogata del claro de las luciérnagas, al sur
+				-- de las telarañas: a más de 45 studs de sus arañas, que si no
+				-- se sumaban a la emboscada.
+				Route = { sw(-285, 45), sw(-255, 42), sw(-225, 38), sw(-192, 30), sw(-158, 22) },
 				Ambushes = {
 					[2] = { Mob = "VenomSpider", Level = 5, Count = 2 },
 					[3] = { Mob = "GreyWolf", Level = 6, Count = 2 },
