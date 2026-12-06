@@ -221,10 +221,114 @@ end
 -- segundos; en ese caso lo quita, para tener el resumen de lo peleado (los
 -- jefes de la Tumba en difícil para 3 duran varios minutos). Devuelve el
 -- estado de cada uno y el resumen del jefe.
+-- Muestras cada 0,5 s de la pelea en curso (para _G.TrialTimeline).
+local function sample(model: Model)
+	local samples = {}
+	_G.TrialSamples = samples
+	task.spawn(function()
+		local began = os.clock()
+		local root = model:FindFirstChild("HumanoidRootPart") :: BasePart
+		local last = root.Position
+		while _G.TrialOn and model.Parent and root.Parent do
+			task.wait(0.5)
+			local s = {
+				t = os.clock() - began,
+				hp = (model:GetAttribute("Health") or 0) / (model:GetAttribute("MaxHealth") or 1),
+				move = ((root.Position - last) * Vector3.new(1, 0, 1)).Magnitude,
+				shield = model:GetAttribute("Shielded") == true or model:GetAttribute("ShieldHP") ~= nil,
+				reduced = model:GetAttribute("DamageReduction") ~= nil,
+				cast = model:GetAttribute("CastAttack") ~= nil,
+				adds = 0,
+				d = {},
+			}
+			last = root.Position
+			-- Ayudantes: los enemigos vivos a menos de 70 studs del jefe.
+			for _, other in workspace.Enemies:GetChildren() do
+				local r = other:FindFirstChild("HumanoidRootPart") :: BasePart?
+				if
+					other ~= model
+					and r
+					and (other:GetAttribute("Health") or 0) > 0
+					and (r.Position - root.Position).Magnitude < 70
+				then
+					s.adds += 1
+				end
+			end
+			for _, p in group do
+				local c = p.Character
+				local h = c and c:FindFirstChildOfClass("Humanoid")
+				local r = c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
+				s.d[p.Name] = if h
+						and h.Health > 0
+						and r
+					then ((r.Position - root.Position) * Vector3.new(1, 0, 1)).Magnitude
+					else -1
+			end
+			table.insert(samples, s)
+		end
+	end)
+end
+
+-- En qué se fue el tiempo de la última pelea, por tramos de 10 s: vida del
+-- jefe, y cuántas de las 20 muestras de cada tramo el jefe caminó, tuvo
+-- escudo o inmunidad, recibió menos daño (vínculo), canalizó, el tank estuvo
+-- a más de 8 studs, el daño a más de 16, y muertos y ayudantes vivos. Con
+-- `from`, solo desde ese segundo (una respuesta larga del MCP se corta).
+_G.TrialTimeline = function(from: number?): string
+	local s = _G.TrialSamples or {}
+	local lines = {}
+	local i = 1
+	while i <= #s do
+		local a = s[i]
+		local j = i
+		local count = { move = 0, shield = 0, reduced = 0, cast = 0, tank = 0, dps = 0, dead = 0, adds = 0 }
+		while j <= #s and s[j].t < a.t + 10 do
+			local x = s[j]
+			local tank, dps = x.d[group[1].Name] or -1, x.d[group[3] and group[3].Name or ""] or -1
+			count.move += if x.move > 0.75 then 1 else 0
+			count.shield += if x.shield then 1 else 0
+			count.reduced += if x.reduced then 1 else 0
+			count.cast += if x.cast then 1 else 0
+			count.tank += if tank > 8 then 1 else 0
+			count.dps += if dps > 16 then 1 else 0
+			for _, v in x.d do
+				count.dead += if v < 0 then 1 else 0
+			end
+			count.adds = math.max(count.adds, x.adds)
+			j += 1
+		end
+		local b = s[j - 1]
+		if a.t < (from or 0) then
+			i = j
+			continue
+		end
+		table.insert(
+			lines,
+			string.format(
+				"%3d s vida %3.0f→%3.0f%% · camina %d · escudo %d · vínculo %d · canaliza %d · tank lejos %d · daño lejos %d · muertos %d · ayudantes %d",
+				a.t,
+				a.hp * 100,
+				b.hp * 100,
+				count.move,
+				count.shield,
+				count.reduced,
+				count.cast,
+				count.tank,
+				count.dps,
+				count.dead,
+				count.adds
+			)
+		)
+		i = j
+	end
+	return table.concat(lines, "\n")
+end
+
 _G.TrialFight = function(limit: number?)
 	local model = workspace.Enemies:FindFirstChild(_G.TrialBoss)
 	local before = SS.BossTrial:Invoke("Report")
 	_G.TrialOn = true
+	sample(model)
 	local began = os.clock()
 	while os.clock() - began < (limit or 300) do
 		task.wait(1)
@@ -257,6 +361,39 @@ _G.TrialFight = function(limit: number?)
 		)
 	end
 	return table.concat(lines, "\n") .. "\n" .. SS.BossTrial:Invoke("Report")
+end
+
+-- Para el MCP (una llamada no puede esperar toda la pelea): arranca la pelea
+-- del jefe `n` en segundo plano; el resultado queda en _G.TrialOut.
+_G.TrialStart = function(n: number, limit: number?, damage: number?)
+	_G.TrialOut = nil
+	local boss = _G.TrialStage(n, damage)
+	task.spawn(function()
+		_G.TrialOut = _G.TrialFight(limit)
+	end)
+	return boss
+end
+
+-- Partida nueva para volver a pelear: quita a los jefes de la vieja, levanta a
+-- los muertos y arma otra (al morir el final, la partida se cierra). Después,
+-- `_G.Pilot.Start()` en cada cliente y `_G.TrialStart(n)`.
+_G.TrialReset = function()
+	for _, model in workspace.Enemies:GetChildren() do
+		for _, room in bossRooms do
+			if model.Name == room.mob then
+				model:Destroy()
+			end
+		end
+	end
+	for _, player in group do
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if not humanoid or humanoid.Health <= 0 then
+			player:LoadCharacter()
+		end
+	end
+	task.wait(1)
+	SS.Dungeon:Invoke("Start", group, "Hard", CONFIG.Id)
+	task.wait(2)
 end
 
 return "listo"

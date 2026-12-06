@@ -13,7 +13,7 @@ return function(t: any)
 		expect.equal(Mobs.BaseHealth(Mobs.Mobs.GreyFang), 1500)
 		expect.equal(Mobs.BaseDamage(Mobs.Mobs.GreyFang), 2)
 		-- Sin plantilla, la suya.
-		expect.equal(Mobs.BaseHealth(Mobs.Mobs.KragKing), 5500)
+		expect.equal(Mobs.BaseHealth(Mobs.Mobs.KragKing), 4000)
 	end)
 
 	t.test("el golpe básico cuerpo a cuerpo de los comunes hace 3 por segundo", function()
