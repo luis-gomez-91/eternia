@@ -452,9 +452,9 @@ En `Data/Mobs` todos los números son de nivel 1. Los jefes llevan su propia vid
 
 ### Curva de XP
 
-XP para pasar del nivel n al siguiente = XP de un mob común de ese nivel (15 + 4 × n) × los mobs que cuesta ese nivel (8 + 1,9 × (n − 1)): unos 8 mobs al principio y unos 100 al final, redondeado. Los encargos y las mazmorras dan la mayor parte (cerca del 60%), así que matando solo mobs se avanza, pero más lento. Es como WoW, pero bastante más rápido.
+XP para pasar del nivel n al siguiente = XP de un mob común de ese nivel (15 + 4 × n) × los mobs que cuesta ese nivel (20 + 4,1 × (n − 1)): 20 mobs al principio y unos 217 al final, redondeado. Los encargos y las mazmorras dan la mayor parte (cerca del 60%), así que matando solo mobs se avanza, pero más lento. Es como WoW, pero bastante más rápido.
 
-**Los mobs por nivel son provisionales:** se ajustan después de medir en el juego cuánto se tarda de un mob al siguiente ([revisión](fichas/niveles.md#revisión-con-cálculos-3-dic-2026-sin-probar-en-el-juego)). Van en un solo lugar del código, y la XP de encargos y mazmorras se define como parte de la XP de su banda, para que un cambio no obligue a rehacerlas.
+**Los mobs por nivel salen de medir en el juego** cuánto se tarda de un mob al siguiente (unos 15 s; se toman 18 para un jugador de verdad, [medición](fichas/niveles.md#medido-en-el-juego-la-vuelta-por-mob-6-dic-2026)): matando solo mobs, cada banda dura un 25% más que su meta (unas 29 horas hasta el 50), y quien hace también encargos y mazmorras llega en la meta. Van en un solo lugar del código, y la XP de encargos y mazmorras se define como parte de la XP de su banda, para que un cambio no obligue a rehacerlas.
 
 La XP de un mob es personal: cada jugador que le hizo daño recibe la XP completa (campo `XP` de cada mob), sin repartirla. La XP cambia con el color del mob ([reglas](#reglas-de-dificultad)), y los ayudantes que llama un jefe tampoco dan.
 

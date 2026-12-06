@@ -8,8 +8,9 @@ local Progression = {}
 Progression.MaxLevel = 50
 
 -- Mobs de su nivel que cuesta subir: `Base` en el nivel 1 y `PerLevel` más por
--- nivel. Provisional hasta medir en el juego (fichas/niveles.md): se ajusta aquí.
-Progression.MobsPerLevel = { Base = 8, PerLevel = 1.9 }
+-- nivel. Medido en el juego (fichas/niveles.md, "La vuelta por mob"): matando
+-- solo mobs se tarda un 25% más que la meta de cada banda.
+Progression.MobsPerLevel = { Base = 20, PerLevel = 4.1 }
 
 -- Curva de poder (PLAN.md, "Curva de poder"): cada nivel multiplica por esto.
 Progression.PowerGrowth = 1.08

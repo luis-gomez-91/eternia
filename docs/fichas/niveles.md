@@ -1,6 +1,6 @@
 # Tabla de niveles 1 a 50
 
-**Estado:** Borrador para revisar (3 dic 2026) · Reglas en [PLAN.md](../PLAN.md#curva-de-poder) · El código ya usa estas stats para el jugador (3 dic 2026); y los mobs, sus plantillas
+**Estado:** Borrador para revisar (3 dic 2026) · Reglas en [PLAN.md](../PLAN.md#curva-de-poder) · El código ya usa estas stats para el jugador (3 dic 2026); y los mobs, sus plantillas. XP para subir y mobs por nivel [medidos en el juego](#medido-en-el-juego-la-vuelta-por-mob-6-dic-2026) (6 dic 2026)
 
 Jugador con el set Común completo de su nivel y arma Común. Mobs: golpe de un Bruto (cada 2 s); los otros tipos cambian el ritmo, no el daño por segundo.
 
@@ -28,55 +28,55 @@ Los jefes, los objetos (tótems, sacos, estandartes) y los élites de los evento
 
 |Nivel|Stat principal|Multiplicador de daño|Vida placa|Vida tela|Vida mob normal|Golpe normal|Vida élite|Golpe élite|XP para subir|Mobs de su nivel|
 |---|---|---|---|---|---|---|---|---|---|---|
-|1|14|×1,4|155|125|250|6|1.500|12|152|8|
-|2|16|×1,6|167|135|270|6|1.620|13|228|10|
-|3|17|×1,7|181|146|292|7|1.750|14|319|12|
-|4|18|×1,8|195|157|315|8|1.890|15|425|14|
-|5|20|×2,0|211|170|340|8|2.041|16|546|16|
-|6|21|×2,1|228|184|367|9|2.204|18|683|18|
-|7|23|×2,3|246|198|397|10|2.380|19|834|19|
-|8|25|×2,5|266|214|428|10|2.571|21|1.001|21|
-|9|27|×2,7|287|231|463|11|2.776|22|1.183|23|
-|10|29|×2,9|310|250|500|12|2.999|24|1.381|25|
-|11|31|×3,1|335|270|540|13|3.238|26|1.593|27|
-|12|34|×3,4|361|291|583|14|3.497|28|1.821|29|
-|13|36|×3,6|390|315|630|15|3.777|30|2.064|31|
-|14|39|×3,9|422|340|680|16|4.079|33|2.322|33|
-|15|42|×4,2|455|367|734|18|4.406|35|2.595|35|
-|16|46|×4,6|492|397|793|19|4.758|38|2.884|36|
-|17|49|×4,9|531|428|856|21|5.139|41|3.187|38|
-|18|53|×5,3|574|463|925|22|5.550|44|3.506|40|
-|19|58|×5,8|619|500|999|24|5.994|48|3.840|42|
-|20|62|×6,2|669|539|1.079|26|6.474|52|4.190|44|
-|21|67|×6,7|722|583|1.165|28|6.991|56|4.554|46|
-|22|72|×7,2|780|629|1.258|30|7.551|60|4.934|48|
-|23|78|×7,8|843|680|1.359|33|8.155|65|5.329|50|
-|24|85|×8,5|910|734|1.468|35|8.807|70|5.739|52|
-|25|91|×9,1|983|793|1.585|38|9.512|76|6.164|54|
-|26|99|×9,9|1.062|856|1.712|41|10.273|82|6.605|56|
-|27|107|×10,7|1.146|925|1.849|44|11.095|89|7.060|57|
-|28|115|×11,5|1.238|999|1.997|48|11.982|96|7.531|59|
-|29|124|×12,4|1.337|1.078|2.157|52|12.941|104|8.017|61|
-|30|134|×13,4|1.444|1.165|2.329|56|13.976|112|8.519|63|
-|31|145|×14,5|1.560|1.258|2.516|60|15.094|121|9.035|65|
-|32|156|×15,6|1.684|1.358|2.717|65|16.302|130|9.567|67|
-|33|169|×16,9|1.819|1.467|2.934|70|17.606|141|10.114|69|
-|34|183|×18,3|1.965|1.585|3.169|76|19.014|152|10.676|71|
-|35|197|×19,7|2.122|1.711|3.423|82|20.535|164|11.253|73|
-|36|213|×21,3|2.292|1.848|3.696|89|22.178|177|11.846|74|
-|37|230|×23,0|2.475|1.996|3.992|96|23.952|192|12.453|76|
-|38|248|×24,8|2.673|2.156|4.311|103|25.868|207|13.076|78|
-|39|268|×26,8|2.887|2.328|4.656|112|27.938|224|13.714|80|
-|40|290|×29,0|3.118|2.514|5.029|121|30.173|241|14.368|82|
-|41|313|×31,3|3.367|2.716|5.431|130|32.587|261|15.036|84|
-|42|338|×33,8|3.637|2.933|5.866|141|35.194|282|15.720|86|
-|43|365|×36,5|3.928|3.167|6.335|152|38.009|304|16.419|88|
-|44|394|×39,4|4.242|3.421|6.842|164|41.050|328|17.133|90|
-|45|426|×42,6|4.581|3.694|7.389|177|44.334|355|17.862|92|
-|46|460|×46,0|4.948|3.990|7.980|192|47.881|383|18.607|94|
-|47|496|×49,6|5.343|4.309|8.619|207|51.711|414|19.366|95|
-|48|536|×53,6|5.771|4.654|9.308|223|55.848|447|20.141|97|
-|49|579|×57,9|6.233|5.026|10.053|241|60.316|483|20.931|99|
+|1|14|×1,4|155|125|250|6|1.500|12|380|20|
+|2|16|×1,6|167|135|270|6|1.620|13|554|24|
+|3|17|×1,7|181|146|292|7|1.750|14|761|28|
+|4|18|×1,8|195|157|315|8|1.890|15|1.001|32|
+|5|20|×2,0|211|170|340|8|2.041|16|1.274|36|
+|6|21|×2,1|228|184|367|9|2.204|18|1.580|41|
+|7|23|×2,3|246|198|397|10|2.380|19|1.918|45|
+|8|25|×2,5|266|214|428|10|2.571|21|2.289|49|
+|9|27|×2,7|287|231|463|11|2.776|22|2.693|53|
+|10|29|×2,9|310|250|500|12|2.999|24|3.130|57|
+|11|31|×3,1|335|270|540|13|3.238|26|3.599|61|
+|12|34|×3,4|361|291|583|14|3.497|28|4.101|65|
+|13|36|×3,6|390|315|630|15|3.777|30|4.636|69|
+|14|39|×3,9|422|340|680|16|4.079|33|5.204|73|
+|15|42|×4,2|455|367|734|18|4.406|35|5.805|77|
+|16|46|×4,6|492|397|793|19|4.758|38|6.439|82|
+|17|49|×4,9|531|428|856|21|5.139|41|7.105|86|
+|18|53|×5,3|574|463|925|22|5.550|44|7.804|90|
+|19|58|×5,8|619|500|999|24|5.994|48|8.536|94|
+|20|62|×6,2|669|539|1.079|26|6.474|52|9.301|98|
+|21|67|×6,7|722|583|1.165|28|6.991|56|10.098|102|
+|22|72|×7,2|780|629|1.258|30|7.551|60|10.928|106|
+|23|78|×7,8|843|680|1.359|33|8.155|65|11.791|110|
+|24|85|×8,5|910|734|1.468|35|8.807|70|12.687|114|
+|25|91|×9,1|983|793|1.585|38|9.512|76|13.616|118|
+|26|99|×9,9|1.062|856|1.712|41|10.273|82|14.578|123|
+|27|107|×10,7|1.146|925|1.849|44|11.095|89|15.572|127|
+|28|115|×11,5|1.238|999|1.997|48|11.982|96|16.599|131|
+|29|124|×12,4|1.337|1.078|2.157|52|12.941|104|17.659|135|
+|30|134|×13,4|1.444|1.165|2.329|56|13.976|112|18.752|139|
+|31|145|×14,5|1.560|1.258|2.516|60|15.094|121|19.877|143|
+|32|156|×15,6|1.684|1.358|2.717|65|16.302|130|21.035|147|
+|33|169|×16,9|1.819|1.467|2.934|70|17.606|141|22.226|151|
+|34|183|×18,3|1.965|1.585|3.169|76|19.014|152|23.450|155|
+|35|197|×19,7|2.122|1.711|3.423|82|20.535|164|24.707|159|
+|36|213|×21,3|2.292|1.848|3.696|89|22.178|177|25.997|164|
+|37|230|×23,0|2.475|1.996|3.992|96|23.952|192|27.319|168|
+|38|248|×24,8|2.673|2.156|4.311|103|25.868|207|28.674|172|
+|39|268|×26,8|2.887|2.328|4.656|112|27.938|224|30.062|176|
+|40|290|×29,0|3.118|2.514|5.029|121|30.173|241|31.483|180|
+|41|313|×31,3|3.367|2.716|5.431|130|32.587|261|32.936|184|
+|42|338|×33,8|3.637|2.933|5.866|141|35.194|282|34.422|188|
+|43|365|×36,5|3.928|3.167|6.335|152|38.009|304|35.941|192|
+|44|394|×39,4|4.242|3.421|6.842|164|41.050|328|37.493|196|
+|45|426|×42,6|4.581|3.694|7.389|177|44.334|355|39.078|200|
+|46|460|×46,0|4.948|3.990|7.980|192|47.881|383|40.696|205|
+|47|496|×49,6|5.343|4.309|8.619|207|51.711|414|42.346|209|
+|48|536|×53,6|5.771|4.654|9.308|223|55.848|447|44.029|213|
+|49|579|×57,9|6.233|5.026|10.053|241|60.316|483|45.745|217|
 |50|625|×62,5|6.731|5.428|10.857|261|65.141|521|—|—|
 
 ## Revisión con cálculos (3 dic 2026, sin probar en el juego)
@@ -96,6 +96,37 @@ Los jefes, los objetos (tótems, sacos, estandartes) y los élites de los evento
 | 40–50 | 175.583 | 906 | 3,8 | 8 |
 
 **Problema:** en total son unas 11 horas matando solo mobs, y el plan pide de 20 a 25 y que matar mobs sea la vía lenta. Con encargos y mazmorras se llegaría al 50 bastante antes. Los 15 s son un supuesto: medirlo en el juego antes de cambiar la fórmula. Si se confirma, los mobs por nivel tienen que subir al menos al doble.
+
+Esta tabla es de la fórmula vieja (8 + 1,9 mobs por nivel). Se midió y se cambió el 6 dic 2026: ver la sección siguiente.
+
+## Medido en el juego: la vuelta por mob (6 dic 2026)
+
+Con el medidor de [tools/travel](../../tools/travel/README.md): un piloto que camina hasta el mob común más cercano de la subárea (sin jefes ni élites), lo mata con básico y activas por prioridad y, si quedó bajo la mitad de la vida, descansa hasta el 95%. Warrior en PC con el set Común completo de su nivel y los puntos en las activas, 15 mobs por subárea. No esquiva. Las muertes cuentan (10 s y la vuelta desde la fogata); no cuenta el rato en que el piloto se trabó contra rocas o árboles hasta cambiar de mob (camina en línea recta).
+
+| Subárea | Nivel | Por mob | Camina | Pelea | Descansa | Muertes |
+|---|---|---|---|---|---|---|
+| Claro del Molino | 2 | 10,6 s | 4,6 | 6,0 | 0 | 0 |
+| Bosque Profundo | 5 | 10,3 s | 7,2 | 3,1 | 0 | 0 |
+| Ruinas del Templo | 9 | 23,1 s | 6,3 | 10,5 | 1,6 | 3 |
+| Oasis de Sal | 11 | 13,2 s | 4,5 | 5,6 | 1,3 | 2 |
+| Mar de Dunas | 15 | 11,1 s | 2,6 | 4,5 | 2,3 | 2 |
+| Ciudad Enterrada | 19 | 22,9 s | 4,8 | 5,2 | 10,2 | 3 |
+
+**Promedio:** 14,3 s por mob en el Bosque Sombrío y 15,6 s en las Arenas Rojas, unos 15 s: el supuesto de la revisión era bueno. La pelea es corta porque los mobs vienen en grupo y Tajo les pega a varios (muchos caen con 0 s de caminata); lo que la alarga son los grupos que se juntan (goblins con chamanes en las Ruinas, momias con sacerdotes en la Ciudad Enterrada), que traen muertes y descansos largos. Un jugador de verdad tarda más (elige a quién pegar, rodea árboles, lee los avisos) y muere menos (esquiva): se toman **18 s por mob** (15 medidos y 20% más).
+
+**Decisión (Claude):** matando solo mobs, cada banda dura un 25% más que su meta. Así, si los encargos y las mazmorras dan el 60% de la XP con una vez y media la XP por hora de los mobs, el que juega de todo llega a la meta (0,4 + 0,6 / 1,5 = 0,8, y 0,8 × 1,25 = 1). Para eso los mobs por nivel pasan de 8 + 1,9 × (n − 1) a **20 + 4,1 × (n − 1)** (`Progression.MobsPerLevel`): 20 al principio y 217 en el nivel 49.
+
+| Banda | XP | Mobs de su nivel | Horas solo con mobs (18 s) | Con 15 s | Meta solo con mobs (meta × 1,25) | Meta del plan |
+|---|---|---|---|---|---|---|
+| 1–10 | 12.450 | 328 | 1,6 | 1,4 | 1,9 | 1,5 |
+| 10–20 | 56.359 | 754 | 3,8 | 3,1 | 3,75 | 3 |
+| 20–30 | 132.829 | 1.164 | 5,8 | 4,8 | 5,6 | 4,5 |
+| 30–40 | 242.099 | 1.574 | 7,9 | 6,6 | 7,5 | 6 |
+| 40–50 | 384.169 | 1.983 | 9,9 | 8,3 | 10 | 8 |
+
+En total, unas 29 horas matando solo mobs y unas 23 jugando de todo. La primera banda queda algo más corta a propósito: ahí pesan el tutorial, la historia y la primera mazmorra.
+
+**Lo que queda:** la XP de encargos, mazmorras, eventos y tutorial sigue con los números viejos y ahora vale menos de la mitad de lo pensado (el tutorial da 80 y subir del 1 al 2 cuesta 380); se recalcula en la tarea siguiente. Sin medir: otras clases (un tirador camina menos), el Mage y el móvil. Las Ruinas del Templo y la Ciudad Enterrada matan bastante a un Warrior que no esquiva: mirarlo cuando se midan los rangos en peleas de verdad.
 
 ## Medido en el juego (3 dic 2026)
 
