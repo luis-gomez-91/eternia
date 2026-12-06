@@ -325,7 +325,7 @@ Hay una mazmorra por zona, para 1 a 4 jugadores, con 3 jefes cada una: 2 interme
 
 ### Estructura de una mazmorra
 
-Pasillos que llevan a recámaras grandes, una por jefe, y que no son una sola fila (decidido el 5 dic 2026; las mazmorras hechas todavía son salas en fila):
+Pasillos que llevan a recámaras grandes, una por jefe, y que no son una sola fila (decidido el 5 dic 2026; la Guarida ya es así, la Tumba todavía es una fila de salas):
 
 - **Pasillos** con mobs comunes, algún élite y una trampa o mecánica del entorno, que llevan a cada recámara.
 - **Recámaras de jefe** grandes y cada una con su forma (pilares, desniveles, agua, un puente), porque ahí viven las mecánicas. El jefe no ataca al que se acerca: espera quieto hasta que alguien lo ataca (decidido el 6 dic 2026, para que el grupo se prepare y elija cuándo empezar; vale para todos los jefes, de mazmorra y del mundo, no para sus ayudantes ni los mobs de la sala). Al empezar la pelea, la puerta se cierra detrás del grupo; al matar al jefe se abre la salida: no se sigue sin matar al jefe que toca.
