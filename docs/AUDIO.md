@@ -259,6 +259,8 @@ Fase 3 (fichas del 2 dic 2026): los mobs de las Arenas Rojas y la Tumba (Escorpi
 
 Zona 2 (2 dic 2026): sonidos propios `ScorpionHiss` (137632355872319), `ScorpionClaw` (139148665850199), `ScorpionDeath` (87835385203385), `BanditShout` (134514946355190), `BanditSlash` (106094083953266), `BanditDeath` (128724277493959), `BanditDrum` (115078053496342), `MummyGroan` (109010433303333), `MummyStrike` (112628125718013), `MummyDeath` (100391776948712), `ScarabSkitter` (105448623503207), `PharaohRoar` (74987251961374), `PharaohScepter` (110370623756327), `PharaohDeath` (126634155664491), `SunShield` (75114268778134), `SandPour` (98679924673648); aprobados por la moderación y en juego (2 dic 2026), cableados en `Data/Feedback` (`BanditDrum` es el aviso del Cabecilla del Tambor).
 
+Zonas con forma de los jefes en difícil (6 dic 2026, `assets/audio/bosses/`): avisos `RingWarn` (137385962558509, anillo: Gruñón y Sacerdotisa), `ConeWarn` (111796191559552, Guardián), `StripeWarn` (114511436715482, franjas: Madre Araña y Faraón) y `ShrinkWarn` (92770625437116, Krag), y golpes `QuakeBoom` (113922457324827), `SweepCrash` (122907458747864) y `RayBlast` (122995624913095). Generados, recortados y normalizados a −1 dB (el primer `StripeWarn` salió a −9 dB y otro casi mudo: descartados); aprobados por la moderación y en juego (`Data/Feedback`).
+
 Fase 0: los 3 mobs y el jefe de prueba tienen sus propios sonidos de ElevenLabs, subidos a Roblox (16, IDs en `Data/Feedback` y `assets/audio/generated.json`). Lo que usa cada uno está en su ficha.
 
 ## Música

@@ -360,6 +360,14 @@ local function shake(def: Feedback.ShakeDef)
 	shakeUntil = now + def.Duration
 end
 
+-- Sacudida de cámara por nombre (Data/Feedback.Shakes), p. ej. al caer una zona grande de un jefe.
+function FeedbackController.Shake(name: string)
+	local def = Feedback.Shakes[name]
+	if def then
+		shake(def)
+	end
+end
+
 -- Se aplica después de que la cámara se mueve, así no se acumula entre frames.
 local function applyShake()
 	local remaining = shakeUntil - os.clock()

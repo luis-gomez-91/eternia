@@ -1288,5 +1288,54 @@
     "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A magical singularity opening, a deep swirling vortex hum pulling inward with crackling energy.",
     "duration": 2.5,
     "assetId": "111899020497100"
+  },
+  "RingWarn": {
+    "variant": "bosses/RingWarn",
+    "folder": "bosses",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A colossal circular shockwave gathering all around, a deep rising earth rumble swelling outward with grinding stone, ominous and powerful, building tension.",
+    "duration": 1.8,
+    "assetId": "137385962558509"
+  },
+  "ConeWarn": {
+    "variant": "bosses/ConeWarn",
+    "folder": "bosses",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A giant warrior raising a huge weapon for a massive sweeping strike, a heavy rising whoosh with a deep metallic ring, ominous.",
+    "duration": 1.5,
+    "assetId": "111796191559552"
+  },
+  "StripeWarn": {
+    "variant": "bosses/StripeWarn",
+    "folder": "bosses",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. Glowing magic runes igniting in a row along a stone floor, a loud building arcane whoosh and crackle rising to a peak, ominous.",
+    "duration": 1.5,
+    "assetId": "114511436715482"
+  },
+  "ShrinkWarn": {
+    "variant": "bosses/ShrinkWarn",
+    "folder": "bosses",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. The ground closing in from every side, a long ominous rumble of thick roots and stone crawling inward, slowly rising tension.",
+    "duration": 2.0,
+    "assetId": "92770625437116"
+  },
+  "QuakeBoom": {
+    "variant": "bosses/QuakeBoom",
+    "folder": "bosses",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A colossal ground-shaking impact boom, a deep heavy thud with rumbling debris, powerful and short.",
+    "duration": 1.2,
+    "assetId": "113922457324827"
+  },
+  "SweepCrash": {
+    "variant": "bosses/SweepCrash",
+    "folder": "bosses",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A massive weapon sweeping through the air and crashing across the ground, a huge whoosh ending in a heavy crunch.",
+    "duration": 1.0,
+    "assetId": "122907458747864"
+  },
+  "RayBlast": {
+    "variant": "bosses/RayBlast",
+    "folder": "bosses",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. Several beams of magical light blasting down onto stone at once, a bright crackling explosion with a deep thump.",
+    "duration": 1.0,
+    "assetId": "122995624913095"
   }
 }

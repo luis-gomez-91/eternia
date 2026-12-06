@@ -10,11 +10,13 @@ local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local MobData = require(ReplicatedStorage.Shared.Data.Mobs)
 local MobMotions = require(ReplicatedStorage.Shared.Data.MobMotions)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Shapes = require(ReplicatedStorage.Shared.Shapes)
 local Effects = require(script.Parent.Parent.Feedback.Effects)
 local Locale = require(ReplicatedStorage.Shared.Locale)
 local FeedbackController = require(script.Parent.FeedbackController)
@@ -126,6 +128,237 @@ local function circleTelegraph(center: Vector3, radius: number, duration: number
 	linear(fill, duration, { Size = Vector3.new(0.08, radius * 2, radius * 2) })
 
 	finish({ outline, fill }, duration)
+end
+
+-- Zonas con forma (jefes en difícil, Shared/Shapes) ----------------------------
+-- Se arman con triángulos (dos cuñas cada uno) para que el anillo y el cono
+-- sean exactos y parejos. Mientras avisan se encienden poco a poco y una línea
+-- marca el tiempo; al caer destellan y la cámara tiembla (FeedbackController).
+
+local SHAPE_SEGMENTS = 48
+local SHAPE_THICKNESS = 0.06
+-- Transparencia del relleno al empezar y al terminar el aviso.
+local SHAPE_START = 0.85
+local SHAPE_END = 0.4
+-- La línea del tiempo, más clara que la zona.
+local SWEEP_COLOR = Color3.fromRGB(255, 210, 120)
+-- A esta distancia o menos del centro de la zona, el golpe sacude la cámara.
+local QUAKE_DISTANCE = 70
+
+local function wedge(color: Color3): WedgePart
+	local part = Instance.new("WedgePart")
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.CastShadow = false
+	part.Material = Enum.Material.Neon
+	part.Color = color
+	part.Transparency = SHAPE_START
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	part.Parent = folder
+	return part
+end
+
+-- Triángulo a, b, c (ya en el suelo) con dos cuñas.
+local function triangle(a: Vector3, b: Vector3, c: Vector3, color: Color3, parts: { BasePart })
+	local ab, ac, bc = b - a, c - a, c - b
+	local abd, acd, bcd = ab:Dot(ab), ac:Dot(ac), bc:Dot(bc)
+	if abd > acd and abd > bcd then
+		c, a = a, c
+	elseif acd > bcd and acd > abd then
+		a, b = b, a
+	end
+	ab, ac, bc = b - a, c - a, c - b
+	local cross = ac:Cross(ab)
+	if cross.Magnitude < 1e-4 or bc.Magnitude < 1e-4 then
+		return
+	end
+	local right = cross.Unit
+	local up = bc:Cross(right).Unit
+	local back = bc.Unit
+	local height = math.abs(ab:Dot(up))
+	local first = wedge(color)
+	first.Size = Vector3.new(SHAPE_THICKNESS, height, math.abs(ab:Dot(back)))
+	first.CFrame = CFrame.fromMatrix((a + b) / 2, right, up, back)
+	local second = wedge(color)
+	second.Size = Vector3.new(SHAPE_THICKNESS, height, math.abs(ac:Dot(back)))
+	second.CFrame = CFrame.fromMatrix((a + c) / 2, -right, up, -back)
+	table.insert(parts, first)
+	table.insert(parts, second)
+end
+
+-- Punto del suelo a `radius` de `center` en el ángulo `angle` (desde +Z).
+local function around(center: Vector3, radius: number, angle: number): Vector3
+	return center + Vector3.new(math.sin(angle), 0, math.cos(angle)) * radius
+end
+
+-- Anillo (o disco, con `hole` 0) entre dos ángulos.
+local function annulus(
+	center: Vector3,
+	hole: number,
+	radius: number,
+	from: number,
+	to: number,
+	color: Color3,
+	parts: { BasePart }
+)
+	local steps = math.max(4, math.ceil(SHAPE_SEGMENTS * (to - from) / (2 * math.pi)))
+	for index = 0, steps - 1 do
+		local a1 = from + (to - from) * index / steps
+		local a2 = from + (to - from) * (index + 1) / steps
+		local outer1, outer2 = around(center, radius, a1), around(center, radius, a2)
+		if hole > 0.05 then
+			local inner1, inner2 = around(center, hole, a1), around(center, hole, a2)
+			triangle(inner1, outer1, outer2, color, parts)
+			triangle(inner1, outer2, inner2, color, parts)
+		else
+			triangle(center, outer1, outer2, color, parts)
+		end
+	end
+end
+
+-- Corre `step(alpha)` cada cuadro durante `duration` segundos.
+local function animate(duration: number, step: (number) -> ())
+	local start = os.clock()
+	local connection
+	connection = RunService.Heartbeat:Connect(function()
+		local alpha = math.min(1, (os.clock() - start) / duration)
+		step(alpha)
+		if alpha >= 1 then
+			connection:Disconnect()
+		end
+	end)
+end
+
+-- Se enciende durante el aviso y destella al caer.
+local function brighten(parts: { BasePart }, duration: number)
+	for _, part in parts do
+		linear(part, duration, { Transparency = SHAPE_END })
+	end
+	task.delay(duration, function()
+		for _, part in parts do
+			part.Transparency = 0.1
+			TweenService:Create(part, TweenInfo.new(0.35, Enum.EasingStyle.Quad), { Transparency = 1 }):Play()
+			Debris:AddItem(part, 0.4)
+		end
+	end)
+end
+
+-- Círculo de bloques finos que se va moviendo de un radio a otro (el tiempo
+-- que queda: en el anillo se cierra hacia el hueco seguro).
+local function sweepCircle(center: Vector3, from: number, to: number, duration: number)
+	local count = 32
+	local blocks: { Part } = {}
+	for _ = 1, count do
+		local part = flatPart()
+		part.Color = SWEEP_COLOR
+		part.Transparency = 0.25
+		part.Parent = folder
+		table.insert(blocks, part)
+	end
+	animate(duration, function(alpha)
+		local radius = from + (to - from) * alpha
+		local chord = 2 * math.pi * radius / count + 0.1
+		for index, part in blocks do
+			local angle = (index - 0.5) / count * 2 * math.pi
+			local spot = around(center, radius, angle) + Vector3.new(0, 0.2, 0)
+			part.Size = Vector3.new(chord, 0.1, 0.5)
+			part.CFrame = CFrame.lookAt(spot, center + Vector3.new(0, 0.2, 0))
+		end
+		if alpha >= 1 then
+			for _, part in blocks do
+				part:Destroy()
+			end
+		end
+	end)
+end
+
+-- Anillo con centro seguro (y el suelo que se achica: uno por golpe, cada vez
+-- con menos hueco). El hueco va en turquesa.
+local function ringTelegraph(center: Vector3, hole: number, radius: number, duration: number)
+	local ground = Effects.Ground(center) + Vector3.new(0, 0.12, 0)
+	local parts: { BasePart } = {}
+	annulus(ground, hole, radius, 0, 2 * math.pi, TELEGRAPH_COLOR, parts)
+	-- Borde del hueco seguro, bien marcado.
+	local edge: { BasePart } = {}
+	annulus(ground + Vector3.new(0, 0.03, 0), math.max(0, hole - 0.6), hole, 0, 2 * math.pi, SAFE_COLOR, edge)
+	brighten(parts, duration)
+	for _, part in edge do
+		part.Transparency = 0.2
+	end
+	finish(edge :: any, duration)
+	sweepCircle(ground, radius, hole, duration)
+end
+
+-- Cono desde el jefe; una aguja barre de un borde al otro mientras avisa.
+local function coneTelegraph(origin: Vector3, direction: Vector3, length: number, angle: number, duration: number)
+	local ground = Effects.Ground(origin) + Vector3.new(0, 0.12, 0)
+	local facing = math.atan2(direction.X, direction.Z)
+	local half = math.rad(angle) / 2
+	local parts: { BasePart } = {}
+	annulus(ground, 0, length, facing - half, facing + half, TELEGRAPH_COLOR, parts)
+	brighten(parts, duration)
+	local needle = flatPart()
+	needle.Color = SWEEP_COLOR
+	needle.Transparency = 0.2
+	needle.Size = Vector3.new(0.5, 0.1, length)
+	needle.Parent = folder
+	animate(duration, function(alpha)
+		local spot = around(ground, length / 2, facing - half + 2 * half * alpha) + Vector3.new(0, 0.08, 0)
+		needle.CFrame = CFrame.lookAt(spot, ground + Vector3.new(0, 0.08, 0))
+		if alpha >= 1 then
+			needle:Destroy()
+		end
+	end)
+end
+
+-- Franjas con pasillos: cada una se llena desde el centro hacia las puntas.
+local function stripesTelegraph(data: { [string]: any }, duration: number)
+	local stripes = data :: any
+	local direction: Vector3 = stripes.Direction
+	local side = Shapes.Side(direction)
+	local origin: Vector3 = stripes.Origin
+	local parts: { BasePart } = {}
+	for _, offset in Shapes.StripeCenters(stripes) do
+		local middle = origin + side * offset
+		local ground = Effects.Ground(middle) + Vector3.new(0, 0.12, 0)
+		local base = CFrame.lookAt(ground, ground + direction)
+		local band = flatPart()
+		band.Size = Vector3.new(stripes.Width, SHAPE_THICKNESS, stripes.Length)
+		band.CFrame = base
+		band.Transparency = SHAPE_START
+		band.Parent = folder
+		table.insert(parts, band)
+		-- Bordes claros: los pasillos se ven sin pensar.
+		for _, edge in { -1, 1 } do
+			local line = flatPart()
+			line.Size = Vector3.new(0.35, 0.08, stripes.Length)
+			line.CFrame = base * CFrame.new(edge * stripes.Width / 2, 0.02, 0)
+			line.Color = SWEEP_COLOR
+			line.Transparency = 0.3
+			line.Parent = folder
+			table.insert(parts, line)
+		end
+		local fill = flatPart()
+		fill.Size = Vector3.new(stripes.Width, 0.08, 0.05)
+		fill.CFrame = base * CFrame.new(0, 0.03, 0)
+		fill.Transparency = 0.5
+		fill.Parent = folder
+		linear(fill, duration, { Size = Vector3.new(stripes.Width, 0.08, stripes.Length) })
+		table.insert(parts, fill)
+	end
+	brighten(parts, duration)
+end
+
+-- Al caer una zona con forma: la cámara tiembla si el golpe es cerca.
+local function quake(center: Vector3)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") and (root.Position - center).Magnitude <= QUAKE_DISTANCE then
+		FeedbackController.Shake("Quake")
+	end
 end
 
 -- El mob brilla mientras avisa (rojo si el ataque hace daño).
@@ -294,6 +527,12 @@ local function onWarn(mob: Model, data: { [string]: any })
 	end
 	if kind == "Swing" or kind == "Bolt" or kind == "Charge" then
 		rectTelegraph(data.Origin, data.Direction, data.Length, attack.Width :: number, windUp)
+	elseif kind == "Slam" and data.Hole then
+		ringTelegraph(data.Origin, data.Hole, data.Radius, windUp)
+	elseif kind == "Cone" then
+		coneTelegraph(data.Origin, data.Direction, data.Length, data.Angle, windUp)
+	elseif kind == "Stripes" then
+		stripesTelegraph(data, windUp)
 	elseif kind == "Slam" then
 		circleTelegraph(data.Origin, data.Radius, windUp)
 		-- Círculos seguros encima del rojo, en turquesa.
@@ -352,6 +591,9 @@ local function onRelease(mob: Model, data: { [string]: any })
 			FeedbackController.PlayAt(position, attack.Cue)
 		end
 		return
+	end
+	if attack.Kind == "Cone" or attack.Kind == "Stripes" or data.Hole then
+		quake(data.Origin)
 	end
 	local origin = CFrame.lookAt(data.Origin, data.Origin + data.Direction)
 	if attack.Homing then

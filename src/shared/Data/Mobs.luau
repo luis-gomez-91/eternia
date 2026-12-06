@@ -26,6 +26,10 @@ local Items = require(script.Parent.Items)
 -- canaliza una curación que se corta con daño o aturdimiento. Wall: banda
 -- que cruza la sala con un hueco. Mark: marca a jugadores y al terminar cae
 -- una explosión donde estén (Maldición del faraón, Sentencia, Presa marcada).
+-- Zonas con forma de los jefes en difícil (Shared/Shapes): Cone, cono de
+-- `Angle` grados y `Length` de largo hacia el objetivo (180 = media sala);
+-- Stripes, franjas paralelas con pasillos entre ellas. El anillo con centro
+-- seguro y el suelo que se achica son un Slam con `Hole` u `Holes`.
 export type AttackKind =
 	"Melee"
 	| "Swing"
@@ -38,6 +42,8 @@ export type AttackKind =
 	| "Channel"
 	| "Wall"
 	| "Mark"
+	| "Cone"
+	| "Stripes"
 
 -- Escudo que absorbe `Percent` de la vida máxima de quien lo recibe (la
 -- `HardPercent` en difícil). Si se rompe a tiempo, queda aturdido `Stun`
@@ -186,6 +192,22 @@ export type AttackDef = {
 	HardPercent: number?,
 	Combo: string?,
 	Aim: ("Healer" | "Farthest" | "Random")?,
+	-- En difícil, el jefe usa este otro ataque en su lugar (una zona con forma
+	-- en vez de círculos o rectángulos; normal queda igual, para aprender).
+	HardAs: string?,
+	-- Aviso entero también en difícil (no se acorta con HardWindUp): zonas
+	-- grandes que hay que cruzar.
+	FullWindUp: boolean?,
+	-- Slam: anillo con centro seguro, hueco de `Hole` studs sin daño. Con
+	-- `Holes`, el hueco de cada golpe seguido (`Repeat`): el suelo se achica.
+	Hole: number?,
+	Holes: { number }?,
+	AtHome: boolean?, -- Slam: centrado en el sitio del jefe, no donde está
+	Angle: number?, -- Cone: abertura en grados
+	-- Stripes: `Count` franjas de `Width` de ancho y `Length` de largo hacia el
+	-- objetivo, con pasillos de `Lane`; cada golpe seguido cae sobre los
+	-- pasillos del anterior (con `Lane` igual a `Width`).
+	Stripes: { Count: number, Lane: number }?,
 }
 
 -- Ayudantes que curan al jefe mientras viven (los sacerdotes de Ankhamon, los
@@ -749,6 +771,7 @@ local Attacks: { [string]: AttackDef } = {
 		Cue = "OgreRock",
 		WarnCue = "BossWarn",
 		HardPercent = 0.45,
+		HardAs = "GrunonSnare",
 	},
 	GrunonKnife = {
 		Id = "GrunonKnife",
@@ -851,6 +874,7 @@ local Attacks: { [string]: AttackDef } = {
 		WarnCue = "BossWarn",
 		HardPercent = 0.4,
 		Combo = "BroodSpit",
+		HardAs = "BroodStrands",
 	},
 	BroodFall = {
 		Id = "BroodFall",
@@ -1011,6 +1035,7 @@ local Attacks: { [string]: AttackDef } = {
 		WarnCue = "BossWarn",
 		HardPercent = 0.6,
 		Combo = "KragRoots",
+		HardAs = "KragBramble",
 	},
 	-- Raíz viva de la fase 2 de Krag: azota a quien está pegado a ella.
 	RootLash = {
@@ -1340,6 +1365,7 @@ local Attacks: { [string]: AttackDef } = {
 		Cue = "OgreRock",
 		HardPercent = 0.45,
 		Combo = "GuardianRain",
+		HardAs = "GuardianSweep",
 	},
 	GuardianRain = {
 		Id = "GuardianRain",
@@ -1526,6 +1552,7 @@ local Attacks: { [string]: AttackDef } = {
 		HardPercent = 0.55,
 		HardRepeat = 2,
 		RepeatWindUp = 1,
+		HardAs = "PharaohRays",
 	},
 	PharaohWall = {
 		Id = "PharaohWall",
@@ -1575,6 +1602,126 @@ local Attacks: { [string]: AttackDef } = {
 		Cue = "OgreStomp",
 		WarnCue = "BossWarn",
 	},
+	-- Zonas con forma de los jefes en difícil (PLAN.md, "Daño de los jefes"):
+	-- reemplazan a un ataque de círculos o rectángulos (`HardAs`).
+	-- Cerco de Gruñón: los cepos saltan en toda la sala menos pegado a él.
+	GrunonSnare = {
+		Id = "GrunonSnare",
+		Kind = "Slam",
+		Damage = 11,
+		WindUp = 2.2,
+		FullWindUp = true,
+		Recovery = 1,
+		Cooldown = 14,
+		Range = 30,
+		Radius = 32,
+		Hole = 7,
+		Impact = "Melee",
+		Cue = "QuakeBoom",
+		WarnCue = "RingWarn",
+		HardPercent = 0.45,
+	},
+	-- Hebras de la Madre Araña: franjas de tela que caen dos veces, la segunda
+	-- sobre los pasillos de la primera.
+	BroodStrands = {
+		Id = "BroodStrands",
+		Kind = "Stripes",
+		Damage = 13,
+		WindUp = 1.8,
+		FullWindUp = true,
+		Recovery = 0.8,
+		Cooldown = 14,
+		Range = 45,
+		Width = 6,
+		Length = 70,
+		Stripes = { Count = 6, Lane = 6 },
+		Repeat = 2,
+		RepeatWindUp = 1.4,
+		Impact = "Venom",
+		Cue = "RayBlast",
+		WarnCue = "StripeWarn",
+		HardPercent = 0.3,
+		Combo = "BroodSpit",
+	},
+	-- Zarzal de Krag: las raíces cierran la sala en tres golpes hacia su trono.
+	KragBramble = {
+		Id = "KragBramble",
+		Kind = "Slam",
+		Damage = 28,
+		WindUp = 2.2,
+		FullWindUp = true,
+		Recovery = 1,
+		Cooldown = 18,
+		Range = 60,
+		Radius = 60,
+		Holes = { 22, 14, 7 },
+		AtHome = true,
+		Repeat = 3,
+		RepeatWindUp = 1.6,
+		Impact = "Heavy",
+		Cue = "QuakeBoom",
+		WarnCue = "ShrinkWarn",
+		HardPercent = 0.4,
+		Combo = "KragRoots",
+	},
+	-- Barrido del Guardián: la lanza barre la media sala de adelante.
+	GuardianSweep = {
+		Id = "GuardianSweep",
+		Kind = "Cone",
+		Damage = 13,
+		WindUp = 1.8,
+		FullWindUp = true,
+		Recovery = 1,
+		Cooldown = 10,
+		Range = 40,
+		Length = 32,
+		Angle = 180,
+		Impact = "Heavy",
+		Cue = "SweepCrash",
+		WarnCue = "ConeWarn",
+		HardPercent = 0.5,
+		Combo = "GuardianRain",
+	},
+	-- Halo del ankh (solo difícil, en sus dos fases): la luz quema toda la sala
+	-- menos al pie de la Sacerdotisa.
+	AnkhHalo = {
+		Id = "AnkhHalo",
+		Kind = "Slam",
+		Damage = 11,
+		WindUp = 2.2,
+		FullWindUp = true,
+		Recovery = 0.8,
+		Cooldown = 16,
+		Range = 40,
+		Radius = 34,
+		Hole = 8,
+		Impact = "Holy",
+		Cue = "QuakeBoom",
+		WarnCue = "RingWarn",
+		HardPercent = 0.5,
+		Combo = "AnkhBolt",
+	},
+	-- Rayos del sol eterno: franjas de luz, dos veces alternadas.
+	PharaohRays = {
+		Id = "PharaohRays",
+		Kind = "Stripes",
+		Damage = 21,
+		WindUp = 1.8,
+		FullWindUp = true,
+		Recovery = 0.8,
+		Cooldown = 10,
+		Range = 40,
+		Width = 6,
+		Length = 80,
+		Stripes = { Count = 6, Lane = 6 },
+		Repeat = 2,
+		RepeatWindUp = 1.3,
+		Impact = "Holy",
+		Cue = "RayBlast",
+		WarnCue = "StripeWarn",
+		HardPercent = 0.45,
+	},
+
 	CanopeHatch = {
 		Id = "CanopeHatch",
 		Kind = "Summon",
@@ -1912,7 +2059,7 @@ local Mobs: { [string]: MobDef } = {
 		Level = 9,
 		XP = 200,
 		Body = "BroodMother",
-		MaxHealth = 5000,
+		MaxHealth = 4300,
 		HitRadius = 3.5,
 		WalkSpeed = 12,
 		PatrolSpeed = 0,
@@ -2349,12 +2496,12 @@ local Mobs: { [string]: MobDef } = {
 			{
 				Below = 1,
 				Attacks = { "AnkhBolt", "AnkhBinding", "AnkhLight", "AnkhCourt" },
-				HardAttacks = { "AnkhSpark" },
+				HardAttacks = { "AnkhSpark", "AnkhHalo" },
 			},
 			{
 				Below = 0.4,
 				Attacks = { "AnkhBolt", "AnkhBinding", "AnkhLightFast", "AnkhCourt", "AnkhPlague" },
-				HardAttacks = { "AnkhSpark" },
+				HardAttacks = { "AnkhSpark", "AnkhHalo" },
 				CooldownMultiplier = 0.8,
 				HardCooldown = 0.65,
 				Pause = 1.5,
@@ -2679,7 +2826,14 @@ local MIN_HARD_WINDUP = 0.7
 local function hardWindUp(attack: AttackDef, windUp: number?): number
 	local base = windUp or attack.WindUp
 	local kind = attack.Kind
-	if kind == "Melee" or kind == "Summon" or kind == "Shield" or kind == "Channel" or attack.Homing then
+	if
+		kind == "Melee"
+		or kind == "Summon"
+		or kind == "Shield"
+		or kind == "Channel"
+		or attack.Homing
+		or attack.FullWindUp
+	then
 		return base
 	end
 	return math.min(base, math.max(MIN_HARD_WINDUP, base * HARD_WINDUP))
@@ -2689,6 +2843,14 @@ local KNOWN_PASSIVES = { Pack = true, Flee = true, Enrage = true, Tough = true, 
 for id, attack in Attacks do
 	assert(attack.Combo == nil or Attacks[attack.Combo], `{id}: combo desconocido`)
 	assert(attack.Aim == nil or attack.Kind ~= "Barrage", `{id}: una lluvia no apunta (Aim)`)
+	local swap = attack.HardAs and Attacks[attack.HardAs]
+	assert(attack.HardAs == nil or (swap and swap.HardAs == nil), `{id}: HardAs desconocido o encadenado`)
+	assert(attack.Kind ~= "Cone" or (attack.Angle and attack.Length), `{id}: cono sin Angle o Length`)
+	assert(
+		attack.Kind ~= "Stripes" or (attack.Stripes and attack.Width and attack.Length),
+		`{id}: franjas sin Stripes, Width o Length`
+	)
+	assert(attack.Holes == nil or #attack.Holes == (attack.Repeat or 1), `{id}: un hueco por golpe (Holes)`)
 end
 
 for id, mob in Mobs do

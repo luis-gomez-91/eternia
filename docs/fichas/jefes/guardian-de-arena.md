@@ -36,6 +36,7 @@ Rol principal: **Daño** (concentrar para romper el escudo) con el **Tank** sost
 - Mecánica extra: **Escudo con explosión.** El Escudo de arena absorbe **5%** de su vida máxima (no 6%; con la vida ×1,5 de difícil es más que en normal) y, si no se rompe en los 10 s, además de curarlo explota: 60 de daño a todo el grupo y empuja. Hay que concentrar todo el daño, no repartirlo.
 - Menos predecible ([PLAN.md](../../PLAN.md#daño-de-los-jefes)): elige al azar entre sus mecánicas listas; en la fase 2, tras el Pisotón encadena el Torbellino y tras el Torbellino la Lluvia de lanzas (si están listos), y ataca un 30% más seguido. Lanzazo 20%, Pisotón 50%, Torbellino 45% y Lluvia de lanzas 40% por tanda (cae dos veces) de la vida máxima de quien los recibe; avisos un 35% más cortos (mínimo 0,7 s). Medido en nivel 22 (6 dic 2026, con el piloto corregido): esquivando muere en 118 s sin bajas (tank al 32%); sin esquivar, el grupo cae a los 100 s. Los 165 s de antes eran del piloto del tank atado al jefe viejo. El escudo de la fase 2 ya no sale un 30% más seguido (en difícil `HardCooldown` solo acelera los ataques que pegan).
 - Vida y daño de los jefes y mobs de la mazmorra: ver la [ficha de la mazmorra](../mazmorras/tumba-del-faraon-olvidado.md#qué-cambia-en-difícil).
+- **Barrido** (zona con forma, en vez del Torbellino): la lanza barre la media sala de adelante (cono de 180° y 32 studs hacia su objetivo; una aguja recorre el cono mientras avisa), aviso entero de 1,8 s; 50% de la vida. Hay que pasar detrás del Guardián. Sigue al Pisotón como combo y encadena la Lluvia de arena.
 
 ## Recompensas
 - Normal: 1 pieza personal (Común o Rara, a veces Épica); armas y escudos con más probabilidad.
@@ -52,6 +53,7 @@ Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Cambio de fase | Se desmorona y despierta | En juego: reusa `OgreStomp` |
 | Recibe golpe | | Usa los impactos de la clase que pega (superficie de piedra: ImpactStone) |
 | Muere | Se deshace en arena | En juego: reusa `OgreDeath` más grave |
+- Barrido: aviso `ConeWarn` (111796191559552) y golpe `SweepCrash` (122907458747864), con temblor de cámara.
 
 ## Notas de prueba
 - Sin caja gris. Para hacerla hace falta el escudo que absorbe (hoy el motor solo tiene inmunidad total con `Evading`): un atributo `Shield` en el mob que `DamageService.Apply` gasta antes de la vida, con su barra en el cliente y la ventana de aturdimiento con `DamageTakenMult` (ya existe desde el escudo de Krag).

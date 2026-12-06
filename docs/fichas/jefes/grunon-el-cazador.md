@@ -35,6 +35,7 @@ Rol principal: **Daño** (moverse sin dejar de pegar). En normal se puede jugar 
 - Golpe básico: el Cuchillo (cuerpo a cuerpo, 10 cada 2,5 s), el mismo de normal. Su daño en difícil va ×3 (`HardDamage`) en vez de ×1,3; los cepos siguen con ×1,3 ([referencia](../../PLAN.md#daño-de-los-jefes)).
 - Menos predecible ([PLAN.md](../../PLAN.md#daño-de-los-jefes)): elige al azar entre sus mecánicas listas; tras los Cepos encadena el Arpón hacia donde fue su objetivo; el Arpón va al más lejano; en la fase 2 ataca un 25% más seguido. Arpón 35%, Cepos 30% y Anillo de cepos 45% de la vida máxima de quien los recibe; avisos un 35% más cortos (mínimo 0,7 s).
 - Mecánica extra: **Presa marcada.** Cada 20 s marca a un jugador con un ícono de diana; 4 s después cae un cepo grande de radio 6 donde esté. El marcado debe alejarse del grupo, y si deja el cepo grande sobre un lobo, el lobo queda atrapado 8 s.
+- **Cerco de cepos** (zona con forma, en vez del Anillo de cepos): anillo rojo de 32 studs con centro seguro de 7 alrededor de Gruñón (borde turquesa y una línea que se cierra hacia el centro), aviso entero de 2,2 s; 45% de la vida de quien queda afuera del hueco. Los de lejos tienen que meterse junto al jefe.
 
 ## Recompensas
 - Normal: 1 pieza personal (Común o Rara, a veces Épica); armas y capas con más probabilidad.
@@ -50,6 +51,7 @@ Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Cambio de fase | Silbido de cazador | En juego: reusa `FangHowl` |
 | Recibe golpe | | Usa los impactos de la clase que pega |
 | Muere | | En juego: reusa `OgreDeath` |
+- Cerco de cepos: aviso `RingWarn` (137385962558509) y golpe `QuakeBoom` (113922457324827), con temblor de cámara a menos de 70 studs.
 
 ## Notas de prueba
 - Caja gris (1 dic 2026): Arpón (dardo de 20 que arrastra), Cepos y Anillo de cepos que quedan armados 20 s (se arman a los 2,5 s, el que pisa uno recibe 15 y queda inmóvil 2 s; atrapan también a los lobos), Cuchillada y Jauría (2 Lobos Grises de nivel 8) al 50%. Falta: la Presa marcada de difícil. Parado sin esquivar, un jugador de nivel 10 recibe unos 7 de daño por segundo (11 ataques en 23 s).

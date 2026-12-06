@@ -153,6 +153,8 @@ MobMotions.ByKind = {
 	Channel = "Pray",
 	Wall = "Sweep",
 	Mark = "Curse",
+	Cone = "Sweep",
+	Stripes = "Smash",
 }
 
 MobMotions.ByAttack = {
@@ -170,6 +172,10 @@ MobMotions.ByAttack = {
 	CanopeHatch = "Wobble",
 	RootLash = "Wobble",
 	BroodBurst = "Wobble",
+	-- Zonas con forma (difícil): los que lanzan luz alzan los brazos.
+	AnkhHalo = "Curse",
+	PharaohRays = "Curse",
+	BroodStrands = "Spit",
 }
 
 -- La misma idea en los mobs de forma humana (rig R15): la pose de cada gesto.

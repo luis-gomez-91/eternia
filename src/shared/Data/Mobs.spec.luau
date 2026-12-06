@@ -109,4 +109,49 @@ return function(t: any)
 			expect.truthy(last.HardCooldown ~= nil and last.HardCooldown < 1)
 		end
 	end)
+	t.test("en difícil cada jefe de la Guarida y la Tumba tiene una zona con forma", function()
+		local shaped = 0
+		for _, id in { "GrunonHunter", "BroodMother", "KragKing", "SandGuardian", "MummyPriestess", "Pharaoh" } do
+			local found = false
+			for _, phase in Mobs.Mobs[id].Phases do
+				-- La zona reemplaza a otro ataque (`HardAs`) o se suma en difícil.
+				local candidates = {}
+				for _, attackId in phase.Attacks do
+					table.insert(candidates, Mobs.Attacks[attackId].HardAs)
+				end
+				for _, attackId in phase.HardAttacks or {} do
+					table.insert(candidates, attackId)
+				end
+				for _, attackId in candidates do
+					local attack = Mobs.Attacks[attackId]
+					if attack and not attack.FullWindUp then
+						continue
+					end
+					if attack then
+						found = true
+						shaped += 1
+						-- Pega en % de la vida, con el aviso entero y su sonido propio.
+						expect.truthy(attack.HardPercent ~= nil and attack.HardPercent <= 0.6)
+						expect.truthy(attack.FullWindUp)
+						expect.truthy(attack.WarnCue ~= nil and attack.WarnCue ~= "BossWarn")
+						expect.equal(Mobs.HardWindUp(attack), attack.WindUp)
+						local kind = attack.Kind
+						expect.truthy(kind == "Cone" or kind == "Stripes" or attack.Hole ~= nil or attack.Holes ~= nil)
+					end
+				end
+			end
+			expect.truthy(found)
+		end
+		expect.truthy(shaped >= 6)
+		-- El suelo que se achica: cada golpe con menos hueco.
+		local holes = Mobs.Attacks.KragBramble.Holes :: { number }
+		for index = 2, #holes do
+			expect.truthy(holes[index] < holes[index - 1])
+		end
+		-- Las franjas siguientes caen sobre los pasillos: pasillo igual al ancho.
+		for _, id in { "BroodStrands", "PharaohRays" } do
+			local attack = Mobs.Attacks[id]
+			expect.equal((attack.Stripes :: any).Lane, attack.Width)
+		end
+	end)
 end

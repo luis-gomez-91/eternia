@@ -39,6 +39,7 @@ local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local World = require(ReplicatedStorage.Shared.Data.World)
 local ThreatData = require(ReplicatedStorage.Shared.Data.Threat)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Shapes = require(ReplicatedStorage.Shared.Shapes)
 local Bodies = require(script.Parent.Parent.Mobs.Bodies)
 local Status = require(script.Parent.Parent.Combat.Status)
 local FightLog = require(script.Parent.Parent.Mobs.FightLog)
@@ -247,15 +248,30 @@ local function currentPhase(mob: Mob): MobData.PhaseDef?
 	return if phases then phases[mob.phase] else nil
 end
 
+-- Jefe en difícil (PLAN.md, "Daño de los jefes"): las reglas de abajo solo valen ahí.
+local function hardBoss(mob: Mob): boolean
+	return mob.hard and mob.def.Boss == true
+end
+
+-- El ataque que usa de verdad: un jefe en difícil cambia los que tienen
+-- `HardAs` (zonas con forma en vez de círculos o rectángulos).
+local function actualId(mob: Mob, id: string): string
+	local swap = MobData.Attacks[id].HardAs
+	return if swap and hardBoss(mob) then swap else id
+end
+
 local function currentAttacks(mob: Mob): { string }
 	local phase = currentPhase(mob)
 	if not phase then
 		return mob.def.Attacks
 	end
-	-- En difícil suma los ataques extra de la fase.
-	if mob.hard and phase.HardAttacks then
+	-- En difícil suma los ataques extra de la fase y cambia los que tienen `HardAs`.
+	if mob.hard and (phase.HardAttacks or mob.def.Boss) then
 		local list = table.clone(phase.Attacks)
-		table.move(phase.HardAttacks, 1, #phase.HardAttacks, #list + 1, list)
+		table.move(phase.HardAttacks or {}, 1, #(phase.HardAttacks or {}), #list + 1, list)
+		for index, id in list do
+			list[index] = actualId(mob, id)
+		end
 		return list
 	end
 	return phase.Attacks
@@ -596,11 +612,6 @@ local function hurt(mob: Mob, character: Model, amount: number, impact: string?,
 		amount *= Progression.DamageTakenScale(level, Progression.LevelOf(player))
 	end
 	return DamageService.DamagePlayer(character, amount, impact, attacker)
-end
-
--- Jefe en difícil (PLAN.md, "Daño de los jefes"): las reglas de abajo solo valen ahí.
-local function hardBoss(mob: Mob): boolean
-	return mob.hard and mob.def.Boss == true
 end
 
 -- Segundos de aviso del ataque: en difícil, más cortos (Data/Mobs.HardWindUp).
@@ -1325,9 +1336,14 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 			mob.model:SetAttribute("Health", 0)
 		end
 		local safe = data.Safe :: { Vector3 }?
+		local hole = data.Hole :: number?
 		for _, character in inCircle(data.Origin, attack.Radius :: number) do
 			local root = character:FindFirstChild("HumanoidRootPart")
 			if safe and root and root:IsA("BasePart") and inSafe(safe, (attack.Safe :: any).Radius, root.Position) then
+				continue
+			end
+			-- Anillo: dentro del hueco no pega (cuenta el centro del personaje).
+			if hole and root and root:IsA("BasePart") and flatDistance(root.Position, data.Origin) <= hole then
 				continue
 			end
 			local dealt = strike(mob, attack, character, damageOf(mob, attack))
@@ -1422,6 +1438,17 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 				end
 			end
 		end
+	elseif kind == "Cone" or kind == "Stripes" then
+		local damage = damageOf(mob, attack)
+		for _, entry in charactersNear(data.Origin) do
+			local point = entry.root.Position
+			local struck = if kind == "Cone"
+				then Shapes.InCone(data.Origin, data.Direction, data.Length, data.Angle, point, PLAYER_RADIUS)
+				else Shapes.InStripes(data :: any, point, PLAYER_RADIUS)
+			if struck then
+				strike(mob, attack, entry.character, damage, mob.model)
+			end
+		end
 	elseif kind == "Mark" then
 		local spec = attack.Mark :: MobData.MarkDef
 		local damage = damageOf(mob, attack)
@@ -1471,7 +1498,14 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 end
 
 -- Dónde cae el ataque, calculado al empezar el aviso (no sigue al jugador).
-local function geometry(mob: Mob, attack: AttackDef, targetRoot: BasePart): { [string]: any }
+-- `wave` y `previous`: número de golpe seguido (Repeat) y dónde cayó el anterior.
+local function geometry(
+	mob: Mob,
+	attack: AttackDef,
+	targetRoot: BasePart,
+	wave: number?,
+	previous: { [string]: any }?
+): { [string]: any }
 	local origin = mob.root.Position
 	local direction = (targetRoot.Position - origin) * FLAT
 	if direction.Magnitude < 1e-3 then
@@ -1497,8 +1531,32 @@ local function geometry(mob: Mob, attack: AttackDef, targetRoot: BasePart): { [s
 		data.Length = math.max(0, free - mob.def.HitRadius)
 	elseif kind == "Slam" then
 		data.Radius = attack.Radius
+		if attack.AtHome then
+			-- El suelo se achica hacia el sitio del jefe (su trono), no donde pelea.
+			data.Origin = mob.home * FLAT + Vector3.new(0, origin.Y, 0)
+		end
+		local holes = attack.Holes
+		data.Hole = if holes then holes[math.clamp(wave or 1, 1, #holes)] else attack.Hole
 		if attack.Safe then
 			data.Safe = pickSafe(origin, attack.Radius :: number, attack.Safe)
+		end
+	elseif kind == "Cone" then
+		data.Length = attack.Length
+		data.Angle = attack.Angle
+	elseif kind == "Stripes" then
+		local spec = attack.Stripes :: { Count: number, Lane: number }
+		data.Count = spec.Count
+		data.Lane = spec.Lane
+		data.Width = attack.Width
+		data.Length = attack.Length
+		if previous and previous.Offset then
+			-- La tanda siguiente cae sobre los pasillos de la anterior, en el mismo lugar.
+			data.Origin = previous.Origin
+			data.Direction = previous.Direction
+			data.Offset = Shapes.NextOffset(previous :: any)
+		else
+			-- Pasillos corridos al azar: no caen siempre en el mismo lugar.
+			data.Offset = (math.random() - 0.5) * (spec.Lane + (attack.Width :: number))
 		end
 	elseif kind == "Wall" then
 		-- Banda que cruza la sala a la altura del objetivo, con un hueco que no
@@ -1731,13 +1789,15 @@ local function startAttack(mob: Mob, attack: AttackDef, targetRoot: BasePart?, c
 		resolve(mob, attack, data, token)
 		-- Embestidas seguidas: cada una apunta de nuevo al objetivo.
 		local repeats = if hardBoss(mob) and attack.HardRepeat then attack.HardRepeat else attack.Repeat
-		for _ = 2, repeats or 1 do
+		local last = data
+		for wave = 2, repeats or 1 do
 			local target = mob.target
 			local root = target and aliveRoot(target)
 			if mob.token ~= token or not root then
 				break
 			end
-			local again = geometry(mob, attack, root)
+			local again = geometry(mob, attack, root, wave, last)
+			last = again
 			again.WindUp = windUpOf(mob, attack, attack.RepeatWindUp)
 			face(mob, again.Origin + again.Direction)
 			cue(mob, "Warn", again)
@@ -1752,7 +1812,7 @@ local function startAttack(mob: Mob, attack: AttackDef, targetRoot: BasePart?, c
 		-- si ese ya está listo (no se encadena cada vez).
 		-- Solo si es de la fase en que está (Pisotón → Torbellino del Guardián
 		-- recién en la fase 2).
-		local follow = attack.Combo
+		local follow = attack.Combo and actualId(mob, attack.Combo)
 		if
 			follow
 			and hardBoss(mob)
