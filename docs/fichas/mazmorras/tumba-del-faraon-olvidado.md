@@ -1,7 +1,7 @@
 # Mazmorra: Tumba del Faraón Olvidado
 
 **Estado:** Aprobada (por Claude, 2 dic 2026) · **Fase:** 3 · **Zona:** [Arenas Rojas](../zonas/arenas-rojas.md) (puerta al fondo de la Ciudad Enterrada) · **Nivel mínimo:** 17 en normal, 20 en difícil
-**Concepto visual:** pendiente · **Caja gris:** hecha (2 dic 2026, tarea 14 de [ESTADO.md](../../ESTADO.md)), con lo que falta anotado ahí
+**Concepto visual:** pendiente · **Caja gris:** hecha (2 dic 2026, tarea 14 de [ESTADO.md](../../ESTADO.md)), con lo que falta anotado ahí; rehecha con el plano de abajo el 6 dic 2026
 
 ## Idea
 Bajo la capital enterrada, el Faraón Ankhamon duerme custodiado por su guardia de arena y su sacerdotisa, y se mantiene vivo con escudos de luz y curaciones rituales. Es la segunda mazmorra y enseña su mecánica principal: **romper escudos y cortar curaciones**. Cada jefe le suma algo: el escudo que hay que romper a tiempo (Guardián de Arena), el que cura y hay que interrumpir (Sacerdotisa Momia) y las dos cosas a la vez, con ayudantes que protegen al jefe (Faraón Ankhamon). La primera mazmorra enseñó a moverse; esta enseña a elegir el objetivo y a coordinar el daño.
@@ -10,7 +10,58 @@ Bajo la capital enterrada, el Faraón Ankhamon duerme custodiado por su guardia 
 Salas de arenisca con jeroglíficos pintados, antorchas de brasa naranja y cristales turquesa en las columnas (el color de la zona). Arena que cae del techo, sarcófagos en las paredes y estatuas de chacal. Va de lo sencillo (vestíbulo, pasillos) a lo sagrado (santuario con el ankh de oro) y termina en la cámara del trono bajo un hueco que deja entrar un haz de sol, el "Sol eterno" de Ankhamon.
 
 ## Mapa
-Recorrido en línea, de unos 650 studs, que baja en rampas. Duración objetivo: **12 a 15 min en normal** y 15 a 20 en difícil.
+Tumba de piedra tallada con un salón central y dos alas (plano del 6 dic 2026, [estructura](../../PLAN.md#estructura-de-una-mazmorra); construido el mismo día con el `Cave` de `Data/Dungeons`). Se entra por el sur y se baja por una escalinata al **Salón de los Chacales**; de ahí salen el **ala de la arena** (oeste, baja) con el Guardián de Arena y el **ala del ankh** (este, sube) con la Sacerdotisa Momia, en el orden que el grupo quiera; la puerta del norte se abre con los dos muertos y lleva a la galería y a la Cámara del Sol Eterno. Duración objetivo: **12 a 15 min en normal** (2 más con la sala opcional) y 15 a 20 en difícil.
+
+Plano visto desde arriba (u al este y v al sur, en studs desde la entrada; entre corchetes, la altura del suelo):
+
+```
+ v
+-425          ┌──────────────────────┐
+              │ 7 CÁMARA DEL SOL     │ Faraón [-20]  techo 40, haz de sol
+              │ ETERNO (70 × 90)     │
+-335          └─────────┬────────────┘
+                        │ escalones ▼   ◆ control (antes del trono)
+-302            ┌───────┴───────┐
+                │ 6 GALERÍA     │ [-14] guardias, sarcófagos, rayos de sol
+-238            └───────┬───────┘
+ ┌───────────┐          ║ PUERTA DEL FARAÓN (pide Guardián y Sacerdotisa)   ┌───────────┐
+ │3 GUARDIA- │  atajo   ║                                          atajo   │5 SANTUARIO│
+ │NES [-22]  │┄┄┄┄┄┄┄┄┄┄║┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄│DEL ANKH   │
+ │Guardián   │        ╭─┴─╮                                              │[+4] Sacer-│
+ │(60 × 80)  │        │SALÓN DE LOS CHACALES│ [-10] ◆ control             │dotisa     │
+ └────┬──────┘        ╰─┬─╯                                              │(64 × 80)  │
+      │ baja ▼  ◄───────┤───────►  sube ▲ (escalones)                    └────┬──────┘
+ ┌────┴──────────┐      │      ┌───────────────┐   ┌──────────┐ escalones ▲   │
+ │2 PASILLO DE   │◄─────┘└────►│4 CANOPES [-4] │──►│8 ESCRIBA │ (opcional)    │
+ │ARENAS [-16]   │  ala oeste  │(40 × 64)      │   │[+4] cofre│               │
+ └───────────────┘             └──────┬────────┘   └──────────┘  ala este ────┘
+                         escalinata ▼ │
+                           ┌──────────┴┐
+                           │1 VESTÍBULO│ [0]
+-30                        └─────┬─────┘
+  0                           ENTRADA
+     -150      -100         0          100       150   u
+```
+
+| # | Sala | Centro (u, v), suelo | Tamaño | Qué pasa |
+|---|---|---|---|---|
+| 1 | Vestíbulo de arena | (0, -62), 0 | 44 × 64 | 2 grupos de momias con un sacerdote. Al limpiarlo se prende el control del salón |
+| — | Salón de los Chacales | (0, -170), -10 | redondo, 68 | Centro: punto de control, la puerta del Faraón al norte y los dos atajos de las recámaras. Se baja desde el vestíbulo por una escalinata |
+| 2 | Pasillo de arenas movedizas | (-95, -160), -16 | 30 × 72, techo 18 | Ala oeste (baja): charcos que ralentizan y escarabajos que salen de la arena |
+| 3 | Sala de los Guardianes | (-150, -260), -22 | 60 × 80 | **Jefe 1: Guardián de Arena** (la sala hundida) |
+| 4 | Cámara de los canopes | (95, -160), -4 | 40 × 64 | Ala este (sube): 4 canopes con escudo |
+| 5 | Santuario del Ankh | (150, -260), +4 | 64 × 80 | **Jefe 2: Sacerdotisa Momia** (la sala alta) |
+| 8 | Cámara del escriba (opcional) | (100, -90), +4 | redonda, 34 | Repisa sobre los canopes por una escalera angosta: un Guardia de Arena y 2 momias cuidan un cofre (oro y una pieza por jugador) |
+| 6 | Galería de los sarcófagos | (0, -270), -14 | 40 × 64 | Guardias, momias de los sarcófagos y rayos de sol; su reja lleva al trono |
+| 7 | Cámara del Sol Eterno | (0, -380), -20 | 70 × 90, techo 40 | **Jefe final: Faraón Ankhamon**, 3 fases |
+
+- **Recámaras de jefe:** el mismo tamaño de la fila (60 × 80, 64 × 80 y 70 × 90), suelo llano y los pilares y obeliscos de siempre, para no cambiar las mecánicas medidas.
+- **Puertas que se cierran:** una losa de arenisca baja en la entrada de cada recámara cuando el jefe entra en combate y sube cuando muere o el grupo se reinicia. La puerta del Faraón pide los dos jefes de las alas.
+- **Atajos:** al morir el Guardián o la Sacerdotisa se abre un pasillo directo de su recámara al salón. Reemplazan al atajo de la galería a la entrada.
+- **Alturas:** el ala oeste baja hacia la arena (la sala del Guardián, 12 por debajo del salón), la este sube al santuario (14 por encima); el trono está hundido. Los desniveles son escalones tallados (de 1 stud, sobre rampas de 30° o menos), no rampas lisas.
+- **Aspecto:** Terrain con muros rectos y esquinas casi vivas pero rotos a tramos (bloques que faltan, siempre hacia afuera), techo plano; muros y techo `Brick` color arenisca, suelo `Pavement` (el de la Ciudad Enterrada), arena `Sand` que entra por las grietas y se amontona junto a las paredes (no en las recámaras), suelo de mármol en el santuario y la cámara del sol (`Asphalt` claro: Terrain no tiene `Marble`). Materiales que no usa la Guarida ni las Arenas con otro color. Los escalones son piezas de arenisca sobre el Terrain (`Dungeons.Steps`); las puertas, una losa con un ankh turquesa que sube del suelo; antorchas en braseros, pilares con luz turquesa, chacales en el salón y en las recámaras, y un haz de luz del Sol eterno sobre el trono.
+
+Recorrido anterior (caja gris del 2 dic 2026, en fila, reemplazada por el plano de arriba):
 
 ```
 [Puerta de la Tumba] (desde la Ciudad Enterrada)
@@ -58,13 +109,14 @@ El daño no cambia; la vida de jefes, mobs, canopes y escudos sube con el grupo:
 | Sacerdotisa Momia | 19 | 2.500 | [sacerdotisa-momia.md](../jefes/sacerdotisa-momia.md) |
 | Faraón Ankhamon | 20 | 4.500 | [faraon-ankhamon.md](../jefes/faraon-ankhamon.md) |
 
-La vida de la tabla es la de nivel 1: crece con la curva de poder (×1,08 por nivel), igual que el daño de los jugadores, así que es del orden de la de la Guarida (4.000 a 7.500). Al principio se había multiplicado por 2,5 para cubrir la subida de nivel y equipo, que la curva ya cuenta: en difícil, 3 jugadores de nivel 22 tardaban de 4 a más de 8 minutos por jefe. Con estos números, esquivando, tardan 118 s el Guardián, 98 s la Sacerdotisa y 189 s el Faraón (medido el 6 dic 2026, [duración objetivo](../../PLAN.md#daño-de-los-jefes)); la Sacerdotisa tiene menos vida porque su vínculo le quita la mitad del daño y se cura. Los números de daño de los ataques también suben unas 2,5 veces respecto de la Guarida.
+La vida de la tabla es la de nivel 1: crece con la curva de poder (×1,08 por nivel), igual que el daño de los jugadores, así que es del orden de la de la Guarida (4.000 a 7.500). Al principio se había multiplicado por 2,5 para cubrir la subida de nivel y equipo, que la curva ya cuenta: en difícil, 3 jugadores de nivel 22 tardaban de 4 a más de 8 minutos por jefe. Con estos números, esquivando, tardan 115 s el Guardián, 111 s la Sacerdotisa y 186 s el Faraón, sin bajas (medido el 6 dic 2026 en la tumba nueva; antes, en la fila, 118, 98 y 189 s; [duración objetivo](../../PLAN.md#daño-de-los-jefes)); la Sacerdotisa tiene menos vida porque su vínculo le quita la mitad del daño y se cura. Los números de daño de los ataques también suben unas 2,5 veces respecto de la Guarida.
 
 ## Atajos y puntos de control
-- **Puntos de control** (cuenco de brasas donde se reaparece): después del Guardián, después de la Sacerdotisa y antes de la Cámara del Sol Eterno.
-- **Atajo:** al matar a los guardias de la galería, una puerta de arenisca se abre y une la sala 6 con la entrada; quien entra tarde al grupo o reaparece llega a la cámara del trono en 20 s.
+- **Puntos de control** (cuenco de brasas donde se reaparece): en el Salón de los Chacales (se prende al limpiar el vestíbulo) y antes de la Cámara del Sol Eterno (al limpiar la galería).
+- **Atajos:** al morir el Guardián o la Sacerdotisa se abre el pasillo de su recámara al salón (ver [Mapa](#mapa)); reemplazan al atajo de la galería a la entrada de la caja gris.
 - **Salida:** al morir Ankhamon, el Sol eterno se apaga y se abre una escalera de luz a la Ciudad Enterrada, junto a la fogata 3. También vale volver a la ciudad.
 - Si muere todo el grupo, el jefe de la sala vuelve a tener toda su vida; los jefes ya derrotados siguen muertos ([PLAN.md](../../PLAN.md#reglas)).
+- **Cámara del escriba:** su cofre da a cada jugador 100 de oro (×2 en difícil) y una pieza de la tabla de los jefes.
 
 ## Recompensas
 XP: **9.500 de base** en normal (presupuesto de la [ficha de las Arenas Rojas](../zonas/arenas-rojas.md#xp-del-10-al-20)): unos 1.500 de los 17 mobs (8 momias y sacerdotes de nivel 18 a 87, 4 escarabajos a 87 y 2 guardias de nivel 19 a 91; las momias de los sarcófagos suman 3 más) y 8.000 de los jefes (1.600, 2.400 y 4.000). La primera victoria del día da XP y oro dobles. Loot personal: cada jugador recibe lo suyo.
@@ -86,3 +138,4 @@ Ver [AUDIO.md](../../AUDIO.md).
 
 ## Notas de prueba
 - Ficha escrita el 2 dic 2026 (tarea 13), sin caja gris. Para construirla (tarea 14) el motor necesita cosas que hoy no existen: **escudo que absorbe daño** en jefes y mobs (hoy solo hay inmunidad total, como el escudo de raíces de Krag), **curación canalizada que se corta** por aturdimiento, empuje o daño, ataque con **hueco** (el muro de arena) y marcas sobre jugadores. Las zonas en el suelo (`Data/Hazards`) y el escudo por raíces de Krag ya están y se reusan.
+- Tumba nueva (6 dic 2026): construida con el plano; las pruebas recorren el Terrain desde la entrada y llegan a todas las salas subiendo escalones de 1 stud (rampas de 30° o menos), y `PathfindingService` encuentra camino sin saltar a las 8 salas. Medición una vez por jefe en difícil, nivel 22, Guerrero Guardián, Sacerdote de Luz y Mage de Fuego con equipo Raro, esquivando: Guardián 115 s, Sacerdotisa 111 s y Faraón 186 s, sin bajas. Sin esquivar no se volvió a medir.

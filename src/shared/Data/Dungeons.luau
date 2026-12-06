@@ -2,15 +2,13 @@
 -- Mazmorras como datos (PLAN.md, "Mazmorras y jefes"; fichas/mazmorras). Cada
 -- sala tiene sus mobs (con su nivel en normal), y puede ser de jefe, prender un
 -- punto de control al limpiarse y abrir puertas. La última sala es la del jefe
--- final: al limpiarla aparecen el cofre personal y el portal de salida. Dos
--- formas de armarlas:
---   * En fila (caja gris, la Tumba): salas en línea hacia -Z desde la entrada,
---     con una reja en la salida de cada una.
---   * Cueva (`Cave`, la Guarida): cada sala en su lugar (`At`, `Yaw`), unidas
---     por túneles con salones sin mobs, puertas que abren las salas limpias y
---     las que cierra la pelea de un jefe (PLAN.md, "Estructura de una
---     mazmorra"). El relieve (suelo y techo de cada columna) sale de
---     `Dungeons.Column` y lo escribe en Terrain Dungeon/Build.
+-- final: al limpiarla aparecen el cofre personal y el portal de salida. Cada
+-- mazmorra es una cueva (`Cave`): cada sala en su lugar (`At`, `Yaw`), unidas
+-- por túneles con salones sin mobs, puertas que abren las salas limpias y las
+-- que cierra la pelea de un jefe (PLAN.md, "Estructura de una mazmorra"). El
+-- relieve (suelo y techo de cada columna) sale de `Dungeons.Column`, con el
+-- estilo de su `Theme` (`Dungeons.Styles`: cueva de raíces o tumba tallada), y
+-- lo escribe en Terrain Dungeon/Build.
 -- La partida la maneja DungeonService. Los nombres salen de la tabla de
 -- textos: Dungeon.<Id> y Dungeon.Mode.<Modo>.
 --
@@ -30,6 +28,7 @@ local Hazards = require(script.Parent.Hazards)
 local Items = require(script.Parent.Items)
 
 export type Mode = "Normal" | "Hard"
+export type Theme = "Roots" | "Sand"
 
 export type SpawnDef = {
 	Mob: string, -- Id de Data/Mobs
@@ -53,20 +52,18 @@ export type RoomDef = {
 	Width: number,
 	Spawns: { SpawnDef },
 	Boss: boolean?, -- sala de jefe: cuenta para el avance y usa BossLoot
-	Checkpoint: boolean?, -- al limpiarla se prende el punto de control de su salida
-	Gate: boolean?, -- reja en la salida, que se abre al limpiarla
+	Checkpoint: boolean?, -- al limpiarla se prende su punto de control (Cave.Checkpoints)
 	-- Trampa de la sala (franjas del túnel, charcos de la galería): suelta una
 	-- tanda cada `Interval` segundos mientras haya jugadores y no esté limpia.
 	Hazard: Hazards.RoomHazard?,
 	-- Mobs que salen del suelo o de los sarcófagos cuando el primero del grupo
 	-- cruza `At` (fracción del largo de la sala): la sala no se limpia sin ellos.
 	Emerge: { EmergeDef }?,
-	-- Solo en una cueva: centro (u, suelo, v) desde la entrada de la partida y
-	-- giro en grados (0: se entra por el sur y el fondo queda al norte, -Z; 90:
+	-- Centro (u, suelo, v) desde la entrada de la partida y giro en grados (0: se entra por el sur y el fondo queda al norte, -Z; 90:
 	-- el fondo al oeste). Los Offset de los mobs van en ese marco: X de lado a
 	-- lado y -Z hacia el fondo.
-	At: Vector3?,
-	Yaw: number?,
+	At: Vector3,
+	Yaw: number,
 	Round: boolean?, -- redonda en vez de rectangular (Width de diámetro)
 	Ceiling: number?, -- alto del techo sobre el suelo (si no, Cave.Ceiling)
 	-- Puente: el suelo es una franja de este ancho a lo largo de la sala y a
@@ -77,7 +74,8 @@ export type RoomDef = {
 }
 
 -- Túnel de una cueva: una línea de puntos (u, suelo, v) que se recorre con
--- ese ancho; el suelo sube o baja en rampa de un punto al otro.
+-- ese ancho; el suelo sube o baja en rampa de un punto al otro (en escalones
+-- en una tumba).
 export type TunnelDef = {
 	Points: { Vector3 },
 	Width: number,
@@ -94,7 +92,7 @@ export type HallDef = {
 	Ceiling: number?,
 }
 
--- Puerta de raíces de una cueva, de lado a lado de un túnel en `At` (mirando
+-- Puerta de una cueva (raíces o losa, según el tema), de lado a lado de un túnel en `At` (mirando
 -- a lo largo de `Yaw`, como una sala). Abierta si están limpias todas las
 -- salas de `Opens` (sin `Opens`, abierta desde el principio) y no hay pelea
 -- en la sala de `Seal` (la recámara del jefe se cierra al empezar).
@@ -123,16 +121,12 @@ export type CaveDef = {
 
 export type DungeonDef = {
 	Id: string,
-	Theme: "Roots" | "Sand", -- colores de la caja gris (Dungeon/Build)
+	Theme: Theme, -- estilo de la cueva (Dungeons.Styles) y su aspecto (Dungeon/Build)
 	Zone: string, -- zona de la puerta (Data/World)
 	MinLevel: { Normal: number, Hard: number },
 	Requires: string, -- historia (Data/Quests) que abre la puerta
-	-- Sala cuyo punto de control tiene atajo desde la entrada: al limpiarla se abre una
-	-- puerta junto a la entrada que lleva allí (para el que entra tarde o reaparece).
-	Shortcut: number?,
-	EntranceLength: number, -- pasillo de la entrada, antes de la primera sala (en fila)
 	Rooms: { RoomDef },
-	Cave: CaveDef?,
+	Cave: CaveDef,
 	BossLoot: { Normal: Items.LootTable, Hard: Items.LootTable },
 	Chest: {
 		Gold: number, -- en normal
@@ -196,7 +190,6 @@ local BlackrootDen: DungeonDef = {
 	Zone = "Shadowwood",
 	MinLevel = { Normal = 7, Hard = 10 },
 	Requires = "BlackrootGate",
-	EntranceLength = 24,
 	Rooms = {
 		-- 1. Empalizada goblin: 2 grupos junto a fogatas.
 		{
@@ -422,27 +415,29 @@ local BlackrootDen: DungeonDef = {
 	},
 }
 
--- Tumba del Faraón Olvidado (fichas/mazmorras/tumba-del-faraon-olvidado.md): 7
--- salas y 3 jefes sobre el escudo que absorbe, la canalización que se corta, el
--- muro con hueco y las marcas. Faltan de la ficha: los charcos de arena del
--- pasillo no ralentizan, los escarabajos no salen de la arena, las momias de la
--- galería no salen de los sarcófagos al cruzar la mitad y el atajo; en difícil,
--- los sacerdotes de Ankhamon no se reviven.
+-- Tumba del Faraón Olvidado (fichas/mazmorras/tumba-del-faraon-olvidado.md):
+-- tumba de piedra tallada con el Salón de los Chacales en el centro, el ala de
+-- la arena al oeste (baja: Guardián de Arena en la sala hundida), el ala del
+-- ankh al este (sube: Sacerdotisa Momia en la sala alta), la cámara opcional
+-- del escriba sobre los canopes y, al norte, la puerta que piden los dos jefes,
+-- la galería y la Cámara del Sol Eterno. Las recámaras de los jefes conservan
+-- el tamaño de la fila ya medida. En difícil, los sacerdotes de Ankhamon no se
+-- reviven (falta de la ficha).
 local ForgottenTomb: DungeonDef = {
 	Id = "ForgottenTomb",
 	Theme = "Sand",
 	Zone = "RedSands",
 	MinLevel = { Normal = 17, Hard = 20 },
 	Requires = "KeyOfAnkhamon",
-	Shortcut = 6,
-	EntranceLength = 24,
 	Rooms = {
 		-- 1. Vestíbulo de arena: 2 grupos de momias con un sacerdote.
 		{
 			Id = "SandVestibule",
+			At = uv(0, 0, -62),
+			Yaw = 0,
 			Length = 64,
 			Width = 44,
-			Gate = true,
+			Checkpoint = true,
 			Spawns = {
 				spawn("Mummy", 18, -10, 10),
 				spawn("Mummy", 18, -4, 10),
@@ -456,12 +451,14 @@ local ForgottenTomb: DungeonDef = {
 				spawn("Mummy", 18, 12, 2, true),
 			},
 		},
-		-- 2. Pasillo de arenas movedizas: charcos y escarabajos.
+		-- 2. Pasillo de arenas movedizas (ala oeste): charcos y escarabajos.
 		{
 			Id = "QuicksandHall",
+			At = uv(-95, -16, -160),
+			Yaw = 90,
 			Length = 72,
 			Width = 30,
-			Gate = true,
+			Ceiling = 18,
 			Hazard = {
 				Kind = "Puddles",
 				Interval = 3,
@@ -475,7 +472,7 @@ local ForgottenTomb: DungeonDef = {
 				Sand = true,
 			},
 			Spawns = {},
-			-- Los 4 escarabajos salen de la arena al pasar (la ficha: "que salen de la arena").
+			-- Los 4 escarabajos salen de la arena al pasar.
 			Emerge = {
 				{
 					Mob = "Beetle",
@@ -494,22 +491,24 @@ local ForgottenTomb: DungeonDef = {
 				},
 			},
 		},
-		-- 3. Sala de los Guardianes.
+		-- 3. Sala de los Guardianes: Guardián de Arena (la sala hundida).
 		{
 			Id = "GuardianHall",
+			At = uv(-150, -22, -260),
+			Yaw = 0,
 			Length = 80,
 			Width = 60,
+			Ceiling = 30,
 			Boss = true,
-			Checkpoint = true,
-			Gate = true,
 			Spawns = { spawn("SandGuardian", 19, 0, -8) },
 		},
-		-- 4. Cámara de los canopes: 4 vasijas con escudo que sueltan escarabajos.
+		-- 4. Cámara de los canopes (ala este): 4 vasijas con escudo.
 		{
 			Id = "CanopeChamber",
+			At = uv(95, -4, -160),
+			Yaw = -90,
 			Length = 64,
 			Width = 40,
-			Gate = true,
 			Spawns = {
 				spawn("Canope", 18, -12, 12),
 				spawn("Canope", 18, 12, 12),
@@ -517,23 +516,42 @@ local ForgottenTomb: DungeonDef = {
 				spawn("Canope", 18, 12, -12),
 			},
 		},
-		-- 5. Santuario del Ankh: Sacerdotisa Momia.
+		-- 5. Cámara del escriba (opcional): repisa sobre los canopes con un cofre.
+		{
+			Id = "ScribeChamber",
+			At = uv(100, 4, -90),
+			Yaw = 180,
+			Round = true,
+			Length = 34,
+			Width = 34,
+			Ceiling = 18,
+			Optional = true,
+			Chest = true,
+			Spawns = {
+				spawn("SandGuard", 19, 0, -6),
+				spawn("Mummy", 18, -7, 2),
+				spawn("Mummy", 18, 7, 2),
+			},
+		},
+		-- 6. Santuario del Ankh: Sacerdotisa Momia (la sala alta).
 		{
 			Id = "AnkhSanctum",
+			At = uv(150, 4, -260),
+			Yaw = 0,
 			Length = 80,
 			Width = 64,
+			Ceiling = 30,
 			Boss = true,
-			Checkpoint = true,
-			Gate = true,
 			Spawns = { spawn("MummyPriestess", 19, 0, -10) },
 		},
-		-- 6. Galería de los sarcófagos: guardias y momias, con rayos de sol en el suelo.
+		-- 7. Galería de los sarcófagos: guardias y momias, con rayos de sol en el suelo.
 		{
 			Id = "SarcophagusGallery",
+			At = uv(0, -14, -270),
+			Yaw = 0,
 			Length = 64,
 			Width = 40,
 			Checkpoint = true,
-			Gate = true,
 			Hazard = { Kind = "Puddles", Interval = 2, Warn = 1, Count = 1, Radius = 4, Life = 3, Dps = 4 },
 			Spawns = {
 				spawn("SandGuard", 19, -9, 6),
@@ -550,13 +568,79 @@ local ForgottenTomb: DungeonDef = {
 				},
 			},
 		},
-		-- 7. Cámara del Sol Eterno: Faraón Ankhamon.
+		-- 8. Cámara del Sol Eterno: Faraón Ankhamon (hundida, con el techo alto).
 		{
 			Id = "EternalSunChamber",
+			At = uv(0, -20, -380),
+			Yaw = 0,
 			Length = 90,
 			Width = 70,
+			Ceiling = 40,
 			Boss = true,
 			Spawns = { spawn("Pharaoh", 20, 0, -12) },
+		},
+	},
+	Cave = {
+		Ceiling = 24,
+		TunnelCeiling = 14,
+		Entrance = uv(0, 0, -8),
+		SideChestGold = 100,
+		Halls = {
+			{ Id = "JackalHall", At = uv(0, -10, -170), Width = 68, Ceiling = 30 },
+		},
+		Tunnels = {
+			{ Points = { uv(0, 0, 6), uv(0, 0, -30) }, Width = 16 }, -- entrada
+			-- Escalinata del vestíbulo al salón.
+			{ Points = { uv(0, 0, -94), uv(0, -10, -136) }, Width = 14 },
+			-- Ala oeste: salón → pasillo (baja) → Guardianes (baja).
+			{ Points = { uv(-33, -10, -166), uv(-59, -16, -160) }, Width = 14 },
+			{ Points = { uv(-131, -16, -160), uv(-150, -16, -164), uv(-150, -22, -220) }, Width = 14 },
+			-- Ala este: salón → canopes (sube) → santuario (sube) y la escalera angosta al escriba.
+			{ Points = { uv(33, -10, -166), uv(63, -4, -160) }, Width = 14 },
+			{ Points = { uv(127, -4, -160), uv(150, -4, -164), uv(150, 4, -220) }, Width = 14 },
+			{ Points = { uv(100, -4, -140), uv(100, 4, -107) }, Width = 8 },
+			-- Norte: salón → galería → Cámara del Sol Eterno.
+			{ Points = { uv(0, -10, -204), uv(0, -14, -238) }, Width = 14 },
+			{ Points = { uv(0, -14, -302), uv(0, -20, -335) }, Width = 16 },
+			-- Atajos de las recámaras al salón.
+			{
+				Points = { uv(-122, -22, -262), uv(-100, -22, -262), uv(-60, -16, -222), uv(-26, -10, -190) },
+				Width = 12,
+				Shortcut = "GuardianShortcut",
+			},
+			{
+				Points = { uv(120, 4, -262), uv(100, 4, -262), uv(60, -4, -222), uv(26, -10, -190) },
+				Width = 12,
+				Shortcut = "SanctumShortcut",
+			},
+		},
+		Doors = {
+			{ Id = "VestibuleGate", At = uv(0, 0, -100), Yaw = 0, Width = 14, Opens = { "SandVestibule" } },
+			{ Id = "QuicksandGate", At = uv(-150, -16, -178), Yaw = 0, Width = 14, Opens = { "QuicksandHall" } },
+			{ Id = "GuardianSeal", At = uv(-150, -22, -210), Yaw = 0, Width = 14, Seal = "GuardianHall" },
+			{
+				Id = "GuardianShortcut",
+				At = uv(-110, -22, -262),
+				Yaw = -90,
+				Width = 12,
+				Opens = { "GuardianHall" },
+			},
+			{ Id = "CanopeGate", At = uv(150, -4, -178), Yaw = 0, Width = 14, Opens = { "CanopeChamber" } },
+			{ Id = "SanctumSeal", At = uv(150, 4, -210), Yaw = 0, Width = 14, Seal = "AnkhSanctum" },
+			{ Id = "SanctumShortcut", At = uv(108, 4, -262), Yaw = 90, Width = 12, Opens = { "AnkhSanctum" } },
+			{
+				Id = "PharaohDoor",
+				At = uv(0, -10, -210),
+				Yaw = 0,
+				Width = 14,
+				Opens = { "GuardianHall", "AnkhSanctum" },
+			},
+			{ Id = "GalleryGate", At = uv(0, -14, -310), Yaw = 0, Width = 16, Opens = { "SarcophagusGallery" } },
+			{ Id = "SunSeal", At = uv(0, -20, -326), Yaw = 0, Width = 16, Seal = "EternalSunChamber" },
+		},
+		Checkpoints = {
+			SandVestibule = uv(0, -10, -152),
+			SarcophagusGallery = uv(0, -14, -292),
 		},
 	},
 	BossLoot = {
@@ -649,25 +733,15 @@ function Dungeons.EntryError(
 	return nil, nil
 end
 
--- Salas de la partida, en orden, con su marco desde el origen. En fila van
--- una detrás de otra hacia -Z desde el pasillo de la entrada.
+-- Salas de la partida, en orden, con su marco desde el origen.
 function Dungeons.Layout(def: DungeonDef): { PlacedRoom }
 	local placed = {}
-	if def.Cave then
-		for index, room in def.Rooms do
-			local at = room.At or Vector3.zero
-			table.insert(placed, {
-				Room = room,
-				Index = index,
-				Frame = CFrame.new(at) * CFrame.Angles(0, math.rad(room.Yaw or 0), 0),
-			})
-		end
-		return placed
-	end
-	local z = -def.EntranceLength
 	for index, room in def.Rooms do
-		table.insert(placed, { Room = room, Index = index, Frame = CFrame.new(0, 0, z - room.Length / 2) })
-		z -= room.Length
+		table.insert(placed, {
+			Room = room,
+			Index = index,
+			Frame = CFrame.new(room.At) * CFrame.Angles(0, math.rad(room.Yaw), 0),
+		})
 	end
 	return placed
 end
@@ -717,14 +791,34 @@ export type Column = {
 	Distance: number, -- hasta la pared: negativa adentro
 	Room: number?, -- sala cuyo suelo es (índice)
 	Pit: boolean, -- fondo del foso de un puente
+	Drift: number, -- arena amontonada junto a la pared (ya sumada al suelo)
+	Stair: boolean, -- bajo un escalón de un túnel (Dungeons.Steps)
 }
 
+-- Estilo del relieve de cada tema: la cueva de raíces (esquinas redondas,
+-- paredes con ruido suave, techo en bóveda, suelo con relieve y túneles en
+-- rampa) y la tumba tallada (esquinas casi vivas, muros rectos rotos a tramos
+-- por bloques que faltan, siempre hacia afuera, techo plano, suelo liso con
+-- arena junto a las paredes y túneles en escalones de 1 stud).
+export type Style = {
+	Corner: number, -- radio de las esquinas de las salas
+	Vault: boolean, -- techo en bóveda desde la pared (si no, plano)
+	Bump: number, -- relieve del suelo fuera de las recámaras de los jefes
+	Block: number?, -- lado de los bloques que faltan en los muros (si no, ruido suave)
+	Steps: boolean, -- los túneles que suben o bajan, en escalones
+	Drift: number, -- alto máximo de la arena junto a las paredes (no en recámaras ni túneles)
+}
+
+Dungeons.Styles = {
+	Roots = { Corner = 6, Vault = true, Bump = 0.6, Block = nil, Steps = false, Drift = 0 },
+	Sand = { Corner = 1, Vault = false, Bump = 0, Block = 6, Steps = true, Drift = 1.6 },
+} :: { [Theme]: Style }
+
 Dungeons.Cave = {
-	Corner = 6, -- radio de las esquinas de las salas
-	WallHeight = 7, -- alto del techo justo junto a la pared (de ahí sube en bóveda)
+	WallHeight = 7, -- alto del techo en bóveda justo junto a la pared
 	PitDepth = 14,
 	PitRamp = 16, -- largo de la rampa del foso en cada extremo del puente
-	Bump = 0.6, -- relieve del suelo fuera de las recámaras de los jefes
+	Step = 1, -- alto de cada escalón de un túnel
 }
 
 type Shape = {
@@ -753,21 +847,20 @@ local function shapesOf(def: DungeonDef): { Shape }
 	if cached then
 		return cached
 	end
-	local cave = def.Cave :: CaveDef
+	local cave = def.Cave
 	local shapes: { Shape } = {}
 	for index, room in def.Rooms do
-		local at = room.At or Vector3.zero
-		local yaw = math.rad(room.Yaw or 0)
+		local yaw = math.rad(room.Yaw)
 		table.insert(shapes, {
 			Kind = if room.Round then "Round" else "Box",
-			U = at.X,
-			V = at.Z,
+			U = room.At.X,
+			V = room.At.Z,
 			Cos = math.cos(yaw),
 			Sin = math.sin(yaw),
 			HalfX = room.Width / 2,
 			HalfZ = room.Length / 2,
-			Floor = at.Y,
-			Floor2 = at.Y,
+			Floor = room.At.Y,
+			Floor2 = room.At.Y,
 			DU = 0,
 			DV = 0,
 			Height = room.Ceiling or cave.Ceiling,
@@ -824,34 +917,66 @@ local function shapesOf(def: DungeonDef): { Shape }
 	return shapes
 end
 
+-- Cuántos escalones tiene un tramo que sube o baja `rise` (0: rampa).
+local function stepCount(rise: number): number
+	return math.round(math.abs(rise) / Dungeons.Cave.Step)
+end
+
+-- Suelo de un tramo en escalones a la fracción `t` de su largo: cada escalón
+-- queda a la altura del extremo más alto de su tramo de rampa.
+local function steppedFloor(floor: number, floor2: number, t: number): number
+	local count = stepCount(floor2 - floor)
+	if count == 0 then
+		return floor + (floor2 - floor) * t
+	end
+	local index = if floor2 > floor then math.ceil(t * count - 1e-6) else math.floor(t * count + 1e-6)
+	return floor + (floor2 - floor) * math.clamp(index, 0, count) / count
+end
+
 -- Distancia con signo a la forma (negativa adentro, sin el ruido de la pared),
 -- el suelo en ese punto y, en una sala, el punto en su marco.
-local function measure(shape: Shape, u: number, v: number): (number, number, number, number)
+local function measure(shape: Shape, style: Style, u: number, v: number): (number, number, number, number)
 	local du, dv = u - shape.U, v - shape.V
 	if shape.Kind == "Segment" then
 		local length2 = shape.DU * shape.DU + shape.DV * shape.DV
 		local t = if length2 > 0 then math.clamp((du * shape.DU + dv * shape.DV) / length2, 0, 1) else 0
 		local eu, ev = du - shape.DU * t, dv - shape.DV * t
-		return math.sqrt(eu * eu + ev * ev) - shape.HalfX, shape.Floor + (shape.Floor2 - shape.Floor) * t, 0, 0
+		local floor = if style.Steps
+			then steppedFloor(shape.Floor, shape.Floor2, t)
+			else shape.Floor + (shape.Floor2 - shape.Floor) * t
+		return math.sqrt(eu * eu + ev * ev) - shape.HalfX, floor, 0, 0
 	end
 	local x = du * shape.Cos - dv * shape.Sin
 	local z = du * shape.Sin + dv * shape.Cos
 	if shape.Kind == "Round" then
 		return math.sqrt(x * x + z * z) - shape.HalfX, shape.Floor, x, z
 	end
-	local r = Dungeons.Cave.Corner
+	local r = style.Corner
 	local qx, qz = math.abs(x) - (shape.HalfX - r), math.abs(z) - (shape.HalfZ - r)
 	local outside = math.sqrt(math.max(qx, 0) ^ 2 + math.max(qz, 0) ^ 2)
 	return outside + math.min(math.max(qx, qz), 0) - r, shape.Floor, x, z
 end
 
+-- Cuánto sale la pared hacia afuera en (u, v): con ruido suave o, en una
+-- tumba, a bloques (falta el bloque o la pared sigue recta).
+local function wallPad(style: Style, shape: Shape, u: number, v: number, noise: number): number
+	local block = style.Block
+	if block then
+		local cell = math.noise(math.floor(u / block) + 0.37, math.floor(v / block) + 0.61, 5.3)
+		return if cell > 0.12 then shape.Pad * 0.7 else 0
+	end
+	return shape.Pad * (0.4 + 0.6 * noise)
+end
+
 -- Suelo y techo de la cueva en la columna (u, v), desde el origen de la
--- partida. Las paredes salen hacia afuera con ruido (nunca entran en la sala),
--- el techo sube en bóveda desde la pared y las salas mandan sobre los túneles
--- que entran en ellas. Las recámaras de los jefes y los puentes tienen el
--- suelo llano; el resto, con un poco de relieve.
+-- partida. Las paredes salen hacia afuera (nunca entran en la sala), el techo
+-- sube en bóveda desde la pared o es plano (según el estilo) y las salas
+-- mandan sobre los túneles que entran en ellas. Las recámaras de los jefes y
+-- los puentes tienen el suelo llano; el resto, con el relieve o la arena del
+-- estilo.
 function Dungeons.Column(def: DungeonDef, u: number, v: number): Column
 	local cave = Dungeons.Cave
+	local style = Dungeons.Styles[def.Theme]
 	local noise = math.clamp(math.noise(u / 14, v / 14, 7.7) * 1.2 + 0.5, 0, 1)
 	local best: Shape? = nil
 	local bestDistance = math.huge
@@ -861,8 +986,8 @@ function Dungeons.Column(def: DungeonDef, u: number, v: number): Column
 	local ownerFloor, ownerX, ownerZ = 0, 0, 0
 	local ceiling = -math.huge
 	for _, shape in shapesOf(def) do
-		local raw, floor, x, z = measure(shape, u, v)
-		local distance = raw - shape.Pad * (0.4 + 0.6 * noise)
+		local raw, floor, x, z = measure(shape, style, u, v)
+		local distance = raw - wallPad(style, shape, u, v, noise)
 		if distance < bestDistance then
 			best, bestDistance, bestFloor, bestX, bestZ = shape, distance, floor, x, z
 		end
@@ -870,7 +995,8 @@ function Dungeons.Column(def: DungeonDef, u: number, v: number): Column
 			owner, ownerFloor, ownerX, ownerZ = shape, floor, x, z
 		end
 		if distance < 0 then
-			ceiling = math.max(ceiling, floor + math.min(shape.Height, cave.WallHeight - distance))
+			local height = if style.Vault then math.min(shape.Height, cave.WallHeight - distance) else shape.Height
+			ceiling = math.max(ceiling, floor + height)
 		end
 	end
 	local shape = owner or best :: Shape
@@ -879,11 +1005,18 @@ function Dungeons.Column(def: DungeonDef, u: number, v: number): Column
 	local z = if owner then ownerZ else bestZ
 	local base = floor
 	local pit = false
+	local drift = 0
 	if shape.Bridge and math.abs(x) > shape.Bridge / 2 + 1.5 * noise then
 		pit = true
 		floor -= cave.PitDepth * math.clamp((shape.HalfZ - math.abs(z)) / cave.PitRamp, 0, 1)
 	elseif not shape.Flat then
-		floor += cave.Bump * math.noise(u / 9, v / 9, 3.1)
+		floor += style.Bump * math.noise(u / 9, v / 9, 3.1)
+		if owner and style.Drift > 0 then
+			-- Arena que entra por las grietas: se amontona en los últimos 5 studs.
+			local near = math.clamp((5 + bestDistance) / 5, 0, 1)
+			drift = style.Drift * near * math.clamp(math.noise(u / 7, v / 7, 9.1) * 1.5 + 0.6, 0, 1)
+			floor += drift
+		end
 	end
 	if ceiling == -math.huge then
 		ceiling = base + shape.Height
@@ -895,7 +1028,49 @@ function Dungeons.Column(def: DungeonDef, u: number, v: number): Column
 		Distance = bestDistance,
 		Room = shape.Room,
 		Pit = pit,
+		Drift = drift,
+		Stair = owner == nil and style.Steps and shape.Kind == "Segment" and stepCount(shape.Floor2 - shape.Floor) > 0,
 	}
+end
+
+export type Step = {
+	At: Vector3, -- centro de la cara de arriba (u, altura, v)
+	Direction: Vector3, -- a lo largo del túnel (plano)
+	Run: number, -- largo del escalón
+	Width: number,
+	Rise: number, -- cuánto más alto que el anterior (o más bajo, si baja)
+}
+
+-- Escalones de los túneles que suben o bajan, en un estilo con `Steps`: uno
+-- por cada tramo de rampa, a la altura que da Dungeons.Column.
+function Dungeons.Steps(def: DungeonDef): { Step }
+	local steps: { Step } = {}
+	if not Dungeons.Styles[def.Theme].Steps then
+		return steps
+	end
+	for _, tunnel in def.Cave.Tunnels do
+		for i = 2, #tunnel.Points do
+			local a, b = tunnel.Points[i - 1], tunnel.Points[i]
+			local count = stepCount(b.Y - a.Y)
+			local flat = Vector3.new(b.X - a.X, 0, b.Z - a.Z)
+			if count == 0 or flat.Magnitude < 1 then
+				continue
+			end
+			local run = flat.Magnitude / count
+			for k = 0, count - 1 do
+				local t = (k + 0.5) / count
+				local point = a:Lerp(b, t)
+				table.insert(steps, {
+					At = Vector3.new(point.X, steppedFloor(a.Y, b.Y, t), point.Z),
+					Direction = flat.Unit,
+					Run = run,
+					Width = tunnel.Width,
+					Rise = (b.Y - a.Y) / count,
+				})
+			end
+		end
+	end
+	return steps
 end
 
 -- Rectángulo (u, v) que ocupa la cueva, con `margin` de más por lado, y la

@@ -95,7 +95,7 @@ local function currentMap(): (Maps.MapDef?, string)
 		local id = DungeonController.CurrentDungeon()
 		local def = id and Dungeons.ById[id]
 		local origin = DungeonController.Origin()
-		if def and def.Cave and origin then
+		if def and origin then
 			return Maps.Cave(def, origin), zone
 		end
 		return nil, zone
@@ -114,7 +114,7 @@ end
 -- Marcas de una mazmorra de cueva: jefes vivos y puntos de control prendidos.
 local function caveMarkers(map: Maps.MapDef, markers: { Marker })
 	local def = map.Cave :: Dungeons.DungeonDef
-	local cave = def.Cave :: Dungeons.CaveDef
+	local cave = def.Cave
 	local origin = map.Origin :: Vector3
 	local cleared = DungeonController.Cleared()
 	for _, placed in Dungeons.Layout(def) do
@@ -371,7 +371,7 @@ end
 local function drawCave(holder: Frame, map: Maps.MapDef, labels: boolean)
 	holder:ClearAllChildren()
 	local def = map.Cave :: Dungeons.DungeonDef
-	local cave = def.Cave :: Dungeons.CaveDef
+	local cave = def.Cave
 	local origin = map.Origin :: Vector3
 	local cleared = DungeonController.Cleared()
 	local doorsById: { [string]: Dungeons.DoorDef } = {}
@@ -402,7 +402,7 @@ local function drawCave(holder: Frame, map: Maps.MapDef, labels: boolean)
 		caveShape(holder, map, origin + hall.At, Vector2.one * hall.Width, 0, CAVE_HALL, 0.5)
 		if labels then
 			local at = Maps.ToImage(map, origin + hall.At)
-			local name = outlined(holder, Locale.T("Map.Hall"), if TOUCH then 10 else 12, TEXT)
+			local name = outlined(holder, Locale.T(`DungeonRoom.{hall.Id}`), if TOUCH then 10 else 12, TEXT)
 			name.AnchorPoint = Vector2.new(0.5, 0.5)
 			name.Position = UDim2.fromScale(at.X, at.Y)
 			name.Size = UDim2.fromOffset(110, 28)
@@ -564,6 +564,9 @@ function MapController:Start()
 	title.TextWrapped = true
 	title.TextXAlignment = Enum.TextXAlignment.Left
 	title.Size = UDim2.new(1, -closeSize - 6, 0, 44)
+	-- Un nombre largo (la Tumba del Faraón Olvidado, en móvil) se achica en vez de cortarse.
+	title.TextScaled = true
+	Instance.new("UITextSizeConstraint", title).MaxTextSize = 16
 	local close = Instance.new("TextButton")
 	close.Name = "Close"
 	close.AnchorPoint = Vector2.new(1, 0)

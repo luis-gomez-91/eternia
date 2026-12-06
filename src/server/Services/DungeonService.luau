@@ -378,38 +378,7 @@ local function finish(run: Run)
 	syncAll(run)
 end
 
--- Salas limpias, rejas y puntos de control ------------------------------------
-
--- Atajo: una puerta junto a la entrada que lleva al punto de control de la sala.
-local function openShortcut(run: Run, index: number)
-	local target = run.built.checkpoints[index]
-	if not target then
-		return
-	end
-	local door = Instance.new("Part")
-	door.Name = "Shortcut"
-	door.Anchored = true
-	door.CanCollide = false
-	door.Size = Vector3.new(6, 9, 1.5)
-	door.Material = Enum.Material.Neon
-	door.Color = Color3.fromRGB(120, 220, 200)
-	door.Transparency = 0.35
-	door.CFrame = CFrame.new(run.origin + Vector3.new(-10, 4.5, -3))
-	door.Parent = run.built.folder
-	CollectionService:AddTag(door, "DungeonShortcut")
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = "" -- el cliente lo pone en su idioma
-	prompt.HoldDuration = 0.3
-	prompt.MaxActivationDistance = 12
-	prompt.RequiresLineOfSight = false
-	prompt.Parent = door
-	prompt.Triggered:Connect(function(player)
-		local root = aliveRoot(player)
-		if root and runOf[player] == run then
-			root.CFrame = target.CFrame + Vector3.new(0, 4, 0)
-		end
-	end)
-end
+-- Salas limpias, cofres y puntos de control ------------------------------------
 
 -- Cofre de una sala opcional: cada jugador lo abre una vez (oro y una pieza
 -- de la tabla de los jefes).
@@ -418,8 +387,9 @@ local function sideChest(run: Run, index: number)
 	if not at then
 		return
 	end
-	local cave = run.def.Cave :: Dungeons.CaveDef
+	local cave = run.def.Cave
 	local lid = Build.SideChest(run.built, at)
+	lid:SetAttribute("Room", run.def.Rooms[index].Id) -- el cliente lo nombra
 	CollectionService:AddTag(lid, "DungeonSideChest")
 	local opened: { [number]: boolean } = {}
 	run.sideOpened[index] = opened
@@ -450,15 +420,8 @@ local function clearRoom(run: Run, index: number)
 	run.rooms[index].cleared = true
 	run.cleared[index] = true
 	HazardService.ClearGroup(run.rooms[index]) -- la trampa de la sala se apaga
-	local gate = run.built.gates[index]
-	if gate then
-		Build.Open(gate)
-	end
 	if room.Boss then
 		run.bosses += 1
-	end
-	if run.def.Shortcut == index then
-		openShortcut(run, index)
 	end
 	if room.Chest then
 		sideChest(run, index)
@@ -471,10 +434,6 @@ local function clearRoom(run: Run, index: number)
 		for member in run.members do
 			member.RespawnLocation = spawn
 			notify(member, "Dungeon.Checkpoint")
-		end
-	elseif gate then
-		for member in run.members do
-			notify(member, "Dungeon.GateOpen")
 		end
 	end
 	if index == #run.def.Rooms then
@@ -619,9 +578,6 @@ end
 -- peleas de jefe en curso.
 local function updateDoors(run: Run)
 	local cave = run.def.Cave
-	if not cave then
-		return
-	end
 	local cleared: { [string]: boolean } = {}
 	for index in run.cleared do
 		cleared[run.def.Rooms[index].Id] = true
@@ -1098,10 +1054,6 @@ function DungeonService:Start()
 						room.models = {}
 						room.cleared = true
 						run.cleared[placed.Index] = true
-						local gate = run.built.gates[placed.Index]
-						if gate then
-							Build.Open(gate)
-						end
 						continue
 					end
 					room.cleared = false

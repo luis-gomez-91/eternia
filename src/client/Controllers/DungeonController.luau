@@ -262,27 +262,13 @@ local function paintChests()
 	end
 end
 
-local function paintShortcut(door: Instance)
-	local prompt = door:FindFirstChildOfClass("ProximityPrompt")
-	if prompt then
-		prompt.ActionText = Locale.T("Dungeon.ShortcutPrompt")
-		prompt.ObjectText = Locale.T("Dungeon.ShortcutObject")
-	end
-end
-
-local function addShortcut(door: Instance)
-	paintShortcut(door)
-	door.ChildAdded:Connect(function()
-		paintShortcut(door)
-	end)
-end
-
 -- Cofre de una sala opcional: el servidor dice si ya lo abrió.
 local function paintSideChest(lid: Instance)
 	local prompt = lid:FindFirstChildOfClass("ProximityPrompt")
 	if prompt then
 		prompt.ActionText = Locale.T("Chest.Prompt")
-		prompt.ObjectText = Locale.T("Dungeon.SideChestObject")
+		local room = lid:GetAttribute("Room")
+		prompt.ObjectText = if typeof(room) == "string" then Locale.T(`DungeonRoom.{room}`) else ""
 	end
 end
 
@@ -397,11 +383,7 @@ function DungeonController:Start()
 	CollectionService:GetInstanceAddedSignal("DungeonDoor"):Connect(addDoor)
 	-- El cofre aparece al final (y con streaming puede llegar después).
 	CollectionService:GetInstanceAddedSignal("DungeonChest"):Connect(addChest)
-	CollectionService:GetInstanceAddedSignal("DungeonShortcut"):Connect(addShortcut)
 	CollectionService:GetInstanceAddedSignal("DungeonSideChest"):Connect(addSideChest)
-	for _, door in CollectionService:GetTagged("DungeonShortcut") do
-		addShortcut(door)
-	end
 
 	RunService.Heartbeat:Connect(function()
 		local current = state
