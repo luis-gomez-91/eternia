@@ -147,7 +147,7 @@ return function(t: any)
 		local boss = Mobs.Mobs
 		expect.equal(boss.GrunonHunter.MaxHealth, 4000)
 		expect.equal(boss.BroodMother.MaxHealth, 5000)
-		expect.equal(boss.KragKing.MaxHealth, 5500)
+		expect.equal(boss.KragKing.MaxHealth, 4000)
 		expect.equal(boss.GrunonHunter.XP + boss.BroodMother.XP + boss.KragKing.XP, 800)
 		for _, id in { "GrunonHunter", "BroodMother", "KragKing" } do
 			expect.truthy(boss[id].Boss)
@@ -171,6 +171,15 @@ return function(t: any)
 				expect.truthy(summon.Kin or Mobs.Mobs[summon.Mob])
 			end
 		end
+	end)
+
+	t.test("las Cortes tienen tope de vivos y los escarabajos de la Plaga se entierran", function()
+		for _, id in { "KragCourtRaiders", "KragCourtShaman", "AnkhCourt" } do
+			local summon = Mobs.Attacks[id].Summon :: any
+			expect.truthy(summon.Max ~= nil and summon.Max >= summon.Count)
+		end
+		local spawn = Mobs.Attacks.AnkhPlague.Spawn :: any
+		expect.truthy(spawn.Life ~= nil and spawn.Life > 0)
 	end)
 
 	t.test("las señales de ataques y mobs existen en Feedback", function()

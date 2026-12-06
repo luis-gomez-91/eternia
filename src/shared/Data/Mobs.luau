@@ -107,6 +107,8 @@ export type AttackDef = {
 	-- Summon: `Level` fija el nivel de lo que llama; `MatchLevel`, el del que
 	-- llama; sin ninguno, el nivel base del mob llamado.
 	-- `Kin`: llama a uno de su misma especie (sin rango) en vez de `Mob`.
+	-- `Max`: cuántos de los que llama puede tener vivos a la vez; con esos
+	-- vivos no usa el ataque (la Corte de Krag no se junta sin fin).
 	Summon: {
 		Mob: string?,
 		Kin: boolean?,
@@ -114,6 +116,7 @@ export type AttackDef = {
 		Level: number?,
 		MatchLevel: boolean?,
 		Shield: number?,
+		Max: number?,
 	}?, -- Shield: escudo propio de cada uno, en fracción de su vida
 	Slow: { Amount: number, Duration: number }?, -- Bolt: ralentiza al jugador que toca
 	Knockback: number?, -- Slam: empuja hacia afuera a los que golpea (studs/s)
@@ -161,8 +164,9 @@ export type AttackDef = {
 	AroundTarget: boolean?,
 	-- Bolt: nube que queda en el punto donde termina (el aguijón del Escorpión Rey).
 	Cloud: { Radius: number, Life: number, Dps: number, Color: Color3? }?,
-	-- Barrage: de cada círculo sale un mob al soltarlo (la Plaga de escarabajos).
-	Spawn: { Mob: string, Level: number? }?,
+	-- Barrage: de cada círculo sale un mob al soltarlo (la Plaga de escarabajos);
+	-- con `Life`, se vuelve a enterrar a esos segundos si sigue vivo.
+	Spawn: { Mob: string, Level: number?, Life: number? }?,
 	ShieldOf: ShieldDef?, -- Shield
 	Channel: ChannelDef?, -- Channel
 	Wall: { Span: number, Gap: number }?, -- Wall: `Width` es el grosor de la banda
@@ -215,7 +219,9 @@ export type PhaseDef = {
 	Healers: HealersDef?,
 	Absorb: ShieldDef?, -- escudo que absorbe daño al entrar a la fase (el Sol eterno)
 	HardAttacks: { string }?, -- ataques que suma solo en difícil
-	HardCooldown: number?, -- en difícil, en vez de CooldownMultiplier (la última fase ataca más seguido)
+	-- En difícil, en vez de CooldownMultiplier en los ataques que pegan (la
+	-- última fase ataca más seguido); Summon, Channel y Shield no cambian.
+	HardCooldown: number?,
 }
 
 -- Aura de curación (tótem del chamán, estandarte goblin): mientras vive, cura
@@ -932,7 +938,7 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Heavy",
 		Cue = "ShamanThorn",
 		WarnCue = "BossWarn",
-		HardPercent = 0.3,
+		HardPercent = 0.45,
 		Aim = "Farthest",
 	},
 	-- Ondas de raíz: una banda que cruza la sala con un hueco por donde pasar.
@@ -950,7 +956,7 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Heavy",
 		Cue = "OgreRock",
 		WarnCue = "BossWarn",
-		HardPercent = 0.25,
+		HardPercent = 0.4,
 	},
 	-- Golpe aplastante (solo difícil, fases 1 y 3): cono angosto sobre el tank;
 	-- si no hay nadie, sacude toda la sala.
@@ -975,9 +981,9 @@ local Attacks: { [string]: AttackDef } = {
 		Damage = 0,
 		WindUp = 0.8,
 		Recovery = 0.8,
-		Cooldown = 25,
+		Cooldown = 35,
 		Range = math.huge,
-		Summon = { Mob = "GoblinRaider", Count = 2, Level = 9 },
+		Summon = { Mob = "GoblinRaider", Count = 2, Level = 9, Max = 4 },
 		Cue = "GoblinAggro",
 	},
 	KragCourtShaman = {
@@ -986,9 +992,9 @@ local Attacks: { [string]: AttackDef } = {
 		Damage = 0,
 		WindUp = 0,
 		Recovery = 0.5,
-		Cooldown = 25,
+		Cooldown = 35,
 		Range = math.huge,
-		Summon = { Mob = "GoblinShaman", Count = 1, Level = 9 },
+		Summon = { Mob = "GoblinShaman", Count = 1, Level = 9, Max = 2 },
 	},
 	KragCrown = {
 		Id = "KragCrown",
@@ -1425,7 +1431,7 @@ local Attacks: { [string]: AttackDef } = {
 		Recovery = 0.4,
 		Cooldown = 18,
 		Range = 50,
-		Channel = { Self = 0.15, Allies = 0.25, Radius = 20, Interrupt = 0.04, Lockout = 2 },
+		Channel = { Self = 0.1, Allies = 0.25, Radius = 20, Interrupt = 0.04, Lockout = 2 },
 		Cue = "ShamanTotem",
 		WarnCue = "TotemHum",
 	},
@@ -1435,9 +1441,9 @@ local Attacks: { [string]: AttackDef } = {
 		Damage = 0,
 		WindUp = 1,
 		Recovery = 0.8,
-		Cooldown = 30,
+		Cooldown = 40,
 		Range = math.huge,
-		Summon = { Mob = "Mummy", Count = 2, Level = 19, Shield = 0.25 },
+		Summon = { Mob = "Mummy", Count = 2, Level = 16, Shield = 0.1, Max = 4 },
 		Link = true,
 		Cue = "ShamanTotem",
 	},
@@ -1452,10 +1458,11 @@ local Attacks: { [string]: AttackDef } = {
 		Radius = 3,
 		Extra = 5,
 		Spread = 22,
-		Spawn = { Mob = "Beetle", Level = 19 },
+		Spawn = { Mob = "Beetle", Level = 19, Life = 6 },
 		Impact = "Heavy",
 		Cue = "OgreRock",
 		HardPercent = 0.35,
+		HardRepeat = 2,
 		Combo = "AnkhBolt",
 	},
 	-- Faraón Ankhamon (fichas/jefes/faraon-ankhamon.md).
@@ -1976,7 +1983,7 @@ local Mobs: { [string]: MobDef } = {
 		Level = 10,
 		XP = 0,
 		Body = "RootPillar",
-		MaxHealth = 350,
+		MaxHealth = 200,
 		HitRadius = 2.2,
 		WalkSpeed = 0,
 		PatrolSpeed = 0,
@@ -1995,7 +2002,7 @@ local Mobs: { [string]: MobDef } = {
 		XP = 450,
 		Body = "Krag",
 		Family = "Goblin",
-		MaxHealth = 5500,
+		MaxHealth = 4000,
 		HitRadius = 3.5,
 		WalkSpeed = 13,
 		PatrolSpeed = 0,
@@ -2323,7 +2330,7 @@ local Mobs: { [string]: MobDef } = {
 		XP = 480,
 		Body = "MummyPriestess",
 		Family = "Mummy",
-		MaxHealth = 4500,
+		MaxHealth = 2500,
 		HitRadius = 2.2,
 		WalkSpeed = 11,
 		PatrolSpeed = 0,

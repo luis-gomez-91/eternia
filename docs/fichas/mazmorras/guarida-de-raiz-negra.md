@@ -56,7 +56,7 @@ El daño no cambia; la vida de jefes, mobs y sacos sube con el grupo: **×1 con 
 |---|---|---|---|
 | Gruñón el Cazador | 9 | 4.000 | [grunon-el-cazador.md](../jefes/grunon-el-cazador.md) |
 | Madre Araña | 9 | 5.000 | [madre-arana.md](../jefes/madre-arana.md) |
-| Rey Goblin Krag | 10 | 7.500 | [rey-goblin-krag.md](../jefes/rey-goblin-krag.md) |
+| Rey Goblin Krag | 10 | 4.000 | [rey-goblin-krag.md](../jefes/rey-goblin-krag.md) |
 
 ## Atajos y puntos de control
 - **Puntos de control** (fogata de raíz donde se reaparece): después de Gruñón, después de la Madre Araña y antes del Trono de Raíz.

@@ -101,6 +101,45 @@ local function priorityAdd(from)
 	return best
 end
 
+-- La momia unida a la Sacerdotisa por el Vínculo de ankh (atributo Linked):
+-- mientras viva, la sacerdotisa recibe la mitad del daño.
+local function linkedAdd(from)
+	for _, model in workspace.Enemies:GetChildren() do
+		local root = model:FindFirstChild("HumanoidRootPart")
+		if
+			model:GetAttribute("Linked")
+			and root
+			and (model:GetAttribute("Health") or 0) > 0
+			and (root.Position - from).Magnitude < 80
+		then
+			return model
+		end
+	end
+	return nil
+end
+
+-- Ayudantes que llama el jefe y que el daño mata cuando están junto al tank
+-- (la Corte de Krag y de la Sacerdotisa, los escarabajos): el de menos vida.
+local ADDS = { GoblinRaider = true, GoblinShaman = true, Mummy = true, Beetle = true, BroodSpider = true }
+local function courtAdd(near)
+	local best, bestHealth = nil, math.huge
+	for _, model in workspace.Enemies:GetChildren() do
+		local root = model:FindFirstChild("HumanoidRootPart")
+		local health = model:GetAttribute("Health") or 0
+		if
+			ADDS[model.Name]
+			and root
+			and health > 0
+			and ((root.Position - near) * Vector3.new(1, 0, 1)).Magnitude < 20
+		then
+			if health < bestHealth then
+				best, bestHealth = model, health
+			end
+		end
+	end
+	return best
+end
+
 -- Mientras el jefe es inmune (escudo de raíces de Krag), el tank junta a los
 -- ayudantes que llama: el más cercano que no sea el jefe ni uno de PRIORITY.
 local function nearestAdd(from, boss)
@@ -312,70 +351,95 @@ local function react(danger)
 	end
 end
 
-RS.Remotes.MobCue.OnClientEvent:Connect(function(model, event, data)
-	if not _G.PilotDodge or event ~= "Warn" or type(data) ~= "table" or not model then
-		return
-	end
-	local attack = MobData.Attacks[data.Attack]
-	local root = myRoot()
-	local mobRoot = model:FindFirstChild("HumanoidRootPart")
-	if not attack or not root or not mobRoot or (mobRoot.Position - root.Position).Magnitude > 80 then
-		return
-	end
-	-- El tank recibe el Golpe aplastante (si nadie lo recibe, sacude la sala).
-	if attack.Whiff and TANKS[player:GetAttribute("Spec")] then
-		return
-	end
-	local danger = buildDanger(data, attack)
-	if not danger then
-		return
-	end
-	dodgeLog.Seen += 1
-	if math.random() < (_G.PilotMiss or 0.15) then
-		dodgeLog.Missed += 1
-		return
-	end
-	table.insert(dangers, danger)
-	local reaction = _G.PilotReaction or { 0.4, 0.6 }
-	task.delay(reaction[1] + math.random() * (reaction[2] - reaction[1]), react, danger)
-	-- Las viejas se borran.
-	local now = os.clock()
-	for i = #dangers, 1, -1 do
-		if dangers[i].ends < now then
-			table.remove(dangers, i)
-		end
-	end
-end)
+-- Al volver a cargar el piloto, los avisos del anterior dejan de escucharse.
+for _, conn in _G.PilotConns or {} do
+	conn:Disconnect()
+end
+if _G.Pilot and _G.Pilot.Stop then
+	_G.Pilot.Stop()
+end
+_G.PilotConns = {}
 
-RS.Remotes.MobCue.OnClientEvent:Connect(function(model, event, data)
-	if event ~= "Warn" or not model or model.Name ~= (_G.PilotBoss or "TrialOgre") then
-		return
-	end
-	-- Un ataque que el jefe apunta a otro a propósito (Aim) no es perder al tank.
-	if type(data) == "table" and data.Aimed then
-		return
-	end
-	if type(data) ~= "table" or not data.Origin or not data.Direction or data.Direction.Magnitude < 1e-3 then
-		return
-	end
-	local direction = data.Direction.Unit
-	local best, bestOff = nil, 4
-	for _, p in Players:GetPlayers() do
-		local r = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
-		if r then
-			local offset = r.Position - data.Origin
-			local along = offset:Dot(direction)
-			local off = (offset - direction * along).Magnitude
-			if along > 0 and off < bestOff then
-				best, bestOff = p, off
+table.insert(
+	_G.PilotConns,
+	RS.Remotes.MobCue.OnClientEvent:Connect(function(model, event, data)
+		if not _G.PilotDodge or event ~= "Warn" or type(data) ~= "table" or not model then
+			return
+		end
+		local attack = MobData.Attacks[data.Attack]
+		local root = myRoot()
+		local mobRoot = model:FindFirstChild("HumanoidRootPart")
+		if not attack or not root or not mobRoot or (mobRoot.Position - root.Position).Magnitude > 80 then
+			return
+		end
+		-- El tank recibe el Golpe aplastante (si nadie lo recibe, sacude la sala).
+		if attack.Whiff and TANKS[player:GetAttribute("Spec")] then
+			return
+		end
+		local danger = buildDanger(data, attack)
+		if not danger then
+			return
+		end
+		dodgeLog.Seen += 1
+		if math.random() < (_G.PilotMiss or 0.15) then
+			dodgeLog.Missed += 1
+			return
+		end
+		table.insert(dangers, danger)
+		local reaction = _G.PilotReaction or { 0.4, 0.6 }
+		task.delay(reaction[1] + math.random() * (reaction[2] - reaction[1]), react, danger)
+		-- Las viejas se borran.
+		local now = os.clock()
+		for i = #dangers, 1, -1 do
+			if dangers[i].ends < now then
+				table.remove(dangers, i)
 			end
 		end
-	end
-	lastAim.who, lastAim.at = best, os.clock()
-end)
+	end)
+)
 
-local function run()
+table.insert(
+	_G.PilotConns,
+	RS.Remotes.MobCue.OnClientEvent:Connect(function(model, event, data)
+		if event ~= "Warn" or not model or model.Name ~= (_G.PilotBoss or "TrialOgre") then
+			return
+		end
+		-- Un ataque que el jefe apunta a otro a propósito (Aim) no es perder al tank.
+		if type(data) == "table" and data.Aimed then
+			return
+		end
+		if type(data) ~= "table" or not data.Origin or not data.Direction or data.Direction.Magnitude < 1e-3 then
+			return
+		end
+		local direction = data.Direction.Unit
+		local best, bestOff = nil, 4
+		for _, p in Players:GetPlayers() do
+			local r = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+			if r then
+				local offset = r.Position - data.Origin
+				local along = offset:Dot(direction)
+				local off = (offset - direction * along).Magnitude
+				if along > 0 and off < bestOff then
+					best, bestOff = p, off
+				end
+			end
+		end
+		lastAim.who, lastAim.at = best, os.clock()
+	end)
+)
+
+-- Cada Start() sube la generación: los bucles de un Start anterior terminan.
+local generation = 0
+
+local function run(gen)
+	-- Al reaparecer o cambiar de clase, Spec tarda un momento.
+	while not attr("Spec") and gen == generation do
+		task.wait(0.2)
+	end
 	local spec = attr("Spec")
+	if not spec then
+		return
+	end
 	local class = string.split(spec, ".")[1]
 	local role = if TANKS[spec] then "Tank" elseif HEALERS[spec] then "Healer" else "Damage"
 	local plan = DPS[spec]
@@ -385,7 +449,10 @@ local function run()
 	repeat
 		task.wait(0.2)
 		boss = workspace.Enemies:FindFirstChild(_G.PilotBoss or "TrialOgre")
-	until boss and (boss:GetAttribute("Health") or 1) > 0
+	until (boss and (boss:GetAttribute("Health") or 1) > 0) or gen ~= generation
+	if gen ~= generation then
+		return
+	end
 	if role ~= "Tank" then
 		task.wait(3)
 	end
@@ -444,7 +511,7 @@ local function run()
 		end
 		return false
 	end
-	while boss.Parent and (boss:GetAttribute("Health") or 1) > 0 and hum.Health > 0 do
+	while boss.Parent and (boss:GetAttribute("Health") or 1) > 0 and hum.Health > 0 and gen == generation do
 		Run.Heartbeat:Wait()
 		local now = os.clock()
 		local bossRoot = boss:FindFirstChild("HumanoidRootPart")
@@ -453,8 +520,14 @@ local function run()
 		end
 		-- A quién se le pega: el jefe, o el ayudante que hay que romper primero.
 		local foe = boss
-		if role ~= "Tank" then
-			foe = priorityAdd(root.Position) or boss
+		if role == "Damage" then
+			local tank = tankChar()
+			local near = if tank and tank:FindFirstChild("HumanoidRootPart")
+				then tank.HumanoidRootPart.Position
+				else root.Position
+			foe = priorityAdd(root.Position) or linkedAdd(root.Position) or courtAdd(near) or boss
+		elseif role == "Healer" then
+			foe = priorityAdd(root.Position) or linkedAdd(root.Position) or boss
 		elseif boss:GetAttribute("Shielded") then
 			foe = nearestAdd(root.Position, boss) or boss
 		end
@@ -633,26 +706,39 @@ end
 _G.Pilot = {
 	Start = function()
 		_G.PilotResult = nil
+		generation += 1
+		local gen = generation
 		dodgeLog.Seen, dodgeLog.Missed, dodgeLog.Moved, dodgeLog.Dashed = 0, 0, 0, 0
 		task.spawn(function()
 			-- Si muere, vuelve a la pelea al reaparecer (mientras el jefe viva).
 			repeat
-				local ok, err = pcall(run)
+				local ok, err = pcall(run, gen)
 				if not ok then
 					_G.PilotResult = "error: " .. tostring(err)
 					warn("[Piloto]", err)
 					return
 				end
-				local boss = workspace.Enemies:FindFirstChild(_G.PilotBoss or "TrialOgre")
-				local bossAlive = boss and (boss:GetAttribute("Health") or 0) > 0
+				-- Si _G.TrialStage acaba de cambiar al jefe por otro, tarda un momento.
+				local boss, bossAlive
+				for _ = 1, 15 do
+					boss = workspace.Enemies:FindFirstChild(_G.PilotBoss or "TrialOgre")
+					bossAlive = boss and (boss:GetAttribute("Health") or 0) > 0
+					if bossAlive or gen ~= generation then
+						break
+					end
+					task.wait(0.2)
+				end
 				if bossAlive then
 					repeat
 						task.wait(1)
 						local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-					until hum and hum.Health > 0
+					until (hum and hum.Health > 0) or gen ~= generation
 				end
-			until not bossAlive
+			until not bossAlive or gen ~= generation
 		end)
+	end,
+	Stop = function()
+		generation += 1
 	end,
 	SelectClass = function(class)
 		RS.Remotes.SelectClass:FireServer(if class == "Mage" then "Priest" else "Mage")

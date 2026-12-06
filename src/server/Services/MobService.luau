@@ -99,6 +99,7 @@ local DAY = 24 * 60 * 60
 -- Escudo que absorbe: burbuja dorada alrededor del mob.
 -- Vínculo de ankh: cuánto dura y cuánto daño recibe de menos la sacerdotisa.
 local LINK_SECONDS = 15
+local LINK_HEAL = 0.05
 local LINK_REDUCTION = 0.5
 local SHIELD_COLOR = Color3.fromRGB(255, 215, 110)
 -- Capullo de la Madre Araña: de qué tamaño envuelve al jugador.
@@ -282,10 +283,12 @@ end
 local function computePath(mob: Mob, goal: Vector3)
 	mob.pathing = true
 	task.spawn(function()
+		-- Un jefe no salta: con su cadera alta subía a la cima de un muro de la
+		-- sala (Krag) y quedaba fuera del alcance de todos.
 		local path = PathfindingService:CreatePath({
 			AgentRadius = mob.def.HitRadius,
 			AgentHeight = AGENT_HEIGHT,
-			AgentCanJump = true,
+			AgentCanJump = not mob.def.Boss,
 		})
 		local ok = pcall(function()
 			path:ComputeAsync(mob.root.Position, goal)
@@ -869,6 +872,22 @@ local function healMob(mob: Mob, fraction: number)
 	end
 end
 
+-- Cuántos más puede llamar sin pasar su `Max` de vivos (sin `Max`, `Count`).
+local function summonRoom(mob: Mob, summonDef: any): number
+	local max = summonDef.Max
+	if not max then
+		return summonDef.Count
+	end
+	local id = if summonDef.Kin then mob.def.Id else summonDef.Mob
+	local alive = 0
+	for _, add in mob.adds do
+		if add.state ~= "Dead" and add.def.Id == id then
+			alive += 1
+		end
+	end
+	return math.min(summonDef.Count, max - alive)
+end
+
 local function summon(mob: Mob, attack: AttackDef)
 	local summonDef = attack.Summon
 	if not summonDef then
@@ -878,7 +897,7 @@ local function summon(mob: Mob, attack: AttackDef)
 	local def = MobData.Mobs[if summonDef.Kin then mob.def.Id else summonDef.Mob :: string]
 	local level = summonDef.Level or (if summonDef.MatchLevel then mob.level else nil)
 	local forward = mob.root.CFrame.LookVector * FLAT
-	for i = 1, summonDef.Count do
+	for i = 1, summonRoom(mob, summonDef) do
 		local position
 		if summonDef.Count == 1 then
 			-- Uno solo (tótem, estandarte): entre el mob y su objetivo, cerca de
@@ -908,16 +927,19 @@ local function summon(mob: Mob, attack: AttackDef)
 		end
 	end
 	-- Vínculo de ankh (difícil): la sacerdotisa queda unida a la primera que
-	-- llama y recibe la mitad del daño hasta que muera, o 15 s.
+	-- llama y recibe la mitad del daño hasta que muera, o 15 s (atributo
+	-- `Linked` en la momia).
 	if attack.Link and mob.hard and first and not mob.link then
 		mob.link = { add = first, expires = os.clock() + LINK_SECONDS }
 		mob.model:SetAttribute("DamageReduction", LINK_REDUCTION)
+		first.model:SetAttribute("Linked", true)
 		beamBetween(mob.root, first.root)
 	end
 end
 
 -- Ayudante suelto (sin recompensa) de un ataque que no es Summon (la Plaga).
-local function spawnMinion(mob: Mob, mobId: string, level: number?, position: Vector3)
+-- Con `life`, se va a esos segundos si sigue vivo (los escarabajos se entierran).
+local function spawnMinion(mob: Mob, mobId: string, level: number?, position: Vector3, life: number?)
 	local def = MobData.Mobs[mobId]
 	local add = spawnMob(def, position, nil, level or mob.level, minionScaling(mob))
 	add.model:SetAttribute("Event", mob.model:GetAttribute("Event"))
@@ -926,6 +948,20 @@ local function spawnMinion(mob: Mob, mobId: string, level: number?, position: Ve
 	if target and def.AggroRange > 0 then
 		aggro(add, target)
 	end
+	if life then
+		task.delay(life, function()
+			if add.state ~= "Dead" then
+				despawn(add)
+			end
+		end)
+	end
+end
+
+-- ¿Ya tiene vivos los `Max` ayudantes que deja llamar este ataque?
+local function summonFull(mob: Mob, attack: AttackDef): boolean
+	local summonDef = attack.Summon
+	local max = summonDef and summonDef.Max
+	return max ~= nil and summonRoom(mob, summonDef :: any) <= 0
 end
 
 -- Si una posición está dentro de alguno de los círculos seguros.
@@ -1320,7 +1356,7 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 			-- De cada círculo sale un ayudante (la Plaga de escarabajos).
 			local spawnSpec = attack.Spawn
 			if spawnSpec then
-				spawnMinion(mob, spawnSpec.Mob, spawnSpec.Level, position)
+				spawnMinion(mob, spawnSpec.Mob, spawnSpec.Level, position, spawnSpec.Life)
 			end
 			-- Lo que se queda en el suelo: cepos y charcos.
 			local linger = attack.Linger
@@ -1624,7 +1660,13 @@ local function startAttack(mob: Mob, attack: AttackDef, targetRoot: BasePart?, c
 	local jitter = 1
 	if hardBoss(mob) then
 		-- Difícil: la última fase ataca más seguido y las esperas varían un poco.
-		cooldownMultiplier = if phase and phase.HardCooldown then phase.HardCooldown else cooldownMultiplier
+		-- Solo los ataques que pegan: llamar ayudantes, canalizar una curación o
+		-- escudarse siguen con su espera (si no, la Sacerdotisa tenía la Corte y
+		-- su vínculo casi siempre puestos y la pelea no avanzaba).
+		local hits = attack.Kind ~= "Summon" and attack.Kind ~= "Channel" and attack.Kind ~= "Shield"
+		if hits and phase and phase.HardCooldown then
+			cooldownMultiplier = phase.HardCooldown
+		end
 		jitter = 1 - HARD_JITTER + 2 * HARD_JITTER * math.random()
 	end
 	mob.readyAt[attack.Id] = os.clock() + attack.Cooldown * cooldownMultiplier * jitter
@@ -1950,7 +1992,12 @@ local function updateChase(mob: Mob, now: number)
 	local basic: AttackDef? = nil
 	for _, id in currentAttacks(mob) do
 		local attack = MobData.Attacks[id]
-		if now >= (mob.readyAt[id] or 0) and edge <= attack.Range and edge >= (attack.MinRange or -math.huge) then
+		if
+			now >= (mob.readyAt[id] or 0)
+			and edge <= attack.Range
+			and edge >= (attack.MinRange or -math.huge)
+			and not summonFull(mob, attack)
+		then
 			if not hard then
 				startAttack(mob, attack, targetRoot)
 				return
@@ -2556,10 +2603,16 @@ local function updateExtras(mob: Mob, now: number)
 			healers.firstDeath = nil
 		end
 	end
+	-- Si el vínculo dura todo su tiempo, la momia se disuelve y la sacerdotisa
+	-- se cura (ficha de la Sacerdotisa Momia).
 	local link = mob.link
 	if link and (link.add.state == "Dead" or now >= link.expires) then
 		mob.link = nil
 		mob.model:SetAttribute("DamageReduction", nil)
+		if link.add.state ~= "Dead" then
+			despawn(link.add)
+			healMob(mob, LINK_HEAL)
+		end
 	end
 end
 
