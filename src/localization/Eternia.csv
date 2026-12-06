@@ -846,8 +846,6 @@ Dungeon.Door,"Normal: from Lv {normal}, 1 to 4 players. Hard: from Lv {hard}, pa
 Dungeon.EnterMode,{mode} (Lv {level}+),Botón del diálogo de la puerta,,{mode} (Nv {level}+)
 Dungeon.Leave,Not now,Botón para cerrar el diálogo de la puerta,,Ahora no
 Dungeon.Bosses,Bosses {done}/{total},Panel de la partida: jefes derrotados,,Jefes {done}/{total}
-Dungeon.ShortcutPrompt,Take the shortcut,Texto del ProximityPrompt del atajo de la mazmorra (lleva al último punto de control de la galería),,Tomar el atajo
-Dungeon.ShortcutObject,Shortcut,Objeto del ProximityPrompt del atajo,,Atajo
 Dungeon.ChestObject,Your chest,Texto del ProximityPrompt del cofre personal de la mazmorra,,Tu cofre
 Dungeon.Checkpoint,Checkpoint lit: you'll respawn here,Aviso al prender un punto de control,,Punto de control encendido: reaparecerás aquí
 Dungeon.GateOpen,The way is open,Aviso al abrirse la reja de una sala,,El paso está abierto
@@ -866,9 +864,7 @@ Dungeon.Error.TooMany,Up to 4 players can enter.,Error al entrar a la mazmorra,,
 Dungeon.Error.Mode,That didn't work.,Error al entrar a la mazmorra,,No se pudo.
 Dungeon.Error.Invalid,That didn't work.,Error al entrar a la mazmorra,,No se pudo.
 Dungeon.Error.Teleport,Couldn't travel. Try again.,Aviso si falla el viaje a la mazmorra o de vuelta,,No se pudo viajar. Prueba otra vez.
-Dungeon.SideChest,Hoard chest: +{gold} gold and a piece of gear,Aviso al abrir el cofre de una sala opcional de la mazmorra,,Cofre del botín: +{gold} de oro y una pieza de equipo
-Dungeon.SideChestObject,Krag's hoard,Texto del ProximityPrompt del cofre de la sala opcional,,Botín de Krag
-Map.Hall,Root Hall,Mapa de la mazmorra: el salón central,,Salón de la Raíz
+Dungeon.SideChest,Side chest: +{gold} gold and a piece of gear,Aviso al abrir el cofre de una sala opcional de la mazmorra,,Cofre de la sala: +{gold} de oro y una pieza de equipo
 Map.Door,Closed door,Leyenda del mapa de la mazmorra: puerta cerrada,,Puerta cerrada
 Map.Boss,Boss,Leyenda del mapa de la mazmorra: recámara de jefe,,Jefe
 Map.Optional,Optional,Leyenda del mapa de la mazmorra: sala opcional,,Opcional
@@ -882,6 +878,16 @@ DungeonRoom.NestBridge,Nest Bridge,Sala de la Guarida de Raíz Negra,,Puente del
 DungeonRoom.NestChamber,Nest Chamber,Sala de la Guarida de Raíz Negra,,Cámara del nido
 DungeonRoom.StatueGallery,Statue Gallery,Sala de la Guarida de Raíz Negra,,Galería de las estatuas
 DungeonRoom.Throne,Root Throne,Sala de la Guarida de Raíz Negra,,Trono de Raíz
+DungeonRoom.RootHall,Root Hall,Salón central de la Guarida de Raíz Negra (mapa),,Salón de la Raíz
+DungeonRoom.SandVestibule,Sand Vestibule,Sala de la Tumba del Faraón Olvidado,,Vestíbulo de arena
+DungeonRoom.QuicksandHall,Quicksand Passage,Sala de la Tumba del Faraón Olvidado,,Pasillo de arenas movedizas
+DungeonRoom.GuardianHall,Hall of the Guardians,Sala de la Tumba del Faraón Olvidado,,Sala de los Guardianes
+DungeonRoom.CanopeChamber,Canopic Chamber,Sala de la Tumba del Faraón Olvidado,,Cámara de los canopes
+DungeonRoom.ScribeChamber,Scribe's Chamber,Sala opcional de la Tumba del Faraón Olvidado (también nombra su cofre),,Cámara del escriba
+DungeonRoom.AnkhSanctum,Sanctum of the Ankh,Sala de la Tumba del Faraón Olvidado,,Santuario del Ankh
+DungeonRoom.SarcophagusGallery,Sarcophagus Gallery,Sala de la Tumba del Faraón Olvidado,,Galería de los sarcófagos
+DungeonRoom.EternalSunChamber,Chamber of the Eternal Sun,Sala de la Tumba del Faraón Olvidado,,Cámara del Sol Eterno
+DungeonRoom.JackalHall,Hall of Jackals,Salón central de la Tumba del Faraón Olvidado (mapa),,Salón de los Chacales
 Npc.Action.Finder,Find a group,Botón de la Vigía Sela que abre el buscador de grupo,,Buscar grupo
 Finder.Role.Tank,Tank,Rol en el buscador de grupo,,Tank
 Finder.Role.Healer,Healer,Rol en el buscador de grupo,,Sanador

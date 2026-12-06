@@ -1,16 +1,16 @@
 --!strict
--- Geometría de una partida de mazmorra (Data/Dungeons), armada desde su origen.
--- Una cueva (la Guarida) se escribe en Terrain con el relieve de
--- Dungeons.Column, con puertas de raíces, puntos de control y decorado
--- (Build.Cave). En fila (caja gris, la Tumba): el pasillo de la entrada y las salas en línea hacia -Z,
--- cada una con su piso y sus paredes, un muro con hueco entre sala y sala, la
--- reja del hueco (las salas con Gate) y el punto de control de su salida (las
--- salas con Checkpoint), apagado hasta que DungeonService lo prende. El cofre
--- personal y el portal de salida aparecen al final (Build.Finale).
---
--- Colores de la Guarida de Raíz Negra en caja gris: tierra y piedra del
--- templo, raíces negras con vetas moradas (el color de la zona) y antorchas
--- naranjas que marcan el camino (ficha de la mazmorra, "Ambiente").
+-- Geometría de una partida de mazmorra (Data/Dungeons), armada desde su origen:
+-- la cueva escrita en Terrain con el relieve de Dungeons.Column, sus puertas,
+-- los puntos de control (apagados hasta que DungeonService los prende) y el
+-- decorado. El cofre personal y el portal de salida aparecen al final
+-- (Build.Finale). Cada tema tiene su aspecto (fichas de las mazmorras,
+-- "Ambiente"):
+--   * Roots (Guarida de Raíz Negra): roca Slate, tierra y barro, raíces negras
+--     con vetas moradas (el color del Bosque), puertas de raíces y braseros.
+--   * Sand (Tumba del Faraón Olvidado): muros y techo de ladrillo de arenisca
+--     (Brick), suelo de losas (Pavement, el de la Ciudad Enterrada) con arena
+--     junto a las paredes, mármol (Asphalt claro) en el santuario y la cámara del sol,
+--     escalones tallados, puertas de losa y acentos turquesa (el de las Arenas).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -18,37 +18,23 @@ local TweenService = game:GetService("TweenService")
 local Dungeons = require(ReplicatedStorage.Shared.Data.Dungeons)
 local ZoneProps = require(script.Parent.Parent.ZoneProps)
 
-local FLOOR_TOP = 0.1
-local FLOOR_THICKNESS = 2
-local WALL_HEIGHT = 14
-local WALL_THICKNESS = 2
-local DOORWAY = 14
-
-local EARTH = Color3.fromRGB(85, 70, 60)
 local STONE = Color3.fromRGB(110, 108, 100)
 local ROOT_DARK = Color3.fromRGB(45, 30, 55)
 local ROOT = Color3.fromRGB(140, 70, 200)
--- Tumba del Faraón: arenisca con vetas turquesa (el acento de las Arenas Rojas).
-local SANDSTONE_FLOOR = Color3.fromRGB(176, 140, 96)
-local SANDSTONE_WALL = Color3.fromRGB(150, 118, 84)
-local SAND_DARK = Color3.fromRGB(96, 72, 52)
+local SANDSTONE = Color3.fromRGB(196, 158, 108)
+local SANDSTONE_DARK = Color3.fromRGB(150, 112, 76)
 local TURQUOISE = Color3.fromRGB(60, 190, 180)
-
-type Palette = { Floor: Color3, Wall: Color3, Beam: Color3, Vein: Color3 }
-local PALETTES: { [string]: Palette } = {
-	Roots = { Floor = EARTH, Wall = STONE, Beam = ROOT_DARK, Vein = ROOT },
-	Sand = { Floor = SANDSTONE_FLOOR, Wall = SANDSTONE_WALL, Beam = SAND_DARK, Vein = TURQUOISE },
-}
 local TORCH = Color3.fromRGB(255, 150, 60)
 local EMBER = Color3.fromRGB(120, 110, 100) -- punto de control apagado
 local FIRE = Color3.fromRGB(255, 170, 70) -- punto de control prendido
 local GOLD = Color3.fromRGB(230, 185, 70)
 local PORTAL = Color3.fromRGB(200, 150, 255)
+local SUN = Color3.fromRGB(255, 214, 120)
 
 export type Door = {
 	model: Model,
 	collider: BasePart,
-	roots: { BasePart },
+	parts: { BasePart }, -- lo que sube al cerrarse (raíces o la losa)
 	frame: CFrame, -- centro de la puerta sobre el suelo, -Z hacia adentro
 	width: number,
 	open: boolean,
@@ -56,16 +42,14 @@ export type Door = {
 
 export type Built = {
 	folder: Folder,
-	-- Cueva: puertas por Id, cofres de las salas con Chest (por índice) y el
-	-- bloque de Terrain que se borra al terminar.
+	-- Puertas por Id, cofres de las salas con Chest (por índice) y el bloque de
+	-- Terrain que se borra al terminar.
 	doors: { [string]: Door },
 	sideChests: { [number]: Vector3 },
-	region: Region3?,
+	region: Region3,
 	entrance: SpawnLocation,
-	-- Punto de control a la salida de cada sala que lo tiene, por índice de sala.
+	-- Punto de control de cada sala que lo prende, por índice de sala.
 	checkpoints: { [number]: SpawnLocation },
-	-- Reja de la salida de cada sala que la tiene, por índice de sala.
-	gates: { [number]: BasePart },
 	-- Centro de la última sala (cofre y portal de salida), sobre el suelo.
 	finale: Vector3,
 }
@@ -94,70 +78,6 @@ local function neon(part: Part): Part
 	return part
 end
 
--- Tramo rectangular (pasillo o sala): piso y paredes de los costados, con
--- antorchas en las paredes cada 20 studs.
-local function section(
-	parent: Instance,
-	origin: Vector3,
-	startZ: number,
-	length: number,
-	width: number,
-	palette: Palette
-)
-	local centerZ = startZ - length / 2
-	block(
-		parent,
-		"Floor",
-		Vector3.new(width, FLOOR_THICKNESS, length),
-		CFrame.new(origin + Vector3.new(0, FLOOR_TOP - FLOOR_THICKNESS / 2, centerZ)),
-		palette.Floor
-	)
-	for _, side in { -1, 1 } do
-		local x = side * (width / 2 + WALL_THICKNESS / 2)
-		block(
-			parent,
-			"Wall",
-			Vector3.new(WALL_THICKNESS, WALL_HEIGHT, length + WALL_THICKNESS * 2),
-			CFrame.new(origin + Vector3.new(x, FLOOR_TOP + WALL_HEIGHT / 2, centerZ)),
-			palette.Wall
-		)
-		for z = startZ - 10, startZ - length + 1, -20 do
-			neon(
-				block(
-					parent,
-					"Torch",
-					Vector3.new(0.6, 1.2, 0.6),
-					CFrame.new(origin + Vector3.new(x - side * 1.4, FLOOR_TOP + 7, z)),
-					TORCH
-				)
-			)
-		end
-	end
-end
-
--- Muro de lado a lado en `z`, con un hueco al centro (o cerrado, sin hueco).
-local function crossWall(
-	parent: Instance,
-	origin: Vector3,
-	z: number,
-	width: number,
-	palette: Palette,
-	doorway: number?
-)
-	local gap = doorway or 0
-	local side = (width - gap) / 2 + WALL_THICKNESS
-	for _, sign in { -1, 1 } do
-		local x = sign * (gap / 2 + side / 2)
-		block(
-			parent,
-			"CrossWall",
-			Vector3.new(side, WALL_HEIGHT, WALL_THICKNESS),
-			CFrame.new(origin + Vector3.new(x, FLOOR_TOP + WALL_HEIGHT / 2, z)),
-			palette.Wall
-		)
-	end
-end
-
 local function spawnPoint(parent: Instance, name: string, position: Vector3, color: Color3): SpawnLocation
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Name = name
@@ -177,16 +97,7 @@ local function spawnPoint(parent: Instance, name: string, position: Vector3, col
 	return spawn
 end
 
--- Arma la partida en `origin`, dentro de una carpeta nueva bajo `parent`.
--- Decorado de la Guarida de Raíz Negra (Meshy, ZoneProps): empalizada y botín
--- goblin en la primera sala, braseros que marcan el camino, cristales y pilares
--- de raíz, sacos de huevos en el nido y tótems. Sin los modelos en el place, no
--- se agrega nada (las salas siguen en caja gris).
 type Ground = (point: Vector3) -> number -- altura del suelo bajo un punto (desde el origen)
-
-local function flatGround(_point: Vector3): number
-	return FLOOR_TOP
-end
 
 -- Pone un objeto de ZoneProps en (x, z) del marco de la sala, apoyado en el suelo.
 local function putter(folder: Folder, origin: Vector3, frame: CFrame, ground: Ground)
@@ -198,6 +109,10 @@ local function putter(folder: Folder, origin: Vector3, frame: CFrame, ground: Gr
 	end
 end
 
+-- Decorado de la Guarida de Raíz Negra (Meshy, ZoneProps): empalizada y botín
+-- goblin en la primera sala, braseros que marcan el camino, cristales y pilares
+-- de raíz, sacos de huevos en el nido y tótems. Sin los modelos en el place, no
+-- se agrega nada.
 local function dress(folder: Folder, origin: Vector3, placed: Dungeons.PlacedRoom, ground: Ground)
 	local room = placed.Room
 	local half = room.Width / 2
@@ -259,212 +174,6 @@ local function dress(folder: Folder, origin: Vector3, placed: Dungeons.PlacedRoo
 	end
 end
 
--- Decorado de la Tumba del Faraón Olvidado (ZoneProps, generados en Studio):
--- pilares a los lados de cada sala, chacales de piedra en las entradas de las
--- salas de los jefes, sarcófagos de pie en la galería y obeliscos en el santuario.
--- Sin los modelos en el place, no se agrega nada.
-local function dressTomb(folder: Folder, origin: Vector3, placed: Dungeons.PlacedRoom)
-	local room = placed.Room
-	local half = room.Width / 2
-	local put = putter(folder, origin, placed.Frame, flatGround)
-	-- Pilares de 6 studs de base: solo en salas de 40 o más de ancho, para no
-	-- estrechar la pelea (el Salón de arena movediza mide 30).
-	if room.Width >= 40 then
-		for _, side in { -1, 1 } do
-			put("TombPillar", side * (half - 5), room.Length / 5, 0, 0.75)
-			put("TombPillar", side * (half - 5), -room.Length / 5, 0, 0.75)
-		end
-	end
-	local id = room.Id
-	if id == "SandVestibule" or id == "GuardianHall" or id == "AnkhSanctum" or id == "EternalSunChamber" then
-		-- Chacales a la entrada de la sala, mirando hacia quien entra (+Z).
-		for _, side in { -1, 1 } do
-			put("JackalStatue", side * (half - 9), room.Length / 2 - 7, 180 - side * 20)
-		end
-	end
-	if id == "SarcophagusGallery" then
-		for _, side in { -1, 1 } do
-			for _, z in { -14, 0, 14 } do
-				put("Sarcophagus", side * (half - 3), z, side * -90 + 180)
-			end
-		end
-	end
-	if id == "CanopeChamber" then
-		put("Obelisk", 0, -room.Length / 2 + 5, 0, 0.9)
-	end
-	if id == "AnkhSanctum" or id == "EternalSunChamber" then
-		for _, side in { -1, 1 } do
-			put("Obelisk", side * (half - 10), -room.Length / 3, 0, 0.9)
-		end
-	end
-end
-
-local buildCave: (def: Dungeons.DungeonDef, origin: Vector3, parent: Instance) -> Built
-
-function Build.Run(def: Dungeons.DungeonDef, origin: Vector3, parent: Instance): Built
-	if def.Cave then
-		return buildCave(def, origin, parent)
-	end
-	local folder = Instance.new("Folder")
-	folder.Name = `Dungeon_{def.Id}`
-	local palette = PALETTES[def.Theme]
-	local firstWidth = def.Rooms[1].Width
-	section(folder, origin, 0, def.EntranceLength, firstWidth, palette)
-	crossWall(folder, origin, WALL_THICKNESS / 2, firstWidth, palette) -- fondo de la entrada
-	local entrance = spawnPoint(folder, "Entrance", origin + Vector3.new(0, 0, -8), STONE)
-
-	local checkpoints: { [number]: SpawnLocation } = {}
-	local gates: { [number]: BasePart } = {}
-	local layout = Dungeons.Layout(def)
-	for _, placed in layout do
-		local room = placed.Room
-		local center = placed.Frame.Position.Z
-		local startZ, endZ = center + room.Length / 2, center - room.Length / 2
-		section(folder, origin, startZ, room.Length, room.Width, palette)
-		-- Raíces negras con vetas moradas cruzando el techo de la sala.
-		local root = block(
-			folder,
-			"Root",
-			Vector3.new(room.Width, 1.5, 1.5),
-			CFrame.new(origin + Vector3.new(0, FLOOR_TOP + WALL_HEIGHT - 1, center)),
-			palette.Beam
-		)
-		root.CanCollide = false
-		neon(
-			block(
-				folder,
-				"RootVein",
-				Vector3.new(room.Width * 0.6, 0.3, 0.3),
-				root.CFrame * CFrame.new(0, -0.8, 0),
-				palette.Vein
-			)
-		)
-		if def.Theme == "Roots" then
-			dress(folder, origin, placed, flatGround)
-		elseif def.Theme == "Sand" then
-			dressTomb(folder, origin, placed)
-		end
-		local last = placed.Index == #layout
-		-- Muro de la salida: con hueco hacia la sala siguiente, o cerrado al final.
-		local nextWidth = if last then room.Width else math.max(room.Width, def.Rooms[placed.Index + 1].Width)
-		crossWall(folder, origin, endZ, nextWidth, palette, if last then nil else DOORWAY)
-		if room.Gate and not last then
-			local gate = block(
-				folder,
-				"Gate",
-				Vector3.new(DOORWAY, WALL_HEIGHT, 1),
-				CFrame.new(origin + Vector3.new(0, FLOOR_TOP + WALL_HEIGHT / 2, endZ)),
-				palette.Beam
-			)
-			gate.Transparency = 0.15
-			gates[placed.Index] = gate
-		end
-		if room.Checkpoint and not last then
-			local spawn = spawnPoint(folder, "Checkpoint", origin + Vector3.new(0, 0, endZ - 8), EMBER)
-			checkpoints[placed.Index] = spawn
-		end
-	end
-	folder.Parent = parent
-	local final = layout[#layout]
-	return {
-		folder = folder,
-		doors = {},
-		sideChests = {},
-		region = nil,
-		entrance = entrance,
-		checkpoints = checkpoints,
-		gates = gates,
-		finale = origin + Vector3.new(0, FLOOR_TOP, final.Frame.Position.Z),
-	}
-end
-
--- Cueva (la Guarida) ----------------------------------------------------------------
-
-local VOXEL = 4
-local SHELL = 12 -- grosor de la roca alrededor de la cueva
-local CAVE_ROCK = Enum.Material.Slate -- paredes y techo (la roca de los riscos del Bosque)
-local CAVE_FLOOR = Enum.Material.Ground -- tierra (los caminos del Bosque)
-local CAVE_MUD = Enum.Material.Mud
-local CAVE_STONE = Enum.Material.Rock -- piso del templo (galería y trono)
-local MUD = Color3.fromRGB(58, 44, 52) -- barro oscuro, con el morado de la zona
-local CRYSTAL = Color3.fromRGB(170, 90, 255)
-local ROOTS_TEMPLE: { [string]: boolean } = { StatueGallery = true, Throne = true }
-
--- Material del suelo en (u, v): tierra con manchas de barro, piedra del templo
--- en la galería y el trono, y barro en el fondo del foso.
-local function floorMaterial(def: Dungeons.DungeonDef, column: Dungeons.Column, u: number, v: number): Enum.Material
-	if column.Pit then
-		return CAVE_MUD
-	end
-	local room = column.Room and def.Rooms[column.Room]
-	if room and ROOTS_TEMPLE[room.Id] then
-		return CAVE_STONE
-	end
-	return if math.noise(u / 22, v / 22, 4.4) > 0.22 then CAVE_MUD else CAVE_FLOOR
-end
-
--- Escribe la cueva en Terrain: roca alrededor (SHELL studs), suelo y techo
--- de cada columna según Dungeons.Column, por partes. Devuelve el bloque
--- escrito (para borrarlo al terminar la partida).
-local function writeCave(def: Dungeons.DungeonDef, origin: Vector3): Region3
-	local terrain = workspace.Terrain
-	terrain:SetMaterialColor(CAVE_MUD, MUD)
-	local min, max, low, high = Dungeons.Bounds(def, SHELL)
-	local u0 = math.floor(min.X / VOXEL) * VOXEL
-	local v0 = math.floor(min.Y / VOXEL) * VOXEL
-	local y0 = math.floor((low - SHELL) / VOXEL) * VOXEL
-	local columns = math.ceil((max.X - u0) / VOXEL)
-	local rows = math.ceil((max.Y - v0) / VOXEL)
-	local layers = math.ceil((high + SHELL - y0) / VOXEL)
-	local chunk = 32
-	for cx = 0, columns - 1, chunk do
-		for cz = 0, rows - 1, chunk do
-			local nx, nz = math.min(chunk, columns - cx), math.min(chunk, rows - cz)
-			local materials, occupancy = {}, {}
-			for i = 1, nx do
-				materials[i], occupancy[i] = {}, {}
-				for j = 1, layers do
-					materials[i][j], occupancy[i][j] = {}, {}
-				end
-				local u = u0 + (cx + i - 0.5) * VOXEL
-				for k = 1, nz do
-					local v = v0 + (cz + k - 0.5) * VOXEL
-					local column = Dungeons.Column(def, u, v)
-					local floorMat = floorMaterial(def, column, u, v)
-					for j = 1, layers do
-						local bottom = y0 + (j - 1) * VOXEL
-						local material, fill = Enum.Material.Air, 0
-						if column.Inside then
-							-- Lo sólido del voxel: lo que queda bajo el suelo y sobre el techo.
-							local solid = math.clamp(column.Floor - bottom, 0, VOXEL)
-								+ math.clamp(bottom + VOXEL - column.Ceiling, 0, VOXEL)
-							if solid > 0 then
-								fill = math.min(1, solid / VOXEL)
-								material = if bottom + VOXEL > column.Floor - VOXEL and bottom < column.Floor
-									then floorMat
-									else CAVE_ROCK
-							end
-						elseif column.Distance < SHELL and bottom + VOXEL > column.Floor - SHELL then
-							-- Pared, hasta arriba del bloque (si termina junto al techo, quedan
-							-- agujeros al cielo): más llena cuanto más lejos de la cueva.
-							material = CAVE_ROCK
-							fill = math.clamp(0.5 + column.Distance / VOXEL, 0.35, 1)
-						end
-						materials[i][j][k] = material
-						occupancy[i][j][k] = fill
-					end
-				end
-			end
-			local corner = origin + Vector3.new(u0 + cx * VOXEL, y0, v0 + cz * VOXEL)
-			local region = Region3.new(corner, corner + Vector3.new(nx, layers, nz) * VOXEL)
-			terrain:WriteVoxels(region, VOXEL, materials, occupancy)
-			task.wait()
-		end
-	end
-	local corner = origin + Vector3.new(u0, y0, v0)
-	return Region3.new(corner, corner + Vector3.new(columns, layers, rows) * VOXEL)
-end
-
 local function addLight(model: Model?, color: Color3, range: number, brightness: number)
 	if not model then
 		return
@@ -502,106 +211,6 @@ local function rootBeam(parent: Instance, a: Vector3, b: Vector3, thickness: num
 	vein.Transparency = 0.2
 end
 
--- Puerta de raíces de lado a lado de un túnel: una caja invisible que tapa
--- el paso y raíces que suben del suelo (se hunden al abrirse).
-local function buildDoor(parent: Instance, frame: CFrame, width: number): Door
-	local model = Instance.new("Model")
-	model.Name = "RootDoor"
-	local span = width + 10 -- entra en la roca a los dos lados
-	local collider = block(model, "Collider", Vector3.new(span, 22, 3), frame * CFrame.new(0, 11, 0), ROOT_DARK)
-	collider.Transparency = 1
-	collider.CanCollide = false
-	local roots: { BasePart } = {}
-	local count = math.ceil(span / 2.6)
-	for i = 0, count - 1 do
-		local x = -span / 2 + (i + 0.5) * span / count
-		local lean = math.rad(((i % 3) - 1) * 6)
-		local height = 15 + (i % 2) * 4
-		local part = block(
-			model,
-			"DoorRoot",
-			Vector3.new(height, 2.4, 2.4),
-			frame * CFrame.new(x, height / 2 - 1, (i % 2) * 0.8 - 0.4) * CFrame.Angles(0, 0, math.rad(90) + lean),
-			ROOT_DARK
-		)
-		part.Shape = Enum.PartType.Cylinder
-		part.Material = Enum.Material.Wood
-		part.CanCollide = false
-		part.CanQuery = false
-		table.insert(roots, part)
-		if i % 2 == 0 then
-			local vein = neon(
-				block(
-					model,
-					"DoorVein",
-					Vector3.new(0.3, height * 0.7, 0.3),
-					part.CFrame * CFrame.Angles(0, 0, math.rad(-90)) * CFrame.new(0, 0, -1.2),
-					ROOT
-				)
-			)
-			table.insert(roots, vein)
-		end
-	end
-	model.Parent = parent
-	local door: Door = { model = model, collider = collider, roots = roots, frame = frame, width = width, open = true }
-	for _, part in roots do
-		part:SetAttribute("Up", part.CFrame)
-		part.CFrame = part.CFrame - Vector3.new(0, 24, 0)
-		part.Transparency = 1
-	end
-	return door
-end
-
--- Abre o cierra una puerta de la cueva: las raíces suben o se hunden.
-function Build.SetDoor(door: Door, open: boolean)
-	if door.open == open then
-		return
-	end
-	door.open = open
-	door.collider.CanCollide = not open
-	for _, part in door.roots do
-		local up = part:GetAttribute("Up") :: CFrame
-		local goal = if open then up - Vector3.new(0, 24, 0) else up
-		if not open then
-			part.Transparency = if part.Material == Enum.Material.Neon then 0.2 else 0
-		end
-		local tween = TweenService:Create(part, TweenInfo.new(if open then 1.6 else 0.6), { CFrame = goal })
-		tween:Play()
-		if open then
-			tween.Completed:Once(function()
-				if door.open then
-					part.Transparency = 1
-				end
-			end)
-		end
-	end
-end
-
--- Decorado de los túneles: arcos de raíz cada tanto y braseros con luz.
-local function dressTunnel(folder: Folder, origin: Vector3, tunnel: Dungeons.TunnelDef, ground: Ground, index: number)
-	local walked = 0
-	for i = 2, #tunnel.Points do
-		local a, b = tunnel.Points[i - 1], tunnel.Points[i]
-		local flatA, flatB = Vector3.new(a.X, 0, a.Z), Vector3.new(b.X, 0, b.Z)
-		local length = (flatB - flatA).Magnitude
-		local direction = (flatB - flatA).Unit
-		local d = 14 - walked % 28
-		while d < length do
-			local point = flatA + direction * d
-			local frame = CFrame.lookAt(point, point + direction)
-			local put = putter(folder, origin, frame, ground)
-			if (walked + d) // 28 % 2 == index % 2 or tunnel.Width < 12 then
-				put("RootGate", 0, 0, 0, tunnel.Width / 20)
-			else
-				local side = if (walked + d) // 28 % 4 < 2 then 1 else -1
-				addLight(put("Brazier", side * (tunnel.Width / 2 - 1.5), 0, 0, 0.8), TORCH, 20, 1.1)
-			end
-			d += 28
-		end
-		walked += length
-	end
-end
-
 -- Raíces que cruzan el techo de una sala de pared a pared.
 local function ceilingRoots(folder: Folder, origin: Vector3, placed: Dungeons.PlacedRoom, def: Dungeons.DungeonDef)
 	local room = placed.Room
@@ -619,11 +228,417 @@ local function ceilingRoots(folder: Folder, origin: Vector3, placed: Dungeons.Pl
 	end
 end
 
-buildCave = function(def: Dungeons.DungeonDef, origin: Vector3, parent: Instance): Built
-	local cave = def.Cave :: Dungeons.CaveDef
+-- Terrain -----------------------------------------------------------------------
+
+local VOXEL = 4
+local SHELL = 12 -- grosor de la roca alrededor de la cueva
+local CAVE_ROCK = Enum.Material.Slate -- paredes y techo (la roca de los riscos del Bosque)
+local CAVE_FLOOR = Enum.Material.Ground -- tierra (los caminos del Bosque)
+local CAVE_MUD = Enum.Material.Mud
+local CAVE_STONE = Enum.Material.Rock -- piso del templo (galería y trono)
+local MUD = Color3.fromRGB(58, 44, 52) -- barro oscuro, con el morado de la zona
+local CRYSTAL = Color3.fromRGB(170, 90, 255)
+local ROOTS_TEMPLE: { [string]: boolean } = { StatueGallery = true, Throne = true }
+-- La Tumba: Brick y Asphalt no los usa nadie más (Terrain tiene un color por
+-- material para todo el place; Asphalt, liso, hace de mármol, que Terrain no
+-- tiene); Pavement y Sand son los de la Ciudad Enterrada.
+local TOMB_WALL = Enum.Material.Brick
+local TOMB_FLOOR = Enum.Material.Pavement
+local TOMB_SAND = Enum.Material.Sand
+local TOMB_MARBLE = Enum.Material.Asphalt
+local TOMB_MARBLE_ROOMS: { [string]: boolean } = { AnkhSanctum = true, EternalSunChamber = true }
+local BRICK = Color3.fromRGB(178, 134, 92)
+local MARBLE = Color3.fromRGB(226, 214, 190)
+local STEP_SINK = 3.5 -- el Terrain bajo los escalones queda más abajo (si no, el voxel asoma)
+
+local function rockMaterial(def: Dungeons.DungeonDef): Enum.Material
+	return if def.Theme == "Sand" then TOMB_WALL else CAVE_ROCK
+end
+
+-- Material del suelo en (u, v). Guarida: tierra con manchas de barro, piedra
+-- del templo en la galería y el trono, y barro en el fondo del foso. Tumba:
+-- losas, arena donde se amontona y mármol en el santuario y la cámara del sol.
+local function floorMaterial(def: Dungeons.DungeonDef, column: Dungeons.Column, u: number, v: number): Enum.Material
+	local room = column.Room and def.Rooms[column.Room]
+	if def.Theme == "Sand" then
+		if column.Drift > 0.4 then
+			return TOMB_SAND
+		end
+		return if room and TOMB_MARBLE_ROOMS[room.Id] then TOMB_MARBLE else TOMB_FLOOR
+	end
+	if column.Pit then
+		return CAVE_MUD
+	end
+	if room and ROOTS_TEMPLE[room.Id] then
+		return CAVE_STONE
+	end
+	return if math.noise(u / 22, v / 22, 4.4) > 0.22 then CAVE_MUD else CAVE_FLOOR
+end
+
+-- Escribe la cueva en Terrain: roca alrededor (SHELL studs), suelo y techo
+-- de cada columna según Dungeons.Column, por partes. Devuelve el bloque
+-- escrito (para borrarlo al terminar la partida).
+local function writeCave(def: Dungeons.DungeonDef, origin: Vector3): Region3
+	local terrain = workspace.Terrain
+	if def.Theme == "Sand" then
+		terrain:SetMaterialColor(TOMB_WALL, BRICK)
+		terrain:SetMaterialColor(TOMB_MARBLE, MARBLE)
+	else
+		terrain:SetMaterialColor(CAVE_MUD, MUD)
+	end
+	local rock = rockMaterial(def)
+	local min, max, low, high = Dungeons.Bounds(def, SHELL)
+	local u0 = math.floor(min.X / VOXEL) * VOXEL
+	local v0 = math.floor(min.Y / VOXEL) * VOXEL
+	local y0 = math.floor((low - SHELL) / VOXEL) * VOXEL
+	local columns = math.ceil((max.X - u0) / VOXEL)
+	local rows = math.ceil((max.Y - v0) / VOXEL)
+	local layers = math.ceil((high + SHELL - y0) / VOXEL)
+	local chunk = 32
+	for cx = 0, columns - 1, chunk do
+		for cz = 0, rows - 1, chunk do
+			local nx, nz = math.min(chunk, columns - cx), math.min(chunk, rows - cz)
+			local materials, occupancy = {}, {}
+			for i = 1, nx do
+				materials[i], occupancy[i] = {}, {}
+				for j = 1, layers do
+					materials[i][j], occupancy[i][j] = {}, {}
+				end
+				local u = u0 + (cx + i - 0.5) * VOXEL
+				for k = 1, nz do
+					local v = v0 + (cz + k - 0.5) * VOXEL
+					local column = Dungeons.Column(def, u, v)
+					local floorMat = floorMaterial(def, column, u, v)
+					local floor = if column.Stair then column.Floor - STEP_SINK else column.Floor
+					for j = 1, layers do
+						local bottom = y0 + (j - 1) * VOXEL
+						local material, fill = Enum.Material.Air, 0
+						if column.Inside then
+							-- Lo sólido del voxel: lo que queda bajo el suelo y sobre el techo.
+							local solid = math.clamp(floor - bottom, 0, VOXEL)
+								+ math.clamp(bottom + VOXEL - column.Ceiling, 0, VOXEL)
+							if solid > 0 then
+								fill = math.min(1, solid / VOXEL)
+								material = if bottom + VOXEL > floor - VOXEL and bottom < floor then floorMat else rock
+							end
+						elseif column.Distance < SHELL and bottom + VOXEL > column.Floor - SHELL then
+							-- Pared, hasta arriba del bloque (si termina junto al techo, quedan
+							-- agujeros al cielo): más llena cuanto más lejos de la cueva, o
+							-- llena del todo en la tumba (muros rectos, no en declive).
+							material = rock
+							fill = if def.Theme == "Sand" then 1 else math.clamp(0.5 + column.Distance / VOXEL, 0.35, 1)
+						end
+						materials[i][j][k] = material
+						occupancy[i][j][k] = fill
+					end
+				end
+			end
+			local corner = origin + Vector3.new(u0 + cx * VOXEL, y0, v0 + cz * VOXEL)
+			local region = Region3.new(corner, corner + Vector3.new(nx, layers, nz) * VOXEL)
+			terrain:WriteVoxels(region, VOXEL, materials, occupancy)
+			task.wait()
+		end
+	end
+	local corner = origin + Vector3.new(u0, y0, v0)
+	return Region3.new(corner, corner + Vector3.new(columns, layers, rows) * VOXEL)
+end
+
+-- Escalones tallados de los túneles de la tumba (Dungeons.Steps).
+local function buildSteps(folder: Folder, origin: Vector3, def: Dungeons.DungeonDef)
+	for _, step in Dungeons.Steps(def) do
+		local height = math.abs(step.Rise) + 2
+		local center = origin + step.At - Vector3.new(0, height / 2, 0)
+		local part = block(
+			folder,
+			"Step",
+			Vector3.new(step.Width + 2, height, step.Run + 0.05),
+			CFrame.lookAt(center, center + step.Direction),
+			SANDSTONE
+		)
+		part.Material = Enum.Material.Sandstone
+	end
+end
+
+-- Puertas ---------------------------------------------------------------------
+
+-- Puerta de raíces de lado a lado de un túnel: raíces que suben del suelo.
+local function rootDoor(model: Model, frame: CFrame, span: number): { BasePart }
+	local parts: { BasePart } = {}
+	local count = math.ceil(span / 2.6)
+	for i = 0, count - 1 do
+		local x = -span / 2 + (i + 0.5) * span / count
+		local lean = math.rad(((i % 3) - 1) * 6)
+		local height = 15 + (i % 2) * 4
+		local part = block(
+			model,
+			"DoorRoot",
+			Vector3.new(height, 2.4, 2.4),
+			frame * CFrame.new(x, height / 2 - 1, (i % 2) * 0.8 - 0.4) * CFrame.Angles(0, 0, math.rad(90) + lean),
+			ROOT_DARK
+		)
+		part.Shape = Enum.PartType.Cylinder
+		part.Material = Enum.Material.Wood
+		part.CanCollide = false
+		part.CanQuery = false
+		table.insert(parts, part)
+		if i % 2 == 0 then
+			local vein = neon(
+				block(
+					model,
+					"DoorVein",
+					Vector3.new(0.3, height * 0.7, 0.3),
+					part.CFrame * CFrame.Angles(0, 0, math.rad(-90)) * CFrame.new(0, 0, -1.2),
+					ROOT
+				)
+			)
+			table.insert(parts, vein)
+		end
+	end
+	return parts
+end
+
+-- Losa de arenisca que sube del suelo, con un ankh turquesa tallado.
+local function slabDoor(model: Model, frame: CFrame, span: number): { BasePart }
+	local slab = block(model, "DoorSlab", Vector3.new(span, 20, 2.4), frame * CFrame.new(0, 9, 0), SANDSTONE_DARK)
+	slab.Material = Enum.Material.Sandstone
+	slab.CanCollide = false
+	slab.CanQuery = false
+	local parts: { BasePart } = { slab }
+	for _, shape in
+		{
+			{ Vector3.new(0.5, 6, 0.3), Vector3.new(0, 7, 0) },
+			{ Vector3.new(4, 0.5, 0.3), Vector3.new(0, 9.5, 0) },
+			{ Vector3.new(2.6, 2.6, 0.3), Vector3.new(0, 11.8, 0) },
+		}
+	do
+		local glyph =
+			neon(block(model, "DoorGlyph", shape[1], frame * CFrame.new(shape[2] + Vector3.new(0, 0, 1.3)), TURQUOISE))
+		if shape[1].X == shape[1].Y then
+			glyph.Shape = Enum.PartType.Cylinder
+			glyph.Size = Vector3.new(0.3, 2.6, 2.6)
+			glyph.CFrame = glyph.CFrame * CFrame.Angles(0, math.rad(90), 0)
+		end
+		table.insert(parts, glyph)
+	end
+	return parts
+end
+
+-- Puerta de lado a lado de un túnel: una caja invisible que tapa el paso y lo
+-- que se ve (raíces o losa, según el tema), que se hunde al abrirse.
+local function buildDoor(parent: Instance, def: Dungeons.DungeonDef, frame: CFrame, width: number): Door
+	local model = Instance.new("Model")
+	model.Name = if def.Theme == "Sand" then "SlabDoor" else "RootDoor"
+	local span = width + 10 -- entra en la pared a los dos lados
+	local collider = block(model, "Collider", Vector3.new(span, 22, 3), frame * CFrame.new(0, 11, 0), ROOT_DARK)
+	collider.Transparency = 1
+	collider.CanCollide = false
+	local parts = if def.Theme == "Sand" then slabDoor(model, frame, span) else rootDoor(model, frame, span)
+	model.Parent = parent
+	local door: Door = { model = model, collider = collider, parts = parts, frame = frame, width = width, open = true }
+	for _, part in parts do
+		part:SetAttribute("Up", part.CFrame)
+		part.CFrame = part.CFrame - Vector3.new(0, 24, 0)
+		part.Transparency = 1
+	end
+	return door
+end
+
+-- Abre o cierra una puerta de la cueva: lo que la tapa sube o se hunde.
+function Build.SetDoor(door: Door, open: boolean)
+	if door.open == open then
+		return
+	end
+	door.open = open
+	door.collider.CanCollide = not open
+	for _, part in door.parts do
+		local up = part:GetAttribute("Up") :: CFrame
+		local goal = if open then up - Vector3.new(0, 24, 0) else up
+		if not open then
+			part.Transparency = if part.Material == Enum.Material.Neon then 0.2 else 0
+		end
+		local tween = TweenService:Create(part, TweenInfo.new(if open then 1.6 else 0.6), { CFrame = goal })
+		tween:Play()
+		if open then
+			tween.Completed:Once(function()
+				if door.open then
+					part.Transparency = 1
+				end
+			end)
+		end
+	end
+end
+
+-- Decorado -------------------------------------------------------------------
+
+-- Decorado de los túneles: en la Guarida, arcos de raíz cada tanto y braseros
+-- con luz; en la Tumba, braseros a un lado y al otro.
+local function dressTunnel(
+	folder: Folder,
+	origin: Vector3,
+	def: Dungeons.DungeonDef,
+	tunnel: Dungeons.TunnelDef,
+	ground: Ground,
+	index: number
+)
+	local walked = 0
+	for i = 2, #tunnel.Points do
+		local a, b = tunnel.Points[i - 1], tunnel.Points[i]
+		local flatA, flatB = Vector3.new(a.X, 0, a.Z), Vector3.new(b.X, 0, b.Z)
+		local length = (flatB - flatA).Magnitude
+		local direction = (flatB - flatA).Unit
+		local d = 14 - walked % 28
+		while d < length do
+			local point = flatA + direction * d
+			local frame = CFrame.lookAt(point, point + direction)
+			local put = putter(folder, origin, frame, ground)
+			local side = if (walked + d) // 28 % 4 < 2 then 1 else -1
+			if def.Theme == "Sand" then
+				if tunnel.Width >= 12 then
+					addLight(put("Brazier", side * (tunnel.Width / 2 - 1.5), 0, 0, 0.7), TORCH, 20, 1.1)
+				end
+			elseif (walked + d) // 28 % 2 == index % 2 or tunnel.Width < 12 then
+				put("RootGate", 0, 0, 0, tunnel.Width / 20)
+			else
+				addLight(put("Brazier", side * (tunnel.Width / 2 - 1.5), 0, 0, 0.8), TORCH, 20, 1.1)
+			end
+			d += 28
+		end
+		walked += length
+	end
+end
+
+-- Decorado de la Tumba del Faraón Olvidado (ZoneProps, generados en Studio):
+-- braseros a la entrada de cada sala (y al fondo de las recámaras), pilares con luz turquesa a los lados
+-- (solo en salas de 40 o más de ancho, para no estrechar la pelea), chacales de
+-- piedra en las entradas de las salas de los jefes, sarcófagos de pie en la
+-- galería, canopes en la cámara del escriba, obeliscos en el santuario y la
+-- cámara del sol, y el haz del Sol eterno sobre el trono. Sin los modelos en el
+-- place, no se agrega nada.
+local function dressTomb(folder: Folder, origin: Vector3, placed: Dungeons.PlacedRoom, ground: Ground)
+	local room = placed.Room
+	local half = room.Width / 2
+	local put = putter(folder, origin, placed.Frame, ground)
+	local id = room.Id
+	if not room.Round then
+		for _, side in { -1, 1 } do
+			addLight(put("Brazier", side * (half - 3), room.Length / 2 - 4, 0, 0.8), TORCH, 24, 1.2)
+		end
+	end
+	if room.Width >= 40 then
+		for _, side in { -1, 1 } do
+			for _, z in { room.Length / 5, -room.Length / 5 } do
+				addLight(put("TombPillar", side * (half - 5), z, 0, 0.75), TURQUOISE, 12, 0.45)
+			end
+		end
+	end
+	if room.Boss then
+		-- Más luz al fondo de las recámaras, junto a las paredes.
+		for _, side in { -1, 1 } do
+			addLight(put("Brazier", side * (half - 3), -room.Length / 3, 0, 0.8), TORCH, 30, 1.3)
+		end
+	end
+	if id == "SandVestibule" or room.Boss then
+		-- Chacales a la entrada de la sala, mirando hacia quien entra (+Z).
+		for _, side in { -1, 1 } do
+			put("JackalStatue", side * (half - 9), room.Length / 2 - 7, 180 - side * 20)
+		end
+	end
+	if id == "SarcophagusGallery" then
+		for _, side in { -1, 1 } do
+			for _, z in { -14, 0, 14 } do
+				put("Sarcophagus", side * (half - 3), z, side * -90 + 180)
+			end
+		end
+	elseif id == "CanopeChamber" then
+		put("Obelisk", 0, -room.Length / 2 + 5, 0, 0.9)
+	elseif id == "ScribeChamber" then
+		put("CanopicJar", -9, -9, 30)
+		put("CanopicJar", 9, -9, -30)
+		addLight(put("Brazier", 0, -half + 4, 0, 0.8), TORCH, 22, 1.2)
+	elseif id == "AnkhSanctum" or id == "EternalSunChamber" then
+		for _, side in { -1, 1 } do
+			put("Obelisk", side * (half - 10), -room.Length / 3, 0, 0.9)
+		end
+	end
+	if id == "EternalSunChamber" then
+		-- El Sol eterno: un haz de luz que baja del techo al centro de la sala.
+		local height = room.Ceiling or 40
+		local at = origin + placed.Frame.Position
+		local beam = neon(
+			block(
+				folder,
+				"SunBeam",
+				Vector3.new(height, 12, 12),
+				CFrame.new(at + Vector3.new(0, height / 2, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+				SUN
+			)
+		)
+		beam.Shape = Enum.PartType.Cylinder
+		beam.Transparency = 0.88
+		beam.CastShadow = false
+		local glow = Instance.new("PointLight")
+		glow.Color = SUN
+		glow.Range = 40
+		glow.Brightness = 1.6
+		glow.Shadows = false
+		glow.Parent = beam
+	end
+end
+
+-- Decorado del salón central: en la Guarida, el pilar de raíz, braseros,
+-- cristales y raíces en el techo; en la Tumba, un obelisco al centro, chacales
+-- mirándolo y braseros.
+local function dressHall(
+	folder: Folder,
+	origin: Vector3,
+	def: Dungeons.DungeonDef,
+	hall: Dungeons.HallDef,
+	ground: Ground
+)
+	local put = putter(folder, origin, CFrame.new(hall.At), ground)
+	if def.Theme == "Sand" then
+		put("Obelisk", 0, -6, 0, 1.1)
+		for i = 0, 3 do
+			local angle = math.rad(i * 90 + 45)
+			local r = hall.Width / 2 - 7
+			addLight(put("Brazier", math.sin(angle) * r, math.cos(angle) * r, 0), TORCH, 26, 1.3)
+			local jackal = math.rad(i * 90 + 90)
+			local rj = hall.Width / 2 - 6
+			-- Mirando al centro (su frente es -Z).
+			put("JackalStatue", math.sin(jackal) * rj, math.cos(jackal) * rj, i * 90 + 90)
+		end
+		return
+	end
+	put("RootPillar", 0, -6, 0, 0.9)
+	for i = 0, 3 do
+		local angle = math.rad(i * 90 + 45)
+		local r = hall.Width / 2 - 9
+		addLight(put("Brazier", math.sin(angle) * r, math.cos(angle) * r, 0), TORCH, 26, 1.3)
+	end
+	for i = 0, 5 do
+		local angle = math.rad(i * 60 + 30)
+		local r = hall.Width / 2 - 4
+		addLight(put("Crystals", math.sin(angle) * r, math.cos(angle) * r, i * 60 + 30), CRYSTAL, 16, 0.9)
+	end
+	ceilingRoots(
+		folder,
+		origin,
+		{
+			Room = { Id = hall.Id, Width = hall.Width, Length = hall.Width, Spawns = {}, Ceiling = hall.Ceiling },
+			Index = 0,
+			Frame = CFrame.new(hall.At),
+		} :: any,
+		def
+	)
+end
+
+-- Arma la partida en `origin`, dentro de una carpeta nueva bajo `parent`.
+function Build.Run(def: Dungeons.DungeonDef, origin: Vector3, parent: Instance): Built
+	local cave = def.Cave
 	local folder = Instance.new("Folder")
 	folder.Name = `Dungeon_{def.Id}`
 	local region = writeCave(def, origin)
+	buildSteps(folder, origin, def)
 	local function ground(point: Vector3): number
 		return Dungeons.Column(def, point.X, point.Z).Floor
 	end
@@ -643,6 +658,10 @@ buildCave = function(def: Dungeons.DungeonDef, origin: Vector3, parent: Instance
 		if room.Chest then
 			sideChests[index] = onGround(placed.Frame.Position)
 		end
+		if def.Theme == "Sand" then
+			dressTomb(folder, origin, placed, ground)
+			continue
+		end
 		dress(folder, origin, placed, ground)
 		if room.Boss then
 			-- Más luz en las recámaras: cristales (se atraviesan) junto a las paredes.
@@ -657,31 +676,10 @@ buildCave = function(def: Dungeons.DungeonDef, origin: Vector3, parent: Instance
 		end
 	end
 	for index, tunnel in cave.Tunnels do
-		dressTunnel(folder, origin, tunnel, ground, index)
+		dressTunnel(folder, origin, def, tunnel, ground, index)
 	end
 	for _, hall in cave.Halls do
-		local put = putter(folder, origin, CFrame.new(hall.At), ground)
-		put("RootPillar", 0, -6, 0, 0.9)
-		for i = 0, 3 do
-			local angle = math.rad(i * 90 + 45)
-			local r = hall.Width / 2 - 9
-			addLight(put("Brazier", math.sin(angle) * r, math.cos(angle) * r, 0), TORCH, 26, 1.3)
-		end
-		for i = 0, 5 do
-			local angle = math.rad(i * 60 + 30)
-			local r = hall.Width / 2 - 4
-			addLight(put("Crystals", math.sin(angle) * r, math.cos(angle) * r, i * 60 + 30), CRYSTAL, 16, 0.9)
-		end
-		ceilingRoots(
-			folder,
-			origin,
-			{
-				Room = { Id = hall.Id, Width = hall.Width, Length = hall.Width, Spawns = {}, Ceiling = hall.Ceiling },
-				Index = 0,
-				Frame = CFrame.new(hall.At),
-			} :: any,
-			def
-		)
+		dressHall(folder, origin, def, hall, ground)
 	end
 	for _, model in folder:GetChildren() do
 		if model:IsA("Model") then
@@ -697,7 +695,7 @@ buildCave = function(def: Dungeons.DungeonDef, origin: Vector3, parent: Instance
 	for _, doorDef in cave.Doors do
 		local point = Vector3.new(doorDef.At.X, 0, doorDef.At.Z)
 		local frame = CFrame.new(onGround(point)) * CFrame.Angles(0, math.rad(doorDef.Yaw), 0)
-		doors[doorDef.Id] = buildDoor(folder, frame, doorDef.Width)
+		doors[doorDef.Id] = buildDoor(folder, def, frame, doorDef.Width)
 	end
 	folder.Parent = parent
 	local final = Dungeons.Layout(def)[#def.Rooms]
@@ -708,18 +706,14 @@ buildCave = function(def: Dungeons.DungeonDef, origin: Vector3, parent: Instance
 		region = region,
 		entrance = entrance,
 		checkpoints = checkpoints,
-		gates = {},
 		finale = onGround(final.Frame.Position),
 	}
 end
 
--- Borra la partida: su carpeta y, en una cueva, su Terrain.
+-- Borra la partida: su carpeta y su Terrain.
 function Build.Destroy(built: Built)
 	built.folder:Destroy()
-	local region = built.region
-	if region then
-		workspace.Terrain:FillBlock(region.CFrame, region.Size, Enum.Material.Air)
-	end
+	workspace.Terrain:FillBlock(built.region.CFrame, built.region.Size, Enum.Material.Air)
 end
 
 -- Cofre de una sala opcional en `at` (sobre el suelo): devuelve la tapa.
@@ -745,12 +739,6 @@ function Build.Light(spawn: SpawnLocation)
 	light.Range = 16
 	light.Brightness = 1.5
 	light.Parent = flame
-end
-
--- Abre una reja (la sala quedó limpia).
-function Build.Open(gate: BasePart)
-	gate.CanCollide = false
-	gate.Transparency = 1
 end
 
 -- Cofre personal y portal de salida en el centro de la última sala. Devuelve
