@@ -42,6 +42,8 @@ type State = {
 	StartedAt: number,
 	FinishedAt: number?,
 	ChestOpened: boolean,
+	Cleared: { string }?, -- Id de las salas limpias (para el mapa)
+	Origin: Vector3?, -- origen de la partida en el mundo
 }
 
 local DungeonController = {}
@@ -50,12 +52,13 @@ local DungeonController = {}
 -- La Guarida es una cueva oscura donde se lee el camino por las antorchas y los
 -- cristales; la Tumba, una cripta de luz cálida y baja.
 local MOODS = {
+	-- Desde que es una cueva cerrada (6 dic 2026) no entra el cielo: más ambiente.
 	BlackrootDen = {
-		Ambient = Color3.fromRGB(38, 30, 52),
-		OutdoorAmbient = Color3.fromRGB(38, 30, 52),
+		Ambient = Color3.fromRGB(84, 70, 104),
+		OutdoorAmbient = Color3.fromRGB(84, 70, 104),
 		Brightness = 0.4,
 		FogColor = Color3.fromRGB(18, 12, 28),
-		FogDensity = 0.38,
+		FogDensity = 0.3,
 		Haze = 1.6,
 	},
 	ForgottenTomb = {
@@ -152,6 +155,7 @@ local function setMood(id: string?)
 end
 
 local state: State? = nil
+local changed = Instance.new("BindableEvent")
 local panel: Frame
 local title: TextLabel
 local info: TextLabel
@@ -273,6 +277,22 @@ local function addShortcut(door: Instance)
 	end)
 end
 
+-- Cofre de una sala opcional: el servidor dice si ya lo abrió.
+local function paintSideChest(lid: Instance)
+	local prompt = lid:FindFirstChildOfClass("ProximityPrompt")
+	if prompt then
+		prompt.ActionText = Locale.T("Chest.Prompt")
+		prompt.ObjectText = Locale.T("Dungeon.SideChestObject")
+	end
+end
+
+local function addSideChest(lid: Instance)
+	paintSideChest(lid)
+	lid.ChildAdded:Connect(function()
+		paintSideChest(lid)
+	end)
+end
+
 local function addChest(lid: Instance)
 	paintChest(lid)
 	-- El prompt puede llegar después que la tapa.
@@ -302,6 +322,7 @@ local function onSync(value: unknown)
 		state = nil
 	end
 	refresh()
+	changed:Fire()
 end
 
 local function buildUi()
@@ -314,7 +335,7 @@ local function buildUi()
 	panel = Instance.new("Frame")
 	panel.Name = "RunPanel"
 	panel.AnchorPoint = if TOUCH then Vector2.new(0, 0) else Vector2.new(1, 0)
-	panel.Position = if TOUCH then UDim2.fromOffset(12, 4) else UDim2.new(1, -12, 0, 70) -- donde afuera va el minimapa
+	panel.Position = if TOUCH then UDim2.fromOffset(12, 4) else UDim2.new(1, -12, 0, 70) -- donde afuera va el minimapa (o debajo, si hay)
 	panel.Size = UDim2.fromOffset(PANEL_WIDTH, 0)
 	panel.AutomaticSize = Enum.AutomaticSize.Y
 	panel.BackgroundColor3 = DARK
@@ -353,6 +374,15 @@ local function buildUi()
 	local function shareHeight()
 		player:SetAttribute("RunPanelHeight", if panel.Visible and not TOUCH then panel.AbsoluteSize.Y + 8 else 0)
 	end
+	-- En PC, debajo del minimapa (en las mazmorras de cueva hay mapa).
+	local function placePanel()
+		if not TOUCH then
+			local minimap = player:GetAttribute("MinimapHeight")
+			panel.Position = UDim2.new(1, -12, 0, 70 + (if typeof(minimap) == "number" then minimap else 0))
+		end
+	end
+	placePanel()
+	player:GetAttributeChangedSignal("MinimapHeight"):Connect(placePanel)
 	panel:GetPropertyChangedSignal("Visible"):Connect(shareHeight)
 	panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(shareHeight)
 end
@@ -368,6 +398,7 @@ function DungeonController:Start()
 	-- El cofre aparece al final (y con streaming puede llegar después).
 	CollectionService:GetInstanceAddedSignal("DungeonChest"):Connect(addChest)
 	CollectionService:GetInstanceAddedSignal("DungeonShortcut"):Connect(addShortcut)
+	CollectionService:GetInstanceAddedSignal("DungeonSideChest"):Connect(addSideChest)
 	for _, door in CollectionService:GetTagged("DungeonShortcut") do
 		addShortcut(door)
 	end
@@ -388,6 +419,25 @@ end
 -- Id de la mazmorra en que está el jugador, o nil (MusicController).
 function DungeonController.CurrentDungeon(): string?
 	return state and state.Dungeon or nil
+end
+
+-- Origen de la partida en el mundo (MapController).
+function DungeonController.Origin(): Vector3?
+	return state and state.Origin or nil
+end
+
+-- Salas limpias de la partida, por Id (MapController).
+function DungeonController.Cleared(): { [string]: boolean }
+	local list = {}
+	for _, id in state and state.Cleared or {} do
+		list[id] = true
+	end
+	return list
+end
+
+-- Llama a `callback` cada vez que llega la partida (MapController).
+function DungeonController.OnChanged(callback: () -> ())
+	changed.Event:Connect(callback)
 end
 
 return DungeonController

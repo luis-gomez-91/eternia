@@ -4,6 +4,7 @@
 -- (lado en studs) dicen qué parte del mundo cubre la imagen. Se rehacen con
 -- assets/ui/maps (capture.luau y make_maps.py) si cambia el terreno.
 
+local Dungeons = require(script.Parent.Dungeons)
 local Npcs = require(script.Parent.Npcs)
 local Quests = require(script.Parent.Quests)
 local World = require(script.Parent.World)
@@ -12,6 +13,10 @@ export type MapDef = {
 	Image: string,
 	Center: Vector2,
 	Size: number,
+	-- Mazmorra de cueva: el mapa se dibuja con sus datos (sin imagen) desde el
+	-- origen de la partida.
+	Cave: Dungeons.DungeonDef?,
+	Origin: Vector3?,
 }
 
 export type PointKind = "Campfire" | "Portal" | "Dungeon" | "Place"
@@ -34,6 +39,28 @@ Maps.Zones = {
 		Size = 400,
 	},
 } :: { [string]: MapDef }
+
+local caveMaps: { [string]: MapDef } = {}
+
+-- Mapa de una mazmorra de cueva en su partida (origen en el mundo).
+function Maps.Cave(def: Dungeons.DungeonDef, origin: Vector3): MapDef
+	local key = `{def.Id}@{origin}`
+	local cached = caveMaps[key]
+	if cached then
+		return cached
+	end
+	local min, max = Dungeons.Bounds(def, 6)
+	local middle = (min + max) / 2
+	local map: MapDef = {
+		Image = "",
+		Center = Vector2.new(origin.X, origin.Z) + middle,
+		Size = math.max(max.X - min.X, max.Y - min.Y),
+		Cave = def,
+		Origin = origin,
+	}
+	caveMaps[key] = map
+	return map
+end
 
 -- Lugar de un punto del mundo en la imagen: de (0, 0), arriba a la izquierda, a (1, 1).
 function Maps.ToImage(map: MapDef, position: Vector3): Vector2

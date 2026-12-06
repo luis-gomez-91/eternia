@@ -1,11 +1,17 @@
 --!strict
 -- Mazmorras como datos (PLAN.md, "Mazmorras y jefes"; fichas/mazmorras). Cada
--- una es un recorrido de salas en línea hacia -Z desde una entrada; cada sala
--- tiene sus mobs (con su nivel en normal), y puede ser de jefe, prender un
--- punto de control al limpiarse y tener una reja en su salida que se abre al
--- limpiarla. La última sala es la del jefe final: al limpiarla aparecen el
--- cofre personal y el portal de salida. La geometría la arma Dungeon/Build y
--- la partida la maneja DungeonService. Los nombres salen de la tabla de
+-- sala tiene sus mobs (con su nivel en normal), y puede ser de jefe, prender un
+-- punto de control al limpiarse y abrir puertas. La última sala es la del jefe
+-- final: al limpiarla aparecen el cofre personal y el portal de salida. Dos
+-- formas de armarlas:
+--   * En fila (caja gris, la Tumba): salas en línea hacia -Z desde la entrada,
+--     con una reja en la salida de cada una.
+--   * Cueva (`Cave`, la Guarida): cada sala en su lugar (`At`, `Yaw`), unidas
+--     por túneles con salones sin mobs, puertas que abren las salas limpias y
+--     las que cierra la pelea de un jefe (PLAN.md, "Estructura de una
+--     mazmorra"). El relieve (suelo y techo de cada columna) sale de
+--     `Dungeons.Column` y lo escribe en Terrain Dungeon/Build.
+-- La partida la maneja DungeonService. Los nombres salen de la tabla de
 -- textos: Dungeon.<Id> y Dungeon.Mode.<Modo>.
 --
 -- Reglas (PLAN.md, "Reglas", y la ficha de la Guarida de Raíz Negra):
@@ -55,6 +61,64 @@ export type RoomDef = {
 	-- Mobs que salen del suelo o de los sarcófagos cuando el primero del grupo
 	-- cruza `At` (fracción del largo de la sala): la sala no se limpia sin ellos.
 	Emerge: { EmergeDef }?,
+	-- Solo en una cueva: centro (u, suelo, v) desde la entrada de la partida y
+	-- giro en grados (0: se entra por el sur y el fondo queda al norte, -Z; 90:
+	-- el fondo al oeste). Los Offset de los mobs van en ese marco: X de lado a
+	-- lado y -Z hacia el fondo.
+	At: Vector3?,
+	Yaw: number?,
+	Round: boolean?, -- redonda en vez de rectangular (Width de diámetro)
+	Ceiling: number?, -- alto del techo sobre el suelo (si no, Cave.Ceiling)
+	-- Puente: el suelo es una franja de este ancho a lo largo de la sala y a
+	-- los lados hay un foso, que sube en rampa en los dos extremos.
+	Bridge: number?,
+	Optional: boolean?, -- sala que se puede saltar (no la pide ninguna puerta)
+	Chest: boolean?, -- al limpiarla, un cofre por jugador (SideChest)
+}
+
+-- Túnel de una cueva: una línea de puntos (u, suelo, v) que se recorre con
+-- ese ancho; el suelo sube o baja en rampa de un punto al otro.
+export type TunnelDef = {
+	Points: { Vector3 },
+	Width: number,
+	Ceiling: number?,
+	-- Atajo: Id de la puerta que lo abre (hasta entonces no figura en el mapa).
+	Shortcut: string?,
+}
+
+-- Lugar de la cueva sin mobs (el salón central): redondo, con su suelo.
+export type HallDef = {
+	Id: string,
+	At: Vector3,
+	Width: number,
+	Ceiling: number?,
+}
+
+-- Puerta de raíces de una cueva, de lado a lado de un túnel en `At` (mirando
+-- a lo largo de `Yaw`, como una sala). Abierta si están limpias todas las
+-- salas de `Opens` (sin `Opens`, abierta desde el principio) y no hay pelea
+-- en la sala de `Seal` (la recámara del jefe se cierra al empezar).
+export type DoorDef = {
+	Id: string,
+	At: Vector3,
+	Yaw: number,
+	Width: number,
+	Opens: { string }?,
+	Seal: string?,
+}
+
+export type CaveDef = {
+	Halls: { HallDef },
+	Tunnels: { TunnelDef },
+	Doors: { DoorDef },
+	-- Punto de control que prende cada sala al limpiarse (Id de sala → lugar).
+	Checkpoints: { [string]: Vector3 },
+	Entrance: Vector3, -- donde se aparece al entrar
+	Ceiling: number, -- alto del techo de las salas que no dicen otro
+	TunnelCeiling: number,
+	-- Cofre de las salas con `Chest`: oro en normal (×Hard.Gold en difícil) y
+	-- una pieza de BossLoot.
+	SideChestGold: number,
 }
 
 export type DungeonDef = {
@@ -66,8 +130,9 @@ export type DungeonDef = {
 	-- Sala cuyo punto de control tiene atajo desde la entrada: al limpiarla se abre una
 	-- puerta junto a la entrada que lleva allí (para el que entra tarde o reaparece).
 	Shortcut: number?,
-	EntranceLength: number, -- pasillo de la entrada, antes de la primera sala
+	EntranceLength: number, -- pasillo de la entrada, antes de la primera sala (en fila)
 	Rooms: { RoomDef },
+	Cave: CaveDef?,
 	BossLoot: { Normal: Items.LootTable, Hard: Items.LootTable },
 	Chest: {
 		Gold: number, -- en normal
@@ -77,14 +142,12 @@ export type DungeonDef = {
 	},
 }
 
--- Sala ubicada en el recorrido: Z de su comienzo, su centro y su final,
--- relativos al origen de la partida (la entrada está en Z = 0).
+-- Sala ubicada en la partida: `Frame` es su centro sobre el suelo, desde el
+-- origen de la partida, con -Z hacia el fondo de la sala (se entra por +Z).
 export type PlacedRoom = {
 	Room: RoomDef,
 	Index: number,
-	Start: number,
-	Center: number,
-	End: number,
+	Frame: CFrame,
 }
 
 export type Member = { Level: number, Done: { [string]: boolean } }
@@ -110,33 +173,38 @@ Dungeons.GatherDistance = 60
 -- Distancia para abrir el cofre personal.
 Dungeons.ChestDistance = 10
 -- Separación entre partidas que comparten servidor (en Studio).
-Dungeons.SlotSpacing = 400
+Dungeons.SlotSpacing = 700
 Dungeons.FirstSlotX = 1600
 
 local function spawn(mob: string, level: number, x: number, z: number, hardOnly: boolean?): SpawnDef
 	return { Mob = mob, Level = level, Offset = Vector3.new(x, 0, z), HardOnly = hardOnly }
 end
 
--- Guarida de Raíz Negra (fichas/mazmorras/guarida-de-raiz-negra.md): las 7 salas
--- de la ficha en caja gris y sus 3 jefes. Falta de la ficha lo que el motor de
--- ataques no sabe hacer todavía: el capullo que envuelve, las ondas con hueco y la
--- mecánica de difícil de cada jefe (ver ESTADO.md). El escudo de raíces vivas y
--- los círculos seguros de Krag ya están. El atajo de la galería a la entrada tampoco existe.
+-- Guarida de Raíz Negra (fichas/mazmorras/guarida-de-raiz-negra.md): cueva de
+-- raíces con el Salón de la Raíz en el centro, el ala del cazador al oeste
+-- (Gruñón, en la sala alta), el ala del nido al este (Madre Araña, en la sala
+-- hundida), la sala opcional del botín y, al norte, la puerta que piden los dos
+-- jefes, la galería y el trono de Krag. Las recámaras de los jefes conservan el
+-- tamaño y los pilares de la caja gris ya medida.
+local function uv(u: number, y: number, v: number): Vector3
+	return Vector3.new(u, y, v)
+end
+
 local BlackrootDen: DungeonDef = {
 	Id = "BlackrootDen",
 	Theme = "Roots",
 	Zone = "Shadowwood",
 	MinLevel = { Normal = 7, Hard = 10 },
 	Requires = "BlackrootGate",
-	Shortcut = 6,
 	EntranceLength = 24,
 	Rooms = {
 		-- 1. Empalizada goblin: 2 grupos junto a fogatas.
 		{
 			Id = "Palisade",
+			At = uv(0, 0, -62),
+			Yaw = 0,
 			Length = 64,
 			Width = 44,
-			Gate = true,
 			Spawns = {
 				spawn("GoblinRaider", 8, -10, 10),
 				spawn("GoblinRaider", 8, -4, 10),
@@ -150,12 +218,15 @@ local BlackrootDen: DungeonDef = {
 				spawn("GoblinRaider", 8, 12, 2, true),
 			},
 		},
-		-- 2. Túnel de las raíces: arañas en los nichos de las paredes.
+		-- 2. Túnel de las raíces: arañas en los nichos de las paredes y techo bajo.
 		{
 			Id = "RootTunnel",
+			At = uv(0, -8, -170),
+			Yaw = 0,
 			Length = 72,
 			Width = 30,
-			Gate = true,
+			Ceiling = 18,
+			Checkpoint = true,
 			-- Trampa del túnel: franjas de raíz de pared a pared.
 			Hazard = {
 				Kind = "Strips",
@@ -175,45 +246,83 @@ local BlackrootDen: DungeonDef = {
 				spawn("VenomSpider", 8, 0, -28, true),
 			},
 		},
-		-- 3. Coto de caza: Gruñón.
+		-- 3. Perrera de Gruñón (ala oeste): sus lobos y un saqueador.
+		{
+			Id = "Kennel",
+			At = uv(-100, -4, -250),
+			Yaw = 90,
+			Length = 48,
+			Width = 36,
+			Spawns = {
+				spawn("GreyWolf", 8, -8, 4),
+				spawn("GreyWolf", 8, 8, 2),
+				spawn("GreyWolf", 8, 0, -8),
+				spawn("GoblinRaider", 8, 0, -16),
+				spawn("GreyWolf", 8, 10, -12, true),
+			},
+		},
+		-- 4. Coto de caza: Gruñón (la sala alta del ala oeste).
 		{
 			Id = "HuntingGround",
+			At = uv(-140, 4, -350),
+			Yaw = 0,
 			Length = 80,
 			Width = 60,
+			Ceiling = 34,
 			Boss = true,
-			Checkpoint = true,
-			Gate = true,
 			Spawns = { spawn("GrunonHunter", 9, 0, -8) },
 		},
-		-- 4. Puente del nido: 3 sacos de huevos que sueltan crías.
+		-- 5. Botín de Krag (opcional): repisa sobre la perrera con un cofre.
+		{
+			Id = "Hoard",
+			At = uv(-95, 6, -182),
+			Yaw = 180,
+			Round = true,
+			Length = 34,
+			Width = 34,
+			Ceiling = 20,
+			Optional = true,
+			Chest = true,
+			Spawns = {
+				spawn("GoblinForeman", 9, 0, -6),
+				spawn("GoblinStandardBearer", 8, -7, -2),
+				spawn("GoblinRaider", 8, 6, 0),
+				spawn("GoblinRaider", 8, -3, 4),
+			},
+		},
+		-- 6. Puente del nido (ala este): 3 sacos de huevos sobre el foso.
 		{
 			Id = "NestBridge",
+			At = uv(90, -18, -255),
+			Yaw = -90,
 			Length = 64,
-			Width = 26,
-			Gate = true,
+			Width = 44,
+			Bridge = 18,
 			Spawns = {
 				spawn("EggSac", 8, -6, 14),
 				spawn("EggSac", 8, 6, 0),
 				spawn("EggSac", 8, 0, -14),
 			},
 		},
-		-- 5. Cámara del nido: Madre Araña.
+		-- 7. Cámara del nido: Madre Araña (la sala hundida del ala este).
 		{
 			Id = "NestChamber",
+			At = uv(150, -22, -350),
+			Yaw = 0,
 			Length = 80,
 			Width = 70,
+			Ceiling = 34,
 			Boss = true,
-			Checkpoint = true,
-			Gate = true,
 			Spawns = { spawn("BroodMother", 9, 0, -10) },
 		},
-		-- 6. Galería de las estatuas: 2 guardianes de musgo dormidos.
+		-- 8. Galería de las estatuas: 2 guardianes de musgo.
 		{
 			Id = "StatueGallery",
+			At = uv(0, -8, -360),
+			Yaw = 0,
 			Length = 64,
 			Width = 40,
 			Checkpoint = true,
-			Gate = true,
 			-- Suelo de la galería: charcos morados de las raíces que laten.
 			Hazard = { Kind = "Puddles", Interval = 1.5, Warn = 1, Count = 1, Radius = 4, Life = 5, Dps = 4 },
 			Spawns = {
@@ -222,13 +331,80 @@ local BlackrootDen: DungeonDef = {
 				spawn("MossGuardian", 9, 0, -16, true),
 			},
 		},
-		-- 7. Trono de Raíz: Rey Goblin Krag.
+		-- 9. Trono de Raíz: Rey Goblin Krag (sala hundida y alta).
 		{
 			Id = "Throne",
+			At = uv(0, -16, -470),
+			Yaw = 0,
 			Length = 90,
 			Width = 72,
+			Ceiling = 40,
 			Boss = true,
 			Spawns = { spawn("KragKing", 10, 0, -12) },
+		},
+	},
+	Cave = {
+		Ceiling = 26,
+		TunnelCeiling = 16,
+		Entrance = uv(0, 0, -8),
+		SideChestGold = 30,
+		Halls = {
+			{ Id = "RootHall", At = uv(0, -12, -270), Width = 68, Ceiling = 30 },
+		},
+		Tunnels = {
+			{ Points = { uv(0, 0, 6), uv(0, 0, -34) }, Width = 16 }, -- entrada
+			{ Points = { uv(0, 0, -90), uv(0, -8, -138) }, Width = 14 },
+			{ Points = { uv(0, -8, -202), uv(0, -12, -240) }, Width = 14 },
+			-- Ala oeste: salón → perrera → coto (sube) y la rampa angosta al botín.
+			{ Points = { uv(-30, -12, -262), uv(-55, -9, -252), uv(-80, -4, -250) }, Width = 14 },
+			{
+				Points = { uv(-120, -4, -250), uv(-136, -4, -250), uv(-140, -1, -280), uv(-140, 4, -314) },
+				Width = 14,
+			},
+			{ Points = { uv(-100, -4, -236), uv(-98, 1, -214), uv(-95, 6, -196) }, Width = 8 },
+			-- Ala este: salón → puente (baja) → nido.
+			{ Points = { uv(30, -12, -262), uv(45, -16, -256), uv(62, -18, -255) }, Width = 14 },
+			{
+				Points = { uv(118, -18, -255), uv(136, -18, -255), uv(150, -20, -282), uv(150, -22, -314) },
+				Width = 14,
+			},
+			-- Norte: salón → galería → trono.
+			{ Points = { uv(0, -12, -300), uv(0, -8, -332) }, Width = 14 },
+			{ Points = { uv(0, -8, -388), uv(0, -16, -430) }, Width = 16 },
+			-- Atajos de las recámaras al salón.
+			{
+				Points = { uv(-112, 4, -345), uv(-94, 4, -345), uv(-60, -4, -318), uv(-26, -12, -288) },
+				Width = 12,
+				Shortcut = "GrunonShortcut",
+			},
+			{
+				Points = { uv(113, -22, -345), uv(96, -22, -345), uv(60, -18, -318), uv(26, -12, -288) },
+				Width = 12,
+				Shortcut = "BroodShortcut",
+			},
+		},
+		Doors = {
+			{ Id = "PalisadeGate", At = uv(0, 0, -104), Yaw = 0, Width = 14, Opens = { "Palisade" } },
+			{ Id = "TunnelGate", At = uv(0, -8, -216), Yaw = 0, Width = 14, Opens = { "RootTunnel" } },
+			{ Id = "KennelGate", At = uv(-132, -4, -250), Yaw = 90, Width = 14, Opens = { "Kennel" } },
+			{ Id = "GrunonSeal", At = uv(-140, 4, -300), Yaw = 0, Width = 14, Seal = "HuntingGround" },
+			{ Id = "GrunonShortcut", At = uv(-100, 4, -345), Yaw = -90, Width = 12, Opens = { "HuntingGround" } },
+			{ Id = "BridgeGate", At = uv(130, -18, -255), Yaw = -90, Width = 14, Opens = { "NestBridge" } },
+			{ Id = "BroodSeal", At = uv(150, -22, -300), Yaw = 0, Width = 14, Seal = "NestChamber" },
+			{ Id = "BroodShortcut", At = uv(104, -22, -345), Yaw = 90, Width = 12, Opens = { "NestChamber" } },
+			{
+				Id = "KragDoor",
+				At = uv(0, -12, -314),
+				Yaw = 0,
+				Width = 14,
+				Opens = { "HuntingGround", "NestChamber" },
+			},
+			{ Id = "GalleryGate", At = uv(0, -8, -400), Yaw = 0, Width = 16, Opens = { "StatueGallery" } },
+			{ Id = "KragSeal", At = uv(0, -16, -416), Yaw = 0, Width = 16, Seal = "Throne" },
+		},
+		Checkpoints = {
+			RootTunnel = uv(0, -12, -254),
+			StatueGallery = uv(0, -8, -382),
 		},
 	},
 	BossLoot = {
@@ -473,21 +649,270 @@ function Dungeons.EntryError(
 	return nil, nil
 end
 
--- Salas en el recorrido, en orden, con su Z (hacia -Z desde la entrada).
+-- Salas de la partida, en orden, con su marco desde el origen. En fila van
+-- una detrás de otra hacia -Z desde el pasillo de la entrada.
 function Dungeons.Layout(def: DungeonDef): { PlacedRoom }
 	local placed = {}
+	if def.Cave then
+		for index, room in def.Rooms do
+			local at = room.At or Vector3.zero
+			table.insert(placed, {
+				Room = room,
+				Index = index,
+				Frame = CFrame.new(at) * CFrame.Angles(0, math.rad(room.Yaw or 0), 0),
+			})
+		end
+		return placed
+	end
 	local z = -def.EntranceLength
 	for index, room in def.Rooms do
-		table.insert(placed, {
-			Room = room,
-			Index = index,
-			Start = z,
-			Center = z - room.Length / 2,
-			End = z - room.Length,
-		})
+		table.insert(placed, { Room = room, Index = index, Frame = CFrame.new(0, 0, z - room.Length / 2) })
 		z -= room.Length
 	end
 	return placed
+end
+
+-- Si `point` (desde el origen de la partida) cae dentro de la sala, y a qué
+-- fracción de su largo desde la entrada (0 al entrar, 1 en el fondo).
+function Dungeons.InRoom(placed: PlacedRoom, point: Vector3): (boolean, number)
+	local room = placed.Room
+	local localPoint = placed.Frame:PointToObjectSpace(point)
+	local depth = math.clamp((room.Length / 2 - localPoint.Z) / room.Length, 0, 1)
+	if room.Round then
+		local flat = Vector2.new(localPoint.X, localPoint.Z)
+		return flat.Magnitude <= room.Width / 2, depth
+	end
+	return math.abs(localPoint.X) <= room.Width / 2 and math.abs(localPoint.Z) <= room.Length / 2, depth
+end
+
+function Dungeons.RoomIndex(def: DungeonDef, id: string): number?
+	for index, room in def.Rooms do
+		if room.Id == id then
+			return index
+		end
+	end
+	return nil
+end
+
+-- Si una puerta de la cueva está abierta: todas las salas de `Opens` limpias
+-- (por Id) y sin pelea en la sala que la sella.
+function Dungeons.DoorOpen(door: DoorDef, cleared: { [string]: boolean }, fighting: { [string]: boolean }): boolean
+	if door.Seal and fighting[door.Seal] then
+		return false
+	end
+	for _, id in door.Opens or {} do
+		if not cleared[id] then
+			return false
+		end
+	end
+	return true
+end
+
+-- Relieve de una cueva -----------------------------------------------------------
+
+export type Column = {
+	Inside: boolean, -- hay cueva (aire) en esta columna
+	Floor: number, -- altura del suelo
+	Ceiling: number, -- altura del techo
+	Distance: number, -- hasta la pared: negativa adentro
+	Room: number?, -- sala cuyo suelo es (índice)
+	Pit: boolean, -- fondo del foso de un puente
+}
+
+Dungeons.Cave = {
+	Corner = 6, -- radio de las esquinas de las salas
+	WallHeight = 7, -- alto del techo justo junto a la pared (de ahí sube en bóveda)
+	PitDepth = 14,
+	PitRamp = 16, -- largo de la rampa del foso en cada extremo del puente
+	Bump = 0.6, -- relieve del suelo fuera de las recámaras de los jefes
+}
+
+type Shape = {
+	Kind: "Box" | "Round" | "Segment",
+	U: number,
+	V: number,
+	Cos: number,
+	Sin: number,
+	HalfX: number,
+	HalfZ: number,
+	Floor: number,
+	Floor2: number, -- en un tramo, el suelo del final
+	DU: number, -- en un tramo, hacia el final
+	DV: number,
+	Height: number,
+	Pad: number, -- cuánto sale la pared hacia afuera, como mucho
+	Flat: boolean,
+	Room: number?,
+	Bridge: number?,
+}
+
+local shapeCache: { [DungeonDef]: { Shape } } = {}
+
+local function shapesOf(def: DungeonDef): { Shape }
+	local cached = shapeCache[def]
+	if cached then
+		return cached
+	end
+	local cave = def.Cave :: CaveDef
+	local shapes: { Shape } = {}
+	for index, room in def.Rooms do
+		local at = room.At or Vector3.zero
+		local yaw = math.rad(room.Yaw or 0)
+		table.insert(shapes, {
+			Kind = if room.Round then "Round" else "Box",
+			U = at.X,
+			V = at.Z,
+			Cos = math.cos(yaw),
+			Sin = math.sin(yaw),
+			HalfX = room.Width / 2,
+			HalfZ = room.Length / 2,
+			Floor = at.Y,
+			Floor2 = at.Y,
+			DU = 0,
+			DV = 0,
+			Height = room.Ceiling or cave.Ceiling,
+			Pad = 5,
+			Flat = room.Boss == true or room.Bridge ~= nil,
+			Room = index,
+			Bridge = room.Bridge,
+		})
+	end
+	for _, hall in cave.Halls do
+		table.insert(shapes, {
+			Kind = "Round",
+			U = hall.At.X,
+			V = hall.At.Z,
+			Cos = 1,
+			Sin = 0,
+			HalfX = hall.Width / 2,
+			HalfZ = hall.Width / 2,
+			Floor = hall.At.Y,
+			Floor2 = hall.At.Y,
+			DU = 0,
+			DV = 0,
+			Height = hall.Ceiling or cave.Ceiling,
+			Pad = 5,
+			Flat = false,
+			Room = nil,
+			Bridge = nil,
+		})
+	end
+	for _, tunnel in cave.Tunnels do
+		for i = 2, #tunnel.Points do
+			local a, b = tunnel.Points[i - 1], tunnel.Points[i]
+			table.insert(shapes, {
+				Kind = "Segment",
+				U = a.X,
+				V = a.Z,
+				Cos = 1,
+				Sin = 0,
+				HalfX = tunnel.Width / 2,
+				HalfZ = 0,
+				Floor = a.Y,
+				Floor2 = b.Y,
+				DU = b.X - a.X,
+				DV = b.Z - a.Z,
+				Height = tunnel.Ceiling or cave.TunnelCeiling,
+				Pad = 3,
+				Flat = false,
+				Room = nil,
+				Bridge = nil,
+			})
+		end
+	end
+	shapeCache[def] = shapes
+	return shapes
+end
+
+-- Distancia con signo a la forma (negativa adentro, sin el ruido de la pared),
+-- el suelo en ese punto y, en una sala, el punto en su marco.
+local function measure(shape: Shape, u: number, v: number): (number, number, number, number)
+	local du, dv = u - shape.U, v - shape.V
+	if shape.Kind == "Segment" then
+		local length2 = shape.DU * shape.DU + shape.DV * shape.DV
+		local t = if length2 > 0 then math.clamp((du * shape.DU + dv * shape.DV) / length2, 0, 1) else 0
+		local eu, ev = du - shape.DU * t, dv - shape.DV * t
+		return math.sqrt(eu * eu + ev * ev) - shape.HalfX, shape.Floor + (shape.Floor2 - shape.Floor) * t, 0, 0
+	end
+	local x = du * shape.Cos - dv * shape.Sin
+	local z = du * shape.Sin + dv * shape.Cos
+	if shape.Kind == "Round" then
+		return math.sqrt(x * x + z * z) - shape.HalfX, shape.Floor, x, z
+	end
+	local r = Dungeons.Cave.Corner
+	local qx, qz = math.abs(x) - (shape.HalfX - r), math.abs(z) - (shape.HalfZ - r)
+	local outside = math.sqrt(math.max(qx, 0) ^ 2 + math.max(qz, 0) ^ 2)
+	return outside + math.min(math.max(qx, qz), 0) - r, shape.Floor, x, z
+end
+
+-- Suelo y techo de la cueva en la columna (u, v), desde el origen de la
+-- partida. Las paredes salen hacia afuera con ruido (nunca entran en la sala),
+-- el techo sube en bóveda desde la pared y las salas mandan sobre los túneles
+-- que entran en ellas. Las recámaras de los jefes y los puentes tienen el
+-- suelo llano; el resto, con un poco de relieve.
+function Dungeons.Column(def: DungeonDef, u: number, v: number): Column
+	local cave = Dungeons.Cave
+	local noise = math.clamp(math.noise(u / 14, v / 14, 7.7) * 1.2 + 0.5, 0, 1)
+	local best: Shape? = nil
+	local bestDistance = math.huge
+	local bestFloor = 0
+	local bestX, bestZ = 0, 0
+	local owner: Shape? = nil -- sala o salón que contiene el punto
+	local ownerFloor, ownerX, ownerZ = 0, 0, 0
+	local ceiling = -math.huge
+	for _, shape in shapesOf(def) do
+		local raw, floor, x, z = measure(shape, u, v)
+		local distance = raw - shape.Pad * (0.4 + 0.6 * noise)
+		if distance < bestDistance then
+			best, bestDistance, bestFloor, bestX, bestZ = shape, distance, floor, x, z
+		end
+		if raw < 0 and shape.Kind ~= "Segment" and not owner then
+			owner, ownerFloor, ownerX, ownerZ = shape, floor, x, z
+		end
+		if distance < 0 then
+			ceiling = math.max(ceiling, floor + math.min(shape.Height, cave.WallHeight - distance))
+		end
+	end
+	local shape = owner or best :: Shape
+	local floor = if owner then ownerFloor else bestFloor
+	local x = if owner then ownerX else bestX
+	local z = if owner then ownerZ else bestZ
+	local base = floor
+	local pit = false
+	if shape.Bridge and math.abs(x) > shape.Bridge / 2 + 1.5 * noise then
+		pit = true
+		floor -= cave.PitDepth * math.clamp((shape.HalfZ - math.abs(z)) / cave.PitRamp, 0, 1)
+	elseif not shape.Flat then
+		floor += cave.Bump * math.noise(u / 9, v / 9, 3.1)
+	end
+	if ceiling == -math.huge then
+		ceiling = base + shape.Height
+	end
+	return {
+		Inside = bestDistance < 0,
+		Floor = floor,
+		Ceiling = math.max(ceiling, base + cave.WallHeight + 1),
+		Distance = bestDistance,
+		Room = shape.Room,
+		Pit = pit,
+	}
+end
+
+-- Rectángulo (u, v) que ocupa la cueva, con `margin` de más por lado, y la
+-- altura del suelo más bajo y del techo más alto.
+function Dungeons.Bounds(def: DungeonDef, margin: number): (Vector2, Vector2, number, number)
+	local min, max = Vector2.one * math.huge, -Vector2.one * math.huge
+	local low, high = math.huge, -math.huge
+	for _, shape in shapesOf(def) do
+		local reach = math.max(shape.HalfX, shape.HalfZ) + shape.Pad + margin
+		for _, point in { Vector2.new(shape.U, shape.V), Vector2.new(shape.U + shape.DU, shape.V + shape.DV) } do
+			min = min:Min(point - Vector2.one * reach)
+			max = max:Max(point + Vector2.one * reach)
+		end
+		low = math.min(low, shape.Floor, shape.Floor2 - (if shape.Bridge then Dungeons.Cave.PitDepth else 0))
+		high = math.max(high, math.max(shape.Floor, shape.Floor2) + shape.Height)
+	end
+	return min, max, low, high
 end
 
 function Dungeons.BossCount(def: DungeonDef): number

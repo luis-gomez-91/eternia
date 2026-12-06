@@ -101,6 +101,7 @@ type Run = {
 	bonus: { [number]: boolean }, -- rol que faltaba: oro y pieza extra en el cofre
 	groupSize: number, -- jugadores con que se escalan los mobs
 	banAt: number, -- última vez que se renovó la espera por abandono (os.clock)
+	sideOpened: { [number]: { [number]: boolean } }, -- cofres de salas opcionales: sala → UserId
 }
 
 local DungeonService = {}
@@ -134,8 +135,18 @@ local function near(player: Player, point: Vector3, distance: number): boolean
 	return root ~= nil and ((root.Position - point) * FLAT).Magnitude <= distance
 end
 
+local function clearedIds(run: Run): { string }
+	local ids = {}
+	for index in run.cleared do
+		table.insert(ids, run.def.Rooms[index].Id)
+	end
+	return ids
+end
+
 local function sync(run: Run, player: Player)
 	syncRemote:FireClient(player, {
+		Cleared = clearedIds(run),
+		Origin = run.origin,
 		Dungeon = run.def.Id,
 		Mode = run.mode,
 		Bosses = run.bosses,
@@ -179,15 +190,23 @@ local function spawnOne(run: Run, room: Dungeons.RoomDef, spawnDef: Dungeons.Spa
 	})
 end
 
+-- Lugar de un punto del marco de la sala (X de lado a lado, -Z al fondo).
+local function roomPoint(run: Run, placed: Dungeons.PlacedRoom, offset: Vector3): Vector3
+	return run.origin + placed.Frame:PointToWorldSpace(offset)
+end
+
+local function spawnRoom(run: Run, placed: Dungeons.PlacedRoom): { Model }
+	local models = {}
+	for _, spawnDef in Dungeons.SpawnsOf(placed.Room, run.mode) do
+		table.insert(models, spawnOne(run, placed.Room, spawnDef, roomPoint(run, placed, spawnDef.Offset)))
+	end
+	return models
+end
+
 local function spawnRooms(run: Run, groupSize: number)
 	run.groupSize = groupSize
 	for _, placed in Dungeons.Layout(run.def) do
-		local room = placed.Room
-		local models = {}
-		for _, spawnDef in Dungeons.SpawnsOf(room, run.mode) do
-			local position = run.origin + Vector3.new(spawnDef.Offset.X, 0, placed.Center + spawnDef.Offset.Z)
-			table.insert(models, spawnOne(run, room, spawnDef, position))
-		end
+		local models = spawnRoom(run, placed)
 		table.insert(run.rooms, { models = models, cleared = false, nextHazard = 0, emerged = {}, emerging = 0 })
 	end
 end
@@ -202,13 +221,12 @@ local function emergeMobs(run: Run, placed: Dungeons.PlacedRoom, room: Room)
 	local depth = -1
 	for member in run.members do
 		local root = aliveRoot(member)
-		if
-			root
-			and math.abs(root.Position.X - run.origin.X) <= placed.Room.Width / 2
-			and root.Position.Z <= run.origin.Z + placed.Start
-			and root.Position.Z >= run.origin.Z + placed.End
-		then
-			depth = math.max(depth, (run.origin.Z + placed.Start - root.Position.Z) / placed.Room.Length)
+		local inside, fraction = false, 0
+		if root then
+			inside, fraction = Dungeons.InRoom(placed, root.Position - run.origin)
+		end
+		if inside then
+			depth = math.max(depth, fraction)
 		end
 	end
 	for index, group in list do
@@ -221,7 +239,7 @@ local function emergeMobs(run: Run, placed: Dungeons.PlacedRoom, room: Room)
 			room.emerging += 1
 			local spots: { Vector3 } = {}
 			for _, offset in offsets do
-				local spot = run.origin + Vector3.new(offset.X, 0, placed.Center + offset.Z)
+				local spot = roomPoint(run, placed, offset)
 				table.insert(spots, spot)
 				HazardService.Add({
 					Kind = "Pool",
@@ -393,6 +411,40 @@ local function openShortcut(run: Run, index: number)
 	end)
 end
 
+-- Cofre de una sala opcional: cada jugador lo abre una vez (oro y una pieza
+-- de la tabla de los jefes).
+local function sideChest(run: Run, index: number)
+	local at = run.built.sideChests[index]
+	if not at then
+		return
+	end
+	local cave = run.def.Cave :: Dungeons.CaveDef
+	local lid = Build.SideChest(run.built, at)
+	CollectionService:AddTag(lid, "DungeonSideChest")
+	local opened: { [number]: boolean } = {}
+	run.sideOpened[index] = opened
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "" -- el cliente lo pone en su idioma
+	prompt.HoldDuration = 0.5
+	prompt.MaxActivationDistance = Dungeons.ChestDistance
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = lid
+	prompt.Triggered:Connect(function(player)
+		if
+			runOf[player] ~= run
+			or opened[player.UserId]
+			or not near(player, lid.Position, Dungeons.ChestDistance + 2)
+		then
+			return
+		end
+		opened[player.UserId] = true
+		local gold = cave.SideChestGold * (if run.mode == "Hard" then Dungeons.Hard.Gold else 1)
+		DataService.AddGold(player, gold)
+		InventoryService.RollLootFrom(player, run.def.BossLoot[run.mode], finalLevel(run), `Dungeon.{run.def.Id}`)
+		notify(player, "Dungeon.SideChest", { gold = gold })
+	end)
+end
+
 local function clearRoom(run: Run, index: number)
 	local room = run.def.Rooms[index]
 	run.rooms[index].cleared = true
@@ -407,6 +459,9 @@ local function clearRoom(run: Run, index: number)
 	end
 	if run.def.Shortcut == index then
 		openShortcut(run, index)
+	end
+	if room.Chest then
+		sideChest(run, index)
 	end
 	local checkpoint = run.built.checkpoints[index]
 	if checkpoint then
@@ -455,16 +510,10 @@ local function roomHazards(run: Run, placed: Dungeons.PlacedRoom, room: Room)
 	if not hazard or room.cleared or os.clock() < room.nextHazard then
 		return
 	end
-	local halfWidth = placed.Room.Width / 2
 	local inside: { Vector3 } = {}
 	for member in run.members do
 		local root = aliveRoot(member)
-		if
-			root
-			and math.abs(root.Position.X - run.origin.X) <= halfWidth
-			and root.Position.Z <= run.origin.Z + placed.Start
-			and root.Position.Z >= run.origin.Z + placed.End
-		then
+		if root and (Dungeons.InRoom(placed, root.Position - run.origin)) then
 			table.insert(inside, root.Position)
 		end
 	end
@@ -473,15 +522,17 @@ local function roomHazards(run: Run, placed: Dungeons.PlacedRoom, room: Room)
 	end
 	room.nextHazard = os.clock() + hazard.Interval
 	local focus = inside[rng:NextInteger(1, #inside)]
-	local centerZ = run.origin.Z + placed.Center
+	local frame = placed.Frame + run.origin
+	local focusLocal = frame:PointToObjectSpace(focus)
 	if hazard.Kind == "Strips" then
 		local count = Hazards.StripCount(hazard, run.mode == "Hard")
-		local offsets = Hazards.StripOffsets(placed.Room.Length, count, hazard.Width :: number, focus.Z - centerZ, rng)
+		local offsets = Hazards.StripOffsets(placed.Room.Length, count, hazard.Width :: number, focusLocal.Z, rng)
 		for _, offset in offsets do
+			local center = frame:PointToWorldSpace(Vector3.new(0, 0, offset))
 			HazardService.Add({
 				Kind = "Strip",
-				Position = Vector3.new(run.origin.X, focus.Y, centerZ + offset),
-				Direction = Vector3.xAxis,
+				Position = Vector3.new(center.X, focus.Y, center.Z),
+				Direction = frame.RightVector,
 				Length = placed.Room.Width,
 				Width = hazard.Width,
 				Arm = hazard.Warn,
@@ -497,7 +548,8 @@ local function roomHazards(run: Run, placed: Dungeons.PlacedRoom, room: Room)
 		local spot = focus
 		if rng:NextNumber() < 0.4 then
 			local random = Hazards.RandomSpot(placed.Room.Width, placed.Room.Length, hazard.Radius :: number, rng)
-			spot = Vector3.new(run.origin.X + random.X, focus.Y, centerZ + random.Z)
+			local point = frame:PointToWorldSpace(Vector3.new(random.X, 0, random.Z))
+			spot = Vector3.new(point.X, focus.Y, point.Z)
 		end
 		HazardService.Add({
 			Kind = "Pool",
@@ -530,8 +582,71 @@ local function keepBan(run: Run)
 	end
 end
 
+-- Salas con su jefe vivo y en pelea (la puerta de su recámara se cierra).
+local function fighting(run: Run): { [string]: boolean }
+	local list: { [string]: boolean } = {}
+	for index, room in run.rooms do
+		if run.def.Rooms[index].Boss and not room.cleared then
+			for _, model in room.models do
+				if model:GetAttribute("Boss") and model:GetAttribute("InCombat") and MobService.IsAlive(model) then
+					list[run.def.Rooms[index].Id] = true
+				end
+			end
+		end
+	end
+	return list
+end
+
+-- Quien está parado en el hueco de una puerta que se cierra pasa al lado de
+-- adentro (-Z de la puerta), para no quedar trabado en las raíces.
+local function clearDoorway(run: Run, door: Build.Door)
+	for member in run.members do
+		local root = aliveRoot(member)
+		if root then
+			local localPoint = door.frame:PointToObjectSpace(root.Position)
+			if
+				math.abs(localPoint.X) <= door.width / 2 + 5
+				and math.abs(localPoint.Z) <= 3.5
+				and math.abs(localPoint.Y) <= 12
+			then
+				root.CFrame = door.frame * CFrame.new(localPoint.X, 3, -5)
+			end
+		end
+	end
+end
+
+-- Puertas de la cueva: abiertas o cerradas según las salas limpias y las
+-- peleas de jefe en curso.
+local function updateDoors(run: Run)
+	local cave = run.def.Cave
+	if not cave then
+		return
+	end
+	local cleared: { [string]: boolean } = {}
+	for index in run.cleared do
+		cleared[run.def.Rooms[index].Id] = true
+	end
+	local busy = fighting(run)
+	for _, doorDef in cave.Doors do
+		local door = run.built.doors[doorDef.Id]
+		local open = Dungeons.DoorOpen(doorDef, cleared, busy)
+		if door and door.open ~= open then
+			if not open then
+				clearDoorway(run, door)
+			end
+			Build.SetDoor(door, open)
+			if open and doorDef.Opens then
+				for member in run.members do
+					notify(member, "Dungeon.GateOpen")
+				end
+			end
+		end
+	end
+end
+
 local function step(run: Run)
 	keepBan(run)
+	updateDoors(run)
 	healAtCheckpoints(run)
 	for _, placed in Dungeons.Layout(run.def) do
 		roomHazards(run, placed, run.rooms[placed.Index])
@@ -598,6 +713,7 @@ local function createRun(def: Dungeons.DungeonDef, mode: Dungeons.Mode, config: 
 		bonus = {},
 		groupSize = 1,
 		banAt = 0,
+		sideOpened = {},
 	}
 	for _, id in config.Bonus or {} do
 		run.bonus[id] = true
@@ -614,7 +730,7 @@ local function destroyRun(run: Run)
 	for _, room in run.rooms do
 		HazardService.ClearGroup(room)
 	end
-	run.built.folder:Destroy()
+	Build.Destroy(run.built)
 end
 
 local function addMember(run: Run, player: Player)
@@ -990,12 +1106,7 @@ function DungeonService:Start()
 					end
 					room.cleared = false
 					run.cleared[placed.Index] = nil
-					room.models = {}
-					for _, spawnDef in Dungeons.SpawnsOf(placed.Room, run.mode) do
-						local position = run.origin
-							+ Vector3.new(spawnDef.Offset.X, 0, placed.Center + spawnDef.Offset.Z)
-						table.insert(room.models, spawnOne(run, placed.Room, spawnDef, position))
-					end
+					room.models = spawnRoom(run, placed)
 				end
 				return true
 			elseif action == "Goto" then
@@ -1004,9 +1115,17 @@ function DungeonService:Start()
 				if not run or not character then
 					return false
 				end
-				local layout = Dungeons.Layout(run.def)
-				local z = if arg == 0 then -4 else layout[arg].Center + 30
-				character:PivotTo(CFrame.new(run.origin + Vector3.new(0, 4, z)))
+				-- A la entrada de la sala (30 studs del centro hacia +Z, o menos en una
+				-- sala corta), mirando al centro.
+				if arg == 0 then
+					character:PivotTo(run.built.entrance.CFrame + Vector3.new(0, 3.5, 0))
+					return true
+				end
+				local placed = Dungeons.Layout(run.def)[arg]
+				local back = math.min(30, placed.Room.Length / 2 - 4)
+				local at = roomPoint(run, placed, Vector3.new(0, 4, back))
+				local center = run.origin + placed.Frame.Position
+				character:PivotTo(CFrame.lookAt(at, Vector3.new(center.X, at.Y, center.Z)))
 				return true
 			end
 			return nil

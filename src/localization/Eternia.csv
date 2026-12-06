@@ -866,6 +866,22 @@ Dungeon.Error.TooMany,Up to 4 players can enter.,Error al entrar a la mazmorra,,
 Dungeon.Error.Mode,That didn't work.,Error al entrar a la mazmorra,,No se pudo.
 Dungeon.Error.Invalid,That didn't work.,Error al entrar a la mazmorra,,No se pudo.
 Dungeon.Error.Teleport,Couldn't travel. Try again.,Aviso si falla el viaje a la mazmorra o de vuelta,,No se pudo viajar. Prueba otra vez.
+Dungeon.SideChest,Hoard chest: +{gold} gold and a piece of gear,Aviso al abrir el cofre de una sala opcional de la mazmorra,,Cofre del botín: +{gold} de oro y una pieza de equipo
+Dungeon.SideChestObject,Krag's hoard,Texto del ProximityPrompt del cofre de la sala opcional,,Botín de Krag
+Map.Hall,Root Hall,Mapa de la mazmorra: el salón central,,Salón de la Raíz
+Map.Door,Closed door,Leyenda del mapa de la mazmorra: puerta cerrada,,Puerta cerrada
+Map.Boss,Boss,Leyenda del mapa de la mazmorra: recámara de jefe,,Jefe
+Map.Optional,Optional,Leyenda del mapa de la mazmorra: sala opcional,,Opcional
+Map.Cleared,Cleared,Leyenda del mapa de la mazmorra: sala limpia,,Limpia
+DungeonRoom.Palisade,Goblin Palisade,Sala de la Guarida de Raíz Negra,,Empalizada goblin
+DungeonRoom.RootTunnel,Root Tunnel,Sala de la Guarida de Raíz Negra,,Túnel de las raíces
+DungeonRoom.Kennel,Grunt's Kennel,Sala de la Guarida de Raíz Negra (perrera de Gruñón),,Perrera de Gruñón
+DungeonRoom.HuntingGround,Hunting Ground,Sala de la Guarida de Raíz Negra,,Coto de caza
+DungeonRoom.Hoard,Krag's Hoard,Sala opcional de la Guarida de Raíz Negra,,Botín de Krag
+DungeonRoom.NestBridge,Nest Bridge,Sala de la Guarida de Raíz Negra,,Puente del nido
+DungeonRoom.NestChamber,Nest Chamber,Sala de la Guarida de Raíz Negra,,Cámara del nido
+DungeonRoom.StatueGallery,Statue Gallery,Sala de la Guarida de Raíz Negra,,Galería de las estatuas
+DungeonRoom.Throne,Root Throne,Sala de la Guarida de Raíz Negra,,Trono de Raíz
 Npc.Action.Finder,Find a group,Botón de la Vigía Sela que abre el buscador de grupo,,Buscar grupo
 Finder.Role.Tank,Tank,Rol en el buscador de grupo,,Tank
 Finder.Role.Healer,Healer,Rol en el buscador de grupo,,Sanador

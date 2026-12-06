@@ -6,8 +6,10 @@
 --   * Mapa grande: tecla M o su botón de menú; la zona entera con su leyenda.
 -- Marca al jugador, su grupo, fogatas, puerta de la mazmorra, portales y lugares
 -- de la ciudad, NPCs y tablones ("!" algo nuevo, "?" algo para entregar) y el
--- objetivo más cercano de cada encargo. Los enemigos no se marcan. Donde no hay
--- mapa (mazmorras, barco del tutorial) no se ve nada.
+-- objetivo más cercano de cada encargo. Los enemigos no se marcan. En una
+-- mazmorra de cueva el mapa se dibuja con sus datos: salas, túneles, puertas
+-- cerradas, atajos abiertos, salas limpias, jefes vivos y puntos de control.
+-- Donde no hay mapa (mazmorras en fila, barco del tutorial) no se ve nada.
 -- El atributo MinimapHeight del jugador dice cuánto ocupa, para la lista de
 -- encargos que va debajo (QuestController).
 
@@ -23,6 +25,7 @@ local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local World = require(ReplicatedStorage.Shared.Data.World)
+local DungeonController = require(script.Parent.DungeonController)
 local FeedbackController = require(script.Parent.FeedbackController)
 local PartyController = require(script.Parent.PartyController)
 local QuestController = require(script.Parent.QuestController)
@@ -45,7 +48,7 @@ local BIG_MAX = 640
 local UPDATE = 1 / 15
 local PANEL_NAME = "Map"
 
-type Kind = "You" | "Party" | "Quest" | "Npc" | Maps.PointKind
+type Kind = "You" | "Party" | "Quest" | "Npc" | "Boss" | "Optional" | "Cleared" | "Door" | Maps.PointKind
 
 -- `Square`: rombo en vez de círculo. El orden es el de la leyenda.
 local KINDS: { [Kind]: { Color: Color3, Size: number, Square: boolean? } } = {
@@ -56,8 +59,19 @@ local KINDS: { [Kind]: { Color: Color3, Size: number, Square: boolean? } } = {
 	Portal = { Color = Color3.fromRGB(170, 100, 240), Size = 12 },
 	Place = { Color = Color3.fromRGB(245, 240, 230), Size = 8 },
 	Npc = { Color = Color3.fromRGB(150, 225, 130), Size = 8 },
+	-- Solo en el mapa de una mazmorra.
+	Boss = { Color = Color3.fromRGB(190, 60, 70), Size = 12, Square = true },
+	Optional = { Color = Color3.fromRGB(230, 185, 70), Size = 9 },
+	Cleared = { Color = Color3.fromRGB(110, 170, 110), Size = 9 },
+	Door = { Color = Color3.fromRGB(235, 90, 80), Size = 8, Square = true },
 }
 local LEGEND: { Kind } = { "Quest", "Party", "Campfire", "Npc", "Dungeon", "Portal", "Place" }
+local CAVE_LEGEND: { Kind } = { "Party", "Campfire", "Boss", "Optional", "Cleared", "Door" }
+-- Colores del dibujo de la cueva.
+local CAVE_TUNNEL = Color3.fromRGB(78, 64, 74)
+local CAVE_ROOM = Color3.fromRGB(104, 88, 100)
+local CAVE_HALL = Color3.fromRGB(118, 96, 132)
+local CAVE_CLEARED = Color3.fromRGB(84, 112, 88)
 
 type Marker = {
 	Kind: Kind,
@@ -77,6 +91,15 @@ local function currentMap(): (Maps.MapDef?, string)
 	if typeof(zone) ~= "string" then
 		return nil, ""
 	end
+	if zone == Dungeons.Zone then
+		local id = DungeonController.CurrentDungeon()
+		local def = id and Dungeons.ById[id]
+		local origin = DungeonController.Origin()
+		if def and def.Cave and origin then
+			return Maps.Cave(def, origin), zone
+		end
+		return nil, zone
+	end
 	return Maps.Zones[zone], zone
 end
 
@@ -88,8 +111,50 @@ end
 
 -- Marcas ---------------------------------------------------------------------
 
+-- Marcas de una mazmorra de cueva: jefes vivos y puntos de control prendidos.
+local function caveMarkers(map: Maps.MapDef, markers: { Marker })
+	local def = map.Cave :: Dungeons.DungeonDef
+	local cave = def.Cave :: Dungeons.CaveDef
+	local origin = map.Origin :: Vector3
+	local cleared = DungeonController.Cleared()
+	for _, placed in Dungeons.Layout(def) do
+		local room = placed.Room
+		local point = origin + placed.Frame.Position
+		if room.Boss and not cleared[room.Id] then
+			local boss = origin + placed.Frame:PointToWorldSpace(room.Spawns[1].Offset)
+			table.insert(markers, {
+				Kind = "Boss",
+				At = function()
+					return boss
+				end,
+			})
+		end
+		local spot = cave.Checkpoints[room.Id]
+		if spot and cleared[room.Id] then
+			local at = origin + spot
+			table.insert(markers, {
+				Kind = "Campfire",
+				At = function()
+					return at
+				end,
+			})
+		end
+		if room.Optional and not cleared[room.Id] then
+			table.insert(markers, {
+				Kind = "Optional",
+				At = function()
+					return point
+				end,
+			})
+		end
+	end
+end
+
 local function collect(zone: string, map: Maps.MapDef): { Marker }
 	local markers: { Marker } = {}
+	if map.Cave then
+		caveMarkers(map, markers)
+	end
 	local function onMap(position: Vector3): boolean
 		local at = Maps.ToImage(map, position)
 		return at.X > 0 and at.X < 1 and at.Y > 0 and at.Y < 1
@@ -274,6 +339,115 @@ local function layout(view: View, map: Maps.MapDef, center: Vector2, span: numbe
 	end
 end
 
+-- Dibujo de la cueva ----------------------------------------------------------
+
+-- Rectángulo girado de `size` studs (ancho, largo) con centro en `center` (del
+-- mundo) y su eje X girado `rotation` grados en pantalla (horario).
+local function caveShape(
+	parent: Instance,
+	map: Maps.MapDef,
+	center: Vector3,
+	size: Vector2,
+	rotation: number,
+	color: Color3,
+	round: number?
+): Frame
+	local at = Maps.ToImage(map, center)
+	local frame = Instance.new("Frame")
+	frame.AnchorPoint = Vector2.new(0.5, 0.5)
+	frame.Position = UDim2.fromScale(at.X, at.Y)
+	frame.Size = UDim2.fromScale(size.X / map.Size, size.Y / map.Size)
+	frame.Rotation = rotation
+	frame.BackgroundColor3 = color
+	frame.BorderSizePixel = 0
+	frame.Parent = parent
+	Instance.new("UICorner", frame).CornerRadius = UDim.new(round or 0.15, 0)
+	return frame
+end
+
+-- Dibuja la cueva en `holder` (que cubre la imagen entera): túneles (los
+-- atajos, solo abiertos), salón, salas (limpias en verde; jefes con borde rojo
+-- y la opcional dorado), puertas cerradas y, con `labels`, el nombre de cada sala.
+local function drawCave(holder: Frame, map: Maps.MapDef, labels: boolean)
+	holder:ClearAllChildren()
+	local def = map.Cave :: Dungeons.DungeonDef
+	local cave = def.Cave :: Dungeons.CaveDef
+	local origin = map.Origin :: Vector3
+	local cleared = DungeonController.Cleared()
+	local doorsById: { [string]: Dungeons.DoorDef } = {}
+	for _, door in cave.Doors do
+		doorsById[door.Id] = door
+	end
+	for _, tunnel in cave.Tunnels do
+		-- El atajo se ve cuando se abre su puerta (al morir su jefe).
+		local door = tunnel.Shortcut and doorsById[tunnel.Shortcut]
+		if door and not Dungeons.DoorOpen(door, cleared, {}) then
+			continue
+		end
+		for i = 2, #tunnel.Points do
+			local a, b = tunnel.Points[i - 1], tunnel.Points[i]
+			local flat = Vector2.new(b.X - a.X, b.Z - a.Z)
+			caveShape(
+				holder,
+				map,
+				origin + (a + b) / 2,
+				Vector2.new(flat.Magnitude + tunnel.Width, tunnel.Width),
+				math.deg(math.atan2(flat.Y, flat.X)),
+				CAVE_TUNNEL,
+				0.5
+			)
+		end
+	end
+	for _, hall in cave.Halls do
+		caveShape(holder, map, origin + hall.At, Vector2.one * hall.Width, 0, CAVE_HALL, 0.5)
+		if labels then
+			local at = Maps.ToImage(map, origin + hall.At)
+			local name = outlined(holder, Locale.T("Map.Hall"), if TOUCH then 10 else 12, TEXT)
+			name.AnchorPoint = Vector2.new(0.5, 0.5)
+			name.Position = UDim2.fromScale(at.X, at.Y)
+			name.Size = UDim2.fromOffset(110, 28)
+			name.TextWrapped = true
+			name.ZIndex = 2
+		end
+	end
+	for _, placed in Dungeons.Layout(def) do
+		local room = placed.Room
+		local done = cleared[room.Id] == true
+		local frame = caveShape(
+			holder,
+			map,
+			origin + placed.Frame.Position,
+			Vector2.new(room.Width, room.Length),
+			-(room.Yaw or 0),
+			if done then CAVE_CLEARED else CAVE_ROOM,
+			if room.Round then 0.5 else 0.15
+		)
+		if room.Boss or room.Optional then
+			local stroke = Instance.new("UIStroke")
+			stroke.Color = if room.Boss then KINDS.Boss.Color else KINDS.Optional.Color
+			stroke.Thickness = 2
+			stroke.Parent = frame
+		end
+		if labels then
+			local at = Maps.ToImage(map, origin + placed.Frame.Position)
+			local name = outlined(holder, Locale.T(`DungeonRoom.{room.Id}`), if TOUCH then 10 else 12, TEXT)
+			-- Debajo de la marca del jefe o de la sala opcional, si la tiene.
+			local marked = (room.Boss or room.Optional) and not done
+			name.AnchorPoint = Vector2.new(0.5, if marked then 0 else 0.5)
+			name.Position = UDim2.new(at.X, 0, at.Y, if marked then 9 else 0)
+			name.Size = UDim2.fromOffset(if TOUCH then 80 else 110, 28)
+			name.TextWrapped = true
+			name.ZIndex = 2
+		end
+	end
+	-- Puertas cerradas (sin contar las que cierra una pelea): una raya roja.
+	for _, door in cave.Doors do
+		if not Dungeons.DoorOpen(door, cleared, {}) then
+			caveShape(holder, map, origin + door.At, Vector2.new(door.Width + 4, 3), -door.Yaw, KINDS.Door.Color, 0.5)
+		end
+	end
+end
+
 -- Interfaz -------------------------------------------------------------------
 
 local function newGui(name: string, order: number): ScreenGui
@@ -324,7 +498,19 @@ function MapController:Start()
 	ring.Thickness = 3
 	ring.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	ring.Parent = mini
+	-- Dibujo de la cueva en el minimapa: recortado en círculo (CanvasGroup) y
+	-- movido con el jugador (ver el Heartbeat).
+	local miniClip = Instance.new("CanvasGroup")
+	miniClip.Name = "CaveClip"
+	miniClip.BackgroundTransparency = 1
+	miniClip.Size = UDim2.fromScale(1, 1)
+	miniClip.Visible = false
+	miniClip.Parent = mini
+	Instance.new("UICorner", miniClip).CornerRadius = UDim.new(0.5, 0)
+	local miniCave = newHolder(miniClip)
+	miniCave.Name = "Cave"
 	local miniView = newView(newHolder(mini), false)
+	miniView.holder.ZIndex = 2
 	local where = outlined(mini, "", 13, TEXT)
 	where.Name = "Where"
 	where.AnchorPoint = Vector2.new(1, 0)
@@ -359,7 +545,10 @@ function MapController:Start()
 	image.ClipsDescendants = true
 	image.Parent = panel
 	Instance.new("UICorner", image).CornerRadius = UDim.new(0, 8)
+	local bigCave = newHolder(image)
+	bigCave.Name = "Cave"
 	local bigView = newView(newHolder(image), true)
+	bigView.holder.ZIndex = 2
 	local names = newHolder(image)
 	names.Name = "Subareas"
 
@@ -390,13 +579,13 @@ function MapController:Start()
 	local legend = newHolder(side)
 	-- Solo lo que puede haber en esa zona: portales y servicios, en la ciudad;
 	-- fogatas y mazmorra, afuera.
-	local function fillLegend(city: boolean)
+	local function fillLegend(city: boolean, cave: boolean)
 		legend:ClearAllChildren()
 		local row = 36
-		for _, kind in LEGEND do
+		for _, kind in if cave then CAVE_LEGEND else LEGEND do
 			local onlyCity = kind == "Portal" or kind == "Place"
 			local onlyZones = kind == "Campfire" or kind == "Dungeon"
-			if (onlyCity and not city) or (onlyZones and city) then
+			if not cave and ((onlyCity and not city) or (onlyZones and city)) then
 				continue
 			end
 			row += 24
@@ -444,9 +633,16 @@ function MapController:Start()
 		end
 		mini.Image = map.Image
 		image.Image = map.Image
-		title.Text = Locale.T(`Zone.{zone}`)
-		fillLegend(zone == World.City)
+		local caveDef = map.Cave
+		title.Text = if caveDef then Locale.T(`Dungeon.{caveDef.Id}`) else Locale.T(`Zone.{zone}`)
+		fillLegend(zone == World.City, caveDef ~= nil)
 		names:ClearAllChildren()
+		miniClip.Visible = caveDef ~= nil
+		bigCave.Visible = caveDef ~= nil
+		if caveDef then
+			drawCave(bigCave, map, true)
+			drawCave(miniCave, map, false)
+		end
 		local zoneDef = World.Zones[zone]
 		for _, subarea in if zoneDef then zoneDef.Subareas else {} do
 			local middle = Vector2.zero
@@ -512,6 +708,7 @@ function MapController:Start()
 	end
 	QuestController.OnChanged(refreshMarkers)
 	PartyController.OnChanged(refreshMarkers)
+	DungeonController.OnChanged(refreshZone)
 	refreshZone()
 
 	local waited = 0
@@ -537,9 +734,15 @@ function MapController:Start()
 				Vector2.new(math.clamp(at.X, span / 2, 1 - span / 2), math.clamp(at.Y, span / 2, 1 - span / 2))
 			mini.ImageRectSize = Vector2.one * span * Maps.ImageSize
 			mini.ImageRectOffset = (center - Vector2.one * span / 2) * Maps.ImageSize
+			if map.Cave then
+				miniCave.Size = UDim2.fromScale(1 / span, 1 / span)
+				miniCave.Position = UDim2.fromScale(0.5 - center.X / span, 0.5 - center.Y / span)
+			end
 			layout(miniView, map, center, span)
 			local subarea = World.SubareaAt(root.Position)
-			where.Text = Locale.T(if subarea then `Subarea.{subarea.Id}` else `Zone.{zone}`)
+			where.Text = if map.Cave
+				then Locale.T(`Dungeon.{map.Cave.Id}`)
+				else Locale.T(if subarea then `Subarea.{subarea.Id}` else `Zone.{zone}`)
 		end
 	end)
 end
