@@ -3,15 +3,10 @@
 -- quedó con poca vida, descansa. Anota caminata, pelea y descanso de cada mob.
 -- Ver tools/travel/README.md.
 local RS = game:GetService("ReplicatedStorage")
-local Run = game:GetService("RunService")
 local player = game:GetService("Players").LocalPlayer
-local Abilities = require(RS.Shared.Data.Abilities)
-local Gear = require(RS.Shared.Data.Gear)
 local Mobs = require(RS.Shared.Data.Mobs).Mobs
 local World = require(RS.Shared.Data.World)
-local Loadout = require(RS.Shared.Loadout)
-local Use = RS.Remotes.UseAbility
-local Start = RS.Remotes.StartCast
+local Fighter = require(script.Parent.Fighter)
 local Travel = RS:WaitForChild("DevTravel")
 
 -- Resultado en el atributo "TravelOut" del jugador (JSON: Log con el resumen
@@ -21,24 +16,12 @@ local function publish()
 	player:SetAttribute("TravelOut", game:GetService("HttpService"):JSONEncode(out))
 end
 
-local FLAT = Vector3.new(1, 0, 1)
--- Por clase: distancia a la que pelea y activas por prioridad ("!" = solo para
--- rematar). Las que todavía no tiene en la barra se saltan.
-local PLAN = {
-	Warrior = { 4, { "BattleShout", "Whirlwind", "Execute!", "MortalStrike", "Cleave", "Execute" } },
-	Mage = { 25, { "Fireball", "FlameWall", "ArcaneOrb" } },
-}
+local alive, flatDistance = Fighter.Alive, Fighter.FlatDistance
 -- Se descansa al terminar un mob con menos de esta vida, hasta `REST_TO`.
 local REST_BELOW, REST_TO = 0.5, 0.95
 
 local function attr(name)
 	return player:GetAttribute(name)
-end
-local function alive(mob)
-	return mob.Parent ~= nil and (mob:GetAttribute("Health") or 0) > 0
-end
-local function flatDistance(a: Vector3, b: Vector3)
-	return ((a - b) * FLAT).Magnitude
 end
 
 -- Mobs comunes vivos de la subárea (sin jefes ni élites).
@@ -73,31 +56,15 @@ local function pickTarget(subarea, root, skip)
 	return best
 end
 
--- Hacia dónde camina: los controles del juego pisan Humanoid:MoveTo en cada
--- cuadro, así que se empuja con Humanoid:Move después de ellos.
-local steer: Vector3? = nil
-Run.Heartbeat:Connect(function()
-	local character = player.Character
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if steer and humanoid and root then
-		local offset = (steer - root.Position) * FLAT
-		if offset.Magnitude > 0.5 then
-			humanoid:Move(offset.Unit, false)
-		end
-	end
-end)
-
 local function run(subarea: string, level: number, kills: number, limit: number)
 	local class = attr("Class")
-	local plan = PLAN[class]
+	local plan = Fighter.Plans[class]
 	local setup = Travel:InvokeServer(level, subarea)
 	task.wait(2)
 	local character = player.Character
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	local root = character:WaitForChild("HumanoidRootPart")
-	local haste = attr("StatHaste") or 0
-	local basic = Loadout.BasicAttack(player)
+	local fighter = Fighter.new(plan)
 	local log = {}
 	local skip = {}
 	local deaths = 0
@@ -106,64 +73,11 @@ local function run(subarea: string, level: number, kills: number, limit: number)
 	local began = os.clock()
 	local xpStart, levelStart = attr("XP"), attr("Level")
 	local walkFrom = os.clock()
-	local ready, gcd, busy, nextSwing, swing = {}, 0, 0, 0, 0
-	local pending
-
-	local function fire(id, def, target)
-		local now = os.clock()
-		Use:FireServer(id, target)
-		ready[id] = now + Gear.Hasted(def.Cooldown, haste) + 0.02
-		gcd = now + Abilities.GlobalCooldown
-		if def.Channel then
-			busy = now + Gear.Hasted(def.Channel, haste) + 0.1
-		end
-	end
-
-	-- Un tick de pelea contra `target`.
-	local function attack(target)
-		local now = os.clock()
-		if now < busy then
-			return
-		end
-		if pending then
-			local id = pending
-			pending = nil
-			fire(id, Abilities.Actives[id], target)
-			return
-		end
-		if now >= gcd then
-			local resource = attr("Resource") or 0
-			local low = target:GetAttribute("Health") / target:GetAttribute("MaxHealth")
-			for _, name in plan[2] do
-				local id = string.gsub(name, "!", "")
-				local def = Abilities.Actives[id]
-				if def and Loadout.PlayerSlotOf(player, id) and (ready[id] or 0) <= now then
-					local skipIt = name == "Execute!" and low >= (def.ExecuteBelow or 0)
-					if not skipIt and resource >= Abilities.CostOf(def, 0, false) then
-						if def.CastTime and attr("InstantNext") ~= id then
-							Start:FireServer(id, target)
-							busy = now + Gear.Hasted(def.CastTime, haste)
-							pending = id
-						else
-							fire(id, def, target)
-						end
-						return
-					end
-				end
-			end
-		end
-		if now >= nextSwing then
-			Use:FireServer("BasicAttack", target)
-			swing = if now - nextSwing > basic.ComboReset then 1 else swing % #basic.Hits + 1
-			local recovery = Gear.Hasted(basic.Hits[swing].Recovery, haste)
-			nextSwing = (if now - nextSwing < 0.06 then nextSwing else now) + recovery
-		end
-	end
 
 	while #log < kills and os.clock() - began < limit do
 		if humanoid.Health <= 0 then
 			deaths += 1
-			steer = nil
+			Fighter.Steer(nil)
 			character = player.CharacterAdded:Wait()
 			task.wait(2)
 			humanoid = character:WaitForChild("Humanoid")
@@ -186,7 +100,7 @@ local function run(subarea: string, level: number, kills: number, limit: number)
 				reached = true
 				break
 			end
-			steer = target:GetPivot().Position
+			Fighter.Steer(target:GetPivot().Position)
 			if (root.Position - lastPos).Magnitude > 1.5 then
 				lastPos, lastMove = root.Position, os.clock()
 			elseif os.clock() - lastMove > 1.5 then
@@ -202,25 +116,11 @@ local function run(subarea: string, level: number, kills: number, limit: number)
 			end
 			continue
 		end
-		steer = nil
+		Fighter.Steer(nil)
 		-- Pelea.
 		local fightStart = os.clock()
 		local healthStart = humanoid.Health / humanoid.MaxHealth
-		while alive(target) and humanoid.Health > 0 and os.clock() - fightStart < 90 do
-			Run.Heartbeat:Wait()
-			local at = target:GetPivot().Position
-			local d = flatDistance(at, root.Position) - (target:GetAttribute("HitRadius") or 2)
-			if d > plan[1] + 1 then
-				steer = at
-			else
-				steer = nil
-				local look = Vector3.new(at.X, root.Position.Y, at.Z)
-				if flatDistance(look, root.Position) > 0.5 then
-					root.CFrame = CFrame.lookAt(root.Position, look)
-				end
-			end
-			attack(target)
-		end
+		fighter.Fight(target, 90)
 		if humanoid.Health <= 0 then
 			continue
 		end
@@ -297,7 +197,7 @@ function Pilot.Run(list, kills, limit)
 	publish()
 	for _, job in list do
 		local ok, text = pcall(run, job[1], job[2], kills or 15, limit or 420)
-		steer = nil
+		Fighter.Steer(nil)
 		text = if ok then text else `{job[1]} error: {text}`
 		table.insert(out.Log, text)
 		print("[Vuelta]", text)

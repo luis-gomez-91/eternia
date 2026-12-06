@@ -1,6 +1,6 @@
 # Tabla de niveles 1 a 50
 
-**Estado:** Borrador para revisar (3 dic 2026) · Reglas en [PLAN.md](../PLAN.md#curva-de-poder) · El código ya usa estas stats para el jugador (3 dic 2026); y los mobs, sus plantillas. XP para subir y mobs por nivel [medidos en el juego](#medido-en-el-juego-la-vuelta-por-mob-6-dic-2026) (6 dic 2026); la de encargos, historias, mazmorras, eventos y tutorial, como parte de la banda (6 dic 2026)
+**Estado:** Borrador para revisar (3 dic 2026) · Reglas en [PLAN.md](../PLAN.md#curva-de-poder) · El código ya usa estas stats para el jugador (3 dic 2026); y los mobs, sus plantillas. XP para subir y mobs por nivel [medidos en el juego](#medido-en-el-juego-la-vuelta-por-mob-6-dic-2026) (6 dic 2026); la de encargos, historias, mazmorras, eventos y tutorial, como parte de la banda (6 dic 2026); la banda 1–10 [recorrida con un personaje nuevo](#medido-en-el-juego-la-banda-110-con-un-personaje-nuevo-6-dic-2026) hasta el nivel 7 (6 dic 2026)
 
 Jugador con el set Común completo de su nivel y arma Común. Mobs: golpe de un Bruto (cada 2 s); los otros tipos cambian el ritmo, no el daño por segundo.
 
@@ -127,6 +127,35 @@ Con el medidor de [tools/travel](../../tools/travel/README.md): un piloto que ca
 En total, unas 29 horas matando solo mobs y unas 23 jugando de todo. La primera banda queda algo más corta a propósito: ahí pesan el tutorial, la historia y la primera mazmorra.
 
 **Recalculado el 6 dic 2026:** la XP de encargos, historias, mazmorras, eventos y tutorial es una parte de la XP de su banda (`Progression.ShareXp`): historia 16%, encargos 24%, cofre de la mazmorra 6 a 7% (doble la primera victoria del día) y eventos 1 / 2 / 3%; con 2 eventos, unos 58 a 59% de cada banda ([reparto del Bosque](zonas/bosque-sombrio.md#xp-del-1-al-10), [de las Arenas](zonas/arenas-rojas.md#xp-del-10-al-20)). El tutorial (1,2%), los 3 lobos y la primera misión (1,6%) suben al nivel 2. Sin medir: otras clases (un tirador camina menos), el Mage y el móvil. Las Ruinas del Templo y la Ciudad Enterrada matan bastante a un Warrior que no esquiva: mirarlo cuando se midan los rangos en peleas de verdad.
+
+## Medido en el juego: la banda 1–10 con un personaje nuevo (6 dic 2026)
+
+Con el piloto del recorrido de [tools/travel](../../tools/travel/README.md) (`PlayClient`): perfil nuevo de Warrior en PC, tutorial incluido, que acepta y cumple encargos e historias por subárea (matar, juntar, faroles y altares, escoltas, élites y jefes de zona), va a los eventos de zona, se pone el equipo que le cae si es mejor y, si no queda nada, mata mobs comunes. No esquiva y descansa hasta el 95% si termina una pelea bajo la mitad. Sin el set Común de la vuelta por mob: solo lo que cae.
+
+| Tramo | Tiempo | Niveles | XP | Muertes |
+|---|---|---|---|---|
+| Tutorial (barco y ciudad) | 0,7 min | 1 | 150 | 0 |
+| Primera misión (3 lobos de Hilda) | 3,3 min | 1 → 2 | 295 | 1 |
+| Claro del Molino (4 encargos e historia 1) | 8,3 min | 2 → 3 | 1.012 (625 de encargos) | 2 |
+| Bosque Profundo, antes de sus encargos (piden nivel 4) | 10,4 min | 3 → 5 | 1.752 | 1 |
+| Evento 1 (invasión goblin) | 4,5 min | 5 | 375 | 2 |
+| Bosque Profundo, encargos | 25,1 min | 5 → 6 | 1.934 (855 de encargos) | 5 |
+| Evento 2 | 4,2 min | 6 → 7 | 250 | 1 |
+| Bosque Profundo, lobos | 8,4 min | 7 | 1.670 | 0 |
+| **Hasta el corte** | **65 min** | **1 → 7** | **7.220 (58% de la banda)** | **12** |
+
+Se cortó en el nivel 7: el piloto no pudo con lo que sigue.
+- **Escolta del explorador perdido:** falló 5 veces (unos 18 min). A la emboscada de lobos se suman las arañas del nido y las telarañas del camino; un Warrior de nivel 6 sin esquivar caía en menos de un minuto. Se dio por abandonada, sin recompensa.
+- **Ogro del Claro (historia 2):** un Warrior de nivel 7 sin arma no lo mata solo. Sin él, las historias 3 y 4 no se abren.
+- **Sin arma:** el perfil nuevo no trae ninguna y en unas 130 muertes de mobs no cayó ninguna. Al cortar tenía casco, pechera Rara, guantes y botas: stat principal 17,7 y 230 de vida, contra 23 y 246 del set Común del nivel 7 (un 25% menos de daño).
+- **Tiempo perdido por el piloto:** 6,4 min trabado en el camino de las telarañas y casi todo el evento 2 trabado. Los 8,4 min de lobos fueron por un fallo del piloto (dejaba de lado al Ogro para siempre, ya corregido), pero dieron XP.
+
+**Estimado para la banda entera:**
+- **Del 1 al 7:** sin la escolta fallida ni los trabones, unos 44 min para el 58% de la XP.
+- **Del 7 al 10:** falta el 42% (5.230 XP). Casi todo sale de las recompensas que quedan: historias 2 a 4 (14,5%), encargos de las Ruinas (11,2%) y la mazmorra con la primera victoria del día (12%, más sus mobs dobles). A ese ritmo, unos 25 min de Ruinas (con élites y los altares de la cima) y 18 de mazmorra (15 de partida y 3 de espera; no se jugó, el piloto no hace una de 4), unos 45 min.
+- **Total:** cerca de 1,5 h para un Warrior que no esquiva. Esquivando, se ahorran la mayoría de las muertes (cada una cuesta 10 s más la vuelta desde la fogata: unos 10 min en la banda) y queda en cerca de 1,4 h, apenas por encima de la meta de 1,3.
+
+**Decisión (Claude):** la XP por partes de banda queda como está. Lo que desajusta la banda es la dificultad para un personaje nuevo, no la XP: no trae arma, la escolta del explorador y el Ogro le cuestan demasiado, y se sale del Claro en el nivel 3, no en el 4. Sin probar: otras clases, el móvil jugando y la mazmorra en grupo.
 
 ## Medido en el juego (3 dic 2026)
 

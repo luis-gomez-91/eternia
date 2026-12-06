@@ -159,8 +159,9 @@ local function buildUi()
 	hintLabel = Instance.new("TextLabel")
 	hintLabel.Name = "Hint"
 	hintLabel.AnchorPoint = Vector2.new(0.5, 0)
-	hintLabel.Position = UDim2.fromScale(0.5, if TOUCH then 0.3 else 0.22)
-	hintLabel.Size = UDim2.fromScale(if TOUCH then 0.6 else 0.5, 0)
+	-- En táctil, corrido a la izquierda: centrado tapaba las activas de la derecha.
+	hintLabel.Position = UDim2.fromScale(if TOUCH then 0.4 else 0.5, if TOUCH then 0.3 else 0.22)
+	hintLabel.Size = UDim2.fromScale(if TOUCH then 0.38 else 0.5, 0)
 	hintLabel.AutomaticSize = Enum.AutomaticSize.Y
 	hintLabel.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
 	hintLabel.BackgroundTransparency = 0.25

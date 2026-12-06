@@ -107,7 +107,7 @@ Para pasar del 1 al 10 hacen falta 12.450 XP ([tabla de niveles](../niveles.md#p
 | 2 eventos en plata | 4% | 500 |
 | Mobs (los de los encargos y el élite incluidos) | ~41% | ~5.100 |
 
-Matando solo mobs la banda dura 1,6 horas (18 s por mob); jugando de todo, cerca de 1,3. Al salir del Claro se llega al nivel 4 y la mazmorra se hace hacia el 8 o 9.
+Matando solo mobs la banda dura 1,6 horas (18 s por mob); jugando de todo, cerca de 1,3 según el cálculo. Al salir del Claro se llega al nivel 4 y la mazmorra se hace hacia el 8 o 9. **Medido el 6 dic 2026** con un personaje nuevo ([niveles.md](../niveles.md#medido-en-el-juego-la-banda-110-con-un-personaje-nuevo-6-dic-2026)): el Claro se termina en 12 min con el tutorial y se sale en el nivel 3 (la historia 2 pide el 4 y queda para la vuelta); hasta el 7, 65 min con 12 muertes de un Warrior que no esquiva; la banda entera, unos 1,4 h estimados.
 
 ## Cofres escondidos (10) y fogatas
 - **Cofres:** 3 en el Claro (detrás del molino, bajo el puente, en el campamento goblin), 4 en el Bosque Profundo (en lo alto de un tronco caído, tras una cortina de telarañas, en la guarida de Colmillo Gris, junto a un arroyo escondido) y 3 en las Ruinas (en la cima de la colina, detrás del templo, bajo una columna caída, en una sala tapada por raíces que se abre al purificarlas). Cada uno una vez por cuenta: 50 a 150 de oro y puntos de colección; 2 de ellos (telarañas y sala de raíces) dan además un cosmético.
