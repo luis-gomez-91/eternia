@@ -33,6 +33,7 @@ Rol principal: **Sanador** (el veneno y las crías le hacen daño a todo el grup
 
 ## Qué cambia en difícil
 - Golpe básico: **Colmillo** (proyectil que sigue al objetivo, 20 cada 2,5 s, con veneno), sin zona roja. Su daño en difícil va ×3 (`HardDamage`) en vez de ×1,3; los charcos de ácido siguen con ×1,3 ([referencia](../../PLAN.md#daño-de-los-jefes)).
+- Menos predecible ([PLAN.md](../../PLAN.md#daño-de-los-jefes)): elige al azar entre sus mecánicas listas; tras la Lluvia de huevos encadena un Escupitajo; el Capullo va al sanador; en la fase 2 ataca un 35% más seguido. Escupitajo 30%, Capullo 15%, Lluvia 40% y Caída 60% de la vida máxima de quien los recibe; avisos un 35% más cortos (mínimo 0,7 s).
 - Mecánica extra: **Charcos que se juntan.** Dos charcos que se tocan forman uno más grande que dura 30 s. Si el grupo suelta los escupitajos en el centro, se queda sin lugar; hay que dejarlos en el borde, uno al lado del otro.
 
 ## Recompensas

@@ -169,6 +169,15 @@ export type AttackDef = {
 	Link: boolean?,
 	-- Swing: si no golpea a nadie, sacude la sala y hace `Damage` a todos los jugadores a `Radius` studs (Golpe aplastante de Krag).
 	Whiff: { Damage: number, Radius: number }?,
+	-- Jefes en difícil (PLAN.md, "Daño de los jefes"). `HardPercent`: el
+	-- golpe de la zona quita esta fracción de la vida máxima de quien lo
+	-- recibe (sin contar la armadura), así que fallar dos seguidas mata con
+	-- cualquier equipo. `Combo`: al soltarlo encadena este otro ataque (si
+	-- ya está listo), apuntado de nuevo a donde fue el objetivo. `Aim`: a quién apunta en vez
+	-- de a su objetivo (el sanador, el más lejano o uno al azar).
+	HardPercent: number?,
+	Combo: string?,
+	Aim: ("Healer" | "Farthest" | "Random")?,
 }
 
 -- Ayudantes que curan al jefe mientras viven (los sacerdotes de Ankhamon, los
@@ -202,6 +211,7 @@ export type PhaseDef = {
 	Healers: HealersDef?,
 	Absorb: ShieldDef?, -- escudo que absorbe daño al entrar a la fase (el Sol eterno)
 	HardAttacks: { string }?, -- ataques que suma solo en difícil
+	HardCooldown: number?, -- en difícil, en vez de CooldownMultiplier (la última fase ataca más seguido)
 }
 
 -- Aura de curación (tótem del chamán, estandarte goblin): mientras vive, cura
@@ -673,6 +683,8 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Melee",
 		Cue = "ShamanThorn",
 		WarnCue = "BossWarn",
+		HardPercent = 0.35,
+		Aim = "Farthest",
 	},
 	GrunonTraps = {
 		Id = "GrunonTraps",
@@ -689,6 +701,8 @@ local Attacks: { [string]: AttackDef } = {
 		Linger = { Kind = "Trap", Arm = 2.5, Life = 20, Mobs = true },
 		Impact = "Melee",
 		Cue = "OgreRock",
+		HardPercent = 0.3,
+		Combo = "GrunonHarpoon",
 	},
 	-- Presa marcada (solo difícil): 4 s después cae un cepo grande donde estaba el marcado.
 	GrunonPrey = {
@@ -724,6 +738,7 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Melee",
 		Cue = "OgreRock",
 		WarnCue = "BossWarn",
+		HardPercent = 0.45,
 	},
 	GrunonKnife = {
 		Id = "GrunonKnife",
@@ -762,6 +777,7 @@ local Attacks: { [string]: AttackDef } = {
 		Linger = { Kind = "Pool", Life = 10, Dps = 3.5, Merge = { Radius = 8, Life = 30 } },
 		Impact = "Venom",
 		Cue = "SpiderSpit",
+		HardPercent = 0.3,
 	},
 	BroodCall = {
 		Id = "BroodCall",
@@ -789,6 +805,8 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Venom",
 		Cue = "SpiderSpit",
 		WarnCue = "BossWarn",
+		HardPercent = 0.15,
+		Aim = "Healer",
 	},
 	-- Golpe básico de la Madre Araña en difícil (jefes: PLAN.md, "Daño de los
 	-- jefes"): dardo de veneno sin zona roja que sigue a su objetivo.
@@ -821,6 +839,8 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Venom",
 		Cue = "OgreRock",
 		WarnCue = "BossWarn",
+		HardPercent = 0.4,
+		Combo = "BroodSpit",
 	},
 	BroodFall = {
 		Id = "BroodFall",
@@ -835,6 +855,7 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Heavy",
 		Cue = "OgreStomp",
 		WarnCue = "BossWarn",
+		HardPercent = 0.6,
 	},
 	-- Cría de Araña: corre hacia el jugador y explota.
 	BroodBurst = {
@@ -879,6 +900,7 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Heavy",
 		Cue = "OgreSmash",
 		WarnCue = "BossWarn",
+		HardPercent = 0.2,
 	},
 	-- Golpe básico de Krag en difícil: porrazo sin zona roja a su objetivo.
 	KragJab = {
@@ -906,6 +928,8 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Heavy",
 		Cue = "ShamanThorn",
 		WarnCue = "BossWarn",
+		HardPercent = 0.3,
+		Aim = "Farthest",
 	},
 	-- Ondas de raíz: una banda que cruza la sala con un hueco por donde pasar.
 	KragWaves = {
@@ -922,6 +946,7 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Heavy",
 		Cue = "OgreRock",
 		WarnCue = "BossWarn",
+		HardPercent = 0.25,
 	},
 	-- Golpe aplastante (solo difícil, fases 1 y 3): cono angosto sobre el tank;
 	-- si no hay nadie, sacude toda la sala.
@@ -974,6 +999,8 @@ local Attacks: { [string]: AttackDef } = {
 		Impact = "Heavy",
 		Cue = "OgreStomp",
 		WarnCue = "BossWarn",
+		HardPercent = 0.6,
+		Combo = "KragRoots",
 	},
 	-- Raíz viva de la fase 2 de Krag: azota a quien está pegado a ella.
 	RootLash = {
@@ -1840,6 +1867,7 @@ local Mobs: { [string]: MobDef } = {
 				Below = 0.5,
 				Attacks = { "GrunonRing", "GrunonTraps", "GrunonHarpoon", "GrunonKnife" },
 				HardAttacks = { "GrunonPrey" },
+				HardCooldown = 0.75,
 				OnEnter = "GrunonWhistle",
 				Pause = 1.5,
 				Cue = "FangHowl",
@@ -1873,6 +1901,7 @@ local Mobs: { [string]: MobDef } = {
 				Attacks = { "BroodRain", "BroodSpit", "BroodCall", "BroodWeb", "BroodFall" },
 				HardAttacks = { "BroodFang" },
 				CooldownMultiplier = 0.8,
+				HardCooldown = 0.65,
 				OnEnter = "BroodFall",
 				Pause = 6,
 				Cue = "SpiderAggro",
@@ -1975,6 +2004,7 @@ local Mobs: { [string]: MobDef } = {
 				Attacks = { "KragCrown", "KragRoots", "KragScepter" },
 				HardAttacks = { "KragCrush", "KragJab" },
 				CooldownMultiplier = 0.75,
+				HardCooldown = 0.6,
 				SpeedMultiplier = 1.1,
 				Pause = 2,
 			},
@@ -2603,7 +2633,27 @@ local function baseDamage(def: MobDef): number
 	return (if def.Template then Templates[def.Template].Damage else 1) * (def.DamageScale or 1)
 end
 
+-- Avisos de los jefes en difícil (PLAN.md, "Daño de los jefes"): un 35% más
+-- cortos que en normal y nunca menos de 0,7 s (latencia de Roblox y móvil).
+-- Solo los que tienen zona: el golpe básico y lo que sigue al objetivo no
+-- se avisan en el suelo.
+local HARD_WINDUP = 0.65
+local MIN_HARD_WINDUP = 0.7
+
+local function hardWindUp(attack: AttackDef, windUp: number?): number
+	local base = windUp or attack.WindUp
+	local kind = attack.Kind
+	if kind == "Melee" or kind == "Summon" or kind == "Shield" or kind == "Channel" or attack.Homing then
+		return base
+	end
+	return math.min(base, math.max(MIN_HARD_WINDUP, base * HARD_WINDUP))
+end
+
 local KNOWN_PASSIVES = { Pack = true, Flee = true, Enrage = true, Tough = true, Venom = true, Burst = true }
+for id, attack in Attacks do
+	assert(attack.Combo == nil or Attacks[attack.Combo], `{id}: combo desconocido`)
+end
+
 for id, mob in Mobs do
 	assert(mob.Id == id, `Mob {id} con Id distinto`)
 	assert((mob.Template == nil) ~= (mob.MaxHealth == nil), `{id}: lleva plantilla o vida propia, no las dos`)
@@ -2621,6 +2671,9 @@ for id, mob in Mobs do
 			assert(Attacks[attackId], `{id}: ataque desconocido {attackId}`)
 		end
 		assert(phase.OnEnter == nil or Attacks[phase.OnEnter], `{id}: ataque de fase desconocido`)
+		for _, attackId in phase.HardAttacks or {} do
+			assert(Attacks[attackId], `{id}: ataque desconocido {attackId}`)
+		end
 	end
 	table.freeze(mob)
 end
@@ -2632,4 +2685,5 @@ return table.freeze({
 	Templates = table.freeze(Templates),
 	BaseHealth = baseHealth,
 	BaseDamage = baseDamage,
+	HardWindUp = hardWindUp,
 })

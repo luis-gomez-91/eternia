@@ -48,4 +48,35 @@ return function(t: any)
 			end
 		end
 	end)
+
+	t.test("en difícil los avisos con zona son un 35% más cortos, nunca menos de 0,7 s", function()
+		local fall = Mobs.Attacks.BroodFall -- 1,5 s
+		expect.equal(Mobs.HardWindUp(fall), 1.5 * 0.65)
+		-- 1 s × 0,65 queda en 0,7.
+		expect.equal(Mobs.HardWindUp(Mobs.Attacks.GrunonHarpoon), 0.7)
+		-- Uno que ya era corto no se alarga.
+		expect.equal(Mobs.HardWindUp(Mobs.Attacks.RootLash), 0.7)
+		expect.equal(Mobs.HardWindUp(Mobs.Attacks.BroodBurst), 0.7)
+		-- Sin zona (golpe básico, lo que sigue al objetivo, llamar), igual que en normal.
+		expect.equal(Mobs.HardWindUp(Mobs.Attacks.KragJab), Mobs.Attacks.KragJab.WindUp)
+		expect.equal(Mobs.HardWindUp(Mobs.Attacks.BroodFang), Mobs.Attacks.BroodFang.WindUp)
+		expect.equal(Mobs.HardWindUp(Mobs.Attacks.BroodCall), Mobs.Attacks.BroodCall.WindUp)
+		-- El de las embestidas seguidas también.
+		expect.equal(Mobs.HardWindUp(fall, 2), 1.3)
+	end)
+
+	t.test("las mecánicas que se esquivan de los jefes de la Guarida pegan en % de la vida", function()
+		for _, id in { "GrunonHarpoon", "GrunonTraps", "GrunonRing", "BroodSpit", "BroodRain", "BroodFall" } do
+			local percent = Mobs.Attacks[id].HardPercent
+			expect.truthy(percent ~= nil and percent > 0 and percent <= 0.6)
+		end
+		for _, id in { "KragScepter", "KragRoots", "KragWaves", "KragCrown" } do
+			expect.truthy(Mobs.Attacks[id].HardPercent ~= nil)
+		end
+		-- Dos golpes grandes seguidos matan.
+		expect.truthy(Mobs.Attacks.BroodFall.HardPercent * 2 > 1)
+		expect.truthy(Mobs.Attacks.KragCrown.HardPercent * 2 > 1)
+		-- El Golpe aplastante es para que lo reciba el tank: daño fijo.
+		expect.equal(Mobs.Attacks.KragCrush.HardPercent, nil)
+	end)
 end

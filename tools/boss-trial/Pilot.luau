@@ -2,10 +2,17 @@
 -- según su rama (tank, sanador o daño) contra el Ogro de la Prueba (o el jefe
 -- de _G.PilotBoss, el Id del mob). Se pega en
 -- execute_luau de cada cliente; _G.Pilot.Start() espera al jefe y pelea hasta
--- que muere, y deja en _G.PilotResult los usos de cada activa. No esquiva:
--- el tank se pega al ogro, el sanador se queda a _G.HealerDistance (22) detrás
--- del tank y el daño, al costado. Sí corta las canalizaciones del jefe con la
--- activa que interrumpe de su clase. Ver tools/boss-trial/README.md.
+-- que muere, y deja en _G.PilotResult los usos de cada activa. El tank se
+-- pega al ogro, el sanador se queda a _G.HealerDistance (22) detrás del tank
+-- y el daño, al costado. Sí corta las canalizaciones del jefe con la activa
+-- que interrumpe de su clase.
+--
+-- Esquive: sin `_G.PilotDodge` no esquiva (el peor caso). Con
+-- `_G.PilotDodge = true`, como un jugador normal: ve la zona roja, reacciona
+-- entre 0,4 y 0,6 s después (`_G.PilotReaction = { 0.4, 0.6 }`), a veces no
+-- la ve (`_G.PilotMiss`, 15%), sale caminando al lugar seguro más cercano o
+-- con el dash si caminando no llega. El tank recibe el Golpe aplastante de
+-- Krag (los golpes con `Whiff` son para él). Ver tools/boss-trial/README.md.
 local RS = game:GetService("ReplicatedStorage")
 local Run = game:GetService("RunService")
 local Players = game:GetService("Players")
@@ -15,6 +22,10 @@ local Gear = require(RS.Shared.Data.Gear)
 local Loadout = require(RS.Shared.Loadout)
 local Use = RS.Remotes.UseAbility
 local Start = RS.Remotes.StartCast
+local MobData = require(RS.Shared.Data.Mobs)
+local DODGE = Abilities.Dodge
+local Dash =
+	require(player:WaitForChild("PlayerScripts"):WaitForChild("Client"):WaitForChild("Util"):WaitForChild("Dash"))
 
 local function attr(name)
 	return player:GetAttribute(name)
@@ -109,8 +120,239 @@ end
 -- A quién apuntó el último ataque del jefe (por su aviso): el tank usa Provocar
 -- si el jefe se va con otro.
 local lastAim = { who = nil, at = 0 }
+-- Esquive (con _G.PilotDodge): zonas rojas vistas que siguen activas.
+local FLAT = Vector3.new(1, 0, 1)
+local MARGIN = 1.5 -- radio del personaje y algo más
+local dangers = {}
+local dodge = { goal = nil, until_ = 0, dashes = {} }
+local dodgeLog = { Seen = 0, Missed = 0, Moved = 0, Dashed = 0 }
+_G.PilotDodgeLog = dodgeLog
+
+local function myRoot()
+	local c = player.Character
+	return c and c:FindFirstChild("HumanoidRootPart")
+end
+
+-- ¿El punto (plano) cae dentro de la zona? `pad` agranda la zona.
+local function inside(danger, point, pad)
+	local kind = danger.kind
+	local p = point * FLAT
+	if kind == "Rect" then
+		local offset = p - danger.origin * FLAT
+		local along = offset:Dot(danger.dir)
+		local side = (offset - danger.dir * along).Magnitude
+		return along >= -pad and along <= danger.length + pad and side <= danger.width / 2 + pad
+	elseif kind == "Circles" then
+		for _, c in danger.centers do
+			if (p - c * FLAT).Magnitude <= danger.radius + pad then
+				-- Dentro de un círculo seguro (Corona de Krag) no pega.
+				for _, safe in danger.safe or {} do
+					if (p - safe * FLAT).Magnitude <= danger.safeRadius - pad then
+						return false
+					end
+				end
+				return true
+			end
+		end
+		return false
+	elseif kind == "Wall" then
+		local offset = p - danger.center * FLAT
+		local a = offset:Dot(danger.along)
+		local d = offset:Dot(danger.normal)
+		return math.abs(d) <= danger.width / 2 + pad
+			and math.abs(a) <= danger.span / 2 + pad
+			and math.abs(a - danger.gapOffset) > danger.gap / 2 - pad
+	elseif kind == "Marks" then
+		-- Marcas: lejos de los marcados (y, si uno está marcado, de los demás).
+		for _, character in danger.marked do
+			local r = character:FindFirstChild("HumanoidRootPart")
+			if character == player.Character then
+				for _, other in Players:GetPlayers() do
+					local o = other ~= player and other.Character and other.Character:FindFirstChild("HumanoidRootPart")
+					if o and ((o.Position - point) * FLAT).Magnitude <= danger.radius + pad then
+						return true
+					end
+				end
+			elseif r and ((r.Position - point) * FLAT).Magnitude <= danger.radius + pad then
+				return true
+			end
+		end
+		return false
+	end
+	return false
+end
+
+local function unsafe(point, pad)
+	local now = os.clock()
+	for _, danger in dangers do
+		if danger.ends > now and inside(danger, point, pad) then
+			return true
+		end
+	end
+	return false
+end
+
+local function buildDanger(data, attack)
+	local kind = attack.Kind
+	local windUp = data.WindUp or attack.WindUp
+	local danger
+	if kind == "Swing" or kind == "Charge" or (kind == "Bolt" and not attack.Homing) then
+		danger = {
+			kind = "Rect",
+			origin = data.Origin,
+			dir = (data.Direction * FLAT).Unit,
+			length = data.Length or attack.Length or 10,
+			width = attack.Width or 4,
+		}
+		if kind == "Bolt" then
+			windUp += (data.Length or 0) / (attack.Speed or 60)
+		end
+	elseif kind == "Slam" then
+		danger = {
+			kind = "Circles",
+			centers = { data.Origin },
+			radius = data.Radius or attack.Radius,
+			safe = data.Safe,
+			safeRadius = attack.Safe and attack.Safe.Radius or 0,
+		}
+	elseif kind == "Barrage" then
+		danger = { kind = "Circles", centers = data.Positions or {}, radius = attack.Radius }
+	elseif kind == "Wall" then
+		danger = {
+			kind = "Wall",
+			center = data.Center,
+			along = data.Along,
+			normal = data.Direction,
+			width = data.Width,
+			span = data.Span,
+			gap = data.Gap,
+			gapOffset = data.GapOffset,
+		}
+	elseif kind == "Mark" then
+		danger = { kind = "Marks", marked = data.Marked or {}, radius = data.Radius or attack.Radius }
+	end
+	if danger then
+		danger.ends = os.clock() + windUp + 0.15
+	end
+	return danger
+end
+
+-- El lugar seguro más cercano (sin pared en medio).
+local function escapePoint(root)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local ignore = { workspace.Enemies }
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			table.insert(ignore, p.Character)
+		end
+	end
+	params.FilterDescendantsInstances = ignore
+	local origin = root.Position
+	local best, bestDistance = nil, math.huge
+	for _, distance in { 3, 5, 7, 9, 12, 15, 18, 22, 26 } do
+		for step = 0, 15 do
+			local angle = step / 16 * 2 * math.pi
+			local offset = Vector3.new(math.sin(angle), 0, math.cos(angle)) * distance
+			local point = origin + offset
+			if not unsafe(point, MARGIN) and not workspace:Raycast(origin, offset, params) then
+				if distance < bestDistance then
+					best, bestDistance = point, distance
+				end
+			end
+		end
+		if best then
+			return best
+		end
+	end
+	return nil
+end
+
+local function tryDash(root, goal)
+	local now = os.clock()
+	local free = 0
+	for i = #dodge.dashes, 1, -1 do
+		if now - dodge.dashes[i] >= DODGE.Recharge then
+			table.remove(dodge.dashes, i)
+		end
+	end
+	free = DODGE.Charges - #dodge.dashes
+	if free <= 0 then
+		return false
+	end
+	table.insert(dodge.dashes, now)
+	RS.Remotes.Dodge:FireServer()
+	Dash.Start(root, goal - root.Position, DODGE.Distance / DODGE.Duration, DODGE.Duration)
+	return true
+end
+
+local function react(danger)
+	local root = myRoot()
+	local hum = root and root.Parent:FindFirstChildOfClass("Humanoid")
+	if not root or not hum or hum.Health <= 0 or danger.ends <= os.clock() then
+		return
+	end
+	if not unsafe(root.Position, MARGIN) then
+		return
+	end
+	local goal = escapePoint(root)
+	if not goal then
+		return
+	end
+	local distance = ((goal - root.Position) * FLAT).Magnitude
+	local left = danger.ends - 0.15 - os.clock()
+	dodge.goal = goal
+	dodge.until_ = math.max(dodge.until_, danger.ends)
+	dodgeLog.Moved += 1
+	hum.AutoRotate = true
+	hum:MoveTo(goal)
+	-- Caminando no llega: dash hacia el lugar seguro.
+	if distance > hum.WalkSpeed * left * 0.85 and tryDash(root, goal) then
+		dodgeLog.Dashed += 1
+	end
+end
+
+RS.Remotes.MobCue.OnClientEvent:Connect(function(model, event, data)
+	if not _G.PilotDodge or event ~= "Warn" or type(data) ~= "table" or not model then
+		return
+	end
+	local attack = MobData.Attacks[data.Attack]
+	local root = myRoot()
+	local mobRoot = model:FindFirstChild("HumanoidRootPart")
+	if not attack or not root or not mobRoot or (mobRoot.Position - root.Position).Magnitude > 80 then
+		return
+	end
+	-- El tank recibe el Golpe aplastante (si nadie lo recibe, sacude la sala).
+	if attack.Whiff and TANKS[player:GetAttribute("Spec")] then
+		return
+	end
+	local danger = buildDanger(data, attack)
+	if not danger then
+		return
+	end
+	dodgeLog.Seen += 1
+	if math.random() < (_G.PilotMiss or 0.15) then
+		dodgeLog.Missed += 1
+		return
+	end
+	table.insert(dangers, danger)
+	local reaction = _G.PilotReaction or { 0.4, 0.6 }
+	task.delay(reaction[1] + math.random() * (reaction[2] - reaction[1]), react, danger)
+	-- Las viejas se borran.
+	local now = os.clock()
+	for i = #dangers, 1, -1 do
+		if dangers[i].ends < now then
+			table.remove(dangers, i)
+		end
+	end
+end)
+
 RS.Remotes.MobCue.OnClientEvent:Connect(function(model, event, data)
 	if event ~= "Warn" or not model or model.Name ~= (_G.PilotBoss or "TrialOgre") then
+		return
+	end
+	-- Un ataque que el jefe apunta a otro a propósito (Aim) no es perder al tank.
+	if type(data) == "table" and data.Aimed then
 		return
 	end
 	if type(data) ~= "table" or not data.Origin or not data.Direction or data.Direction.Magnitude < 1e-3 then
@@ -219,8 +461,14 @@ local function run()
 		local foeRoot = foe:FindFirstChild("HumanoidRootPart") or bossRoot
 		-- El sanador se ubica según el jefe (cerca del tank) aunque le pegue a otro.
 		local bpos = if foe == boss or role == "Healer" then bossRoot.Position else foeRoot.Position
-		-- Posición
-		if now - lastMove > 0.15 then
+		-- Posición (mientras esquiva, va al lugar seguro).
+		if now < dodge.until_ and dodge.goal then
+			if now - lastMove > 0.15 then
+				lastMove = now
+				hum.AutoRotate = true
+				hum:MoveTo(dodge.goal)
+			end
+		elseif now - lastMove > 0.15 then
 			lastMove = now
 			local want
 			local flat = Vector3.new(1, 0, 1)
@@ -375,13 +623,17 @@ local function run()
 		table.insert(parts, `{id} {n}`)
 	end
 	table.sort(parts)
-	_G.PilotResult = `{spec}: {table.concat(parts, ", ")} | vida {math.floor(hum.Health)}`
+	local dodged = if _G.PilotDodge
+		then ` | zonas {dodgeLog.Seen}, no vistas {dodgeLog.Missed}, salió {dodgeLog.Moved} (dash {dodgeLog.Dashed})`
+		else ""
+	_G.PilotResult = `{spec}: {table.concat(parts, ", ")} | vida {math.floor(hum.Health)}{dodged}`
 	print("[Piloto]", _G.PilotResult)
 end
 
 _G.Pilot = {
 	Start = function()
 		_G.PilotResult = nil
+		dodgeLog.Seen, dodgeLog.Missed, dodgeLog.Moved, dodgeLog.Dashed = 0, 0, 0, 0
 		task.spawn(function()
 			-- Si muere, vuelve a la pelea al reaparecer (mientras el jefe viva).
 			repeat

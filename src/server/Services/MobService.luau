@@ -110,6 +110,10 @@ local BLAST_RANGE = 80
 local MELEE_LEEWAY = 1.5
 -- Hechizo con barra: segundos sin lanzar otro tras interrumpirlo (sin `Lockout`).
 local CAST_LOCKOUT = 4
+-- Jefes en difícil: cuánto varían las esperas de sus ataques (±15%) y la pausa
+-- entre un ataque y el que encadena (`Combo`).
+local HARD_JITTER = 0.15
+local COMBO_GAP = 0.25
 -- Al terminar la barra, el hechizo sale si el objetivo está a este múltiplo
 -- del alcance o menos (y a la vista).
 local CAST_RANGE_SLACK = 1.25
@@ -591,6 +595,34 @@ local function hurt(mob: Mob, character: Model, amount: number, impact: string?,
 	return DamageService.DamagePlayer(character, amount, impact, attacker)
 end
 
+-- Jefe en difícil (PLAN.md, "Daño de los jefes"): las reglas de abajo solo valen ahí.
+local function hardBoss(mob: Mob): boolean
+	return mob.hard and mob.def.Boss == true
+end
+
+-- Segundos de aviso del ataque: en difícil, más cortos (Data/Mobs.HardWindUp).
+local function windUpOf(mob: Mob, attack: AttackDef, windUp: number?): number
+	if hardBoss(mob) then
+		return MobData.HardWindUp(attack, windUp)
+	end
+	return windUp or attack.WindUp
+end
+
+-- Golpe de una zona que se esquiva. En difícil, con `HardPercent`, quita esa
+-- fracción de la vida máxima de quien lo recibe: se compensa la armadura (el
+-- equipo no lo cambia) y siguen valiendo las defensas (Muro de escudo...).
+local function strike(mob: Mob, attack: AttackDef, character: Model, damage: number, attacker: Model?): number
+	local percent = attack.HardPercent
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if percent and humanoid and hardBoss(mob) then
+		local player = playerOf(character)
+		local armor = player and player:GetAttribute("StatArmor")
+		local kept = if typeof(armor) == "number" then math.max(0.05, 1 - armor) else 1
+		damage = percent * humanoid.MaxHealth / kept
+	end
+	return hurt(mob, character, damage, attack.Impact, attacker)
+end
+
 -- Veneno (pasiva): el golpe básico deja daño en el tiempo; otro golpe lo renueva.
 local function envenom(mob: Mob, attack: AttackDef, character: Model, damage: number)
 	if attack.Cast or not hasPassive(mob, "Venom") then
@@ -666,7 +698,7 @@ local function flyBolt(mob: Mob, attack: AttackDef, data: { [string]: any }, dam
 				and side <= halfWidth
 			then
 				struck[entry.character] = true
-				local dealt = hurt(mob, entry.character, damage, attack.Impact)
+				local dealt = strike(mob, attack, entry.character, damage)
 				-- Capullo (Madre Araña): envuelve al que toca.
 				if attack.Cocoon and dealt > 0 then
 					cocoonPlayer(entry.character, entry.root, attack.Cocoon.Health * scale, attack.Cocoon.Duration)
@@ -757,7 +789,7 @@ local function charge(mob: Mob, attack: AttackDef, data: { [string]: any }, toke
 		for _, entry in charactersNear(mob.root.Position) do
 			if not hit[entry.character] and flatDistance(entry.root.Position, mob.root.Position) <= reach then
 				hit[entry.character] = true
-				hurt(mob, entry.character, damageOf(mob, attack), attack.Impact, mob.model)
+				strike(mob, attack, entry.character, damageOf(mob, attack), mob.model)
 			end
 		end
 	end
@@ -1244,7 +1276,7 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 			end
 		end
 		for _, character in struck do
-			local dealt = hurt(mob, character, damageOf(mob, attack), attack.Impact, mob.model)
+			local dealt = strike(mob, attack, character, damageOf(mob, attack), mob.model)
 			-- Aguijón del escorpión: ralentiza al que golpea.
 			local slow = attack.Slow
 			if slow and dealt > 0 then
@@ -1262,7 +1294,7 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 			if safe and root and root:IsA("BasePart") and inSafe(safe, (attack.Safe :: any).Radius, root.Position) then
 				continue
 			end
-			local dealt = hurt(mob, character, damageOf(mob, attack), attack.Impact)
+			local dealt = strike(mob, attack, character, damageOf(mob, attack))
 			local push = attack.Knockback
 			local player = playerOf(character)
 			if push and dealt > 0 and player and root and root:IsA("BasePart") then
@@ -1279,7 +1311,7 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 			for _, character in inCircle(position, attack.Radius :: number) do
 				if not hit[character] then
 					hit[character] = true
-					local dealt = hurt(mob, character, damage, attack.Impact)
+					local dealt = strike(mob, attack, character, damage)
 					if attack.Root and dealt > 0 then
 						Status.Slow(character, 1, attack.Root)
 					end
@@ -1346,7 +1378,7 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 				and math.abs(a) <= spec.Span / 2 + PLAYER_RADIUS
 				and math.abs(a - data.GapOffset) > spec.Gap / 2
 			then
-				local dealt = hurt(mob, entry.character, damage, attack.Impact, mob.model)
+				local dealt = strike(mob, attack, entry.character, damage, mob.model)
 				local player = playerOf(entry.character)
 				local push = attack.Knockback
 				if push and dealt > 0 and player then
@@ -1371,7 +1403,7 @@ local function resolve(mob: Mob, attack: AttackDef, data: { [string]: any }, tok
 			if damage > 0 then
 				for _, victim in inCircle(center, attack.Radius :: number) do
 					if not (spec.SafeMarked and marked[victim]) then
-						hurt(mob, victim, damage, attack.Impact, mob.model)
+						strike(mob, attack, victim, damage, mob.model)
 					end
 				end
 			end
@@ -1414,7 +1446,7 @@ local function geometry(mob: Mob, attack: AttackDef, targetRoot: BasePart): { [s
 		Attack = attack.Id,
 		Origin = origin,
 		Direction = direction,
-		WindUp = attack.WindUp,
+		WindUp = windUpOf(mob, attack),
 	}
 	local kind = attack.Kind
 	if kind == "Melee" or (kind == "Bolt" and attack.Homing) then
@@ -1451,7 +1483,7 @@ local function geometry(mob: Mob, attack: AttackDef, targetRoot: BasePart): { [s
 		local marked = pickMarked(mob, attack)
 		data.Marked = marked
 		data.Radius = attack.Radius
-		local until_ = workspace:GetServerTimeNow() + attack.WindUp
+		local until_ = workspace:GetServerTimeNow() + data.WindUp
 		for _, character in marked do
 			character:SetAttribute("MarkUntil", until_)
 		end
@@ -1503,13 +1535,21 @@ local function canLand(mob: Mob, attack: AttackDef, targetRoot: BasePart): boole
 end
 
 -- Apunta el ataque y manda el aviso (la zona roja, si tiene). Devuelve dónde cae.
-local function aim(mob: Mob, attack: AttackDef, targetRoot: BasePart?, token: number): { [string]: any }
+local function aim(
+	mob: Mob,
+	attack: AttackDef,
+	targetRoot: BasePart?,
+	token: number,
+	aimed: boolean?
+): { [string]: any }
 	local data: { [string]: any } = { Attack = attack.Id }
 	if targetRoot and attack.Kind ~= "Summon" then
 		if mob.log and mob.target then
 			FightLog.Attack(mob.log, mob.target)
 		end
 		data = geometry(mob, attack, targetRoot)
+		-- Va a otro que no es su objetivo (Aim): el tank no lo perdió.
+		data.Aimed = aimed or nil
 		face(mob, data.Origin + data.Direction)
 		cue(mob, "Warn", data)
 		local channel = attack.Channel
@@ -1533,12 +1573,65 @@ local function aim(mob: Mob, attack: AttackDef, targetRoot: BasePart?, token: nu
 	return data
 end
 
-local function startAttack(mob: Mob, attack: AttackDef, targetRoot: BasePart?)
+-- En difícil, a quién apunta un ataque con `Aim` (entre los que están a su
+-- alcance): devuelve esa raíz y si es otro que su objetivo.
+local function aimTarget(mob: Mob, attack: AttackDef, targetRoot: BasePart?): (BasePart?, boolean)
+	local how = attack.Aim
+	if not how or not targetRoot or not hardBoss(mob) then
+		return targetRoot, false
+	end
+	local origin = mob.root.Position
+	local pool = {}
+	for _, entry in charactersNear(origin) do
+		if flatDistance(entry.root.Position, origin) - mob.def.HitRadius <= attack.Range then
+			table.insert(pool, entry)
+		end
+	end
+	local chosen: BasePart? = nil
+	if how == "Healer" then
+		for _, entry in pool do
+			local player = playerOf(entry.character)
+			if player and Loadout.RoleOf(player) == "Healer" then
+				chosen = entry.root
+				break
+			end
+		end
+	elseif how == "Random" and #pool > 0 then
+		chosen = pool[math.random(#pool)].root
+	end
+	-- El más lejano (y el sanador, si no hay ninguno a tiro).
+	if not chosen and how ~= "Random" then
+		local far = -1
+		for _, entry in pool do
+			local distance = flatDistance(entry.root.Position, origin)
+			if distance > far then
+				chosen, far = entry.root, distance
+			end
+		end
+	end
+	if not chosen then
+		return targetRoot, false
+	end
+	return chosen, chosen ~= targetRoot
+end
+
+-- `combo`: lo encadena otro ataque (apunta a su objetivo, sin `Aim`).
+local function startAttack(mob: Mob, attack: AttackDef, targetRoot: BasePart?, combo: boolean?)
 	mob.state = "Attack"
 	local token = mob.token
 	local phase = currentPhase(mob)
 	local cooldownMultiplier = if phase and phase.CooldownMultiplier then phase.CooldownMultiplier else 1
-	mob.readyAt[attack.Id] = os.clock() + attack.Cooldown * cooldownMultiplier
+	local jitter = 1
+	if hardBoss(mob) then
+		-- Difícil: la última fase ataca más seguido y las esperas varían un poco.
+		cooldownMultiplier = if phase and phase.HardCooldown then phase.HardCooldown else cooldownMultiplier
+		jitter = 1 - HARD_JITTER + 2 * HARD_JITTER * math.random()
+	end
+	mob.readyAt[attack.Id] = os.clock() + attack.Cooldown * cooldownMultiplier * jitter
+	local aimed = false
+	if not combo then
+		targetRoot, aimed = aimTarget(mob, attack, targetRoot)
+	end
 	stop(mob)
 	mob.humanoid.AutoRotate = false
 
@@ -1553,7 +1646,7 @@ local function startAttack(mob: Mob, attack: AttackDef, targetRoot: BasePart?)
 		end
 		cue(mob, "Cast", { Attack = attack.Id, Duration = castTime })
 	else
-		data = aim(mob, attack, targetRoot, token)
+		data = aim(mob, attack, targetRoot, token, aimed)
 	end
 
 	task.spawn(function()
@@ -1585,8 +1678,9 @@ local function startAttack(mob: Mob, attack: AttackDef, targetRoot: BasePart?)
 			end
 			data = aim(mob, attack, root, token)
 		end
-		if attack.WindUp > 0 then
-			task.wait(attack.WindUp)
+		local windUp = windUpOf(mob, attack)
+		if windUp > 0 then
+			task.wait(windUp)
 		end
 		if mob.token ~= token then
 			return
@@ -1601,7 +1695,7 @@ local function startAttack(mob: Mob, attack: AttackDef, targetRoot: BasePart?)
 				break
 			end
 			local again = geometry(mob, attack, root)
-			again.WindUp = attack.RepeatWindUp or attack.WindUp
+			again.WindUp = windUpOf(mob, attack, attack.RepeatWindUp)
 			face(mob, again.Origin + again.Direction)
 			cue(mob, "Warn", again)
 			task.wait(again.WindUp)
@@ -1610,6 +1704,20 @@ local function startAttack(mob: Mob, attack: AttackDef, targetRoot: BasePart?)
 			end
 			cue(mob, "Release", again)
 			resolve(mob, attack, again, token)
+		end
+		-- Combo (difícil): enseguida otro ataque hacia donde fue el objetivo,
+		-- si ese ya está listo (no se encadena cada vez).
+		local follow = attack.Combo
+		if follow and hardBoss(mob) and os.clock() >= (mob.readyAt[follow] or 0) then
+			task.wait(COMBO_GAP)
+			local root = mob.target and aliveRoot(mob.target)
+			if mob.token ~= token then
+				return
+			end
+			if root then
+				startAttack(mob, MobData.Attacks[follow], root, true)
+				return
+			end
 		end
 		task.wait(attack.Recovery)
 		if mob.token ~= token then
@@ -1827,12 +1935,30 @@ local function updateChase(mob: Mob, now: number)
 	local goal = (targetRoot :: BasePart).Position
 	local edge = flatDistance(position, goal) - mob.def.HitRadius
 
+	-- El primero listo de su lista; un jefe en difícil elige al azar entre
+	-- las mecánicas listas y usa el golpe básico (sin zona) si no hay ninguna.
+	local hard = hardBoss(mob)
+	local mechanics: { AttackDef } = {}
+	local basic: AttackDef? = nil
 	for _, id in currentAttacks(mob) do
 		local attack = MobData.Attacks[id]
 		if now >= (mob.readyAt[id] or 0) and edge <= attack.Range and edge >= (attack.MinRange or -math.huge) then
-			startAttack(mob, attack, targetRoot)
-			return
+			if not hard then
+				startAttack(mob, attack, targetRoot)
+				return
+			elseif attack.Kind == "Melee" or attack.Homing then
+				basic = basic or attack
+			else
+				table.insert(mechanics, attack)
+			end
 		end
+	end
+	if #mechanics > 0 then
+		startAttack(mob, mechanics[math.random(#mechanics)], targetRoot)
+		return
+	elseif basic then
+		startAttack(mob, basic, targetRoot)
+		return
 	end
 
 	-- Los que no se mueven (tótems, canopes) solo atacan o reciben golpes.
