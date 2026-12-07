@@ -1488,7 +1488,7 @@ El fondo continuo de las zonas queda en Roblox genérico porque un ambiente larg
 1. Concept art y moodboard por zona y jefe, generado con IA de imágenes por API (Gemini, con el script y las instrucciones de [assets/concepts/](../assets/concepts/prompts.json)) y elegido por Claude contra la guía visual antes de modelar; un artista lo retoca si hace falta.
 2. Guía visual aprobada: los 3 conceptos de prueba pasan juntos la checklist de [GUIA-VISUAL-TECNICA.md](GUIA-VISUAL-TECNICA.md#checklist-de-aprobación).
 3. Bloqueo de la zona en Roblox Studio con piezas grises.
-4. Modelado con Meshy desde el concepto elegido (vista de frente, pose T para personajes), con el registro en `assets/models/generated.json`; los personajes y los mobs de forma humana pasan a R15 con el auto setup de Roblox Studio para usar las animaciones R15 y las poses del juego; los mobs que no son humanos llevan su propio rig articulado (ver [Cómo se mueven los mobs](#cómo-se-mueven-los-mobs)). Blender o un artista solo para retoques. Las IA de mallas y de modelos de Roblox Studio no respetan las fichas. Cada set de apariencia son 3 cuerpos (tela, cuero y placa) hechos así; las 6 piezas de silueta de clase se ajustan a mano para que calcen en avatares distintos.
+4. Modelado con Meshy desde el concepto elegido (vista de frente, pose T para personajes), con el registro en `assets/models/generated.json`; los personajes y los mobs de forma humana pasan a R15 con el auto setup de Roblox Studio para usar las animaciones R15 y las poses del juego; los mobs que no son humanos llevan su propio rig articulado (ver [Cómo se mueven los mobs](#cómo-se-mueven-los-mobs)). Blender o un artista solo para retoques. Las IA de mallas y de modelos de Roblox Studio no respetan las fichas. **Reparto (decidido el 6 dic 2026):** Meshy, con créditos comprados, para lo que más se ve (mobs, jefes, personajes y las piezas grandes de la Ciudadela y de cada zona); `generate_mesh` del MCP de Studio, sin costo, para el relleno (rocas, cajas, plantas y props sueltos), mirando cada pieza y armando lo largo en hilera. Sin créditos, todo con `generate_mesh`. Cada set de apariencia son 3 cuerpos (tela, cuero y placa) hechos así; las 6 piezas de silueta de clase se ajustan a mano para que calcen en avatares distintos.
 5. Texturas y materiales con paletas compartidas, importación a Studio y prueba en móvil dentro de los presupuestos del anexo técnico.
 6. Iluminación, efectos, sonido y pulido.
 
@@ -1588,7 +1588,8 @@ El juego se construye en Roblox Studio, con el código en Git y el arte 3D en Bl
 |Datos|ProfileStore (o ProfileService)|Guardar perfiles de jugador sin perder datos|Gratis|
 |Mapas|Terrain Editor de Studio|Terreno de las zonas|Gratis|
 |Modelos 3D|Blender|Personajes, armas, armaduras, jefes, decorados|Gratis|
-|Modelos 3D|Meshy (MCP)|Mallas de personajes, mobs y armas desde los conceptos 2D|Plan de 1.100 créditos al mes|
+|Modelos 3D|Meshy (API o MCP)|Mobs, jefes, personajes, armas y piezas grandes del escenario desde los conceptos 2D|Créditos comprados (6 dic 2026: saldo 0)|
+|Modelos 3D|`generate_mesh` del MCP de Studio|Relleno del escenario: rocas, cajas, plantas y props sueltos|Gratis|
 |Texturas|Blender, Substance Painter o Krita|Pintar texturas|Gratis o de pago|
 |Animación|Animation Editor de Roblox o Moon Animator|Ataques, habilidades, emotes|Gratis o de pago|
 |Concept art|Gemini por API (script de `assets/concepts/`)|Moodboards, concept de zonas, jefes y personajes|De pago por uso|
