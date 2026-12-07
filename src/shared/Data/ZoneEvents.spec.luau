@@ -2,6 +2,7 @@
 -- Pruebas de Data/ZoneEvents: datos del evento del Bosque Sombrío y las reglas
 -- de medallas, nivel de los mobs y oleadas.
 
+local Feedback = require(script.Parent.Feedback)
 local Mobs = require(script.Parent.Mobs)
 local World = require(script.Parent.World)
 local ZoneEvents = require(script.Parent.ZoneEvents)
@@ -85,5 +86,13 @@ return function(t: any)
 		end
 		expect.equal(ZoneEvents.MobLevel(storm, { 5 }), 10)
 		expect.equal(ZoneEvents.MobLevel(storm, { 20 }), 13)
+	end)
+
+	t.test("el cuerno y las ráfagas de los eventos existen en Feedback", function()
+		for _, def in ZoneEvents.List do
+			expect.truthy(Feedback.Cues[def.StartCue])
+			expect.truthy(def.GustCue == nil or Feedback.Cues[def.GustCue] ~= nil)
+			expect.equal(def.GustCue ~= nil, def.Gust ~= nil)
+		end
 	end)
 end

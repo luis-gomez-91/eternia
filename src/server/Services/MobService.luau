@@ -2259,6 +2259,17 @@ spawnMob = function(
 			RankAura.Attach(body.root, rankDef.Color, rankDef.Scale)
 		end
 	end
+	if def.Boss and scaling then
+		-- Con la luz baja de las cuevas, un jefe de textura oscura (Krag) quedaba
+		-- como una sombra: una luz suave sin sombras lo deja ver entero.
+		local fill = Instance.new("PointLight")
+		fill.Name = "BossLight"
+		fill.Color = Color3.fromRGB(255, 236, 214)
+		fill.Brightness = 0.9
+		fill.Range = math.max(model:GetExtentsSize().Magnitude, 14)
+		fill.Shadows = false
+		fill.Parent = body.root
+	end
 	CollectionService:AddTag(model, "Enemy")
 
 	local mob: Mob = {
@@ -2613,6 +2624,9 @@ local function updateAbsorb(mob: Mob, now: number)
 	local spec = absorb.spec
 	clearAbsorb(mob)
 	if broken then
+		if spec.BreakCue then
+			cue(mob, "ShieldBroken", { Cue = spec.BreakCue })
+		end
 		if spec.Stun then
 			mob.stunUntil = now + spec.Stun
 			mob.model:SetAttribute("DamageTakenMult", spec.Vulnerable)

@@ -49,7 +49,7 @@ Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Rugido | Al empezar la pelea (piedra que se arrastra y rugido grave) | En juego: reusa `GuardianGrind` |
 | Aviso | Antes del Pisotón y del Escudo de arena | En juego: reusa `BossWarn` |
 | Ataques | Lanzazo / Pisotón / lanzas que caen | En juego: reusa `OgreSmash`, `OgreStomp` y `OgreRock` |
-| Escudo | Se forma (arena que gira) / se rompe (cristal de arena) | En juego: `SunShield` al formarse; el de romperse, por generar |
+| Escudo | Se forma (arena que gira) / se rompe (cristal de arena) | En juego: `SunShield` al formarse y `SandShieldBreak` (107005600045251) al romperse (`BreakCue` del escudo; también el Manto de arena) |
 | Cambio de fase | Se desmorona y despierta | En juego: reusa `OgreStomp` |
 | Recibe golpe | | Usa los impactos de la clase que pega (superficie de piedra: ImpactStone) |
 | Muere | Se deshace en arena | En juego: reusa `OgreDeath` más grave |

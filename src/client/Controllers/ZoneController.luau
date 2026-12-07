@@ -25,6 +25,7 @@ local UserInputService = game:GetService("UserInputService")
 local Locale = require(ReplicatedStorage.Shared.Locale)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local World = require(ReplicatedStorage.Shared.Data.World)
+local ZoneEvents = require(ReplicatedStorage.Shared.Data.ZoneEvents)
 local FeedbackController = require(script.Parent.FeedbackController)
 local QuestController = require(script.Parent.QuestController)
 
@@ -106,6 +107,12 @@ local function onNotice(key: unknown, args: unknown, keys: unknown)
 	end
 	showNotice(Locale.T(key, values), color)
 	FeedbackController.PlayUi(sound)
+	-- Cuerno o ráfaga propios del evento al empezar.
+	local eventId = string.match(key, "^Event%.(%w+)%.Start$")
+	local eventDef = eventId and ZoneEvents.ById[eventId]
+	if eventDef then
+		FeedbackController.PlayLocal(eventDef.StartCue)
+	end
 end
 
 -- Panel del evento ---------------------------------------------------------------
@@ -128,8 +135,21 @@ local function activeEvent(): Configuration?
 	return nil
 end
 
+-- Ráfagas oídas por evento (el contador "Gusts" de su estado).
+local heardGusts: { [string]: number } = {}
+
 local function updatePanel()
 	local status = activeEvent()
+	if status then
+		local gusts = status:GetAttribute("Gusts")
+		gusts = if typeof(gusts) == "number" then gusts else 0
+		local heard = heardGusts[status.Name]
+		local eventDef = ZoneEvents.ById[status.Name]
+		if heard and gusts > heard and eventDef and eventDef.GustCue then
+			FeedbackController.PlayLocal(eventDef.GustCue)
+		end
+		heardGusts[status.Name] = gusts
+	end
 	panel.Visible = status ~= nil
 	if not status then
 		return

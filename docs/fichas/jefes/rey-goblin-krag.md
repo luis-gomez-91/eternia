@@ -49,15 +49,17 @@ Rol principal: **Tank** en difícil (el Golpe aplastante tiene que recibirlo alg
 Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Sonido | Cuándo | Estado |
 |---|---|---|
-| Rugido | Al empezar la pelea (grito de rey goblin, grave) | En juego: reusa `OgreRoar` con otro tono |
+| Rugido | Al empezar la pelea (grito de rey goblin, grave) | En juego: `KragRoar` (98688988219124) |
 | Aviso | Antes del Cetrazo, la Corona de espinas y el Golpe aplastante | En juego: reusa `BossWarn` |
-| Ataques | Cetrazo / raíces que salen / ondas / cuerno de la Corte | En juego: reusa `OgreSmash`, `OgreStomp`, `OgreRock` y `GoblinAggro` |
-| Cambio de fase | Raíz madre que lo cubre (fase 2) / latido y grito (fase 3) | Por generar |
+| Ataques | Cetrazo y Golpe aplastante / raíces que salen / ondas y Corona / cuerno de la Corte | En juego: `KragScepter` (128262410537648), `RootBurst` (122217266888809, proyectil de raíz), ondas y Corona con `RootBurst` y el cuerno `GoblinHorn` (91641404952262) más agudo |
+| Cambio de fase | Raíz madre que lo cubre (fase 2) / latido y grito (fase 3) | En juego: `RootShield` (127271963771668) / `RootHeartbeat` (88534327074276) y `KragRoar` |
 | Recibe golpe | | Usa los impactos de la clase que pega |
-| Muere | Grito y la raíz madre que se seca | En juego: reusa `OgreDeath` |
+| Muere | Grito y la raíz madre que se seca | En juego: `KragDeath` (117885227358738) |
 - Zarzal: aviso `ShrinkWarn` (92770625437116) y golpe `QuakeBoom` (113922457324827), con temblor de cámara.
+- Raíz viva: el azote suena con `RootLash` (135253491409708).
 
 ## Notas de prueba
+- Pelea de verdad (6 dic 2026, difícil, nivel 50): suenan el rugido, el cetrazo, las raíces, el escudo de la fase 2, el cuerno de la Corte y el latido con rugido de la fase 3. En su sala oscura se veía casi negro (solo la corona): los jefes de mazmorra llevan una luz suave sin sombras (`BossLight` en `MobService`) y ahora se ven sus colores.
 - Caja gris (1 dic 2026): Cetrazo (rectángulo de 12 × 11, sin grieta), Raíces del trono (un dardo, sin muro), al 70% la Corte (2 Saqueadores y 1 Chamán de nivel 9 cada 25 s) y Ondas de raíz como círculos al azar, al 35% la Corona de espinas. Parado sin esquivar, unos 9 de daño por segundo.
 - Escudo y círculos seguros (2 dic 2026): al 70% Krag queda inmune (`Shielded`) hasta que caen las 3 Raíces vivas (`LivingRoot`, 600 de vida con la escala del grupo, quietas a 24 studs a los lados y 28 al fondo; azotan con `RootLash`: radio 4,5, 10 de daño cada 3 s); con la última, aturdido 6 s y +50% de daño recibido (`DamageTakenMult`, `PhaseDef.Shield`). La Corona de espinas es un Slam de radio 15 con 3 círculos seguros turquesa de radio 5 (`AttackDef.Safe`) que se sortean en cada golpe (no se mueven). Probado en Play: salen las 3 raíces, el escudo, la ventana de daño y se apaga a los 6 s. Falta: ondas con hueco y el Golpe aplastante y la mecánica de las raíces que se curan de difícil.
 - Fase 2 con poco daño (5 dic 2026): dos de las tres Raíces vivas salían encima de los pilares de adorno del Trono (a 13 studs del suelo) y no se les podía pegar; los pilares pasan a las esquinas del fondo. El tótem del Chamán de la Corte le curaba a Krag un 4% de su vida por segundo mientras era inmune (del 69% al 100%): las auras de curación ya no curan a los jefes. Vida de Krag de 7.500 a 5.500 y de las raíces de 600 a 350. Medido en difícil en nivel 12 con servidor y 3 clientes (Warrior Guardián, Priest Luz y Mage Fuego, pilotos de `tools/boss-trial`): 278 s antes de bajar la vida (raíces 75 s) y 205 s con los números nuevos imitados en el mismo Play (daño recibido ×1,364, raíces con 350/600 de su vida y sin curación de auras al jefe; fase 1 40 s, raíces 52 s, fase 2 58 s, fase 3 55 s), sin muertes, tank al 19% como mínimo con la Corte sin matar (hasta 12 ayudantes: los pilotos no la atacan, salvo el tank mientras Krag es inmune).

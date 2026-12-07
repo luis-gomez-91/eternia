@@ -51,6 +51,10 @@ export type EventDef = {
 	BannerMob: string,
 	-- XpShare: parte de la XP de la banda de MinLevel (ZoneEvents.RewardXp).
 	Rewards: { [Tier]: { XpShare: number, Gold: number, ItemChance: number } },
+	-- Señales de Data/Feedback que oyen los de la zona: al empezar (el cuerno
+	-- goblin) y con cada ráfaga.
+	StartCue: string,
+	GustCue: string?,
 }
 
 local ZoneEvents = {}
@@ -72,6 +76,8 @@ ZoneEvents.List = {
 		SiegeRange = 9,
 		SiegeDamage = 5,
 		Gust = { Interval = 20, Warn = 1.5, Width = 8, Length = 240, Depth = 60, Damage = 21, Push = 40 },
+		StartCue = "SandGust",
+		GustCue = "SandGust",
 		-- Los bandidos salen de las dunas al oeste, al este y al sur del pueblo.
 		Spawns = { World.RedSands.At(-130, 20), World.RedSands.At(130, 10), World.RedSands.At(0, 140) },
 		Waves = {
@@ -99,6 +105,7 @@ ZoneEvents.List = {
 	{
 		Id = "GoblinInvasion",
 		Zone = "Shadowwood",
+		StartCue = "GoblinHorn",
 		Subarea = "MillClearing",
 		Interval = 30 * 60,
 		Warning = 30,
