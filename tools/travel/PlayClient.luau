@@ -254,10 +254,12 @@ local function go(point: Vector3, distance: number): string
 end
 
 -- Hasta el alcance de un mob: de lejos por el camino de PathfindingService y
--- de cerca derecho, porque se mueve. Se rinde a los 25 s (no cuenta lo trabado).
+-- de cerca derecho, porque se mueve (rodeando lo que lo traba; si está más
+-- arriba, por el camino que sube). Se rinde a los 25 s (no cuenta lo trabado).
 local function chase(mob: Model): boolean
 	local chaseStart = os.clock()
-	local lastPos, lastMove
+	local climbs = 0
+	local around = {}
 	while alive(mob) and os.clock() - chaseStart < 25 do
 		local humanoid, root = parts()
 		if not humanoid or not root or humanoid.Health <= 0 then
@@ -274,16 +276,16 @@ local function chase(mob: Model): boolean
 		if other and other ~= mob then
 			Fighter.Steer(nil)
 			fight(other)
+		elseif at.Y - root.Position.Y > 4 and climbs < 2 then
+			climbs += 1
+			-- Arriba de un rellano: derecho se queda contra la ladera; WalkTo sube
+			-- por el camino. Los 25 s cuentan desde que llega arriba.
+			Fighter.WalkTo(at, 5, interrupt, 60)
+			chaseStart = os.clock()
 		elseif d > 50 then
 			Fighter.WalkTo(at, 40, interrupt, 15)
 		else
-			Fighter.Steer(at)
-			if not lastPos or (root.Position - lastPos).Magnitude > 1.5 then
-				lastPos, lastMove = root.Position, os.clock()
-			elseif os.clock() - lastMove > 1.5 then
-				humanoid.Jump = true
-				lastMove = os.clock()
-			end
+			Fighter.SteerAround(at, around)
 			task.wait(0.1)
 		end
 	end

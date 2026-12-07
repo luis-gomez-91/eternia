@@ -8,6 +8,7 @@ local player = game:GetService("Players").LocalPlayer
 local Abilities = require(RS.Shared.Data.Abilities)
 local Gear = require(RS.Shared.Data.Gear)
 local Loadout = require(RS.Shared.Loadout)
+local World = require(RS.Shared.Data.World)
 local Use = RS.Remotes.UseAbility
 local Start = RS.Remotes.StartCast
 
@@ -58,38 +59,61 @@ local function parts()
 	return humanoid, root
 end
 
--- Camina hasta `distance` studs de `goal` siguiendo un camino de
--- PathfindingService (en línea recta si no hay camino). Salta si se traba.
--- `interrupt` se mira en cada paso: si devuelve algo, corta y lo devuelve.
--- Devuelve "Arrived", "Dead", "Stuck" o lo que dio `interrupt`.
-function Fighter.WalkTo(goal: Vector3, distance: number, interrupt: (() -> any)?, giveUp: number?): any
-	local humanoid, root = parts()
-	if not humanoid or not root or humanoid.Health <= 0 then
-		return "Dead"
-	end
-	local waypoints = { goal }
-	if Fighter.FlatDistance(goal, root.Position) > 30 then
-		local path = PathfindingService:CreatePath({
-			AgentRadius = 2,
-			AgentHeight = 5,
-			-- Sin saltos en el plan: con ellos manda a trepar paredes del relieve
-			-- (la cima de las Ruinas) en vez de ir por el camino que sube. Si se
-			-- traba, igual salta.
-			AgentCanJump = false,
-			WaypointSpacing = 8,
-		})
-		local ok = pcall(function()
-			path:ComputeAsync(root.Position, goal + Vector3.new(0, 3, 0))
-		end)
-		if ok and path.Status == Enum.PathStatus.Success then
-			waypoints = {}
-			for _, waypoint in path:GetWaypoints() do
-				table.insert(waypoints, waypoint.Position)
-			end
-			table.insert(waypoints, goal)
+-- Subidas: PathfindingService no sabe del límite de pendiente (World.MaxSlope)
+-- y traza la subida derecho por la ladera (la cima de las Ruinas). Para subir
+-- más de CLIMB studs se va por los caminos tallados de la zona (`Roads`, en
+-- curva como en el terreno): desde el que llega a la altura de `goal` se
+-- buscan hacia abajo los que empalman, hasta el que sale de la altura actual.
+local CLIMB = 5
+local function climbRoads(from: Vector3, goal: Vector3): { { Vector3 } }?
+	for _, zone in { World.Shadowwood, World.RedSands } do
+		local origin = zone.Origin
+		if math.abs(goal.X - origin.X) > zone.Half or math.abs(goal.Z - origin.Z) > zone.Half then
+			continue
 		end
+		local low, high = from.Y - origin.Y, goal.Y - origin.Y
+		local chain = {}
+		local reach, at = high, Vector2.new(goal.X - origin.X, goal.Z - origin.Z)
+		while reach > low + CLIMB / 2 do
+			local best, bestDistance = nil, math.huge
+			for _, road in zone.Roads do
+				local top, bottom = road[#road], road[1]
+				local d = (Vector2.new(top[1], top[2]) - at).Magnitude
+				if bottom[3] < top[3] and math.abs(top[3] - reach) <= 4 and d < bestDistance then
+					best, bestDistance = road, d
+				end
+			end
+			if not best or table.find(chain, best) then
+				break
+			end
+			table.insert(chain, 1, best)
+			reach, at = best[1][3], Vector2.new(best[1][1], best[1][2])
+		end
+		if #chain == 0 then
+			return nil
+		end
+		local out = {}
+		for _, road in chain do
+			local points = {}
+			for _, point in World.Curve(road, 6) do
+				table.insert(points, zone.At(point[1], point[2]))
+			end
+			table.insert(out, points)
+		end
+		return out
 	end
-	local began = os.clock()
+	return nil
+end
+
+-- Sigue `waypoints` hasta `distance` studs de `goal`. Salta si se traba.
+local function follow(
+	waypoints: { Vector3 },
+	goal: Vector3,
+	distance: number,
+	interrupt: (() -> any)?,
+	deadline: number
+): any
+	local humanoid, root = parts()
 	local lastPos, lastMove = root.Position, os.clock()
 	local index = 1
 	while true do
@@ -122,12 +146,95 @@ function Fighter.WalkTo(goal: Vector3, distance: number, interrupt: (() -> any)?
 			-- Trabado en un punto: se prueba el siguiente.
 			index = math.min(index + 1, #waypoints)
 		end
-		if os.clock() - began > (giveUp or 120) then
+		if os.clock() > deadline then
 			steer = nil
 			return "Stuck"
 		end
 		task.wait(0.1)
 	end
+end
+
+-- Camino de PathfindingService hasta `goal` (en línea recta si no hay).
+local function pathTo(from: Vector3, goal: Vector3, near: boolean?): { Vector3 }
+	local waypoints = { goal }
+	if near or Fighter.FlatDistance(goal, from) > 30 then
+		local path = PathfindingService:CreatePath({
+			AgentRadius = 2,
+			AgentHeight = 5,
+			-- Sin saltos en el plan: con ellos manda a trepar paredes del relieve
+			-- en vez de ir por el camino que sube. Si se traba, igual salta.
+			AgentCanJump = false,
+			WaypointSpacing = 8,
+		})
+		local ok = pcall(function()
+			path:ComputeAsync(from, goal + Vector3.new(0, 3, 0))
+		end)
+		if ok and path.Status == Enum.PathStatus.Success then
+			waypoints = {}
+			for _, waypoint in path:GetWaypoints() do
+				table.insert(waypoints, waypoint.Position)
+			end
+			table.insert(waypoints, goal)
+		end
+	end
+	return waypoints
+end
+
+-- Camina hasta `distance` studs de `goal`: por los caminos que suben si tiene
+-- que subir y después con PathfindingService. Salta si se traba.
+-- `interrupt` se mira en cada paso: si devuelve algo, corta y lo devuelve.
+-- Devuelve "Arrived", "Dead", "Stuck" o lo que dio `interrupt`.
+function Fighter.WalkTo(goal: Vector3, distance: number, interrupt: (() -> any)?, giveUp: number?): any
+	local humanoid, root = parts()
+	if not humanoid or not root or humanoid.Health <= 0 then
+		return "Dead"
+	end
+	local deadline = os.clock() + (giveUp or 120)
+	if goal.Y - root.Position.Y > CLIMB and Fighter.FlatDistance(goal, root.Position) > 30 then
+		for _, road in climbRoads(root.Position, goal) or {} do
+			local result = follow(pathTo(root.Position, road[1]), road[1], 6, interrupt, deadline)
+			if result ~= "Arrived" then
+				return result
+			end
+			result = follow(road, road[#road], 4, interrupt, deadline)
+			if result ~= "Arrived" then
+				return result
+			end
+			_, root = parts()
+		end
+	end
+	return follow(pathTo(root.Position, goal), goal, distance, interrupt, deadline)
+end
+
+-- Hacia `goal` derecho; si lleva 1,5 s sin moverse (una empalizada, una
+-- carpa), salta y da la vuelta por un camino de PathfindingService hasta
+-- llegar a su final. Se llama en cada paso con el mismo `state` (una tabla vacía al empezar).
+function Fighter.SteerAround(goal: Vector3, state: { [string]: any })
+	local humanoid, root = parts()
+	if not humanoid or not root then
+		return
+	end
+	local now = os.clock()
+	if not state.Last or (root.Position - state.Last).Magnitude > 1.5 then
+		state.Last, state.Moved = root.Position, now
+	elseif now - state.Moved > 1.5 then
+		state.Moved = now
+		humanoid.Jump = true
+		state.Detour, state.Index = pathTo(root.Position, goal, true), 1
+	end
+	local detour = state.Detour
+	if detour then
+		while state.Index < #detour and Fighter.FlatDistance(detour[state.Index], root.Position) < 3 do
+			state.Index += 1
+		end
+		if state.Index >= #detour then
+			state.Detour = nil
+		else
+			steer = detour[state.Index]
+			return
+		end
+	end
+	steer = goal
 end
 
 -- Pelea con la rotación de su clase: `Attack(target)` es un tick (se llama en
@@ -203,6 +310,7 @@ function Fighter.new(plan)
 	-- da otro objetivo cuando el actual muere en medio de la pelea.
 	function fighter.Fight(target, limit: number?)
 		local began = os.clock()
+		local around = {}
 		while Fighter.Alive(target) and os.clock() - began < (limit or 90) do
 			local humanoid, root = parts()
 			if not humanoid or not root or humanoid.Health <= 0 then
@@ -212,7 +320,7 @@ function Fighter.new(plan)
 			local at = target:GetPivot().Position
 			local d = Fighter.FlatDistance(at, root.Position) - (target:GetAttribute("HitRadius") or 2)
 			if d > plan[1] + 1 then
-				steer = at
+				Fighter.SteerAround(at, around)
 			else
 				steer = nil
 				local look = Vector3.new(at.X, root.Position.Y, at.Z)

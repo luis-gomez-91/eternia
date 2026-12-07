@@ -1,6 +1,6 @@
 # Tabla de niveles 1 a 50
 
-**Estado:** Borrador para revisar (3 dic 2026) · Reglas en [PLAN.md](../PLAN.md#curva-de-poder) · El código ya usa estas stats para el jugador (3 dic 2026); y los mobs, sus plantillas. XP para subir y mobs por nivel [medidos en el juego](#medido-en-el-juego-la-vuelta-por-mob-6-dic-2026) (6 dic 2026); la de encargos, historias, mazmorras, eventos y tutorial, como parte de la banda (6 dic 2026); la banda 1–10 [recorrida con un personaje nuevo](#medido-en-el-juego-la-banda-110-con-un-personaje-nuevo-6-dic-2026) hasta el nivel 7 (6 dic 2026)
+**Estado:** Borrador para revisar (3 dic 2026) · Reglas en [PLAN.md](../PLAN.md#curva-de-poder) · El código ya usa estas stats para el jugador (3 dic 2026); y los mobs, sus plantillas. XP para subir y mobs por nivel [medidos en el juego](#medido-en-el-juego-la-vuelta-por-mob-6-dic-2026) (6 dic 2026); la de encargos, historias, mazmorras, eventos y tutorial, como parte de la banda (6 dic 2026); la banda 1–10 [recorrida con un personaje nuevo](#medido-en-el-juego-la-banda-110-con-un-personaje-nuevo-6-dic-2026) hasta el nivel 10 (6 dic 2026)
 
 Jugador con el set Común completo de su nivel y arma Común. Mobs: golpe de un Bruto (cada 2 s); los otros tipos cambian el ritmo, no el daño por segundo.
 
@@ -157,7 +157,7 @@ Se cortó en el nivel 7: el piloto no pudo con lo que sigue.
 
 **Decisión (Claude):** la XP por partes de banda queda como está. Lo que desajusta la banda es la dificultad para un personaje nuevo, no la XP: no trae arma, la escolta del explorador y el Ogro le cuestan demasiado, y se sale del Claro en el nivel 3, no en el 4. Sin probar: otras clases, el móvil jugando y la mazmorra en grupo.
 
-### Del 7 al 10 con el arma inicial (6 dic 2026, parcial)
+### Del 7 al 8 con el arma inicial (6 dic 2026)
 
 Con `PlayClient` y `Resume`, desde un Warrior armado como el del corte: nivel 7 con 1.670 XP, los encargos del Claro y del Bosque Profundo hechos (menos la escolta), casco, pechera Rara, guantes y botas de nivel 4 a 5 y el arma inicial (Común de nivel 1). Stat principal 19,2 y 231 de vida (sin arma eran 17,7; el set Común del 7 da 23).
 
@@ -169,7 +169,26 @@ Con `PlayClient` y `Resume`, desde un Warrior armado como el del corte: nivel 7 
 
 Se cortó en el nivel 8: el piloto no pudo usar los altares (historia 3 y "Purificar las raíces"). Primero planeaba trepar la pared de la cima con saltos en vez de ir por el camino que sube (corregido: `Fighter.WalkTo` ya no planea saltos) y a 4 studs del altar no llegaba nunca, porque el altar lo empuja (corregido: 7 studs, dentro del `ProximityPrompt`); después, con la vista de Studio sin dibujarse (la cámara quieta en el origen), los `ProximityPrompt` no se activan desde el piloto. Unos 16 min de trabones no cuentan.
 
-**Lo que se sabe:** con el arma inicial, el Ogro se deja matar a un Warrior de nivel 7 que no esquiva (unos 5 min con 3 muertes; esquivando, uno o dos intentos) y la escolta ya no mata. No hace falta tocar al Ogro. **Lo que falta:** medir del 8 al 10 (Ruinas con sus altares, historia 4 y la mazmorra) con Studio a la vista; el estimado de unos 45 min del 7 al 10 sigue sin confirmar.
+**Lo que se sabe:** con el arma inicial, el Ogro se deja matar a un Warrior de nivel 7 que no esquiva (unos 5 min con 3 muertes; esquivando, uno o dos intentos) y la escolta ya no mata. No hace falta tocar al Ogro. Del 8 al 10, en la sección que sigue.
+
+### Del 8 al 10 con el arma inicial (6 dic 2026)
+
+Con `PlayClient` y `Resume`, Studio a la vista, desde un Warrior de nivel 8 con 797 XP armado como el de arriba (casco y pechera Raros de nivel 5 y 4, guantes y botas Comunes de nivel 4 y 5, arma inicial), los encargos del Claro y del Bosque Profundo hechos y nada de las Ruinas. Se jugó en 3 tramos (se paró para corregir el piloto y se siguió con `Resume`):
+
+| Tramo | Tiempo | Niveles | Muertes | Qué hizo |
+|---|---|---|---|---|
+| Ruinas 1 | 17,5 min | 8 → 9 | 2 | Acepta la historia 3 y los 4 encargos; Guardianes, altares de Purificar las raíces (2 de 4). "Capataces" dado por hecho con su XP (350) |
+| Evento | 4,9 min | 9 | 0 | Invasión goblin (250 XP) |
+| Ruinas 2 | 13,1 min | 9 | 8 | Entrega "El gigante de piedra"; los 4 altares de la cima (historia 3), tótems 3 de 5, raíces 3 de 4 |
+| Entrega | 3,1 min | 9 → 10 | 1 | Entrega la historia 3 y sube al 10 |
+| **Total** | **38,6 min** | **8 → 10** | **11** | Unos 12 min trabado (empalizada del campamento A, al pie de un rellano y yendo al ermitaño): unos **26 min útiles** |
+
+- **El nivel 10 llega antes de la historia 4 y la mazmorra.** Al subir quedaban sin hacer la historia 4 (810 XP), los tótems, una raíz y la Guarida con la primera victoria del día: lo que se gana ahí pasa al principio de las Arenas.
+- **Capataces:** un Warrior de nivel 9 que no esquiva, con el arma inicial, pierde unos 7,6 de vida por segundo contra un capataz y su campamento (aguanta unos 45 s) y le quita unos 80 por segundo (3.000 de vida: unos 37 s, sin contar a los que se suman). El piloto murió 19 veces seguidas y no mató ninguno; con un arma Común de nivel 9 tampoco, pero ahí además se trababa. Es lo que dice la plantilla ("peligroso en solitario"); falta probarlo esquivando o en grupo, y con él la historia 4.
+- **Corregido en el mapa:** el camino a la cima cruzaba el campamento B y su capataz quedaba a 20 studs del cruce: cada subida para los altares despertaba al élite con todo el campamento. Pasó al lado abierto de su rellano, a 27 studs (el del A ya quedaba a 29); una prueba controla que ningún élite quede a menos de su detección + 5 studs de un camino que sube, ni que lo llame un común que se despierta desde el camino.
+- **Muertes:** casi todas en los campamentos goblin (el chamán dispara de lejos y el piloto no lo alcanza si se traba) y con un Saqueador Raro de 900 de vida. Esquivando, la mayoría no pasaría.
+
+**Estimado para la banda entera:** del 1 al 7, unos 44 min útiles; del 7 al 8 (Ogro y escolta), unos 6; del 8 al 10, unos 26 más unos 4 de los capataces que un jugador sí haría: **cerca de 1,3 h**, la meta, sin contar la mazmorra (que queda para el nivel 10). **Decisión (Claude):** la XP de la banda queda como está.
 
 ## Medido en el juego (3 dic 2026)
 
