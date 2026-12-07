@@ -151,7 +151,7 @@ Cada zona es un mapa abierto, como las zonas de WoW (Elwynn, Páramos de Ponient
 - **Viaje:** una fogata en la entrada de cada subárea y, en las zonas grandes, más (ver la tabla), para no cruzar todo cada vez que se muere o se entrega un encargo; desde cualquiera se viaja a las ya descubiertas de la zona. H vuelve a la ciudad.
   - **Descubrir:** una fogata queda descubierta al llegar a ella (a menos de 12 studs, lo mismo que la vuelve punto de reaparición), con un aviso "Fogata descubierta: <nombre>". Se guarda en el perfil para siempre (`Campfires`), por cuenta. Cada fogata tiene su nombre (el lugar: Molino de Hilda, Claro de las Luciérnagas...).
   - **Viajar:** junto a una fogata, su botón "Viajar" (E en PC; tocarlo en móvil) abre la lista de las otras fogatas descubiertas de la misma zona; elegir una lleva allí al instante y la deja como punto de reaparición. Es gratis y sin espera, porque ya hay que estar junto a una fogata; no se puede en combate (la lista lo avisa) y no lleva al grupo. Sin otras descubiertas, la lista dice que falta descubrirlas. Entre zonas no se viaja: para eso están H y los portales.
-- **Rendimiento:** la zona carga por partes (`StreamingEnabled`), con un presupuesto de piezas por zona y modelos simples para lo que se ve de lejos, para que ande en celulares ([GUIA-VISUAL-TECNICA.md](GUIA-VISUAL-TECNICA.md#presupuestos-orientativos)).
+- **Rendimiento:** la zona carga por partes (`StreamingEnabled`), con un presupuesto de piezas por zona y modelos simples para lo que se ve de lejos, para que ande en celulares (topes y medidas en [GUIA-VISUAL-TECNICA.md](GUIA-VISUAL-TECNICA.md#presupuesto-por-zona)).
 
 **Mapa de cada zona** (norte arriba; el portal llega siempre al pueblo):
 

@@ -11,7 +11,7 @@ Especificaciones para producir arte que cumpla la [guía visual](GUIA-VISUAL.md)
 | Cámara | Estándar de Roblox en tercera persona (Classic), zoom de 0,5 a 128 studs, campo de visión 70° | Valores por defecto (el proyecto no los cambia) |
 | Iluminación | Voxel, sombras globales activas, Ambient negro, Brightness 2, hora 14:30 | `default.project.json` |
 | Efectos de luz | Sky, Atmosphere, Bloom, SunRays y DepthOfField | Vienen del place, no del proyecto (no los controla Rojo) |
-| Streaming | Activado (`StreamingEnabled`) | Place |
+| Streaming | Activado (`StreamingEnabled`): radio 1.024 studs (una zona entera; las zonas están a 1.500 o más, así que nunca llega otra), mínimo 64, descarga oportunista y pausa fuera de lo cargado (al viajar se espera a que cargue). Medido y decidido el 7 dic 2026: queda así | Place |
 | Materiales en uso | SmoothPlastic, Metal, Wood, Fabric y Neon (efectos y ojos) | Cuerpos provisorios y efectos |
 | UI móvil | Diseñada para 400 px de alto y escalada con UIScale (0,8 a 1,6); zonas seguras del dispositivo | `MobileController` |
 
@@ -119,6 +119,23 @@ Los demás valores no tienen número todavía: se miden en el teléfono de refer
 - Partículas activas, emisores y luces dinámicas a la vez.
 - Superficies transparentes superpuestas (cada capa cuesta).
 - Humanoids activos (los mobs usan uno cada uno).
+
+### Presupuesto por zona
+
+Decidido el 7 dic 2026 con lo medido en Studio (`tools/budget`, cómo se usa en su `README.md`). Es por zona abierta y por la ciudad; se vuelve a medir al sumar una zona o un lote de modelos y antes de la beta. Se mide con el mismo radio de streaming de arriba.
+
+| Qué | Tope | Medido el 7 dic 2026 (Bosque / Arenas / ciudad) |
+|---|---|---|
+| Piezas del escenario (sin mobs) | 1.500 | 756 / 487 / 580 |
+| Combinaciones distintas de malla y textura (no se agrupan) | 100 | 48 / 37 / 49 |
+| Luces del escenario | 15 | 7 / 9 / 0 |
+| Mobs vivos a la vez | 100 | 46 / 79 / 3 muñecos |
+| Instancias por mob de forma humana (R15) / de piezas | 160 / 40 | 140 a 150 / 10 a 30 |
+| Instancias que llegan al cliente parado en la zona | 15.000 | 7.099 / 12.527 / 4.416 |
+
+- **Lo que más pesaba eran los mobs**, no el escenario: cada mob de forma humana traía unas 500 instancias del auto setup (poses del editor, jaulas de ropa en capas, el `Animate` de Roblox y los valores de escala) y en las Arenas eran el 89% de lo que llegaba al cliente (33.539 instancias). `Mobs/Bodies` las quita de la plantilla al armar el primero (`slim`); un mob nuevo de R15 queda dentro del tope sin hacer nada.
+- Las zonas cargan enteras con el radio de 1.024 y descargan lo de las otras al irse: no hace falta agrupar el escenario en modelos por subárea mientras se respete el tope. Los NPCs, los muñecos y los mobs llegan enteros (`ModelStreamingMode` Atomic).
+- La memoria y los cuadros por segundo de Studio no sirven (incluyen a Studio y corren en una Mac): se miden en la tablet Redmi con la consola de desarrollador (F9), pendiente.
 
 ### Reglas de configuración en Studio
 
