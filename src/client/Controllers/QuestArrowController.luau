@@ -32,6 +32,10 @@ local GOLD = Color3.fromRGB(255, 220, 90)
 local TEXT = Color3.fromRGB(240, 235, 225)
 -- Ancho máximo (de un lado) del anillo de la flecha fuera de pantalla.
 local RING_WIDTH = 320
+-- En táctil, lo que ocupan a la izquierda el panel del tutorial o del diálogo
+-- y a la derecha el arco de botones (la flecha fuera de pantalla va entre ellos).
+local TOUCH_LEFT = 250
+local TOUCH_RIGHT = 340
 -- Margen del borde de la pantalla para el rombo (en táctil, más: los botones).
 local EDGE_MARGIN = if TOUCH then 70 else 48
 -- Altura sobre el objetivo donde va el rombo.
@@ -221,10 +225,21 @@ local function draw(target: Vector3?, from: Vector3?)
 	local toTarget = (target - from) * Vector3.new(1, 0, 1)
 	local angle = math.atan2(toTarget:Dot(right.Unit), toTarget:Dot(look.Unit))
 	-- Un poco arriba del centro: por abajo quedan la barra de vida y las habilidades.
-	-- En táctil, más cerrado: a la derecha está el arco de botones.
-	local radius = Vector2.new(math.min(viewport.X * (if TOUCH then 0.17 else 0.3), RING_WIDTH), viewport.Y * 0.24)
+	local radius = Vector2.new(math.min(viewport.X * 0.3, RING_WIDTH), viewport.Y * 0.24)
 	local center = Vector2.new(viewport.X * 0.5, viewport.Y * 0.44)
-	local at = center + Vector2.new(math.sin(angle) * radius.X, -math.cos(angle) * radius.Y)
+	local below = radius.Y -- medio alto de la mitad de abajo
+	if TOUCH then
+		-- En táctil, en el hueco entre el panel de la izquierda (tutorial o
+		-- diálogo) y el arco de botones, que se mide desde el borde derecho: en
+		-- el anillo del medio caía sobre el botón de esquivar. Abajo, más corto:
+		-- ahí sale el botón de hablar.
+		local fromX, toX = TOUCH_LEFT, viewport.X - TOUCH_RIGHT
+		radius = Vector2.new(math.clamp((toX - fromX) / 2 - 8, 30, RING_WIDTH), viewport.Y * 0.2)
+		center = Vector2.new((fromX + toX) / 2, viewport.Y * 0.44)
+		below = viewport.Y * 0.14
+	end
+	local up = math.cos(angle)
+	local at = center + Vector2.new(math.sin(angle) * radius.X, -up * (if up >= 0 then radius.Y else below))
 	arrow.Visible = true
 	mark.Visible = false
 	arrow.Position = UDim2.fromOffset(at.X, at.Y)

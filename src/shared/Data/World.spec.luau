@@ -496,4 +496,69 @@ return function(t: any)
 			end
 		end
 	end)
+	t.test("subir por los caminos no despierta a un élite (ni por su campamento)", function()
+		local checked = 0
+		for _, plan in { World.Shadowwood, World.RedSands } :: { any } do
+			-- Lo que se camina: cada camino en curva y, entre dos seguidos que
+			-- empalman a la misma altura, el cruce derecho por su rellano.
+			local path: { Vector2 } = {}
+			for index, road in plan.Roads do
+				for _, point in World.Curve(road, 2) do
+					table.insert(path, Vector2.new(point[1], point[2]))
+				end
+				local after = plan.Roads[index + 1]
+				if after and math.abs(after[1][3] - road[#road][3]) < 1 then
+					local a, b = Vector2.new(road[#road][1], road[#road][2]), Vector2.new(after[1][1], after[1][2])
+					for step = 0, 10 do
+						table.insert(path, a:Lerp(b, step / 10))
+					end
+				end
+			end
+			local function away(position: Vector3): number
+				local at = Vector2.new(position.X - plan.Origin.X, position.Z - plan.Origin.Z)
+				local best = math.huge
+				for _, point in path do
+					best = math.min(best, (point - at).Magnitude)
+				end
+				return best
+			end
+			local hostiles = {}
+			for _, subarea in World.Subareas do
+				for _, spawn in subarea.Spawns do
+					local mob = Mobs.Mobs[spawn.Mob]
+					local offset = spawn.Position - plan.Origin
+					if
+						not mob.Neutral
+						and not mob.Boss
+						and math.abs(offset.X) <= plan.Half
+						and math.abs(offset.Z) <= plan.Half
+					then
+						table.insert(hostiles, { Spawn = spawn, Mob = mob })
+					end
+				end
+			end
+			for _, elite in hostiles do
+				if elite.Mob.Template ~= "Elite" then
+					continue
+				end
+				checked += 1
+				local own = away(elite.Spawn.Position)
+				if own < elite.Mob.AggroRange + 5 then
+					error(`{elite.Spawn.Mob}: a {math.round(own)} studs de un camino`)
+				end
+				-- Uno común que se despierta desde el camino no lo llama.
+				for _, other in hostiles do
+					local flat = ((other.Spawn.Position - elite.Spawn.Position) * Vector3.new(1, 0, 1)).Magnitude
+					if
+						other ~= elite
+						and away(other.Spawn.Position) < other.Mob.AggroRange + 5
+						and flat <= other.Mob.LinkRange + 1
+					then
+						error(`{elite.Spawn.Mob}: lo llama {other.Spawn.Mob}, a {math.round(flat)} studs`)
+					end
+				end
+			end
+		end
+		expect.truthy(checked >= 3)
+	end)
 end

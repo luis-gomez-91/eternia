@@ -777,7 +777,9 @@ local Shadowwood: ZoneDef = {
 			Campfire = sw(120, -100),
 			Board = sw(132, -106),
 			Spawns = {
-				-- Campamento A, en el rellano oeste de la colina (13 studs)
+				-- Campamento A, en el rellano oeste de la colina (13 studs). El
+				-- capataz (élite) de A y B queda lejos del camino que cruza su
+				-- rellano: subir despierta a los comunes y no a él (World.spec).
 				swSpawn("GoblinRaider", 8, 100, -184),
 				swSpawn("GoblinRaider", 8, 116, -184),
 				swSpawn("GoblinShaman", 8, 100, -200),
@@ -786,7 +788,7 @@ local Shadowwood: ZoneDef = {
 				swSpawn("GoblinRaider", 9, 246, -158),
 				swSpawn("GoblinRaider", 9, 262, -158),
 				swSpawn("GoblinShaman", 9, 248, -174),
-				swSpawn("GoblinForeman", 10, 262, -174),
+				swSpawn("GoblinForeman", 10, 270, -172),
 				-- Campamento C: el aserradero del borde este
 				swSpawn("GoblinRaider", 9, 278, -242),
 				swSpawn("GoblinShaman", 10, 292, -244),
