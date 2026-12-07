@@ -47,6 +47,15 @@ export type SubareaDef = {
 	Chests: { ChestDef },
 }
 
+-- Fogata: la principal de una subárea lleva su Id; las de más (ExtraCampfires),
+-- su número detrás ("DuneSea2"). El nombre sale de Campfire.<Id>.
+export type CampfireDef = {
+	Id: string,
+	Zone: string,
+	Subarea: string,
+	Position: Vector3,
+}
+
 export type ZoneDef = {
 	Id: string,
 	MinLevel: number, -- el portal de la ciudad se enciende en este nivel (PortalDef.Level)
@@ -1072,7 +1081,12 @@ World.SubareaOfSpawn = {} :: { [SpawnDef]: string }
 -- Todos los cofres por Id, y la subárea de cada uno.
 World.Chests = {} :: { [string]: ChestDef }
 World.SubareaOfChest = {} :: { [string]: string }
+-- Todas las fogatas por Id, y las de cada zona en orden (subáreas en orden, la
+-- principal antes que las de más): la lista del viaje entre fogatas.
+World.Campfires = {} :: { [string]: CampfireDef }
+World.ZoneCampfires = {} :: { [string]: { CampfireDef } }
 for zoneId, zone in World.Zones do
+	World.ZoneCampfires[zoneId] = {}
 	assert(zone.Id == zoneId, `Zona {zoneId} con Id distinto`)
 	for _, subarea in zone.Subareas do
 		assert(subarea.Zone == zoneId, `{subarea.Id}: no es de la zona {zoneId}`)
@@ -1085,6 +1099,17 @@ for zoneId, zone in World.Zones do
 			assert(World.Chests[chestDef.Id] == nil, `Cofre repetido: {chestDef.Id}`)
 			World.Chests[chestDef.Id] = chestDef
 			World.SubareaOfChest[chestDef.Id] = subarea.Id
+		end
+		local points = { subarea.Campfire }
+		for _, point in subarea.ExtraCampfires or {} do
+			table.insert(points, point)
+		end
+		for i, point in points do
+			local id = if i == 1 then subarea.Id else `{subarea.Id}{i}`
+			assert(World.Campfires[id] == nil, `Fogata repetida: {id}`)
+			local campfire = { Id = id, Zone = zoneId, Subarea = subarea.Id, Position = point }
+			World.Campfires[id] = campfire
+			table.insert(World.ZoneCampfires[zoneId], campfire)
 		end
 	end
 end

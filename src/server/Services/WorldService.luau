@@ -6,7 +6,10 @@
 --     (World.PortalOpen; el cliente lo muestra encendido o apagado).
 --   * Fogatas (y la de la plaza central de la ciudad): al acercarse a una, pasa
 --     a ser su punto de reaparición (Player.RespawnLocation) y fuera de combate
---     recupera vida.
+--     recupera vida. Las de las zonas quedan descubiertas en el perfil
+--     (`Campfires`, con el aviso "Campfire.Discovered" y CampfireSync), y desde
+--     una se viaja a las otras descubiertas de la misma zona, fuera de combate
+--     (remoto CampfireTravel; la lista es del cliente, TravelController).
 --   * Morir no quita nada: se reaparece en la última fogata a los 10 s
 --     (Players.RespawnTime).
 --   * Volver a la ciudad: 5 s de canalización (remoto ReturnToCity) que se cortan
@@ -24,6 +27,7 @@ local Tutorial = require(ReplicatedStorage.Shared.Data.Tutorial)
 local World = require(ReplicatedStorage.Shared.Data.World)
 local ArenaService = require(script.Parent.ArenaService)
 local DamageService = require(script.Parent.DamageService)
+local DataService = require(script.Parent.DataService)
 local SpecService = require(script.Parent.SpecService)
 
 local TICK = 0.2
@@ -120,26 +124,76 @@ local function updateChannel(player: Player, channel: Channel, now: number)
 	end
 end
 
--- Fogatas: la más cercana a su alcance pasa a ser el punto de reaparición y,
--- fuera de combate, cura una parte de la vida máxima por segundo.
-local function updateCampfires(player: Player, dt: number)
-	local root, humanoid = aliveRoot(player)
-	if not root or not humanoid then
-		return
-	end
+-- Fogata a cuyo alcance está `root` (también la de la ciudad), o nil.
+local function campfireAt(root: BasePart): SpawnLocation?
 	for _, campfire in ArenaService.Campfires do
 		local offset = root.Position - campfire.Position
 		if (offset * FLAT).Magnitude <= World.CampfireRadius and math.abs(offset.Y) <= CAMPFIRE_HEIGHT then
-			if player.RespawnLocation ~= campfire then
-				setRestPoint(player, campfire)
-			end
-			if humanoid.Health < humanoid.MaxHealth and not SpecService.InCombat(player) then
-				humanoid.Health =
-					math.min(humanoid.MaxHealth, humanoid.Health + humanoid.MaxHealth * World.CampfireHeal * dt)
-			end
-			return
+			return campfire
 		end
 	end
+	return nil
+end
+
+local function syncCampfires(player: Player)
+	local data = DataService.Get(player)
+	if data then
+		Remotes.Event("CampfireSync"):FireClient(player, data.Campfires)
+	end
+end
+
+-- Anota la fogata `id` de una zona como descubierta (una vez por cuenta).
+local function discover(player: Player, id: string)
+	local data = DataService.Get(player)
+	if not data or data.Campfires[id] then
+		return
+	end
+	data.Campfires[id] = true
+	syncCampfires(player)
+	Remotes.Event("ZoneNotice"):FireClient(player, "Campfire.Discovered", {}, { name = `Campfire.{id}` })
+end
+
+-- Fogatas: la que tiene a su alcance pasa a ser el punto de reaparición (y
+-- queda descubierta) y, fuera de combate, cura una parte de la vida máxima por segundo.
+local function updateCampfires(player: Player, dt: number)
+	local root, humanoid = aliveRoot(player)
+	local campfire = root and campfireAt(root)
+	if not campfire or not humanoid then
+		return
+	end
+	if player.RespawnLocation ~= campfire then
+		setRestPoint(player, campfire)
+	end
+	local id = campfire:GetAttribute("Campfire")
+	if typeof(id) == "string" then
+		discover(player, id)
+	end
+	if humanoid.Health < humanoid.MaxHealth and not SpecService.InCombat(player) then
+		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + humanoid.MaxHealth * World.CampfireHeal * dt)
+	end
+end
+
+-- Viaje entre fogatas: desde una fogata de una zona a otra descubierta de la
+-- misma zona, vivo y fuera de combate.
+local function onCampfireTravel(player: Player, id: unknown)
+	local destination = if typeof(id) == "string" then World.Campfires[id] else nil
+	local target = destination and ArenaService.Campfires[destination.Id]
+	local data = DataService.Get(player)
+	local root = aliveRoot(player)
+	local here = root and campfireAt(root)
+	if
+		not destination
+		or not target
+		or not data
+		or not data.Campfires[destination.Id]
+		or not here
+		or here == target
+		or here:GetAttribute("Zone") ~= destination.Zone
+		or SpecService.InCombat(player)
+	then
+		return
+	end
+	travel(player, target)
 end
 
 -- Seguro por si alguien sale del mapa: quien cae por debajo de
@@ -230,6 +284,8 @@ end
 
 function WorldService:Start()
 	Remotes.OnServerEvent("ReturnToCity", onReturnToCity)
+	Remotes.OnServerEvent("CampfireTravel", onCampfireTravel)
+	DataService.OnLoaded(syncCampfires)
 	DamageService.OnPlayerHurt(function(character)
 		local player = Players:GetPlayerFromCharacter(character)
 		if player then

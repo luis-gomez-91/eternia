@@ -5,7 +5,12 @@
 --     La barra sale del atributo "ReturnEndsAt" del jugador; el servidor la corta
 --     si recibe daño o se mueve.
 --   * Al morir, cuenta los segundos hasta reaparecer en la última fogata.
+--   * Viaje entre fogatas: cada fogata de zona (etiqueta "Campfire") lleva un
+--     prompt "Viajar" que abre la lista de las otras descubiertas de la misma
+--     zona (CampfireSync) en el diálogo compartido; elegir una pide el viaje
+--     (CampfireTravel), que valida el servidor (WorldService).
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -17,6 +22,7 @@ local Tutorial = require(ReplicatedStorage.Shared.Data.Tutorial)
 local World = require(ReplicatedStorage.Shared.Data.World)
 local FeedbackController = require(script.Parent.FeedbackController)
 local SettingsController = require(script.Parent.SettingsController)
+local Dialogue = require(script.Parent.Parent.Util.Dialogue)
 local MenuIcon = require(script.Parent.Parent.Util.MenuIcon)
 
 local DARK = Color3.fromRGB(25, 25, 30)
@@ -28,6 +34,9 @@ local TOUCH = UserInputService.TouchEnabled
 local player = Players.LocalPlayer
 
 local TravelController = {}
+
+-- Fogatas descubiertas (CampfireSync).
+local discovered: { [string]: boolean } = {}
 
 local function corner(parent: Instance, radius: number)
 	Instance.new("UICorner", parent).CornerRadius = UDim.new(0, radius)
@@ -42,7 +51,74 @@ local function inCity(): boolean
 	return player:GetAttribute("Zone") == World.City
 end
 
+local function inCombat(): boolean
+	local untilTime = player:GetAttribute("CombatUntil")
+	return typeof(untilTime) == "number" and workspace:GetServerTimeNow() < untilTime
+end
+
+-- Lista de viaje desde la fogata `id` (la parte `spawn`).
+local function showCampfires(spawn: BasePart, id: string)
+	local here = World.Campfires[id]
+	if not here then
+		return
+	end
+	local buttons: { Dialogue.Button } = {}
+	for _, campfire in World.ZoneCampfires[here.Zone] do
+		if campfire.Id ~= id and discovered[campfire.Id] then
+			table.insert(buttons, {
+				Text = Locale.T(`Campfire.{campfire.Id}`),
+				OnClick = function()
+					if inCombat() then
+						Dialogue.Show(Locale.T(`Campfire.{id}`), Locale.T("Campfire.InCombat"), {})
+						return
+					end
+					Remotes.Event("CampfireTravel"):FireServer(campfire.Id)
+					Dialogue.Close()
+				end,
+			})
+		end
+	end
+	local text = if #buttons == 0
+		then Locale.T("Campfire.None")
+		elseif inCombat() then Locale.T("Campfire.InCombat")
+		else Locale.T("Campfire.Choose")
+	Dialogue.Open(spawn)
+	Dialogue.Show(Locale.T(`Campfire.{id}`), text, buttons)
+end
+
+local function addCampfire(spawn: Instance)
+	local id = spawn:GetAttribute("Campfire")
+	if typeof(id) ~= "string" or not spawn:IsA("BasePart") or spawn:FindFirstChildOfClass("ProximityPrompt") then
+		return
+	end
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = Locale.T("Campfire.Travel")
+	prompt.ObjectText = Locale.T(`Campfire.{id}`)
+	prompt.MaxActivationDistance = World.CampfireRadius
+	prompt.RequiresLineOfSight = false
+	prompt.HoldDuration = 0
+	prompt.Parent = spawn
+	prompt.Triggered:Connect(function()
+		showCampfires(spawn, id)
+	end)
+end
+
 function TravelController:Start()
+	Remotes.Event("CampfireSync").OnClientEvent:Connect(function(value: unknown)
+		discovered = {}
+		if typeof(value) == "table" then
+			for key, known in value :: { [any]: any } do
+				if typeof(key) == "string" and known == true then
+					discovered[key] = true
+				end
+			end
+		end
+	end)
+	for _, spawn in CollectionService:GetTagged("Campfire") do
+		addCampfire(spawn)
+	end
+	CollectionService:GetInstanceAddedSignal("Campfire"):Connect(addCampfire)
+
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Travel"
 	gui.ResetOnSpawn = false

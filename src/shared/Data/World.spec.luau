@@ -2,6 +2,7 @@
 -- Pruebas de Data/World (mismo formato que Mobs/Threat.spec): que los datos del
 -- mundo estén bien armados.
 
+local Locale = require(script.Parent.Parent.Locale)
 local MobLoot = require(script.Parent.MobLoot)
 local Mobs = require(script.Parent.Mobs)
 local Quests = require(script.Parent.Quests)
@@ -560,5 +561,20 @@ return function(t: any)
 			end
 		end
 		expect.truthy(checked >= 3)
+	end)
+
+	t.test("cada fogata de zona tiene su nombre y está en la lista de su zona", function()
+		local count = 0
+		for id, campfire in World.Campfires do
+			count += 1
+			expect.truthy(Locale.Has(`Campfire.{id}`))
+			expect.truthy(World.Subareas[campfire.Subarea].Zone == campfire.Zone)
+			expect.truthy(table.find(World.ZoneCampfires[campfire.Zone], campfire) ~= nil)
+		end
+		-- 3 del Bosque y 4 de las Arenas (PLAN.md, "Mapas abiertos").
+		expect.equal(count, 7)
+		expect.equal(#World.ZoneCampfires.Shadowwood, 3)
+		expect.equal(#World.ZoneCampfires.RedSands, 4)
+		expect.equal(World.ZoneCampfires.Shadowwood[1].Id, "MillClearing")
 	end)
 end

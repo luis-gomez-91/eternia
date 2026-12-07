@@ -33,6 +33,7 @@ local EVENTS: { [string]: Limit | false } = {
 	RequestSettings = { rate = 1, burst = 3 }, -- cliente -> servidor: pide sus opciones (al arrancar)
 	SaveSettings = { rate = 1, burst = 3 }, -- cliente -> servidor: guarda sus opciones (el cliente espera 1 s entre cambios)
 	ReturnToCity = { rate = 2, burst = 4 }, -- cliente -> servidor: empieza (true) o corta (false) la vuelta a la ciudad
+	CampfireTravel = { rate = 1, burst = 2 }, -- cliente -> servidor: viaja a una fogata descubierta de su zona (Id)
 	RequestQuests = { rate = 1, burst = 3 }, -- cliente -> servidor: pide sus encargos (al arrancar)
 	TutorialAction = { rate = 2, burst = 4 }, -- cliente -> servidor: eligió clase en el tutorial ("ChooseClass") o lo salta ("Skip")
 	CombatFeedback = false, -- servidor -> clientes: daño aplicado, para números y efectos
@@ -51,6 +52,7 @@ local EVENTS: { [string]: Limit | false } = {
 	Knockback = false, -- servidor -> cliente: empuje de un ataque de mob (velocidad que aplica el cliente)
 	ZoneNotice = false, -- servidor -> clientes de la zona: élite, evento (aviso, comienzo, final y recompensa) y cofres
 	ChestSync = false, -- servidor -> cliente: cofres escondidos ya abiertos ({ [Id]: true })
+	CampfireSync = false, -- servidor -> cliente: fogatas descubiertas ({ [Id]: true })
 	DungeonSync = false, -- servidor -> cliente: su partida de mazmorra (jefes, tiempo, cofre) o nil al salir
 	FinderSync = false, -- servidor -> cliente: su lugar en la cola del buscador de grupo (rol, espera, cuántos hay por rol)
 }

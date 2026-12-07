@@ -45,6 +45,7 @@ export type PlayerData = {
 	Insignias: number, -- moneda de las mazmorras (cofre final), para comprar únicos de jefes
 	Quests: Quests.State, -- encargos e historia aceptados y entregados (QuestService)
 	Chests: { [string]: boolean }, -- cofres escondidos ya abiertos, por Id (World.Chests)
+	Campfires: { [string]: boolean }, -- fogatas descubiertas, por Id (World.Campfires; WorldService)
 	Daily: { [string]: number }, -- último día (os.time() / 86400) del botín diario de cada élite
 	Materials: { [string]: number }, -- materiales del herrero, por Id (Data/MobLoot); no ocupan la mochila
 	Kills: { [string]: { [string]: number } }, -- muertes por mob y rango (Normal, Rare, Epic, Legendary)
@@ -66,6 +67,7 @@ local TEMPLATE: PlayerData = {
 	Insignias = 0,
 	Quests = Quests.NewState(),
 	Chests = {},
+	Campfires = {},
 	Daily = {},
 	Materials = {},
 	Kills = {},
@@ -293,10 +295,11 @@ local function createDevTools()
 			publish(player, data)
 			return data.Insignias
 		elseif action == "ResetQuests" then
-			-- Encargos, cofres, botín diario, oro y espera del buscador a cero (el cliente lo ve al
-			-- volver a entrar).
+			-- Encargos, cofres, fogatas descubiertas, botín diario, oro y espera del buscador a
+			-- cero (el cliente lo ve al volver a entrar).
 			data.Quests = Quests.NewState()
 			data.Chests = {}
+			data.Campfires = {}
 			data.Daily = {}
 			data.Gold = 0
 			data.Insignias = 0

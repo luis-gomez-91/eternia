@@ -95,7 +95,7 @@ Cada zona cubre 10 niveles, tiene 3 subáreas de dificultad creciente y termina 
 - **Élite raro:** aparece cada 10 minutos en un punto fijo; da loot raro asegurado la primera vez al día. Derrotarlo una vez es requisito para la mazmorra.
 - **Evento de zona:** cada 30 minutos, dura 5 minutos; todos los jugadores de la zona pelean juntos y reciben un cofre según su participación.
 - **Cofres escondidos:** 10 por zona, cada uno una sola vez por cuenta; dan oro, cosméticos y puntos de colección.
-- **Puntos de descanso:** al menos una fogata por subárea (más en las zonas grandes, ver [Mapas abiertos](#mapas-abiertos)) que recupera vida fuera de combate (10% de la vida máxima por segundo a menos de 12 studs) y sirve de punto de reaparición: pasa a serlo al acercarse a ella. Desde una fogata se puede viajar a las otras fogatas de la zona que ya se descubrieron.
+- **Puntos de descanso:** al menos una fogata por subárea (más en las zonas grandes, ver [Mapas abiertos](#mapas-abiertos)) que recupera vida fuera de combate (10% de la vida máxima por segundo a menos de 12 studs) y sirve de punto de reaparición: pasa a serlo al acercarse a ella. Desde una fogata se puede viajar a las otras fogatas de la zona que ya se descubrieron (ver "Viaje" en [Mapas abiertos](#mapas-abiertos)).
 - **Puerta de la mazmorra:** al fondo; se abre con nivel mínimo, misión de historia completa y élite derrotado.
 
 ### Mapas abiertos
@@ -149,6 +149,8 @@ Cada zona es un mapa abierto, como las zonas de WoW (Elwynn, Páramos de Ponient
 - **Agua de verdad:** ríos, lagos y charcas son cauces hundidos (unos 4 studs) con agua de Terrain, donde se nada y se va más lento; los arroyos chicos, agua baja de Terrain que se vadea. Nada de agua pintada sobre el suelo. Los mobs, fogatas, cofres y puntos de encargos quedan fuera del agua (salvo un cofre escondido a propósito), y lo comprueba una prueba.
 - **Puentes:** van de orilla a orilla, con el tablero casi al nivel del suelo (sin rampas sueltas), barandas y pilares en el agua; el camino llega hasta cada punta.
 - **Viaje:** una fogata en la entrada de cada subárea y, en las zonas grandes, más (ver la tabla), para no cruzar todo cada vez que se muere o se entrega un encargo; desde cualquiera se viaja a las ya descubiertas de la zona. H vuelve a la ciudad.
+  - **Descubrir:** una fogata queda descubierta al llegar a ella (a menos de 12 studs, lo mismo que la vuelve punto de reaparición), con un aviso "Fogata descubierta: <nombre>". Se guarda en el perfil para siempre (`Campfires`), por cuenta. Cada fogata tiene su nombre (el lugar: Molino de Hilda, Claro de las Luciérnagas...).
+  - **Viajar:** junto a una fogata, su botón "Viajar" (E en PC; tocarlo en móvil) abre la lista de las otras fogatas descubiertas de la misma zona; elegir una lleva allí al instante y la deja como punto de reaparición. Es gratis y sin espera, porque ya hay que estar junto a una fogata; no se puede en combate (la lista lo avisa) y no lleva al grupo. Sin otras descubiertas, la lista dice que falta descubrirlas. Entre zonas no se viaja: para eso están H y los portales.
 - **Rendimiento:** la zona carga por partes (`StreamingEnabled`), con un presupuesto de piezas por zona y modelos simples para lo que se ve de lejos, para que ande en celulares ([GUIA-VISUAL-TECNICA.md](GUIA-VISUAL-TECNICA.md#presupuestos-orientativos)).
 
 **Mapa de cada zona** (norte arriba; el portal llega siempre al pueblo):
