@@ -4,7 +4,7 @@ Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.
 
 **Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 8 dic 2026 (banda 10–20 recorrida en las Arenas Rojas; `WebShot` sigue en revisión y los PR #139 a #142 quedan abiertos)
 
-**Próxima sesión:** "Mira en Open Cloud si `WebShot` (107559834230824) ya está Approved y, si lo está, une a `main` en orden los PR #139 (tarea 16), #140 (viaje entre fogatas), #141 (carga por partes), #142 (banda 1–10 en el Bosque) y el de la banda 10–20 en las Arenas Rojas (rama `phase3-redsands-walk`), que van uno encima del otro; si lo rechazaron, genera otro con ElevenLabs, súbelo y cámbialo en `Data/Feedback`. Después sigue la Fase 3 con la tarea que sigue en `ESTADO.md` (arte final de la tarea 16 o la medición en la tablet Redmi, que necesita publicar en Pruebas); cierra con cerrar-cambio."
+**Próxima sesión:** "Mira en Open Cloud si `WebShot` (107559834230824) ya está Approved y, si lo está, une a `main` en orden los PR #139 (tarea 16), #140 (viaje entre fogatas), #141 (carga por partes), #142 (banda 1–10 en el Bosque) y #143 (banda 10–20 en las Arenas Rojas), que van uno encima del otro; si lo rechazaron, genera otro con ElevenLabs, súbelo y cámbialo en `Data/Feedback`. Después sigue la Fase 3 con la tarea que sigue en `ESTADO.md` (arte final de la tarea 16 o la medición en la tablet Redmi, que necesita publicar en Pruebas); cierra con cerrar-cambio."
 
 ## Fases
 
