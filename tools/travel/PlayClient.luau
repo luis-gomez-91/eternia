@@ -372,6 +372,7 @@ local function escort(def: Quests.QuestDef, objective: Quests.ObjectiveDef)
 		return
 	end
 	log(`escolta {def.Id}`)
+	local steer = {}
 	while cart.Parent do
 		local humanoid, root = parts()
 		if not humanoid or not root or humanoid.Health <= 0 then
@@ -388,7 +389,8 @@ local function escort(def: Quests.QuestDef, objective: Quests.ObjectiveDef)
 		if ambush then
 			fight(ambush)
 		elseif flatDistance(at, root.Position) > 8 then
-			Fighter.Steer(at)
+			-- Rodeando: derecho se trababa contra un árbol junto al camino.
+			Fighter.SteerAround(at, steer)
 		else
 			Fighter.Steer(nil)
 		end
@@ -479,6 +481,18 @@ local function tutorial()
 		elseif attr("Zone") ~= Tutorial.Zone then
 			local stop = Tutorial.StopOf[step]
 			if stop then
+				-- Por el camino de Mara (muelle y escalinata), desde su punto más
+				-- cercano: derecho al herrero se cae del muelle al mar.
+				local from, best = 1, math.huge
+				for i, point in stop.Path do
+					local distance = flatDistance(point, root.Position)
+					if distance < best then
+						from, best = i, distance
+					end
+				end
+				for i = from, #stop.Path do
+					Fighter.WalkTo(stop.Path[i], 3, nil, 20)
+				end
 				Fighter.WalkTo(stop.Position, Tutorial.ArriveRadius - 4, nil, 60)
 			end
 			task.wait(0.3)
