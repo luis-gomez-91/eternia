@@ -1,6 +1,6 @@
 # Tabla de niveles 1 a 50
 
-**Estado:** Borrador para revisar (3 dic 2026) · Reglas en [PLAN.md](../PLAN.md#curva-de-poder) · El código ya usa estas stats para el jugador (3 dic 2026); y los mobs, sus plantillas. XP para subir y mobs por nivel [medidos en el juego](#medido-en-el-juego-la-vuelta-por-mob-6-dic-2026) (6 dic 2026); la de encargos, historias, mazmorras, eventos y tutorial, como parte de la banda (6 dic 2026); la banda 1–10 [recorrida con un personaje nuevo](#medido-en-el-juego-la-banda-110-con-un-personaje-nuevo-6-dic-2026) hasta el nivel 10 (6 dic 2026)
+**Estado:** Borrador para revisar (3 dic 2026) · Reglas en [PLAN.md](../PLAN.md#curva-de-poder) · El código ya usa estas stats para el jugador (3 dic 2026); y los mobs, sus plantillas. XP para subir y mobs por nivel [medidos en el juego](#medido-en-el-juego-la-vuelta-por-mob-6-dic-2026) (6 dic 2026); la de encargos, historias, mazmorras, eventos y tutorial, como parte de la banda (6 dic 2026); la banda 1–10 [recorrida con un personaje nuevo](#medido-en-el-juego-la-banda-110-con-un-personaje-nuevo-6-dic-2026) hasta el nivel 10 (6 dic 2026); la banda 10–20 [recorrida en las Arenas Rojas](#medido-en-el-juego-la-banda-1020-en-las-arenas-rojas-8-dic-2026) (8 dic 2026)
 
 Jugador con el set Común completo de su nivel y arma Común. Mobs: golpe de un Bruto (cada 2 s); los otros tipos cambian el ritmo, no el daño por segundo.
 
@@ -216,6 +216,36 @@ Con el piloto de [tools/travel](../../tools/travel/README.md) (`PlayClient`), pe
 - Agua bajo la Ciudadela: el mar llegaba hasta el fondo del suelo de la terraza y quien caía junto al muelle nadaba por debajo de la ciudad sin poder salir. Ahora hay roca bajo la terraza.
 - Mobs que caían del mapa: al volver a su sitio por tiempo, un mob aparecía en su X/Z con la altura que tuviera; los del campamento del rellano que habían bajado persiguiendo quedaban dentro del Terrain y caían (raíz destruida, sin volver a aparecer nunca). Ahora vuelven a la altura de su sitio.
 - Goblins del evento trabados: un mob que vuelve a su sitio sin pelear (los del evento caminan al molino) no rodeaba lo que lo trababa, porque la ruta solo valía persiguiendo; uno quedaba detrás de un árbol y el evento duraba los 5 minutos enteros. Ahora la ruta vale si sigue en el mismo estado, y los árboles sueltos dejan libres 12 studs alrededor de cada punto de aparición de un evento.
+
+## Medido en el juego: la banda 10–20 en las Arenas Rojas (8 dic 2026)
+
+Con el piloto de [tools/travel](../../tools/travel/README.md) (`PlayClient` con `Zone = "RedSands"` y `Resume`), desde un Warrior de nivel 10 armado con el set Común del nivel 9, los puntos de la especialización repartidos y el Bosque entero hecho, en PC. Se jugó en 7 tramos (se paró para arreglar el mapa o el piloto y se siguió con `Resume`). Los tiempos son los útiles, sin los trabones que se arreglaron.
+
+| Tramo | Tiempo | Niveles | Muertes | Notas |
+|---|---|---|---|---|
+| Oasis de Sal | 18,7 min | 10 → 13 | 2 | 4 encargos, la caravana de sal y la historia 1: 5.010 XP de entregas (45% del tramo) |
+| Mar de Dunas antes de sus encargos | 8,7 min | 13 → 14 | 7 | Solo mobs: los encargos y la historia 2 piden nivel 14 |
+| Evento 1 (tormenta de arena) | 5,1 min | 13 | 0 | 1.125 XP |
+| Mar de Dunas, encargos | unos 32 min | 14 → 16 | 13 | Antídoto, ballesteros, balizas y camellero; casi todas las muertes en los campamentos de bandidos |
+| Cabecilla Rashid (historia 2) | 9 min | 16 → 17 | 3 | Cae al cuarto intento sin esquivar (le dejaba 960 y 404 de 4.406); incluye la entrega a Safia |
+| Obeliscos (historia 3) | unos 6 min | 17 | 3 | |
+| Escorpión Rey (historia 4) | unos 6 min | 17 | 3 | Sin esquivar le deja 830, 754 y 537 de 4.758; con la vida sostenida a la mitad (lo que haría esquivar) cae en 29 s |
+| Centuriones (historia 4) | unos 24 min | 17 → 19 | 5 | Con la vida sostenida a la mitad contra los élites; las muertes, en los barrios |
+| Evento 2 | 3,4 min | 18 | 1 | Unos 2.000 XP |
+| Ciudad Enterrada, encargos | 4,3 min | 19 → 20 | 0 | Entrega la historia 4 y sube con los primeros sellos |
+| **Total** | **cerca de 2 h** | **10 → 20** | **37** | |
+
+- **El nivel 20 llega antes de terminar la zona:** quedaron los 4 encargos de la Ciudad Enterrada (8% de la banda) y la Tumba con la primera victoria del día (unos 17 min). Como en el Bosque, eso pasa al principio de la banda siguiente.
+- **Contra la meta de 3 h:** el piloto queda un tercio por debajo, pero no lee diálogos, no abre la mochila, no decide a quién pegar ni vuelve a la fogata; en el Bosque quedó en 1,1 h contra 1,3. **Decisión (Claude):** la XP de la banda queda como está hasta medir con jugadores en Pruebas; si un jugador también llega al 20 en menos de 2,5 h, se sube `XpToNext` del 10 al 20.
+- **Hueco del 12 al 14:** en el Oasis no queda nada que hacer desde el nivel 12 (la historia 2 y el Mar de Dunas piden 14): 13 min de mobs y el evento. Es el mismo hueco que el del Bosque Profundo (del 3 al 5) y se deja: el evento y el tránsito lo cubren.
+- **Élites y jefes de zona sin esquivar:** Rashid sí cae solo; el Escorpión Rey y los Centuriones no (los dejan entre el 11% y el 17%). Igual que con el Ogro y los capataces, un jugador que esquiva puede; se mide con el arte final.
+
+**Arreglado en el mapa al recorrerla:**
+- La baliza de la cima de la meseta estaba del otro lado del anillo de rocas del nido: el camino hasta ella pasaba a 13 studs del Escorpión Rey (detecta a 24). Pasó junto a donde llega el camino que sube, a 57 studs del nido.
+- El tercer obelisco de la historia 3 quedaba dentro del barrio del noroeste (un sacerdote a 14 studs y una momia a 21): encenderlo despertaba el barrio con su Centurión. El tercero y el cuarto pasaron más cerca de la avenida, fuera del alcance de todos.
+- Una raíz de "Purificar las raíces" (Ruinas) quedaba a 32 studs de un capataz: la que el piloto nunca pudo hacer en el Bosque. Se movió a 45.
+- Pruebas nuevas en `Quests.spec`: los puntos de las historias quedan fuera de la detección de los mobs hostiles, y los de los encargos a más del doble de la de un élite (salvo los élites que otro encargo de la subárea pide matar, como los Centuriones de los sellos).
+- **En móvil** (simulador del iPhone 17 Pro, a mano): HUD, panel de la tormenta con su aviso, encargos plegados y mapa de la zona caben. El nombre de la Tumba se salía del mapa por la derecha: los nombres de las marcas ahora pasan a dos líneas.
 
 ## Medido en el juego (3 dic 2026)
 

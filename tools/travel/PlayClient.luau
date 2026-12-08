@@ -17,18 +17,33 @@ local Tutorial = require(RS.Shared.Data.Tutorial)
 local World = require(RS.Shared.Data.World)
 local Gear = require(RS.Shared.Data.Gear)
 local Items = require(RS.Shared.Data.Items)
+local Dungeons = require(RS.Shared.Data.Dungeons)
+local ZoneEvents = require(RS.Shared.Data.ZoneEvents)
 local Fighter = require(script.Parent.Fighter)
 local Remotes = RS.Remotes
 local DevPlay = RS:WaitForChild("DevPlay")
 
 local alive, flatDistance = Fighter.Alive, Fighter.FlatDistance
 
--- Subáreas en el orden en que se juegan.
-local ORDER = { "MillClearing", "DeepForest", "TempleRuins" }
+-- Cada banda: sus subáreas en el orden en que se juegan, su mazmorra y los
+-- minutos de una partida en normal (de su ficha) más la espera del grupo, y el
+-- nivel en que termina.
+local BANDS = {
+	Shadowwood = {
+		Order = { "MillClearing", "DeepForest", "TempleRuins" },
+		Dungeon = "BlackrootDen",
+		DungeonMinutes = 15 + 3,
+		Top = 10,
+	},
+	RedSands = {
+		Order = { "SaltOasis", "DuneSea", "BuriedCity" },
+		Dungeon = "ForgottenTomb",
+		DungeonMinutes = 14 + 3,
+		Top = 20,
+	},
+}
 local ZONE = "Shadowwood"
-local DUNGEON = "BlackrootDen"
--- Minutos de la mazmorra en normal (ficha: 13 a 16) más la espera del grupo.
-local DUNGEON_MINUTES = 15 + 3
+local ORDER = BANDS.Shadowwood.Order
 -- Se descansa al terminar una pelea con menos de esta vida, hasta `REST_TO`.
 local REST_BELOW, REST_TO = 0.5, 0.95
 -- A esta distancia se pelea con el mob que nos pega antes de seguir (los tiradores disparan de lejos).
@@ -211,7 +226,10 @@ local function fight(target: Model)
 	end
 	humanoid = parts()
 	if humanoid and humanoid.Health > 0 and humanoid.Health / humanoid.MaxHealth < REST_BELOW then
-		while humanoid.Health > 0 and humanoid.Health / humanoid.MaxHealth < REST_TO do
+		-- Hasta 60 s: junto a un barrio de la Ciudad Enterrada las momias
+		-- reaparecen y lo atacan antes de llegar, y no salía nunca.
+		local restEnd = os.clock() + 60
+		while humanoid.Health > 0 and humanoid.Health / humanoid.MaxHealth < REST_TO and os.clock() < restEnd do
 			local mob = aggressor()
 			if mob then
 				fighter.Fight(mob, 120)
@@ -255,8 +273,15 @@ end
 
 -- Hasta el alcance de un mob: de lejos por el camino de PathfindingService y
 -- de cerca derecho, porque se mueve (rodeando lo que lo traba; si está más
--- arriba, por el camino que sube). Se rinde a los 25 s (no cuenta lo trabado).
+-- arriba, por el camino que sube). Se rinde a los 25 s de llegar cerca (no
+-- cuenta lo trabado): los 25 s no alcanzan para cruzar la zona hasta un jefe.
 local function chase(mob: Model): boolean
+	local _, start = parts()
+	if start and flatDistance(mob:GetPivot().Position, start.Position) > 80 then
+		if go(mob:GetPivot().Position, 50) ~= "Arrived" then
+			return false
+		end
+	end
 	local chaseStart = os.clock()
 	local climbs = 0
 	local around = {}
@@ -333,6 +358,26 @@ local function findPrompt(questId: string, point: number?): ProximityPrompt?
 	return nil
 end
 
+-- Mantiene `prompt` apretado `seconds` con la cámara mirándolo: un
+-- ProximityPrompt fuera de la pantalla no se muestra ni se activa (al llegar
+-- a un obelisco la cámara quedaba de espaldas).
+local function hold(prompt: ProximityPrompt, seconds: number)
+	local camera = workspace.CurrentCamera
+	local _, root = parts()
+	local parent = prompt.Parent
+	local saved = camera.CameraType
+	if root and parent and parent:IsA("BasePart") then
+		camera.CameraType = Enum.CameraType.Scriptable
+		local back = ((root.Position - parent.Position) * Vector3.new(1, 0, 1)).Unit * 10
+		camera.CFrame = CFrame.lookAt(root.Position + back + Vector3.new(0, 6, 0), parent.Position)
+		task.wait(0.3)
+	end
+	prompt:InputHoldBegin()
+	task.wait(seconds)
+	prompt:InputHoldEnd()
+	camera.CameraType = saved
+end
+
 local function altar(def: Quests.QuestDef, objective: Quests.ObjectiveDef, index: number)
 	local point = (objective.Points :: { Vector3 })[index]
 	-- Dentro del alcance del ProximityPrompt (10 studs): los altares grandes
@@ -346,9 +391,7 @@ local function altar(def: Quests.QuestDef, objective: Quests.ObjectiveDef, index
 		task.wait(1)
 		return
 	end
-	prompt:InputHoldBegin()
-	task.wait((objective.Channel or 0) + 0.3)
-	prompt:InputHoldEnd()
+	hold(prompt, (objective.Channel or 0) + 0.3)
 	task.wait(0.5)
 end
 
@@ -361,9 +404,7 @@ local function escort(def: Quests.QuestDef, objective: Quests.ObjectiveDef)
 	if not prompt then
 		return
 	end
-	prompt:InputHoldBegin()
-	task.wait(0.2)
-	prompt:InputHoldEnd()
+	hold(prompt, 0.2)
 	local name = `Cart_{player.UserId}`
 	local folder = workspace:WaitForChild("QuestObjects")
 	local cart = folder:WaitForChild(name, 3)
@@ -399,14 +440,20 @@ local function escort(def: Quests.QuestDef, objective: Quests.ObjectiveDef)
 	Fighter.Steer(nil)
 end
 
--- Evento de zona: ir al molino y matar lo del evento hasta que termine.
+-- Evento de zona: ir a lo que defiende y matar lo del evento hasta que termine.
 local events = 0
 local function joinEvent()
 	events += 1
 	local previous = segment.Name
 	inEvent = true
 	enter(`Evento {events}`)
-	local mill = World.Shadowwood.Mill
+	-- Lo que defiende el evento (el molino, el pozo de la caravana).
+	local mill
+	for _, def in ZoneEvents.List do
+		if def.Zone == ZONE then
+			mill = def.Target
+		end
+	end
 	while eventState() do
 		task.wait()
 		local humanoid, root = parts()
@@ -627,8 +674,19 @@ end
 local Play = {}
 
 -- `resume`: sigue con el personaje como está (sin perfil nuevo ni tutorial).
-function Play.Run(limitMinutes: number, eventMinutes: { number }, resume: boolean?)
+-- `zone`: la banda que se juega (el Bosque si no se dice).
+function Play.Run(limitMinutes: number, eventMinutes: { number }, resume: boolean?, zone: string?)
 	local class = "Warrior"
+	ZONE = zone or "Shadowwood"
+	local band = BANDS[ZONE]
+	ORDER = band.Order
+	local dungeon = Dungeons.ById[band.Dungeon]
+	local portal
+	for _, def in World.CityDef.Portals do
+		if def.Zone == ZONE then
+			portal = def
+		end
+	end
 	fighter = Fighter.new(Fighter.Plans[class])
 	began = os.clock()
 	if not resume then
@@ -642,8 +700,12 @@ function Play.Run(limitMinutes: number, eventMinutes: { number }, resume: boolea
 	end
 	if resume then
 		if attr("Zone") ~= ZONE then
-			-- Aparece en la ciudad: cruza el portal del Bosque.
-			Fighter.WalkTo(World.CityDef.Portals[1].Position, 1, function()
+			-- Aparece en la ciudad (o en otra zona: vuelve con H): cruza el portal.
+			if attr("Zone") ~= World.City then
+				Remotes.ReturnToCity:FireServer(true)
+				task.wait(World.ReturnChannel + 3)
+			end
+			Fighter.WalkTo(portal.Position, 1, function()
 				return if attr("Zone") == ZONE then "In" else nil
 			end, 60)
 			task.wait(2)
@@ -661,7 +723,7 @@ function Play.Run(limitMinutes: number, eventMinutes: { number }, resume: boolea
 	local dungeonDone = false
 	local nextEvent = 1
 	local deaths = 0
-	while level() < 10 and now() < limitMinutes * 60 do
+	while level() < band.Top and now() < limitMinutes * 60 do
 		task.wait()
 		local humanoid, root = parts()
 		if not humanoid or not root or humanoid.Health <= 0 then
@@ -708,12 +770,12 @@ function Play.Run(limitMinutes: number, eventMinutes: { number }, resume: boolea
 		elseif waiting then
 			-- Lo que pide un encargo todavía no reapareció: mobs de la subárea.
 			grind(ORDER[current], root)
-		elseif not dungeonDone and questState.Done.BlackrootGate and level() >= 7 then
+		elseif not dungeonDone and questState.Done[dungeon.Requires] and level() >= dungeon.MinLevel.Normal then
 			dungeonDone = true
 			local previous = segment.Name
 			enter("Mazmorra")
-			local reward = DevPlay:InvokeServer("Dungeon", DUNGEON)
-			virtual += DUNGEON_MINUTES * 60
+			local reward = DevPlay:InvokeServer("Dungeon", band.Dungeon)
+			virtual += band.DungeonMinutes * 60
 			task.wait(1)
 			log(`mazmorra: {reward.Mobs} XP de mobs y {reward.Chest} del cofre (con la primera victoria)`)
 			enter(previous)

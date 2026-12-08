@@ -2,7 +2,7 @@
 -- que lanza execute_luau se pausan entre llamadas y el reloj sigue). Se
 -- activan poniendo un atributo en el jugador (JSON):
 --   "TravelJobs": { Jobs = { { subárea, nivel } }, Kills = n, Limit = s } (vuelta por mob)
---   "PlayJobs": { Minutes = máximo, Events = { minuto, ... }, Resume = true? } (recorrido de la banda)
+--   "PlayJobs": { Minutes = máximo, Events = { minuto, ... }, Resume = true?, Zone = "RedSands"? } (recorrido de la banda)
 -- Ver README.md.
 local player = game:GetService("Players").LocalPlayer
 local Http = game:GetService("HttpService")
@@ -26,6 +26,6 @@ end)
 player:GetAttributeChangedSignal("PlayJobs"):Connect(function()
 	local jobs = request("PlayJobs")
 	if jobs then
-		require(RS.Shared:WaitForChild("PlayClient")).Run(jobs.Minutes, jobs.Events or {}, jobs.Resume)
+		require(RS.Shared:WaitForChild("PlayClient")).Run(jobs.Minutes, jobs.Events or {}, jobs.Resume, jobs.Zone)
 	end
 end)

@@ -71,12 +71,28 @@ local function climbRoads(from: Vector3, goal: Vector3): { { Vector3 } }?
 		if math.abs(goal.X - origin.X) > zone.Half or math.abs(goal.Z - origin.Z) > zone.Half then
 			continue
 		end
-		local low, high = from.Y - origin.Y, goal.Y - origin.Y
+		-- Alturas del suelo, no de los puntos: la raíz de un mob grande (el
+		-- Escorpión Rey) queda 6 studs sobre la cima y no empalmaba con su camino.
+		local low = zone.GroundAt(from.X - origin.X, from.Z - origin.Z)
+		local high = zone.GroundAt(goal.X - origin.X, goal.Z - origin.Z)
+		-- Cada camino en el sentido en que sube (la avenida de la Ciudad
+		-- Enterrada está escrita bajando: sirve para salir de la hondonada).
+		local roads = {}
+		for _, road in zone.Roads do
+			if road[1][3] > road[#road][3] then
+				local reversed = {}
+				for i = #road, 1, -1 do
+					table.insert(reversed, road[i])
+				end
+				road = reversed
+			end
+			table.insert(roads, road)
+		end
 		local chain = {}
 		local reach, at = high, Vector2.new(goal.X - origin.X, goal.Z - origin.Z)
 		while reach > low + CLIMB / 2 do
 			local best, bestDistance = nil, math.huge
-			for _, road in zone.Roads do
+			for _, road in roads do
 				local top, bottom = road[#road], road[1]
 				local d = (Vector2.new(top[1], top[2]) - at).Magnitude
 				if bottom[3] < top[3] and math.abs(top[3] - reach) <= 4 and d < bestDistance then
