@@ -46,4 +46,5 @@ Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Muere | Grito y silbido | En juego: `BanditDeath` |
 
 ## Notas de prueba
+- Capa (6 dic 2026): se estiraba al correr porque iba pesada a la piel de la malla. El cuerpo pasó a un rig R15 nuevo (`segment_mesh` en cuerpo, capa y espada; auto setup con la capa y la espada como `Rigid`), con la capa soldada al `UpperTorso` y la espada a la mano derecha: ya no se deforma. Las variantes lo heredan.
 - Ficha escrita el 2 dic 2026. Surface `Flesh`. Cabecilla Rashid: 4 veces la vida del Bandido de nivel 15, Latigazo (rectángulo largo de 12 × 3) y silbido que llama a 2 Bandidos cada 25 s; el Cabecilla del Tambor lleva en cambio un tambor (`Aura` de daño para la familia Bandido, como el estandarte goblin).

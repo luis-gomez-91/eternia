@@ -126,6 +126,7 @@ Ver [AUDIO.md](../../AUDIO.md).
 - **Detalles propios de la zona (ElevenLabs):** aspas del molino, zumbido de luciérnagas, latido grave de las raíces negras, cuerno goblin del evento.
 - **Música:** flautas y cuerdas misteriosas (APM Music para la beta; la final con ElevenLabs Music, elegida por Claude); capa de combate al pelear y tema propio del evento.
 - **En juego (2 dic 2026):** música y fondo continuo propios de ElevenLabs (`Data/Music`, clave `Shadowwood`), en lugar de las fuentes de Roblox y APM de arriba. El resto de los detalles, la capa de combate y los temas propios, por generar.
+- **Detalles en juego (6 dic 2026, `Details` de `Data/Music`):** aspas del molino en bucle a 70 studs (`MillBlades`, 118912234364291), luciérnagas en el Bosque Profundo (`Fireflies`, 125570443068602), latido de las raíces en las Ruinas (`RootHeartbeat`) y cuerno goblin al empezar la Invasión (`GoblinHorn`, 91641404952262, `StartCue` del evento). Telarañas vistas de cerca: con la malla opaca parecían sábanas rotas; la plantilla (`ZoneProps.Cobweb`) quedó con transparencia 0,3 y sin sombra.
 
 ## Notas de prueba
 - Rampas (2 dic 2026): la del tronco caído (cofre de arriba), la escalinata del templo y las dos del mirador estaban al revés (las cuñas de Roblox suben hacia su +Z) y no llevaban arriba; ahora sí. El Bosque todavía no tiene partes hundidas ni otro piso ([PLAN.md](../../PLAN.md#mapas-abiertos), "Alturas y rincones")

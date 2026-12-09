@@ -245,6 +245,8 @@ local function gust(run: Run)
 	local z = center.Z + rng:NextNumber(-spec.Depth, spec.Depth) * 0.6
 	local forward = if rng:NextInteger(0, 1) == 0 then 1 else -1
 	local scale = Progression.PowerScale(run.level)
+	-- El cliente suena la ráfaga al cambiar este contador (ZoneController).
+	run.status:SetAttribute("Gusts", (run.status:GetAttribute("Gusts") or 0) + 1)
 	HazardService.Add({
 		Kind = "Strip",
 		Position = Vector3.new(center.X, center.Y, z),

@@ -1337,5 +1337,204 @@
     "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. Several beams of magical light blasting down onto stone at once, a bright crackling explosion with a deep thump.",
     "duration": 1.0,
     "assetId": "122995624913095"
+  },
+  "GrunonLaugh": {
+    "variant": "den/GrunonLaugh",
+    "folder": "den",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A sly goblin hunter's deep gravelly cackle followed by a short wordless battle shout, creature voice, no words.",
+    "duration": 2.0,
+    "assetId": "114493609780087"
+  },
+  "GrunonHarpoon": {
+    "variant": "den/GrunonHarpoon",
+    "folder": "den",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A thick rope creaking taut, then a heavy iron harpoon hurled with a fast whoosh.",
+    "duration": 1.2,
+    "assetId": "118113874622295"
+  },
+  "TrapSnap": {
+    "variant": "den/TrapSnap",
+    "folder": "den",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A heavy iron hunting trap snapping shut, sharp metallic clack with a spring twang.",
+    "duration": 0.7,
+    "assetId": "121276293758002"
+  },
+  "GrunonWhistle": {
+    "variant": "den/GrunonWhistle",
+    "folder": "den",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A sharp two-note hunter's whistle through fingers, loud and piercing, calling hounds.",
+    "duration": 1.5,
+    "assetId": "122864120926172"
+  },
+  "GrunonDeath": {
+    "variant": "den/GrunonDeath",
+    "folder": "den",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A goblin hunter's wordless pained groan fading out as he collapses, leather gear and traps clattering on the floor.",
+    "duration": 2.0,
+    "assetId": "74380905195264"
+  },
+  "BroodScreech": {
+    "variant": "den/BroodScreech",
+    "folder": "den",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A giant spider queen's deep chittering screech, low and raspy, with many heavy legs clattering on stone.",
+    "duration": 2.0,
+    "assetId": "79330878060048"
+  },
+  "WebShot": {
+    "variant": "den/WebShot",
+    "folder": "den",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A thick sticky web shot fired through the air, stretchy elastic thwip and a soft splat.",
+    "duration": 0.8,
+    "assetId": "107559834230824"
+  },
+  "BroodClimb": {
+    "variant": "den/BroodClimb",
+    "folder": "den",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. Continuous fast skittering of a huge spider's many hard legs tapping and scraping on rock as it scurries up a wall, constant clicking throughout.",
+    "duration": 1.6,
+    "assetId": "125872419190072"
+  },
+  "BroodDeath": {
+    "variant": "den/BroodDeath",
+    "folder": "den",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A giant spider's long dying hiss fading out, hard legs curling and scraping on stone, then silence.",
+    "duration": 2.2,
+    "assetId": "138120211033658"
+  },
+  "EggBurst": {
+    "variant": "den/EggBurst",
+    "folder": "den",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A papery leathery egg sac tearing open, crackling husk and tiny legs skittering out.",
+    "duration": 1.0,
+    "assetId": "138177196405229"
+  },
+  "KragRoar": {
+    "variant": "den/KragRoar",
+    "folder": "den",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A goblin king's deep commanding wordless war roar, gravelly and powerful, echoing in a cave.",
+    "duration": 2.2,
+    "assetId": "98688988219124"
+  },
+  "KragScepter": {
+    "variant": "den/KragScepter",
+    "folder": "den",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A heavy wooden thorned scepter smashing into the ground, deep thud with wood crack and debris.",
+    "duration": 1.0,
+    "assetId": "128262410537648"
+  },
+  "RootBurst": {
+    "variant": "den/RootBurst",
+    "folder": "den",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. Loud eruption of thick roots tearing up through the ground, heavy crunching earth, cracking wood and falling soil, sustained for a second.",
+    "duration": 1.2,
+    "assetId": "122217266888809"
+  },
+  "RootLash": {
+    "variant": "den/RootLash",
+    "folder": "den",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A thick living root whipping through the air and cracking like a whip, woody snap.",
+    "duration": 0.8,
+    "assetId": "135253491409708"
+  },
+  "RootShield": {
+    "variant": "den/RootShield",
+    "folder": "den",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. Loud thick wooden roots twisting and squeezing tightly together, constant loud creaking and groaning of wood, a rustling wooden cocoon closing.",
+    "duration": 2.0,
+    "assetId": "127271963771668"
+  },
+  "KragDeath": {
+    "variant": "den/KragDeath",
+    "folder": "den",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A goblin king's wordless dying cry fading out, followed by roots drying and cracking like dead wood.",
+    "duration": 2.6,
+    "assetId": "117885227358738"
+  },
+  "RootHeartbeat": {
+    "variant": "den/RootHeartbeat",
+    "folder": "den",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A deep slow organic heartbeat booming from under the earth, two low muffled thumps with a faint woody creak, ominous.",
+    "duration": 3.0,
+    "assetId": "88534327074276"
+  },
+  "PortalHum": {
+    "variant": "details/PortalHum",
+    "folder": "details",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A steady low magical portal hum, soft shimmering resonance and gentle crackle of energy, calm and continuous, ambience.",
+    "duration": 6.0,
+    "loop": true,
+    "assetId": "138865554705839"
+  },
+  "SmithHammer": {
+    "variant": "details/SmithHammer",
+    "folder": "details",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. Three loud distinct blacksmith hammer strikes on an anvil, clang, clang, clang, evenly spaced about one second apart, bright metallic ring.",
+    "duration": 3.0,
+    "assetId": "70914703594676"
+  },
+  "PlazaBell": {
+    "variant": "details/PlazaBell",
+    "folder": "details",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A large bronze town bell tolling twice, warm and resonant with a long ringing tail, heard from across a town square.",
+    "duration": 4.0,
+    "assetId": "84380478890297"
+  },
+  "MillBlades": {
+    "variant": "details/MillBlades",
+    "folder": "details",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. Large wooden windmill sails turning slowly in the wind, rhythmic creaking wood and a soft whoosh of each blade, continuous ambience.",
+    "duration": 6.0,
+    "loop": true,
+    "assetId": "118912234364291"
+  },
+  "Fireflies": {
+    "variant": "details/Fireflies",
+    "folder": "details",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. Soft magical twinkling chimes and a tiny gentle buzzing of glowing fireflies drifting in a calm forest, delicate and quiet.",
+    "duration": 3.0,
+    "assetId": "125570443068602"
+  },
+  "GoblinHorn": {
+    "variant": "details/GoblinHorn",
+    "folder": "details",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A crude goblin war horn blown loud, a rough brassy blast that rises and wavers, heard across a forest.",
+    "duration": 2.5,
+    "assetId": "91641404952262"
+  },
+  "WellWater": {
+    "variant": "details/WellWater",
+    "folder": "details",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. Clear water trickling and splashing gently into a stone well basin, calm and continuous, ambience.",
+    "duration": 6.0,
+    "loop": true,
+    "assetId": "96234468937129"
+  },
+  "SandGust": {
+    "variant": "details/SandGust",
+    "folder": "details",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A sudden strong desert wind gust roaring past, hissing blowing sand and grit, then fading.",
+    "duration": 2.0,
+    "assetId": "121331120691584"
+  },
+  "BuriedHeartbeat": {
+    "variant": "details/BuriedHeartbeat",
+    "folder": "details",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A deep dry heartbeat thumping from under ancient stone, two slow hollow booms with sand trickling down afterward, ominous.",
+    "duration": 3.0,
+    "assetId": "116675404631460"
+  },
+  "ScorpionRattle": {
+    "variant": "details/ScorpionRattle",
+    "folder": "details",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A dry rattling of hard chitin plates and a quick clicking of pincers from a scorpion hidden in sand, a few meters away.",
+    "duration": 1.5,
+    "assetId": "115904405058664"
+  },
+  "SandShieldBreak": {
+    "variant": "details/SandShieldBreak",
+    "folder": "details",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A magical shield of hardened sand shattering, glassy crystalline crack and sand pouring down.",
+    "duration": 1.2,
+    "assetId": "107005600045251"
   }
 }

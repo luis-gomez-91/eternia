@@ -732,6 +732,11 @@ function MobFeedbackController:Start()
 			onRelease(mob, payload)
 		elseif event == "Phase" then
 			onPhase(mob, payload)
+		elseif event == "ShieldBroken" then
+			local root = mob.PrimaryPart
+			if root and typeof(payload.Cue) == "string" then
+				FeedbackController.PlayFrom(mob, payload.Cue, CFrame.new(root.Position))
+			end
 		elseif event == "Cast" then
 			onCast(mob, payload)
 		elseif event == "Interrupted" then

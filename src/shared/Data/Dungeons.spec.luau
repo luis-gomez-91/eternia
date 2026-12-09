@@ -345,10 +345,14 @@ return function(t: any)
 		for _, attack in Mobs.Attacks do
 			check(attack.Cue)
 			check(attack.WarnCue)
+			check(attack.ShieldOf and attack.ShieldOf.BreakCue)
 		end
 		for _, mob in Mobs.Mobs do
 			check(mob.AggroCue)
 			check(mob.DeathCue)
+			for _, phase in mob.Phases or {} do
+				check(phase.Cue)
+			end
 		end
 	end)
 

@@ -287,6 +287,27 @@ local SOUND_IDS = {
 	PharaohDeath = "rbxassetid://126634155664491",
 	SunShield = "rbxassetid://75114268778134",
 	SandPour = "rbxassetid://98679924673648",
+	-- Jefes de la Guarida y detalles de las zonas 1 y 2 (6 dic 2026).
+	GrunonLaugh = "rbxassetid://114493609780087",
+	GrunonHarpoon = "rbxassetid://118113874622295",
+	TrapSnap = "rbxassetid://121276293758002",
+	GrunonWhistle = "rbxassetid://122864120926172",
+	GrunonDeath = "rbxassetid://74380905195264",
+	BroodScreech = "rbxassetid://79330878060048",
+	-- WebShot (107559834230824) sigue en revisión: la telaraña usa SpiderSpit más agudo hasta que se apruebe.
+	BroodClimb = "rbxassetid://125872419190072",
+	BroodDeath = "rbxassetid://138120211033658",
+	EggBurst = "rbxassetid://138177196405229",
+	KragRoar = "rbxassetid://98688988219124",
+	KragScepter = "rbxassetid://128262410537648",
+	RootBurst = "rbxassetid://122217266888809",
+	RootLash = "rbxassetid://135253491409708",
+	RootShield = "rbxassetid://127271963771668",
+	KragDeath = "rbxassetid://117885227358738",
+	RootHeartbeat = "rbxassetid://88534327074276",
+	GoblinHorn = "rbxassetid://91641404952262",
+	SandGust = "rbxassetid://121331120691584",
+	SandShieldBreak = "rbxassetid://107005600045251",
 }
 
 -- Sonidos ya generados (assets/audio) que falta subir a Roblox: mientras no
@@ -2325,6 +2346,112 @@ local Cues: { [string]: Cue } = {
 	PlantBanner = {
 		Effects = { { Kind = "Ring", Color = ROOT_GLOW, Duration = 0.5, Size = 28, Ground = true } },
 		Sound = sound("OgreStomp", 0.5, 0.05, { Pitch = 1.3 }),
+	},
+	-- Jefes de la Guarida de Raíz Negra (6 dic 2026): sonidos propios con los
+	-- mismos efectos que los ataques que usaban antes.
+	GrunonAggro = { Sound = sound("GrunonLaugh", 0.8, 0.03) },
+	GrunonDeath = { Effects = { DEATH_PUFF }, Sound = sound("GrunonDeath", 0.85, 0.03) },
+	GrunonWhistle = { Sound = sound("GrunonWhistle", 0.8, 0.03) },
+	GrunonHarpoon = {
+		Projectile = {
+			Shape = "Orb",
+			Color = STEEL,
+			Size = 0.6,
+			Speed = MobAttacks.GrunonHarpoon.Speed :: number,
+			Impact = { Effects = { { Kind = "Burst", Color = STEEL, Size = 2.5, Duration = 0.25 } } },
+		},
+		Sound = sound("GrunonHarpoon", 0.75, 0.04),
+	},
+	-- Cepos que caen al suelo (Cerco, Presa marcada y los de siempre).
+	TrapSnap = {
+		Effects = {
+			{ Kind = "Burst", Color = ROCK, Size = 6, Duration = 0.3, Ground = true, Height = 0.5 },
+		},
+		Sound = sound("TrapSnap", 0.6, 0.08),
+	},
+	GrunonKnife = {
+		Effects = { { Kind = "Slash", Color = Color3.new(1, 1, 1), Size = 5, Span = 110, Roll = -10, Sweep = 1 } },
+		Sound = sound("BanditSlash", 0.6, 0.06, { Pitch = 0.9 }),
+	},
+	BroodAggro = { Sound = sound("BroodScreech", 0.85, 0.03) },
+	BroodDeath = { Effects = { DEATH_PUFF }, Sound = sound("BroodDeath", 0.85, 0.03) },
+	BroodClimb = { Sound = sound("BroodClimb", 0.8, 0.03) },
+	BroodCall = { Sound = sound("BroodScreech", 0.6, 0.05, { Pitch = 1.25 }) },
+	-- Capullo: un dardo de tela blanca.
+	BroodWeb = {
+		Projectile = {
+			Shape = "Orb",
+			Color = Color3.fromRGB(235, 235, 225),
+			Size = 1,
+			Speed = MobAttacks.BroodWeb.Speed :: number,
+			From = "Fangs",
+			Impact = {
+				Effects = { { Kind = "Burst", Color = Color3.fromRGB(235, 235, 225), Size = 4, Duration = 0.3 } },
+			},
+		},
+		Sound = sound("SpiderSpit", 0.7, 0.05, { Pitch = 1.3 }),
+	},
+	SacHatch = { Sound = sound("EggBurst", 0.55, 0.08, { Pitch = 1.2 }) },
+	EggSacBreak = { Effects = { DEATH_PUFF }, Sound = sound("EggBurst", 0.8, 0.05) },
+	KragAggro = { Sound = sound("KragRoar", 0.9, 0.02) },
+	KragDeath = { Effects = { DEATH_PUFF }, Sound = sound("KragDeath", 0.9, 0.02) },
+	KragScepter = {
+		Effects = {
+			{ Kind = "Slash", Color = BRUTE, Size = 11, Span = 80, Roll = 90, Sweep = 1, Height = 2 },
+			{ Kind = "Ring", Color = ROOT_GLOW, Delay = 0.08, Duration = 0.4, Size = 14, Ground = true },
+		},
+		Sound = sound("KragScepter", 0.85, 0.04),
+	},
+	-- Raíces que salen del suelo hacia el objetivo (dardo de Krag).
+	KragRoots = {
+		Projectile = {
+			Shape = "Orb",
+			Color = ROOT_GLOW,
+			Size = 0.8,
+			Speed = MobAttacks.KragRoots.Speed :: number,
+			Impact = { Effects = { { Kind = "Burst", Color = ROOT_GLOW, Size = 3, Duration = 0.25 } } },
+		},
+		Sound = sound("RootBurst", 0.7, 0.06),
+	},
+	-- Ondas de raíz y Corona de espinas: raíces que revientan el suelo.
+	RootWave = {
+		Effects = {
+			{ Kind = "Column", Color = ROOT_GLOW, Size = 14, Duration = 0.25, Ground = true },
+			{ Kind = "Burst", Color = ROCK, Delay = 0.1, Size = 10, Duration = 0.35, Ground = true, Height = 0.5 },
+		},
+		Sound = sound("RootBurst", 0.6, 0.1),
+	},
+	KragCrown = {
+		Effects = {
+			{ Kind = "Ring", Color = ROOT_GLOW, Duration = 0.5, Size = 28, Ground = true },
+			{ Kind = "Burst", Color = ROCK, Size = 9, Duration = 0.35, Ground = true, Height = 1 },
+		},
+		Sound = sound("RootBurst", 0.85, 0.04, { Pitch = 0.8 }),
+	},
+	KragHorn = { Sound = sound("GoblinHorn", 0.75, 0.03, { Pitch = 1.15 }) },
+	-- Fase 2: la raíz madre lo cubre. Fase 3: late y grita.
+	KragRootShield = {
+		Effects = { { Kind = "Ring", Color = ROOT_GLOW, Duration = 0.8, Size = 20, Ground = true } },
+		Sound = sound("RootShield", 0.85, 0.02),
+	},
+	KragHeartbeat = {
+		Effects = {
+			{ Kind = "Ring", Color = ROOT_GLOW, Duration = 0.6, Size = 34, Ground = true },
+			{ Kind = "Aura", Color = ROOT_GLOW, Duration = 1.5 },
+		},
+		Sound = sound("RootHeartbeat", 1, 0),
+		Sounds = { sound("KragRoar", 0.8, 0.02, { Delay = 1.2, Pitch = 0.9 }) },
+	},
+	RootLash = {
+		Effects = { { Kind = "Slash", Color = ROOT_GLOW, Size = 7, Span = 120, Roll = 90, Sweep = 1, Height = 1 } },
+		Sound = sound("RootLash", 0.7, 0.06),
+	},
+	-- Detalles de las zonas que llegan con un suceso (evento, escudo).
+	GoblinHorn = { Sound = sound("GoblinHorn", 0.8, 0) },
+	SandGust = { Sound = sound("SandGust", 0.8, 0.05) },
+	SandShieldBreak = {
+		Effects = { { Kind = "Burst", Color = Color3.fromRGB(230, 200, 130), Size = 8, Duration = 0.4 } },
+		Sound = sound("SandShieldBreak", 0.8, 0.04),
 	},
 	OgreRoar = {
 		Effects = {

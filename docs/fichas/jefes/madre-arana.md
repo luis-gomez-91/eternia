@@ -45,12 +45,12 @@ Rol principal: **Sanador** (el veneno y las crías le hacen daño a todo el grup
 Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Sonido | Cuándo | Estado |
 |---|---|---|
-| Rugido | Al empezar la pelea (chillido grave y patas) | En juego: reusa `SpiderAggro` |
+| Rugido | Al empezar la pelea (chillido grave y patas) | En juego: `BroodScreech` (79330878060048) |
 | Aviso | Antes del Capullo y de la Caída | En juego: reusa `BossWarn` |
-| Ataques | Escupitajo / Capullo / huevos que caen | En juego: reusa `SpiderSpit` y `OgreRock` |
-| Cambio de fase | Sube al techo | En juego: reusa `SpiderAggro` |
+| Ataques | Telaraña / llamado de crías / saco que revienta | En juego: `SpiderSpit` más agudo en el proyectil blanco (`WebShot`, 107559834230824, sigue en revisión y entra al aprobarse), `BroodScreech` más agudo al llamar a las crías y `EggBurst` (138177196405229) al abrirse un saco o romperlo |
+| Cambio de fase | Sube al techo | En juego: `BroodClimb` (125872419190072) |
 | Recibe golpe | | Usa los impactos de la clase que pega |
-| Muere | | En juego: reusa `SpiderDeath` |
+| Muere | | En juego: `BroodDeath` (138120211033658) |
 - Hebras: aviso `StripeWarn` (114511436715482) y golpe `RayBlast` (122995624913095), con temblor de cámara.
 
 ## Notas de prueba

@@ -45,12 +45,12 @@ Rol principal: **Daño** (moverse sin dejar de pegar). En normal se puede jugar 
 Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 | Sonido | Cuándo | Estado |
 |---|---|---|
-| Rugido | Al empezar la pelea (risa y grito goblin grave) | En juego: reusa `GoblinAggro` |
+| Rugido | Al empezar la pelea (risa y grito goblin grave) | En juego: `GrunonLaugh` (114493609780087) |
 | Aviso | Antes del Arpón (cuerda que se tensa) y del Anillo de cepos | En juego: reusa `BossWarn` |
-| Ataques | Arpón / cepo que se cierra / Cuchillada | En juego: reusa `SpiderSpit`, `OgreRock` y `WolfBite` |
-| Cambio de fase | Silbido de cazador | En juego: reusa `FangHowl` |
+| Ataques | Arpón / cepo que se cierra / Cuchillada | En juego: `GrunonHarpoon` (118113874622295, proyectil de acero), `TrapSnap` (121276293758002) en los 3 ataques de cepos y la Cuchillada con `BanditSlash` más grave |
+| Cambio de fase | Silbido de cazador | En juego: `GrunonWhistle` (122864120926172) |
 | Recibe golpe | | Usa los impactos de la clase que pega |
-| Muere | | En juego: reusa `OgreDeath` |
+| Muere | | En juego: `GrunonDeath` (74380905195264) |
 - Cerco de cepos: aviso `RingWarn` (137385962558509) y golpe `QuakeBoom` (113922457324827), con temblor de cámara a menos de 70 studs.
 
 ## Notas de prueba
