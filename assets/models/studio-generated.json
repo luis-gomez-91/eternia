@@ -1,113 +1,454 @@
 {
  "_nota": "Mallas de generate_mesh de Studio (2 dic 2026), en ServerStorage.ZoneProps y MobModels. Mallas y texturas Approved en Open Cloud. Canope reusa la malla de CanopicJar. Las piezas de equipo (cuero y tela, 3 dic 2026; pechera, guantes, botas y atuendo base, Approved) están en ServerStorage.Gear.",
- "House": { "mesh": "134095082727936", "texture": "74889873653364" },
- "Tavern": { "mesh": "73749901667427", "texture": "138392800888763" },
- "WatchTower": { "mesh": "102268064968823", "texture": "110006852999251" },
- "Cobweb": { "mesh": "99544594750875", "texture": "113444512504674" },
- "Obelisk": { "mesh": "122414659918744", "texture": "98887241253531" },
- "SandArch": { "mesh": "86130816412683", "texture": "89851085362414" },
- "BanditTent": { "mesh": "120545720524422", "texture": "131991305850835" },
- "OasisPalm": { "mesh": "117781889815921", "texture": "131864652201181" },
- "RedSpire": { "mesh": "116660428030807", "texture": "100220361204028" },
- "Sarcophagus": { "mesh": "101870541114011", "texture": "85001870622003" },
- "TombPillar": { "mesh": "138867276623944", "texture": "105569417515253" },
- "JackalStatue": { "mesh": "116817917369607", "texture": "121382130521733" },
- "CanopicJar": { "mesh": "102697413184544", "texture": "123441012430800" },
- "Scarab": { "mesh": "70742359657035", "texture": "133612899849680" },
- "ScorpionKing": { "mesh": "92289502297204", "texture": "94394907354902" },
- "AnkhamonPriest": { "mesh": "116103041597569", "texture": "99766871730363" },
- "LeatherHelmet1": { "mesh": "91499609052408", "texture": "88727797281454" },
- "LeatherHelmet2": { "mesh": "111300137379709", "texture": "139148257961352" },
- "LeatherShoulders1": { "mesh": "117185639041243", "texture": "127043544876391" },
- "LeatherShoulders2": { "mesh": "82149604831615", "texture": "131217404031506" },
- "ClothHelmet1": { "mesh": "137810393397626", "texture": "136612812755636" },
- "ClothHelmet2": { "mesh": "85733119170601", "texture": "121147083930877" },
- "ClothShoulders1": { "mesh": "77769252598384", "texture": "105294851743307" },
- "ClothShoulders2": { "mesh": "94170172090307", "texture": "121080515168638" },
- "ClothBase": { "mesh": "105534354509925", "texture": "139881102261398" },
- "ClothBoots1": { "mesh": "119532571142478", "texture": "122615763590590" },
- "ClothBoots2": { "mesh": "85069984135065", "texture": "109644650497420" },
- "ClothChest1": { "mesh": "130493557526054", "texture": "110061175751539" },
- "ClothChest2": { "mesh": "93029513336054", "texture": "115729544427731" },
- "ClothGloves1": { "mesh": "83452682753656", "texture": "98419178394275" },
- "ClothGloves2": { "mesh": "99093753721098", "texture": "70775939721923" },
- "LeatherBase": { "mesh": "112879980282676", "texture": "75236054772336" },
- "LeatherBoots1": { "mesh": "93311426174130", "texture": "124384891423688" },
- "LeatherBoots2": { "mesh": "87887714385046", "texture": "79795485808021" },
- "LeatherChest1": { "mesh": "92516088655496", "texture": "86448445405996" },
- "LeatherChest2": { "mesh": "117789194386999", "texture": "91433055267005" },
- "LeatherGloves1": { "mesh": "125039111488674", "texture": "83945273382474" },
- "LeatherGloves2": { "mesh": "122722382465854", "texture": "112680911340321" },
- "PlateBase": { "mesh": "76698161509525", "texture": "131412463909726" },
- "PlateBoots1": { "mesh": "81965440705566", "texture": "137664243876728" },
- "PlateBoots2": { "mesh": "108742762239292", "texture": "83809356717157" },
- "PlateChest1": { "mesh": "98874671889613", "texture": "98594721054205" },
- "PlateChest2": { "mesh": "128824817545712", "texture": "135713257274325" },
- "PlateGloves1": { "mesh": "88242454287716", "texture": "122244307497227" },
- "PlateGloves2": { "mesh": "83353097487844", "texture": "113635222278162" },
- "ClothBoots3": { "mesh": "96152316205301", "texture": "98269207289388" },
- "ClothChest3": { "mesh": "78655483698239", "texture": "74332617566022" },
- "ClothGloves3": { "mesh": "102284617651913", "texture": "80756087646402" },
- "ClothHelmet3": { "mesh": "73994766097466", "texture": "101160597891598" },
- "ClothShoulders3": { "mesh": "129841446750833", "texture": "128096211995426" },
- "LeatherBoots3": { "mesh": "86233037203757", "texture": "110083017811832" },
- "LeatherChest3": { "mesh": "108454065731325", "texture": "80120585076396" },
- "LeatherGloves3": { "mesh": "134948046887662", "texture": "101370675966842" },
- "LeatherHelmet3": { "mesh": "97121589944450", "texture": "130077614530140" },
- "LeatherShoulders3": { "mesh": "81567226085543", "texture": "73248786207339" },
- "MageWeapon3": { "mesh": "87554538483175", "texture": "127368064894731" },
- "PaladinWeapon3": { "mesh": "131840390657653", "texture": "136241435901382" },
- "PlateBoots3": { "mesh": "121478259169521", "texture": "92091809686624" },
- "PlateChest3": { "mesh": "104322172455897", "texture": "70696596742906" },
- "PlateGloves3": { "mesh": "71269978966514", "texture": "90693872924964" },
- "PlateHelmet3": { "mesh": "123953718297829", "texture": "91671400981199" },
- "PlateShoulders3": { "mesh": "73928199682023", "texture": "112074382460618" },
- "PriestWeapon3": { "mesh": "108311053045731", "texture": "136172576917137" },
- "RangerWeapon3": { "mesh": "135583389587719", "texture": "130663678960295" },
- "Shield3": { "mesh": "117138650097129", "texture": "90187834271488" },
- "WarlockWeapon3": { "mesh": "114533224632206", "texture": "129907289106263" },
- "WarriorWeapon3": { "mesh": "120625870005968", "texture": "133919970971073" },
- "GreatswordWeapon1": { "mesh": "108850581458099", "texture": "80132503884367" },
- "GreatswordWeapon2": { "mesh": "115715486825676", "texture": "122887600411933" },
- "GreatswordWeapon3": { "mesh": "89674054179850", "texture": "124732186425684" },
- "Book1": { "mesh": "95698020415084", "texture": "135496187496495" },
- "Book2": { "mesh": "92471011183199", "texture": "121967095458858" },
- "Book3": { "mesh": "72814596704587", "texture": "92701808945582" },
- "Orb1": { "mesh": "107306277649612", "texture": "78786829973055" },
- "Orb2": { "mesh": "128379973625095", "texture": "126748265791917" },
- "Orb3": { "mesh": "99410803602223", "texture": "84359059583371" },
- "DaggerWeapon1": { "mesh": "82188253010739", "texture": "126808969263282" },
- "DaggerWeapon2": { "mesh": "74793530092641", "texture": "103868314822457" },
- "DaggerWeapon3": { "mesh": "119344961941803", "texture": "107890656143974" },
- "CrossbowWeapon1": { "mesh": "72151607354468", "texture": "122609235740167" },
- "CrossbowWeapon2": { "mesh": "118279894376680", "texture": "131645116150977" },
- "CrossbowWeapon3": { "mesh": "116115947071610", "texture": "86710199006610" },
- "StaffWeapon1": { "mesh": "132905537622754", "texture": "103354990937770" },
- "StaffWeapon2": { "mesh": "108479190489781", "texture": "138698949963651" },
- "StaffWeapon3": { "mesh": "73059658796861", "texture": "71099331344209" },
- "AxeWeapon1": { "mesh": "137535362087390", "texture": "117673223039761" },
- "AxeWeapon2": { "mesh": "105269487855128", "texture": "75817244396113" },
- "AxeWeapon3": { "mesh": "97910540200327", "texture": "77834598112455" },
- "GreatAxeWeapon1": { "mesh": "139898280780447", "texture": "130826271975006" },
- "GreatAxeWeapon2": { "mesh": "71916242297794", "texture": "83080520552305" },
- "GreatAxeWeapon3": { "mesh": "136069314857407", "texture": "93675645164979" },
- "HammerWeapon1": { "mesh": "86593695560957", "texture": "109090493196769" },
- "HammerWeapon2": { "mesh": "84967635242637", "texture": "118694328420485" },
- "HammerWeapon3": { "mesh": "132340253114364", "texture": "123116361142439" },
- "KragMace": { "mesh": "99593740636296", "texture": "109462962214923" },
- "KragGreatsword": { "mesh": "134123517941477", "texture": "79673977930721" },
- "KragBow": { "mesh": "135664575834755", "texture": "134325155331983" },
- "KragStaff": { "mesh": "115426470509232", "texture": "85370098269946" },
- "PharaohMace": { "mesh": "118580033830135", "texture": "88517441703404" },
- "PharaohGreatsword": { "mesh": "112826874480268", "texture": "106785891536348" },
- "PharaohBow": { "mesh": "74668625354087", "texture": "127349954606350" },
- "PharaohStaff": { "mesh": "98975400742623", "texture": "104060559157456" },
- "SpiderShield": { "mesh": "99292786358756", "texture": "79716144313533" },
- "SpiderBook": { "mesh": "95418696159833", "texture": "98274621112673" },
- "SpiderDagger": { "mesh": "102864110739626", "texture": "103793833959749" },
- "SpiderWand": { "mesh": "115275945152137", "texture": "120823376709971" },
- "PriestessShield": { "mesh": "96732267762225", "texture": "82066605225975" },
- "PriestessBook": { "mesh": "137307462021042", "texture": "95930630218872" },
- "PriestessDagger": { "mesh": "90332279346469", "texture": "99820838340993" },
- "PriestessWand": { "mesh": "86429549390073", "texture": "115493630977318" }
+ "House": {
+  "mesh": "134095082727936",
+  "texture": "74889873653364"
+ },
+ "Tavern": {
+  "mesh": "73749901667427",
+  "texture": "138392800888763"
+ },
+ "WatchTower": {
+  "mesh": "102268064968823",
+  "texture": "110006852999251"
+ },
+ "Cobweb": {
+  "mesh": "99544594750875",
+  "texture": "113444512504674"
+ },
+ "Obelisk": {
+  "mesh": "122414659918744",
+  "texture": "98887241253531"
+ },
+ "SandArch": {
+  "mesh": "86130816412683",
+  "texture": "89851085362414"
+ },
+ "BanditTent": {
+  "mesh": "120545720524422",
+  "texture": "131991305850835"
+ },
+ "OasisPalm": {
+  "mesh": "117781889815921",
+  "texture": "131864652201181"
+ },
+ "RedSpire": {
+  "mesh": "116660428030807",
+  "texture": "100220361204028"
+ },
+ "Sarcophagus": {
+  "mesh": "101870541114011",
+  "texture": "85001870622003"
+ },
+ "TombPillar": {
+  "mesh": "138867276623944",
+  "texture": "105569417515253"
+ },
+ "JackalStatue": {
+  "mesh": "116817917369607",
+  "texture": "121382130521733"
+ },
+ "CanopicJar": {
+  "mesh": "102697413184544",
+  "texture": "123441012430800"
+ },
+ "Scarab": {
+  "mesh": "70742359657035",
+  "texture": "133612899849680"
+ },
+ "ScorpionKing": {
+  "mesh": "92289502297204",
+  "texture": "94394907354902"
+ },
+ "AnkhamonPriest": {
+  "mesh": "116103041597569",
+  "texture": "99766871730363"
+ },
+ "LeatherHelmet1": {
+  "mesh": "91499609052408",
+  "texture": "88727797281454"
+ },
+ "LeatherHelmet2": {
+  "mesh": "111300137379709",
+  "texture": "139148257961352"
+ },
+ "LeatherShoulders1": {
+  "mesh": "117185639041243",
+  "texture": "127043544876391"
+ },
+ "LeatherShoulders2": {
+  "mesh": "82149604831615",
+  "texture": "131217404031506"
+ },
+ "ClothHelmet1": {
+  "mesh": "137810393397626",
+  "texture": "136612812755636"
+ },
+ "ClothHelmet2": {
+  "mesh": "85733119170601",
+  "texture": "121147083930877"
+ },
+ "ClothShoulders1": {
+  "mesh": "77769252598384",
+  "texture": "105294851743307"
+ },
+ "ClothShoulders2": {
+  "mesh": "94170172090307",
+  "texture": "121080515168638"
+ },
+ "ClothBase": {
+  "mesh": "105534354509925",
+  "texture": "139881102261398"
+ },
+ "ClothBoots1": {
+  "mesh": "119532571142478",
+  "texture": "122615763590590"
+ },
+ "ClothBoots2": {
+  "mesh": "85069984135065",
+  "texture": "109644650497420"
+ },
+ "ClothChest1": {
+  "mesh": "130493557526054",
+  "texture": "110061175751539"
+ },
+ "ClothChest2": {
+  "mesh": "93029513336054",
+  "texture": "115729544427731"
+ },
+ "ClothGloves1": {
+  "mesh": "83452682753656",
+  "texture": "98419178394275"
+ },
+ "ClothGloves2": {
+  "mesh": "99093753721098",
+  "texture": "70775939721923"
+ },
+ "LeatherBase": {
+  "mesh": "112879980282676",
+  "texture": "75236054772336"
+ },
+ "LeatherBoots1": {
+  "mesh": "93311426174130",
+  "texture": "124384891423688"
+ },
+ "LeatherBoots2": {
+  "mesh": "87887714385046",
+  "texture": "79795485808021"
+ },
+ "LeatherChest1": {
+  "mesh": "92516088655496",
+  "texture": "86448445405996"
+ },
+ "LeatherChest2": {
+  "mesh": "117789194386999",
+  "texture": "91433055267005"
+ },
+ "LeatherGloves1": {
+  "mesh": "125039111488674",
+  "texture": "83945273382474"
+ },
+ "LeatherGloves2": {
+  "mesh": "122722382465854",
+  "texture": "112680911340321"
+ },
+ "PlateBase": {
+  "mesh": "76698161509525",
+  "texture": "131412463909726"
+ },
+ "PlateBoots1": {
+  "mesh": "81965440705566",
+  "texture": "137664243876728"
+ },
+ "PlateBoots2": {
+  "mesh": "108742762239292",
+  "texture": "83809356717157"
+ },
+ "PlateChest1": {
+  "mesh": "98874671889613",
+  "texture": "98594721054205"
+ },
+ "PlateChest2": {
+  "mesh": "128824817545712",
+  "texture": "135713257274325"
+ },
+ "PlateGloves1": {
+  "mesh": "88242454287716",
+  "texture": "122244307497227"
+ },
+ "PlateGloves2": {
+  "mesh": "83353097487844",
+  "texture": "113635222278162"
+ },
+ "ClothBoots3": {
+  "mesh": "96152316205301",
+  "texture": "98269207289388"
+ },
+ "ClothChest3": {
+  "mesh": "78655483698239",
+  "texture": "74332617566022"
+ },
+ "ClothGloves3": {
+  "mesh": "102284617651913",
+  "texture": "80756087646402"
+ },
+ "ClothHelmet3": {
+  "mesh": "73994766097466",
+  "texture": "101160597891598"
+ },
+ "ClothShoulders3": {
+  "mesh": "129841446750833",
+  "texture": "128096211995426"
+ },
+ "LeatherBoots3": {
+  "mesh": "86233037203757",
+  "texture": "110083017811832"
+ },
+ "LeatherChest3": {
+  "mesh": "108454065731325",
+  "texture": "80120585076396"
+ },
+ "LeatherGloves3": {
+  "mesh": "134948046887662",
+  "texture": "101370675966842"
+ },
+ "LeatherHelmet3": {
+  "mesh": "97121589944450",
+  "texture": "130077614530140"
+ },
+ "LeatherShoulders3": {
+  "mesh": "81567226085543",
+  "texture": "73248786207339"
+ },
+ "MageWeapon3": {
+  "mesh": "87554538483175",
+  "texture": "127368064894731"
+ },
+ "PaladinWeapon3": {
+  "mesh": "131840390657653",
+  "texture": "136241435901382"
+ },
+ "PlateBoots3": {
+  "mesh": "121478259169521",
+  "texture": "92091809686624"
+ },
+ "PlateChest3": {
+  "mesh": "104322172455897",
+  "texture": "70696596742906"
+ },
+ "PlateGloves3": {
+  "mesh": "71269978966514",
+  "texture": "90693872924964"
+ },
+ "PlateHelmet3": {
+  "mesh": "123953718297829",
+  "texture": "91671400981199"
+ },
+ "PlateShoulders3": {
+  "mesh": "73928199682023",
+  "texture": "112074382460618"
+ },
+ "PriestWeapon3": {
+  "mesh": "108311053045731",
+  "texture": "136172576917137"
+ },
+ "RangerWeapon3": {
+  "mesh": "135583389587719",
+  "texture": "130663678960295"
+ },
+ "Shield3": {
+  "mesh": "117138650097129",
+  "texture": "90187834271488"
+ },
+ "WarlockWeapon3": {
+  "mesh": "114533224632206",
+  "texture": "129907289106263"
+ },
+ "WarriorWeapon3": {
+  "mesh": "120625870005968",
+  "texture": "133919970971073"
+ },
+ "GreatswordWeapon1": {
+  "mesh": "108850581458099",
+  "texture": "80132503884367"
+ },
+ "GreatswordWeapon2": {
+  "mesh": "115715486825676",
+  "texture": "122887600411933"
+ },
+ "GreatswordWeapon3": {
+  "mesh": "89674054179850",
+  "texture": "124732186425684"
+ },
+ "Book1": {
+  "mesh": "95698020415084",
+  "texture": "135496187496495"
+ },
+ "Book2": {
+  "mesh": "92471011183199",
+  "texture": "121967095458858"
+ },
+ "Book3": {
+  "mesh": "72814596704587",
+  "texture": "92701808945582"
+ },
+ "Orb1": {
+  "mesh": "107306277649612",
+  "texture": "78786829973055"
+ },
+ "Orb2": {
+  "mesh": "128379973625095",
+  "texture": "126748265791917"
+ },
+ "Orb3": {
+  "mesh": "99410803602223",
+  "texture": "84359059583371"
+ },
+ "DaggerWeapon1": {
+  "mesh": "82188253010739",
+  "texture": "126808969263282"
+ },
+ "DaggerWeapon2": {
+  "mesh": "74793530092641",
+  "texture": "103868314822457"
+ },
+ "DaggerWeapon3": {
+  "mesh": "119344961941803",
+  "texture": "107890656143974"
+ },
+ "CrossbowWeapon1": {
+  "mesh": "72151607354468",
+  "texture": "122609235740167"
+ },
+ "CrossbowWeapon2": {
+  "mesh": "118279894376680",
+  "texture": "131645116150977"
+ },
+ "CrossbowWeapon3": {
+  "mesh": "116115947071610",
+  "texture": "86710199006610"
+ },
+ "StaffWeapon1": {
+  "mesh": "132905537622754",
+  "texture": "103354990937770"
+ },
+ "StaffWeapon2": {
+  "mesh": "108479190489781",
+  "texture": "138698949963651"
+ },
+ "StaffWeapon3": {
+  "mesh": "73059658796861",
+  "texture": "71099331344209"
+ },
+ "AxeWeapon1": {
+  "mesh": "137535362087390",
+  "texture": "117673223039761"
+ },
+ "AxeWeapon2": {
+  "mesh": "105269487855128",
+  "texture": "75817244396113"
+ },
+ "AxeWeapon3": {
+  "mesh": "97910540200327",
+  "texture": "77834598112455"
+ },
+ "GreatAxeWeapon1": {
+  "mesh": "139898280780447",
+  "texture": "130826271975006"
+ },
+ "GreatAxeWeapon2": {
+  "mesh": "71916242297794",
+  "texture": "83080520552305"
+ },
+ "GreatAxeWeapon3": {
+  "mesh": "136069314857407",
+  "texture": "93675645164979"
+ },
+ "HammerWeapon1": {
+  "mesh": "86593695560957",
+  "texture": "109090493196769"
+ },
+ "HammerWeapon2": {
+  "mesh": "84967635242637",
+  "texture": "118694328420485"
+ },
+ "HammerWeapon3": {
+  "mesh": "132340253114364",
+  "texture": "123116361142439"
+ },
+ "KragMace": {
+  "mesh": "99593740636296",
+  "texture": "109462962214923"
+ },
+ "KragGreatsword": {
+  "mesh": "134123517941477",
+  "texture": "79673977930721"
+ },
+ "KragBow": {
+  "mesh": "135664575834755",
+  "texture": "134325155331983"
+ },
+ "KragStaff": {
+  "mesh": "115426470509232",
+  "texture": "85370098269946"
+ },
+ "PharaohMace": {
+  "mesh": "118580033830135",
+  "texture": "88517441703404"
+ },
+ "PharaohGreatsword": {
+  "mesh": "112826874480268",
+  "texture": "106785891536348"
+ },
+ "PharaohBow": {
+  "mesh": "74668625354087",
+  "texture": "127349954606350"
+ },
+ "PharaohStaff": {
+  "mesh": "98975400742623",
+  "texture": "104060559157456"
+ },
+ "SpiderShield": {
+  "mesh": "99292786358756",
+  "texture": "79716144313533"
+ },
+ "SpiderBook": {
+  "mesh": "95418696159833",
+  "texture": "98274621112673"
+ },
+ "SpiderDagger": {
+  "mesh": "102864110739626",
+  "texture": "103793833959749"
+ },
+ "SpiderWand": {
+  "mesh": "115275945152137",
+  "texture": "120823376709971"
+ },
+ "PriestessShield": {
+  "mesh": "96732267762225",
+  "texture": "82066605225975"
+ },
+ "PriestessBook": {
+  "mesh": "137307462021042",
+  "texture": "95930630218872"
+ },
+ "PriestessDagger": {
+  "mesh": "90332279346469",
+  "texture": "99820838340993"
+ },
+ "PriestessWand": {
+  "mesh": "86429549390073",
+  "texture": "115493630977318"
+ },
+ "Imp": {
+  "texture": "72788812734470",
+  "rig": "R15 auto setup (Development); 15 mallas de partes Approved, la primera 132011917890773",
+  "concept": "assets/models/mobs/imp/concept.png"
+ },
+ "Felguard": {
+  "texture": "80323528784873",
+  "axe": "117322060589011",
+  "rig": "R15 auto setup (Development) con el hacha Rigid soldada a RightHand; 16 mallas Approved",
+  "concept": "assets/models/mobs/felguard/concept.png"
+ }
 }

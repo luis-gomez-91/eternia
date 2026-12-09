@@ -950,7 +950,7 @@ Las 3 usan las mismas habilidades de clase (Corrupción, Drenar vida y Explosió
 |40|Miseria|Pasiva|Los enemigos con tu Maldición de debilidad reciben 10% más daño de todos (soporte para el grupo).|—|—|
 |50|Plaga|Definitiva|Extiende tus maldiciones por el área del objetivo: 3 pulsos de daño y deja Corrupción y una debilidad del 20% en todos los que estén dentro.|Barra llena|—|
 
-**Brujo de Invocación (daño):** un ejército de demonios. El diablillo ataca a distancia con fuego vil y el guardián, con su hacha, cuerpo a cuerpo; los dos siguen al Brujo, atacan lo que él ataca y se quedan mientras la habilidad esté en la barra. Si mueren o se cambia de rama, se vuelven a invocar. Los demonios usan cuerpos de bloques provisorios (violetas con cuernos y fuego verde vil) hasta tener modelos.
+**Brujo de Invocación (daño):** un ejército de demonios. El diablillo ataca a distancia con fuego vil y el guardián, con su hacha, cuerpo a cuerpo; los dos siguen al Brujo, atacan lo que él ataca y se quedan mientras la habilidad esté en la barra. Si mueren o se cambia de rama, se vuelven a invocar. Los demonios son violetas con cuernos claros y ojos y fuego verde vil: el diablillo chico, con alas cortas y la llama en la mano, y el guardián con armadura oscura y hacha de filo vil (el Demonio colosal es el guardián más grande).
 
 |   |   |   |   |   |   |
 |---|---|---|---|---|---|

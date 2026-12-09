@@ -101,7 +101,6 @@ local ROOT_DARK = Color3.fromRGB(45, 30, 55)
 local STONE = Color3.fromRGB(125, 130, 118)
 local STONE_DARK = Color3.fromRGB(95, 100, 90)
 local MOSS = Color3.fromRGB(85, 125, 60)
-local IRON = Color3.fromRGB(110, 110, 118)
 local CLOTH = Color3.fromRGB(150, 60, 45)
 
 -- Arenas Rojas: arena rojiza, vendas crema, turquesa y oro viejo (acento de la zona).
@@ -240,9 +239,16 @@ local Defs: { [string]: BodyDef } = {
 		},
 	},
 	-- Diablillo: chico, con cuernos y alas cortas; lanza fuego vil desde la mano.
+	-- Malla de la generación de Studio con rig R15 (assets/models/mobs/imp); la
+	-- llama de la mano va aparte. Sin el modelo quedan las cajas.
 	Imp = {
 		RootSize = Vector3.new(1.4, 1.4, 1),
 		HipHeight = 0.8,
+		Model = "Imp",
+		Animations = R15,
+		Extras = {
+			on("RightHand", p("Flame", Vector3.new(0.5, 0.5, 0.5), CFrame.new(1.64, 2.4, -0.45), FEL, BALL, NEON)),
+		},
 		Parts = {
 			p("LeftLeg", Vector3.new(0.4, 0.9, 0.4), CFrame.new(-0.3, 0.45, 0), DEMON_DARK),
 			p("RightLeg", Vector3.new(0.4, 0.9, 0.4), CFrame.new(0.3, 0.45, 0), DEMON_DARK),
@@ -259,7 +265,6 @@ local Defs: { [string]: BodyDef } = {
 				CFrame.new(0.8, 1.55, -0.3) * CFrame.Angles(math.rad(-40), 0, 0),
 				DEMON
 			),
-			p("Flame", Vector3.new(0.5, 0.5, 0.5), CFrame.new(0.8, 1.6, -0.9), FEL, BALL, NEON),
 			p(
 				"LeftWing",
 				Vector3.new(0.9, 0.7, 0.1),
@@ -281,9 +286,13 @@ local Defs: { [string]: BodyDef } = {
 		},
 	},
 	-- Guardián vil (y, más grande, el Demonio colosal): demonio de armadura oscura con hacha.
+	-- Malla de la generación de Studio con rig R15 y el hacha soldada a la mano
+	-- derecha (assets/models/mobs/felguard). Sin el modelo quedan las cajas.
 	Felguard = {
 		RootSize = Vector3.new(2.4, 2.4, 1.4),
 		HipHeight = 1.8,
+		Model = "Felguard",
+		Animations = R15,
 		Parts = {
 			p("LeftLeg", Vector3.new(0.9, 1.8, 0.9), CFrame.new(-0.6, 0.9, 0), DEMON_DARK),
 			p("RightLeg", Vector3.new(0.9, 1.8, 0.9), CFrame.new(0.6, 0.9, 0), DEMON_DARK),
@@ -324,14 +333,12 @@ local Defs: { [string]: BodyDef } = {
 		Model = "GoblinShaman", -- assets/models/mobs/shaman
 		Animations = R15,
 	},
-	-- Capataz goblin: más grande, con casco y hombrera de hierro.
+	-- Capataz goblin: el goblin más grande. Las piezas de casco y hombrera de
+	-- bloques quedaban sueltas sobre la malla encorvada (y antes de corregir el
+	-- pivote del auto setup, escondidas dentro del cuerpo), así que no van.
 	GoblinForeman = {
 		Base = "Goblin",
 		Scale = 1.3,
-		Extras = {
-			p("Helmet", Vector3.new(1.6, 0.6, 1.5), CFrame.new(0, 4.25, -0.05), IRON),
-			p("Pauldron", Vector3.new(1, 0.5, 1.1), CFrame.new(-1.15, 2.95, 0), IRON),
-		},
 	},
 	-- Portaestandarte del evento: grande y con el asta a la espalda.
 	GoblinBearer = {
@@ -862,6 +869,9 @@ local function buildFromModel(def: BodyDef, template: Model, ground: CFrame): Bo
 	end
 	root.Transparency = 1
 	root.CanCollide = true
+	-- El auto setup deja el pivote de la raíz en los pies: con él, el modelo
+	-- quedaba alto (y caía) y las piezas de `Extras` tantos studs más abajo.
+	root.PivotOffset = CFrame.identity
 	model.PrimaryPart = root
 	model:PivotTo(ground * CFrame.new(0, humanoid.HipHeight + root.Size.Y / 2, 0))
 	setupHumanoid(humanoid)
