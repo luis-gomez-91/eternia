@@ -9,6 +9,29 @@ local World = require(RS.Shared.Data.World)
 local Fighter = require(script.Parent.Fighter)
 local Travel = RS:WaitForChild("DevTravel")
 
+-- Oro y materiales de los mobs (LootExtras), contados por subárea.
+local loot = { gold = 0, main = 0, scarce = 0, gear = 0 }
+local MobLoot = require(RS.Shared.Data.MobLoot)
+local SCARCE = {}
+for _, m in MobLoot.Materials do
+	SCARCE[m.Scarce] = true
+end
+RS:WaitForChild("Remotes"):WaitForChild("LootExtras").OnClientEvent:Connect(function(gold, materials)
+	loot.gold += gold
+	for _, id in materials do
+		if SCARCE[id] then
+			loot.scarce += 1
+		else
+			loot.main += 1
+		end
+	end
+end)
+RS.Remotes:WaitForChild("LootDrop").OnClientEvent:Connect(function(_, _, _, _, owner)
+	if owner == player.UserId then
+		loot.gear += 1
+	end
+end)
+
 -- Resultado en el atributo "TravelOut" del jugador (JSON: Log con el resumen
 -- de cada subárea, Detail con cada mob y Done), para leerlo desde el MCP.
 local out = { Log = {}, Detail = {}, Done = false }
@@ -71,6 +94,7 @@ local function run(subarea: string, level: number, kills: number, limit: number)
 	-- Tiempo trabado contra el escenario hasta rendirse con un mob (no cuenta).
 	local stuck, stuckTotal = 0, 0
 	local began = os.clock()
+	loot.gold, loot.main, loot.scarce, loot.gear = 0, 0, 0, 0
 	local xpStart, levelStart = attr("XP"), attr("Level")
 	local walkFrom = os.clock()
 
@@ -172,7 +196,7 @@ local function run(subarea: string, level: number, kills: number, limit: number)
 		xp = -1 -- subió de nivel: la XP no se puede restar así
 	end
 	return string.format(
-		"%s %s nivel %d (vida %d, stat %d): %d mobs en %.0f s = %.1f s por mob (camina %.1f, pelea %.1f, descansa %.1f), muertes %d, XP %d, trabado %.0f s sin contar",
+		"%s %s nivel %d (vida %d, stat %d): %d mobs en %.0f s = %.1f s por mob (camina %.1f, pelea %.1f, descansa %.1f), muertes %d, XP %d, trabado %.0f s sin contar; oro %d (%.0f/h), materiales %d + %d escasos (%.0f + %.0f/h), equipo %d",
 		subarea,
 		class,
 		setup[1],
@@ -186,7 +210,14 @@ local function run(subarea: string, level: number, kills: number, limit: number)
 		sum.rest / n,
 		deaths,
 		xp,
-		stuckTotal + stuck
+		stuckTotal + stuck,
+		loot.gold,
+		loot.gold * 3600 / total,
+		loot.main,
+		loot.scarce,
+		loot.main * 3600 / total,
+		loot.scarce * 3600 / total,
+		loot.gear
 	)
 end
 

@@ -68,6 +68,11 @@ local APPROACH = 0.8
 local RETURN_SPEED = 1.6
 local RETURN_TIMEOUT = 10
 local HOME_RADIUS = 2.5
+-- Más abajo que esto de su sitio, el mob cayó bajo el suelo (el de una cueva es
+-- una capa fina) y vuelve a aparecer en su sitio: el límite se mide en plano y no
+-- lo notaba, y su sala no se limpiaba. Más que el alto de una meseta, para no
+-- reiniciar al que baja de ella persiguiendo.
+local FALL_DEPTH = 150
 -- Un jugador más lejos que esto (más allá del límite del mob) deja de ser su objetivo.
 local TARGET_LEASH_MARGIN = 10
 -- Los que pelean de lejos (KeepDistance) no retroceden más allá de esta parte
@@ -2115,8 +2120,9 @@ local function updateChase(mob: Mob, now: number)
 end
 
 local function updateReturn(mob: Mob, now: number)
-	local arrived = flatDistance(mob.root.Position, mob.home) <= HOME_RADIUS
-	if not arrived and now - mob.returnStarted < RETURN_TIMEOUT then
+	local fell = mob.root.Position.Y < mob.home.Y - FALL_DEPTH
+	local arrived = not fell and flatDistance(mob.root.Position, mob.home) <= HOME_RADIUS
+	if not arrived and not fell and now - mob.returnStarted < RETURN_TIMEOUT then
 		mob.humanoid:MoveTo(mob.home)
 		return
 	end
@@ -2828,6 +2834,11 @@ function MobService:Start()
 			end
 			if mob.state ~= "Dead" then
 				pcall(updateExtras, mob, now)
+			end
+			-- Cayó bajo el suelo: vuelve a su sitio en cualquier estado (antes de
+			-- que Roblox le borre la raíz por la altura de caída).
+			if mob.state ~= "Dead" and mob.state ~= "Return" and mob.root.Position.Y < mob.home.Y - FALL_DEPTH then
+				startReturn(mob)
 			end
 			local update = updaters[mob.state]
 			if update and mob.model.Parent then
