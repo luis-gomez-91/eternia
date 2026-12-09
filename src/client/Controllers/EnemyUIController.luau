@@ -9,6 +9,8 @@
 -- si están peleando, heridos o lanzando: fuera de combate el escenario se ve limpio.
 -- Los mobs con rango (Data/MobRanks) llevan el nombre y el borde de su color, la
 -- placa más grande, sus rasgos sobre el nombre y la barra siempre a la vista.
+-- Una brasa que late a la derecha de la barra avisa que el enemigo está
+-- ardiendo (quemaduras de Fuego, atributo BurningUntil).
 -- Todo es visual; la vida real la decide el servidor en los atributos.
 
 local CollectionService = game:GetService("CollectionService")
@@ -37,6 +39,9 @@ local FULL_CAST = 12
 local COMPACT_CAST = 5
 local GAP = 3
 local BADGE = 20
+local FULL_EMBER = 14
+local COMPACT_EMBER = 8
+local EMBER_PULSE = 4 -- radianes por segundo
 local NUMBER_LIFETIME = 0.8
 -- El rastro claro baja hasta la vida nueva después de esta pausa.
 local TRAIL_DELAY = 0.35
@@ -55,6 +60,9 @@ local ENRAGED_OUTLINE = Color3.fromRGB(255, 70, 45)
 -- curación canalizada (se corta pegándole).
 local CAST_COLOR = Color3.fromRGB(255, 150, 40)
 local CHANNEL_COLOR = Color3.fromRGB(120, 230, 140)
+-- Brasa: amarillo arriba y el naranja del fuego del Mage abajo (Data/Feedback).
+local EMBER_TOP = Color3.fromRGB(255, 225, 90)
+local EMBER_BOTTOM = Color3.fromRGB(255, 120, 35)
 
 -- Color del nivel según el del enemigo y el del jugador
 -- (Progression.Difficulty, GUIA-VISUAL.md "Enemigos").
@@ -93,6 +101,7 @@ type Plate = {
 	cast: Frame,
 	castFill: Frame,
 	castText: TextLabel,
+	ember: Frame,
 	full: boolean?,
 	casting: boolean?,
 }
@@ -168,6 +177,8 @@ local function layout(plate: Plate, full: boolean, casting: boolean)
 	plate.cast.Visible = casting
 	plate.cast.Position = UDim2.new(0.5, 0, 0, top + barHeight + GAP)
 	plate.cast.Size = UDim2.fromOffset(width, castHeight)
+	local ember = if full then FULL_EMBER else COMPACT_EMBER
+	plate.ember.Size = UDim2.fromOffset(ember, ember)
 	local height = top + barHeight + (if casting then GAP + castHeight else 0)
 	-- Margen a los dos lados para que la ficha del nivel quepa a la izquierda
 	-- y la barra quede centrada sobre el mob.
@@ -280,6 +291,22 @@ local function attachHealthBar(model: Model)
 	levelLabel.TextSize = 11
 	levelLabel.Parent = badge
 
+	-- Brasa de "ardiendo", a la derecha de la barra.
+	local ember = Instance.new("Frame")
+	ember.Name = "Burning"
+	ember.AnchorPoint = Vector2.new(0, 0.5)
+	ember.Position = UDim2.new(1, 4, 0.5, 0)
+	ember.BackgroundColor3 = Color3.new(1, 1, 1)
+	ember.BorderSizePixel = 0
+	ember.Visible = false
+	corner(ember, BADGE)
+	local emberGradient = Instance.new("UIGradient")
+	emberGradient.Rotation = 90
+	emberGradient.Color = ColorSequence.new(EMBER_TOP, EMBER_BOTTOM)
+	emberGradient.Parent = ember
+	stroke(ember, OUTLINE, 1)
+	ember.Parent = bar
+
 	local cast = barFrame(gui, "Cast")
 	cast.Visible = false
 	local castFill = barFill(cast, CAST_COLOR, 2)
@@ -370,6 +397,7 @@ local function attachHealthBar(model: Model)
 		cast = cast,
 		castFill = castFill,
 		castText = castText,
+		ember = ember,
 	}
 	layout(plate, TargetController.Get() == model, false)
 	plates[model] = plate
@@ -474,6 +502,12 @@ function EnemyUIController:Start()
 				plate.castFill.Size = UDim2.fromScale(math.clamp(progress, 0, 1), 1)
 			end
 			layout(plate, isTarget, casting)
+			local burningUntil = model:GetAttribute("BurningUntil")
+			local burning = typeof(burningUntil) == "number" and burningUntil > now
+			plate.ember.Visible = burning
+			if burning then
+				plate.ember.BackgroundTransparency = 0.25 + 0.25 * math.sin(now * EMBER_PULSE)
+			end
 			local health = model:GetAttribute("Health")
 			local maxHealth = model:GetAttribute("MaxHealth")
 			local hurt = typeof(health) == "number" and typeof(maxHealth) == "number" and health < maxHealth
