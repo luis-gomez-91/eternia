@@ -13,6 +13,8 @@
 -- espacios de la mochila. Los materiales no ocupan la mochila: en PC se ven
 -- debajo de ella cuando no hay un ítem elegido; en táctil, en su pestaña. La mochila
 -- también la usa el diálogo de vender y desmontar (InventoryController.Bag).
+-- Un ítem de la mochila se puede tirar (desde Raro, pulsando dos veces) o
+-- proteger con candado (ItemAction); el candado se ve en su celda.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -96,6 +98,12 @@ local BLOCKED = Color3.fromRGB(255, 140, 120)
 local TITLE = Color3.fromRGB(230, 190, 90)
 local TOAST_HOLD = 3
 local TOAST_MAX = 4 -- avisos a la vez; al pasarse, sale el más viejo
+local CONFIRM_TIME = 3 -- segundos para pulsar otra vez "Tirar"
+local LOCK_COLOR = Color3.fromRGB(240, 200, 90)
+local DISCARD_ARMED = Color3.fromRGB(170, 60, 50)
+-- Botones de candado y tirar del detalle: en táctil, de 44 px lado a lado.
+local TOOL = if TOUCH then 44 else 30
+local TOOLS_WIDTH = if TOUCH then 2 * TOOL + 6 else TOOL
 
 -- Lo que suma un ítem, en el orden en que se muestra. Las que son porcentaje.
 local STAT_ORDER = { "Main", "Stamina", "Armor", "Crit", "Haste" }
@@ -183,12 +191,82 @@ local function shrinkToFit(l: TextLabel, minSize: number)
 	l.TextScaled = true
 end
 
+-- Candado dibujado (sin imagen que subir): arco arriba y cuerpo abajo.
+local function padlock(parent: Instance, size: number, color: Color3): Frame
+	local holder = Instance.new("Frame")
+	holder.Name = "Padlock"
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.fromOffset(size, size)
+	holder.Parent = parent
+	local shackle = Instance.new("Frame")
+	shackle.Name = "Shackle"
+	shackle.AnchorPoint = Vector2.new(0.5, 0)
+	shackle.Position = UDim2.fromScale(0.5, 0.04)
+	shackle.Size = UDim2.fromScale(0.52, 0.6)
+	shackle.BackgroundTransparency = 1
+	shackle.Parent = holder
+	Instance.new("UICorner", shackle).CornerRadius = UDim.new(0.5, 0)
+	local ring = Instance.new("UIStroke")
+	ring.Thickness = math.max(1.5, size * 0.11)
+	ring.Color = color
+	ring.Parent = shackle
+	local body = Instance.new("Frame")
+	body.Name = "Body"
+	body.AnchorPoint = Vector2.new(0.5, 1)
+	body.Position = UDim2.fromScale(0.5, 1)
+	body.Size = UDim2.fromScale(0.8, 0.55)
+	body.BackgroundColor3 = color
+	body.BorderSizePixel = 0
+	body.ZIndex = 2
+	body.Parent = holder
+	corner(body, math.max(1, math.floor(size * 0.1)))
+	return holder
+end
+
+-- Tacho dibujado: tapa, asa y cuerpo con dos rayas.
+local function trashCan(parent: Instance, size: number, color: Color3): Frame
+	local holder = Instance.new("Frame")
+	holder.Name = "Trash"
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.fromOffset(size, size)
+	holder.Parent = parent
+	local function bar(name: string, position: UDim2, barSize: UDim2, anchor: Vector2): Frame
+		local frame = Instance.new("Frame")
+		frame.Name = name
+		frame.AnchorPoint = anchor
+		frame.Position = position
+		frame.Size = barSize
+		frame.BackgroundColor3 = color
+		frame.BorderSizePixel = 0
+		frame.Parent = holder
+		return frame
+	end
+	bar("Handle", UDim2.fromScale(0.5, 0.04), UDim2.fromScale(0.3, 0.1), Vector2.new(0.5, 0))
+	bar("Lid", UDim2.fromScale(0.5, 0.14), UDim2.fromScale(0.86, 0.1), Vector2.new(0.5, 0))
+	local body = Instance.new("Frame")
+	body.Name = "Body"
+	body.AnchorPoint = Vector2.new(0.5, 1)
+	body.Position = UDim2.fromScale(0.5, 0.98)
+	body.Size = UDim2.fromScale(0.62, 0.68)
+	body.BackgroundTransparency = 1
+	body.Parent = holder
+	local outline = Instance.new("UIStroke")
+	outline.Thickness = math.max(1.5, size * 0.09)
+	outline.Color = color
+	outline.Parent = body
+	for i, x in { 0.36, 0.64 } do
+		bar(`Line{i}`, UDim2.fromScale(x, 0.42), UDim2.new(0, math.max(1, size * 0.07), 0.42, 0), Vector2.new(0.5, 0))
+	end
+	return holder
+end
+
 type Square = {
 	button: TextButton,
 	icon: ImageLabel,
 	text: TextLabel, -- sin ítem, el nombre de la ranura; con ítem, su nivel
 	note: TextLabel, -- "no suma"
 	stroke: UIStroke,
+	lock: Frame, -- candado chico en la esquina
 }
 
 type Ui = {
@@ -208,7 +286,9 @@ type Ui = {
 	detailEffect: TextLabel,
 	action: TextButton,
 	actionOffHand: TextButton,
-	layoutActions: (both: boolean) -> (),
+	lockButton: TextButton,
+	discardButton: TextButton,
+	layoutActions: (both: boolean, tools: boolean) -> (),
 	materials: TextLabel,
 	toasts: Frame,
 	toggle: TextButton,
@@ -217,6 +297,8 @@ type Ui = {
 
 local ui: Ui
 local turned = 0
+-- "Tirar" pulsado una vez en un ítem desde Raro: espera la segunda.
+local armed: { id: string, untilTime: number }? = nil
 local portrait: Model? = nil
 
 local function turnPortrait()
@@ -260,6 +342,7 @@ end
 
 local function paint(square: Square, item: Items.Item?, emptyText: string, dim: boolean)
 	square.note.Visible = false
+	square.lock.Visible = item ~= nil and item.Locked == true
 	if not item then
 		square.icon.Image = ""
 		square.text.Text = emptyText
@@ -452,7 +535,29 @@ local function render()
 		local reason = blockReason(second)
 		setAction(ui.actionOffHand, reason or Locale.T("Inventory.OffHand"), reason == nil)
 	end
-	ui.layoutActions(second ~= nil)
+	ui.layoutActions(second ~= nil, inBag)
+	if inBag then
+		local glyph = ui.lockButton:FindFirstChild("Padlock")
+		local color = if item.Locked then LOCK_COLOR else MUTED
+		for _, part in glyph and glyph:GetDescendants() or {} do
+			if part:IsA("Frame") and part.BackgroundTransparency < 1 then
+				part.BackgroundColor3 = color
+			elseif part:IsA("UIStroke") then
+				part.Color = color
+			end
+		end
+		local isArmed = armed ~= nil and armed.id == item.Id and os.clock() < armed.untilTime
+		ui.discardButton.BackgroundColor3 = if isArmed then DISCARD_ARMED else CELL_COLOR
+		ui.discardButton.AutoButtonColor = not item.Locked
+		local trash = ui.discardButton:FindFirstChild("Trash")
+		for _, part in trash and trash:GetDescendants() or {} do
+			if part:IsA("Frame") and part.BackgroundTransparency < 1 then
+				part.BackgroundColor3 = if item.Locked then MUTED else TEXT
+			elseif part:IsA("UIStroke") then
+				part.Color = if item.Locked then MUTED else TEXT
+			end
+		end
+	end
 end
 
 local function setOpen(open: boolean)
@@ -591,7 +696,13 @@ local function buildUi(): Ui
 		note.TextStrokeTransparency = 0
 		shrinkToFit(note, 8)
 		note.Visible = false
-		return { button = button, icon = icon, text = text, note = note, stroke = stroke }
+		local lockSize = if TOUCH then 16 else 13
+		local lock = padlock(button, lockSize, LOCK_COLOR)
+		lock.AnchorPoint = Vector2.new(1, 0)
+		lock.Position = UDim2.new(1, -3, 0, 3)
+		lock.ZIndex = 3
+		lock.Visible = false
+		return { button = button, icon = icon, text = text, note = note, stroke = stroke, lock = lock }
 	end
 
 	-- Personaje, ranuras y stats: a la izquierda en PC, en su pestaña en táctil.
@@ -829,9 +940,101 @@ local function buildUi(): Ui
 	end
 	local action = actionButton("Action")
 	local actionOffHand = actionButton("ActionOffHand")
+
+	-- Candado y tirar (solo ítems de la mochila), a la izquierda de los botones.
+	local function toolButton(name: string): TextButton
+		local button = Instance.new("TextButton")
+		button.Name = name
+		button.Text = ""
+		button.AnchorPoint = Vector2.new(1, 0.5)
+		button.Size = UDim2.fromOffset(TOOL, TOOL)
+		button.BackgroundColor3 = CELL_COLOR
+		button.Parent = detail
+		corner(button, 6)
+		return button
+	end
+	local lockButton = toolButton("Lock")
+	local lockGlyph = padlock(lockButton, math.floor(TOOL * 0.55), TEXT)
+	lockGlyph.AnchorPoint = Vector2.new(0.5, 0.5)
+	lockGlyph.Position = UDim2.fromScale(0.5, 0.5)
+	local discardButton = toolButton("Discard")
+	local trash = trashCan(discardButton, math.floor(TOOL * 0.6), TEXT)
+	trash.AnchorPoint = Vector2.new(0.5, 0.5)
+	trash.Position = UDim2.fromScale(0.5, 0.5)
+
+	local function selectedBagItem(): Items.Item?
+		local current = selected
+		if not current or current.kind ~= "Bag" then
+			return nil
+		end
+		for _, item in inventory do
+			if item.Id == current.id then
+				return item
+			end
+		end
+		return nil
+	end
+	lockButton.Activated:Connect(function()
+		local item = selectedBagItem()
+		if not item then
+			return
+		end
+		FeedbackController.PlayUi("Click")
+		local id, value = item.Id, not item.Locked
+		task.spawn(function()
+			Remotes.Function("ItemAction"):InvokeServer("Lock", id, value)
+		end)
+	end)
+	discardButton.Activated:Connect(function()
+		local item = selectedBagItem()
+		if not item then
+			return
+		end
+		local itemName = InventoryController.ItemText(item)
+		if item.Locked then
+			FeedbackController.PlayUi("Error")
+			InventoryController.Toast(Locale.T("Inventory.LockedNote"), BLOCKED)
+			return
+		end
+		local now = os.clock()
+		local current = armed
+		if Items.ConfirmDiscard(item) and not (current and current.id == item.Id and now < current.untilTime) then
+			armed = { id = item.Id, untilTime = now + CONFIRM_TIME }
+			discardButton.BackgroundColor3 = DISCARD_ARMED
+			FeedbackController.PlayUi("Click")
+			InventoryController.Toast(Locale.T("Inventory.DiscardConfirm", { item = itemName }), BLOCKED)
+			task.delay(CONFIRM_TIME, function()
+				if armed and armed.id == item.Id and os.clock() >= armed.untilTime then
+					armed = nil
+					discardButton.BackgroundColor3 = CELL_COLOR
+				end
+			end)
+			return
+		end
+		armed = nil
+		discardButton.BackgroundColor3 = CELL_COLOR
+		selected = nil
+		local id = item.Id
+		task.spawn(function()
+			local ok, done = pcall(function()
+				return Remotes.Function("ItemAction"):InvokeServer("Discard", id)
+			end)
+			if ok and done then
+				FeedbackController.PlayUi("Click")
+				InventoryController.Toast(Locale.T("Loot.Discarded", { item = itemName }), TEXT)
+			else
+				FeedbackController.PlayUi("Error")
+			end
+		end)
+	end)
+
 	-- Con dos botones: uno sobre otro, y en táctil lado a lado para no achicarlos.
-	local function layoutActions(both: boolean)
+	-- `tools`: con candado y tirar (un ítem de la mochila).
+	local function layoutActions(both: boolean, tools: boolean)
 		actionOffHand.Visible = both
+		lockButton.Visible = tools
+		discardButton.Visible = tools
+		local actionsWidth = if both and TOUCH then 224 else 140
 		local textWidth = detailText
 		if both and TOUCH then
 			local width = 104
@@ -849,12 +1052,23 @@ local function buildUi(): Ui
 			action.Position = UDim2.new(1, -10, 0.5, 0)
 			action.Size = UDim2.fromOffset(130, ACTION_HEIGHT)
 		end
+		if tools then
+			local right = -actionsWidth - 6
+			if TOUCH then
+				discardButton.Position = UDim2.new(1, right, 0.5, 0)
+				lockButton.Position = UDim2.new(1, right - TOOL - 6, 0.5, 0)
+			else
+				lockButton.Position = UDim2.new(1, right, 0.5, -(TOOL / 2 + 2))
+				discardButton.Position = UDim2.new(1, right, 0.5, TOOL / 2 + 2)
+			end
+			textWidth -= TOOLS_WIDTH + 6
+		end
 		detailName.Size = UDim2.fromOffset(textWidth, 20)
 		detailInfo.Size = UDim2.fromOffset(textWidth, 16)
 		detailStats.Size = UDim2.fromOffset(textWidth, 32)
 		detailEffect.Size = UDim2.fromOffset(textWidth, EFFECT_HEIGHT - 4)
 	end
-	layoutActions(false)
+	layoutActions(false, false)
 
 	-- En táctil la mochila y el personaje usan todo el alto; con un ítem elegido
 	-- dejan lugar al detalle.
@@ -954,6 +1168,8 @@ local function buildUi(): Ui
 		detailEffect = detailEffect,
 		action = action,
 		actionOffHand = actionOffHand,
+		lockButton = lockButton,
+		discardButton = discardButton,
 		layoutActions = layoutActions,
 		materials = materialsLabel,
 		toasts = toasts,
@@ -997,14 +1213,23 @@ local function showToast(text: string, color: Color3)
 	end)
 end
 
-local function showLoot(item: Items.Item, given: boolean)
+-- Nombre del ítem con su rareza, en su color (texto enriquecido).
+function InventoryController.ItemText(item: Items.Item): string
 	local rarity = Items.Rarities[item.Rarity]
 	local itemName = Locale.T("Loot.ItemRarity", { name = Items.NameOf(item), rarity = Items.RarityName(item.Rarity) })
-	local name = `<font color="#{rarity.Color:ToHex()}">{itemName}</font>`
-	showToast(
-		Locale.T(if given then "Loot.Received" else "Loot.Lost", { item = name }),
-		if given then TEXT else BLOCKED
-	)
+	return `<font color="#{rarity.Color:ToHex()}">{itemName}</font>`
+end
+
+-- Aviso de una línea arriba de la barra (texto enriquecido).
+function InventoryController.Toast(text: string, color: Color3?)
+	showToast(text, color or TEXT)
+end
+
+-- `waiting`: no entró en la mochila y quedó en el suelo.
+local function showLoot(item: Items.Item, given: boolean, waiting: boolean?)
+	local name = InventoryController.ItemText(item)
+	local key = if given then "Loot.Received" elseif waiting then "Loot.Waiting" else "Loot.Lost"
+	showToast(Locale.T(key, { item = name }), if given then TEXT else BLOCKED)
 	if given then
 		FeedbackController.PlayLoot(item.Rarity)
 	else

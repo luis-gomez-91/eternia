@@ -2168,7 +2168,16 @@ local function awardRewards(mob: Mob)
 				repeated = data.Daily[mob.def.Id] == today
 				data.Daily[mob.def.Id] = today
 			end
-			InventoryService.RollLoot(player, mob.def, mob.level, mob.rank, repeated, lootOverride, hard)
+			InventoryService.RollLoot(
+				player,
+				mob.def,
+				mob.level,
+				mob.rank,
+				repeated,
+				lootOverride,
+				hard,
+				mob.root.Position
+			)
 			for _, listener in killListeners do
 				task.spawn(listener, player, mob.def.Id, subarea, xp)
 			end
