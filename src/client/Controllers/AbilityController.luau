@@ -327,8 +327,9 @@ local function updateCast()
 	end
 	local def = current.def
 	local target = current.target
-	-- El canalizado ya salió hacia su lugar: el objetivo puede irse.
-	if target and not current.channel then
+	-- El canalizado ya salió hacia su lugar: el objetivo puede irse. El aliado
+	-- de una cura no corta la carga: si se aleja, cura al más herido.
+	if target and not current.channel and not def.Single then
 		local range = (def.Range or 0) + CAST_RANGE_TOLERANCE
 		if not Targeting.IsAlive(target) or not Targeting.Distance(target, root.CFrame, range, ANY_DIRECTION) then
 			cancelCast()
@@ -352,7 +353,7 @@ local function updateCast()
 	if current.channel then
 		return -- terminó de canalizar: el servidor ya dio todos los pulsos
 	end
-	if target then
+	if target and not def.Single then
 		local position = target:GetPivot().Position
 		local flat = Vector3.new(position.X, root.Position.Y, position.Z)
 		if (flat - root.Position).Magnitude > 0.1 then
@@ -414,6 +415,11 @@ local function tryUse(slot: number | "Ultimate")
 	end
 	if AbilityData.NeedsTarget(def) and not target then
 		return -- nadie al alcance: no se gasta
+	end
+	-- Curas y escudos de un objetivo: al aliado elegido en el marco de grupo
+	-- (sin elegido, el servidor busca al más herido).
+	if def.Single then
+		target = TargetController.Ally()
 	end
 
 	-- Infusión de luz: esta vez la Luz sagrada sale sin carga.

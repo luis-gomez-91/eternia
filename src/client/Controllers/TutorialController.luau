@@ -41,6 +41,7 @@ local FeedbackController = require(script.Parent.FeedbackController)
 local QuestArrowController = require(script.Parent.QuestArrowController)
 local QuestController = require(script.Parent.QuestController)
 local SettingsController = require(script.Parent.SettingsController)
+local TargetFrameController = require(script.Parent.TargetFrameController)
 
 local TOUCH = UserInputService.TouchEnabled
 local DARK = Color3.fromRGB(25, 25, 30)
@@ -235,11 +236,13 @@ end
 local function buildPanel()
 	panel = Instance.new("Frame")
 	panel.Name = "Panel"
-	-- En PC, arriba al centro debajo de la fila de botones; en táctil, en la
-	-- izquierda, debajo de los botones de arriba (el centro queda para la pelea y a la
+	-- En PC, arriba al centro debajo del marco del objetivo; en táctil, en la
+	-- izquierda, debajo del marco del objetivo (el centro queda para la pelea y a la
 	-- derecha están el arco de habilidades y los paneles).
 	panel.AnchorPoint = if TOUCH then Vector2.zero else Vector2.new(0.5, 0)
-	panel.Position = if TOUCH then UDim2.fromOffset(8, 56) else UDim2.new(0.5, 0, 0, 64)
+	panel.Position = if TOUCH
+		then UDim2.fromOffset(8, TargetFrameController.Bottom)
+		else UDim2.new(0.5, 0, 0, TargetFrameController.Bottom)
 	panel.Size = UDim2.fromOffset(PANEL_WIDTH, 0)
 	panel.AutomaticSize = Enum.AutomaticSize.Y
 	panel.BackgroundColor3 = DARK

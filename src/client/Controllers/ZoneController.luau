@@ -29,6 +29,7 @@ local World = require(ReplicatedStorage.Shared.Data.World)
 local ZoneEvents = require(ReplicatedStorage.Shared.Data.ZoneEvents)
 local FeedbackController = require(script.Parent.FeedbackController)
 local QuestController = require(script.Parent.QuestController)
+local TargetFrameController = require(script.Parent.TargetFrameController)
 
 local TOUCH = UserInputService.TouchEnabled
 local DARK = Color3.fromRGB(25, 25, 30)
@@ -266,7 +267,7 @@ local function buildUi()
 	panel = Instance.new("Frame")
 	panel.Name = "EventPanel"
 	panel.AnchorPoint = if TOUCH then Vector2.new(0, 0) else Vector2.new(1, 0)
-	panel.Position = if TOUCH then UDim2.fromOffset(12, 4) else UDim2.new(1, -174, 0, 110) -- a la izquierda del minimapa, bajo la barra del jefe
+	panel.Position = if TOUCH then UDim2.fromOffset(12, TargetFrameController.Bottom) else UDim2.new(1, -174, 0, 110) -- a la izquierda del minimapa, bajo la barra del jefe
 	panel.Size = UDim2.fromOffset(PANEL_WIDTH, 0)
 	panel.AutomaticSize = Enum.AutomaticSize.Y
 	panel.BackgroundColor3 = DARK

@@ -64,16 +64,6 @@ local CHANNEL_COLOR = Color3.fromRGB(120, 230, 140)
 local EMBER_TOP = Color3.fromRGB(255, 225, 90)
 local EMBER_BOTTOM = Color3.fromRGB(255, 120, 35)
 
--- Color del nivel según el del enemigo y el del jugador
--- (Progression.Difficulty, GUIA-VISUAL.md "Enemigos").
-local DIFFICULTY_COLORS: { [Progression.Difficulty]: Color3 } = {
-	Gray = Color3.fromRGB(180, 180, 180),
-	Green = Color3.fromRGB(140, 210, 75),
-	Yellow = Color3.fromRGB(255, 220, 60),
-	Orange = Color3.fromRGB(255, 150, 40),
-	Red = Color3.fromRGB(255, 70, 60),
-}
-
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
@@ -514,7 +504,7 @@ function EnemyUIController:Start()
 			plate.gui.Enabled = isTarget or plate.ranked or hurt or casting or model:GetAttribute("InCombat") == true
 			local level = model:GetAttribute("Level")
 			if plate.gui.Enabled and isTarget and typeof(level) == "number" then
-				local color = DIFFICULTY_COLORS[Progression.Difficulty(level, myLevel)]
+				local color = Progression.DifficultyColors[Progression.Difficulty(level, myLevel)]
 				plate.levelLabel.Text = tostring(level)
 				plate.levelLabel.TextColor3 = color
 				plate.badgeStroke.Color = color

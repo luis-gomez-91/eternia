@@ -363,6 +363,26 @@ local function mostHurt(player: Player, position: Vector3, radius: number): Mode
 	return best
 end
 
+-- Aliado al que va una cura o escudo de un objetivo: el que eligió el jugador
+-- en el marco de grupo (`target`, su personaje) si está vivo y a menos de
+-- `radius`; si no eligió o no vale, el más herido.
+local function chosenAlly(player: Player, position: Vector3, radius: number, target: unknown): Model?
+	if typeof(target) == "Instance" and target:IsA("Model") and Players:GetPlayerFromCharacter(target) then
+		local humanoid = target:FindFirstChildOfClass("Humanoid")
+		local otherRoot = target:FindFirstChild("HumanoidRootPart")
+		if
+			humanoid
+			and humanoid.Health > 0
+			and otherRoot
+			and otherRoot:IsA("BasePart")
+			and (target == player.Character or (otherRoot.Position - position).Magnitude <= radius)
+		then
+			return target
+		end
+	end
+	return mostHurt(player, position, radius)
+end
+
 -- Gracia divina: las curaciones a un aliado con poca vida son más fuertes.
 local function graceBonus(player: Player, character: Model): number
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
@@ -1421,12 +1441,12 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 		return true, enemy
 	end,
 
-	-- Con Single cura solo al aliado más herido (Luz sagrada, Imposición de
+	-- Con Single cura solo al aliado elegido en el marco de grupo, o al más herido (Luz sagrada, Imposición de
 	-- manos, Palabra sagrada) y, con Absorb, le deja además un escudo. Con
 	-- Ticks cura en el tiempo (Renovar). El aliado se elige al usarla, para
 	-- que el efecto se dibuje sobre él.
-	Heal = function(player, _state, root, def)
-		local ally = if def.Single then mostHurt(player, root.Position, def.Radius or 0) else nil
+	Heal = function(player, _state, root, def, target)
+		local ally = if def.Single then chosenAlly(player, root.Position, def.Radius or 0, target) else nil
 		if def.Single and not ally then
 			return false
 		end
@@ -1460,9 +1480,9 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 		return true, ally
 	end,
 
-	-- Barrera de maná: escudo propio. Con Single (Escudo de luz), al aliado más
-	-- herido, con Gracia (absorbe más) y Tiempo prestado (más daño unos segundos).
-	Shield = function(player, state, root, def)
+	-- Barrera de maná: escudo propio. Con Single (Escudo de luz), al aliado
+	-- elegido o al más herido, con Gracia (absorbe más) y Tiempo prestado (más daño unos segundos).
+	Shield = function(player, state, root, def, target)
 		local character = root.Parent
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		if not character or not character:IsA("Model") or not humanoid then
@@ -1473,7 +1493,7 @@ local activeHandlers: { [AbilityData.ActiveKind]: Handler } = {
 			character:SetAttribute("ShieldUntil", workspace:GetServerTimeNow() + (def.Duration :: number))
 			return true
 		end
-		local ally = mostHurt(player, root.Position, def.Radius or 0)
+		local ally = chosenAlly(player, root.Position, def.Radius or 0, target)
 		if not ally then
 			return false
 		end

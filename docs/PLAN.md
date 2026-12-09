@@ -727,7 +727,7 @@ Las reducciones de daño se multiplican entre sí (Piel de hierro con Muro de es
 
 #### Paladín: sus 3 ramas
 
-Las 3 usan las mismas habilidades de clase (Golpe sagrado, Consagración y Luz sanadora) y la Energía que carga la maza (10 por golpe). Solo Sagrado tiene un hechizo con carga (Luz sagrada). Para curar no hay que elegir aliado: las curaciones de una sola persona van al aliado más herido a menos de 30 studs (o a uno mismo).
+Las 3 usan las mismas habilidades de clase (Golpe sagrado, Consagración y Luz sanadora) y la Energía que carga la maza (10 por golpe). Solo Sagrado tiene un hechizo con carga (Luz sagrada). Para curar no hace falta elegir aliado: las curaciones de una sola persona van al aliado elegido en el marco de grupo si está a menos de 30 studs y, si no hay ninguno, al más herido a menos de 30 studs (o a uno mismo).
 
 **Paladín de Protección (tank):** auras, amenaza y algo de curación propia. La Consagración de la tabla ya es activa de clase, así que la rama la mejora con Suelo bendito y su lugar lo ocupa Aura de devoción.
 
@@ -864,7 +864,7 @@ El rango sube un 10% el bono de daño de Furia salvaje y el crítico de Tiro cer
 
 #### Sacerdote: sus 3 ramas
 
-Las 3 usan las mismas habilidades de clase (Castigo, Curación y Nova sagrada) y el Maná (150, se recupera 2% por segundo). Solo hay hechizos con carga en Círculo de sanación (Luz) y Tortura mental (canalizada, Sombra); Disciplina no carga nada. Como en el Paladín, las curaciones de una sola persona van al aliado más herido a menos de 30 studs (o a uno mismo), y la curación por daño también.
+Las 3 usan las mismas habilidades de clase (Castigo, Curación y Nova sagrada) y el Maná (150, se recupera 2% por segundo). Solo hay hechizos con carga en Círculo de sanación (Luz) y Tortura mental (canalizada, Sombra); Disciplina no carga nada. Como en el Paladín, las curaciones y escudos de una sola persona van al aliado elegido en el marco de grupo o, sin elegido, al más herido a menos de 30 studs (o a uno mismo); la curación por daño va siempre al más herido.
 
 **Sacerdote de Luz (sanador):** curación directa, en el tiempo y en área. La Curación de la tabla ya es activa de clase, así que la rama la mejora con Plegaria y su lugar lo ocupa Palabra sagrada. Su definitiva es el Himno divino, que también es la provisoria del Sacerdote: en Luz se sube con puntos desde el nivel 50, como las demás definitivas.
 
@@ -1007,6 +1007,7 @@ Los valores de las pasivas son los del rango 5. Malignidad y Tormento suman tamb
 - **Barra:** ataque básico, esquivar, 6 habilidades y la definitiva. En móvil, botones en arco alrededor del pulgar derecho.
 - **Esquivar:** un dash corto con 2 cargas que se recuperan en 4 segundos.
 - **Fijar objetivo:** automático al enemigo más cercano en el centro de la pantalla, con botón para cambiar. Las habilidades que necesitan objetivo van siempre al fijado; si está fuera de alcance no se usan (no saltan a otro enemigo). Sin objetivo fijado, van al primero al frente.
+- **Marco del objetivo:** arriba al centro, algo a la izquierda, como en WoW pero limpio: retrato, nivel con el color de dificultad, nombre y rango con su color, vida, barra de hechizo, efectos con su cuenta y, al lado, a quién persigue el enemigo (objetivo del objetivo). En móvil, compacto y sin retrato. Un clic o toque en el marco de un compañero lo elige para las curaciones de una sola persona; el marco lo muestra mientras esté elegido.
 - **PC y consola:** teclas 1 a 6, Q para esquivar, R para la definitiva, T para cambiar de objetivo, I para la mochila, K para la pantalla de habilidades y O para las opciones, todo reasignable en el menú de opciones (salvo el ataque básico con el clic y el movimiento). Las teclas, los gráficos y el volumen se guardan en el perfil del jugador.
 
 ### Stats

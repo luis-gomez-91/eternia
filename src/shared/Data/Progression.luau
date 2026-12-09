@@ -138,6 +138,16 @@ function Progression.Difficulty(mobLevel: number, playerLevel: number): Difficul
 end
 
 -- XP según el color de dificultad (PLAN.md, "Reglas de dificultad").
+-- Color del nivel de un enemigo según la dificultad (GUIA-VISUAL.md, "Enemigos"):
+-- lo usan la placa y el marco del objetivo.
+Progression.DifficultyColors = {
+	Gray = Color3.fromRGB(180, 180, 180),
+	Green = Color3.fromRGB(140, 210, 75),
+	Yellow = Color3.fromRGB(255, 220, 60),
+	Orange = Color3.fromRGB(255, 150, 40),
+	Red = Color3.fromRGB(255, 70, 60),
+} :: { [Difficulty]: Color3 }
+
 Progression.DifficultyXp = { Gray = 0, Green = 0.7, Yellow = 1, Orange = 1.1, Red = 1.2 } :: { [Difficulty]: number }
 
 -- XP que da matar un mob de `mobLevel` que vale `xp` en ese nivel

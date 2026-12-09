@@ -11,7 +11,7 @@ local Ticking = require(script.Parent.Ticking)
 export type Kind = "Corruption" | "Weakness"
 
 local trackers: { [Kind]: Ticking.Tracker } = {
-	Corruption = Ticking.new(),
+	Corruption = Ticking.new("CorruptedUntil"), -- se ve en el marco del objetivo
 	Weakness = Ticking.new(),
 }
 

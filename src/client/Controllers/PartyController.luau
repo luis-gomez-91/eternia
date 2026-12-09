@@ -6,7 +6,9 @@
 --     el panel: los miembros (el líder los hace líder o los expulsa), salir del
 --     grupo y los demás jugadores del servidor, con los amigos primero, para invitarlos.
 --   * Marcos de los compañeros a la izquierda: nombre, nivel, líder y vida
---     (atributos PartyHealth y PartyMaxHealth que publica el servidor).
+--     (atributos PartyHealth y PartyMaxHealth que publica el servidor). Un clic
+--     o toque elige a ese compañero para las curas (TargetController.ToggleAlly)
+--     y el marco elegido lleva un borde verde; otro clic lo suelta.
 --   * Avisos con botones: invitación (aceptar o rechazar) y el líder cruzó un
 --     portal (seguirlo o quedarse), con la cuenta de los segundos que quedan.
 --   * Avisos cortos: se unió, salió, nuevo líder, rechazos y errores.
@@ -24,6 +26,8 @@ local Locale = require(ReplicatedStorage.Shared.Locale)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local FeedbackController = require(script.Parent.FeedbackController)
 local SettingsController = require(script.Parent.SettingsController)
+local TargetController = require(script.Parent.TargetController)
+local TargetFrameController = require(script.Parent.TargetFrameController)
 local MenuIcon = require(script.Parent.Parent.Util.MenuIcon)
 
 local TOUCH = UserInputService.TouchEnabled
@@ -36,6 +40,7 @@ local ACCENT = Color3.fromRGB(240, 190, 50)
 local WARN = Color3.fromRGB(255, 140, 120)
 local HEALTH = Color3.fromRGB(90, 200, 90)
 local HEALTH_LOW = Color3.fromRGB(220, 70, 60)
+local CHOSEN = Color3.fromRGB(120, 230, 140) -- borde del compañero elegido para las curas
 local PANEL_SIZE = Vector2.new(400, 440)
 -- Botones de 44 px o más en pantallas táctiles (GUIA-VISUAL-TECNICA.md).
 local ROW_HEIGHT = if TOUCH then 48 else 40
@@ -189,8 +194,10 @@ local function buildFrames(): Frame
 	list.Name = "Members"
 	list.BackgroundTransparency = 1
 	-- En PC debajo del selector de clase provisorio; en táctil a su derecha y
-	-- más chicos, porque debajo está el joystick.
-	list.Position = if TOUCH then UDim2.fromOffset(156, 60) else UDim2.fromOffset(12, 290)
+	-- más chicos, porque debajo está el joystick (y arriba, el marco del objetivo).
+	list.Position = if TOUCH
+		then UDim2.fromOffset(156, TargetFrameController.Bottom + 56)
+		else UDim2.fromOffset(12, 290)
 	list.Size = UDim2.fromOffset(FRAME_SIZE.X, 0)
 	list.AutomaticSize = Enum.AutomaticSize.Y
 	list.Parent = gui
@@ -206,7 +213,7 @@ local function buildFrames(): Frame
 	return list
 end
 
-type MemberFrame = { root: Frame, name: TextLabel, fill: Frame, health: TextLabel, other: Player }
+type MemberFrame = { root: Frame, name: TextLabel, fill: Frame, health: TextLabel, chosen: UIStroke, other: Player }
 
 local frames: { MemberFrame } = {}
 
@@ -244,11 +251,29 @@ local function buildMemberFrame(parent: Frame, other: Player, order: number): Me
 	health.TextXAlignment = Enum.TextXAlignment.Center
 	health.TextStrokeTransparency = 0.5
 	health.ZIndex = 2
-	return { root = root, name = name, fill = fill, health = health, other = other }
+	local chosen = Instance.new("UIStroke")
+	chosen.Color = CHOSEN
+	chosen.Thickness = 2
+	chosen.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	chosen.Enabled = false
+	chosen.Parent = root
+	-- Todo el marco es el botón para elegirlo.
+	local pick = Instance.new("TextButton")
+	pick.Name = "Pick"
+	pick.BackgroundTransparency = 1
+	pick.Text = ""
+	pick.Size = UDim2.fromScale(1, 1)
+	pick.ZIndex = 3
+	pick.Parent = root
+	pick.Activated:Connect(function()
+		TargetController.ToggleAlly(other)
+	end)
+	return { root = root, name = name, fill = fill, health = health, chosen = chosen, other = other }
 end
 
 local function paintFrame(frame: MemberFrame)
 	local other = frame.other
+	frame.chosen.Enabled = TargetController.AllyPlayer() == other
 	local leader = party ~= nil and (party :: Party.Party).Leader == other.UserId
 	frame.name.Text = (if leader then "★ " else "")
 		.. other.DisplayName
