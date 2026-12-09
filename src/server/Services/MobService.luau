@@ -2511,17 +2511,18 @@ function MobService.Promote(zone: string, rank: MobRanks.Rank): (Model?, World.S
 end
 
 -- Solo en Studio: ServerStorage.MobRank:Invoke(mobId, rango, rasgos?) cambia el
--- primer mob vivo de ese Id por uno con rango ("Rare", "Epic", "Legendary") y,
--- si se dan, esos rasgos ({ "Venom", "Burst" }). Devuelve el modelo nuevo.
+-- primer mob vivo de ese Id (o ese modelo, si se da un Model) por uno con rango
+-- ("Rare", "Epic", "Legendary"; nil: Normal) y, si se dan, esos rasgos
+-- ({ "Venom", "Burst" }). Devuelve el modelo nuevo.
 local function createRankTool()
 	local bindable = Instance.new("BindableFunction")
 	bindable.Name = "MobRank"
-	bindable.OnInvoke = function(mobId: string, rank: MobRanks.Rank, traits: { MobRanks.Trait }?): Model?
+	bindable.OnInvoke = function(which: string | Model, rank: MobRanks.Rank?, traits: { MobRanks.Trait }?): Model?
 		for _, mob in mobs do
 			local spawn = mob.spawn
-			if spawn and mob.def.Id == mobId and mob.state ~= "Dead" then
+			if spawn and (mob.def.Id == which or mob.model == which) and mob.state ~= "Dead" then
 				despawn(mob)
-				return spawnMob(MobData.Mobs[mobId], spawn.Position, spawn, nil, nil, rank, traits).model
+				return spawnMob(MobData.Mobs[mob.def.Id], spawn.Position, spawn, nil, nil, rank, traits).model
 			end
 		end
 		return nil

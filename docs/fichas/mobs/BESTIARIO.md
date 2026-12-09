@@ -196,3 +196,37 @@ Con el piloto de la vuelta por mob (`tools/travel`, Warrior con el set Común de
 - El oro crece con el nivel del mob, como su XP. Un jugador de verdad tarda más por mob que el piloto (unos 20 s), así que gana unos dos tercios de esto: unos 70 materiales y entre 800 y 1.500 de oro por hora entre los niveles 6 y 15, sin contar encargos ni mazmorras.
 - **Decisión (Claude):** `Data/MobLoot` queda como está. El herrero todavía no tiene precios: estos números son la base para ponerlos, con la regla de [PLAN.md](../../PLAN.md#economía-y-monedas) de que un +10 tome de 6 a 8 horas de juego.
 - **Dentro de una mazmorra** (Guarida en normal, solo, nivel 15): los mobs dan su botín de siempre (oro, materiales y equipo en el suelo de la cueva), los jefes su tabla (Gruñón soltó sus Guanteletes del Cazador, la Madre Araña su Escudo, ambos únicos, y Krag una secundaria Rara), los que llaman los jefes no dan nada, el cofre final dio 160 de oro y 10 Insignias, y el cofre de la sala opcional, 30 de oro y una pieza directo a la mochila.
+
+### Medido en el juego: rangos (9 dic 2026)
+
+Con el piloto de rangos (`RankClient` de `tools/travel`: Warrior con el set Común de su nivel, la misma rotación que la vuelta por mob, sin esquivar ni alejarse; cada mob se cambia por uno con [rango](../../PLAN.md#rangos-de-los-mobs) con `MobRank`, rasgos al azar, hasta 3 intentos). La vida perdida suma todo el daño recibido (con lo que se regenera entre golpes puede pasar del 100% sin morir); "mínimo" es lo más bajo que llegó la vida.
+
+|Mob (nivel)|Rango y rasgos|Warrior|Pelea|Vida perdida (mínimo)|Muertes|
+|---|---|---|---|---|---|
+|Lobo Gris (5)|Normal (con otro de la manada)|6|8 s|14% (91%)|0|
+|Lobo Gris (6)|Raro: Pide ayuda|6|21 s|57% (61%)|0|
+|Araña (4)|Raro: Piel dura|6|19 s|26% (89%)|0|
+|Lobo Gris (5)|Legendario: Pide ayuda, Furia, Escudo|6|3 intentos de unos 43 s|—|3|
+|Araña (4)|Legendario: Pide ayuda, Piel dura, Escudo|6|3 intentos de unos 44 s|—|3|
+|Escorpión (15)|Normal|15|7 s|10% (92%)|0|
+|Escorpión (14)|Raro: Veloz|15|10 s|14% (90%)|0|
+|Bandido (14)|Raro: Piel dura, en su campamento|15|21 s|54% (63%)|0|
+|Escorpión (14)|Legendario: Pide ayuda, Escudo, Veneno|15|3 intentos de unos 38 s (le dejó el 41%)|—|3|
+|Bandido (14)|Legendario: Pide ayuda, Furia, Piel dura, en su campamento|15|3 intentos de unos 20 s (le dejó el 72%)|—|3|
+
+Épico, con vida ×5 (como estaba) y con ×7 (como queda):
+
+|Mob (nivel)|Rasgos|Vida|Pelea|Vida perdida (mínimo)|Muertes|
+|---|---|---|---|---|---|
+|Lobo Gris (6)|Veneno, Veloz|×5|25 s|62% (57%)|0|
+|Araña (5)|Escudo, Veloz|×5|21 s|49% (69%)|0|
+|Escorpión (14)|Furia, Veneno|×5|18 s|70% (44%)|0|
+|Bandido (15)|Piel dura, Pide ayuda, en su campamento|×5|3 intentos (le dejó el 15%)|—|3|
+|Lobo Gris (5)|Veloz, Pide ayuda|×7|39 s|81% (54%)|0|
+|Araña (4)|Furia, Estallido|×7|24 s|46% (74%)|0|
+|Escorpión (15)|Escudo, Veloz|×7|45 s|114% (24%)|0|
+
+- **Raro:** de 1,4 a 2,6 veces un mob normal y se pierde a lo sumo media vida: un poco más de trabajo por ×3 de XP, como se buscaba. Queda como está.
+- **Épico:** con ×5 caía en 18 a 25 s, apenas 3 veces un normal, poco para el mob que sale una vez cada 15 minutos por zona con ×8 de XP. **Decisión (Claude):** vida ×7. Ahora tarda de 24 a 45 s y deja al jugador entre el 24% y el 74%, sin matarlo. En un campamento de bandidos (el grupo entra a la pelea con él) mata a un Warrior solo, igual que antes: ahí conviene sacarlo del campamento o ir con alguien.
+- **Legendario:** solo, mata 3 veces de 3 en 20 a 45 s cada vez y lo más que se le sacó fue el 59% de la vida: pide grupo, como dice el plan. Con dos o tres jugadores se llega (al escorpión le sacó el 59% en 38 s solo). Queda como está.
+- Lo que no mide: un jugador que esquiva los ataques avisados (`RankQuake`, `RankNova`) o que interrumpe "Pide ayuda" pierde bastante menos; el piloto no hace nada de eso.

@@ -42,7 +42,7 @@ MobRanks.Ranks = {
 		Color = Items.Rarities.Rare.Color,
 	},
 	Epic = {
-		Health = 5,
+		Health = 7,
 		Damage = 1.4,
 		Xp = 8,
 		Scale = 1.25,

@@ -85,4 +85,32 @@ remote.OnServerInvoke = function(p, level: number, subareaId: string)
 	}
 end
 remote.Parent = RS
+
+-- Pelea de rangos (RankClient): cambia el mob de ese Id más cercano al jugador,
+-- en su subárea, por uno con rango (nil: Normal) y devuelve dónde quedó.
+local rankRemote = RS:FindFirstChild("DevRank") or Instance.new("RemoteFunction")
+rankRemote.Name = "DevRank"
+rankRemote.OnServerInvoke = function(p, mobId: string, rank: string?, traits: { string }?)
+	local at = p.Character:GetPivot().Position
+	local subarea = World.SubareaAt(at)
+	local best, bestDistance = nil, math.huge
+	for _, mob in workspace.Enemies:GetChildren() do
+		local here = World.SubareaAt(mob:GetPivot().Position)
+		local d = (mob:GetPivot().Position - at).Magnitude
+		if
+			mob:GetAttribute("MobId") == mobId
+			and (mob:GetAttribute("Health") or 0) > 0
+			and here
+			and subarea
+			and here.Id == subarea.Id
+			and d < bestDistance
+		then
+			best, bestDistance = mob, d
+		end
+	end
+	-- La posición: con streaming, el modelo todavía no llegó al cliente.
+	local model = best and SS.MobRank:Invoke(best, rank, traits)
+	return model and model:GetPivot().Position
+end
+rankRemote.Parent = RS
 return `ok {player.Name} {player:GetAttribute("Level")} {player:GetAttribute("Class")}`
