@@ -312,7 +312,10 @@ local function fill(view: View, markers: { Marker })
 			local name = outlined(anchor, marker.Name, if TOUCH then 10 else 12, TEXT)
 			name.AnchorPoint = Vector2.new(0.5, 0)
 			name.Position = UDim2.fromOffset(0, 7)
-			name.Size = UDim2.fromOffset(140, 14)
+			-- En dos líneas si no cabe: "Tumba del Faraón Olvidado" se salía del mapa.
+			name.Size = UDim2.fromOffset(140, 28)
+			name.TextWrapped = true
+			name.TextYAlignment = Enum.TextYAlignment.Top
 			gui = anchor
 		end
 		table.insert(view.items, { marker = marker, gui = gui })

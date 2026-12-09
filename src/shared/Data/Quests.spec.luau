@@ -163,6 +163,60 @@ return function(t: any)
 		end
 	end)
 
+	t.test("los puntos de las historias quedan fuera de la detección de los mobs hostiles", function()
+		for _, def in Quests.List do
+			if def.Kind ~= "Story" then
+				continue
+			end
+			for _, objective in def.Objectives do
+				for index, point in objective.Points or {} do
+					for _, spawn in World.Subareas[def.Subarea].Spawns do
+						local mob = Mobs.Mobs[spawn.Mob]
+						local away = ((point - spawn.Position) * Vector3.new(1, 0, 1)).Magnitude
+						if not mob.Neutral and away < mob.AggroRange then
+							error(`{def.Id}: el punto {index} queda a {math.round(away)} studs de {spawn.Mob}`)
+						end
+					end
+				end
+			end
+		end
+	end)
+
+	-- Al doble de su detección: el camino hasta el punto rodea lo que haya
+	-- alrededor del élite (el anillo de rocas del nido del Escorpión Rey). No
+	-- cuentan los élites que otro encargo de la subárea pide matar (los
+	-- Centuriones de los barrios, con un sello cada uno).
+	t.test("los puntos de los encargos quedan lejos de los élites (se hacen solos)", function()
+		local hunted = {}
+		for _, def in Quests.List do
+			for _, objective in def.Objectives do
+				if def.Kind == "Task" and objective.Kind == "Kill" then
+					hunted[`{def.Subarea}.{objective.Mob}`] = true
+				end
+			end
+		end
+		for _, def in Quests.List do
+			if def.Kind ~= "Task" then
+				continue
+			end
+			for _, objective in def.Objectives do
+				for _, point in objective.Points or {} do
+					for _, spawn in World.Subareas[def.Subarea].Spawns do
+						local mob = Mobs.Mobs[spawn.Mob]
+						local away = ((point - spawn.Position) * Vector3.new(1, 0, 1)).Magnitude
+						if
+							mob.Template == "Elite"
+							and not hunted[`{def.Subarea}.{spawn.Mob}`]
+							and away < mob.AggroRange * 2
+						then
+							error(`{def.Id}: un punto queda a {math.round(away)} studs de {spawn.Mob}`)
+						end
+					end
+				end
+			end
+		end
+	end)
+
 	t.test("la historia 4 pide el colmillo del élite y los tótems de los 3 capataces", function()
 		local state = Quests.NewState()
 		state.Done.BlackRoots = true

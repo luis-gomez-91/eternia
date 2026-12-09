@@ -330,8 +330,9 @@ Quests.List = {
 				Channel = 5,
 				Prop = "Root",
 				Wake = { Mob = "MossGuardian", Level = 9, Count = 2 },
-				-- Raíces negras al pie de la colina, entre los campamentos.
-				Points = { sw(60, -110), sw(230, -100), sw(296, -190), sw(60, -212) },
+				-- Raíces negras al pie de la colina, entre los campamentos (lejos de
+				-- los capataces).
+				Points = { sw(60, -110), sw(230, -100), sw(295, -212), sw(60, -212) },
 			},
 		},
 		XpShare = 0.028,
@@ -392,8 +393,9 @@ Quests.List = {
 				Channel = 3,
 				Prop = "Altar",
 				-- Los 4 obeliscos de la avenida de la Ciudad Enterrada, 2 antes y 2
-				-- después de la plaza del obelisco gigante.
-				Points = { rs(195, -225), rs(265, -225), rs(195, -300), rs(265, -300) },
+				-- después de la plaza del obelisco gigante, fuera del alcance de
+				-- los barrios.
+				Points = { rs(195, -225), rs(265, -225), rs(200, -278), rs(255, -295) },
 			},
 		},
 		XpShare = 0.045,
@@ -507,8 +509,9 @@ Quests.List = {
 				Count = 4,
 				Channel = 3,
 				-- Balizas de la ruta de caravanas: dos en las dunas, una en el
-				-- rellano de la meseta y otra en su cima.
-				Points = { rs(-355, 45), rs(-20, -150), rs(-228, -128), rs(-230, -280) },
+				-- rellano de la meseta y otra en su cima, junto a donde llega el
+				-- camino (fuera del alcance del Escorpión Rey, en su nido).
+				Points = { rs(-355, 45), rs(-20, -150), rs(-228, -128), rs(-228, -232) },
 			},
 		},
 		XpShare = 0.024,
