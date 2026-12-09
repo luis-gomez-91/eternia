@@ -271,7 +271,7 @@ Ability.FlameWall.Desc,A wall of fire in front of you that burns anyone in it.,D
 Ability.FlameWall.Rank5,Rank 5: lasts 9 seconds instead of 6.,Efecto extra en el rango 5,,Rango 5: dura 9 segundos en vez de 6.
 Ability.MeteorShower.Desc,Meteors fall on an area after 1 second.,Descripción de habilidad,,Caen meteoros en un área después de 1 segundo.
 Ability.MeteorShower.Rank5,Rank 5: 4 meteors instead of 3.,Efecto extra en el rango 5,,Rango 5: caen 4 meteoros en vez de 3.
-Ability.Phoenix.Desc,"For 10 seconds you deal more damage, and if you die you come back with half your health (once per fight).",Descripción de habilidad,,"Durante 10 segundos haces más daño, y si mueres vuelves con la mitad de la vida (una vez por combate)."
+Ability.Phoenix.Desc,"You fly a short way forward. For 10 seconds you deal more damage, and if you die you come back with half your health (once per fight).",Descripción de habilidad,,"Vuelas un trecho hacia adelante. Durante 10 segundos haces más daño, y si mueres vuelves con la mitad de la vida (una vez por combate)."
 Ability.Ignition.Desc,Critical fire hits keep the enemy burning {seconds} s longer.,Descripción de pasiva (valor del rango actual),,Los críticos de fuego dejan al enemigo ardiendo {seconds} s más.
 Ability.RisingHeat.Desc,"Each Fireball hit gives +{percent}% critical chance, up to 5 times. Resets on a critical hit.",Descripción de pasiva (valor del rango actual),,"Cada Bola de fuego que acierta da +{percent}% de crítico, hasta 5 veces. Se reinicia al hacer un crítico."
 Ability.EmberSkin.Desc,Enemies that hit you in melee burn for {damage} damage per second for 3 seconds.,Descripción de pasiva (valor del rango actual),,Quien te golpea cuerpo a cuerpo se quema: {damage} de daño por segundo durante 3 segundos.

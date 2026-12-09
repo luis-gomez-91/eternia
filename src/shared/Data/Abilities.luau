@@ -44,8 +44,8 @@ export type BasicAttack = {
 --   Leap: salto hacia atrás.
 --   Shield: escudo que absorbe daño (fracción de la vida máxima) por un tiempo.
 --   Wall: muro delante del personaje que daña y quema a quien esté en él, en pulsos.
---   Transform: definitiva que da más daño por un tiempo, puede revivir una vez
---     y puede agrandar al personaje (Scale).
+--   Transform: definitiva que da más daño por un tiempo, puede revivir una vez,
+--     agrandar al personaje (Scale) y hacerlo volar un trecho (Flight).
 --   Barrage: canalizado que dispara un proyectil al objetivo en cada pulso.
 --   Taunt: el enemigo pasa a atacar al que la usa (amenaza más alta que nadie).
 --   Guard: el que la usa (y con Radius, sus aliados cercanos) recibe menos daño;
@@ -192,6 +192,10 @@ export type ActiveDef = {
 	NoCooldowns: boolean?, -- SelfBuff: las activas no tienen espera mientras dura
 	Jump: boolean?, -- Charge: salta en vez de correr
 	Scale: number?, -- Transform: tamaño del personaje mientras dura
+	-- Transform: vuelo corto hacia adelante al activarla (Fénix): `Flight`
+	-- studs en `FlightTime` s, en arco.
+	Flight: number?,
+	FlightTime: number?,
 	Reduction: number?, -- Guard: fracción menos de daño recibido (0,4 = 40% menos)
 	-- Paladín (PLAN.md, "Paladín: sus 3 ramas").
 	Single: boolean?, -- Heal: cura al aliado más herido a menos de Radius en vez de a todos
@@ -1226,6 +1230,8 @@ local Actives: { [string]: ActiveDef } = {
 		Duration = 10,
 		DamageBonus = 0.3,
 		Revive = 0.5,
+		Flight = 30,
+		FlightTime = 1.2,
 	},
 
 	-- Sacerdote

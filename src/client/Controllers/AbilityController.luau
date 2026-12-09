@@ -70,6 +70,8 @@ local BARS_HEIGHT = HEALTH_BAR_HEIGHT + RESOURCE_BAR_HEIGHT + 8
 local BLINK_WALL_MARGIN = 2
 -- Salto de la Retirada: velocidad hacia arriba al empezar.
 local LEAP_UP_SPEED = 28
+-- Vuelo de Fénix: altura del arco, en studs.
+local FLIGHT_HEIGHT = 7
 local SLOT_SIZE = 56
 -- Igual que en el servidor: la Embestida se detiene a esta distancia del borde.
 local CHARGE_STOP_DISTANCE = 2.5
@@ -197,6 +199,12 @@ local function leap(root: BasePart, def: AbilityData.ActiveDef)
 	Dash.Start(root, back, (def.Distance :: number) / duration, duration)
 end
 
+-- Fénix: vuelo corto hacia adelante, en arco de FLIGHT_HEIGHT de alto.
+local function fly(root: BasePart, def: AbilityData.ActiveDef)
+	local duration = def.FlightTime :: number
+	Dash.Start(root, root.CFrame.LookVector, (def.Flight :: number) / duration, duration, nil, FLIGHT_HEIGHT)
+end
+
 local function getUltimateCharge(): number
 	local value = player:GetAttribute("UltimateCharge")
 	return if typeof(value) == "number" then value else 0
@@ -227,6 +235,8 @@ local function release(root: BasePart, abilityId: string, def: AbilityData.Activ
 		blink(root, Loadout.WithRank(def, Loadout.PlayerRank(player, abilityId)).Distance :: number)
 	elseif def.Kind == "Leap" then
 		leap(root, Loadout.WithRank(def, Loadout.PlayerRank(player, abilityId)))
+	elseif def.Kind == "Transform" and def.Flight then
+		fly(root, def)
 	end
 	FeedbackController.PlayLocal(def.Cue, target)
 end

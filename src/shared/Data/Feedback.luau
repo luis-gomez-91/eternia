@@ -1234,8 +1234,9 @@ local Cues: { [string]: Cue } = {
 		Sound = sound("FlameWall", 0.7),
 	},
 	Phoenix = {
-		Pose = "CastRaise",
+		Pose = "PhoenixFlight",
 		Effects = {
+			{ Kind = "Trail", Color = FIRE, Duration = Actives.Phoenix.FlightTime },
 			{ Kind = "Column", Color = FIRE, Duration = 0.5, Size = 24 },
 			{ Kind = "Burst", Color = EMBER, Delay = 0.2, Duration = 0.6, Size = 16 },
 			{ Kind = "Aura", Color = FIRE, Duration = Actives.Phoenix.Duration },
