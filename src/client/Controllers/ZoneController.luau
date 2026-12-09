@@ -2,7 +2,8 @@
 -- Lo de cada zona en el cliente (el servidor, ZoneService, valida todo):
 --   * Avisos de la zona (ZoneNotice): el élite apareció, el evento se acerca,
 --     empieza o termina, la medalla y lo que dio, los cofres abiertos y los de
---     la mazmorra (punto de control, reja, final y cofre personal).
+--     la mazmorra (punto de control, reja, final y cofre personal) y las
+--     fogatas descubiertas (WorldService).
 --   * Panel del evento de zona mientras el jugador está en esa zona: nombre,
 --     vida del objetivo, oleada y tiempo (ReplicatedStorage.ZoneEvents). En
 --     PC a la derecha, a media altura; en táctil en la esquina de arriba a la
@@ -95,6 +96,7 @@ local function onNotice(key: unknown, args: unknown, keys: unknown)
 		color, sound = GOLD, "QuestComplete"
 	elseif
 		key == "Elite.Spawned"
+		or key == "Campfire.Discovered"
 		or key == "MobRank.Spawned"
 		or key == "Dungeon.Checkpoint"
 		or key == "Dungeon.GateOpen"

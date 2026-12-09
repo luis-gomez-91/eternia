@@ -236,6 +236,18 @@ Travel.Toggle,City,Botón para volver a la ciudad (móvil),,Ciudad
 Travel.ToggleKey,City ({key}),"Botón para volver a la ciudad (PC, con su tecla)",,Ciudad ({key})
 Travel.Channel,Returning to the city,Barra de la canalización para volver a la ciudad,,Volviendo a la ciudad
 Travel.Respawn,Respawning in {seconds},Cuenta al morir hasta reaparecer en la última fogata,,Reapareces en {seconds}
+Campfire.Travel,Travel,Botón de una fogata para viajar a otra de la zona,,Viajar
+Campfire.Choose,Travel to a campfire you have found in this zone.,Texto de la lista de viaje entre fogatas,,Viaja a una fogata que ya descubriste en esta zona.
+Campfire.None,You have not found other campfires in this zone yet. Explore to find them.,Lista de viaje sin otras fogatas descubiertas,,Todavía no descubriste otras fogatas en esta zona. Explora para encontrarlas.
+Campfire.InCombat,You cannot travel while in combat.,Viaje entre fogatas en combate,,No puedes viajar en combate.
+Campfire.Discovered,Campfire discovered: {name},Aviso al llegar a una fogata nueva,,Fogata descubierta: {name}
+Campfire.MillClearing,Hilda's Mill,Nombre de la fogata del Molino de Hilda (Bosque Sombrío),,Molino de Hilda
+Campfire.DeepForest,Firefly Glade,Nombre de la fogata del Bosque Profundo,,Claro de las Luciérnagas
+Campfire.TempleRuins,Temple Stairs,Nombre de la fogata al pie de la escalinata de las Ruinas,,Escalinata del Templo
+Campfire.SaltOasis,Oasis Well,Nombre de la fogata del Oasis de Sal (Arenas Rojas),,Pozo del Oasis
+Campfire.DuneSea,Small Oasis,Nombre de la fogata del oasis chico del Mar de Dunas,,Oasis Chico
+Campfire.DuneSea2,Dune Cemetery,Nombre de la fogata del cementerio del Mar de Dunas,,Cementerio de las Dunas
+Campfire.BuriedCity,Buried City Rim,Nombre de la fogata del borde de la Ciudad Enterrada,,Borde de la Ciudad Enterrada
 Skills.Title,Skills,Título de la pantalla de habilidades,,Habilidades
 Skills.Points,Points: {points},Puntos sin gastar en la pantalla de habilidades,,Puntos: {points}
 Skills.Reset,Reset points,Botón para devolver todos los puntos,,Reiniciar puntos

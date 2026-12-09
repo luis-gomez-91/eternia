@@ -178,18 +178,19 @@ local function campfireLogs(center: Vector3)
 	end
 end
 
--- Fogatas de la subárea: la principal (con la clave de su Id) y las de más
--- (ExtraCampfires, con su número detrás: "DuneSea2").
+-- Fogatas de la subárea (World.Campfires): la principal y las de más. Llevan
+-- la etiqueta "Campfire" y su Id en el atributo "Campfire" (el cliente les pone
+-- el botón de viajar, TravelController).
 local function buildCampfires(subarea: World.SubareaDef)
-	local points = { subarea.Campfire }
-	for _, point in subarea.ExtraCampfires or {} do
-		table.insert(points, point)
-	end
-	for i, point in points do
-		local spawn = spawnPoint("Campfire", point, Color3.fromRGB(90, 70, 55), subarea.Zone)
-		spawn:SetAttribute("Subarea", subarea.Id)
-		ArenaService.Campfires[if i == 1 then subarea.Id else `{subarea.Id}{i}`] = spawn
-		campfireLogs(point + Vector3.new(3, 0, -3))
+	for _, campfire in World.ZoneCampfires[subarea.Zone] do
+		if campfire.Subarea == subarea.Id then
+			local spawn = spawnPoint("Campfire", campfire.Position, Color3.fromRGB(90, 70, 55), subarea.Zone)
+			spawn:SetAttribute("Subarea", subarea.Id)
+			spawn:SetAttribute("Campfire", campfire.Id)
+			spawn:AddTag("Campfire")
+			ArenaService.Campfires[campfire.Id] = spawn
+			campfireLogs(campfire.Position + Vector3.new(3, 0, -3))
+		end
 	end
 end
 
