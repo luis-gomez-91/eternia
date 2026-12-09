@@ -40,7 +40,7 @@ local ARMOR =
 
 local remote = RS:FindFirstChild("DevMeasure") or Instance.new("RemoteFunction")
 remote.Name = "DevMeasure"
-remote.OnServerInvoke = function(p, spec, ranks, distance)
+remote.OnServerInvoke = function(p, spec, ranks, distance, empty)
 	local class = string.split(spec, ".")[1]
 	local own = WEAPONS[spec] or {}
 	local list = {}
@@ -74,7 +74,7 @@ remote.OnServerInvoke = function(p, spec, ranks, distance)
 	p:SetAttribute("Zone", "Measure")
 	p:SetAttribute("PracticeKill", nil)
 	if p:GetAttribute("ResourceKind") == "Mana" then
-		p:SetAttribute("Resource", p:GetAttribute("MaxResource"))
+		p:SetAttribute("Resource", if empty then 0 else p:GetAttribute("MaxResource"))
 	end
 	local char = p.Character
 	local at = spot + Vector3.new(-distance, char:GetPivot().Position.Y - spot.Y, 0)

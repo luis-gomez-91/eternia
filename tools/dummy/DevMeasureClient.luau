@@ -110,7 +110,7 @@ local function hasPet(kind)
 	return pets ~= nil and pets:FindFirstChild(`{kind}_{player.UserId}`) ~= nil
 end
 
-local function run(spec)
+local function run(spec, empty)
 	local class = string.split(spec, ".")[1]
 	local plan = S[spec]
 	RS.Remotes.SelectClass:FireServer(if class == "Mage" then "Priest" else "Mage")
@@ -127,7 +127,7 @@ local function run(spec)
 	for _, id in plan[2] do
 		ranks[id] = 5
 	end
-	local stats = Measure:InvokeServer(spec, ranks, plan[1])
+	local stats = Measure:InvokeServer(spec, ranks, plan[1], empty)
 	local dummy
 	repeat
 		task.wait(0.5)
@@ -141,6 +141,9 @@ local function run(spec)
 	local pending
 	local began = os.clock()
 	local frames = 0
+	-- Segundos libres (sin GCD ni canalización) con alguna activa lista que no
+	-- se pudo pagar: el tiempo que se pasa con el ataque básico por falta de recurso.
+	local starved, last = 0, os.clock()
 	local function fire(id, def)
 		local now = os.clock()
 		Use:FireServer(id, dummy)
@@ -156,6 +159,8 @@ local function run(spec)
 		Run.Heartbeat:Wait()
 		frames += 1
 		local now = os.clock()
+		local dt = now - last
+		last = now
 		if now < busy then
 			continue
 		end
@@ -172,6 +177,7 @@ local function run(spec)
 				else 0
 			local low = dummy:GetAttribute("Health") / dummy:GetAttribute("MaxHealth")
 			local reserve = {}
+			local fired, short = false, false
 			for _, name in plan[3] do
 				local id = string.gsub(name, "!", "")
 				local def = Abilities.Actives[id]
@@ -194,6 +200,7 @@ local function run(spec)
 				end
 				if wait == 0 then
 					local ok = resource >= cost
+					short = short or not ok
 					for _, r in reserve do
 						if resource - cost + INCOME[class] * r[2] < r[1] then
 							ok = false
@@ -207,12 +214,16 @@ local function run(spec)
 						else
 							fire(id, def)
 						end
+						fired = true
 						break
 					end
 				end
 				if wait < 4 and cost > 0 and id ~= "ArcaneBlast" then
 					table.insert(reserve, { cost, wait })
 				end
+			end
+			if short and not fired then
+				starved += dt
 			end
 		end
 		if os.clock() >= busy and not pending and now >= nextSwing then
@@ -238,10 +249,12 @@ local function run(spec)
 	table.sort(list)
 	local max = dummy:GetAttribute("MaxHealth")
 	return string.format(
-		"%s %.1f s %d/s fps %d crit %.1f cel %.1f | %s",
+		"%s %.1f s %d/s sin recurso %.1f s (%d%%) fps %d crit %.1f cel %.1f | %s",
 		spec,
 		seconds or -1,
 		max / (seconds or math.huge),
+		starved,
+		100 * starved / (os.clock() - began),
 		frames / (os.clock() - began),
 		stats[2],
 		stats[3],
@@ -251,12 +264,13 @@ end
 
 _G.MeasureSpecs = S
 _G.MeasureLog = {}
-_G.MeasureRun = function(list, times)
+-- Con empty, el Maná empieza en 0: mide el gasto sostenido de una pelea larga.
+_G.MeasureRun = function(list, times, empty)
 	_G.MeasureDone = false
 	task.spawn(function()
 		for _ = 1, times or 1 do
 			for _, spec in list do
-				local ok, text = pcall(run, spec)
+				local ok, text = pcall(run, spec, empty)
 				text = if ok then text else `{spec} error: {text}`
 				table.insert(_G.MeasureLog, text)
 				print("[Medida]", text)

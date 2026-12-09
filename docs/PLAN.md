@@ -554,14 +554,14 @@ Así cada clase de tela tiene ramas con carga y ramas más móviles, y quien pre
 |   |   |   |   |   |   |
 |---|---|---|---|---|---|
 |Nivel|Habilidad|Tipo|Qué hace|Maná|Espera|
-|1|Orbe arcano|Activa de clase|Lanza un orbe que atraviesa a todos los enemigos en línea.|15|6 s|
+|1|Orbe arcano|Activa de clase|Lanza un orbe que atraviesa a todos los enemigos en línea.|10|6 s|
 |3|Parpadeo|Activa de clase|Teletransporte de 10 m hacia adelante.|10|12 s|
 |6|Barrera de maná|Activa de clase|Escudo que absorbe daño igual al 20% de tu vida durante 6 s.|20|25 s|
-|10|Bola de fuego|Activa de Fuego|Carga 1 s y lanza una bola que explota al impactar y deja al enemigo ardiendo 4 s.|20|3 s|
+|10|Bola de fuego|Activa de Fuego|Carga 1 s y lanza una bola que explota al impactar y deja al enemigo ardiendo 4 s.|14|3 s|
 |15|Ignición|Pasiva|Los críticos dejan al enemigo ardiendo 4 s más.|—|—|
-|20|Muro de llamas|Activa de Fuego|Muro de 8 m que quema a quien lo cruce durante 6 s.|30|15 s|
+|20|Muro de llamas|Activa de Fuego|Muro de 8 m que quema a quien lo cruce durante 6 s.|20|15 s|
 |25|Calor creciente|Pasiva|Cada Bola de fuego que acierta da +5% de crítico, hasta 5 veces. Se reinicia al hacer un crítico.|—|—|
-|30|Lluvia de meteoros|Activa de Fuego|3 meteoros caen en un área después de 1 s.|40|20 s|
+|30|Lluvia de meteoros|Activa de Fuego|3 meteoros caen en un área después de 1 s.|30|20 s|
 |35|Piel de brasas|Pasiva|Quien te golpea cuerpo a cuerpo se quema.|—|—|
 |40|Pirómano|Pasiva|Los enemigos que están ardiendo reciben 10% más de tu daño.|—|—|
 |50|Fénix|Definitiva|Durante 10 s te conviertes en fénix: más daño y vuelo corto. Si mueres en esos 10 s, revives con 50% de vida (una vez por combate).|Barra llena|—|
@@ -617,11 +617,11 @@ Las otras 2 ramas del Mage usan las mismas 3 habilidades de clase y cambian el r
 |   |   |   |   |   |   |
 |---|---|---|---|---|---|
 |Nivel|Habilidad|Tipo|Qué hace|Maná|Espera|
-|10|Lanza de hielo|Activa|Fragmento rápido que ralentiza 30% durante 3 s.|12|2 s|
+|10|Lanza de hielo|Activa|Fragmento rápido que ralentiza 30% durante 3 s.|9|2 s|
 |15|Fragmentar|Pasiva|La Lanza de hielo tiene +50% de crítico contra congelados.|—|—|
 |20|Nova helada|Activa|Daña alrededor y congela 3 s.|25|18 s|
 |25|Frío cortante|Pasiva|Los enemigos ralentizados o congelados reciben 10% más de tu daño.|—|—|
-|30|Ventisca|Activa|Canalizado de 3 s: 6 pulsos de hielo en un área que dañan y ralentizan 50%.|35|12 s|
+|30|Ventisca|Activa|Canalizado de 3 s: 6 pulsos de hielo en un área que dañan y ralentizan 50%.|25|12 s|
 |35|Armadura de escarcha|Pasiva|Quien te golpea cuerpo a cuerpo queda 30% más lento durante 3 s.|—|—|
 |40|Congelación|Pasiva|Cada Lanza de hielo a un enemigo ralentizado tiene 20% de congelarlo 1,5 s.|—|—|
 |50|Era glacial|Definitiva|Daña y congela 3 s a todos alrededor.|Barra llena|—|
@@ -651,6 +651,8 @@ Las otras 2 ramas del Mage usan las mismas 3 habilidades de clase y cambian el r
 |Explosión arcana|Carga en 0,5 s en vez de 0,75|
 |Misiles arcanos|6 misiles en vez de 5|
 |Poder arcano|Dura 14 s en vez de 10|
+
+**Maná del Mage (Fase 3):** en una pelea larga, Fuego y Escarcha gastaban casi el doble del maná que recuperan (2% por segundo y 3 por cada ataque básico). Contra el muñeco no se notaba porque el Intelecto duplica el maná máximo en nivel 50 y la pelea termina antes de vaciarlo, pero empezando sin maná (lo que se ve en un jefe largo o en nivel bajo, con 150 de maná) pasaban un 34% y un 38% del tiempo con una activa lista que no podían pagar. Bajaron los costos: Orbe arcano de 15 a 10, Bola de fuego de 20 a 14, Muro de llamas de 30 a 20, Lluvia de meteoros de 40 a 30, Lanza de hielo de 12 a 9 y Ventisca de 35 a 25. Para que no cambie su tiempo contra el muñeco bajó también su daño: Bola de fuego de 70 a 57 (quemadura de 4 a 3 por segundo), Muro de llamas de 8 a 7 por pulso, Lluvia de meteoros de 55 a 45, Lanza de hielo de 52 a 45 y Ventisca de 25 a 22 por pulso. Medido con `tools/dummy` (2 corridas con maná lleno y 1 desde cero): Fuego tarda 68,7 s (antes 66,7) y Escarcha 70,5 s (antes 71,1); desde cero, sin maná un 13% y un 14% del tiempo. Arcano no cambia: sus cargas ya regulan el gasto (9% desde cero, 72,8 s).
 
 **Control sobre enemigos:** ralentizado se mueve más lento; congelado no se mueve ni empieza ataques (el que ya estaba cargando sale igual). Los jefes se congelan un tercio del tiempo y después quedan 10 s inmunes al congelamiento, para que no se los pueda tener quietos encadenando congelamientos; la Singularidad no los mueve.
 
