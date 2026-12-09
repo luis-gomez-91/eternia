@@ -294,7 +294,7 @@ local SOUND_IDS = {
 	GrunonWhistle = "rbxassetid://122864120926172",
 	GrunonDeath = "rbxassetid://74380905195264",
 	BroodScreech = "rbxassetid://79330878060048",
-	WebShot = "rbxassetid://107559834230824",
+	-- WebShot (107559834230824) sigue en revisión: la telaraña usa SpiderSpit más agudo hasta que se apruebe.
 	BroodClimb = "rbxassetid://125872419190072",
 	BroodDeath = "rbxassetid://138120211033658",
 	EggBurst = "rbxassetid://138177196405229",
@@ -2389,7 +2389,7 @@ local Cues: { [string]: Cue } = {
 				Effects = { { Kind = "Burst", Color = Color3.fromRGB(235, 235, 225), Size = 4, Duration = 0.3 } },
 			},
 		},
-		Sound = sound("WebShot", 0.7, 0.05),
+		Sound = sound("SpiderSpit", 0.7, 0.05, { Pitch = 1.3 }),
 	},
 	SacHatch = { Sound = sound("EggBurst", 0.55, 0.08, { Pitch = 1.2 }) },
 	EggSacBreak = { Effects = { DEATH_PUFF }, Sound = sound("EggBurst", 0.8, 0.05) },
