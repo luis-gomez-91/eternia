@@ -304,11 +304,12 @@ Los mobs tienen rareza, con el mismo lenguaje de colores que el [equipo](#rareza
 |---|---|---|---|---|---|---|
 |Normal (gris)|La mayoría|×1|×1|×1|Nada|Poco, casi siempre Común|
 |Raro (azul)|Al reaparecer, 1 de cada 15|×2|×1,2|×3|1 rasgo|Raro probable|
-|Épico (morado)|1 por zona: a los 10 min de abrir el servidor y 15 min después de caer el anterior|×5|×1,4|×8|2 rasgos y un ataque avisado en el suelo|Épico posible, mejores materiales|
+|Épico (morado)|1 por zona: a los 10 min de abrir el servidor y 15 min después de caer el anterior|×7|×1,4|×8|2 rasgos y un ataque avisado en el suelo|Épico posible, mejores materiales|
 |Legendario (naranja)|1 de cada 10 veces, en lugar del Épico, con aviso a toda la zona|×15|×1,6|×20|Pide ayuda siempre, 2 rasgos más, el ataque del Épico y un golpe alrededor que empuja; pide grupo|Épico seguro y los mejores materiales|
 
 - **Rasgos:** se combinan sobre cualquier mob, sin modelos nuevos (`Data/MobRanks`): Veloz (30% más rápido), Escudo (absorbe el 20% de su vida durante 8 s), Pide ayuda (llama a uno de su especie; se interrumpe) y las pasivas Furia, Piel dura, Veneno y Estallido del [Bestiario](fichas/mobs/BESTIARIO.md#pasivas). Manada y Huida no se sortean: las conserva el mob que ya las tiene.
 - **Cómo se reconocen:** nombre y borde de la placa del color de su rango, un poco más grandes (×1,15 a ×1,4) y con un aura suave desde Épico. Encima del nombre, la placa dice el rango y los rasgos. El color de dificultad queda solo en el número de nivel.
+- **Cuánto castigan** ([medido](fichas/mobs/BESTIARIO.md#medido-en-el-juego-rangos-9-dic-2026) con un Warrior del nivel de la subárea y el set Común): un Raro tarda de 1,4 a 2,6 veces un normal; un Épico, de 25 a 45 s y se gana solo con poca vida; un Legendario solo mata al jugador.
 - **Aparte:** los élites (con nombre o de plantilla), los jefes, los ayudantes y los mobs de mazmorra, eventos y tutorial no tienen rango.
 - La XP y el botín son personales para todos los que le pegaron.
 

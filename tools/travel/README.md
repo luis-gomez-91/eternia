@@ -1,4 +1,4 @@
-# Medidor de la vuelta por mob y recorrido de una banda
+# Medidor de la vuelta por mob, pelea de rangos y recorrido de una banda
 
 Mide cuánto se tarda entre un mob y el siguiente en una subárea: caminar hasta el más cercano, matarlo y, si quedó con menos de la mitad de la vida, descansar hasta el 95% (la regeneración normal, sin volver a la fogata). Pone el nivel que se le pide con el set Común completo de ese nivel y los puntos de la especialización repartidos en las activas. Pelea solo contra mobs comunes (sin jefes ni élites), con la rotación por prioridad de `Fighter.Plans` (hoy Warrior y Mage; el Mage sin probar). Resultado y cómo se usó en [fichas/niveles.md](../../docs/fichas/niveles.md#medido-en-el-juego-la-vuelta-por-mob-6-dic-2026); el oro y los materiales por hora, en el [Bestiario](../../docs/fichas/mobs/BESTIARIO.md#medido-en-el-juego-oro-y-materiales-por-hora-9-dic-2026).
 
@@ -9,6 +9,16 @@ Mide cuánto se tarda entre un mob y el siguiente en una subárea: caminar hasta
 5. Al terminar, devolver el perfil: `DevData:Invoke("Restore", player, HttpService:JSONDecode(copia))`, y sacar los archivos de `src/shared/` y `src/client/`.
 
 Lo que no mide: el tiempo de un jugador de verdad para decidir a quién pegar, esquivar, abrir la mochila, leer los encargos o volver a la fogata; caminar en línea recta tampoco esquiva árboles ni rocas (salta si se traba y a los 30 s cambia de mob).
+
+## Pelea de rangos
+
+`RankClient` pelea mobs con [rango](../../docs/PLAN.md#rangos-de-los-mobs): pone el nivel y el set Común (como la vuelta por mob), cambia el mob de ese Id más cercano a la fogata de la subárea por uno con rango (remoto `DevRank` de `TravelServer`, que llama a `MobRank`; devuelve la posición, porque con streaming el modelo todavía no llegó al cliente) y lo pelea con la rotación de `Fighter` hasta matarlo o morir `Tries` veces (y a lo que quedó en pelea alrededor). Anota segundos de pelea, vida perdida (suma de todo el daño), lo más bajo que llegó la vida, muertes, otros mobs y lo más bajo que llegó la del mob. Resultado y cómo se usó en el [Bestiario](../../docs/fichas/mobs/BESTIARIO.md#medido-en-el-juego-rangos-9-dic-2026).
+
+1. Copiar `Fighter.luau`, `TravelServer.luau` y `RankClient.luau` a `src/shared/` y `TravelPilot.client.luau` a `src/client/`, y dar Play.
+2. Guardar el perfil fuera de Studio, como en la vuelta por mob (paso 2).
+3. En el servidor: `return require(game.ReplicatedStorage.Shared.TravelServer)`.
+4. En el cliente: `game.Players.LocalPlayer:SetAttribute("RankJobs", HttpService:JSONEncode({ Tries = 3, Jobs = { { "DeepForest", 6, "GreyWolf", "Epic" }, { "DuneSea", 15, "Scorpion", "Normal" } } }))` (subárea, nivel, mob, rango o `"Normal"` y, opcional, la lista de rasgos). El resultado queda en el atributo `RankOut` (JSON: `Log` y `Done`) y en la consola con `[Rango]`. Un Legendario con 3 muertes tarda unos 3 minutos.
+5. Al terminar, devolver el perfil y sacar los archivos de `src/`.
 
 ## Recorrido de una banda con un personaje nuevo
 
