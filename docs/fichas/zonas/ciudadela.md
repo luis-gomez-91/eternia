@@ -67,6 +67,7 @@ Ver [AUDIO.md](../../AUDIO.md).
 - **Música:** tema épico tranquilo (APM Music en la beta; el final con ElevenLabs Music, elegido por Claude).
 - **En juego (2 dic 2026):** música y fondo continuo propios de ElevenLabs (`Data/Music`, clave `City`), en lugar de las fuentes de Roblox y APM de arriba. El resto de los detalles, la capa de combate y los temas propios, por generar.
 - **Detalles en juego (6 dic 2026, `Details` de `Data/Music`):** zumbido en bucle en cada portal construido (`PortalHum`, 138865554705839, se oye a 35 studs), martillo del herrero cada 3 a 7 s (`SmithHammer`, 70914703594676) y campana de la plaza cada 90 a 160 s (`PlazaBell`, 84380478890297).
+- **Barco de Mara (8 dic 2026, clave `Tutorial` de `Data/Music`):** la misma música de la ciudad, que sigue sin volver a empezar al bajar al muelle; de fondo, olas contra el casco (`SeaWaves`, 110703854046473), y de a ratos la madera que cruje cada 8 a 16 s (`ShipCreak`, 139866044335889) y gaviotas lejanas cada 25 a 50 s (`Seagulls`, 88861052537848).
 
 ## Notas de prueba
 - **Simulador de móvil (3 dic 2026, Galaxy A06):** se aparece despejado en el centro; caminando se baja al muelle y se vuelve a subir, y se llega a los portales, la práctica y los puestos del oeste, rodeando la fuente de la avenida del muelle y el tablón de la avenida de los portales. Falta el celular real y subir desde el agua por las rampas.

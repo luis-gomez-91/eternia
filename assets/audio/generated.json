@@ -1536,5 +1536,27 @@
     "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A magical shield of hardened sand shattering, glassy crystalline crack and sand pouring down.",
     "duration": 1.2,
     "assetId": "107005600045251"
+  },
+  "SeaWaves": {
+    "variant": "ship/SeaWaves",
+    "folder": "ship",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. Calm open sea ambience: gentle ocean waves lapping against a wooden ship hull, soft wind over the water, continuous and even, no gulls, no voices",
+    "duration": 20.0,
+    "loop": true,
+    "assetId": "110703854046473"
+  },
+  "ShipCreak": {
+    "variant": "ship/ShipCreak",
+    "folder": "ship",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. Old wooden sailing ship creaking slowly as it rocks on the waves, ropes tightening, timber groaning softly",
+    "duration": 4.0,
+    "assetId": "139866044335889"
+  },
+  "Seagulls": {
+    "variant": "ship/Seagulls",
+    "folder": "ship",
+    "text": "Stylized fantasy action game sound effect, punchy and clean, dry close mic, no music, no voice. A few distant seagulls calling over the sea, soft and airy, light breeze",
+    "duration": 4.0,
+    "assetId": "88861052537848"
   }
 }
