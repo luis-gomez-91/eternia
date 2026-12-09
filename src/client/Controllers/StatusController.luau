@@ -1,13 +1,13 @@
 --!strict
 -- Estados de control que se ven en los enemigos (server/Combat/Status):
 -- ralentizado con un tinte celeste suave, congelado con una capa de hielo
--- marcada, enredado (Red del Trampero) con un contorno de cuerda, envenenado
--- con un tinte verde veneno y con el Dolor sombrío del Sacerdote con un tinte
+-- marcada, enredado (Red del Trampero) con un contorno de cuerda, ardiendo
+-- (quemaduras de Fuego) con un tinte naranja, envenenado con un tinte verde veneno y con el Dolor sombrío del Sacerdote con un tinte
 -- índigo, y debilitado (Maldición de debilidad del Brujo) con un tinte violeta.
--- Lee los atributos SlowUntil, FrozenUntil, RootedUntil, PoisonedUntil,
--- PainedUntil y WeakenedUntil del modelo; si hay varios, manda el primero de
--- esa lista al revés (congelado, enredado, ralentizado, envenenado, dolorido,
--- debilitado).
+-- Lee los atributos SlowUntil, FrozenUntil, RootedUntil, BurningUntil,
+-- PoisonedUntil, PainedUntil y WeakenedUntil del modelo; si hay varios, manda
+-- el primero de esta lista: congelado, enredado, ralentizado, ardiendo,
+-- envenenado, dolorido, debilitado.
 -- Roblox dibuja como mucho 31 Highlight a la vez: solo existen mientras dura
 -- el estado.
 --
@@ -26,6 +26,7 @@ local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local ICE = Color3.fromRGB(160, 225, 255)
 local ROPE = Color3.fromRGB(200, 160, 100) -- madera clara de los efectos del Ranger
 local VENOM = Color3.fromRGB(200, 240, 40)
+local FIRE = Color3.fromRGB(255, 120, 35) -- fuego naranja del Mage (Data/Feedback)
 local VOID = Color3.fromRGB(95, 60, 170) -- sombra del Sacerdote (Data/Feedback)
 local SHIELD = Color3.fromRGB(140, 210, 255) -- azul cielo de los escudos (GUIA-VISUAL.md)
 local CURSE = Classes.Warlock.Color -- violeta del Brujo
@@ -33,6 +34,7 @@ local PAIN_FILL = 0.75
 local WEAKEN_FILL = 0.75
 local ROOTED_FILL = 0.7
 local POISON_FILL = 0.8
+local BURN_FILL = 0.8
 local SLOW_FILL = 0.8
 local FROZEN_FILL = 0.35
 local CHECK_INTERVAL = 0.15
@@ -51,11 +53,12 @@ local function update(model: Instance, now: number)
 	local frozen = untilOf(model, "FrozenUntil") > now
 	local rooted = untilOf(model, "RootedUntil") > now
 	local slowed = untilOf(model, "SlowUntil") > now
+	local burning = untilOf(model, "BurningUntil") > now
 	local poisoned = untilOf(model, "PoisonedUntil") > now
 	local pained = untilOf(model, "PainedUntil") > now
 	local weakened = untilOf(model, "WeakenedUntil") > now
 	local highlight = model:FindFirstChild("StatusHighlight")
-	if not frozen and not rooted and not slowed and not poisoned and not pained and not weakened then
+	if not frozen and not rooted and not slowed and not burning and not poisoned and not pained and not weakened then
 		if highlight then
 			highlight:Destroy()
 		end
@@ -78,6 +81,9 @@ local function update(model: Instance, now: number)
 	elseif slowed then
 		h.FillColor, h.OutlineColor = ICE, ICE
 		h.FillTransparency, h.OutlineTransparency = SLOW_FILL, 1
+	elseif burning then
+		h.FillColor, h.OutlineColor = FIRE, FIRE
+		h.FillTransparency, h.OutlineTransparency = BURN_FILL, 1
 	elseif poisoned then
 		h.FillColor, h.OutlineColor = VENOM, VENOM
 		h.FillTransparency, h.OutlineTransparency = POISON_FILL, 1
@@ -127,6 +133,7 @@ function StatusController:Start()
 					model:GetAttribute("SlowUntil")
 					or model:GetAttribute("FrozenUntil")
 					or model:GetAttribute("RootedUntil")
+					or model:GetAttribute("BurningUntil")
 					or model:GetAttribute("PoisonedUntil")
 					or model:GetAttribute("PainedUntil")
 					or model:GetAttribute("WeakenedUntil")

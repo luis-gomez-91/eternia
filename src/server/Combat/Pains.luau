@@ -7,25 +7,11 @@
 
 local Ticking = require(script.Parent.Ticking)
 
-local tracker = Ticking.new()
-
-local function apply(
-	target: Model,
-	source: Player,
-	damage: number,
-	ticks: number,
-	interval: number,
-	onTick: (damage: number) -> boolean
-)
-	tracker.Apply(target, source, damage, ticks, interval, onTick)
-	local shown = target:GetAttribute("PainedUntil")
-	local untilTime = workspace:GetServerTimeNow() + ticks * interval
-	target:SetAttribute("PainedUntil", math.max(untilTime, if typeof(shown) == "number" then shown else 0))
-end
+local tracker = Ticking.new("PainedUntil")
 
 return table.freeze({
 	-- Deja el Dolor sombrío en el enemigo: `ticks` pulsos de `damage` cada `interval` s.
-	Apply = apply,
+	Apply = tracker.Apply,
 	-- Si el enemigo tiene el Dolor sombrío de este jugador.
 	IsPained = tracker.IsActive,
 })

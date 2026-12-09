@@ -59,6 +59,9 @@ local HEALTH_BAR_HEIGHT = 12
 local TRAIL_COLOR = Color3.fromRGB(255, 235, 200)
 local TRAIL_HOLD = 0.4
 local TRAIL_SPEED = 0.8 -- fracción de la barra por segundo
+-- Escudo que absorbe daño (Barrera de maná, Escudo de luz...): azul cielo de la
+-- defensa (GUIA-VISUAL.md), seguido de la vida; si no cabe, tapa su final.
+local SHIELD_COLOR = Color3.fromRGB(140, 210, 255)
 -- Más fina que la vida: la vida se lee primero.
 local RESOURCE_BAR_HEIGHT = 6
 -- Vida pegada encima del recurso, y un espacio antes de las habilidades.
@@ -542,6 +545,7 @@ type Hud = {
 	healthBack: Frame,
 	healthFill: Frame,
 	healthTrail: Frame,
+	healthShield: Frame,
 	energyFill: Frame,
 }
 
@@ -583,6 +587,15 @@ local function buildHud(): Hud
 	healthFill.Size = UDim2.fromScale(1, 1)
 	healthFill.ZIndex = 2
 	healthFill.Parent = healthBack
+	local healthShield = Instance.new("Frame")
+	healthShield.Name = "Shield"
+	healthShield.BackgroundColor3 = SHIELD_COLOR
+	healthShield.BackgroundTransparency = 0.1
+	healthShield.BorderSizePixel = 0
+	healthShield.Size = UDim2.fromScale(0, 1)
+	healthShield.Visible = false
+	healthShield.ZIndex = 3
+	healthShield.Parent = healthBack
 	healthBack.MouseEnter:Connect(function()
 		healthHovered = true
 	end)
@@ -821,6 +834,7 @@ local function buildHud(): Hud
 		healthBack = healthBack,
 		healthFill = healthFill,
 		healthTrail = healthTrail,
+		healthShield = healthShield,
 		energyFill = energyFill,
 	}
 end
@@ -894,6 +908,18 @@ function AbilityController:Start()
 			trailFraction = math.max(healthFraction, trailFraction - TRAIL_SPEED * dt)
 		end
 		healthTrail.Size = UDim2.fromScale(trailFraction, 1)
+		-- Escudo: el servidor lo publica en Shield hasta ShieldUntil (DamageService).
+		local shieldValue = character and character:GetAttribute("Shield")
+		local shieldUntil = character and character:GetAttribute("ShieldUntil")
+		local shield = if typeof(shieldValue) == "number"
+				and typeof(shieldUntil) == "number"
+				and shieldUntil > workspace:GetServerTimeNow()
+			then math.max(shieldValue, 0)
+			else 0
+		local shieldFraction = if maxHealth > 0 then math.min(shield / maxHealth, 1) else 0
+		built.healthShield.Visible = shieldFraction > 0
+		built.healthShield.Position = UDim2.fromScale(math.min(healthFraction, 1 - shieldFraction), 0)
+		built.healthShield.Size = UDim2.fromScale(shieldFraction, 1)
 
 		local energy, maxEnergy = getResource()
 		energyFill.Size = UDim2.fromScale(if maxEnergy > 0 then energy / maxEnergy else 0, 1)
@@ -911,7 +937,10 @@ function AbilityController:Start()
 			local bar = built.healthBack
 			local gui = tooltip.Parent :: ScreenGui
 			local corner = bar.AbsolutePosition - gui.AbsolutePosition
-			tooltip.Text = `{Locale.Number(math.ceil(health))} / {Locale.Number(math.floor(maxHealth))}`
+			local text = `{Locale.Number(math.ceil(health))} / {Locale.Number(math.floor(maxHealth))}`
+			tooltip.Text = if shield > 0
+				then Locale.T("Hud.HealthShield", { health = text, shield = Locale.Number(math.floor(shield)) })
+				else text
 			tooltip.Position = UDim2.fromOffset(corner.X + bar.AbsoluteSize.X / 2, corner.Y - 6)
 		elseif hoveredInfo and hovered then
 			local frame = slots[hovered].frame

@@ -4,7 +4,8 @@
 -- que falten más largos). Quien lo aplica decide qué hace cada pulso
 -- (`onTick`, que devuelve false si ya no hay a quién dañar). Burns y Poisons
 -- son dos de estos, para que las pasivas sepan si el enemigo arde o está
--- envenenado por un jugador.
+-- envenenado por un jugador. Con `shown`, el enemigo lleva ese atributo con la
+-- hora del servidor en que termina el más largo (para que el cliente lo dibuje).
 
 local Ticking = {}
 
@@ -28,8 +29,20 @@ export type Tracker = {
 	IsActive: (target: Model, source: Player) -> boolean,
 }
 
-function Ticking.new(): Tracker
+function Ticking.new(shown: string?): Tracker
 	local entries: { [Model]: { [Player]: Entry } } = {}
+
+	-- Corre el atributo `shown` hasta `seconds` desde ahora (o lo alarga en
+	-- `seconds`); nunca lo acorta, porque puede haber otro jugador detrás.
+	local function show(target: Model, seconds: number, extend: boolean)
+		if not shown then
+			return
+		end
+		local now = workspace:GetServerTimeNow()
+		local value = target:GetAttribute(shown)
+		local current = if typeof(value) == "number" and value > now then value else now
+		target:SetAttribute(shown, if extend then current + seconds else math.max(current, now + seconds))
+	end
 
 	local function run(target: Model, source: Player, entry: Entry)
 		while entry.ticksLeft > 0 do
@@ -72,13 +85,16 @@ function Ticking.new(): Tracker
 		}
 		bySource[source] = entry
 		task.spawn(run, target, source, entry)
+		show(target, entry.ticksLeft * interval, false)
 	end
 
 	-- Alarga el que ya tiene el enemigo (no hace nada si no tiene).
 	local function extend(target: Model, source: Player, seconds: number)
 		local entry = entries[target] and entries[target][source]
 		if entry then
-			entry.ticksLeft += math.floor(seconds / entry.interval + 0.5)
+			local ticks = math.floor(seconds / entry.interval + 0.5)
+			entry.ticksLeft += ticks
+			show(target, ticks * entry.interval, true)
 		end
 	end
 
