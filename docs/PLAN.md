@@ -1095,8 +1095,11 @@ Valores de una pieza Común de nivel 1 (la rareza los multiplica):
 - **Equipo ya guardado:** conserva ranura, rareza y nivel (las stats se calculan de los datos); el arma pasa a la mano principal con el tipo que hoy se ve en su clase.
 - **Restricciones iguales en todas las rarezas:** Común, Raro, Épico y Legendario siguen la misma regla de clase, armadura y arma; la rareza solo cambia números (y el efecto del Legendario). El equipo normal existe en todas las combinaciones. Los objetos están en [OBJETOS.md](fichas/objetos/OBJETOS.md).
 - **Efectos legendarios:** cambian cómo funciona una habilidad (por ejemplo, Torbellino atrae enemigos). Hay 2 por especialización y 1 por clase, 42 en total al lanzamiento.
-- **Loot personal:** cada jugador que le pegó al enemigo sortea su propio botín, que llega directo a su mochila con un aviso (si está llena, se pierde y también se avisa). El loot cae para tu clase el 80% de las veces.
+- **Loot personal:** cada jugador que le pegó al enemigo sortea su propio botín. El loot cae para tu clase el 80% de las veces.
+- **Botín en el suelo:** el equipo sale volando del mob y cae al suelo con un haz de luz del color de su rareza; se recoge solo al pasar cerca (unos 8 studs) o vuela al jugador a los pocos segundos, sin pulsar nada (pensado para móvil). Solo lo ve y lo recoge quien lo ganó: lo dibuja su cliente y el servidor solo se lo da a su dueño. Con la mochila llena se queda en el suelo unos 2 minutos con el aviso "Mochila llena", en vez de perderse. Los materiales y el oro entran directo, con su aviso.
+- **En grupo:** cada uno ve solo su botín. Desde Épico, los demás jugadores cercanos ven un haz más tenue y un aviso ("Ana consiguió [objeto]"); el objeto sigue siendo de quien lo ganó, porque nada se intercambia.
 - **Inventario:** 40 espacios; banco personal de 60 en la ciudad. Botón de "vender todo lo gris" y de "desmontar lo peor".
+- **Tirar:** cualquier ítem de la mochila se puede tirar en cualquier lugar (sin oro), con confirmación desde Raro; lo puesto no. Un candado protege un ítem de tirar, vender y desmontar, también de "vender todo lo gris". Lo tirado queda en el registro del inventario.
 
 ### Botín por mob
 
@@ -1115,7 +1118,7 @@ Cada mob tiene su lista de objetos y **cada uno se sortea por separado**: pueden
 - **Élites con nombre:** pieza Rara segura la primera muerte del día y más materiales escasos.
 - **Mobs del mundo:** nunca dan equipo Legendario.
 - **Para más adelante:** trofeos de aspecto (mascotas, títulos, apariencias) en élites y rangos altos, sin poder.
-- **Que se note:** haz de luz del color de la rareza y, desde Épico, un sonido propio.
+- **Que se note:** haz de luz del color de la rareza (más alto desde Épico) y, desde Épico, un sonido propio.
 - **Materiales:** sirven para el herrero, así ninguna muerte queda vacía.
 - **Venta automática de Comunes:** opción del jugador, porque la mochila es de 40.
 - **Sin suerte de pago:** nada de la tienda cambia estas probabilidades.
