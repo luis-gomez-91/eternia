@@ -800,7 +800,43 @@ local function animate(humanoid: Humanoid, animations: Animations)
 	end)
 end
 
+-- Lo que el auto setup de Studio deja en un rig R15 y el juego no usa: las poses
+-- del editor (InitialPoses, unas 200 CFrameValue), las jaulas de ropa en capas
+-- (WrapTarget), el Animate de Roblox (Animate o AnimateScript) con sus animaciones (las del mob salen de
+-- `Animations`, y un LocalScript no corre en un mob) y los valores de escala del
+-- avatar (el mob se escala con ScaleTo; sin la escala automática del Humanoid,
+-- que los vuelve a crear). Cada mob humanoide pasaba de unas 500
+-- instancias a unas 150; con el streaming, todo eso llegaba a cada cliente.
+local SETUP_LEFTOVERS = {
+	OriginalPosition = "Vector3Value",
+	OriginalSize = "Vector3Value",
+	AvatarPartScaleType = "StringValue",
+	InitialPoses = "Folder",
+	Animate = "LocalScript",
+	AnimateScript = "LocalScript",
+	PlayEmote = "BindableFunction",
+}
+local slimmed: { [Model]: boolean } = {}
+
+-- Quita una vez de la plantilla lo que sobra (las copias ya salen sin eso).
+local function slim(template: Model)
+	if slimmed[template] then
+		return
+	end
+	slimmed[template] = true
+	local humanoid = template:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.AutomaticScalingEnabled = false
+	end
+	for _, descendant in template:GetDescendants() do
+		if descendant:IsA("WrapTarget") or SETUP_LEFTOVERS[descendant.Name] == descendant.ClassName then
+			descendant:Destroy()
+		end
+	end
+end
+
 local function buildFromModel(def: BodyDef, template: Model, ground: CFrame): Body?
+	slim(template)
 	local model = template:Clone()
 	local root = model:FindFirstChild("HumanoidRootPart")
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
