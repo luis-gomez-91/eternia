@@ -182,3 +182,17 @@ Probabilidad (principal / escaso): mob Normal 35% / 8%; Raro 80% / 30%; Épico y
 |Guardia de Arena (Tumba)|No muertos|Vendas selladas|Polvo antiguo|
 
 Las zonas 3 a 5 se completan con sus fichas. En código: `Data/MobLoot`.
+
+### Medido en el juego: oro y materiales por hora (9 dic 2026)
+
+Con el piloto de la vuelta por mob (`tools/travel`, Warrior con el set Común de su nivel, 25 mobs comunes por subárea, sin esquivar ni decidir; caminata, pelea y descanso cuentan, lo trabado no):
+
+|Subárea (nivel)|Segundos por mob|Oro por hora|Materiales por hora (principal + escaso)|Equipo|
+|---|---|---|---|---|
+|Bosque Profundo (6)|11,1|1.223|117 + 26|7 piezas (3 de los 25 salieron Raros)|
+|Mar de Dunas (15)|13,9|2.185|93 + 21|1 pieza|
+
+- Las probabilidades salen como en la tabla: en el Mar de Dunas 9 principales y 2 escasos en 25 mobs (8,75 y 2 esperados).
+- El oro crece con el nivel del mob, como su XP. Un jugador de verdad tarda más por mob que el piloto (unos 20 s), así que gana unos dos tercios de esto: unos 70 materiales y entre 800 y 1.500 de oro por hora entre los niveles 6 y 15, sin contar encargos ni mazmorras.
+- **Decisión (Claude):** `Data/MobLoot` queda como está. El herrero todavía no tiene precios: estos números son la base para ponerlos, con la regla de [PLAN.md](../../PLAN.md#economía-y-monedas) de que un +10 tome de 6 a 8 horas de juego.
+- **Dentro de una mazmorra** (Guarida en normal, solo, nivel 15): los mobs dan su botín de siempre (oro, materiales y equipo en el suelo de la cueva), los jefes su tabla (Gruñón soltó sus Guanteletes del Cazador, la Madre Araña su Escudo, ambos únicos, y Krag una secundaria Rara), los que llaman los jefes no dan nada, el cofre final dio 160 de oro y 10 Insignias, y el cofre de la sala opcional, 30 de oro y una pieza directo a la mochila.
