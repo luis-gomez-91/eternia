@@ -1,6 +1,7 @@
 --!strict
 -- Pruebas de Data/MobLoot (PLAN.md, "Botín por mob").
 
+local ItemIcons = require(script.Parent.ItemIcons)
 local Locale = require(script.Parent.Parent.Locale)
 local MobLoot = require(script.Parent.MobLoot)
 local MobRanks = require(script.Parent.MobRanks)
@@ -20,10 +21,12 @@ return function(t: any)
 		end
 	end)
 
-	t.test("cada material tiene nombre", function()
+	t.test("cada material tiene nombre e ícono", function()
 		for _, id in MobLoot.MaterialOrder do
 			expect.truthy(Locale.Has(`Material.{id}`))
+			expect.truthy(string.match(ItemIcons.Material[id] or "", "^rbxassetid://%d+$"))
 		end
+		expect.truthy(string.match(ItemIcons.Insignias, "^rbxassetid://%d+$"))
 	end)
 
 	t.test("la columna sale del rango o de ser élite", function()

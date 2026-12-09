@@ -23,7 +23,7 @@ No se hace a mano: sale de ranura × tipo × rareza × nivel. El nombre es el ti
 
 ## Materiales
 
-El principal cambia de calidad en cada zona; el escaso es el mismo de la familia en todas. Se apilan y no ocupan la mochila. Sirven para el herrero.
+El principal cambia de calidad en cada zona; el escaso es el mismo de la familia en todas. Se apilan y no ocupan la mochila. Sirven para el herrero. Cada uno tiene su ícono (PNG de 256 px en `assets/icons/materials/`, instrucciones en su `prompts.json`, fondo del color de su zona o familia; ids en `ItemIcons.Material`).
 
 |Familia|Principal zona 1|Principal zona 2|Principal zona 3|Principal zona 4|Principal zona 5|Escaso|
 |---|---|---|---|---|---|---|

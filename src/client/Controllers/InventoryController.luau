@@ -16,6 +16,7 @@
 -- Un ítem de la mochila se puede tirar (desde Raro, pulsando dos veces) o
 -- proteger con candado (ItemAction); el candado se ve en su celda.
 
+local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -75,6 +76,9 @@ local DETAIL_HEIGHT = 76
 local EFFECT_HEIGHT = 32
 local DETAIL_SPACE = if TOUCH then DETAIL_HEIGHT else DETAIL_HEIGHT + EFFECT_HEIGHT
 local TAB_STEP = 108 -- pestañas de táctil
+local MATERIAL_ROW = if TOUCH then 44 else 24 -- ícono y alto de cada material
+local MATERIAL_COLUMNS = if TOUCH then 2 else 3
+local TOAST_ICON = 22
 
 local function bagHeight(rows: number): number
 	return rows * (CELL + CELL_GAP) - CELL_GAP
@@ -289,7 +293,9 @@ type Ui = {
 	lockButton: TextButton,
 	discardButton: TextButton,
 	layoutActions: (both: boolean, tools: boolean) -> (),
-	materials: TextLabel,
+	materials: Frame,
+	materialsList: ScrollingFrame,
+	materialsEmpty: TextLabel,
 	toasts: Frame,
 	toggle: TextButton,
 	fitContent: () -> (), -- táctil: el alto cambia con el detalle
@@ -434,19 +440,43 @@ local function render()
 		local isSelected = selected ~= nil and selected.kind == "Bag" and item ~= nil and item.Id == selected.id
 		cell.stroke.Thickness = if isSelected then 3 else 1.5
 	end
-	local owned = {}
+	-- Materiales e Insignias: ícono, nombre y cuántos.
+	for _, child in ui.materialsList:GetChildren() do
+		if child:IsA("Frame") then
+			child:Destroy()
+		end
+	end
+	local owned = 0
+	local function addMaterial(icon: string, name: string, amount: number)
+		owned += 1
+		local entry = Instance.new("Frame")
+		entry.Name = "Material"
+		entry.BackgroundTransparency = 1
+		entry.LayoutOrder = owned
+		local image = Instance.new("ImageLabel")
+		image.Size = UDim2.fromOffset(MATERIAL_ROW, MATERIAL_ROW)
+		image.BackgroundColor3 = CELL_COLOR
+		image.Image = icon
+		image.Parent = entry
+		corner(image, 6)
+		local text = label(entry, `{name} <b>{Locale.Number(amount)}</b>`, if TOUCH then 15 else 13)
+		text.RichText = true
+		text.Position = UDim2.fromOffset(MATERIAL_ROW + 6, 0)
+		text.Size = UDim2.new(1, -(MATERIAL_ROW + 6), 1, 0)
+		shrinkToFit(text, 9)
+		entry.Parent = ui.materialsList
+	end
 	local insignias = player:GetAttribute("Insignias")
 	if typeof(insignias) == "number" and insignias > 0 then
-		table.insert(owned, `{Locale.T("Currency.Insignias")} <b>{Locale.Number(insignias)}</b>`)
+		addMaterial(ItemIcons.Insignias, Locale.T("Currency.Insignias"), insignias)
 	end
 	for _, id in MobLoot.MaterialOrder do
 		local amount = materials[id]
 		if amount and amount > 0 then
-			table.insert(owned, `{Locale.T(`Material.{id}`)} <b>{Locale.Number(amount)}</b>`)
+			addMaterial(ItemIcons.Material[id] or "", Locale.T(`Material.{id}`), amount)
 		end
 	end
-	ui.materials.Text = `<font color="#{TITLE:ToHex()}">{Locale.T("Inventory.TabMaterials")}</font>\n`
-		.. (if #owned > 0 then table.concat(owned, " · ") else Locale.T("Inventory.NoMaterials"))
+	ui.materialsEmpty.Visible = owned == 0
 	local gold = player:GetAttribute("Gold")
 	ui.count.Text = Locale.T("Inventory.Count", { count = #inventory, max = Items.InventorySize })
 		.. "   "
@@ -837,14 +867,36 @@ local function buildUi(): Ui
 	end
 
 	-- Materiales: debajo de la mochila en PC (donde va el detalle), pestaña en táctil.
-	local materialsLabel = label(panel, "", if TOUCH then 16 else 13)
-	materialsLabel.Name = "Materials"
-	materialsLabel.RichText = true
-	materialsLabel.TextYAlignment = Enum.TextYAlignment.Top
-	materialsLabel.LineHeight = 1.15
-	materialsLabel.Size = UDim2.fromOffset(BAG_WIDTH, if TOUCH then 260 else DETAIL_SPACE)
-	materialsLabel.Position = UDim2.fromOffset(BAG_LEFT, BAG_TOP + 6)
-	shrinkToFit(materialsLabel, 9)
+	local materialsFrame = Instance.new("Frame")
+	materialsFrame.Name = "Materials"
+	materialsFrame.BackgroundTransparency = 1
+	materialsFrame.Size = UDim2.fromOffset(BAG_WIDTH, if TOUCH then 260 else DETAIL_SPACE)
+	materialsFrame.Position = UDim2.fromOffset(BAG_LEFT, BAG_TOP + 6)
+	materialsFrame.Parent = panel
+	local titleSize = if TOUCH then 16 else 13
+	label(materialsFrame, Locale.T("Inventory.TabMaterials"), titleSize, TITLE).Size = UDim2.new(1, 0, 0, titleSize + 4)
+	-- Lista en columnas que baja si no entra (en PC hay lugar para 9 sin bajar).
+	local materialsList = Instance.new("ScrollingFrame")
+	materialsList.Name = "List"
+	materialsList.BackgroundTransparency = 1
+	materialsList.BorderSizePixel = 0
+	materialsList.Position = UDim2.fromOffset(0, titleSize + 8)
+	materialsList.Size = UDim2.new(1, 0, 1, -(titleSize + 8))
+	materialsList.CanvasSize = UDim2.new()
+	materialsList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	materialsList.ScrollingDirection = Enum.ScrollingDirection.Y
+	materialsList.ScrollBarThickness = if TOUCH then 6 else 4
+	materialsList.Parent = materialsFrame
+	local materialsGrid = Instance.new("UIGridLayout")
+	materialsGrid.CellSize = UDim2.new(1 / MATERIAL_COLUMNS, -8, 0, MATERIAL_ROW)
+	materialsGrid.CellPadding = UDim2.fromOffset(8, 4)
+	materialsGrid.SortOrder = Enum.SortOrder.LayoutOrder
+	materialsGrid.Parent = materialsList
+	local materialsEmpty = label(materialsFrame, Locale.T("Inventory.NoMaterials"), if TOUCH then 16 else 13, MUTED)
+	materialsEmpty.Name = "Empty"
+	materialsEmpty.Position = materialsList.Position
+	materialsEmpty.Size = UDim2.new(1, 0, 0, 40)
+	materialsEmpty.TextYAlignment = Enum.TextYAlignment.Top
 
 	-- En táctil el personaje y la mochila no entran juntos: van en pestañas.
 	if TOUCH then
@@ -853,7 +905,7 @@ local function buildUi(): Ui
 			character.Visible = name == "Character"
 			grid.Visible = name == "Bag"
 			count.Visible = name == "Bag"
-			materialsLabel.Visible = name == "Materials"
+			materialsFrame.Visible = name == "Materials"
 			for id, tab in tabs do
 				tab.BackgroundColor3 = if id == name then CELL_COLOR else DARK
 				tab.TextColor3 = if id == name then TEXT else MUTED
@@ -1094,7 +1146,7 @@ local function buildUi(): Ui
 		grid.ScrollingEnabled = rows < BAG_ROWS
 		detail.Position = UDim2.fromOffset(BAG_LEFT, detailTop(rows))
 		if not TOUCH then
-			materialsLabel.Position = detail.Position
+			materialsFrame.Position = detail.Position
 		end
 		panel.Size = UDim2.fromOffset(PANEL_WIDTH, panelHeight(rows))
 	end
@@ -1171,7 +1223,9 @@ local function buildUi(): Ui
 		lockButton = lockButton,
 		discardButton = discardButton,
 		layoutActions = layoutActions,
-		materials = materialsLabel,
+		materials = materialsFrame,
+		materialsList = materialsList,
+		materialsEmpty = materialsEmpty,
 		toasts = toasts,
 		toggle = toggle,
 		fitContent = fitContent,
@@ -1179,38 +1233,59 @@ local function buildUi(): Ui
 end
 
 local toastCount = 0
-local activeToasts: { TextLabel } = {}
+local activeToasts: { GuiObject } = {}
 
--- Aviso de una línea que se apaga solo.
-local function showToast(text: string, color: Color3)
+-- Pone un aviso en la pila y lo apaga solo (textos e íconos).
+local function pushToast(toast: GuiObject)
 	if #activeToasts >= TOAST_MAX then
 		table.remove(activeToasts, 1):Destroy()
 	end
 	toastCount += 1
-	local toast = label(ui.toasts, text, 18, color)
 	toast.Name = "Toast"
 	toast.LayoutOrder = toastCount
 	toast.Size = UDim2.new(1, 0, 0, 24)
-	toast.TextXAlignment = Enum.TextXAlignment.Center
-	toast.TextStrokeTransparency = 0.3
-	toast.RichText = true
-	shrinkToFit(toast, 11)
+	toast.Parent = ui.toasts
 	table.insert(activeToasts, toast)
 	task.delay(TOAST_HOLD, function()
-		local index = table.find(activeToasts, toast)
-		if not index then
+		if not table.find(activeToasts, toast) then
 			return -- ya salió para dejar lugar
 		end
-		local fade =
-			TweenService:Create(toast, TweenInfo.new(0.6), { TextTransparency = 1, TextStrokeTransparency = 1 })
-		fade:Play()
-		fade.Completed:Wait()
-		index = table.find(activeToasts, toast)
+		local info = TweenInfo.new(0.6)
+		local fade: Tween? = nil
+		for _, part in { toast :: Instance, unpack(toast:GetDescendants()) } do
+			if part:IsA("TextLabel") then
+				fade = TweenService:Create(part, info, { TextTransparency = 1, TextStrokeTransparency = 1 })
+			elseif part:IsA("ImageLabel") then
+				fade = TweenService:Create(part, info, { ImageTransparency = 1 })
+			else
+				continue
+			end
+			(fade :: Tween):Play()
+		end
+		if fade then
+			fade.Completed:Wait()
+		end
+		local index = table.find(activeToasts, toast)
 		if index then
 			table.remove(activeToasts, index)
 			toast:Destroy()
 		end
 	end)
+end
+
+local function toastText(text: string, color: Color3): TextLabel
+	local l = label(ui.toasts, text, 18, color)
+	l.TextStrokeTransparency = 0.3
+	l.RichText = true
+	return l
+end
+
+-- Aviso de una línea que se apaga solo.
+local function showToast(text: string, color: Color3)
+	local toast = toastText(text, color)
+	toast.TextXAlignment = Enum.TextXAlignment.Center
+	shrinkToFit(toast, 11)
+	pushToast(toast)
 end
 
 -- Nombre del ítem con su rareza, en su color (texto enriquecido).
@@ -1237,19 +1312,52 @@ local function showLoot(item: Items.Item, given: boolean, waiting: boolean?)
 	end
 end
 
--- Oro y materiales de un mob, en una sola línea y sin sonido (caen seguido).
+-- Oro y materiales de un mob, en una sola línea y sin sonido (caen seguido); cada
+-- material con su ícono delante.
 local function showExtras(gold: number, found: { string })
-	local parts = {}
+	local row = Instance.new("Frame")
+	row.BackgroundTransparency = 1
+	local layout = Instance.new("UIListLayout")
+	layout.FillDirection = Enum.FillDirection.Horizontal
+	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	layout.VerticalAlignment = Enum.VerticalAlignment.Center
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Padding = UDim.new(0, 4)
+	layout.Parent = row
+	local order = 0
+	local function add(piece: GuiObject)
+		order += 1
+		piece.LayoutOrder = order
+		piece.Parent = row
+	end
+	local function text(value: string)
+		local l = toastText(value, TEXT)
+		l.TextWrapped = false
+		l.AutomaticSize = Enum.AutomaticSize.X
+		l.Size = UDim2.fromScale(0, 1)
+		add(l)
+	end
+	local parts = { "+" }
 	if gold > 0 then
 		table.insert(
 			parts,
 			`<font color="#{TITLE:ToHex()}">{Locale.T("Inventory.Gold", { gold = Locale.Number(gold) })}</font>`
 		)
 	end
+	text(table.concat(parts, " "))
 	for _, id in found do
-		table.insert(parts, Locale.T(`Material.{id}`))
+		if order > 1 or gold > 0 then
+			text("·")
+		end
+		local icon = Instance.new("ImageLabel")
+		icon.BackgroundTransparency = 1
+		icon.Size = UDim2.fromOffset(TOAST_ICON, TOAST_ICON)
+		icon.Image = ItemIcons.Material[id] or ""
+		corner(icon, 4)
+		add(icon)
+		text(Locale.T(`Material.{id}`))
 	end
-	showToast(`+ {table.concat(parts, " · ")}`, TEXT)
+	pushToast(row)
 end
 
 local changedListeners: { () -> () } = {}
@@ -1275,6 +1383,14 @@ end
 
 function InventoryController:Start()
 	ui = buildUi()
+	-- Los íconos de materiales salen en avisos de pocos segundos: cargarlos antes.
+	task.spawn(function()
+		local icons = { ItemIcons.Insignias }
+		for _, icon in ItemIcons.Material do
+			table.insert(icons, icon)
+		end
+		ContentProvider:PreloadAsync(icons)
+	end)
 	player:GetAttributeChangedSignal("OpenPanel"):Connect(onOpenPanelChanged)
 
 	Remotes.Event("InventorySync").OnClientEvent:Connect(function(newInventory, newEquipped)

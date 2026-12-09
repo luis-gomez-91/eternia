@@ -108,6 +108,25 @@ ItemIcons.Unique = {
 	PharaohStaff = "rbxassetid://79241566108156",
 } :: { [string]: string }
 
+-- Materiales del herrero (Data/MobLoot.MaterialOrder), por Id, y la moneda de
+-- las mazmorras, que se muestra con ellos (PNG en assets/icons/materials).
+ItemIcons.Material = {
+	RoughHide = "rbxassetid://83072944272923",
+	SoftChitin = "rbxassetid://81238017968510",
+	CoarseCloth = "rbxassetid://115250873894592",
+	MossyShard = "rbxassetid://81765255293601",
+	HardChitin = "rbxassetid://140692428873284",
+	FineCloth = "rbxassetid://104091378238612",
+	SealedWraps = "rbxassetid://72663208252291",
+	Fang = "rbxassetid://98697977602890",
+	Venom = "rbxassetid://113204685877916",
+	Scrap = "rbxassetid://88584524704943",
+	AncientDust = "rbxassetid://86242883708037",
+	Core = "rbxassetid://99949848576802",
+} :: { [string]: string }
+
+ItemIcons.Insignias = "rbxassetid://95687406764342"
+
 function ItemIcons.Of(item: {
 	Slot: string,
 	Class: string?,
