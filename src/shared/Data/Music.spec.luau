@@ -2,6 +2,7 @@
 -- Pruebas de Data/Music: cada lugar con música, ambiente y detalles bien armados.
 
 local Music = require(script.Parent.Music)
+local Tutorial = require(script.Parent.Tutorial)
 local World = require(script.Parent.World)
 
 return function(t: any)
@@ -38,5 +39,15 @@ return function(t: any)
 			end
 		end
 		expect.equal(#(Music.Places.City.Details[1].At :: { Vector3 }), built)
+	end)
+
+	t.test("el barco del tutorial tiene música, olas y detalles sin punto fijo", function()
+		local ship = Music.Places[Tutorial.Zone]
+		expect.truthy(ship ~= nil)
+		expect.equal(ship.Music, Music.Places.City.Music)
+		expect.truthy(#ship.Details > 0)
+		for _, detail in ship.Details do
+			expect.truthy(detail.At == nil and detail.Subarea == nil)
+		end
 	end)
 end

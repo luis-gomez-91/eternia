@@ -43,6 +43,11 @@ local function fadeOut(sound: Sound)
 end
 
 local function play(layer: Layer, soundId: string?, volume: number)
+	-- La misma pista en el lugar nuevo (barco y ciudad) sigue sin volver a empezar.
+	if layer.Sound and soundId == layer.Sound.SoundId then
+		TweenService:Create(layer.Sound, TweenInfo.new(MusicData.FadeTime), { Volume = volume }):Play()
+		return
+	end
 	if layer.Sound then
 		fadeOut(layer.Sound)
 		layer.Sound = nil

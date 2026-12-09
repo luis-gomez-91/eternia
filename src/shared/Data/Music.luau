@@ -81,16 +81,25 @@ end
 local ROOT_HEARTBEAT = id(88534327074276)
 local BURIED_HEARTBEAT = id(116675404631460)
 
+-- Música de la ciudad, para el barco del tutorial (llega a la Ciudadela y
+-- sigue sin corte al bajar).
+local CITY_MUSIC = 101621601729565
+
 local Music = {}
 
 -- Segundos del cruce entre dos lugares.
 Music.FadeTime = 2.5
 
 Music.Places = {
-	City = track(101621601729565, 91223448139162, 0.35, 0.3, {
+	City = track(CITY_MUSIC, 91223448139162, 0.35, 0.3, {
 		{ Sound = id(138865554705839), Volume = 0.35, At = builtPortals(), Range = 35 },
 		{ Sound = id(70914703594676), Volume = 0.5, At = { cityPlace("Blacksmith") }, Range = 60, Every = { 3, 7 } },
 		{ Sound = id(84380478890297), Volume = 0.25, Every = { 90, 160 } },
+	}),
+	-- El barco de Mara (zona Tutorial.Zone): olas, madera que cruje y gaviotas.
+	Tutorial = track(CITY_MUSIC, 110703854046473, 0.3, 0.4, {
+		{ Sound = id(139866044335889), Volume = 0.35, Every = { 8, 16 } },
+		{ Sound = id(88861052537848), Volume = 0.12, Every = { 25, 50 } },
 	}),
 	Shadowwood = track(90394121229648, 102894565775370, 0.3, 0.35, {
 		{ Sound = id(118912234364291), Volume = 0.45, At = { above(World.Shadowwood.Mill) }, Range = 70 },
