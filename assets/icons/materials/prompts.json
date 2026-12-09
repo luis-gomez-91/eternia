@@ -1,0 +1,45 @@
+{
+  "_comment": "Íconos de los materiales del herrero (docs/fichas/objetos/OBJETOS.md, Materiales; ids en Data/MobLoot.MaterialOrder). python3 -I assets/icons/generate_icons.py all --prompts assets/icons/materials/prompts.json --count 2",
+  "style": "Hand-painted fantasy RPG crafting material icon. Square, full bleed: the painting fills the whole square edge to edge, no border, no frame, no text, no letters, no UI. One single large central object that fills most of the square and stays readable when shrunk to 40 pixels, a simple clear silhouette. Painterly digital illustration with soft dramatic lighting: a warm glowing highlight on the object and edges falling off into shadow, soft vignette. High contrast between the object and a plain dark background, rich colors, visible brush strokes. Original design. Family-friendly for Roblox moderation: no blood, no red liquid, no drips or splatter, no wounds, no gore, no skulls, no bones, no corpses, no animal parts attached to a body. Shows the raw material alone, with no hands, no character and no tools.",
+  "abilities": {
+    "RoughHide": {
+      "prompt": "A folded piece of rough grey-brown tanned leather hide with uneven edges and coarse texture, tied with a simple cord. Background: dark forest green."
+    },
+    "SoftChitin": {
+      "prompt": "A few smooth curved plates of soft dark violet insect shell, glossy and slightly translucent, stacked together. Background: dark violet."
+    },
+    "CoarseCloth": {
+      "prompt": "A rolled bundle of coarse rough olive-brown burlap cloth with frayed edges, tied with twine. Background: dark forest green."
+    },
+    "MossyShard": {
+      "prompt": "A jagged grey stone shard covered in patches of bright green moss with a faint green glow in its cracks. Background: dark forest green."
+    },
+    "HardChitin": {
+      "prompt": "A few thick hard curved plates of reddish-amber desert beetle shell, shiny and ridged, stacked together. Background: dark sand brown."
+    },
+    "FineCloth": {
+      "prompt": "A neatly folded bolt of fine crimson and sand-colored desert cloth with a thin golden stripe, soft and smooth. Background: dark sand brown."
+    },
+    "SealedWraps": {
+      "prompt": "A rolled bundle of old pale beige linen wraps, clean and dry, tied and closed with a round blue wax seal stamped with a simple sun symbol. Background: deep blue."
+    },
+    "Fang": {
+      "prompt": "A single large curved white wolf fang, clean and polished, hanging on a short leather cord. Background: dark slate grey."
+    },
+    "Venom": {
+      "prompt": "A small round glass vial filled with glowing bright green venom, corked, with a faint green glow around it. Background: dark violet."
+    },
+    "Scrap": {
+      "prompt": "A small pile of rusty iron scrap: a bent gear, a broken buckle, nails and a cracked metal plate. Background: dark slate grey."
+    },
+    "AncientDust": {
+      "prompt": "A small open cloth pouch full of shimmering golden ancient dust, a few sparkles floating above it. Background: deep blue."
+    },
+    "Core": {
+      "prompt": "A round heavy stone core with glowing teal energy veins running across it, like the heart of a stone golem. Background: dark slate grey."
+    },
+    "Insignias": {
+      "prompt": "A single round bronze and gold medal insignia with a simple raised star in the center, hanging on a short deep blue ribbon, polished and shiny. Background: deep blue."
+    }
+  }
+}

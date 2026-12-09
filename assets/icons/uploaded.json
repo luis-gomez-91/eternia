@@ -1039,5 +1039,57 @@
   "GreatAxe": {
     "file": "items/GreatAxe.png",
     "assetId": "133479870215833"
+  },
+  "Material.RoughHide": {
+    "file": "materials/RoughHide.png",
+    "assetId": "83072944272923"
+  },
+  "Material.SoftChitin": {
+    "file": "materials/SoftChitin.png",
+    "assetId": "81238017968510"
+  },
+  "Material.CoarseCloth": {
+    "file": "materials/CoarseCloth.png",
+    "assetId": "115250873894592"
+  },
+  "Material.MossyShard": {
+    "file": "materials/MossyShard.png",
+    "assetId": "81765255293601"
+  },
+  "Material.HardChitin": {
+    "file": "materials/HardChitin.png",
+    "assetId": "140692428873284"
+  },
+  "Material.FineCloth": {
+    "file": "materials/FineCloth.png",
+    "assetId": "104091378238612"
+  },
+  "Material.SealedWraps": {
+    "file": "materials/SealedWraps.png",
+    "assetId": "72663208252291"
+  },
+  "Material.Fang": {
+    "file": "materials/Fang.png",
+    "assetId": "98697977602890"
+  },
+  "Material.Venom": {
+    "file": "materials/Venom.png",
+    "assetId": "113204685877916"
+  },
+  "Material.Scrap": {
+    "file": "materials/Scrap.png",
+    "assetId": "88584524704943"
+  },
+  "Material.AncientDust": {
+    "file": "materials/AncientDust.png",
+    "assetId": "86242883708037"
+  },
+  "Material.Core": {
+    "file": "materials/Core.png",
+    "assetId": "99949848576802"
+  },
+  "Insignias": {
+    "file": "materials/Insignias.png",
+    "assetId": "95687406764342"
   }
 }
