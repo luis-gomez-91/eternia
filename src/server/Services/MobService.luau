@@ -298,6 +298,9 @@ end
 
 local function computePath(mob: Mob, goal: Vector3)
 	mob.pathing = true
+	-- La ruta sirve si sigue en el mismo estado: persiguiendo, o volviendo a su
+	-- sitio (los del evento caminan al molino en Idle y se trababan en un árbol).
+	local state = mob.state
 	task.spawn(function()
 		-- Un jefe no salta: con su cadera alta subía a la cima de un muro de la
 		-- sala (Krag) y quedaba fuera del alcance de todos.
@@ -310,7 +313,7 @@ local function computePath(mob: Mob, goal: Vector3)
 			path:ComputeAsync(mob.root.Position, goal)
 		end)
 		mob.pathing = false
-		if ok and path.Status == Enum.PathStatus.Success and mob.state == "Chase" then
+		if ok and path.Status == Enum.PathStatus.Success and mob.state == state then
 			mob.path = path:GetWaypoints()
 			mob.pathIndex = 2 -- el 1 es donde está
 			mob.pathUntil = os.clock() + PATH_DURATION
@@ -408,6 +411,8 @@ local function aggro(mob: Mob, player: Player)
 	end
 	mob.state = "Chase"
 	mob.target = player
+	-- La ruta hacia su sitio (Idle) no sirve para perseguir.
+	mob.path = nil
 	mob.model:SetAttribute("InCombat", true)
 	if mob.def.Boss then
 		mob.log = FightLog.new(os.clock())
@@ -2109,7 +2114,10 @@ local function updateReturn(mob: Mob, now: number)
 		return
 	end
 	if not arrived then
-		mob.root.CFrame = CFrame.new(mob.home + Vector3.new(0, mob.root.Position.Y - mob.home.Y, 0))
+		-- A la altura de su sitio (home ya lleva la de la raíz sobre el suelo):
+		-- con la altura de donde estaba, uno del campamento del rellano que
+		-- había bajado persiguiendo aparecía dentro del Terrain y caía del mapa.
+		mob.root.CFrame = CFrame.new(mob.home)
 	end
 	mob.model:SetAttribute("Health", mob.maxHealth)
 	mob.model:SetAttribute("Evading", false)

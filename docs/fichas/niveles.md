@@ -190,6 +190,33 @@ Con `PlayClient` y `Resume`, Studio a la vista, desde un Warrior de nivel 8 con 
 
 **Estimado para la banda entera:** del 1 al 7, unos 44 min útiles; del 7 al 8 (Ogro y escolta), unos 6; del 8 al 10, unos 26 más unos 4 de los capataces que un jugador sí haría: **cerca de 1,3 h**, la meta, sin contar la mazmorra (que queda para el nivel 10). **Decisión (Claude):** la XP de la banda queda como está.
 
+## Medido en el juego: la banda 1–10 en el Bosque nuevo (8 dic 2026)
+
+Con el piloto de [tools/travel](../../tools/travel/README.md) (`PlayClient`), perfil nuevo de Warrior en PC, con el viaje entre fogatas y la carga por partes ya puestos. Se jugó en 5 tramos (se paró para arreglar el juego o el piloto y se siguió con `Resume`). Los tiempos son los útiles: sin los trabones que se arreglaron.
+
+| Tramo | Tiempo | Niveles | Muertes | Notas |
+|---|---|---|---|---|
+| Tutorial (barco y ciudad) | 1,5 min | 1 | 0 | 40 s quieto en el muelle (el piloto, no el juego): sin eso, 0,8 min |
+| Primera misión | 3,7 min | 1 → 2 | 1 | |
+| Claro del Molino | 5,7 min | 2 → 3 | 1 | 4 encargos; antes 8,3 min |
+| Bosque Profundo hasta los encargos | 9,3 min | 3 → 5 | 0 | Los encargos piden nivel 5; los acepta al subir |
+| Bosque Profundo, encargos | unos 9 min | 5 → 6 | 2 | Faroles, antídoto, telarañas y escolta del explorador (87 s, a la primera) |
+| Evento 1 | 3,6 min | 7 | 0 | Termina solo con las 3 oleadas |
+| Ogro del Claro (historia 2) | ~12 min | 7 | 10 | No lo mata sin esquivar (le deja 280 y 725 de 4.081; se cura entero al morir el jugador); al 11.º intento, con la vida sostenida a la mitad (lo que haría esquivar), cae en 35 s |
+| Ruinas | ~26 min | 7 → 9 | ~25 | Altares de la cima, raíces y el Guardián; "Capataces" y "Tótems goblin" dados por hechos con su XP (350 cada uno); se cortó en el nivel 9 con 925 XP |
+
+- **Del 1 al 7, unos 33 min útiles** (antes 44): el Claro sale más rápido y la escolta del explorador ya no falla.
+- **Las Ruinas, igual que el 6 dic:** el piloto no esquiva y muere casi siempre en los campamentos. Un común del campamento 2 queda a 14 studs del camino que sube (detecta a 18) y, al huir (pasiva `Flee`), lleva al piloto adentro, donde se suman el chamán y el capataz. "Tótems goblin" pide 5 tótems de chamán, y los 4 chamanes están a 12–22 studs de un capataz (que detecta a 18): como "Capataces", se mide esquivando o en grupo, con el arte final ([decisión del 6 dic](../ESTADO.md)).
+- **Estimado:** del 1 al 7, 33 min; Ogro, unos 3 esquivando; del 7 al 10, unos 30 (medido el 6 dic): **cerca de 1,1 h**, por debajo de la meta de 1,3 sin la mazmorra.
+- **En móvil** (simulador del iPhone 17 Pro): el piloto no camina (los controles táctiles pisan `Humanoid:Move`), así que se miró a mano: tutorial, guía de Hilda con su flecha, panel del evento sobre el de Mara y el prompt "Viajar" de la fogata. Todo cabe; ningún error nuevo en la consola.
+
+**Decisión (Claude):** la XP de la banda queda como está. El Ogro tampoco cambia: un jugador que esquiva lo mata, y el piloto lo dejó al 7% sin esquivar.
+
+**Arreglado en el juego al recorrerla:**
+- Agua bajo la Ciudadela: el mar llegaba hasta el fondo del suelo de la terraza y quien caía junto al muelle nadaba por debajo de la ciudad sin poder salir. Ahora hay roca bajo la terraza.
+- Mobs que caían del mapa: al volver a su sitio por tiempo, un mob aparecía en su X/Z con la altura que tuviera; los del campamento del rellano que habían bajado persiguiendo quedaban dentro del Terrain y caían (raíz destruida, sin volver a aparecer nunca). Ahora vuelven a la altura de su sitio.
+- Goblins del evento trabados: un mob que vuelve a su sitio sin pelear (los del evento caminan al molino) no rodeaba lo que lo trababa, porque la ruta solo valía persiguiendo; uno quedaba detrás de un árbol y el evento duraba los 5 minutos enteros. Ahora la ruta vale si sigue en el mismo estado, y los árboles sueltos dejan libres 12 studs alrededor de cada punto de aparición de un evento.
+
 ## Medido en el juego (3 dic 2026)
 
 Warrior con set Común de placa de su nivel, solo con ataque básico y Tajo, sin esquivar:

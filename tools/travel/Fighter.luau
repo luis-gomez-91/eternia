@@ -166,9 +166,18 @@ local function pathTo(from: Vector3, goal: Vector3, near: boolean?): { Vector3 }
 			AgentCanJump = false,
 			WaypointSpacing = 8,
 		})
-		local ok = pcall(function()
-			path:ComputeAsync(from, goal + Vector3.new(0, 3, 0))
-		end)
+		-- Si la meta es una pieza (un farol, un altar) no hay camino hasta ella:
+		-- entonces, hasta 6 studs antes, del lado de donde viene.
+		local toward = ((from - goal) * Vector3.new(1, 0, 1)).Unit * 6
+		local ok = false
+		for _, target in { goal, goal + toward } do
+			ok = pcall(function()
+				path:ComputeAsync(from, target + Vector3.new(0, 3, 0))
+			end)
+			if ok and path.Status == Enum.PathStatus.Success then
+				break
+			end
+		end
 		if ok and path.Status == Enum.PathStatus.Success then
 			waypoints = {}
 			for _, waypoint in path:GetWaypoints() do

@@ -24,6 +24,7 @@ local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local Tutorial = require(ReplicatedStorage.Shared.Data.Tutorial)
 local World = require(ReplicatedStorage.Shared.Data.World)
+local ZoneEvents = require(ReplicatedStorage.Shared.Data.ZoneEvents)
 local ZoneProps = require(script.Parent.Parent.ZoneProps)
 
 local WOOD_BROWN = Color3.fromRGB(120, 85, 50)
@@ -423,6 +424,9 @@ local function buildCityLandscape(city: World.CityDef)
 	local center = city.Center
 	-- El mar queda 2 studs bajo el muelle: quien cae nada y vuelve a subir.
 	terrain:FillBlock(CFrame.new(center.X, -16, center.Z), Vector3.new(760, 8, 760), Enum.Material.Water)
+	-- Bajo la terraza, roca: el agua llegaba hasta el fondo del suelo y quien
+	-- caía cerca del muelle nadaba por debajo de la ciudad sin poder salir.
+	terrain:FillCylinder(CFrame.new(center.X, -16, center.Z), 8, city.Radius - 1, Enum.Material.Slate)
 	terrain:SetMaterialColor(Enum.Material.Slate, ROCK)
 	terrain:SetMaterialColor(Enum.Material.Grass, FIELD)
 	local rng = Random.new(31)
@@ -1065,6 +1069,15 @@ local function keepOut(plan: Plan, zoneId: string, places: { { any } }, lines: {
 				for _, point in objective.Route or {} do
 					keep(point, 12)
 				end
+			end
+		end
+	end
+	-- De donde salen las oleadas del evento: un goblin que nacía dentro de la
+	-- caja de un pino no se movía y el evento no terminaba hasta el tiempo.
+	for _, event in ZoneEvents.List do
+		if event.Zone == zoneId then
+			for _, point in event.Spawns do
+				keep(point, 12)
 			end
 		end
 	end
