@@ -1161,3 +1161,6 @@ Shop.Error.Class,Your class can't use it.,No se puede comprar un único,,Tu clas
 Shop.Error.Insignias,You don't have enough Insignias. The final chest of each dungeon gives them.,No se puede comprar un único,,No te alcanzan las Insignias. Las da el cofre final de cada mazmorra.
 Shop.Error.Full,Your bag is full.,No se puede comprar un único,,Tu mochila está llena.
 Shop.Error.Invalid,That didn't work.,No se puede comprar un único,,No se pudo.
+TargetFrame.Boss,Boss,Marco del objetivo: rango de un jefe,,Jefe
+TargetFrame.Elite,Elite,Marco del objetivo: rango de un élite,,Élite
+TargetFrame.You,You,Marco del objetivo: el enemigo te persigue a ti,,Tú

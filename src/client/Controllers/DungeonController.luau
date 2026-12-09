@@ -24,6 +24,7 @@ local Dungeons = require(ReplicatedStorage.Shared.Data.Dungeons)
 local Locale = require(ReplicatedStorage.Shared.Locale)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local FeedbackController = require(script.Parent.FeedbackController)
+local TargetFrameController = require(script.Parent.TargetFrameController)
 local Dialogue = require(script.Parent.Parent.Util.Dialogue)
 
 local TOUCH = UserInputService.TouchEnabled
@@ -321,7 +322,7 @@ local function buildUi()
 	panel = Instance.new("Frame")
 	panel.Name = "RunPanel"
 	panel.AnchorPoint = if TOUCH then Vector2.new(0, 0) else Vector2.new(1, 0)
-	panel.Position = if TOUCH then UDim2.fromOffset(12, 4) else UDim2.new(1, -12, 0, 70) -- donde afuera va el minimapa (o debajo, si hay)
+	panel.Position = if TOUCH then UDim2.fromOffset(12, TargetFrameController.Bottom) else UDim2.new(1, -12, 0, 70) -- donde afuera va el minimapa (o debajo, si hay)
 	panel.Size = UDim2.fromOffset(PANEL_WIDTH, 0)
 	panel.AutomaticSize = Enum.AutomaticSize.Y
 	panel.BackgroundColor3 = DARK

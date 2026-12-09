@@ -61,6 +61,9 @@ local player = Players.LocalPlayer
 
 local QuestController = {}
 
+-- Ancho de la lista abierta: en táctil, el marco del objetivo va a su izquierda.
+QuestController.TrackerWidth = TRACKER_WIDTH
+
 local state: Quests.State = Quests.NewState()
 local received = false
 local listeners: { () -> () } = {}

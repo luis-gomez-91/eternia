@@ -16,6 +16,7 @@ local Locale = require(ReplicatedStorage.Shared.Locale)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local FeedbackController = require(script.Parent.FeedbackController)
 local Dialogue = require(script.Parent.Parent.Util.Dialogue)
+local TargetFrameController = require(script.Parent.TargetFrameController)
 
 local TOUCH = UserInputService.TouchEnabled
 local DARK = Color3.fromRGB(25, 25, 30)
@@ -205,7 +206,7 @@ function FinderController:Start()
 	tag = Instance.new("TextLabel")
 	tag.Name = "QueueTag"
 	tag.AnchorPoint = Vector2.new(0.5, 0)
-	tag.Position = UDim2.new(0.5, 0, 0, if TOUCH then 4 else 8)
+	tag.Position = UDim2.new(0.5, 0, 0, TargetFrameController.Bottom) -- debajo del marco del objetivo
 	tag.Size = UDim2.fromOffset(if TOUCH then 230 else 320, if TOUCH then 22 else 26)
 	tag.BackgroundColor3 = DARK
 	tag.BackgroundTransparency = 0.35

@@ -402,6 +402,13 @@ local function hasPassive(mob: Mob, passive: MobData.MobPassive): boolean
 	return table.find(mob.def.Passives or {}, passive) ~= nil
 end
 
+-- A quién persigue (o nil). El cliente lo ve en el atributo TargetId (UserId)
+-- para el "objetivo del objetivo" del marco del objetivo.
+local function setTarget(mob: Mob, player: Player?)
+	mob.target = player
+	mob.model:SetAttribute("TargetId", if player then player.UserId else nil)
+end
+
 local function aggro(mob: Mob, player: Player)
 	if not Threat.Has(mob.threat, player) then
 		Threat.Add(mob.threat, player, ThreatData.OnDetect)
@@ -410,7 +417,7 @@ local function aggro(mob: Mob, player: Player)
 		return
 	end
 	mob.state = "Chase"
-	mob.target = player
+	setTarget(mob, player)
 	-- La ruta hacia su sitio (Idle) no sirve para perseguir.
 	mob.path = nil
 	mob.model:SetAttribute("InCombat", true)
@@ -457,7 +464,7 @@ function MobService.Taunt(model: Model, player: Player): boolean
 	local current = Threat.Get(mob.threat, player)
 	Threat.Add(mob.threat, player, math.max(0, top * ThreatData.SwitchMargin - current) + ThreatData.OnDetect)
 	aggro(mob, player)
-	mob.target = player
+	setTarget(mob, player)
 	return true
 end
 
@@ -503,7 +510,7 @@ local function startReturn(mob: Mob)
 	finishLog(mob, "reinicio")
 	HazardService.ClearGroup(mob.model)
 	mob.state = "Return"
-	mob.target = nil
+	setTarget(mob, nil)
 	Threat.Clear(mob.threat)
 	mob.token += 1
 	mob.returnStarted = os.clock()
@@ -2044,7 +2051,7 @@ local function updateChase(mob: Mob, now: number)
 	if best ~= target then
 		target = best
 		targetRoot = best and aliveRoot(best)
-		mob.target = best
+		setTarget(mob, best)
 	end
 	if not targetRoot then
 		startReturn(mob)
@@ -2191,7 +2198,7 @@ local function onDeath(mob: Mob)
 	-- Al final del cuadro: el que dio el golpe final ya quedó anotado.
 	task.defer(awardRewards, mob)
 	mob.token += 1
-	mob.target = nil
+	setTarget(mob, nil)
 	Threat.Clear(mob.threat)
 	mob.model:SetAttribute("InCombat", false)
 	mob.root.Anchored = true

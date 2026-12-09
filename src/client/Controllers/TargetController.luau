@@ -2,6 +2,9 @@
 -- Objetivo fijado: automático al enemigo visible más cerca del centro de la
 -- pantalla, y la tecla T pasa al siguiente. Un anillo bajo los pies lo marca.
 -- Es solo una ayuda del cliente: el servidor valida cada golpe con su propia regla.
+-- Aparte, el aliado elegido (clic o toque en su marco de grupo): las curas y
+-- escudos de un objetivo van a él en vez de al más herido. Se suelta con otro
+-- clic en su marco o al cambiar de enemigo con T.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -30,6 +33,7 @@ local TargetController = {}
 
 local current: Model? = nil
 local ring: Model? = nil
+local ally: Player? = nil
 
 local function getRoot(): BasePart?
 	local character = player.Character
@@ -204,7 +208,32 @@ end
 
 -- Pasa al siguiente enemigo (tecla T o botón táctil).
 function TargetController.Switch()
+	ally = nil
 	switchTarget()
+end
+
+-- Aliado elegido (o nil), aunque esté muerto o lejos: el marco lo muestra igual.
+function TargetController.AllyPlayer(): Player?
+	if ally and ally.Parent ~= Players then
+		ally = nil
+	end
+	return ally
+end
+
+-- Personaje del aliado elegido si está vivo, para mandarlo con la cura.
+function TargetController.Ally(): Model?
+	local other = TargetController.AllyPlayer()
+	local character = other and other.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if character and humanoid and humanoid.Health > 0 then
+		return character
+	end
+	return nil
+end
+
+-- Elige a `other` (o lo suelta si ya era el elegido).
+function TargetController.ToggleAlly(other: Player)
+	ally = if ally == other then nil else other
 end
 
 function TargetController:Start()
@@ -212,6 +241,7 @@ function TargetController:Start()
 
 	UserInputService.InputBegan:Connect(function(input, gameProcessed)
 		if not gameProcessed and SettingsController.Pressed(input, "SwitchTarget") then
+			ally = nil
 			switchTarget()
 		end
 	end)

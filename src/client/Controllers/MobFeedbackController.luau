@@ -21,6 +21,7 @@ local Effects = require(script.Parent.Parent.Feedback.Effects)
 local Locale = require(ReplicatedStorage.Shared.Locale)
 local FeedbackController = require(script.Parent.FeedbackController)
 local MobGaitController = require(script.Parent.MobGaitController)
+local TargetFrameController = require(script.Parent.TargetFrameController)
 
 local TELEGRAPH_COLOR = Color3.fromRGB(255, 45, 35)
 -- Furia (pasiva): cartel y brillo rojo.
@@ -625,7 +626,7 @@ end
 local function bossBar(gui: ScreenGui)
 	local frame = Instance.new("Frame")
 	frame.AnchorPoint = Vector2.new(0.5, 0)
-	frame.Position = UDim2.new(0.5, 0, 0, 56)
+	frame.Position = UDim2.new(0.5, 0, 0, TargetFrameController.Bottom + 28) -- debajo del marco del objetivo y del buscador
 	frame.Size = UDim2.fromOffset(420, 40)
 	frame.BackgroundTransparency = 1
 	frame.Visible = false
