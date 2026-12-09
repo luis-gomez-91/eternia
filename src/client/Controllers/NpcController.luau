@@ -109,9 +109,13 @@ local function show(newView: View)
 end
 
 -- Botones de la lista para vender o desmontar: un ítem de la mochila por
--- botón, con su nombre en el color de su rareza y lo que pagan.
+-- botón, con su nombre en el color de su rareza y lo que pagan. Los que tienen
+-- candado no salen.
 local function sellButtons(entry: Shown, buttons: { Dialogue.Button })
 	for _, item in InventoryController.Bag() do
+		if item.Locked then
+			continue
+		end
 		local rarity = Items.Rarities[item.Rarity]
 		local name = `<font color="#{rarity.Color:ToHex()}">{Items.NameOf(item)}</font>`
 		table.insert(buttons, {

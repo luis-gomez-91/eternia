@@ -47,6 +47,14 @@ Stat.Power,Gear power,,,Poder de equipo
 Loot.Received,Loot: {item},Aviso al recibir un ítem,,Botín: {item}
 Loot.Lost,Bag full: {item} was lost,Aviso con la mochila llena,,Mochila llena: se perdió {item}
 Loot.ItemRarity,{name} ({rarity}),Nombre del ítem con su rareza,,{name} ({rarity})
+Loot.Waiting,Bag full: {item} waits on the ground,Botín en el suelo con la mochila llena,,Mochila llena: {item} queda en el suelo
+Loot.Watch,{player} got {item},Aviso a los cercanos por un botín Épico o Legendario de otro,,{player} consiguió {item}
+Loot.Discarded,Discarded: {item},Aviso al tirar un ítem,,Tiraste {item}
+Inventory.Lock,Lock,Botón de la mochila: candado que protege de tirar y vender,,Poner candado
+Inventory.Unlock,Unlock,Botón de la mochila,,Quitar candado
+Inventory.Discard,Discard,Botón de la mochila: tirar el ítem,,Tirar
+Inventory.DiscardConfirm,Press again to discard {item},Confirmación al tirar un ítem desde Raro,,Pulsa otra vez para tirar {item}
+Inventory.LockedNote,Locked: it can't be discarded or sold,Al intentar tirar un ítem con candado,,Tiene candado: no se tira ni se vende
 Kick.LoadFailed,Your data could not be loaded. Please rejoin in a moment.,Al expulsar,,No se pudieron cargar tus datos. Vuelve a entrar en un momento.
 Kick.SessionTaken,Your data was opened on another server. Please rejoin.,Al expulsar,,Tus datos se abrieron en otro servidor. Vuelve a entrar.
 Class.Warrior,Warrior,Glosario,,Warrior

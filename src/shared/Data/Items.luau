@@ -28,6 +28,7 @@ export type Item = {
 	Weapon: string?,
 	Armor: ("Plate" | "Leather" | "Cloth")?, -- casco, hombreras, pechera, guantes y botas
 	Unique: string?, -- objeto único de un jefe (Data/Uniques): su nombre y su ícono
+	Locked: boolean?, -- candado: no se tira, vende ni desmonta
 }
 
 export type Stats = Gear.Stats
@@ -141,6 +142,19 @@ Items.Rarities = {
 	Epic = { Color = Color3.fromRGB(170, 90, 240), Multiplier = Gear.RarityMultiplier.Epic, Order = 3 },
 	Legendary = { Color = Color3.fromRGB(255, 140, 30), Multiplier = Gear.RarityMultiplier.Legendary, Order = 4 },
 } :: { [Rarity]: { Color: Color3, Multiplier: number, Order: number } }
+
+-- Segundos que vuela el botín desde el mob hasta el suelo (servidor y cliente).
+Items.DropFlight = 0.8
+
+-- Desde Épico el botín en el suelo se nota más (haz alto, aviso a los cercanos).
+function Items.Notable(item: Item): boolean
+	return Items.Rarities[item.Rarity].Order >= Items.Rarities.Epic.Order
+end
+
+-- Desde Raro, tirarlo pide confirmación.
+function Items.ConfirmDiscard(item: Item): boolean
+	return Items.Rarities[item.Rarity].Order >= Items.Rarities.Rare.Order
+end
 
 -- El loot cae para la clase del jugador esta fracción de las veces (PLAN.md).
 Items.OwnClassChance = 0.8
