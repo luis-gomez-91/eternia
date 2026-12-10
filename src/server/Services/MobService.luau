@@ -2413,7 +2413,7 @@ end
 local function createTrialTool()
 	local bindable = Instance.new("BindableFunction")
 	bindable.Name = "BossTrial"
-	bindable.OnInvoke = function(action: string, damage: number?): any
+	bindable.OnInvoke = function(action: string, damage: number?, level: number?): any
 		if action == "Report" then
 			return lastSummary
 		end
@@ -2433,7 +2433,8 @@ local function createTrialTool()
 		end
 		trialActive = action == "Spawn"
 		if trialActive then
-			local ogre = spawnMob(MobData.Mobs.TrialOgre, ArenaService.BossCenter, nil)
+			-- Con `level`, el ogro pelea en ese nivel (prueba de un grupo de nivel bajo).
+			local ogre = spawnMob(MobData.Mobs.TrialOgre, ArenaService.BossCenter, nil, level)
 			if typeof(damage) == "number" then
 				ogre.damageScale *= damage -- solo el ogro, no los goblins que llama
 			end
