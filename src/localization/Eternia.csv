@@ -888,6 +888,7 @@ Dungeon.GateOpen,The way is open,Aviso al abrirse la reja de una sala,,El paso e
 Dungeon.Complete,Dungeon cleared in {time}! Open your chest.,Aviso al matar al jefe final,,¡Mazmorra completada en {time}! Abre tu cofre.
 Dungeon.Chest,"Dungeon chest: +{gold} gold, +{xp} XP and +{insignias} Insignias",Aviso al abrir el cofre personal,,"Cofre de la mazmorra: +{gold} de oro, +{xp} de XP y +{insignias} Insignias"
 Dungeon.ChestFirst,"First win of the day: +{gold} gold, +{xp} XP and +{insignias} Insignias",Aviso al abrir el cofre personal la primera vez del día,,"Primera victoria del día: +{gold} de oro, +{xp} de XP y +{insignias} Insignias"
+Dungeon.ChestBeforeExit,Open your chest before leaving.,Aviso al tocar el portal de salida de la mazmorra sin haber abierto el cofre,,Abre tu cofre antes de salir.
 Dungeon.Error.Far,You need to be at the door.,Error al entrar a la mazmorra,,Tienes que estar en la puerta.
 Dungeon.Error.Busy,Already on the way to a dungeon.,Error al entrar a la mazmorra,,Ya está en camino a una mazmorra.
 Dungeon.Error.NotLeader,Only the party leader can enter.,Error al entrar a la mazmorra,,Solo el líder del grupo puede entrar.

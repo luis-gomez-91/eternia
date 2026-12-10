@@ -97,7 +97,7 @@ El daño no cambia; la vida de jefes, mobs y sacos sube con el grupo: **×1 con 
 ## Atajos y puntos de control
 - **Puntos de control** (fogata de raíz donde se reaparece): en el Salón de la Raíz (se prende al limpiar el túnel) y antes del Trono de Raíz (al limpiar la galería).
 - **Atajos:** un túnel de cada recámara de las alas al salón, que se abre al matar a su jefe.
-- **Salida:** al morir Krag, portal de salida y cofre en el trono. También vale volver a la ciudad.
+- **Salida:** al morir Krag, portal de salida y cofre en el trono; el portal no deja salir a quien no abrió su cofre. También vale volver a la ciudad.
 - Si muere todo el grupo, el jefe de la sala vuelve a tener toda su vida y la puerta de su recámara se abre; los jefes ya derrotados siguen muertos ([PLAN.md](../../PLAN.md#reglas)).
 
 ## Recompensas

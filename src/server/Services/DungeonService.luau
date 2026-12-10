@@ -363,11 +363,20 @@ local function finish(run: Run)
 	prompt.Triggered:Connect(function(player)
 		openChest(run, player, lid)
 	end)
+	-- El portal aparece donde se peleó con el jefe: quien está parado ahí no
+	-- sale hasta abrir su cofre (si no, lo perdía sin verlo).
+	local warned: { [Player]: number } = {}
 	portal.Touched:Connect(function(hit)
 		local character = hit.Parent
 		local player = character and Players:GetPlayerFromCharacter(character)
-		if player and runOf[player] == run then
+		if not player or runOf[player] ~= run then
+			return
+		end
+		if run.chestOpened[player.UserId] then
 			leave(player)
+		elseif os.clock() - (warned[player] or 0) > 3 then
+			warned[player] = os.clock()
+			notify(player, "Dungeon.ChestBeforeExit")
 		end
 	end)
 	local seconds = math.floor(run.finishedAt - run.startedAt)
