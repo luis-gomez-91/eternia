@@ -1,9 +1,10 @@
 -- Prueba de jefe (solo para desarrollo, fuera del juego), parte del servidor.
 -- Se pega en execute_luau del servidor de Play. Guarda una copia de cada perfil
 -- en ServerStorage (TrialBackup_<nombre>, se pierde al parar el Play: copiarla
--- afuera antes), pone nivel 50, la rama de _G.TrialRoles (en el orden de los
--- nombres de los jugadores), equipo Raro de nivel 50, activas en rango 2 y 3
--- pasivas en rango 5, y deja las funciones de la pelea. Ver README.md.
+-- afuera antes), pone nivel 50 (o _G.TrialLevel), la rama de _G.TrialRoles (en
+-- el orden de los nombres de los jugadores), equipo Raro de ese nivel, activas
+-- en rango 2 y 3 pasivas en rango 5 (en otro nivel, los puntos de rama
+-- repartidos como en Dungeon.luau), y deja las funciones de la pelea. Ver README.md.
 local RS = game:GetService("ReplicatedStorage")
 local SS = game:GetService("ServerStorage")
 local Http = game:GetService("HttpService")
@@ -11,6 +12,7 @@ local Players = game:GetService("Players")
 local Loadout = require(RS.Shared.Loadout)
 local World = require(RS.Shared.Data.World)
 
+local LEVEL = _G.TrialLevel or 50
 local ROLES = _G.TrialRoles or { "Warrior.Guardian", "Priest.Light", "Mage.Fire" }
 local WEAPONS = {
 	["Warrior.Guardian"] = { nil, "Shield" },
@@ -50,14 +52,14 @@ for i, player in sorted() do
 		v.Parent = SS
 	end
 	local data = SS.DevData:Invoke("Snapshot", player)
-	data.Level = 50
+	data.Level = LEVEL
 	data.XP = 0
 	data.Class = class
 	data.Specs[class] = spec
 	local own = WEAPONS[spec] or {}
 	local equipped = {}
 	local function add(slot, weapon)
-		local item = { Id = Http:GenerateGUID(false), Slot = slot, Rarity = "Rare", Level = 50 }
+		local item = { Id = Http:GenerateGUID(false), Slot = slot, Rarity = "Rare", Level = LEVEL }
 		if slot == "MainHand" or slot == "OffHand" then
 			item.Class = class
 			if weapon ~= "Shield" then
@@ -77,14 +79,30 @@ for i, player in sorted() do
 	end
 	data.Equipped = equipped
 	local ranks = {}
-	for slot = 1, 6 do
-		local id = Loadout.AbilityAt(class, spec, 50, slot)
-		if id then
-			ranks[id] = 2
+	if LEVEL == 50 then
+		for slot = 1, 6 do
+			local id = Loadout.AbilityAt(class, spec, 50, slot)
+			if id then
+				ranks[id] = 2
+			end
 		end
-	end
-	for _, id in PASSIVES[spec] do
-		ranks[id] = 5
+		for _, id in PASSIVES[spec] do
+			ranks[id] = 5
+		end
+	else
+		-- Puntos de rama: primero las activas a rango 2, después las pasivas.
+		for _, kind in { "Active", "Passive" } do
+			for _, entry in Loadout.Rankables(class, spec, LEVEL) do
+				local cap = if kind == "Active" then 2 else entry.Max
+				while
+					entry.Kind == kind
+					and (ranks[entry.Id] or entry.Min) < cap
+					and Loadout.CanRaise(class, spec, LEVEL, ranks, entry.Id)
+				do
+					ranks[entry.Id] = (ranks[entry.Id] or entry.Min) + 1
+				end
+			end
+		end
 	end
 	data.Ranks[spec] = ranks
 	SS.DevData:Invoke("Restore", player, data)
@@ -150,7 +168,7 @@ end
 -- Pone al ogro (con `damage`, su daño se multiplica) y espera a que termine la
 -- pelea o pasen `limit` segundos. Devuelve el estado y el resumen del jefe.
 _G.TrialFight = function(damage: number?, limit: number?)
-	SS.BossTrial:Invoke("Spawn", damage)
+	SS.BossTrial:Invoke("Spawn", damage, if LEVEL == 50 then nil else LEVEL)
 	_G.TrialOn = true
 	local began = os.clock()
 	while os.clock() - began < (limit or 150) do
