@@ -660,6 +660,10 @@ local function run(gen)
 		end
 		-- A quién se le pega: el jefe, o el ayudante que hay que romper primero.
 		local foe = boss
+		-- Sin nadie de daño (normal de a 2), mientras el jefe tiene un escudo que
+		-- absorbe (Sol eterno del Faraón) los dos le pegan a él: si no se rompe,
+		-- al vencer lo cura.
+		local breakShield = boss:GetAttribute("ShieldHP") ~= nil and not hasDamage()
 		if role == "Damage" then
 			local tank = tankChar()
 			local near = if tank and tank:FindFirstChild("HumanoidRootPart")
@@ -667,10 +671,13 @@ local function run(gen)
 				else root.Position
 			foe = priorityAdd(root.Position) or linkedAdd(root.Position) or courtAdd(near) or boss
 		elseif role == "Healer" then
-			foe = priorityAdd(root.Position) or linkedAdd(root.Position) or boss
+			foe = (not breakShield and (priorityAdd(root.Position) or linkedAdd(root.Position))) or boss
+		elseif not hasDamage() and not breakShield and priorityAdd(root.Position) then
+			-- Sin nadie de daño en el grupo (normal de a 2), el tank rompe las raíces
+			-- de Krag y los sacerdotes del Faraón (si no, curan más de lo que pega).
+			foe = priorityAdd(root.Position)
 		elseif boss:GetAttribute("Shielded") then
-			-- Sin nadie de daño en el grupo (normal de a 2), el tank rompe las raíces.
-			foe = (not hasDamage() and priorityAdd(root.Position)) or nearestAdd(root.Position, boss) or boss
+			foe = nearestAdd(root.Position, boss) or boss
 		end
 		local foeRoot = foe:FindFirstChild("HumanoidRootPart") or bossRoot
 		-- El sanador se ubica según el jefe (cerca del tank) aunque le pegue a otro.

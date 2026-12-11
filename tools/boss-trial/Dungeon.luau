@@ -13,6 +13,7 @@ local Http = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local Loadout = require(RS.Shared.Loadout)
 local Dungeons = require(RS.Shared.Data.Dungeons)
+local MobData = require(RS.Shared.Data.Mobs)
 
 local CONFIG = _G.TrialDungeon or { Id = "BlackrootDen", Level = 12 }
 local LEVEL = CONFIG.Level
@@ -379,11 +380,20 @@ end
 -- los muertos y arma otra (al morir el final, la partida se cierra). Después,
 -- `_G.Pilot.Start()` en cada cliente y `_G.TrialStart(n)`.
 _G.TrialReset = function()
-	for _, model in workspace.Enemies:GetChildren() do
-		for _, room in bossRooms do
-			if model.Name == room.mob then
-				model:Destroy()
+	-- Los jefes y los ayudantes que curan (sacerdotes y ankh del Faraón): si
+	-- quedaban de la partida vieja, el piloto iba a pegarles a ellos.
+	local names = {}
+	for _, room in bossRooms do
+		names[room.mob] = true
+		for _, phase in MobData.Mobs[room.mob].Phases or {} do
+			if phase.Healers then
+				names[phase.Healers.Mob] = true
 			end
+		end
+	end
+	for _, model in workspace.Enemies:GetChildren() do
+		if names[model.Name] then
+			model:Destroy()
 		end
 	end
 	for _, player in group do
