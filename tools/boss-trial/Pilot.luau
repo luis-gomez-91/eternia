@@ -86,6 +86,17 @@ local function tankChar()
 	return nil
 end
 
+-- ¿Hay alguien de daño en el grupo? (en normal de a 2, tank y sanador solos)
+local function hasDamage()
+	for _, p in Players:GetPlayers() do
+		local spec = p:GetAttribute("Spec")
+		if spec and not TANKS[spec] and not HEALERS[spec] then
+			return true
+		end
+	end
+	return false
+end
+
 -- El ayudante de PRIORITY vivo (a menos de 80 studs) con más vida: así caen
 -- casi a la vez, como piden los sacerdotes del Faraón y las raíces de Krag.
 local function priorityAdd(from)
@@ -658,7 +669,8 @@ local function run(gen)
 		elseif role == "Healer" then
 			foe = priorityAdd(root.Position) or linkedAdd(root.Position) or boss
 		elseif boss:GetAttribute("Shielded") then
-			foe = nearestAdd(root.Position, boss) or boss
+			-- Sin nadie de daño en el grupo (normal de a 2), el tank rompe las raíces.
+			foe = (not hasDamage() and priorityAdd(root.Position)) or nearestAdd(root.Position, boss) or boss
 		end
 		local foeRoot = foe:FindFirstChild("HumanoidRootPart") or bossRoot
 		-- El sanador se ubica según el jefe (cerca del tank) aunque le pegue a otro.

@@ -5,7 +5,8 @@
 -- (TrialBackup_<nombre>: copiarla afuera), pone el nivel, la rama de
 -- _G.TrialRoles (en el orden de los nombres), equipo Raro de ese nivel y los
 -- puntos de rama repartidos (activas a rango 2 y lo que sobre en las pasivas),
--- y arma la partida en difícil con los 3. Ver README.md.
+-- y arma la partida en difícil con los 3 (o en el modo de _G.TrialDungeon.Mode,
+-- por ejemplo "Normal"). Ver README.md.
 local RS = game:GetService("ReplicatedStorage")
 local SS = game:GetService("ServerStorage")
 local Http = game:GetService("HttpService")
@@ -93,7 +94,7 @@ for i, player in sorted() do
 end
 
 task.wait(2) -- que reaparezcan con el perfil nuevo
-SS.Dungeon:Invoke("Start", group, "Hard", CONFIG.Id)
+SS.Dungeon:Invoke("Start", group, CONFIG.Mode or "Hard", CONFIG.Id)
 
 -- Salas de jefe de la mazmorra, en orden (1, 2 y 3 = su índice de sala).
 local bossRooms = {}
@@ -392,7 +393,7 @@ _G.TrialReset = function()
 		end
 	end
 	task.wait(1)
-	SS.Dungeon:Invoke("Start", group, "Hard", CONFIG.Id)
+	SS.Dungeon:Invoke("Start", group, CONFIG.Mode or "Hard", CONFIG.Id)
 	task.wait(2)
 end
 
