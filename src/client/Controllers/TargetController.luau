@@ -22,6 +22,9 @@ local KEEP_RANGE = 45
 local SCAN_INTERVAL = 0.2
 -- Peso de la distancia frente a la cercanía al centro de la pantalla.
 local DISTANCE_WEIGHT = 0.35
+-- Segundos sin cambiar de objetivo tras los que la vuelta de T empieza de nuevo
+-- (desde el mejor candidato, sin saltar a los ya elegidos de la pelea anterior).
+local CYCLE_RESET = 5
 
 local RING_SEGMENTS = 20
 local RING_COLOR = Color3.fromRGB(255, 80, 70)
@@ -34,6 +37,9 @@ local TargetController = {}
 local current: Model? = nil
 local ring: Model? = nil
 local ally: Player? = nil
+-- Enemigos ya elegidos con T en esta vuelta (`Targeting.Next`).
+local chosen: { [Model]: boolean } = {}
+local lastSwitch = 0
 
 local function getRoot(): BasePart?
 	local character = player.Character
@@ -96,18 +102,22 @@ local function setTarget(enemy: Model?)
 	current = enemy
 end
 
--- El siguiente candidato después del actual (o el primero).
+-- El mejor candidato que todavía no se eligió en esta vuelta: el orden de la
+-- lista cambia al girar hacia el elegido, así que no sirve tomar el que sigue.
 local function switchTarget()
 	local root = getRoot()
 	if not root then
 		return
 	end
-	local list = candidates(root, KEEP_RANGE)
-	if #list == 0 then
-		return
+	local now = os.clock()
+	if now - lastSwitch > CYCLE_RESET then
+		table.clear(chosen)
 	end
-	local index = if current then table.find(list, current) else nil
-	setTarget(list[if index then index % #list + 1 else 1])
+	lastSwitch = now
+	local list = candidates(root, KEEP_RANGE)
+	if #list > 0 then
+		setTarget(Targeting.Next(list, current, chosen))
+	end
 end
 
 local function scan()
