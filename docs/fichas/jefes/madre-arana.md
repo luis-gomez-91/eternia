@@ -47,7 +47,7 @@ Ver [AUDIO.md](../../AUDIO.md). Fuente: ElevenLabs.
 |---|---|---|
 | Rugido | Al empezar la pelea (chillido grave y patas) | En juego: `BroodScreech` (79330878060048) |
 | Aviso | Antes del Capullo y de la Caída | En juego: reusa `BossWarn` |
-| Ataques | Telaraña / llamado de crías / saco que revienta | En juego: `SpiderSpit` más agudo en el proyectil blanco (`WebShot`, 107559834230824, sigue en revisión y entra al aprobarse), `BroodScreech` más agudo al llamar a las crías y `EggBurst` (138177196405229) al abrirse un saco o romperlo |
+| Ataques | Telaraña / llamado de crías / saco que revienta | En juego: `WebShot` (107559834230824) en el proyectil blanco, `BroodScreech` más agudo al llamar a las crías y `EggBurst` (138177196405229) al abrirse un saco o romperlo |
 | Cambio de fase | Sube al techo | En juego: `BroodClimb` (125872419190072) |
 | Recibe golpe | | Usa los impactos de la clase que pega |
 | Muere | | En juego: `BroodDeath` (138120211033658) |
