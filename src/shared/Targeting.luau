@@ -121,4 +121,31 @@ function Targeting.InLine(origin: CFrame, length: number, halfWidth: number): { 
 	return result
 end
 
+-- Siguiente objetivo al cambiar (T): el primero de `list` (ordenada del mejor
+-- al peor) que todavía no se eligió en esta vuelta. `chosen` guarda los ya
+-- elegidos; al pasar por todos se vacía y empieza otra vuelta. Así se recorren
+-- todos aunque el orden de la lista cambie al girar la cámara entre pulsaciones.
+function Targeting.Next<T>(list: { T }, current: T?, chosen: { [T]: boolean }): T?
+	if current ~= nil then
+		chosen[current] = true
+	end
+	for _, candidate in list do
+		if not chosen[candidate] then
+			chosen[candidate] = true
+			return candidate
+		end
+	end
+	table.clear(chosen)
+	if current ~= nil then
+		chosen[current] = true
+	end
+	for _, candidate in list do
+		if candidate ~= current then
+			chosen[candidate] = true
+			return candidate
+		end
+	end
+	return list[1]
+end
+
 return Targeting
