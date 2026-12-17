@@ -251,8 +251,8 @@ local function equipWeapon(player: Player, character: Model)
 			covered[def.Hand] = true
 		end
 	end
-	-- Con el arma puesta y sin secundaria, esa mano va vacía: el escudo o el
-	-- grimorio de siempre harían creer que hay uno.
+	-- Con el arma puesta y sin secundaria, esa mano va vacía: el grimorio de
+	-- siempre haría creer que hay uno.
 	if slots.MainHand then
 		covered.LeftHand = true
 	end

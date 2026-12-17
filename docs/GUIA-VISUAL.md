@@ -73,14 +73,14 @@ Personajes R15 compatibles con las animaciones del rig, en dos modos que elige e
 | Clase | Pieza de silueta | Arma |
 |---|---|---|
 | Warrior | Hombreras grandes | Espada ancha |
-| Paladín | Escudo grande | Maza |
+| Paladín | Escudo grande (solo el puesto) | Maza |
 | Ranger | Capucha y carcaj | Arco largo |
 | Mage | Sombrero puntiagudo | Bastón con orbe |
 | Sacerdote | Túnica larga y aro de luz | Libro sagrado |
 | Brujo | Capucha con cuernos | Varita y grimorio |
 
 - **Tipo de armadura de los sets:** placa para Warrior y Paladín (acero, placas grandes), cuero para Ranger (marrones, capas ligeras) y tela para Mage, Sacerdote y Brujo (túnicas, telas largas). El color de la clase va en la pieza de silueta y el arma, no en el set, para que un mismo set sirva a todas las clases de su tipo.
-- **Tipos de arma** ([PLAN.md](PLAN.md#armas)): cada tipo se reconoce por su silueta (hacha, hoja ancha de un lado; maza, cabeza gruesa; dos manos, claramente más larga que una). Todas llevan el color de su clase. La tabla de arriba es el arma inicial; el escudo del Paladín, que es su pieza de silueta, va a la espalda con un arma de dos manos.
+- **Tipos de arma** ([PLAN.md](PLAN.md#armas)): cada tipo se reconoce por su silueta (hacha, hoja ancha de un lado; maza, cabeza gruesa; dos manos, claramente más larga que una). Todas llevan el color de su clase. La tabla de arriba es el arma inicial. El escudo del Paladín se ve solo si tiene uno puesto: sin escudo no puede usar Escudo sagrado y la mano izquierda va vacía, para no hacer creer que lo lleva.
 - **Sobre el avatar del jugador**, la pieza de silueta tiene que leerse con cualquier cuerpo: de bloques, alto o de la comunidad.
 
 ## Enemigos

@@ -2660,7 +2660,8 @@ local Weapons: { [string]: { WeaponPart } } = {
 			Offset = CFrame.Angles(math.rad(-90), 0, 0) * CFrame.new(0, 1.75, 0),
 		},
 	},
-	-- Maza y escudo.
+	-- Maza. Sin escudo de siempre: solo se ve el escudo puesto en OffHand
+	-- (GearLooks.Held), el que pide Escudo sagrado.
 	Paladin = {
 		{
 			Hand = "RightHand",
@@ -2682,16 +2683,6 @@ local Weapons: { [string]: { WeaponPart } } = {
 			Offset = CFrame.new(0, 0, -2.4),
 			Color = BRONZE,
 			Material = Enum.Material.Neon,
-		},
-		-- Escudo de Meshy, la pieza de silueta del Paladín (assets/models/paladin):
-		-- en Roblox la malla queda con el emblema hacia -Z (en el GLB es +Z) y la
-		-- punta abajo; se gira para que el emblema mire hacia afuera y adelante
-		-- (45°), así se lee de frente y de costado. Alto de 2,6.
-		{
-			Hand = "LeftHand",
-			Model = "PaladinShield",
-			Size = Vector3.new(0.67, 1, 0.125) * 2.6,
-			Offset = CFrame.new(-0.4, 0.6, -0.2) * CFrame.Angles(0, math.rad(45), 0),
 		},
 	},
 	-- Arco en la izquierda, curvado hacia adelante (se arma en WeaponService).
