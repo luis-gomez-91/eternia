@@ -2,9 +2,9 @@
 
 Resumen de lo hecho y lo pendiente. El diseño completo está en [PLAN.md](PLAN.md); el catálogo de sonidos, en [AUDIO.md](AUDIO.md); las reglas de arte, en [GUIA-VISUAL.md](GUIA-VISUAL.md) y su [anexo técnico](GUIA-VISUAL-TECNICA.md).
 
-**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 11 dic 2026 (cambio de objetivo con T recorre a todos los cercanos)
+**Fase actual:** 3 — Mundo y mazmorras · **Última actualización:** 16 dic 2026 (el Paladín sin escudo puesto no muestra ninguno)
 
-**Próxima sesión:** "Arregla que el Paladín sin escudo puesto siga mostrando el escudo de siempre en la mano aunque Escudo sagrado no se pueda usar (subtarea de Armas en ESTADO.md; `WeaponService` y `Data/GearLooks`): sin escudo en `OffHand`, que no se vea ninguno; pruébalo en Play en PC y en el simulador de móvil, con y sin escudo puesto, y cierra con cerrar-cambio"
+**Próxima sesión:** "Prueba en Play el PR del Paladín sin escudo (rama `paladin-no-default-shield`): con Rojo conectado, un Paladín sin `OffHand` no debe mostrar escudo (solo la maza) y con escudo puesto debe verse el de su escalón; en PC y en el simulador de móvil, sin errores en la consola; si pasa, corre las pruebas unitarias, haz el merge y cierra con cerrar-cambio"
 
 ## Fases
 
@@ -384,7 +384,7 @@ Orden para llegar primero a la beta temprana (ciudad y zonas 1 y 2, niveles 1 a 
   - [x] Tanda 4: color por rareza, ocultar el casco y tercer escalón desde nivel de ítem 40 (3 dic 2026; probado en PC y el menú en el simulador de iPhone 17 Pro; falta avatares distintos)
   - [ ] Ícono propio por tipo de equipo normal (hoy toman prestado el de una pieza de jefe)
   - [x] Celeridad en canalizados y ataque básico; Intelecto sube el maná máximo; las habilidades de escudo piden escudo (4 dic 2026; falta celular real)
-  - [ ] El Paladín sin escudo puesto sigue mostrando el de siempre en la mano, aunque Escudo sagrado no se pueda usar
+  - [x] El Paladín sin escudo puesto ya no muestra el de siempre en la mano (16 dic 2026; falta probarlo en Play en PC y en el simulador de móvil, con y sin escudo)
   - [x] Plantillas de mobs en `Data/Mobs`, sin el puente (3 dic 2026, [medido en Studio](fichas/niveles.md#medido-en-el-juego-3-dic-2026))
   - [x] Volver a probar las especializaciones con las stats nuevas (4 dic 2026): muñeco de 280.000 de vida y las 18 dentro del 10% de su rol con equipo Raro de nivel 50 (daño 70 s, tank 98 s, sanador 133 s; medidor en `tools/dummy`)
   - [x] Volver a probar los jefes con las stats nuevas (5 dic 2026): el Ogro de la Prueba con tank, sanador y daño en nivel 50 con equipo Raro de nivel 50 (pilotos en `tools/boss-trial`); falta llevar los jefes de mazmorra a la misma [referencia](PLAN.md#daño-de-los-jefes)
@@ -846,3 +846,4 @@ Ninguna por ahora.
 | 11 dic 2026 | Merge del PR #162 (`WebShot` en la telaraña de la Madre Araña; botín Épico en grupo y aliado elegido probados con 2 clientes) |
 | 11 dic 2026 | **Cambio de objetivo con T** (rama `target-cycle`, subtarea del marco del objetivo): con 3 o más enemigos cerca saltaba entre los 2 primeros porque la lista se ordena por cercanía al centro de la pantalla y cambia al girar hacia el elegido. Ahora `Targeting.Next` lleva los ya elegidos en la vuelta y da el mejor que falta; al pasar por todos empieza otra (sin repetir el actual), y tras 5 s sin pulsar la vuelta se vacía (`CYCLE_RESET` en `TargetController`). Prueba nueva `Targeting.spec`. Probado en Play contra los 4 Goblins Asaltantes del Claro: en PC `4 1 3 2 1 4 3 1 4` (los 4 en cada vuelta); en el simulador de iPhone 17 Pro, con 3 a la vista (el cuarto queda fuera del cuadro), `2 4 1 2 1 4`. El botón táctil llama a la misma función, pero desde el MCP sus toques no llegan en el simulador y `VirtualInputManager` no se puede usar: se probó con la tecla. Pruebas 276/276, stylua y selene limpios; en consola solo el aviso conocido del asset 203785492 |
 | 11 dic 2026 | Merge del PR #163 (cambio de objetivo con T recorre a todos los enemigos cercanos) |
+| 16 dic 2026 | **Paladín sin escudo** (rama `paladin-no-default-shield`, subtarea de Armas): el escudo estaba en el arma de siempre de la clase (`Feedback.Weapons.Paladin`), que se pone cuando la mano izquierda no tiene pieza del equipo; se quitó de ahí y ahora solo se ve el puesto en `OffHand` (`GearLooks.Held`). La guía visual decía que el escudo se conservaba siempre y que iba a la espalda con dos manos (el código no lo hacía): corregida, y PLAN.md lo dice en Armas. `stylua` y `selene` pasan; no se probó en Studio porque no había place abierto (`open_place` no lo abrió) y el plugin de Rojo lo conecta el dueño: el PR queda abierto |
